@@ -92,8 +92,8 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 /// The comoving length, in kpc, that one arcminute spans at redshift `z`.
 ///
 /// `D_M(z) * 1000 * ARCMINUTE_RAD`: the transverse comoving distance in Mpc, times kpc per
-/// Mpc, times radians per arcminute. For a flat model this is `(1 + z)` times the proper
-/// length per arcminute.
+/// Mpc, times radians per arcminute. It is `(1 + z)` times the proper length per
+/// arcminute.
 ///
 /// `z` must be finite and at least 0. The length is 0 at `z = 0`.
 ///
