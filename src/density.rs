@@ -9,21 +9,11 @@
 //! Ogamma(z) = ogamma0 / P
 //! Onu(z)    = onu0 / P
 //! Ok(z)     = ok0 * a * a / P
-//! rho_c(z)  = (K * h0 * E) * (h0 * E),  E = y * y * sqrt(P),
-//!             K = CRITICAL_DENSITY_KG_M3_PER_H2
+//! rho_c(z)  = (K * h0 * E) * (h0 * E),  E = y * y * sqrt(P)
 //! ```
 //!
-//! `d(a)` is `Cosmology::dark_energy_term`. The dark energy density scale and `w(z)` do not
-//! use `P`:
-//!
-//! ```text
-//! rho_de(z) / rho_de(0) = 1                                              (Lambda)
-//!                       = y^(3 (1 + w))                                  (constant w)
-//!                       = y^(3 (1 + w0 + wa)) * exp(-3 wa z / y)         (w0, wa)
-//! w(z)                  = -1,  w,  w0 + wa * (z / y)
-//! ```
-//!
-//! Source: the Friedmann equation of a Friedmann-Lemaitre-Robertson-Walker model as the
+//! `d(a)` is `Cosmology::dark_energy_term` and `K` is `CRITICAL_DENSITY_KG_M3_PER_H2`.
+//! The dark energy scale and `w(z)` do not use `P`. Source: the Friedmann equation as the
 //! textbooks give it (`spec/density_parameters.yaml`, `spec/critical_density.yaml`,
 //! `spec/dark_energy.yaml`; no source text was read, `read: none`).
 
@@ -47,10 +37,9 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
     }
 }
 
-/// Matter density parameter at redshift `z`: `om0 * a / P(a)`.
+/// Matter density parameter `Om(z) = om0 * a / P(a)`, with `a = 1 / (1 + z)`.
 ///
-/// `a = 1 / (1 + z)` and `P(a) = a^4 E(z)^2`. The value is dimensionless (a fraction of the
-/// critical density at `z`). `z` must be finite and at least 0.
+/// Dimensionless (a fraction of the critical density at `z`). `z` must be finite and at least 0.
 ///
 /// # Errors
 ///
@@ -59,7 +48,7 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 ///
 /// # Example
 ///
-/// The Einstein-de Sitter model has matter density parameter 1 at every redshift.
+/// Einstein-de Sitter (`om0 = 1`, no radiation): the value is exactly 1 at every redshift.
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -71,10 +60,10 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.om0() * a / p)
 }
 
-/// Dark energy density parameter at redshift `z`: `ode0 * d(a) / P(a)`, or 0 when `ode0` is 0.
+/// Dark energy density parameter `Ode(z) = ode0 * d(a) / P(a)`, or 0 when `ode0` is 0.
 ///
-/// `d(a)` is the dark energy term of `P(a)`. A model with no dark energy does not compute
-/// that term. The value is dimensionless. `z` must be finite and at least 0.
+/// `d(a)` is the dark energy term of `P`. A model with `ode0 = 0` does not compute it. The
+/// value is dimensionless. `z` must be finite and at least 0.
 ///
 /// # Errors
 ///
@@ -83,7 +72,7 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Example
 ///
-/// The Einstein-de Sitter model has no dark energy, so the parameter is 0.
+/// Einstein-de Sitter has no dark energy, so the parameter is exactly 0.
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -99,9 +88,9 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     }
 }
 
-/// Photon density parameter at redshift `z`: `ogamma0 / P(a)`.
+/// Photon density parameter `Ogamma(z) = ogamma0 / P(a)`.
 ///
-/// The value is dimensionless. `z` must be finite and at least 0.
+/// Dimensionless. `z` must be finite and at least 0.
 ///
 /// # Errors
 ///
@@ -110,7 +99,7 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Example
 ///
-/// The Einstein-de Sitter model has no radiation, so the photon parameter is 0.
+/// Einstein-de Sitter has no radiation, so the photon parameter is exactly 0.
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -122,9 +111,9 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.ogamma0() / p)
 }
 
-/// Neutrino density parameter at redshift `z`: `onu0 / P(a)`.
+/// Neutrino density parameter `Onu(z) = onu0 / P(a)` (massless neutrinos).
 ///
-/// Massless neutrinos only. The value is dimensionless. `z` must be finite and at least 0.
+/// Dimensionless. `z` must be finite and at least 0.
 ///
 /// # Errors
 ///
@@ -133,7 +122,7 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Example
 ///
-/// The Einstein-de Sitter model has no neutrinos, so the parameter is 0.
+/// Einstein-de Sitter has no neutrinos, so the parameter is exactly 0.
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -145,10 +134,9 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.onu0() / p)
 }
 
-/// Curvature density parameter at redshift `z`: `ok0 * a * a / P(a)`.
+/// Curvature density parameter `Ok(z) = ok0 * a * a / P(a)`.
 ///
-/// The value is dimensionless and is negative for a closed model. `z` must be finite and at
-/// least 0.
+/// Dimensionless, negative for a closed model. `z` must be finite and at least 0.
 ///
 /// # Errors
 ///
@@ -157,8 +145,7 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Example
 ///
-/// A flat model has curvature parameter 0 at every redshift. The Einstein-de Sitter model is
-/// flat.
+/// Einstein-de Sitter is flat, so the curvature parameter is exactly 0.
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -173,7 +160,7 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// Critical density at redshift `z`, in kg/m^3: `(K * h0 * E) * (h0 * E)`.
 ///
 /// `E = (1 + z)^2 sqrt(P(a))` and `K` is `CRITICAL_DENSITY_KG_M3_PER_H2` (`h0` in km/s/Mpc).
-/// The product is grouped so a large `E` does not overflow in `f32` before the result does.
+/// The factors are grouped so a large `E` does not overflow in `f32` before the result does.
 /// `z` must be finite and at least 0.
 ///
 /// # Errors
@@ -183,8 +170,7 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Example
 ///
-/// At `z = 0` the Einstein-de Sitter model has `E = 1`, so the density is `K h0^2` with the
-/// factors grouped as `(K * h0) * h0`.
+/// Einstein-de Sitter at `z = 0` has `E = 1`, so the density is `(K * h0) * h0`.
 ///
 /// ```
 /// use ricemath_cosmo::constants::CRITICAL_DENSITY_KG_M3_PER_H2;
@@ -202,12 +188,11 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value((T::from_f64(CRITICAL_DENSITY_KG_M3_PER_H2) * c.h0() * e) * (c.h0() * e))
 }
 
-/// Dark energy density at redshift `z` divided by its value today (dimensionless).
+/// Dark energy density at `z` divided by its value today (dimensionless).
 ///
 /// The scale is 1 for a cosmological constant, `(1 + z)^(3 (1 + w))` for a constant `w`, and
 /// `(1 + z)^(3 (1 + w0 + wa)) exp(-3 wa z / (1 + z))` for `w(a) = w0 + wa (1 - a)`. It does
-/// not use `E(z)`, so a model with `P(a) <= 0` still has a scale. `z` must be finite and at
-/// least 0.
+/// not use `E(z)`. `z` must be finite and at least 0.
 ///
 /// # Errors
 ///
@@ -216,7 +201,7 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Example
 ///
-/// A cosmological constant does not change, so the scale is 1 at every redshift.
+/// A cosmological constant does not change: the scale is exactly 1.
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -236,7 +221,7 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
     })
 }
 
-/// Equation of state of the dark energy at redshift `z`: `w = pressure / (density c^2)`.
+/// Equation of state `w(z) = pressure / (density c^2)` of the dark energy.
 ///
 /// The value is -1 for a cosmological constant, the constant `w` of a wCDM model, and
 /// `w0 + wa z / (1 + z)` for `w(a) = w0 + wa (1 - a)`. It does not use `E(z)`. `z` must be
