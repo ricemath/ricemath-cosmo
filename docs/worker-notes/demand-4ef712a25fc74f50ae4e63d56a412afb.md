@@ -19,3 +19,4 @@ Next: cargo fmt, then cargo test --offline --locked -j 2 density.
 - 2026-11-30T14:20:21Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md.
 - 2026-11-30T14:22:21Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md.
 - 2026-11-30T14:25:21Z launcher: no commit for 60 s; 690 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md, spec/critical_density.yaml, spec/dark_energy.yaml, spec/density_parameters.yaml, src/density.rs, tests/density.rs.
+- 2026-11-30T14:26:21Z launcher: no commit for 60 s; 750 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md, spec/critical_density.yaml, spec/dark_energy.yaml, spec/density_parameters.yaml, src/density.rs, tests/density.rs.
