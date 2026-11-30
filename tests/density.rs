@@ -3,12 +3,12 @@
 
 mod common;
 
+use ricemath_cosmo::DarkEnergy;
 use ricemath_cosmo::density::{
     critical_density, dark_energy_density_scale, dark_energy_w, omega_curvature, omega_dark_energy,
     omega_matter, omega_neutrino, omega_photon,
 };
 use ricemath_cosmo::hubble::e_function;
-use ricemath_cosmo::DarkEnergy;
 
 #[test]
 fn omega_matter_replays_the_fixtures() {
