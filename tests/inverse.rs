@@ -1,11 +1,11 @@
 //! Distance inverse fixture replays and forward round trips (routes O, X and P).
 mod common;
 
+use ricemath_cosmo::Error;
 use ricemath_cosmo::distance::{comoving_distance, luminosity_distance};
 use ricemath_cosmo::inverse::{
     redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance,
 };
-use ricemath_cosmo::Error;
 
 #[test]
 fn comoving_f64() {
@@ -63,24 +63,35 @@ fn forward_round_trips_and_input_rules() {
         for z in [1e-6, 0.3, 2.5, 50.0] {
             let v = comoving_distance(c, z).unwrap();
             let zr = redshift_at_comoving_distance(c, v).unwrap();
-            assert!((comoving_distance(c, zr).unwrap() - v).abs() <= 64.0 * f64::EPSILON * v,
-                "{id} comoving z={z}");
+            assert!(
+                (comoving_distance(c, zr).unwrap() - v).abs() <= 64.0 * f64::EPSILON * v,
+                "{id} comoving z={z}"
+            );
             let d = luminosity_distance(c, z).unwrap();
             let zr = redshift_at_luminosity_distance(c, d).unwrap();
-            assert!((luminosity_distance(c, zr).unwrap() - d).abs() <= 64.0 * f64::EPSILON * d,
-                "{id} luminosity z={z}");
+            assert!(
+                (luminosity_distance(c, zr).unwrap() - d).abs() <= 64.0 * f64::EPSILON * d,
+                "{id} luminosity z={z}"
+            );
             let mu = 5.0 * d.log10() + 25.0;
             let zr = redshift_at_distance_modulus(c, mu).unwrap();
             assert!((zr - z).abs() <= 1e-11 * z, "{id} modulus z={z}");
         }
-        for result in [redshift_at_comoving_distance(c, -1.0),
-            redshift_at_luminosity_distance(c, -1.0)] {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "value", .. })));
+        for result in [
+            redshift_at_comoving_distance(c, -1.0),
+            redshift_at_luminosity_distance(c, -1.0),
+        ] {
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput { name: "value", .. })
+            ));
         }
         let zr = redshift_at_distance_modulus(c, -5.0).unwrap();
         assert!(zr > 0.0 && zr < 1e-8, "{id}");
-        assert!(matches!(redshift_at_distance_modulus(c, f64::MAX),
-            Err(Error::NoValue { .. })));
+        assert!(matches!(
+            redshift_at_distance_modulus(c, f64::MAX),
+            Err(Error::NoValue { .. })
+        ));
         let mut previous = 0.0;
         for v in [1.0, 10.0, 100.0, 1e3, 1e4, 1e5] {
             let zr = redshift_at_luminosity_distance(c, v).unwrap();
