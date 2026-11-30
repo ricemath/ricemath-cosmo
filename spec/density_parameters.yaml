@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: density_parameters
 module: density
-status: planned
+status: implemented
 row: DENSITY-PARAMETERS-AND-DARK-ENERGY
 functions: [omega_matter, omega_dark_energy, omega_photon, omega_neutrino, omega_curvature]
 signatures: |
