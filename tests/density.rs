@@ -8,7 +8,7 @@ use ricemath_cosmo::density::{
     omega_matter, omega_neutrino, omega_photon,
 };
 use ricemath_cosmo::hubble::e_function;
-use ricemath_cosmo::model::DarkEnergy;
+use ricemath_cosmo::DarkEnergy;
 
 #[test]
 fn omega_matter_replays_the_fixtures() {
@@ -120,13 +120,18 @@ fn route_p_sum_today_critical_density_and_lambda() {
                 let bound = |p: f64| 16.0 * f64::EPSILON * t * p.abs();
                 assert!((om - c.om0()).abs() <= bound(c.om0()), "{} Om(0)", m.id);
                 assert!((ode - c.ode0()).abs() <= bound(c.ode0()), "{} Ode(0)", m.id);
-                assert!((og - c.ogamma0()).abs() <= bound(c.ogamma0()), "{} Ogamma(0)", m.id);
+                assert!(
+                    (og - c.ogamma0()).abs() <= bound(c.ogamma0()),
+                    "{} Ogamma(0)",
+                    m.id
+                );
                 assert!((on - c.onu0()).abs() <= bound(c.onu0()), "{} Onu(0)", m.id);
                 assert!((ok - c.ok0()).abs() <= bound(c.ok0()), "{} Ok(0)", m.id);
             }
             let rc = critical_density(c, z).unwrap();
             let rc0 = critical_density(c, 0.0).unwrap();
-            let e2 = e_function(c, z).unwrap().powi(2);
+            let e = e_function(c, z).unwrap();
+            let e2 = e * e;
             let ratio = rc / rc0;
             assert!(
                 (ratio - e2).abs() <= 64.0 * f64::EPSILON * t * e2.abs(),
