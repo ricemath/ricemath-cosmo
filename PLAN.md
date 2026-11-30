@@ -1,9 +1,7 @@
 # PLAN: ricemath-cosmo
 
-Status 2026-11-30: repository seeded (shared API, the constants, the integration rule, `hubble` and
-`distance` with tests, oracle and fixtures of every planned function, stubs and specs, gate). The rows below
-are drafted for the SkyBuild project of this repository; a row key is written here by its tail (the service
-adds the project prefix). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-11-30: all rows of release 0.1 are done; release 0.1.0 is ready for the owner.
+Nothing is published; the owner does the first publish. Plan source: the owner's `ricemathplan` directory
 (domains/astro-astronomy-astrodynamics.md row ASTRO-3, the first project of the shelf `astro`;
 08-owner-decisions.md; 14-citations-and-validation.md).
 
