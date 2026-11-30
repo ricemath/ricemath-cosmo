@@ -1,8 +1,7 @@
 //! The comoving volume to a redshift and the differential comoving volume.
 //!
-//! Status: planned. Row `COMOVING-VOLUME` writes this module and its test file
-//! `tests/volume.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
+//! Row `COMOVING-VOLUME` implements this module, with replay and property tests in
+//! `tests/volume.rs` and the spec named below.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -35,3 +34,138 @@
 //! continuous at `ok0 = 0`, where `g = 1` gives the flat volume `(4 PI / 3) D_C^3`. Each
 //! function first calls `crate::error::check_z(z)`, returns `Error::NoValue` when `P` is not
 //! greater than 0, and passes its result through `crate::error::value`.
+
+use crate::error::{Error, check_z, value};
+use crate::float::Float;
+use crate::model::Cosmology;
+
+/// The curvature factor `g(v)` defined in the module documentation.
+fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
+    let four = T::from_f64(4.0);
+    if v.abs() <= four {
+        let mut sum = T::ONE;
+        let mut term = T::ONE;
+        for n in 0..40 {
+            let denominator = T::from_f64(f64::from((2 * n + 4) * (2 * n + 5)));
+            term = term * v / denominator;
+            sum = sum + term;
+            if term.abs() <= T::from_f64(0.25) * T::EPSILON * sum.abs() {
+                break;
+            }
+        }
+        Ok(sum)
+    } else if v > four {
+        let t = v.sqrt();
+        Ok(T::from_f64(6.0) * (t.sinh() / t - T::ONE) / v)
+    } else {
+        let t = (-v).sqrt();
+        if t >= T::TWO * T::PI {
+            return Err(Error::NoValue {
+                reason: "the point is at or beyond the antipode of the closed model",
+            });
+        }
+        Ok(T::from_f64(6.0) * (t.sin() / t - T::ONE) / v)
+    }
+}
+
+/// The whole-sky comoving volume to `z`, in Mpc^3.
+///
+/// `V = (4 PI / 3) D_C^3 g(4 ok0 chi^2)`, with `chi = D_C / D_H` and the
+/// curvature factor `g` defined in the module documentation. For a flat model this
+/// is the sphere volume `(4 PI / 3) D_C^3`. The redshift must be finite and at least 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `E(z')^2` is not greater than 0 between 0 and `z`,
+///   the point is at or beyond the antipode of a closed model, or the result is not finite.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(ricemath_cosmo::volume::comoving_volume(&c, 0.0), Ok(0.0));
+/// ```
+pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    check_z(z)?;
+    let x = crate::distance::chi(c, z)?;
+    let g = volume_factor(T::from_f64(4.0) * c.ok0() * x * x)?;
+    let d = c.hubble_distance_mpc() * x;
+    value(T::from_f64(4.0) * T::PI / T::from_f64(3.0) * d * d * d * g)
+}
+
+/// The differential comoving volume `D_H D_M^2 / E(z)`, in Mpc^3 per unit
+/// redshift and per steradian, where `D_M` is the transverse comoving distance.
+///
+/// The redshift must be finite and at least 0.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `E(z')^2` is not greater than 0 between 0 and `z`,
+///   the point is at or beyond the antipode of a closed model, or the result is not finite.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(ricemath_cosmo::volume::differential_comoving_volume(&c, 0.0), Ok(0.0));
+/// ```
+pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    check_z(z)?;
+    let y = T::ONE + z;
+    let p = c.scaled_e2(T::ONE / y);
+    if p > T::ZERO {
+        let m = c.hubble_distance_mpc() * crate::distance::transverse_ratio(c, z)?;
+        value(c.hubble_distance_mpc() * m * m * (T::ONE / (y * y * p.sqrt())))
+    } else {
+        Err(Error::NoValue {
+            reason: "E(z)^2 is not greater than 0",
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::volume_factor;
+    use crate::error::Error;
+    use crate::float::Float;
+
+    fn origin_and_small_curvature<T: Float>() {
+        assert_eq!(volume_factor(T::ZERO), Ok(T::ONE));
+        for v in [T::from_f64(1e-8), T::from_f64(-1e-8)] {
+            let got = volume_factor(v).unwrap();
+            let want = T::ONE + v / T::from_f64(20.0);
+            assert!((got - want).abs() <= T::from_f64(4.0) * T::EPSILON);
+        }
+        assert!(matches!(
+            volume_factor(T::from_f64(-40.0)),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn origin_small_curvature_and_antipode() {
+        origin_and_small_curvature::<f64>();
+        origin_and_small_curvature::<f32>();
+    }
+
+    #[test]
+    fn series_matches_closed_forms_at_boundaries() {
+        for v in [4.0_f64, -4.0] {
+            let t = libm::sqrt(Float::abs(v));
+            let ratio = if v > 0.0 {
+                libm::sinh(t) / t
+            } else {
+                libm::sin(t) / t
+            };
+            let closed = 6.0 * (ratio - 1.0) / v;
+            let series = volume_factor(v).unwrap();
+            assert!(Float::abs(series - closed) <= 16.0 * f64::EPSILON);
+        }
+    }
+}
