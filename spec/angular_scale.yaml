@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: angular_scale
 module: scale
-status: planned
+status: implemented
 row: DISTANCE-MODULUS-AND-ANGULAR-SCALE
 functions: [proper_kpc_per_arcmin, comoving_kpc_per_arcmin]
 signatures: |
