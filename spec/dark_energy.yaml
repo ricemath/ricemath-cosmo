@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: dark_energy
 module: density
-status: planned
+status: implemented
 row: DENSITY-PARAMETERS-AND-DARK-ENERGY
 functions: [dark_energy_density_scale, dark_energy_w]
 signatures: |
