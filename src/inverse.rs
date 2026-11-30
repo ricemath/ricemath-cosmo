@@ -92,16 +92,17 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
         if hi - lo <= T::TWO * T::EPSILON * hi {
             return Ok(if fl.abs() <= fh.abs() { lo } else { hi });
         }
-        let xl = lo.ln_1p();
-        let xh = hi.ln_1p();
-        let secant = xl + (xh - xl) * (-wl / (wh - wl));
+        // Compute logarithmic offsets relative to lo to retain precision when the
+        // bracket is narrow, including at the large-redshift search boundary.
+        let width = ((hi - lo) / (T::ONE + lo)).ln_1p();
+        let secant = width * (-wl / (wh - wl));
         // Periodic bisection guarantees bracket progress even on a nearly flat function.
-        let x = if step % 4 != 3 && secant > xl && secant < xh {
+        let dx = if step % 4 != 3 && secant > T::ZERO && secant < width {
             secant
         } else {
-            xl + T::HALF * (xh - xl)
+            T::HALF * width
         };
-        let z = x.exp_m1();
+        let z = lo + (T::ONE + lo) * dx.exp_m1();
         if z <= lo || z >= hi {
             return Ok(if fl.abs() <= fh.abs() { lo } else { hi });
         }
