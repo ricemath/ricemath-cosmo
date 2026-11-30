@@ -1,0 +1,102 @@
+//! Replay the transverse distances and check their distance identities (routes O, X and P).
+mod common;
+
+use ricemath_cosmo::distance::{angular_diameter_distance, comoving_distance, luminosity_distance};
+use ricemath_cosmo::transverse::{
+    angular_diameter_distance_between, comoving_distance_between, hubble_distance,
+    transverse_comoving_distance,
+};
+
+#[test]
+fn hubble_distance_replays_the_fixtures() {
+    let r = common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c));
+    assert_eq!((r.rows, r.error_rows), (24, 0));
+    let r = common::replay_model_only::<f32, _>("hubble_distance", |_, c| hubble_distance(c));
+    assert_eq!((r.rows, r.error_rows), (24, 0));
+}
+
+#[test]
+fn transverse_comoving_distance_replays_the_fixtures() {
+    let r = common::replay::<f64, _>("transverse_comoving_distance", |_, c, z| {
+        transverse_comoving_distance(c, z)
+    });
+    assert_eq!((r.rows, r.error_rows), (360, 17));
+    let r = common::replay::<f32, _>("transverse_comoving_distance", |_, c, z| {
+        transverse_comoving_distance(c, z)
+    });
+    assert_eq!((r.rows, r.error_rows), (360, 17));
+}
+
+#[test]
+fn comoving_distance_between_replays_the_fixtures() {
+    let r = common::replay_between::<f64, _>("comoving_distance_between", |_, c, z1, z2| {
+        comoving_distance_between(c, z1, z2)
+    });
+    assert_eq!((r.rows, r.error_rows), (216, 5));
+    let r = common::replay_between::<f32, _>("comoving_distance_between", |_, c, z1, z2| {
+        comoving_distance_between(c, z1, z2)
+    });
+    assert_eq!((r.rows, r.error_rows), (216, 5));
+}
+
+#[test]
+fn angular_diameter_distance_between_replays_the_fixtures() {
+    let r = common::replay_between::<f64, _>("angular_diameter_distance_between", |_, c, z1, z2| {
+        angular_diameter_distance_between(c, z1, z2)
+    });
+    assert_eq!((r.rows, r.error_rows), (216, 6));
+    let r = common::replay_between::<f32, _>("angular_diameter_distance_between", |_, c, z1, z2| {
+        angular_diameter_distance_between(c, z1, z2)
+    });
+    assert_eq!((r.rows, r.error_rows), (216, 6));
+}
+
+#[test]
+fn transverse_distance_matches_flat_and_luminosity_distances() {
+    for m in common::models::<f64>() {
+        let c = &m.cosmology;
+        assert_eq!(transverse_comoving_distance(c, 0.0), Ok(0.0), "{}", m.id);
+        for z in [1e-8, 0.01, 1.0, 10.0, 1100.0] {
+            let dm = transverse_comoving_distance(c, z);
+            if c.is_flat() {
+                assert_eq!(dm, comoving_distance(c, z), "{} z={z}", m.id);
+            }
+            if let Ok(dl) = luminosity_distance(c, z) {
+                let want = dm.unwrap() * (1.0 + z);
+                assert!((want - dl).abs() <= 4.0 * f64::EPSILON * dl.abs(), "{} z={z}", m.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn distances_from_zero_match_the_seed_distances() {
+    for m in common::models::<f64>() {
+        let c = &m.cosmology;
+        for z in [1e-8, 0.01, 1.0, 10.0, 1100.0] {
+            assert_eq!(comoving_distance_between(c, 0.0, z), comoving_distance(c, z), "{} z={z}", m.id);
+            if let (Ok(between), Ok(da)) = (
+                angular_diameter_distance_between(c, 0.0, z),
+                angular_diameter_distance(c, z),
+            ) {
+                assert!((between - da).abs() <= 4.0 * f64::EPSILON * da.abs(), "{} z={z}", m.id);
+            }
+        }
+    }
+}
+
+#[test]
+fn comoving_intervals_are_additive() {
+    for m in common::models::<f64>() {
+        let c = &m.cosmology;
+        for (z1, z2, z3) in [(0.1, 1.0, 10.0), (0.0, 0.5, 1100.0), (2.0, 3.0, 6.0)] {
+            if let (Ok(d12), Ok(d23), Ok(d13)) = (
+                comoving_distance_between(c, z1, z2),
+                comoving_distance_between(c, z2, z3),
+                comoving_distance_between(c, z1, z3),
+            ) {
+                assert!((d12 + d23 - d13).abs() <= 64.0 * f64::EPSILON * d13.abs(), "{} ({z1}, {z2}, {z3})", m.id);
+            }
+        }
+    }
+}
