@@ -2,8 +2,8 @@
 
 mod common;
 
-use ricemath_cosmo::scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
 use ricemath_cosmo::Error;
+use ricemath_cosmo::scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
 
 #[test]
 fn distance_modulus_replays_the_fixtures() {
