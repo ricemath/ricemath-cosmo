@@ -13,8 +13,8 @@ All 31 release functions are implemented and validated. Release 0.1.0 is ready f
 Nothing is on crates.io yet; the crate keeps `publish = false`. See the
 [release checklist](docs/release-checklist-0.1.md) for owner steps and open validation points.
 
-Every function is checked against an mpmath oracle at 60 digits (two independent integrations that must
-agree), against `scipy.integrate.quad`, and by properties (the relation of the luminosity distance and the
+Validation uses an mpmath oracle at 60 digits (two independent integrations that must agree),
+`scipy.integrate.quad` reference values where available, and properties (the relation of the luminosity distance and the
 angular diameter distance, the values today, the limit of zero curvature, the models that must agree).
 There is no comparison with another cosmology package yet.
 
@@ -69,7 +69,7 @@ conditioning (including the derivative for inverse functions); each row's bound 
 | `age` | Age of the universe at z (Gyr) | z >= 0; finite integral; P(a) > 0 from z to infinity | 1.023e1 | 7.435e0 |
 | `hubble_distance` | c / H0 (Mpc) | Checked model; no redshift argument | 9.222e-1 | 6.970e-1 |
 | `transverse_comoving_distance` | Transverse comoving distance (Mpc) | z >= 0; valid path; before closed antipode | 2.573e1 | 8.510e0 |
-| `comoving_distance_between` | Comoving distance between z1 and z2 (Mpc) | 0 <= z1 <= z2; valid path; equal gives 0 | 7.451e0 | 4.966e0 |
+| `comoving_distance_between` | Comoving distance between z1 and z2 (Mpc) | 0 <= z1 <= z2; valid path; before closed antipode; equal gives 0 | 7.451e0 | 4.966e0 |
 | `angular_diameter_distance_between` | Angular diameter distance between z1 and z2 (Mpc) | 0 <= z1 <= z2; valid path; before closed antipode; equal gives 0 | 9.601e0 | 5.151e0 |
 | `comoving_volume` | Whole-sky comoving volume to z (Mpc^3) | z >= 0; valid path; before closed antipode; finite result | 1.315e1 | 2.327e1 |
 | `differential_comoving_volume` | Comoving volume per unit z and steradian (Mpc^3/sr) | z >= 0; valid path; before closed antipode; finite result | 5.104e1 | 1.793e1 |
