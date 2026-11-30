@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: angular_scale
+module: scale
+status: planned
+row: DISTANCE-MODULUS-AND-ANGULAR-SCALE
+functions: [proper_kpc_per_arcmin, comoving_kpc_per_arcmin]
+signatures: |
+  pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the proper and the comoving length, in kpc, that one arcminute spans at z"
+fixture: values.tsv proper_kpc_per_arcmin
+formula: "proper = D_A(z) * 1000 * ARCMINUTE_RAD; comoving = D_M(z) * 1000 * ARCMINUTE_RAD (small angle)"
+range_note: "z finite and at least 0; NoValue where the distance has no value; rows proper_kpc_per_arcmin and comoving_kpc_per_arcmin"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/scale.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/scale.rs
+  - route: P
+    what: "comoving = (1 + z) * proper; both are 0 at z = 0; the twin column; the mono column for the comoving scale"
+    test: tests/scale.rs
+types: [f32, f64]

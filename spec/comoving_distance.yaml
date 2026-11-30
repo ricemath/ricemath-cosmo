@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: comoving_distance
+module: distance
+status: implemented
+row: seed
+functions: [comoving_distance]
+signatures: |
+  pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the comoving distance on the line of sight D_C(z), in Mpc"
+fixture: values.tsv comoving_distance
+formula: "D_C = D_H chi, D_H = SPEED_OF_LIGHT_KM_S / h0, chi = integral from 0 to z of dz' / E(z') = integral from 0 to ln(1+z) of a / sqrt(P(a)) dx, a = exp(-x); the integration rule of design point C6"
+range_note: "z finite and at least 0; NoValue where P(a) <= 0 between 0 and z; NoConvergence at a limit of the integration rule; fixtures as e_function"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/distance.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/distance.rs
+  - route: P
+    what: "D_C(0) = 0 exactly; D_C rises with z (mono column); closed forms of the Einstein-de Sitter, Milne and de Sitter models (unit tests); the twin column"
+    test: tests/distance.rs
+types: [f32, f64]

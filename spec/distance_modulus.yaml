@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: distance_modulus
+module: scale
+status: planned
+row: DISTANCE-MODULUS-AND-ANGULAR-SCALE
+functions: [distance_modulus]
+signatures: |
+  pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the distance modulus m - M of the luminosity distance, in magnitudes"
+fixture: values.tsv distance_modulus
+formula: "mu(z) = 5 log10(D_L(z) / 10 pc) = 5 log10(D_L / Mpc) + 25"
+range_note: "z finite and at least 0; NoValue at z = 0 (D_L = 0) and where D_L has no value; the bound of a row uses scale = max(|mu|, 1) (mu passes through 0 near D_L = 10 pc)"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/scale.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/scale.rs
+  - route: P
+    what: "mu(z2) - mu(z1) = 5 log10(D_L(z2) / D_L(z1)); the mono and twin columns"
+    test: tests/scale.rs
+types: [f32, f64]

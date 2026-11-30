@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: critical_density
+module: density
+status: planned
+row: DENSITY-PARAMETERS-AND-DARK-ENERGY
+functions: [critical_density]
+signatures: |
+  pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the critical density at z, in kg/m^3"
+fixture: values.tsv critical_density
+formula: "rho_c(z) = 3 H(z)^2 / (8 pi G) = CRITICAL_DENSITY_KG_M3_PER_H2 * (h0 E(z))^2 with h0 in km/s/Mpc"
+range_note: "z finite and at least 0; NoValue where P(a) <= 0 or the result is not finite; fixtures as density_parameters (the f32 file leaves out the rows whose value is outside 1e-30 .. 1e30)"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/density.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/density.rs
+  - route: P
+    what: "rho_c(0) = CRITICAL_DENSITY_KG_M3_PER_H2 h0^2; rho_c(z) / rho_c(0) = E(z)^2; the mono and twin columns of the fixture (tests/common/)"
+    test: tests/density.rs
+types: [f32, f64]

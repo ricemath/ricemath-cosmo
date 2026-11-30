@@ -1,0 +1,26 @@
+# Provenance
+
+Sources an agent may read for this repository. Add a row here first, after a licence check.
+
+| Source | Version | Licence | May read | Use |
+|---|---|---|---|---|
+| mpmath | 1.3.0 | BSD-3-Clause | documentation | the oracle (routes O and S), the constants and the nodes of the integration rule, imported by `tools/oracle/gen_fixtures.py` |
+| scipy (`scipy.integrate.quad`) | 1.16.3 | BSD-3-Clause | documentation | route X values; source not read |
+| numpy | 2.3.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors) |
+| Hogg, D. W. (1999), Distance measures in cosmology | as published | not code | text | named by the plan as the source of the distance measures; not read for the seed (`read: none`) |
+| Chevallier and Polarski (2001); Linder (2003) | as published | not code | text | the form `w(a) = w0 + wa (1 - a)`; not read for the seed (`read: none`) |
+| The SI, CODATA 2018, IAU 2012 Resolution B2, IAU 2015 Resolution B2 | as published | not code | text | the standards of the constants of `src/constants.rs`; no text was read (`read: none`), the values are the numbers as they are commonly given |
+
+The Rust code is written new from the mathematical definitions (the Friedmann equation and the distance and
+time integrals of a Friedmann-Lemaitre-Robertson-Walker model). No upstream code is ported.
+
+`astropy.cosmology` (BSD-3-Clause, named by the plan as a source): no astropy code was read or copied for
+this repository, and astropy was not installed where the fixtures were made. There is no independent
+cosmology package among the validation routes of the seed. A later row may add a comparison with astropy
+values when a session with that package makes them; that row adds astropy to the table above first.
+
+Do not read (owner rule, see `AGENTS.md`): Numerical Recipes (any edition, also its code), GSL and any other
+GPL or LGPL code. Their existence may be named; their text and code may not be read or copied.
+
+Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
+Numerical Recipes or of astropy while writing this repository. Nothing was downloaded.

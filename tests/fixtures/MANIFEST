@@ -1,0 +1,12 @@
+# sha256 of each fixture file, of the generated node table and of the generator sources; rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked by tools/check_fixtures.py.
+5640a4fce045c99b356ec0574ecbda8fbd2821990ce678b9bb82c0816e852166  16  tests/fixtures/constants.tsv
+284341d9c1cbd3cf00069dc05efc3016a8bbf6af3a7832e9b9dbc92c8a492ef0  44  tests/fixtures/models.tsv
+3cadef1573f082c94e00db331383a835ed1938924b1a4e500d633b2dc3990c36  8400  tests/fixtures/values.tsv
+3c1f0ef31ecb83f8440ffa722578980f48fbcfa09bc6aa43918d2a9275a5a336  287  tests/fixtures/inverse.tsv
+340d47c57f0a5e33377d89e5521fa4df6ae4497ecafe277fafd8d6f79bd90d56  44  tests/fixtures/models_f32.tsv
+5aac066a26adc83f3c40530c2f4178e1a42626b9d63da0a0b98686a315368ea0  8390  tests/fixtures/values_f32.tsv
+229c1b7a7f1f9a310604ee325a90a34f32daca61067b24b51d76cf65c3c2b71b  287  tests/fixtures/inverse_f32.tsv
+e95b115c4de4881fef8ffd3b6c5e92bf9eda0d3f959c87d9e9c88f594b803837  0  src/generated/gauss.rs
+ab98b3bcc1a7238a814366a92a874629f5abf0de1f38aed5361903a0cfceda60  0  tools/oracle/models.py
+548d4900310bf4c56566fddb69f14f76902c22fb6c55021e8558ed22916b138e  0  tools/oracle/mirror.py
+a760354162aca62cce995e3f8b0e18cc8c634c402d2349da728d610e1b47b748  0  tools/oracle/gen_fixtures.py
