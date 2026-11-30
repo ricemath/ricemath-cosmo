@@ -10,3 +10,4 @@ Next: read hubble.rs, specs, and tests/hubble.rs so the formulas and test shape 
 - 2026-11-30T14:15:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md.
 - 2026-11-30T14:16:20Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md.
 - 2026-11-30T14:17:20Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md.
+- 2026-11-30T14:18:20Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-4ef712a25fc74f50ae4e63d56a412afb.md.
