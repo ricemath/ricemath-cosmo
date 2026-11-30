@@ -53,8 +53,11 @@ fn flat_volume_is_the_sphere_volume() {
             let d = comoving_distance(c, z).unwrap();
             let want = 4.0 / 3.0 * PI * d * d * d;
             let got = comoving_volume(c, z).unwrap();
-            assert!((got - want).abs() <= 8.0 * f64::EPSILON * want,
-                "{} z={z}: {got} versus {want}", m.id);
+            assert!(
+                (got - want).abs() <= 8.0 * f64::EPSILON * want,
+                "{} z={z}: {got} versus {want}",
+                m.id
+            );
         }
     }
 }
@@ -67,10 +70,13 @@ fn differential_volume_is_the_volume_derivative_per_steradian() {
         for z in [0.5, 2.0] {
             let h = 1e-4 * z;
             let derivative = (comoving_volume(c, z + h).unwrap()
-                - comoving_volume(c, z - h).unwrap()) / (2.0 * h);
+                - comoving_volume(c, z - h).unwrap())
+                / (2.0 * h);
             let want = 4.0 * PI * differential_comoving_volume(c, z).unwrap();
-            assert!((derivative - want).abs() <= 1e-6 * want,
-                "{id} z={z}: {derivative} versus {want}");
+            assert!(
+                (derivative - want).abs() <= 1e-6 * want,
+                "{id} z={z}: {derivative} versus {want}"
+            );
         }
     }
 }
