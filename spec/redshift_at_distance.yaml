@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: redshift_at_distance
 module: inverse
-status: planned
+status: implemented
 row: REDSHIFT-FROM-DISTANCE
 functions: [redshift_at_comoving_distance, redshift_at_luminosity_distance, redshift_at_distance_modulus]
 signatures: |
