@@ -10,10 +10,9 @@
 //! Units: the Hubble constant in km/s/Mpc, distances in Mpc, times in Gyr, densities in
 //! kg/m^3, temperatures in K. The module [`constants`] holds every physical constant.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`hubble`] and [`distance`] are written. Each other function module
-//! holds the description of the functions that a row writes; functions are called by their
-//! module path, for example `ricemath_cosmo::distance::luminosity_distance`.
+//! Functions cover the Hubble expansion, density evolution, distances, times, volumes,
+//! angular scales and inverse redshift problems. They are available through their public
+//! modules and directly at the crate root, for example `ricemath_cosmo::luminosity_distance`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -59,10 +58,24 @@ pub use error::Error;
 pub use float::Float;
 pub use model::{Cosmology, DarkEnergy, Radiation};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions.
+pub use density::{
+    critical_density, dark_energy_density_scale, dark_energy_w, omega_curvature, omega_dark_energy,
+    omega_matter, omega_neutrino, omega_photon,
+};
 pub use distance::{angular_diameter_distance, comoving_distance, luminosity_distance};
 pub use hubble::{e_function, hubble_parameter, inv_e_function};
+pub use inverse::{
+    redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance,
+};
+pub use inverse_time::{redshift_at_age, redshift_at_lookback_time};
+pub use scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
+pub use time::{age, hubble_time, lookback_time};
+pub use transverse::{
+    angular_diameter_distance_between, comoving_distance_between, hubble_distance,
+    transverse_comoving_distance,
+};
+pub use volume::{comoving_volume, differential_comoving_volume};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
