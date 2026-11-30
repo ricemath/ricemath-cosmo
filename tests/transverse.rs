@@ -119,3 +119,42 @@ fn comoving_intervals_are_additive() {
         }
     }
 }
+
+#[test]
+fn between_distances_check_inputs_in_order_and_accept_empty_intervals() {
+    use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Float, Radiation};
+
+    fn check<T: Float>() {
+        let c = Cosmology::new(
+            T::from_f64(70.0),
+            T::from_f64(0.1),
+            T::from_f64(2.0),
+            DarkEnergy::Lambda,
+            Radiation::NONE,
+        )
+        .unwrap();
+        for f in [
+            comoving_distance_between::<T>,
+            angular_diameter_distance_between::<T>,
+        ] {
+            for (z1, z2, want) in [
+                (f64::INFINITY, f64::NAN, "z1"),
+                (f64::NEG_INFINITY, 1.0, "z1"),
+                (f64::NAN, -1.0, "z1"),
+                (1.0, -1.0, "z2"),
+                (1.0, f64::NEG_INFINITY, "z2"),
+            ] {
+                assert!(matches!(
+                    f(&c, T::from_f64(z1), T::from_f64(z2)),
+                    Err(Error::InvalidInput { name, .. }) if name == want
+                ));
+            }
+            for z in [-0.0, 0.0, 1.0, 1100.0] {
+                // An empty interval needs no expansion-rate evaluation, even at a bounce.
+                assert_eq!(f(&c, T::from_f64(z), T::from_f64(z)), Ok(T::ZERO));
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}
