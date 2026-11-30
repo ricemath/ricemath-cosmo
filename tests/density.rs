@@ -122,7 +122,7 @@ fn route_p_sum_today_critical_density_and_lambda() {
                 assert!((ode - c.ode0()).abs() <= bound(c.ode0()), "{} Ode(0)", m.id);
                 assert!(
                     (og - c.ogamma0()).abs() <= bound(c.ogamma0()),
-                    "{} Ogamma(0)",
+                    "{} Og(0)",
                     m.id
                 );
                 assert!((on - c.onu0()).abs() <= bound(c.onu0()), "{} Onu(0)", m.id);
