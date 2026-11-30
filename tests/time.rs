@@ -40,7 +40,8 @@ fn age_and_lookback_time_sum_to_the_present_age() {
     for m in common::models::<f64>() {
         let c = &m.cosmology;
         for z in [0.01, 1.0, 10.0, 1100.0] {
-            if let (Ok(now), Ok(then), Ok(elapsed)) = (age(c, 0.0), age(c, z), lookback_time(c, z)) {
+            if let (Ok(now), Ok(then), Ok(elapsed)) = (age(c, 0.0), age(c, z), lookback_time(c, z))
+            {
                 assert!(
                     (now - elapsed - then).abs() <= 128.0 * f64::EPSILON * now,
                     "{} z = {z}: now = {now}, elapsed = {elapsed}, then = {then}",
