@@ -40,16 +40,13 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// Matter density parameter `Om(z) = om0 * a / P(a)`, with `a = 1 / (1 + z)`.
 ///
 /// Dimensionless (a fraction of the critical density at `z`). `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
-///
 /// # Example
 ///
 /// Einstein-de Sitter (`om0 = 1`, no radiation): the value is exactly 1 at every redshift.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
@@ -64,16 +61,13 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// `d(a)` is the dark energy term of `P`. A model with `ode0 = 0` does not compute it. The
 /// value is dimensionless. `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
-///
 /// # Example
 ///
 /// Einstein-de Sitter has no dark energy, so the parameter is exactly 0.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
@@ -91,16 +85,13 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// Photon density parameter `Ogamma(z) = ogamma0 / P(a)`.
 ///
 /// Dimensionless. `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
-///
 /// # Example
 ///
 /// Einstein-de Sitter has no radiation, so the photon parameter is exactly 0.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
@@ -114,16 +105,13 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// Neutrino density parameter `Onu(z) = onu0 / P(a)` (massless neutrinos).
 ///
 /// Dimensionless. `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
-///
 /// # Example
 ///
 /// Einstein-de Sitter has no neutrinos, so the parameter is exactly 0.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
@@ -137,16 +125,13 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// Curvature density parameter `Ok(z) = ok0 * a * a / P(a)`.
 ///
 /// Dimensionless, negative for a closed model. `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
-///
 /// # Example
 ///
 /// Einstein-de Sitter is flat, so the curvature parameter is exactly 0.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
@@ -162,16 +147,13 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// `E = (1 + z)^2 sqrt(P(a))` and `K` is `CRITICAL_DENSITY_KG_M3_PER_H2` (`h0` in km/s/Mpc).
 /// The factors are grouped so a large `E` does not overflow in `f32` before the result does.
 /// `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
-///
 /// # Example
 ///
 /// Einstein-de Sitter at `z = 0` has `E = 1`, so the density is `(K * h0) * h0`.
-///
 /// ```
 /// use ricemath_cosmo::constants::CRITICAL_DENSITY_KG_M3_PER_H2;
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -193,16 +175,13 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// The scale is 1 for a cosmological constant, `(1 + z)^(3 (1 + w))` for a constant `w`, and
 /// `(1 + z)^(3 (1 + w0 + wa)) exp(-3 wa z / (1 + z))` for `w(a) = w0 + wa (1 - a)`. It does
 /// not use `E(z)`. `z` must be finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: the scale is not a finite value of the type.
-///
 /// # Example
 ///
 /// A cosmological constant does not change: the scale is exactly 1.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
@@ -226,15 +205,12 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 /// The value is -1 for a cosmological constant, the constant `w` of a wCDM model, and
 /// `w0 + wa z / (1 + z)` for `w(a) = w0 + wa (1 - a)`. It does not use `E(z)`. `z` must be
 /// finite and at least 0.
-///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
-///
 /// # Example
 ///
 /// A cosmological constant has `w = -1` at every redshift.
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
