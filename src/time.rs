@@ -1,11 +1,7 @@
 //! The Hubble time, the lookback time and the age at a redshift.
 //!
-//! Status: planned. Row `LOOKBACK-TIME-AND-AGE` writes this module and its test file
-//! `tests/time.rs`, and sets `status: implemented` in the spec files named below.
-//! Nothing else is in this file yet.
-//!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
-//! input rules, the citations and the routes):
+//! Row `LOOKBACK-TIME-AND-AGE`; replay and property tests are in `tests/time.rs`.
+//! The spec files hold the formulas, input rules, citations and validation routes:
 //!
 //! ```text
 //! pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
@@ -38,3 +34,120 @@
 //! early equation of state (`-1` for Lambda, `w`, `w0 + wa`) is not greater than `-1`. The
 //! variable `s = sqrt(a)` makes the integrand smooth at `s = 0` for a model with matter or
 //! radiation, so the age needs no cut at a large redshift.
+
+use crate::error::{Error, check_z, value};
+use crate::float::Float;
+use crate::integrate::integrate;
+use crate::model::{Cosmology, DarkEnergy};
+
+/// The Hubble time `t_H = 1 / H0`, in Gyr (10^9 Julian years).
+///
+/// The model supplies a checked, finite, positive `H0` in km/s/Mpc; the conversion is
+/// `HUBBLE_TIME_GYR_KM_S_MPC / H0`.
+///
+/// # Errors
+///
+/// This function returns no error. An extremely small `H0` can overflow the result type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let t = ricemath_cosmo::time::hubble_time(&c);
+/// assert!(t > 13.0 && t < 14.0); // Gyr
+/// ```
+pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
+    T::from_f64(crate::constants::HUBBLE_TIME_GYR_KM_S_MPC) / c.h0()
+}
+
+/// The lookback time `t_L(z)`, in Gyr, for a finite redshift `z >= 0`.
+///
+/// `t_L(z) = t_H * integral of a^2 / sqrt(P(a)) dx` from 0 to `ln(1 + z)`,
+/// where `a = exp(-x)` and `P(a) = a^4 E(a)^2`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or negative.
+/// - [`Error::NoValue`]: `P(a)` is not positive along the integration interval,
+///   or the result is not finite in the chosen type.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(ricemath_cosmo::time::lookback_time(&c, 0.0), Ok(0.0));
+/// ```
+pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    check_z(z)?;
+    let integral = integrate(
+        |x| {
+            let a = (-x).exp();
+            let p = c.scaled_e2(a);
+            if p > T::ZERO {
+                a * a / p.sqrt()
+            } else {
+                T::NAN
+            }
+        },
+        T::ZERO,
+        z.ln_1p(),
+    )?;
+    value(hubble_time(c) * integral)
+}
+
+/// The age at a finite redshift `z >= 0`, in Gyr.
+///
+/// `t(z) = t_H * integral of 2 s^3 / sqrt(P(s^2)) ds` from 0 to
+/// `1 / sqrt(1 + z)`, with `s = sqrt(a)` and `P(a) = a^4 E(a)^2`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or negative.
+/// - [`Error::NoValue`]: the age integral has no finite value (the early equation of
+///   state is at most -1 with no matter, radiation or positive curvature), `P(a)` is
+///   not positive along the integration interval, or the result is not finite.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let t = ricemath_cosmo::time::age(&c, 0.0).unwrap();
+/// let want = 2.0 / 3.0 * ricemath_cosmo::time::hubble_time(&c);
+/// assert!((t - want).abs() <= 16.0 * f64::EPSILON * want);
+/// ```
+pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    check_z(z)?;
+    let early_w = match c.dark_energy() {
+        DarkEnergy::Lambda => -T::ONE,
+        DarkEnergy::ConstantW { w } => w,
+        DarkEnergy::W0Wa { w0, wa } => w0 + wa,
+    };
+    if c.or0() == T::ZERO
+        && c.om0() == T::ZERO
+        && c.ok0() <= T::ZERO
+        && (c.ode0() == T::ZERO || early_w <= -T::ONE)
+    {
+        return Err(Error::NoValue {
+            reason: "the age integral has no finite value",
+        });
+    }
+    let integral = integrate(
+        |s| {
+            let a = s * s;
+            let p = c.scaled_e2(a);
+            if p > T::ZERO {
+                T::TWO * s * a / p.sqrt()
+            } else {
+                T::NAN
+            }
+        },
+        T::ZERO,
+        T::ONE / (T::ONE + z).sqrt(),
+    )?;
+    value(hubble_time(c) * integral)
+}
