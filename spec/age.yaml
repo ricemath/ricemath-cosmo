@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: age
+module: time
+status: planned
+row: LOOKBACK-TIME-AND-AGE
+functions: [age]
+signatures: |
+  pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the age of the universe at z, in Gyr"
+fixture: values.tsv age
+formula: "t(z) = t_H * integral from z to infinity of dz' / ((1 + z') E(z')) = t_H * integral from 0 to (1+z)^(-1/2) of 2 s^3 / sqrt(P(s^2)) ds"
+range_note: "z finite and at least 0; NoValue when the integral has no finite value (a model with only dark energy of w <= -1: the rule in the module doc) or P(a) <= 0 between z and infinity; the value is the integral as written, also for a model with P <= 0 at smaller redshifts"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/time.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/time.rs
+  - route: P
+    what: "age falls with z (mono column); Einstein-de Sitter: age(0) = (2/3) t_H; the twin column; age(0) - lookback_time(z) = age(z)"
+    test: tests/time.rs
+types: [f32, f64]

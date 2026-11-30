@@ -1,0 +1,125 @@
+//! The dimensionless Hubble function `E(z) = H(z) / H0`, its inverse, and `H(z)`.
+//!
+//! Written in the seed of the crate, for every model type. Design point C5 of `PLAN.md`:
+//!
+//! ```text
+//! E(z)^2 = or0 (1+z)^4 + om0 (1+z)^3 + ok0 (1+z)^2 + ode0 rho_de(z) / rho_de(0)
+//! ```
+//!
+//! The code computes `E = (1+z)^2 sqrt(P(a))` with `a = 1 / (1+z)` and the bounded form
+//! `P(a) = a^4 E^2` (`Cosmology::scaled_e2`), so a large redshift does not overflow before
+//! the result does.
+//!
+//! Source: the Friedmann equation of a Friedmann-Lemaitre-Robertson-Walker model as the
+//! textbooks give it (`spec/e_function.yaml`; no source text was read, `read: none`).
+
+use crate::error::{Error, check_z, value};
+use crate::float::Float;
+use crate::model::Cosmology;
+
+/// `(1 + z, P(a))` after the checks of `z` and of the sign of `P`.
+fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
+    check_z(z)?;
+    let y = T::ONE + z;
+    let p = c.scaled_e2(T::ONE / y);
+    if p > T::ZERO {
+        Ok((y, p))
+    } else {
+        Err(Error::NoValue {
+            reason: "E(z)^2 is not greater than 0 at this redshift",
+        })
+    }
+}
+
+/// The dimensionless Hubble function `E(z) = H(z) / H0`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `E(z)^2` is not greater than 0 (a closed model with no big bang at
+///   this redshift), or the result is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, e_function};
+/// let c = Cosmology::flat(70.0_f64, 0.25, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(e_function(&c, 0.0), Ok(1.0));
+/// assert_eq!(e_function(&c, 1.0), Ok(2.75_f64.sqrt()));
+/// ```
+pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    let (y, p) = scaled(c, z)?;
+    value(y * y * p.sqrt())
+}
+
+/// The inverse of the dimensionless Hubble function, `1 / E(z)`.
+///
+/// # Errors
+///
+/// As [`e_function`]. A result that underflows is 0, not an error.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
+/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
+/// ```
+pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    let (y, p) = scaled(c, z)?;
+    value(T::ONE / (y * y * p.sqrt()))
+}
+
+/// The Hubble parameter `H(z) = H0 E(z)`, in km/s/Mpc.
+///
+/// # Errors
+///
+/// As [`e_function`].
+///
+/// # Example
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
+/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
+/// ```
+pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    let (y, p) = scaled(c, z)?;
+    value(c.h0() * (y * y * p.sqrt()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{e_function, hubble_parameter, inv_e_function};
+    use crate::error::Error;
+    use crate::model::{Cosmology, DarkEnergy, Radiation};
+
+    #[test]
+    fn exact_values_and_errors() {
+        let eds = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert_eq!(e_function(&eds, 3.0), Ok(8.0));
+        assert_eq!(inv_e_function(&eds, 3.0), Ok(0.125));
+        assert_eq!(hubble_parameter(&eds, 0.0), Ok(70.0));
+        let milne =
+            Cosmology::new(70.0_f32, 0.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert_eq!(e_function(&milne, 4.0), Ok(5.0));
+        for bad in [-1e-9, f64::NAN, f64::INFINITY] {
+            assert!(matches!(
+                e_function(&eds, bad),
+                Err(Error::InvalidInput { name: "z", .. })
+            ));
+        }
+        // No big bang: E(z)^2 is below 0 at z = 1.
+        let bounce = Cosmology::new(70.0_f64, 0.1, 2.0, DarkEnergy::Lambda, Radiation::NONE);
+        assert!(matches!(
+            e_function(&bounce.unwrap(), 1.0),
+            Err(Error::NoValue { .. })
+        ));
+        // Overflow of the result: NoValue. Underflow of the inverse: 0.
+        assert!(matches!(
+            e_function(&eds, 1e300),
+            Err(Error::NoValue { .. })
+        ));
+        assert_eq!(inv_e_function(&eds, 1e300), Ok(0.0));
+    }
+}

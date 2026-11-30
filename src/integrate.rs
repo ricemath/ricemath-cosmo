@@ -1,0 +1,213 @@
+//! The integration rule of the crate: an 8-point Gauss-Legendre rule on sub-intervals, with
+//! bisection where the rule is not exact enough. No allocation: a fixed stack.
+//!
+//! Design point C6 (`PLAN.md`). The rule for one interval `[a, b]` with the middle `m`:
+//!
+//! 1. `whole` is the 8-point rule on `[a, b]`; `halves` is the sum of the 8-point rules on
+//!    `[a, m]` and `[m, b]`; `err = |halves - whole|`.
+//! 2. The interval is accepted with the value `halves` when `err <= tol * |halves|`, or when
+//!    `err <= tol * |first| * (b - a) / (hi - lo)`, where `first` is `halves` of the full
+//!    interval `[lo, hi]`.
+//! 3. Else the two halves are examined in the same way, the left half first.
+//!
+//! `tol` is `2^-39` for `f64` and `2^-17` for `f32`. The error of `halves` is much smaller
+//! than `err` (for a smooth integrand about `err / 2^16`), so the result has an error of a
+//! few units of the machine epsilon. Limits: the stack holds at most [`MAX_DEPTH`] `+ 1`
+//! intervals that wait (an end point where the rule does not converge fills it), one call
+//! examines at most [`MAX_INTERVALS`] intervals, and an interval with no float value
+//! between its ends is not bisected; at a limit the result is [`Error::NoConvergence`].
+//! An integrand value that is not finite gives [`Error::NoValue`].
+
+use crate::error::Error;
+use crate::float::Float;
+use crate::gauss_nodes::{GL8_W, GL8_X};
+
+/// The stack of the rule holds `MAX_DEPTH + 1` intervals. A bisection towards the lower end
+/// of an interval adds one waiting interval for each level, so this is also the largest
+/// number of bisections towards a lower end.
+pub(crate) const MAX_DEPTH: usize = 30;
+
+/// The largest number of intervals that one call examines (each one costs 16 integrand
+/// values).
+pub(crate) const MAX_INTERVALS: u32 = 2000;
+
+/// The tolerance `tol` of the rule: `2^-39` (`f64`) or `2^-17` (`f32`).
+pub(crate) fn tolerance<T: Float>() -> T {
+    if T::MANTISSA_DIGITS == 53 {
+        T::from_f64(1.0 / 549_755_813_888.0)
+    } else {
+        T::from_f64(1.0 / 131_072.0)
+    }
+}
+
+/// The 8-point Gauss-Legendre rule on `[a, b]`.
+fn gl8<T: Float, F: Fn(T) -> T>(f: &F, a: T, b: T) -> T {
+    let center = T::HALF * (a + b);
+    let half = T::HALF * (b - a);
+    let mut sum = T::ZERO;
+    for i in 0..4 {
+        let d = half * T::from_f64(GL8_X[i]);
+        sum = sum + T::from_f64(GL8_W[i]) * (f(center - d) + f(center + d));
+    }
+    sum * half
+}
+
+/// The integral of `f` over `[lo, hi]` (`lo <= hi`, both finite) by the rule of this module.
+///
+/// `lo == hi` gives exactly 0 with no call of `f`.
+///
+/// # Errors
+///
+/// - [`Error::NoValue`]: a value of `f` is NaN or infinite.
+/// - [`Error::NoConvergence`]: a limit of the rule was reached.
+pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T, Error> {
+    if lo == hi {
+        return Ok(T::ZERO);
+    }
+    let tol = tolerance::<T>();
+    let width = hi - lo;
+    let mut stack = [(T::ZERO, T::ZERO, T::ZERO); MAX_DEPTH + 1];
+    stack[0] = (lo, hi, gl8(&f, lo, hi));
+    let mut len = 1;
+    let mut intervals = 0_u32;
+    let mut first = T::ZERO;
+    let mut total = T::ZERO;
+    while len > 0 {
+        len -= 1;
+        let (a, b, whole) = stack[len];
+        let m = T::HALF * (a + b);
+        let left = gl8(&f, a, m);
+        let right = gl8(&f, m, b);
+        let halves = left + right;
+        if !halves.is_finite() || !whole.is_finite() {
+            return Err(Error::NoValue {
+                reason: "the integrand is not finite inside the interval",
+            });
+        }
+        if intervals == 0 {
+            first = halves.abs();
+        }
+        intervals += 1;
+        let err = (halves - whole).abs();
+        if err <= tol * halves.abs() || err <= tol * first * ((b - a) / width) {
+            total = total + halves;
+            continue;
+        }
+        if len + 2 > stack.len() || intervals >= MAX_INTERVALS || m <= a || m >= b {
+            return Err(Error::NoConvergence {
+                reason: "the integration rule reached its bisection or interval limit",
+            });
+        }
+        stack[len] = (m, b, right);
+        stack[len + 1] = (a, m, left);
+        len += 2;
+    }
+    Ok(total)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{MAX_INTERVALS, integrate, tolerance};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    fn close<T: Float>(y: T, want: f64, k: f64) -> bool {
+        Float::abs(y.to_f64() - want) <= k * T::EPSILON.to_f64() * Float::abs(want)
+    }
+
+    #[test]
+    fn tolerances_are_powers_of_two() {
+        assert_eq!(tolerance::<f64>(), libm::pow(2.0, -39.0));
+        assert_eq!(tolerance::<f32>(), libm::powf(2.0, -17.0));
+    }
+
+    #[test]
+    fn polynomials_of_degree_15_are_exact_in_one_step() {
+        // The integral of 16 x^15 over [0, 1] is 1; of x^3 over [-1, 2] it is 15/4.
+        let y = integrate(|x: f64| 16.0 * libm::pow(x, 15.0), 0.0, 1.0).unwrap();
+        assert!(close(y, 1.0, 8.0), "{y}");
+        let y = integrate(|x: f32| x * x * x, -1.0, 2.0).unwrap();
+        assert!(close(y, 3.75, 8.0), "{y}");
+    }
+
+    #[test]
+    fn smooth_integrands_reach_a_few_epsilon() {
+        // exp over [0, 10], 1 / (1 + x^2) over [0, 50], exp(-x) over [0, 30].
+        let want = libm::expm1(10.0);
+        assert!(close(
+            integrate(|x: f64| libm::exp(x), 0.0, 10.0).unwrap(),
+            want,
+            8.0
+        ));
+        assert!(close(
+            integrate(|x: f32| libm::expf(x), 0.0, 10.0).unwrap(),
+            want,
+            8.0
+        ));
+        let want = libm::atan(50.0);
+        assert!(close(
+            integrate(|x: f64| 1.0 / (1.0 + x * x), 0.0, 50.0).unwrap(),
+            want,
+            8.0
+        ));
+        assert!(close(
+            integrate(|x: f32| 1.0 / (1.0 + x * x), 0.0, 50.0).unwrap(),
+            want,
+            8.0
+        ));
+        let want = -libm::expm1(-30.0);
+        assert!(close(
+            integrate(|x: f64| libm::exp(-x), 0.0, 30.0).unwrap(),
+            want,
+            8.0
+        ));
+    }
+
+    #[test]
+    fn a_small_interval_keeps_its_relative_accuracy() {
+        let y = integrate(|x: f64| 1.0 / (1.0 + x), 0.0, 1e-9).unwrap();
+        assert!(close(y, libm::log1p(1e-9), 4.0), "{y}");
+        let y = integrate(|x: f32| 1.0 / (1.0 + x), 0.0, 1e-6).unwrap();
+        assert!(close(y, libm::log1p(f64::from(1e-6_f32)), 4.0), "{y}");
+    }
+
+    #[test]
+    fn an_end_point_with_a_fractional_power_converges() {
+        // The integral of x^2.5 over [0, 1] is 2/7 (the second accept rule ends the bisection).
+        let y = integrate(|x: f64| x * x * libm::sqrt(x), 0.0, 1.0).unwrap();
+        assert!(Float::abs(y - 2.0 / 7.0) < 1e-13, "{y}");
+    }
+
+    #[test]
+    fn empty_interval_and_errors() {
+        assert_eq!(integrate(|_: f64| f64::NAN, 2.0, 2.0), Ok(0.0));
+        assert!(matches!(
+            integrate(|x: f64| if x > 0.5 { f64::NAN } else { 1.0 }, 0.0, 1.0),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            integrate(|x: f64| 1.0 / x, 0.0, 1.0),
+            Err(Error::NoConvergence { .. }) | Err(Error::NoValue { .. })
+        ));
+        // A singular lower end fills the stack: the rule stops at its limit.
+        assert!(matches!(
+            integrate(|x: f64| 1.0 / (x * x), 0.0, 1.0),
+            Err(Error::NoConvergence { .. })
+        ));
+        // A step function: the rule bisects down to the float resolution at the step. The
+        // work stays inside the limit, and a value, when there is one, is correct.
+        let calls = core::cell::Cell::new(0_u32);
+        let r = integrate(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                if x < 1.0 / 3.0 { 0.0 } else { 1.0 }
+            },
+            0.0,
+            1.0,
+        );
+        assert!(calls.get() <= 16 * MAX_INTERVALS + 8);
+        if let Ok(v) = r {
+            assert!(Float::abs(v - 2.0 / 3.0) < 1e-12, "{v}");
+        }
+    }
+}

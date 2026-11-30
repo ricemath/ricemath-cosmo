@@ -1,0 +1,387 @@
+//! The cosmological model: checked parameters and the scaled Hubble function.
+//!
+//! Design points C2 to C5 of `PLAN.md`. A [`Cosmology`] is made by [`Cosmology::flat`] (the
+//! dark energy density is derived, the curvature is 0) or [`Cosmology::new`] (the curvature is
+//! derived). The dark energy model is a [`DarkEnergy`] value; the radiation comes from the
+//! temperature of the cosmic microwave background and the number of massless neutrino
+//! species ([`Radiation`]).
+
+use crate::constants::{NEUTRINO_DENSITY_PER_PHOTON_DENSITY, PHOTON_DENSITY_H2_PER_K4};
+use crate::error::{Error, check_finite, check_non_negative, check_positive};
+use crate::float::Float;
+
+/// The equation of state of the dark energy, `w = pressure / (density c^2)`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum DarkEnergy<T> {
+    /// A cosmological constant: `w = -1` (LCDM). The density does not change.
+    Lambda,
+    /// A constant `w` (wCDM). The density changes as `(1 + z)^(3 (1 + w))`.
+    ConstantW {
+        /// The equation of state. Finite.
+        w: T,
+    },
+    /// The linear form `w(a) = w0 + wa (1 - a)` in the scale factor `a = 1 / (1 + z)` (w0wa,
+    /// also named CPL). The density changes as
+    /// `(1 + z)^(3 (1 + w0 + wa)) exp(-3 wa z / (1 + z))`.
+    W0Wa {
+        /// The equation of state today. Finite.
+        w0: T,
+        /// The change of the equation of state with `1 - a`. Finite.
+        wa: T,
+    },
+}
+
+/// The radiation content: photons of a black body and massless neutrinos.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Radiation<T> {
+    /// The temperature of the cosmic microwave background today, in K. Finite and at least 0.
+    pub t_cmb0: T,
+    /// The effective number of massless neutrino species. Finite and at least 0.
+    pub n_eff: T,
+}
+
+impl<T: Float> Radiation<T> {
+    /// No radiation: temperature 0 and no neutrinos.
+    pub const NONE: Self = Self {
+        t_cmb0: T::ZERO,
+        n_eff: T::ZERO,
+    };
+
+    /// Photons of temperature `t_cmb0` (K) and `n_eff` massless neutrino species.
+    pub fn new(t_cmb0: T, n_eff: T) -> Self {
+        Self { t_cmb0, n_eff }
+    }
+}
+
+/// A Friedmann-Lemaitre-Robertson-Walker model with checked parameters.
+///
+/// The density parameters are fractions of the critical density today. They obey
+/// `om0 + ode0 + ogamma0 + onu0 + ok0 = 1`.
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(c.ode0(), 0.7);
+/// assert_eq!(c.ok0(), 0.0);
+/// assert!(Cosmology::flat(-70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).is_err());
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Cosmology<T> {
+    h0: T,
+    om0: T,
+    ode0: T,
+    ogamma0: T,
+    onu0: T,
+    ok0: T,
+    dark_energy: DarkEnergy<T>,
+    radiation: Radiation<T>,
+    flat: bool,
+}
+
+/// Checks the inputs that both constructors share and returns `(ogamma0, onu0)`.
+fn checked_radiation<T: Float>(
+    h0: T,
+    om0: T,
+    dark_energy: DarkEnergy<T>,
+    radiation: Radiation<T>,
+) -> Result<(T, T), Error> {
+    check_positive("h0", h0)?;
+    check_non_negative("om0", om0)?;
+    match dark_energy {
+        DarkEnergy::Lambda => {}
+        DarkEnergy::ConstantW { w } => check_finite("w", w)?,
+        DarkEnergy::W0Wa { w0, wa } => {
+            check_finite("w0", w0)?;
+            check_finite("wa", wa)?;
+        }
+    }
+    check_non_negative("t_cmb0", radiation.t_cmb0)?;
+    check_non_negative("n_eff", radiation.n_eff)?;
+    // ogamma0 = K T^4 / h0^2, computed as K (T^2 / h0)^2 so that f32 does not underflow.
+    let r = radiation.t_cmb0 * radiation.t_cmb0 / h0;
+    let ogamma0 = T::from_f64(PHOTON_DENSITY_H2_PER_K4) * r * r;
+    let onu0 = radiation.n_eff * T::from_f64(NEUTRINO_DENSITY_PER_PHOTON_DENSITY) * ogamma0;
+    if !(ogamma0 + onu0).is_finite() {
+        return Err(Error::InvalidInput {
+            name: "t_cmb0",
+            reason: "the radiation density is not a finite value of the type",
+        });
+    }
+    Ok((ogamma0, onu0))
+}
+
+impl<T: Float> Cosmology<T> {
+    /// A flat model: the curvature is 0 and the dark energy density is derived,
+    /// `ode0 = 1 - om0 - ogamma0 - onu0`.
+    ///
+    /// `h0` is the Hubble constant in km/s/Mpc, `om0` the matter density parameter today.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] with the name of the input: `h0` not finite or not greater
+    /// than 0; `om0`, `t_cmb0` or `n_eff` not finite or below 0; `w`, `w0` or `wa` not
+    /// finite; `om0` when `om0` plus the radiation density is above 1 (the derived dark
+    /// energy density would be below 0).
+    pub fn flat(
+        h0: T,
+        om0: T,
+        dark_energy: DarkEnergy<T>,
+        radiation: Radiation<T>,
+    ) -> Result<Self, Error> {
+        let (ogamma0, onu0) = checked_radiation(h0, om0, dark_energy, radiation)?;
+        let ode0 = T::ONE - om0 - (ogamma0 + onu0);
+        if ode0.is_nan() || ode0 < T::ZERO {
+            return Err(Error::InvalidInput {
+                name: "om0",
+                reason: "flat model: om0 plus the radiation density must be at most 1",
+            });
+        }
+        Ok(Self {
+            h0,
+            om0,
+            ode0,
+            ogamma0,
+            onu0,
+            ok0: T::ZERO,
+            dark_energy,
+            radiation,
+            flat: true,
+        })
+    }
+
+    /// A model with a given dark energy density parameter `ode0`: the curvature is derived,
+    /// `ok0 = 1 - om0 - ode0 - ogamma0 - onu0` (above 0: open; below 0: closed).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] with the name of the input, as [`Cosmology::flat`]; `ode0`
+    /// not finite or below 0.
+    pub fn new(
+        h0: T,
+        om0: T,
+        ode0: T,
+        dark_energy: DarkEnergy<T>,
+        radiation: Radiation<T>,
+    ) -> Result<Self, Error> {
+        let (ogamma0, onu0) = checked_radiation(h0, om0, dark_energy, radiation)?;
+        check_non_negative("ode0", ode0)?;
+        let ok0 = T::ONE - om0 - ode0 - (ogamma0 + onu0);
+        Ok(Self {
+            h0,
+            om0,
+            ode0,
+            ogamma0,
+            onu0,
+            ok0,
+            dark_energy,
+            radiation,
+            flat: false,
+        })
+    }
+
+    /// The Hubble constant, in km/s/Mpc.
+    pub fn h0(&self) -> T {
+        self.h0
+    }
+
+    /// The matter density parameter today.
+    pub fn om0(&self) -> T {
+        self.om0
+    }
+
+    /// The dark energy density parameter today.
+    pub fn ode0(&self) -> T {
+        self.ode0
+    }
+
+    /// The photon density parameter today, from the temperature `t_cmb0`.
+    pub fn ogamma0(&self) -> T {
+        self.ogamma0
+    }
+
+    /// The density parameter of the massless neutrinos today:
+    /// `n_eff (7/8) (4/11)^(4/3) ogamma0`.
+    pub fn onu0(&self) -> T {
+        self.onu0
+    }
+
+    /// The radiation density parameter today: `ogamma0 + onu0`.
+    pub fn or0(&self) -> T {
+        self.ogamma0 + self.onu0
+    }
+
+    /// The curvature density parameter today. It is exactly 0 for a model made by
+    /// [`Cosmology::flat`].
+    pub fn ok0(&self) -> T {
+        self.ok0
+    }
+
+    /// The dark energy model.
+    pub fn dark_energy(&self) -> DarkEnergy<T> {
+        self.dark_energy
+    }
+
+    /// The radiation input (temperature and neutrino number).
+    pub fn radiation(&self) -> Radiation<T> {
+        self.radiation
+    }
+
+    /// True for a model made by [`Cosmology::flat`].
+    pub fn is_flat(&self) -> bool {
+        self.flat
+    }
+
+    /// The dark energy term of [`Cosmology::scaled_e2`] divided by `ode0`:
+    /// `a^4 rho_de(a) / rho_de(1)`, that is `a^4`, `a^(1 - 3 w)` or
+    /// `a^(1 - 3 (w0 + wa)) exp(-3 wa (1 - a))`. Design point C5.
+    pub(crate) fn dark_energy_term(&self, a: T) -> T {
+        let three = T::from_f64(3.0);
+        match self.dark_energy {
+            DarkEnergy::Lambda => {
+                let a2 = a * a;
+                a2 * a2
+            }
+            DarkEnergy::ConstantW { w } => a.powf(T::ONE - three * w),
+            DarkEnergy::W0Wa { w0, wa } => {
+                a.powf(T::ONE - three * (w0 + wa)) * (-three * wa * (T::ONE - a)).exp()
+            }
+        }
+    }
+
+    /// The scaled square of the Hubble function, `P(a) = a^4 E^2` at the scale factor
+    /// `a = 1 / (1 + z)`:
+    /// `P(a) = or0 + om0 a + ok0 a^2 + ode0 a^4 rho_de(a) / rho_de(1)`. Design point C5.
+    /// Every term is bounded for `0 < a <= 1`, so the form does not overflow at a large
+    /// redshift. A model with no dark energy does not compute the dark energy term.
+    pub(crate) fn scaled_e2(&self, a: T) -> T {
+        let p = self.or0() + a * (self.om0 + a * self.ok0);
+        if self.ode0 == T::ZERO {
+            p
+        } else {
+            p + self.ode0 * self.dark_energy_term(a)
+        }
+    }
+
+    /// The Hubble distance `c / H0`, in Mpc.
+    pub(crate) fn hubble_distance_mpc(&self) -> T {
+        T::from_f64(crate::constants::SPEED_OF_LIGHT_KM_S) / self.h0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Cosmology, DarkEnergy, Radiation};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    fn name(r: Result<Cosmology<f64>, Error>) -> &'static str {
+        match r {
+            Err(Error::InvalidInput { name, .. }) => name,
+            _ => "",
+        }
+    }
+
+    #[test]
+    fn flat_and_curved_sums() {
+        let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert_eq!((c.ode0(), c.ok0(), c.or0()), (0.7, 0.0, 0.0));
+        assert!(c.is_flat());
+        let c = Cosmology::new(70.0_f64, 0.25, 0.5, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert_eq!((c.ode0(), c.ok0()), (0.5, 0.25));
+        assert!(!c.is_flat());
+        let c = Cosmology::flat(
+            67.5_f64,
+            0.31,
+            DarkEnergy::Lambda,
+            Radiation::new(2.725, 3.046),
+        )
+        .unwrap();
+        assert!(c.ogamma0() > 5.3e-5 && c.ogamma0() < 5.5e-5);
+        assert!(Float::abs(c.onu0() / c.ogamma0() - 3.046 * 0.22710731766023895) < 1e-15);
+        assert!(Float::abs(c.om0() + c.ode0() + c.or0() - 1.0) < 1e-15);
+        assert_eq!(c.radiation().n_eff, 3.046);
+        assert_eq!(c.h0(), 67.5);
+        assert_eq!(c.dark_energy(), DarkEnergy::Lambda);
+    }
+
+    #[test]
+    fn bad_inputs_name_the_input() {
+        let l = DarkEnergy::Lambda;
+        let n = Radiation::NONE;
+        assert_eq!(name(Cosmology::flat(0.0, 0.3, l, n)), "h0");
+        assert_eq!(name(Cosmology::flat(f64::NAN, 0.3, l, n)), "h0");
+        assert_eq!(name(Cosmology::flat(70.0, -0.1, l, n)), "om0");
+        assert_eq!(name(Cosmology::flat(70.0, 1.5, l, n)), "om0");
+        assert_eq!(name(Cosmology::new(70.0, 0.3, -0.7, l, n)), "ode0");
+        assert_eq!(name(Cosmology::new(70.0, 0.3, f64::INFINITY, l, n)), "ode0");
+        assert_eq!(
+            name(Cosmology::flat(70.0, 0.3, l, Radiation::new(-1.0, 3.0))),
+            "t_cmb0"
+        );
+        assert_eq!(
+            name(Cosmology::flat(70.0, 0.3, l, Radiation::new(2.7, f64::NAN))),
+            "n_eff"
+        );
+        assert_eq!(
+            name(Cosmology::flat(
+                70.0,
+                0.3,
+                DarkEnergy::ConstantW { w: f64::NAN },
+                n
+            )),
+            "w"
+        );
+        assert_eq!(
+            name(Cosmology::flat(
+                70.0,
+                0.3,
+                DarkEnergy::W0Wa {
+                    w0: -1.0,
+                    wa: f64::INFINITY
+                },
+                n
+            )),
+            "wa"
+        );
+        assert_eq!(
+            name(Cosmology::flat(
+                70.0,
+                0.3,
+                DarkEnergy::W0Wa {
+                    w0: f64::NAN,
+                    wa: 0.0
+                },
+                n
+            )),
+            "w0"
+        );
+        assert!(Cosmology::flat(70.0_f32, 0.3, l_f32(), Radiation::new(1e12, 0.0)).is_err());
+    }
+
+    fn l_f32() -> DarkEnergy<f32> {
+        DarkEnergy::Lambda
+    }
+
+    #[test]
+    fn scaled_e2_is_one_today_and_the_models_agree() {
+        let r = Radiation::new(2.725_f64, 3.046);
+        let lcdm = Cosmology::flat(67.5, 0.31, DarkEnergy::Lambda, r).unwrap();
+        let wcdm = Cosmology::flat(67.5, 0.31, DarkEnergy::ConstantW { w: -1.0 }, r).unwrap();
+        let cpl = Cosmology::flat(67.5, 0.31, DarkEnergy::W0Wa { w0: -1.0, wa: 0.0 }, r).unwrap();
+        assert!(Float::abs(lcdm.scaled_e2(1.0) - 1.0) < 4.0 * f64::EPSILON);
+        for a in [1.0, 0.5, 0.01, 1e-6] {
+            let p = lcdm.scaled_e2(a);
+            assert!(Float::abs(wcdm.scaled_e2(a) - p) <= 4.0 * f64::EPSILON * p);
+            assert!(Float::abs(cpl.scaled_e2(a) - p) <= 4.0 * f64::EPSILON * p);
+        }
+        let matter = Cosmology::flat(
+            70.0_f64,
+            1.0,
+            DarkEnergy::ConstantW { w: 2.0 },
+            Radiation::NONE,
+        );
+        assert_eq!(matter.unwrap().scaled_e2(0.0), 0.0);
+        assert_eq!(lcdm.hubble_distance_mpc(), 299792.458 / 67.5);
+    }
+}

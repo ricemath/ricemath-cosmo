@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: luminosity_distance
+module: distance
+status: implemented
+row: seed
+functions: [luminosity_distance, angular_diameter_distance]
+signatures: |
+  pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the luminosity distance D_L(z) and the angular diameter distance D_A(z), in Mpc"
+fixture: values.tsv luminosity_distance
+formula: "D_L = (1 + z) D_M, D_A = D_M / (1 + z), D_M = D_H chi S(ok0 chi^2), S(u) = sinh(sqrt(u)) / sqrt(u) for u > 0, 1 for u = 0, sin(sqrt(-u)) / sqrt(-u) for u < 0 (design point C8)"
+range_note: "z finite and at least 0; NoValue as comoving_distance, and at or beyond the antipode of a closed model (sqrt(-u) >= pi); rows luminosity_distance and angular_diameter_distance"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/distance.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/distance.rs
+  - route: P
+    what: "D_L = (1 + z)^2 D_A; both are 0 at z = 0; D_L rises with z where the fixture says so (mono column); the curved result tends to the flat result as the curvature tends to 0 (twin column)"
+    test: tests/distance.rs
+types: [f32, f64]

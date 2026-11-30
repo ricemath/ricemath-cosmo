@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: lookback_time
+module: time
+status: planned
+row: LOOKBACK-TIME-AND-AGE
+functions: [hubble_time, lookback_time]
+signatures: |
+  pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
+  pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the Hubble time 1 / H0 and the lookback time to z, in Gyr"
+fixture: values.tsv lookback_time
+formula: "t_H = HUBBLE_TIME_GYR_KM_S_MPC / h0; t_L(z) = t_H * integral from 0 to z of dz' / ((1 + z') E(z')) = t_H * integral from 0 to ln(1+z) of a^2 / sqrt(P(a)) dx, a = exp(-x)"
+range_note: "z finite and at least 0; NoValue where P(a) <= 0 between 0 and z; NoConvergence at a limit of the integration rule; rows lookback_time (z) and hubble_time (model only: z is '-')"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/time.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/time.rs
+  - route: P
+    what: "t_L(0) = 0 exactly; t_L(z) is below age(0) and rises with z (mono column); the twin column; age(0) - t_L(z) = age(z) (in tests/time.rs)"
+    test: tests/time.rs
+types: [f32, f64]

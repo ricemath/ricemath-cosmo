@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: distance_between
+module: transverse
+status: planned
+row: TRANSVERSE-DISTANCE-AND-DISTANCE-BETWEEN
+functions: [comoving_distance_between, angular_diameter_distance_between]
+signatures: |
+  pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+  pub fn angular_diameter_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+summary: "the comoving distance and the angular diameter distance between two redshifts z1 <= z2, in Mpc"
+fixture: values.tsv comoving_distance_between
+formula: "D_C12 = D_H chi12, chi12 = integral from z1 to z2 of dz / E(z); D_A12 = D_H chi12 S(ok0 chi12^2) / (1 + z2)"
+range_note: "z1 and z2 finite and at least 0, z2 >= z1 (else InvalidInput z1 or z2); z1 = z2 gives 0; NoValue as transverse_comoving_distance; 9 pairs per model (columns z and z2); rows comoving_distance_between and angular_diameter_distance_between"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/transverse.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/transverse.rs
+  - route: P
+    what: "z1 = 0 gives comoving_distance(z2) and angular_diameter_distance(z2); D_C12(z1, z2) + D_C12(z2, z3) = D_C12(z1, z3); the twin column"
+    test: tests/transverse.rs
+types: [f32, f64]

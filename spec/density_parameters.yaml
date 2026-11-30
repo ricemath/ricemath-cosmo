@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: density_parameters
+module: density
+status: planned
+row: DENSITY-PARAMETERS-AND-DARK-ENERGY
+functions: [omega_matter, omega_dark_energy, omega_photon, omega_neutrino, omega_curvature]
+signatures: |
+  pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the density parameters at z: each density divided by the critical density at z"
+fixture: values.tsv omega_matter
+formula: "Om(z) = om0 a / P, Ogamma(z) = ogamma0 / P, Onu(z) = onu0 / P, Ok(z) = ok0 a^2 / P, Ode(z) = ode0 d(a) / P, with a = 1 / (1 + z), P(a) = a^4 E(z)^2 and d(a) the dark energy term of P (design point C5)"
+range_note: "z finite and at least 0 (else InvalidInput z); NoValue where P(a) <= 0; fixtures: 24 models, 15 redshifts from 0 to 1e10 (f32: to 1e9); rows omega_matter, omega_dark_energy, omega_photon, omega_neutrino, omega_curvature"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/density.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/density.rs
+  - route: P
+    what: "the five values add to 1; each value at z = 0 is the parameter of the model; the mono and twin columns of the fixture (tests/common/)"
+    test: tests/density.rs
+types: [f32, f64]

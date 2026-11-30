@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: redshift_at_distance
+module: inverse
+status: planned
+row: REDSHIFT-FROM-DISTANCE
+functions: [redshift_at_comoving_distance, redshift_at_luminosity_distance, redshift_at_distance_modulus]
+signatures: |
+  pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+  pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+  pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+summary: "the redshift at which the comoving distance, the luminosity distance or the distance modulus has a given value"
+fixture: inverse.tsv redshift_at_comoving_distance
+formula: "the z >= 0 with D_C(z) = value, D_L(z) = value, or 5 log10(D_L(z) / Mpc) + 25 = value; a bracketing solver on the forward function (design point C10)"
+range_note: "value finite and at least 0 (the modulus: finite), else InvalidInput value; value 0 gives 0; NoValue when no redshift from 0 to 1e12 has the value; the bound of a row is k eps (|z| + |value / (d value / dz)|) with k = 256 for every row (not measured in the seed)"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), inverse.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/inverse.rs
+  - route: X
+    what: "none in the generator for the inverse functions: the round trip through the forward function of the crate, whose own route X is in its spec"
+    test: tests/inverse.rs
+  - route: P
+    what: "the forward function at the result gives the value again (round trip, within the bound of the fixture row); the result rises with the value"
+    test: tests/inverse.rs
+types: [f32, f64]

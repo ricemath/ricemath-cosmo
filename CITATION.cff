@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-cosmo"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "FLRW cosmology for f32 and f64: the Hubble function, comoving, luminosity and angular diameter distances, comoving volume, lookback time and age for LCDM, wCDM and w0wa models with radiation."

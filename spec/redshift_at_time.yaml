@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: redshift_at_time
+module: inverse_time
+status: planned
+row: REDSHIFT-FROM-TIME
+functions: [redshift_at_lookback_time, redshift_at_age]
+signatures: |
+  pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+  pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+summary: "the redshift at which the lookback time or the age has a given value, in Gyr"
+fixture: inverse.tsv redshift_at_lookback_time
+formula: "the z >= 0 with t_L(z) = value, or with t(z) = value; the bracketing solver of src/inverse.rs on the forward function"
+range_note: "value finite and at least 0 (age: greater than 0), else InvalidInput value; lookback time 0 gives 0; NoValue when no redshift from 0 to 1e12 has the value (a lookback time above the age today; an age above the age today); bound k eps (|z| + |value / (d value / dz)|), k = 256"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), inverse.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/inverse_time.rs
+  - route: X
+    what: "none in the generator for the inverse functions: the round trip through the forward function of the crate, whose own route X is in its spec"
+    test: tests/inverse_time.rs
+  - route: P
+    what: "the forward function at the result gives the value again (round trip, within the bound of the fixture row); redshift_at_lookback_time rises and redshift_at_age falls with the value"
+    test: tests/inverse_time.rs
+types: [f32, f64]

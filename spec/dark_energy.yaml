@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: dark_energy
+module: density
+status: planned
+row: DENSITY-PARAMETERS-AND-DARK-ENERGY
+functions: [dark_energy_density_scale, dark_energy_w]
+signatures: |
+  pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the dark energy density at z divided by its value today, and the equation of state at z"
+fixture: values.tsv dark_energy_density_scale
+formula: "rho_de(z) / rho_de(0) = 1 (Lambda), (1+z)^(3 (1+w)) (constant w), (1+z)^(3 (1+w0+wa)) exp(-3 wa z / (1+z)) (w0, wa); w(z) = -1, w, w0 + wa z / (1+z)"
+range_note: "z finite and at least 0; the functions do not use E(z), so they have a value also where P(a) <= 0; NoValue when the scale is not a finite value of the type; rows dark_energy_density_scale and dark_energy_w"
+citations:
+  - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+    locator: "missing"
+    read: none
+  - source: "Chevallier and Polarski (2001) and Linder (2003): the form w(a) = w0 + wa (1 - a)"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound of the fixture header"
+    test: tests/density.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of the integral over z and the formula in numpy float64, the x column; check as in the fixture header"
+    test: tests/density.rs
+  - route: P
+    what: "both are exactly 1 and -1 for Lambda; scale(0) = 1; ConstantW with w = -1 and W0Wa with (-1, 0) give the Lambda values (twin column); the mono column"
+    test: tests/density.rs
+types: [f32, f64]

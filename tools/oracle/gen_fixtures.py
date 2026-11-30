@@ -1,0 +1,493 @@
+"""Write the fixtures of tests/fixtures/, their MANIFEST and src/generated/gauss.rs.
+
+Run from the repository root (needs mpmath, numpy and scipy; the gate does not run this file):
+
+    nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
+
+Route O: mpmath.quad of the defining integrals at DPS digits, in x = ln(1 + z) (models.py).
+Route S: the same integrals over the scale factor a with a different split; closed forms
+(2F1, asinh) where a model has them. The run fails when O and S differ.
+Route X: scipy.integrate.quad in float64 on the integrals over z, a coarse check.
+The tolerance factor k of each row comes from the float mirror of the methods (mirror.py).
+Nothing here calls the crate. There is no independent cosmology package in this generator.
+"""
+
+import argparse
+import hashlib
+import math
+import os
+import re
+import sys
+import time
+import warnings
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import mpmath  # noqa: E402
+import numpy as np  # noqa: E402
+import scipy  # noqa: E402
+from mpmath import mp, mpf  # noqa: E402
+from scipy import integrate as si  # noqa: E402
+
+import mirror as M  # noqa: E402
+import models as O  # noqa: E402
+
+GENERATOR_VERSION = "1.0"
+DPS = 60
+OS_TOL = mpf(10) ** -40          # routes O and S must agree within this (relative)
+X_DROP = 1e-9                    # an x value farther than this (relative to scale) is dropped
+K_FLOOR, K_INVERSE = 16, 256
+EPS = {"f64": 2.0**-52, "f32": 2.0**-23}
+DT = {"f64": np.float64, "f32": np.float32}
+RANGE = {"f64": (1e-290, 1e290), "f32": (1e-30, 1e30)}
+
+POINT = ["e_function", "inv_e_function", "hubble_parameter", "omega_matter", "omega_dark_energy",
+         "omega_photon", "omega_neutrino", "omega_curvature", "critical_density",
+         "dark_energy_density_scale", "dark_energy_w"]
+INTEGRAL = ["comoving_distance", "transverse_comoving_distance", "luminosity_distance",
+            "angular_diameter_distance", "lookback_time", "age", "comoving_volume",
+            "differential_comoving_volume", "distance_modulus", "proper_kpc_per_arcmin",
+            "comoving_kpc_per_arcmin"]
+NO_Z = ["hubble_distance", "hubble_time"]
+BETWEEN = ["comoving_distance_between", "angular_diameter_distance_between"]
+INVERSE = ["redshift_at_comoving_distance", "redshift_at_luminosity_distance",
+           "redshift_at_distance_modulus", "redshift_at_lookback_time", "redshift_at_age"]
+INVERSE_OF = {"redshift_at_comoving_distance": "comoving_distance",
+              "redshift_at_luminosity_distance": "luminosity_distance",
+              "redshift_at_distance_modulus": "distance_modulus",
+              "redshift_at_lookback_time": "lookback_time", "redshift_at_age": "age"}
+
+
+def fmt(v):
+    if v is None:
+        return "-"
+    v = float(v)
+    if math.isnan(v):
+        return "nan"
+    if math.isinf(v):
+        return "inf" if v > 0 else "-inf"
+    return repr(v)
+
+
+def dec(v):
+    return "-" if v is None else mpmath.nstr(v, 30)
+
+
+def pow2ceil(v):
+    return 1 if v <= 1 else 2 ** math.ceil(math.log2(v))
+
+
+def round_up_2(v):
+    """v rounded up to 2 significant digits (0 stays 0)."""
+    if v == 0:
+        return 0.0
+    e = math.floor(math.log10(v)) - 1
+    return float(f"{math.ceil(v / 10**e) * 10**e:.1e}")
+
+
+def rel(a, b):
+    return abs(a - b) / abs(a) if a != 0 else abs(b)
+
+
+class XMirror(M.Mirror):
+    """The float64 mirror with its three integrals replaced by scipy.integrate.quad on the
+    integrals over z (route X)."""
+
+    def _e(self, t):
+        y = 1.0 + t
+        p = float(self.p(np.float64(1.0 / y)))
+        return y * y * math.sqrt(p) if p > 0 else math.nan
+
+    def _quad(self, f, lo, hi):
+        if lo == hi:
+            return np.float64(0.0)
+        v = si.quad(f, float(lo), float(hi), epsabs=0.0, epsrel=1e-13, limit=400)[0]
+        if not math.isfinite(v):
+            raise M.NoValue
+        return np.float64(v)
+
+    def chi(self, z):
+        return self._quad(lambda t: 1.0 / self._e(t), 0.0, z)
+
+    def chi_between(self, z1, z2):
+        return self._quad(lambda t: 1.0 / self._e(t), z1, z2)
+
+    def lookback_ratio(self, z):
+        return self._quad(lambda t: 1.0 / ((1.0 + t) * self._e(t)), 0.0, z)
+
+    def age_ratio(self, z):
+        if not self.age_is_finite():
+            raise M.NoValue
+        return self._quad(lambda t: 1.0 / ((1.0 + t) * self._e(t)), z, math.inf)
+
+
+def call(f, *args):
+    """A mirror value, or None when the mirror gives no value."""
+    try:
+        with np.errstate(all="ignore"):
+            v = f(*args)
+    except (M.NoValue, M.NoConvergence):
+        return None
+    return None if v is None or not np.isfinite(v) else float(v)
+
+
+def scale_of(name, o, orc, z):
+    """The scale of the bound k * eps * scale of one row (the RULES text explains each)."""
+    a = abs(o)
+    if name == "distance_modulus":
+        return max(a, mpf(1))
+    if name == "omega_curvature" and orc.kind != "flat":
+        y = 1 + z
+        return max(a, (1 / y) ** 2 / orc.p(1 / y))
+    if name == "omega_dark_energy" and orc.kind == "flat" and orc.ode0 > 0:
+        return a * max(mpf(1), 1 / orc.ode0)
+    if name in ("e_function", "inv_e_function", "hubble_parameter", "critical_density") \
+            or name.startswith("omega_"):
+        # cancellation in P(a): the sum of the sizes of its terms over P
+        y = 1 + z
+        b = 1 / y
+        terms = orc.or0 + orc.om0 * b + abs(orc.ok0) * b * b
+        if orc.ode0 != 0:
+            terms += orc.ode0 * orc.de_term(b)
+        return a * max(mpf(1), terms / orc.p(b))
+    return a
+
+
+def model_rows(kind, notes):
+    """All rows of one kind: (model rows, value rows, inverse rows)."""
+    T = DT[kind]
+    eps = EPS[kind]
+    lo_range, hi_range = RANGE[kind]
+
+    def rnd(v):
+        return None if v is None else float(T(float(v)))
+
+    consts = {k: float(v) for k, v in O.constants().items()}
+    gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
+    zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32)]
+    zs = [mpf(z) for z in zs_f]
+    params, oracles, mirrors, xmirrors = {}, {}, {}, {}
+    values = {}       # (function, model, z index or None, z2 index or None) -> dict
+    order = []
+    dropped, x_dropped, os_max = 0, 0, mpf(0)
+    for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
+        p = (mkind, rnd(h0), rnd(om0), rnd(ode0), rnd(t_cmb0), rnd(n_eff), de, rnd(w0), rnd(wa))
+        params[mid] = p
+        orc = oracles[mid] = O.Oracle(*p)
+        mir = mirrors[mid] = M.Mirror(T, consts, gl, *p)
+        xm = xmirrors[mid] = XMirror(np.float64, consts, gl, *p)
+        chi, look, age, segs = orc.base_o(zs)
+        chi_s, look_s, age_s, segs_s = orc.base_s(zs)
+        seg_pairs = [(None if u is None else u[n], None if v is None else v[n])
+                     for n in (0, 1) for u, v in zip(segs[1:], segs_s[1:])]
+        for name, a, b in (("chi", chi, chi_s), ("lookback", look, look_s), ("age", age, age_s),
+                           ("segment", [u for u, _ in seg_pairs], [v for _, v in seg_pairs])):
+            for i, (u, v) in enumerate(zip(a, b)):
+                if (u is None) != (v is None):
+                    raise SystemExit(f"{kind} {mid} {name} {i}: O and S differ in validity")
+                if u is not None:
+                    d = rel(u, v)
+                    os_max = max(os_max, d)
+                    if d > OS_TOL:
+                        raise SystemExit(f"{kind} {mid} {name} {i}: O and S differ by {d}")
+        for i, z in enumerate(zs):
+            cf = orc.closed_forms(z)
+            if cf is None:
+                continue
+            for name, u, v in (("chi", chi[i], cf[0]), ("lookback", look[i], cf[1]),
+                               ("age", age[i], cf[2])):
+                if v is None or u is None:
+                    if (v is None) != (u is None):
+                        raise SystemExit(f"{kind} {mid} {name}: closed form validity differs")
+                    continue
+                d = abs(u - v) / max(abs(v), mpf(10) ** -30 * (1 + abs(z)))
+                if d > mpf(10) ** -35:
+                    raise SystemExit(f"{kind} {mid} {name} z={zs_f[i]}: closed form differs by {d}")
+        mf, xf = mir.functions(), xm.functions()
+
+        def add(name, zi, z2i, o, sc):
+            if o is not None and o != 0 and not lo_range < abs(o) < hi_range:
+                return False
+            y = call(mf[name], *[T(zs_f[j]) for j in (zi, z2i) if j is not None])
+            x = call(xf[name], *[np.float64(zs_f[j]) for j in (zi, z2i) if j is not None])
+            values[(name, mid, zi, z2i)] = {"o": o, "scale": sc, "y": y, "x": x}
+            order.append((name, mid, zi, z2i))
+            return True
+
+        for i, z in enumerate(zs):
+            pv = orc.point_values(z)
+            iv = orc.integral_values(z, chi[i], look[i], age[i])
+            for name in POINT + INTEGRAL:
+                o = pv[name] if name in pv else iv[name]
+                sc = None if o is None else scale_of(name, o, orc, z)
+                if not add(name, i, None, o, sc):
+                    dropped += 1
+        add("hubble_distance", None, None, orc.dh, orc.dh)
+        add("hubble_time", None, None, orc.th, orc.th)
+        for i, j in O.Z_PAIRS:
+            part = [segs[n] for n in range(i + 1, j + 1)]
+            chi12 = None if any(u is None for u in part) else sum((u[0] for u in part), mpf(0))
+            bv = orc.between_values(zs[j], chi12)
+            x1, x2 = mp.log1p(zs[i]), mp.log1p(zs[j])
+            for name in BETWEEN:
+                o = bv[name]
+                sc = None if o is None else (abs(o) * (x1 + x2) / (x2 - x1) if j != i else mpf(0))
+                if not add(name, i, j, o, sc):
+                    dropped += 1
+        orc.grid = (chi, look, age)
+    # --- checks of the mirror, the factor k, the x values, mono, the twin bands -------------
+    kmax = {}
+    for key in order:
+        name, mid = key[0], key[1]
+        v = values[key]
+        o, y = v["o"], v["y"]
+        if (o is None) != (y is None):
+            raise SystemExit(f"{kind} {key}: oracle {o} but the float mirror gives {y}")
+        if o is None:
+            v["x"] = None
+            continue
+        sc = v["scale"]
+        if sc == 0:
+            if y != 0:
+                raise SystemExit(f"{kind} {key}: the oracle is 0 but the mirror gives {y}")
+            err = 0.0
+        else:
+            err = float(abs(mpf(y) - o) / (eps * sc))
+        v["err"] = err
+        kmax[(name, mid)] = max(kmax.get((name, mid), 0.0), err)
+        if v["x"] is not None and abs(mpf(v["x"]) - o) > X_DROP * (sc if sc != 0 else 1):
+            v["x"] = None
+            x_dropped += 1
+    worst = {}
+    for (name, mid), e in kmax.items():
+        if e > worst.get(name, (0.0, ""))[0]:
+            worst[name] = (e, mid)
+    mono = {}
+    for name in POINT + INTEGRAL:
+        for mid in oracles:
+            seq = [values[(name, mid, i, None)]["o"] for i in range(len(zs))
+                   if (name, mid, i, None) in values]
+            seq = [s for s in seq if s is not None]
+            if len(seq) >= 3 and all(b > a for a, b in zip(seq, seq[1:])):
+                mono[(name, mid)] = "up"
+            elif len(seq) >= 3 and all(b < a for a, b in zip(seq, seq[1:])):
+                mono[(name, mid)] = "down"
+    bands = {}
+    for mid, *_rest, twin in O.MODELS:
+        if twin is None:
+            continue
+        worst_d = mpf(0)
+        for key in order:
+            if key[1] != mid:
+                continue
+            a, b = values[key], values.get((key[0], twin) + key[2:])
+            if b is None or a["o"] is None or b["o"] is None:
+                continue
+            d = abs(a["o"] - b["o"])
+            if a["scale"] == 0:
+                if d != 0:
+                    raise SystemExit(f"{kind} {key}: twin differs at scale 0")
+                continue
+            worst_d = max(worst_d, d / a["scale"])
+        if mid in O.EXACT_TWINS:
+            if worst_d > mpf(10) ** -45:
+                raise SystemExit(f"{kind} {mid}: exact twin differs by {worst_d}")
+            bands[mid] = 0.0
+        else:
+            bands[mid] = round_up_2(float(worst_d) * 1.5)
+    # --- rows -------------------------------------------------------------------------------
+    mrows = []
+    for mid, *_rest, twin in O.MODELS:
+        p, orc = params[mid], oracles[mid]
+        mrows.append([mid, p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8]),
+                     fmt(orc.ogamma0), fmt(orc.onu0), fmt(orc.ode0), fmt(orc.ok0), str(K_FLOOR),
+                     twin or "-", fmt(bands[mid]) if twin else "-", "-"])
+    for n, bad in enumerate(O.BAD_MODELS):
+        p = (bad[0],) + tuple(rnd(v) for v in bad[1:6]) + (bad[6], rnd(bad[7]), rnd(bad[8]))
+        mrows.append([f"bad_{n:02d}", p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8])]
+                     + ["-"] * 4 + [str(K_FLOOR), "-", "-", bad[9]])
+    vrows = []
+    for key in order:
+        name, mid, zi, z2i = key
+        v = values[key]
+        k = max(K_FLOOR, pow2ceil(4 * kmax.get((name, mid), 0.0)))
+        vrows.append([name, mid, fmt(None if zi is None else zs_f[zi]),
+                      fmt(None if z2i is None else zs_f[z2i]), fmt(v["o"]), dec(v["o"]),
+                      fmt(v["scale"]), str(k), fmt(v["x"]), mono.get((name, mid), "-")])
+    irows = []
+    for mid in O.INVERSE_MODELS:
+        orc = oracles[mid]
+        chi, look, age = orc.grid
+        for i in O.INVERSE_Z:
+            z = zs[i]
+            pv = orc.integral_values(z, chi[i], look[i], age[i])
+            dv = orc.derivatives(z, chi[i])
+            for name in INVERSE:
+                exact = pv[INVERSE_OF[name]]
+                v = mpf(rnd(exact))
+                dz = (v - exact) / dv[name]
+                z_o = z + dz
+                sc = abs(z_o) + abs(v / dv[name])
+                irows.append([name, mid, fmt(v), fmt(z_o), dec(z_o), fmt(sc), str(K_INVERSE)])
+        zero = [name for name in INVERSE if name not in ("redshift_at_distance_modulus",
+                                                         "redshift_at_age")]
+        for name in zero:
+            irows.append([name, mid, "0.0", "0.0", "0.0", "0.0", str(K_INVERSE)])
+        chi_inf = orc.chi_infinity_s(zs[-1], chi[-1])
+        age0 = orc.th * age[0]
+        for name, v in (("redshift_at_comoving_distance", 1.5 * orc.dh * chi_inf),
+                        ("redshift_at_lookback_time", 1.25 * age0),
+                        ("redshift_at_age", 1.25 * age0)):
+            irows.append([name, mid, fmt(rnd(v)), "-", "-", "-", str(K_INVERSE)])
+    notes.append(f"largest relative difference of routes O and S (base integrals): {mpmath.nstr(os_max, 3)}")
+    notes.append("largest error of the float mirror per function (units of eps * scale; model): "
+                 + ", ".join(f"{n} {e:.1f} ({m})" for n, (e, m) in sorted(worst.items())))
+    notes.append(f"rows not written because the value is outside the range of the file: {dropped}; "
+                 f"x values dropped (more than {X_DROP} from o): {x_dropped}")
+    return mrows, vrows, irows
+
+
+def write(path, versions, title, columns, rows, rules, notes):
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
+        fh.write(f"# file: {title}; {len(rows)} rows\n")
+        for line in rules + notes:
+            fh.write(f"# {line}\n")
+        fh.write("\t".join(columns) + "\n")
+        for r in rows:
+            assert len(r) == len(columns), (path, r)
+            fh.write("\t".join(r) + "\n")
+    return path, len(rows)
+
+
+COMMON = ("eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to f32 and "
+          "the oracle is computed at the rounded inputs; an oracle value is the nearest binary64 value; "
+          f"route O: mpmath {mpmath.__version__} at {DPS} digits")
+MODEL_RULES = [
+    COMMON,
+    "one row per model: kind flat (ode0 is '-': derived) or curved; de lambda, w (w0 is w) or w0wa; h0 in "
+    "km/s/Mpc, t_cmb0 in K",
+    "ogamma0, onu0, ode0_o, ok0_o: the oracle values of the derived parameters; checks: "
+    "|y - ogamma0| <= k eps ogamma0, the same for onu0, |y - ode0_o| <= k eps (1 + om0 + or0), "
+    "|y - ok0_o| <= k eps (1 + om0 + ode0 + or0)",
+    "twin, twin_band (route P): the model that gives nearly the same values, and the bound: "
+    "|y - y_twin| <= twin_band * scale + 2 k eps scale for each row of values (k, scale of that row); "
+    "twin_band is 0 for a model that is the same model in another form (w = -1; wa = 0), else 1.5 times "
+    "the largest oracle difference over the rows",
+    "error: '-' or the name of the bad input: the constructor must return InvalidInput with that name",
+]
+VALUE_RULES = [
+    COMMON,
+    "function model z z2: z2 only for a function of two redshifts; z is '-' for a function of the model only; "
+    "o: the oracle value ('-': the function must return the error NoValue); o_dec: 30 digits",
+    "units: distances Mpc, times Gyr, critical_density kg/m^3, hubble_parameter km/s/Mpc, comoving_volume "
+    "Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z per steradian, kpc per arcmin",
+    "route O check: |y - o| <= k * eps * scale. scale is |o|, except: distance_modulus max(|o|, 1); "
+    "the functions of E and the omega functions |o| * max(1, (sum of the sizes of the terms of P(a)) / P(a)) "
+    "(cancellation in a closed model); omega_curvature of a curved model at least a^2 / P(a) and "
+    "omega_dark_energy of a flat model |o| * max(1, 1 / ode0) (the rounding of the derived parameter); "
+    "the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = ln(1 + z) (the rounding of the limits)",
+    "k (per function and model): the smallest power of two >= 4 * (largest error of the float mirror of the "
+    f"stable method in this type, tools/oracle/mirror.py, in units of eps * scale), at least {K_FLOOR}",
+    "x (route X): scipy.integrate.quad (float64) of the integral over z, and the formula in numpy float64 "
+    "('-': none, or dropped); check |y - x| <= k * eps * scale + |x - o|",
+    "mono (route P): up or down when the oracle rises or falls strictly with z over the rows of the model; "
+    "check: no step against it larger than 2 * k * eps * scale",
+]
+INVERSE_RULES = [
+    COMMON,
+    "function model value: the function must return the redshift z at which the forward function has this "
+    "value (z '-': no redshift at or above 0 has it: NoValue)",
+    "z: the oracle (the forward oracle at a grid redshift, the value rounded to the type, one Newton "
+    "correction with the exact derivative); scale = |z| + |value / (d value / d z)|: a relative rounding of "
+    f"the value moves z by that much; check |y - z| <= k * eps * scale, k = {K_INVERSE} for every row "
+    "(not measured by a float mirror)",
+]
+CONSTANT_RULES = [
+    f"route O: the definitions of tools/oracle/models.py in mpmath at {DPS} digits; value: the nearest "
+    "binary64 value; check: the constant of src/constants.rs has exactly these bits",
+]
+
+
+def write_gauss(path, versions):
+    xs, ws = O.gauss_legendre_8()
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("//! The nodes and weights of the 8-point Gauss-Legendre rule.\n//!\n")
+        fh.write(f"//! Generated by tools/oracle/gen_fixtures.py {GENERATOR_VERSION} "
+                 f"(tools/oracle/models.py); {versions}; {DPS} digits.\n")
+        fh.write("//! Zeros of the Legendre polynomial P_8 by Newton iteration; weights\n"
+                 "//! `2 / ((1 - x^2) P_8'(x)^2)`; checked exact for the even powers to x^14.\n//!\n"
+                 "//! Do not edit this file: `tests/fixtures/MANIFEST` holds its sha256 and the gate checks it.\n"
+                 "//! The values are the nearest binary64 values. The f32 rule uses `Float::from_f64` of them.\n\n")
+        fh.write("/// The positive nodes on [-1, 1], rising. The rule also uses their negatives.\n")
+        fh.write("pub(crate) const GL8_X: [f64; 4] = [\n")
+        for x in xs:
+            fh.write(f"    {float(x)!r},\n")
+        fh.write("];\n\n/// The weights of the nodes of `GL8_X`.\n")
+        fh.write("pub(crate) const GL8_W: [f64; 4] = [\n")
+        for w in ws:
+            fh.write(f"    {float(w)!r},\n")
+        fh.write("];\n")
+    return path, 0
+
+
+def check_constants(root):
+    """src/constants.rs must hold the nearest binary64 value of each oracle constant."""
+    text = open(os.path.join(root, "src", "constants.rs"), encoding="utf-8").read()
+    found = {n: float(v.replace("_", "")) for n, v in
+             re.findall(r"^pub const (\w+): f64 = ([^;]+);", text, re.M)}
+    want = {n: float(v) for n, v in O.constants().items()}
+    if found != want:
+        raise SystemExit(f"src/constants.rs differs from the oracle: {sorted(set(found.items()) ^ set(want.items()))}")
+
+
+def sha256(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--out", default="tests/fixtures")
+    ap.add_argument("--gauss", default="src/generated/gauss.rs")
+    args = ap.parse_args()
+    warnings.simplefilter("ignore")
+    mp.dps = DPS
+    t0 = time.time()
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.abspath(os.path.join(here, "..", ".."))
+    check_constants(root)
+    versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
+                f"scipy {scipy.__version__}; date {args.date}")
+    files = [write(os.path.join(args.out, "constants.tsv"), versions, "the constants of src/constants.rs",
+                   ["name", "value", "value_dec"],
+                   [[n, fmt(v), dec(v)] for n, v in O.constants().items()], CONSTANT_RULES, [])]
+    for kind in ("f64", "f32"):
+        suf = "" if kind == "f64" else "_f32"
+        notes = []
+        mrows, vrows, irows = model_rows(kind, notes)
+        files.append(write(os.path.join(args.out, f"models{suf}.tsv"), versions, f"{kind} models",
+                           ["id", "kind", "h0", "om0", "ode0", "t_cmb0", "n_eff", "de", "w0", "wa",
+                            "ogamma0", "onu0", "ode0_o", "ok0_o", "k", "twin", "twin_band", "error"],
+                           mrows, MODEL_RULES, []))
+        files.append(write(os.path.join(args.out, f"values{suf}.tsv"), versions, f"{kind} function values",
+                           ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
+                           vrows, VALUE_RULES, notes))
+        files.append(write(os.path.join(args.out, f"inverse{suf}.tsv"), versions,
+                           f"{kind} redshift from a value",
+                           ["function", "model", "value", "z", "z_dec", "scale", "k"],
+                           irows, INVERSE_RULES, []))
+        print(f"{kind}: {time.time() - t0:.1f} s; " + "; ".join(notes[1:]), flush=True)
+    tracked = files + [write_gauss(args.gauss, versions)]
+    tracked += [(os.path.join(here, n), 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
+    with open(os.path.join(args.out, "MANIFEST"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("# sha256 of each fixture file, of the generated node table and of the generator sources; "
+                 "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked "
+                 "by tools/check_fixtures.py.\n")
+        for path, n in tracked:
+            fh.write(f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n")
+
+
+if __name__ == "__main__":
+    main()
