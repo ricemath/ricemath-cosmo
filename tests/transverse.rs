@@ -41,13 +41,15 @@ fn comoving_distance_between_replays_the_fixtures() {
 
 #[test]
 fn angular_diameter_distance_between_replays_the_fixtures() {
-    let r = common::replay_between::<f64, _>("angular_diameter_distance_between", |_, c, z1, z2| {
-        angular_diameter_distance_between(c, z1, z2)
-    });
+    let r =
+        common::replay_between::<f64, _>("angular_diameter_distance_between", |_, c, z1, z2| {
+            angular_diameter_distance_between(c, z1, z2)
+        });
     assert_eq!((r.rows, r.error_rows), (216, 6));
-    let r = common::replay_between::<f32, _>("angular_diameter_distance_between", |_, c, z1, z2| {
-        angular_diameter_distance_between(c, z1, z2)
-    });
+    let r =
+        common::replay_between::<f32, _>("angular_diameter_distance_between", |_, c, z1, z2| {
+            angular_diameter_distance_between(c, z1, z2)
+        });
     assert_eq!((r.rows, r.error_rows), (216, 6));
 }
 
@@ -63,7 +65,11 @@ fn transverse_distance_matches_flat_and_luminosity_distances() {
             }
             if let Ok(dl) = luminosity_distance(c, z) {
                 let want = dm.unwrap() * (1.0 + z);
-                assert!((want - dl).abs() <= 4.0 * f64::EPSILON * dl.abs(), "{} z={z}", m.id);
+                assert!(
+                    (want - dl).abs() <= 4.0 * f64::EPSILON * dl.abs(),
+                    "{} z={z}",
+                    m.id
+                );
             }
         }
     }
@@ -74,12 +80,21 @@ fn distances_from_zero_match_the_seed_distances() {
     for m in common::models::<f64>() {
         let c = &m.cosmology;
         for z in [1e-8, 0.01, 1.0, 10.0, 1100.0] {
-            assert_eq!(comoving_distance_between(c, 0.0, z), comoving_distance(c, z), "{} z={z}", m.id);
+            assert_eq!(
+                comoving_distance_between(c, 0.0, z),
+                comoving_distance(c, z),
+                "{} z={z}",
+                m.id
+            );
             if let (Ok(between), Ok(da)) = (
                 angular_diameter_distance_between(c, 0.0, z),
                 angular_diameter_distance(c, z),
             ) {
-                assert!((between - da).abs() <= 4.0 * f64::EPSILON * da.abs(), "{} z={z}", m.id);
+                assert!(
+                    (between - da).abs() <= 4.0 * f64::EPSILON * da.abs(),
+                    "{} z={z}",
+                    m.id
+                );
             }
         }
     }
@@ -95,7 +110,11 @@ fn comoving_intervals_are_additive() {
                 comoving_distance_between(c, z2, z3),
                 comoving_distance_between(c, z1, z3),
             ) {
-                assert!((d12 + d23 - d13).abs() <= 64.0 * f64::EPSILON * d13.abs(), "{} ({z1}, {z2}, {z3})", m.id);
+                assert!(
+                    (d12 + d23 - d13).abs() <= 64.0 * f64::EPSILON * d13.abs(),
+                    "{} ({z1}, {z2}, {z3})",
+                    m.id
+                );
             }
         }
     }
