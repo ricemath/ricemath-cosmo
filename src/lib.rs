@@ -26,6 +26,15 @@
 //! let d = luminosity_distance(&c, 1.0).unwrap();
 //! assert!(d > 6600.0 && d < 6610.0);
 //! ```
+//! Root functions can be imported together:
+//!
+//! ```
+//! use ricemath_cosmo::{
+//!     omega_matter, critical_density, dark_energy_w, hubble_time, age,
+//!     transverse_comoving_distance, angular_diameter_distance_between, comoving_volume,
+//!     distance_modulus, redshift_at_luminosity_distance, redshift_at_age,
+//! };
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
