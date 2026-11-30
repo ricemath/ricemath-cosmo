@@ -23,17 +23,13 @@ fn lookback_f32() {
 
 #[test]
 fn age_f64() {
-    let r = common::replay_inverse::<f64, _>("redshift_at_age", |_, c, v| {
-        redshift_at_age(c, v)
-    });
+    let r = common::replay_inverse::<f64, _>("redshift_at_age", |_, c, v| redshift_at_age(c, v));
     assert_eq!((r.rows, r.error_rows), (56, 7));
 }
 
 #[test]
 fn age_f32() {
-    let r = common::replay_inverse::<f32, _>("redshift_at_age", |_, c, v| {
-        redshift_at_age(c, v)
-    });
+    let r = common::replay_inverse::<f32, _>("redshift_at_age", |_, c, v| redshift_at_age(c, v));
     assert_eq!((r.rows, r.error_rows), (56, 7));
 }
 
