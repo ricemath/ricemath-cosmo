@@ -18,6 +18,9 @@
 //! | `spec/transverse_comoving_distance.yaml` | `hubble_distance`, `transverse_comoving_distance` | `values.tsv transverse_comoving_distance` |
 //! | `spec/distance_between.yaml` | `comoving_distance_between`, `angular_diameter_distance_between` | `values.tsv comoving_distance_between` |
 //!
+//! `S(u)` is `sinh(sqrt(u)) / sqrt(u)` for positive `u`, `1` at zero, and
+//! `sin(sqrt(-u)) / sqrt(-u)` for negative `u`.
+//!
 //! Method (design points C6 to C8 of `PLAN.md`). With `d_h = c.hubble_distance_mpc()` (this
 //! is `hubble_distance`) and the crate-internal functions of `src/distance.rs`:
 //!
