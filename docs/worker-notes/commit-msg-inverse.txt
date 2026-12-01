@@ -1,8 +1,0 @@
-COSMO-GO-7-INVERSE-REDSHIFT-FUNCTIONS: Go inverse redshift functions, solver and tests
-
-Adds go/inverse.go (solveRising and the five RedshiftAt functions) and
-go/inverse_test.go (fixture replays, ports of the Rust tests, and the
-check that every public Rust function has a Go function).
-Not compiled or run in this session: the shell refused go and gate commands.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
