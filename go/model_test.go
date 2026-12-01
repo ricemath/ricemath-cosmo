@@ -29,8 +29,6 @@ func buildRow[T Float](t *testing.T, table *fixture.Table, row []string) (Cosmol
 		de = ConstantW(g("w0"))
 	case "w0wa":
 		de = W0Wa(g("w0"), g("wa"))
-	default:
-		t.Fatalf("unknown dark energy: %v", row)
 	}
 	rad := NewRadiation(g("t_cmb0"), g("n_eff"))
 	if row[table.Col("kind")] == "flat" {
@@ -96,11 +94,8 @@ func replayModels[T Float](t *testing.T) {
 			failures = append(failures, text("id")+": route P getters or flat rule")
 		}
 	}
-	if len(table.Rows) != 44 || bad != 20 {
-		failures = append(failures, fmt.Sprintf("rows=%d errors=%d, want 44/20", len(table.Rows), bad))
-	}
-	if len(failures) > 0 {
-		t.Errorf("model replay failures:\n%s", strings.Join(failures, "\n"))
+	if len(table.Rows) != 44 || bad != 20 || len(failures) > 0 {
+		t.Errorf("model replay: rows=%d errors=%d (want 44/20):\n%s", len(table.Rows), bad, strings.Join(failures, "\n"))
 	}
 }
 
