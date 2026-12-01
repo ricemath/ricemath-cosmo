@@ -67,7 +67,7 @@ fn readme_rust_blocks_match_executable_tests() {
     }
 }
 
-// Given the four guide pages, when their Rust blocks change, then matching tests run them.
+// Given the six guide pages, when their Rust blocks change, then matching tests run them.
 #[test]
 fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn core::error::Error>> {
     let source = include_str!("doc_examples.rs");
@@ -229,9 +229,7 @@ fn redshift_from_distance_or_time_block_1() -> Result<(), Box<dyn core::error::E
     let z_dist = redshift_at_luminosity_distance(&model, d_mpc)?;
     writeln!(
         std::io::stdout(),
-        "z from time={} z from distance={}",
-        z_time,
-        z_dist
+        "z from time={z_time} z from distance={z_dist}"
     )?;
     assert!((z_time - 1.0).abs() < 1e-9);
     assert!((z_dist - 1.0).abs() < 1e-9);
