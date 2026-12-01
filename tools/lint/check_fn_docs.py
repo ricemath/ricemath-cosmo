@@ -99,7 +99,8 @@ def main() -> int:
     """Check every Rust source file in the core crate, returning a gate status."""
     faults = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        faults.extend(check_source(path.read_text(encoding="utf-8"), path.relative_to(ROOT).as_posix()))
+        source = path.read_text(encoding="utf-8")
+        faults.extend(check_source(source, path.relative_to(ROOT).as_posix()))
     for fault in faults:
         print(fault, file=sys.stderr)
     if faults:
