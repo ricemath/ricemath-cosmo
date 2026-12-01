@@ -27,7 +27,7 @@ H_PLANCK = "6.62607015e-34"
 
 
 def constants():
-    """name -> mpf value of each item of src/constants.rs (same names)."""
+    """Name -> mpf value of each item of src/constants.rs (same names)."""
     pi = mp.pi
     c = mpf(C_M_S)
     pc = mpf(AU_M) * 648000 / pi
@@ -125,7 +125,8 @@ INVERSE_Z = [2, 3, 5, 6, 8, 10, 12]  # indices of Z_GRID
 
 class Oracle:
     """One model at the working precision. The inputs are floats (already rounded to the
-    type of the fixture file); every derived value is exact arithmetic on them."""
+    type of the fixture file); every derived value is exact arithmetic on them.
+    """
 
     def __init__(self, kind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa):
         k = constants()
@@ -181,7 +182,8 @@ class Oracle:
 
     def age_is_finite(self):
         """False when the time integral does not converge at a = 0 (no matter, no radiation,
-        no positive curvature, and dark energy with w <= -1 at early times, or nothing)."""
+        no positive curvature, and dark energy with w <= -1 at early times, or nothing).
+        """
         if self.or0 > 0 or self.om0 > 0 or self.ok0 > 0:
             return True
         return self.ode0 > 0 and self.early_w() > -1
@@ -208,7 +210,8 @@ class Oracle:
 
     def base_o(self, zs):
         """chi(z_i), lookback(z_i) / t_H and age(z_i) / t_H on the rising grid zs (zs[0] = 0).
-        An entry is None from the first z whose interval holds a point with P <= 0."""
+        An entry is None from the first z whose interval holds a point with P <= 0.
+        """
         return self._base(zs, self._seg_o, self._tail_o)
 
     def _seg_o(self, z1, z2):
@@ -237,14 +240,15 @@ class Oracle:
         return mp.quad(lambda a: a / mp.sqrt(self.p(a)), [0, 1 / (1 + zmax)])
 
     def chi_infinity_s(self, zmax, chi_max):
-        """chi at infinite redshift: chi(zmax) plus the integral of da / sqrt(P) to a = 0."""
+        """Chi at infinite redshift: chi(zmax) plus the integral of da / sqrt(P) to a = 0."""
         return chi_max + mp.quad(lambda a: 1 / mp.sqrt(self.p(a)), [0, 1 / (1 + zmax)])
 
     def _base(self, zs, seg, tail):
         """(chi, look, age, segs): segs[i] is the pair of integrals over [zs[i-1], zs[i]], or
         None when that interval holds a point with P <= 0. chi and look have a value up to
         the first such interval (from z = 0); age has a value down to the last one (from
-        infinite z), when the integral to a = 0 exists."""
+        infinite z), when the integral to a = 0 exists.
+        """
         n = len(zs)
         segs = [None] * n
         for i in range(1, n):
@@ -269,7 +273,8 @@ class Oracle:
     # --- closed forms (a third route for some models) ----------------------------------------
     def closed_forms(self, z):
         """(chi, lookback / t_H, age / t_H) from closed forms, or None for a model without one.
-        Flat LCDM with no radiation: the hypergeometric function 2F1 and asinh."""
+        Flat LCDM with no radiation: the hypergeometric function 2F1 and asinh.
+        """
         y = 1 + z
         if self.or0 != 0 or self.de != "lambda":
             return None
@@ -294,7 +299,8 @@ class Oracle:
     # --- the functions of the crate ------------------------------------------------------------
     def curvature(self, chi):
         """(S(u), C(u)) with u = ok0 chi^2: the factor of the transverse distance and its
-        cosine partner; None at or beyond the antipode of a closed model."""
+        cosine partner; None at or beyond the antipode of a closed model.
+        """
         u = self.ok0 * chi * chi
         if u > 0:
             t = mp.sqrt(u)
@@ -327,7 +333,7 @@ class Oracle:
                  "omega_dark_energy", "omega_photon", "omega_neutrino", "omega_curvature",
                  "critical_density"]
         if p <= 0:
-            out.update({n: None for n in names})
+            out.update(dict.fromkeys(names))
             return out
         e = y * y * mp.sqrt(p)
         out.update({
@@ -345,7 +351,7 @@ class Oracle:
         names = ["comoving_distance", "transverse_comoving_distance", "luminosity_distance",
                  "angular_diameter_distance", "comoving_volume", "differential_comoving_volume",
                  "distance_modulus", "proper_kpc_per_arcmin", "comoving_kpc_per_arcmin"]
-        out = {n: None for n in names}
+        out = dict.fromkeys(names)
         out["lookback_time"] = None if look is None else self.th * look
         out["age"] = None if age is None else self.th * age
         if chi is None:
@@ -382,7 +388,8 @@ class Oracle:
     def derivatives(self, z, chi):
         """d/dz of the functions that the inverse functions solve (for the fixture of the
         inverse functions): comoving distance, luminosity distance, distance modulus,
-        lookback time, age."""
+        lookback time, age.
+        """
         y = 1 + z
         e = y * y * mp.sqrt(self.p(1 / y))
         s, c = self.curvature(chi)
@@ -401,7 +408,8 @@ class Oracle:
 def gauss_legendre_8():
     """The 4 positive nodes (rising) and their weights of the 8-point Gauss-Legendre rule on
     [-1, 1]: zeros of the Legendre polynomial P_8 by Newton iteration at the working
-    precision, weights 2 / ((1 - x^2) P_8'(x)^2). Checked: exact for x^0, x^2, ..., x^14."""
+    precision, weights 2 / ((1 - x^2) P_8'(x)^2). Checked: exact for x^0, x^2, ..., x^14.
+    """
     n = 8
     xs, ws = [], []
     for i in range(n // 2):
@@ -422,5 +430,17 @@ def gauss_legendre_8():
     return xs, ws
 
 
-__all__ = ["MODELS", "BAD_MODELS", "EXACT_TWINS", "Z_GRID", "Z_TOP_F32", "Z_PAIRS", "INVERSE_MODELS",
-           "INVERSE_Z", "Oracle", "constants", "gauss_legendre_8", "mpmath"]
+__all__ = [
+    "BAD_MODELS",
+    "EXACT_TWINS",
+    "INVERSE_MODELS",
+    "INVERSE_Z",
+    "MODELS",
+    "Z_GRID",
+    "Z_PAIRS",
+    "Z_TOP_F32",
+    "Oracle",
+    "constants",
+    "gauss_legendre_8",
+    "mpmath",
+]

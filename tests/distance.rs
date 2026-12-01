@@ -1,6 +1,7 @@
 //! `comoving_distance`, `luminosity_distance` and `angular_diameter_distance` against every
 //! fixture row (routes O, X and P; see `tests/common/mod.rs`).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::distance::{angular_diameter_distance, comoving_distance, luminosity_distance};

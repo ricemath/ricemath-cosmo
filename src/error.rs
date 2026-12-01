@@ -100,6 +100,10 @@ pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
     }
 }
 
+#[expect(
+    clippy::cognitive_complexity,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[cfg(test)]
 mod tests {
     use super::{Error, check_finite, check_non_negative, check_positive, check_z, value};
@@ -136,7 +140,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
+        use std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "z",
