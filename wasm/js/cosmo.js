@@ -1,0 +1,142 @@
+/**
+ * Model inputs. Missing numeric fields default to zero.
+ * @typedef {Object} Params
+ * @property {boolean} [flat=true]
+ * @property {number} [h0]
+ * @property {number} [om0]
+ * @property {number} [ode0] Used only when flat is false.
+ * @property {number} [tCmb0=0] Temperature in K.
+ * @property {number} [nEff=0]
+ * @property {"lambda"|"w"|"w0wa"} [darkEnergy="lambda"]
+ * @property {number} [w] Constant w.
+ * @property {number} [w0]
+ * @property {number} [wa]
+ */
+/** @typedef {Object<string, Function>} Functions Named functions and the raw call method. */
+
+/** Numeric status codes shared with the module. */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
+  NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
+});
+
+/** A module error, or an invalid wrapper call. */
+export class CosmoError extends Error {
+  name = "CosmoError";
+  /**
+   * @param {number} status
+   * @param {string} code Module status name.
+   * @param {string} [input=""] Invalid input name.
+   * @param {string} [reason=""] Error reason.
+   */
+  constructor(status, code, input = "", reason = "") {
+    super(`${code} (status ${status})${input || reason ? `: ${[input, reason].filter(Boolean).join(" ")}` : ""}`);
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Member name, module function name, number of arguments after the model.
+const MEMBERS = [
+  ["model", "model", 0],
+  ["age", "age", 1],
+  ["angularDiameterDistance", "angular_diameter_distance", 1],
+  ["angularDiameterDistanceBetween", "angular_diameter_distance_between", 2],
+  ["comovingDistance", "comoving_distance", 1],
+  ["comovingDistanceBetween", "comoving_distance_between", 2],
+  ["comovingKpcPerArcmin", "comoving_kpc_per_arcmin", 1],
+  ["comovingVolume", "comoving_volume", 1],
+  ["criticalDensity", "critical_density", 1],
+  ["darkEnergyDensityScale", "dark_energy_density_scale", 1],
+  ["darkEnergyW", "dark_energy_w", 1],
+  ["differentialComovingVolume", "differential_comoving_volume", 1],
+  ["distanceModulus", "distance_modulus", 1],
+  ["eFunction", "e_function", 1],
+  ["hubbleDistance", "hubble_distance", 0],
+  ["hubbleParameter", "hubble_parameter", 1],
+  ["hubbleTime", "hubble_time", 0],
+  ["invEFunction", "inv_e_function", 1],
+  ["lookbackTime", "lookback_time", 1],
+  ["luminosityDistance", "luminosity_distance", 1],
+  ["omegaCurvature", "omega_curvature", 1],
+  ["omegaDarkEnergy", "omega_dark_energy", 1],
+  ["omegaMatter", "omega_matter", 1],
+  ["omegaNeutrino", "omega_neutrino", 1],
+  ["omegaPhoton", "omega_photon", 1],
+  ["properKpcPerArcmin", "proper_kpc_per_arcmin", 1],
+  ["transverseComovingDistance", "transverse_comoving_distance", 1],
+  ["redshiftAtAge", "redshift_at_age", 1],
+  ["redshiftAtComovingDistance", "redshift_at_comoving_distance", 1],
+  ["redshiftAtDistanceModulus", "redshift_at_distance_modulus", 1],
+  ["redshiftAtLookbackTime", "redshift_at_lookback_time", 1],
+  ["redshiftAtLuminosityDistance", "redshift_at_luminosity_distance", 1],
+];
+
+/**
+ * Instantiate caller-supplied bytes or a compiled module without imports.
+ * @param {BufferSource|WebAssembly.Module} source
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports,
+ * functionNames: ReadonlyArray<string>, f64: Functions, f32: Functions}>}
+ */
+export async function load(source) {
+  const loaded = await WebAssembly.instantiate(source, {});
+  const exports = (loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports;
+  const decoder = new TextDecoder();
+  const text = (address, length) => {
+    const bytes = new Uint8Array(exports.memory.buffer, address, length);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  };
+  const version = text(exports.rm_cosmo_wasm_version());
+  const functionNames = Object.freeze(Array.from(
+    { length: exports.rm_cosmo_wasm_function_count() },
+    (_, i) => text(exports.rm_cosmo_wasm_function_name(i)),
+  ));
+  const badCallCode = text(exports.rm_cosmo_wasm_status_name(STATUS.BAD_CALL));
+  const badCall = (input, reason) => new CosmoError(STATUS.BAD_CALL, badCallCode, input, reason);
+  const functions = (run) => {
+    /** @param {string} name @param {Params} params @param {number[]} args */
+    const call = (name, params, args) => {
+      const number = functionNames.indexOf(name);
+      if (number < 0) throw badCall("name", "unknown function name");
+      const { flat = true, darkEnergy = "lambda" } = params;
+      const dark = ["lambda", "w", "w0wa"].indexOf(darkEnergy);
+      if (dark < 0) throw badCall("darkEnergy", "must be lambda, w or w0wa");
+      const values = [
+        flat ? 0 : 1, dark, params.h0 ?? 0, params.om0 ?? 0,
+        flat ? 0 : (params.ode0 ?? 0), params.tCmb0 ?? 0, params.nEff ?? 0,
+        dark === 1 ? (params.w ?? 0) : dark === 2 ? (params.w0 ?? 0) : 0,
+        dark === 2 ? (params.wa ?? 0) : 0, ...args,
+      ];
+      const address = exports.rm_cosmo_wasm_args(values.length);
+      new Float64Array(exports.memory.buffer, address, values.length).set(values);
+      const status = run(number);
+      if (status !== STATUS.OK) {
+        const pointer = exports.rm_cosmo_wasm_error_ptr();
+        const recordedStatus = new DataView(exports.memory.buffer).getInt32(pointer, true);
+        const input = text(pointer + 4, 28);
+        const reason = text(pointer + 32, 96);
+        const code = text(exports.rm_cosmo_wasm_status_name(recordedStatus));
+        throw new CosmoError(recordedStatus, code, input, reason);
+      }
+      const length = exports.rm_cosmo_wasm_result_len();
+      const pointer = exports.rm_cosmo_wasm_result_ptr();
+      return new Float64Array(exports.memory.buffer, pointer, length).slice();
+    };
+    const api = { call };
+    for (const [member, name, count] of MEMBERS) {
+      api[member] = (params, ...args) => {
+        if (args.length !== count) throw badCall(member, "wrong argument count");
+        const result = call(name, params, args);
+        if (member !== "model") return result[0];
+        const [h0, om0, ode0, ogamma0, onu0, or0, ok0, flat] = result;
+        return { h0, om0, ode0, ogamma0, onu0, or0, ok0, flat: flat !== 0 };
+      };
+    }
+    return api;
+  };
+  return { version, exports, functionNames,
+    f64: functions(exports.rm_cosmo_wasm_call), f32: functions(exports.rm_cosmo_wasm_call_f32) };
+}
