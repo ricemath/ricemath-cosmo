@@ -33,13 +33,21 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 
 /// The dimensionless Hubble function `E(z) = H(z) / H0`.
 ///
+/// # Usage
+///
+/// Use for dimensionless expansion relative to today in checked model `c`;
+/// use [`hubble_parameter`] for km/s/Mpc or [`crate::batch::e_function_batch`] for slices.
+/// `z` is dimensionless, finite and at least 0; do not pass a scale factor instead.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision. Large results can overflow.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `E(z)^2` is not greater than 0 (a closed model with no big bang at
 ///   this redshift), or the result is above the largest value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, e_function};
@@ -47,6 +55,11 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// assert_eq!(e_function(&c, 0.0), Ok(1.0));
 /// assert_eq!(e_function(&c, 1.0), Ok(2.75_f64.sqrt()));
 /// ```
+///
+/// # See also
+///
+/// [`inv_e_function`] gives the reciprocal; [`hubble_parameter`] gives km/s/Mpc;
+/// [`crate::batch::e_function_batch`] handles slices.
 pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(y * y * p.sqrt())
@@ -54,17 +67,32 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// The inverse of the dimensionless Hubble function, `1 / E(z)`.
 ///
+/// # Usage
+///
+/// Use for dimensionless reciprocal expansion in checked model `c`;
+/// use [`e_function`] for `E(z)`. This does not solve for redshift.
+/// `z` is dimensionless, finite and at least 0. Underflow gives zero, not an error.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Errors
 ///
-/// As [`e_function`]. A result that underflows is 0, not an error.
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `P(a)` is not positive, or the reciprocal is not finite.
+///   Overflow of `E(z)` can yield a zero reciprocal; underflow is not an error.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
 /// ```
+///
+/// # See also
+///
+/// [`e_function`] gives expansion; [`hubble_parameter`] gives km/s/Mpc;
+/// [`crate::batch::inv_e_function_batch`] handles slices.
 pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(T::ONE / (y * y * p.sqrt()))
@@ -72,17 +100,31 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// The Hubble parameter `H(z) = H0 E(z)`, in km/s/Mpc.
 ///
+/// # Usage
+///
+/// Use for the expansion rate in km/s/Mpc at dimensionless redshift `z` in checked
+/// model `c`; use [`e_function`] for the dimensionless ratio `H(z)/H0`.
+/// `z` must be finite and at least 0; the result is not in SI inverse seconds.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision. Large results can overflow.
+///
 /// # Errors
 ///
-/// As [`e_function`].
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `P(a)` is not positive, or `H(z)` is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
 /// ```
+///
+/// # See also
+///
+/// [`e_function`] gives `H/H0`; [`crate::hubble_time`] gives the present Hubble time;
+/// [`crate::batch::hubble_parameter_batch`] handles slices.
 pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(c.h0() * (y * y * p.sqrt()))

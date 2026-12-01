@@ -4,3 +4,4 @@ Keep runtime code, signatures, fixtures and tests unchanged; add runnable rustdo
 Validate doctests, documentation links and the declared project gate.
 Checked specs and runtime error paths; CodeGraph has no indexed Rust entries. Next: documentation-only edits and root-path doctests.
 - 2026-12-01T16:30:29Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ffa50ae32e9e4e93a2b0e371e6341fde.md.
+Added Usage, Errors, Examples and See also to all 18 functions; retained public module paths for batch APIs because no root exports exist. Next: focused doctests and warning-free rustdoc.
