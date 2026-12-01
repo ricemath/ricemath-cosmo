@@ -18,6 +18,8 @@
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
 
+#![expect(clippy::float_cmp, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(clippy::float_cmp, clippy::indexing_slicing, clippy::panic, clippy::print_stderr, dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;

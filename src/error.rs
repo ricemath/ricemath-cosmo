@@ -3,6 +3,7 @@
 //! Design point C3 (`PLAN.md`). The checks are crate-internal: a function calls the input
 //! checks first and computes nothing before they pass.
 
+#![expect(clippy::cognitive_complexity, reason = "lint standard v1 baseline: refactory clears it")]
 use core::fmt;
 
 use crate::float::Float;
