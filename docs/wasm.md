@@ -195,3 +195,27 @@ Numbers use comma-joined 16-digit f64 hex bits; errors use `-` for results; abse
 `wasm/tests/check-types.mjs` checks exports, declarations, members and package metadata; it prints `types check: 3 exports, 7 declarations, 38 members match`.
 `wasm/tests/replay.mjs` compares raw exports with every native row and checks named wrappers, errors and version. It prints `wasm replay: 17452 fixture rows with equal bits
 (f64 8731, f32 8721), 28 wrapper checks` on one line. Both scripts exit 1 on failure.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) uses a flat model with radiation,
+then a curved w0wa model, and catches a `CosmoError`. Every printed result comes
+from the module. The gate copies the release module to `target/wasm/` and
+compares the example output with the block below. After the build above, run:
+
+```sh
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_cosmo_wasm.wasm target/wasm/ricemath_cosmo_wasm.wasm
+node wasm/js/example.mjs target/wasm/ricemath_cosmo_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+model: ode0 0.699914680948442, or0 0.0000853190515584357, ok0 0
+luminosity distance at z 1: 6607.05237686707 Mpc
+age at z 0: 13.4616971036152 Gyr
+redshift at that luminosity distance: 1
+f32 luminosity distance at z 1: 6607.05 Mpc
+curved w0wa comoving volume at z 1: 132046519360.266 Mpc^3
+distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
+```
