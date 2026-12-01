@@ -103,9 +103,7 @@ func solveRising[T Float](f func(T) (T, error), target T) (T, error) {
 	return 0, &NoConvergenceError{Reason: "the inverse solver reached 200 refinement steps"}
 }
 
-// RedshiftAtComovingDistance returns z with D_C(z) = value, value in Mpc. InvalidInputError
-// names value when it is negative or not finite. NoValueError means no z up to 1e12 has the
-// value. NoConvergenceError means refinement failed. Errors of ComovingDistance pass.
+// RedshiftAtComovingDistance returns z with D_C(z) = value, value in Mpc (not negative, finite).
 func RedshiftAtComovingDistance[T Float](c *Cosmology[T], value T) (T, error) {
 	if err := checkNonNegative("value", value); err != nil {
 		return 0, err
