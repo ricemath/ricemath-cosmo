@@ -57,10 +57,8 @@ func replayInverse[T Float](t *testing.T, function string, f func(*Cosmology[T],
 	for id := range used {
 		c := models[id]
 		for _, bad := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
-			_, err := f(&c, T(bad))
-			var invalid *InvalidInputError
-			if !errors.As(err, &invalid) || invalid.Name != "value" {
-				fail(id, "value=%g: expected InvalidInput value, got %v", bad, err)
+			if err := badValueError(&c, f, bad); err != nil {
+				fail(id, "value=%g: %v", bad, err)
 			}
 		}
 	}
@@ -68,6 +66,16 @@ func replayInverse[T Float](t *testing.T, function string, f func(*Cosmology[T],
 		t.Errorf("failed rows:\n%s", strings.Join(failures, "\n"))
 	}
 	return r
+}
+
+// badValueError returns a complaint unless f rejects bad with InvalidInputError named value.
+func badValueError[T Float](c *Cosmology[T], f func(*Cosmology[T], T) (T, error), bad float64) error {
+	_, err := f(c, T(bad))
+	var invalid *InvalidInputError
+	if !errors.As(err, &invalid) || invalid.Name != "value" {
+		return fmt.Errorf("expected InvalidInput value, got %w", err)
+	}
+	return nil
 }
 
 func inverseReplays[T Float](t *testing.T) {
@@ -126,14 +134,15 @@ func TestRisingSolverPropagatesErrors(t *testing.T) {
 		}
 		return z, nil
 	}, 10)
-	if err != error(want) {
+	if !errors.Is(err, want) {
 		t.Errorf("got %v", err)
 	}
 }
 
 func inverseModels(t *testing.T) []Cosmology[float64] {
 	t.Helper()
-	models, list := fixtureModels[float64](t), []Cosmology[float64]{}
+	models := fixtureModels[float64](t)
+	list := make([]Cosmology[float64], 0, 4)
 	for _, id := range []string{"flat_lcdm_rad", "open_lcdm", "wcdm", "w0wa"} {
 		list = append(list, models[id])
 	}
