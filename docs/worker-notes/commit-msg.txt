@@ -1,0 +1,3 @@
+COSMO-GO-8: docs/go.md and the document tests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
