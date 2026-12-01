@@ -292,5 +292,460 @@ export!(rm_cosmo_proper_kpc_per_arcmin | rm_cosmo_proper_kpc_per_arcmin_f32 => s
 export!(rm_cosmo_comoving_kpc_per_arcmin | rm_cosmo_comoving_kpc_per_arcmin_f32 => scale::comoving_kpc_per_arcmin(z); "Result in kpc per arcminute.");
 export!(rm_cosmo_hubble_time | rm_cosmo_hubble_time_f32 => time::hubble_time(); infallible; "Result in Gyr.");
 export!(rm_cosmo_hubble_distance | rm_cosmo_hubble_distance_f32 => transverse::hubble_distance(); infallible; "Result in Mpc.");
-expo
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 23168 bytes)
+export!(rm_cosmo_comoving_distance_between | rm_cosmo_comoving_distance_between_f32 => transverse::comoving_distance_between(z1, z2); "Result in Mpc.");
+export!(rm_cosmo_angular_diameter_distance_between | rm_cosmo_angular_diameter_distance_between_f32 => transverse::angular_diameter_distance_between(z1, z2); "Result in Mpc.");
+export!(rm_cosmo_redshift_at_comoving_distance | rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance(value); "Dimensionless redshift; input in Mpc.");
+export!(rm_cosmo_redshift_at_luminosity_distance | rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance(value); "Dimensionless redshift; input in Mpc.");
+export!(rm_cosmo_redshift_at_distance_modulus | rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus(value); "Dimensionless redshift; input in magnitudes.");
+export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time(value); "Dimensionless redshift; input in Gyr.");
+export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
+
+/// Copies the record of the last model or value function of this thread, and does not change it.
+///
+/// # Safety
+///
+/// `out` is null or valid for a write.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_cosmo_last_error(out: *mut RmCosmoError) -> i32 {
+    if out.is_null() {
+        return RM_COSMO_NULL_POINTER;
+    }
+    // SAFETY: `out` is not null, and the caller gives a pointer that is valid for a write.
+    unsafe { out.write(LAST.get()) };
+    RM_COSMO_OK
+}
+
+/// The name of a status code, as a static text.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cosmo_status_name(status: i32) -> *const c_char {
+    let name: &'static CStr = match status {
+        RM_COSMO_OK => c"ok",
+        RM_COSMO_INVALID_INPUT => c"invalid_input",
+        RM_COSMO_NO_VALUE => c"no_value",
+        RM_COSMO_NO_CONVERGENCE => c"no_convergence",
+        RM_COSMO_NULL_POINTER => c"null_pointer",
+        RM_COSMO_PANIC => c"panic",
+        RM_COSMO_UNKNOWN_ERROR => c"unknown_error",
+        _ => c"unknown",
+    };
+    name.as_ptr()
+}
+
+static VERSION_TEXT: [u8; VERSION.len() + 1] = const {
+    let mut text = [0; VERSION.len() + 1];
+    let mut i = 0;
+    while i < VERSION.len() {
+        text[i] = VERSION.as_bytes()[i];
+        i += 1;
+    }
+    text
+};
+
+/// The version of the core crate, as a static text.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cosmo_version() -> *const c_char {
+    VERSION_TEXT.as_ptr().cast()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::mem::{offset_of, size_of};
+
+    fn text(p: &[c_char]) -> String {
+        let end = p.iter().position(|&b| b == 0).expect("no 0 byte");
+        p[..end].iter().map(|&b| char::from(b as u8)).collect()
+    }
+
+    /// The status, name and reason of the record of this thread.
+    fn last() -> (i32, String, String) {
+        let mut r = record(99, "x", "x");
+        // SAFETY: `r` is a local value.
+        assert_eq!(unsafe { rm_cosmo_last_error(&mut r) }, RM_COSMO_OK);
+        (r.status, text(&r.name), text(&r.reason))
+    }
+
+    macro_rules! precision_tests {
+        ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
+         $da:ident) => {
+            mod $module {
+                use super::*;
+
+                type Export = unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t) -> i32;
+                type Core = fn(&Cosmology<$t>, $t) -> Result<$t, Error>;
+
+                const P: RmCosmoParams<$t> = RmCosmoParams {
+                    h0: 70.0,
+                    om0: 0.3,
+                    ode0: 0.0,
+                    t_cmb0: 2.725,
+                    n_eff: 3.046,
+                    w0: 0.0,
+                    wa: 0.0,
+                    kind: RM_COSMO_KIND_FLAT,
+                    dark_energy: RM_COSMO_DE_LAMBDA,
+                };
+
+                const DE3: RmCosmoParams<$t> = RmCosmoParams {
+                    dark_energy: 3,
+                    ..P
+                };
+
+                fn core_model() -> Cosmology<$t> {
+                    let r = Radiation::new(P.t_cmb0, P.n_eff);
+                    Cosmology::flat(P.h0, P.om0, DarkEnergy::Lambda, r).unwrap()
+                }
+
+                fn run(f: Export, p: RmCosmoParams<$t>, z: $t) -> (i32, $t) {
+                    let mut out = -123.0;
+                    // SAFETY: both pointers are to local values.
+                    let status = unsafe { f(&p, z, &mut out) };
+                    (status, out)
+                }
+
+                #[test]
+                fn values_have_the_core_bits() {
+                    let functions: [(Export, Core); 6] = [
+                        ($e, e_function),
+                        ($inv, inv_e_function),
+                        ($h, hubble_parameter),
+                        ($dc, comoving_distance),
+                        ($dl, luminosity_distance),
+                        ($da, angular_diameter_distance),
+                    ];
+                    for (export, core) in functions {
+                        for z in [0.0, 1.0, 1100.0] {
+                            let (status, out) = run(export, P, z);
+                            assert_eq!(status, RM_COSMO_OK);
+                            assert_eq!(out.to_bits(), core(&core_model(), z).unwrap().to_bits());
+                            assert_eq!(last(), (0, String::new(), String::new()));
+                        }
+                    }
+                }
+
+                #[test]
+                fn model_values() {
+                    let curved = RmCosmoParams {
+                        ode0: 0.6,
+                        kind: RM_COSMO_KIND_CURVED,
+                        ..P
+                    };
+                    let r = Radiation::new(P.t_cmb0, P.n_eff);
+                    let open = Cosmology::new(P.h0, P.om0, 0.6, DarkEnergy::Lambda, r).unwrap();
+                    for (p, c, flat) in [(P, core_model(), 1), (curved, open, 0)] {
+                        let mut v = model_of(&core_model());
+                        // SAFETY: both pointers are to local values.
+                        assert_eq!(unsafe { $model(&p, &mut v) }, RM_COSMO_OK);
+                        let got = [v.h0, v.om0, v.ode0, v.ogamma0, v.onu0, v.or0, v.ok0];
+                        let want = [
+                            c.h0(),
+                            c.om0(),
+                            c.ode0(),
+                            c.ogamma0(),
+                            c.onu0(),
+                            c.or0(),
+                            c.ok0(),
+                        ];
+                        assert_eq!(got.map(<$t>::to_bits), want.map(<$t>::to_bits));
+                        assert_eq!(v.flat, flat);
+                    }
+                }
+
+                #[test]
+                fn dark_energy_codes_use_w0_and_wa() {
+                    let r = Radiation::new(P.t_cmb0, P.n_eff);
+                    for (code, de) in [
+                        (RM_COSMO_DE_CONSTANT_W, DarkEnergy::ConstantW { w: -0.9 }),
+                        (RM_COSMO_DE_W0WA, DarkEnergy::W0Wa { w0: -0.9, wa: 0.2 }),
+                    ] {
+                        let p = RmCosmoParams {
+                            w0: -0.9,
+                            wa: 0.2,
+                            dark_energy: code,
+                            ..P
+                        };
+                        let c = Cosmology::flat(P.h0, P.om0, de, r).unwrap();
+                        assert_eq!(build(&p), Ok(c));
+                    }
+                }
+
+                #[test]
+                fn errors_leave_the_output() {
+                    let bad = [
+                        (RmCosmoParams { h0: -70.0, ..P }, 1.0, "h0"),
+                        (RmCosmoParams { kind: 2, ..P }, 1.0, "kind"),
+                        (DE3, 1.0, "dark_energy"),
+                        (P, -1.0, "z"),
+                    ];
+                    for (p, z, name) in bad {
+                        assert_eq!(run($e, p, z), (RM_COSMO_INVALID_INPUT, -123.0));
+                        let (status, got, reason) = last();
+                        assert_eq!((status, got.as_str()), (1, name));
+                        assert!(!reason.is_empty());
+                    }
+                    let mut v = model_of(&core_model());
+                    let marker = v;
+                    // SAFETY: both pointers are to local values.
+                    let status = unsafe { $model(&RmCosmoParams { h0: -70.0, ..P }, &mut v) };
+                    assert_eq!((status, v), (RM_COSMO_INVALID_INPUT, marker));
+                }
+
+                #[test]
+                fn no_value_has_the_core_reason() {
+                    let p = RmCosmoParams {
+                        om0: 0.0,
+                        ode0: 2.0,
+                        kind: RM_COSMO_KIND_CURVED,
+                        ..P
+                    };
+                    let Err(Error::NoValue { reason }) = e_function(&build(&p).unwrap(), 1.0)
+                    else {
+                        panic!("the core gives a value");
+                    };
+                    assert_eq!(run($e, p, 1.0), (RM_COSMO_NO_VALUE, -123.0));
+                    assert_eq!(last(), (2, String::new(), reason.to_string()));
+                }
+
+                #[test]
+                fn null_pointers() {
+                    let mut out = -123.0;
+                    // SAFETY: each pointer is null or to a local value.
+                    unsafe {
+                        assert_eq!($e(core::ptr::null(), 1.0, &mut out), 4);
+                        assert_eq!(last(), (4, "params".to_string(), String::new()));
+                        assert_eq!($e(&P, 1.0, core::ptr::null_mut()), 4);
+                        assert_eq!(last(), (4, "out".to_string(), String::new()));
+                        assert_eq!($model(&P, core::ptr::null_mut()), 4);
+                        assert_eq!(rm_cosmo_last_error(core::ptr::null_mut()), 4);
+                    }
+                    assert_eq!(out, -123.0);
+                    assert_eq!(last(), (4, "out".to_string(), String::new()));
+                }
+            }
+        };
+    }
+
+    precision_tests!(double f64: rm_cosmo_model rm_cosmo_e_function rm_cosmo_inv_e_function
+        rm_cosmo_hubble_parameter rm_cosmo_comoving_distance rm_cosmo_luminosity_distance
+        rm_cosmo_angular_diameter_distance);
+    precision_tests!(single f32: rm_cosmo_model_f32 rm_cosmo_e_function_f32
+        rm_cosmo_inv_e_function_f32 rm_cosmo_hubble_parameter_f32 rm_cosmo_comoving_distance_f32
+        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32);
+
+    macro_rules! remaining_tests {
+        ($module:ident $t:ident;
+         redshift: [$($one:ident => $one_core:path),*];
+         model: [$($model:ident => $model_core:path),*];
+         between: [$($between:ident => $between_core:path),*];
+         inverse: [$($inverse:ident => $inverse_core:path, $forward:path),*];
+         errors: $modulus:ident, $distance:ident, $age:ident, $time:ident) => {
+            mod $module {
+                use super::*;
+                use ricemath_cosmo::{density, inverse, inverse_time, scale, time, transverse, volume};
+
+                const P: RmCosmoParams<$t> = RmCosmoParams {
+                    h0: 70.0, om0: 0.3, ode0: 0.0, t_cmb0: 2.725, n_eff: 3.046,
+                    w0: 0.0, wa: 0.0, kind: RM_COSMO_KIND_FLAT,
+                    dark_energy: RM_COSMO_DE_LAMBDA,
+                };
+                const Q: RmCosmoParams<$t> = RmCosmoParams {
+                    ode0: 0.6, w0: -0.9, wa: 0.1, kind: RM_COSMO_KIND_CURVED,
+                    dark_energy: RM_COSMO_DE_W0WA, ..P
+                };
+
+                #[test]
+                fn remaining_functions_match_core_bits() {
+                    for p in [P, Q] {
+                        let radiation = Radiation::new(p.t_cmb0, p.n_eff);
+                        let c = if p.kind == RM_COSMO_KIND_FLAT {
+                            Cosmology::flat(p.h0, p.om0, DarkEnergy::Lambda, radiation)
+                        } else {
+                            Cosmology::new(p.h0, p.om0, p.ode0,
+                                DarkEnergy::W0Wa { w0: p.w0, wa: p.wa }, radiation)
+                        }.unwrap();
+                        let mut out: $t = -123.0;
+                        // SAFETY: all pointers refer to local values of the declared types.
+                        unsafe {
+                            for z in [0.5, 3.0] {
+                                $(assert_eq!($one(&p, z, &mut out), RM_COSMO_OK);
+                                assert_eq!(out.to_bits(), $one_core(&c, z).unwrap().to_bits(),
+                                    stringify!($one));)*
+                            }
+                            $(assert_eq!($model(&p, &mut out), RM_COSMO_OK);
+                            assert_eq!(out.to_bits(), $model_core(&c).to_bits(), stringify!($model));)*
+                            $(assert_eq!($between(&p, 0.5, 2.0, &mut out), RM_COSMO_OK);
+                            assert_eq!(out.to_bits(), $between_core(&c, 0.5, 2.0).unwrap().to_bits(),
+                                stringify!($between));)*
+                            $(let value = $forward(&c, 1.0).unwrap();
+                            assert_eq!($inverse(&p, value, &mut out), RM_COSMO_OK);
+                            assert_eq!(out.to_bits(), $inverse_core(&c, value).unwrap().to_bits(),
+                                stringify!($inverse));)*
+                        }
+                        assert_eq!(last(), (0, String::new(), String::new()));
+                    }
+                }
+
+                #[test]
+                fn errors_preserve_output_and_core_record() {
+                    let c = build(&P).unwrap();
+                    let mut out: $t = -123.0;
+                    let bad = RmCosmoParams { h0: 0.0, ..P };
+                    let cases = [
+                        ($modulus as unsafe extern "C" fn(_, $t, _) -> i32, 0.0,
+                            scale::distance_modulus(&c, 0.0).unwrap_err()),
+                        ($age, <$t>::NAN, inverse_time::redshift_at_age(&c, <$t>::NAN).unwrap_err()),
+                    ];
+                    for (export, value, error) in cases {
+                        // SAFETY: both pointers refer to local values.
+                        assert_eq!(unsafe { export(&P, value, &mut out) }, error_status(&error));
+                        let r = error_record(&error);
+                        assert_eq!(last(), (r.status, text(&r.name), text(&r.reason)));
+                        assert_eq!(out, -123.0);
+                    }
+                    // SAFETY: both pointers refer to local values.
+                    assert_eq!(unsafe { $distance(&P, 2.0, 1.0, &mut out) }, 1);
+                    assert_eq!(last().1, "z2");
+                    assert_eq!(out, -123.0);
+                    // SAFETY: both pointers refer to local values.
+                    assert_eq!(unsafe { $time(&bad, &mut out) }, 1);
+                    assert_eq!(last().1, "h0");
+                    assert_eq!(out, -123.0);
+                }
+
+                #[test]
+                fn null_pointers_for_each_shape() {
+                    let mut out: $t = -123.0;
+                    // SAFETY: each pointer is null or refers to a local value.
+                    unsafe {
+                        assert_eq!($modulus(core::ptr::null(), 0.5, &mut out), 4);
+                        assert_eq!($modulus(&P, 0.5, core::ptr::null_mut()), 4);
+                        assert_eq!($time(core::ptr::null(), &mut out), 4);
+                        assert_eq!($time(&P, core::ptr::null_mut()), 4);
+                        assert_eq!($distance(core::ptr::null(), 0.5, 2.0, &mut out), 4);
+                        assert_eq!($distance(&P, 0.5, 2.0, core::ptr::null_mut()), 4);
+                        assert_eq!($age(core::ptr::null(), 1.0, &mut out), 4);
+                        assert_eq!($age(&P, 1.0, core::ptr::null_mut()), 4);
+                    }
+                    assert_eq!(out, -123.0);
+                    assert_eq!(last(), (4, "out".to_string(), String::new()));
+                }
+            }
+        };
+    }
+
+    remaining_tests!(remaining_f64 f64;
+        redshift: [
+            rm_cosmo_omega_matter => density::omega_matter,
+            rm_cosmo_omega_dark_energy => density::omega_dark_energy,
+            rm_cosmo_omega_photon => density::omega_photon,
+            rm_cosmo_omega_neutrino => density::omega_neutrino,
+            rm_cosmo_omega_curvature => density::omega_curvature,
+            rm_cosmo_critical_density => density::critical_density,
+            rm_cosmo_dark_energy_density_scale => density::dark_energy_density_scale,
+            rm_cosmo_dark_energy_w => density::dark_energy_w,
+            rm_cosmo_lookback_time => time::lookback_time,
+            rm_cosmo_age => time::age,
+            rm_cosmo_transverse_comoving_distance => transverse::transverse_comoving_distance,
+            rm_cosmo_comoving_volume => volume::comoving_volume,
+            rm_cosmo_differential_comoving_volume => volume::differential_comoving_volume,
+            rm_cosmo_distance_modulus => scale::distance_modulus,
+            rm_cosmo_proper_kpc_per_arcmin => scale::proper_kpc_per_arcmin,
+            rm_cosmo_comoving_kpc_per_arcmin => scale::comoving_kpc_per_arcmin];
+        model: [
+            rm_cosmo_hubble_time => time::hubble_time,
+            rm_cosmo_hubble_distance => transverse::hubble_distance];
+        between: [
+            rm_cosmo_comoving_distance_between => transverse::comoving_distance_between,
+            rm_cosmo_angular_diameter_distance_between => transverse::angular_diameter_distance_between];
+        inverse: [
+            rm_cosmo_redshift_at_comoving_distance => inverse::redshift_at_comoving_distance, ricemath_cosmo::distance::comoving_distance,
+            rm_cosmo_redshift_at_luminosity_distance => inverse::redshift_at_luminosity_distance, ricemath_cosmo::distance::luminosity_distance,
+            rm_cosmo_redshift_at_distance_modulus => inverse::redshift_at_distance_modulus, ricemath_cosmo::scale::distance_modulus,
+            rm_cosmo_redshift_at_lookback_time => inverse_time::redshift_at_lookback_time, ricemath_cosmo::time::lookback_time,
+            rm_cosmo_redshift_at_age => inverse_time::redshift_at_age, ricemath_cosmo::time::age];
+        errors: rm_cosmo_distance_modulus, rm_cosmo_comoving_distance_between, rm_cosmo_redshift_at_age, rm_cosmo_hubble_time);
+
+    remaining_tests!(remaining_f32 f32;
+        redshift: [
+            rm_cosmo_omega_matter_f32 => density::omega_matter,
+            rm_cosmo_omega_dark_energy_f32 => density::omega_dark_energy,
+            rm_cosmo_omega_photon_f32 => density::omega_photon,
+            rm_cosmo_omega_neutrino_f32 => density::omega_neutrino,
+            rm_cosmo_omega_curvature_f32 => density::omega_curvature,
+            rm_cosmo_critical_density_f32 => density::critical_density,
+            rm_cosmo_dark_energy_density_scale_f32 => density::dark_energy_density_scale,
+            rm_cosmo_dark_energy_w_f32 => density::dark_energy_w,
+            rm_cosmo_lookback_time_f32 => time::lookback_time,
+            rm_cosmo_age_f32 => time::age,
+            rm_cosmo_transverse_comoving_distance_f32 => transverse::transverse_comoving_distance,
+            rm_cosmo_comoving_volume_f32 => volume::comoving_volume,
+            rm_cosmo_differential_comoving_volume_f32 => volume::differential_comoving_volume,
+            rm_cosmo_distance_modulus_f32 => scale::distance_modulus,
+            rm_cosmo_proper_kpc_per_arcmin_f32 => scale::proper_kpc_per_arcmin,
+            rm_cosmo_comoving_kpc_per_arcmin_f32 => scale::comoving_kpc_per_arcmin];
+        model: [
+            rm_cosmo_hubble_time_f32 => time::hubble_time,
+            rm_cosmo_hubble_distance_f32 => transverse::hubble_distance];
+        between: [
+            rm_cosmo_comoving_distance_between_f32 => transverse::comoving_distance_between,
+            rm_cosmo_angular_diameter_distance_between_f32 => transverse::angular_diameter_distance_between];
+        inverse: [
+            rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance, ricemath_cosmo::distance::comoving_distance,
+            rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance, ricemath_cosmo::distance::luminosity_distance,
+            rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus, ricemath_cosmo::scale::distance_modulus,
+            rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time, ricemath_cosmo::time::lookback_time,
+            rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age, ricemath_cosmo::time::age];
+        errors: rm_cosmo_distance_modulus_f32, rm_cosmo_comoving_distance_between_f32, rm_cosmo_redshift_at_age_f32, rm_cosmo_hubble_time_f32);
+
+    #[test]
+    fn records_and_panic() {
+        let r = error_record(&Error::NoConvergence { reason: "r" });
+        assert_eq!((r.status, text(&r.name).as_str()), (3, ""));
+        assert_eq!(text(&r.reason), "r");
+        let long = record(1, &"n".repeat(40), &"r".repeat(120));
+        assert_eq!((text(&long.name).len(), text(&long.reason).len()), (27, 95));
+        let (p, mut out) = (0_i32, 7_i32);
+        // SAFETY: both pointers are to local values.
+        let status = unsafe { call(&p, &mut out, |_| panic!("expected by the test")) };
+        assert_eq!((status, out), (RM_COSMO_PANIC, 7));
+        assert_eq!(last(), (5, String::new(), String::new()));
+    }
+
+    #[test]
+    fn names_and_version() {
+        // SAFETY: both functions return a pointer to a static text that ends with 0.
+        let read = |p| unsafe { CStr::from_ptr(p) }.to_str().unwrap();
+        let names = [
+            "ok",
+            "invalid_input",
+            "no_value",
+            "no_convergence",
+            "null_pointer",
+            "panic",
+            "unknown_error",
+        ];
+        for (status, name) in (0..).zip(names) {
+            assert_eq!(read(rm_cosmo_status_name(status)), name);
+        }
+        assert_eq!(read(rm_cosmo_status_name(99)), "unknown");
+        assert_eq!(read(rm_cosmo_version()), VERSION);
+    }
+
+    #[test]
+    fn layouts() {
+        macro_rules! check {
+            ($t:ty, $size:expr, $kind:expr, $values:expr, $flat:expr) => {
+                assert_eq!(size_of::<RmCosmoParams<$t>>(), $size);
+                assert_eq!(offset_of!(RmCosmoParams<$t>, kind), $kind);
+                assert_eq!(offset_of!(RmCosmoParams<$t>, dark_energy), $kind + 4);
+                assert_eq!(size_of::<RmCosmoModelValues<$t>>(), $values);
+                assert_eq!(offset_of!(RmCosmoModelValues<$t>, flat), $flat);
+            };
+        }
+        check!(f64, 64, 56, 64, 56);
+        check!(f32, 36, 28, 32, 28);
+        assert_eq!(size_of::<RmCosmoError>(), 128);
+        assert_eq!(offset_of!(RmCosmoError, name), 4);
+        assert_eq!(offset_of!(RmCosmoError, reason), 32);
+    }
+}
