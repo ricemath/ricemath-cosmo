@@ -18,7 +18,10 @@
 //! between its ends is not bisected; at a limit the result is [`Error::NoConvergence`].
 //! An integrand value that is not finite gives [`Error::NoValue`].
 
-#![expect(clippy::indexing_slicing, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use crate::error::Error;
 use crate::float::Float;
 use crate::gauss_nodes::{GL8_W, GL8_X};

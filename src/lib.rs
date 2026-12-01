@@ -39,7 +39,11 @@
 
 mod error;
 mod float;
-#[expect(clippy::doc_markdown, clippy::unreadable_literal, reason = "lint standard v1 baseline: refactory clears it")]
+#[expect(
+    clippy::doc_markdown,
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "generated/gauss.rs"]
 mod gauss_nodes;
 mod integrate;
