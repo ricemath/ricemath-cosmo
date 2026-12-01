@@ -10,7 +10,6 @@ use std::collections::BTreeMap;
 use std::io::{self, Write};
 type Failure = Box<dyn StdError>;
 type Row<'a> = BTreeMap<&'a str, &'a str>;
-
 fn field<'a>(row: &Row<'a>, name: &str) -> Result<&'a str, Failure> {
     row.get(name)
         .copied()
@@ -70,7 +69,7 @@ fn core_model<T: Float>(values: &[f64; 9]) -> Result<Cosmology<T>, Error> {
     let t = T::from_f64;
     build(&RmCosmoParams {
         kind: i32::from(kind != 0.0),
-        dark_energy: if dark > 1.0 { 2 } else { i32::from(dark > 0.0) },
+        dark_energy: i32::from(dark > 0.0) + i32::from(dark > 1.0),
         h0: t(h0),
         om0: t(om0),
         ode0: t(ode0),
@@ -85,10 +84,9 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
     let t = T::from_f64;
     if name == "model" {
         let m = model_of(&c);
-        let mut out = vec![m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0]
-            .into_iter()
+        let mut out = [m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0]
             .map(Float::to_f64)
-            .collect::<Vec<_>>();
+            .to_vec();
         out.push(f64::from(m.flat));
         return Ok(out);
     }

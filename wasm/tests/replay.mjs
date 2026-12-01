@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { load, CosmoError } from '../js/cosmo.js';
-
 try {
   const module = await WebAssembly.compile(readFileSync(process.argv[2]));
   assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
