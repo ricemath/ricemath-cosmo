@@ -146,6 +146,7 @@ macro_rules! kernels {
     };
 }
 
+#[rustfmt::skip]
 kernels!(
     double,
     f64,
@@ -185,18 +186,8 @@ mod tests {
     }
 
     fn inputs(n: usize) -> Vec<f64> {
-        let special = [
-            0.0,
-            -0.0,
-            5e-324,
-            1e-300,
-            1e150,
-            1e154,
-            1e160,
-            1.0,
-            2.5,
-            f64::MAX,
-        ];
+        #[rustfmt::skip]
+        let special = [0.0, -0.0, 5e-324, 1e-300, 1e150, 1e154, 1e160, 1.0, 2.5, f64::MAX];
         let mut s = 0x9E37_79B9_7F4A_7C15_u64;
         (0..n)
             .map(|i| match special.get(i) {
@@ -207,10 +198,10 @@ mod tests {
     }
 
     macro_rules! same {
-        ($m:ident, $g:ident, $w:ident, $avx:ident($($a:expr),*), $sc:ident($($b:expr),*)) => {
+        ($m:ident, $g:ident, $w:ident, $f:ident($($a:expr),*)) => {
             // SAFETY: AVX2 was detected at the start of the test.
-            unsafe { super::$m::$avx($($a),*) };
-            kernel::$sc($($b),*);
+            unsafe { super::$m::$f($($a,)* &mut $g) };
+            kernel::$f($($a,)* &mut $w);
             assert_eq!(bits(&$g), bits(&$w));
         };
     }
@@ -223,48 +214,24 @@ mod tests {
                     std::println!("SKIPPED: no avx2");
                     return;
                 }
-                let x: Vec<$t> = inputs(100_000)
-                    .iter()
-                    .map(|&v| <$t as crate::Float>::from_f64(v))
-                    .collect();
+                let f = <$t as crate::Float>::from_f64;
+                let x: Vec<$t> = inputs(100_000).into_iter().map(f).collect();
                 let y: Vec<$t> = x.iter().rev().copied().collect();
                 for len in (1..=17).chain([100_000]) {
                     let (x, y) = (&x[..len], &y[..len]);
                     let z = || vec![<$t>::default(); len];
                     let (mut g, mut w, mut g2, mut w2) = (z(), z(), z(), z());
-                    same!(
-                        $m,
-                        g,
-                        w,
-                        scale(x, &mut g, &mut g2),
-                        scale(x, &mut w, &mut w2)
-                    );
-                    assert_eq!(bits(&g2), bits(&w2));
+                    // SAFETY: AVX2 was detected at the start of the test.
+                    unsafe { super::$m::scale(x, &mut g, &mut g2) };
+                    kernel::scale(x, &mut w, &mut w2);
+                    assert!(bits(&g) == bits(&w) && bits(&g2) == bits(&w2));
                     for de in [0.0, 0.7] {
-                        same!(
-                            $m,
-                            g,
-                            w,
-                            scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut g),
-                            scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut w)
-                        );
+                        same!($m, g, w, scaled_e2(1e-4, 0.3, -0.1, de, x, y));
                     }
-                    same!($m, g, w, lambda_term(x, &mut g), lambda_term(x, &mut w));
-                    same!($m, g, w, e_value(x, y, &mut g), e_value(x, y, &mut w));
-                    same!(
-                        $m,
-                        g,
-                        w,
-                        inv_e_value(x, y, &mut g),
-                        inv_e_value(x, y, &mut w)
-                    );
-                    same!(
-                        $m,
-                        g,
-                        w,
-                        hubble_value(70.0, x, y, &mut g),
-                        hubble_value(70.0, x, y, &mut w)
-                    );
+                    same!($m, g, w, lambda_term(x));
+                    same!($m, g, w, e_value(x, y));
+                    same!($m, g, w, inv_e_value(x, y));
+                    same!($m, g, w, hubble_value(70.0, x, y));
                 }
             }
         };
