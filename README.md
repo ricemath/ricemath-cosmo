@@ -74,6 +74,12 @@ conditioning (including the derivative for inverse functions); each row's bound 
 | `comoving_volume` | Whole-sky comoving volume to z (Mpc^3) | z >= 0; valid path; before closed antipode; finite result | 1.315e1 | 2.327e1 |
 | `differential_comoving_volume` | Comoving volume per unit z and steradian (Mpc^3/sr) | z >= 0; valid path; before closed antipode; finite result | 5.104e1 | 1.793e1 |
 
+## C library
+
+The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at
+the C boundary; the Rust crate has no unsafe code. It is not published. See
+[docs/c-api.md](docs/c-api.md).
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
