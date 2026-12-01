@@ -11,3 +11,4 @@ Gate passed fixture integrity, spec checks, Rust clippy, and repository lint che
 Go golangci-lint completed with zero issues. Full gate continues through no_std tests; no failures observed. No implementation changes are needed after the focused tests.
 Full gate passed Rust, no_std, aarch64, C, and WebAssembly checks, then hit staticcheck caching in a read-only directory. Retrying the unchanged gate with XDG_CACHE_HOME under /tmp as well.
 The gate retry uses writable caches without changing repository configuration. Formatting and zero-issue Go lint are verified; the repeated Rust and cross-language checks continue to pass.
+Gate retry passed Go build, vet, formatting, staticcheck, golangci-lint, and the complete race test suite (2.081 s). Cross builds are running; all eight function replays and properties are green.
