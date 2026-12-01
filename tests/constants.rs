@@ -1,6 +1,7 @@
 //! Each constant of `src/constants.rs` has exactly the bits of its row in
 //! `tests/fixtures/constants.tsv` (route O: the definitions in mpmath at 60 digits).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::constants as k;
@@ -49,7 +50,7 @@ fn constants_have_the_bits_of_the_fixture() {
 #[test]
 fn derived_constants_agree_with_their_definitions() {
     let close = |a: f64, b: f64| (a - b).abs() <= 16.0 * f64::EPSILON * b.abs();
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     assert!(close(k::PARSEC_M, k::ASTRONOMICAL_UNIT_M * 648_000.0 / pi));
     assert!(close(k::MEGAPARSEC_M, k::PARSEC_M * 1e6));
     assert!(close(k::GIGAYEAR_S, k::JULIAN_YEAR_S * 1e9));

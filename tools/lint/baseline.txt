@@ -1,0 +1,22 @@
+# Only shrinks; a new exception adds its line in the same change.
+capi/src/lib.rs 9
+src/error.rs 1
+src/float.rs 4
+src/integrate.rs 1
+src/lib.rs 2
+src/model.rs 1
+tests/common/mod.rs 5
+tests/constants.rs 1
+tests/density.rs 1
+tests/distance.rs 1
+tests/edge_inputs.rs 7
+tests/fixtures.rs 1
+tests/hubble.rs 1
+tests/inverse.rs 1
+tests/inverse_time.rs 1
+tests/model.rs 1
+tests/scale.rs 1
+tests/time.rs 1
+tests/transverse.rs 1
+tests/volume.rs 1
+wasm/src/lib.rs 12

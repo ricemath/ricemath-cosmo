@@ -7,7 +7,7 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | Part | Content | Status |
 | --- | --- | --- |
 | 1 | Crate wasm/: call exports for the model and all 31 functions | done |
-| 2 | JavaScript wrapper wasm/js/ with types | planned |
+| 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 4 | Document, Node example, README | planned |
 
@@ -68,3 +68,87 @@ The following arguments follow the nine model values. Units follow the core API:
 | 29 | redshift_at_distance_modulus | value | redshift |
 | 30 | redshift_at_lookback_time | value | redshift |
 | 31 | redshift_at_luminosity_distance | value | redshift |
+
+## JavaScript wrapper
+
+`wasm/js/cosmo.js` is an ES module for Node 22 and browsers. Its exports are
+`STATUS` (the frozen status constants), `CosmoError`, and `load`. The private
+package includes hand-written declarations in `cosmo.d.ts`, with no dependencies.
+The caller supplies the `.wasm` file; the wrapper makes no network requests.
+
+`await load(source)` accepts an `ArrayBuffer`, a typed array (including a Node
+`Buffer`), or a `WebAssembly.Module`, and instantiates it with no imports. It
+returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
+`exports` is the instance's raw exports; `functionNames` is a frozen array read
+from the module. Each precision object has the same 33 members below.
+
+`params` is a model parameter object. `flat` defaults to `true`; `darkEnergy`
+defaults to `"lambda"`, and also accepts `"w"` and `"w0wa"`. Missing numeric
+fields default to zero: `h0`, `om0`, `ode0`, `tCmb0`, `nEff`, `w`, `w0`, `wa`.
+`h0` is in km/s/Mpc and `tCmb0` in K; other parameters are dimensionless.
+`ode0` is read only when `flat` is false. Constant `"w"` uses `w`; `"w0wa"`
+uses `w0` and `wa`. The module validates the model, so a missing `h0` is invalid.
+
+All named members receive `params` first. `z`, `z1`, and `z2` are redshifts.
+For inverse functions, `value` has the unit shown in the arguments column.
+
+| Member | Arguments | Result | Unit |
+| --- | --- | --- | --- |
+| call | name, params, args: number[] | copied Float64Array | depends on function |
+| model | params | { h0, om0, ode0, ogamma0, onu0, or0, ok0, flat } | h0: km/s/Mpc; densities: dimensionless; flat: boolean |
+| age | params, z | number | Gyr |
+| angularDiameterDistance | params, z | number | Mpc |
+| angularDiameterDistanceBetween | params, z1, z2 | number | Mpc |
+| comovingDistance | params, z | number | Mpc |
+| comovingDistanceBetween | params, z1, z2 | number | Mpc |
+| comovingKpcPerArcmin | params, z | number | kpc/arcmin |
+| comovingVolume | params, z | number | Mpc^3 |
+| criticalDensity | params, z | number | kg/m^3 |
+| darkEnergyDensityScale | params, z | number | dimensionless |
+| darkEnergyW | params, z | number | dimensionless |
+| differentialComovingVolume | params, z | number | Mpc^3/sr |
+| distanceModulus | params, z | number | magnitude |
+| eFunction | params, z | number | dimensionless |
+| hubbleDistance | params | number | Mpc |
+| hubbleParameter | params, z | number | km/s/Mpc |
+| hubbleTime | params | number | Gyr |
+| invEFunction | params, z | number | dimensionless |
+| lookbackTime | params, z | number | Gyr |
+| luminosityDistance | params, z | number | Mpc |
+| omegaCurvature | params, z | number | dimensionless |
+| omegaDarkEnergy | params, z | number | dimensionless |
+| omegaMatter | params, z | number | dimensionless |
+| omegaNeutrino | params, z | number | dimensionless |
+| omegaPhoton | params, z | number | dimensionless |
+| properKpcPerArcmin | params, z | number | kpc/arcmin |
+| transverseComovingDistance | params, z | number | Mpc |
+| redshiftAtAge | params, value (Gyr) | redshift | dimensionless |
+| redshiftAtComovingDistance | params, value (Mpc) | redshift | dimensionless |
+| redshiftAtDistanceModulus | params, value (magnitude) | redshift | dimensionless |
+| redshiftAtLookbackTime | params, value (Gyr) | redshift | dimensionless |
+| redshiftAtLuminosityDistance | params, value (Mpc) | redshift | dimensionless |
+
+`call` uses the module's snake_case function names from `functionNames`. Its
+`args` array contains only arguments after the model. Results are independent
+copies and remain valid after subsequent calls or memory growth. The wrapper
+computes no cosmological values. For `f32`, the module rounds each floating input
+to f32 and computes in f32; each result is an f32 value represented as a
+JavaScript number (or stored in the raw call's Float64Array).
+
+`CosmoError` extends `Error`: `name` is `"CosmoError"`, `status` is numeric,
+`code` is the module status text, `input` is the invalid input name or `""`,
+and `reason` is the error reason. Its message starts with `code (status N)`
+and appends `: ` followed by nonempty input and reason texts. Unknown function
+names and unknown `darkEnergy` values throw status `STATUS.BAD_CALL` (100)
+before calling the module. A nonzero module status decodes its error record;
+a WebAssembly trap remains a trap.
+
+```js
+import { load } from './wasm/js/cosmo.js';
+import { readFileSync } from 'node:fs';
+const cosmo = await load(readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_cosmo_wasm.wasm'));
+const params = { h0: 70, om0: 0.3 };
+console.log(cosmo.f64.model(params).flat); // true
+console.log(cosmo.f64.lookbackTime(params, 0)); // 0 Gyr
+```

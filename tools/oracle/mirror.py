@@ -191,7 +191,7 @@ class Mirror:
         return y, p
 
     def functions(self):
-        """name -> function of z (or of no argument, or of z1 and z2) of the mirror."""
+        """Name -> function of z (or of no argument, or of z1 and z2) of the mirror."""
         T, K = self.T, self.K
         one = T(1)
 
