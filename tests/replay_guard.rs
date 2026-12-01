@@ -4,7 +4,6 @@
 //! they prove that the bounds and the properties of the fixtures hold for exact data, for
 //! every function of the plan.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use std::collections::HashMap;

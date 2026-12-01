@@ -46,42 +46,60 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    #[must_use]
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
     fn to_f64(self) -> f64;
     /// The absolute value.
+    #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    #[must_use]
     fn sqrt(self) -> Self;
     /// The cube root (libm).
+    #[must_use]
     fn cbrt(self) -> Self;
     /// `e` raised to the power `self` (libm).
+    #[must_use]
     fn exp(self) -> Self;
     /// `exp(self) - 1`, exact also for small `self` (libm).
+    #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
+    #[must_use]
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm).
+    #[must_use]
     fn ln_1p(self) -> Self;
     /// The base-10 logarithm (libm).
+    #[must_use]
     fn log10(self) -> Self;
     /// `self` raised to the power `e` (libm).
+    #[must_use]
     fn powf(self, e: Self) -> Self;
     /// The sine (libm).
+    #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    #[must_use]
     fn cos(self) -> Self;
     /// The hyperbolic sine (libm).
+    #[must_use]
     fn sinh(self) -> Self;
     /// The hyperbolic cosine (libm).
+    #[must_use]
     fn cosh(self) -> Self;
     /// The inverse sine (libm).
+    #[must_use]
     fn asin(self) -> Self;
     /// The inverse hyperbolic sine (libm).
+    #[must_use]
     fn asinh(self) -> Self;
     /// True for NaN.
     fn is_nan(self) -> bool;
