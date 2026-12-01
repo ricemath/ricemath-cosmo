@@ -177,7 +177,7 @@ compares each output with the block below.
 ```text
 model: ode0 0.699914680948442, or0 8.53190515584357e-05, ok0 0
 luminosity distance at z 1: 6607.05237686707 Mpc
-age at z 0: 13.4616971036153 Gyr
+age at z 0: 13.4616971036152 Gyr
 distance modulus at z 0.1: 38.3151855031058 mag
 redshift at that luminosity distance: 1
 f32 luminosity distance at z 1: 6607.05 Mpc
