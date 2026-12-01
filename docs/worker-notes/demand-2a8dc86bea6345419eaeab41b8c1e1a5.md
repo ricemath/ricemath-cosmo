@@ -11,6 +11,8 @@ Read replay.rs (part 4 reader, params, row_matches), lib.rs exports (inverse alr
 Wrote inverse replay and input checks in capi/tests/replay.rs and capi/tests/threads.rs. Next: cargo test those two, then the wrong redshift_at_age try.
 
 input_checks passed. replay_inverse_f64 and replay_inverse_f32 passed and printed 287 replayed rows each (about 0.25 s). Next: threads test.
+
+Clippy rejected unwrap, panic, indexing and eprintln in helpers. Rewrote threads.rs with Result and raw pointers, and print the 287-row line from the test functions. Clippy of ricemath-cosmo-capi --all-targets is clean. Next: full replay suite, then the wrong redshift_at_age try, then gate.
 - 2026-12-01T08:51:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
 - 2026-12-01T08:52:54Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
 - 2026-12-01T08:53:54Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
