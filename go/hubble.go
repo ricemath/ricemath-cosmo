@@ -13,7 +13,6 @@ func scaled[T Float](c *Cosmology[T], z T) (T, T, error) {
 	return 0, 0, &NoValueError{Reason: "E(z)^2 is not greater than 0 at this redshift"}
 }
 
-// value checks that a computed result is finite in its type. Underflow is allowed.
 func value[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
