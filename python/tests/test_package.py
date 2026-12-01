@@ -27,6 +27,13 @@ def test_public_stub() -> None:
                 assert list(inspect.signature(getattr(rc, name)).parameters) == [
                     arg.arg for arg in definitions[name].args.args
                 ]
+    for method in ("flat", "curved"):
+        stub = next(
+            node for node in definitions["Cosmology"].body if getattr(node, "name", "") == method
+        )
+        assert list(inspect.signature(getattr(rc.Cosmology, method)).parameters) == [
+            arg.arg for arg in stub.args.args if arg.arg != "cls"
+        ]
     assert (
         rc.__version__
         == re.search(r'(?m)^version = "([^"]+)"', (root / "Cargo.toml").read_text())[1]
@@ -75,3 +82,23 @@ def test_models_and_errors() -> None:
         with pytest.raises(expected) as error:
             check(status)
         assert error.value.status_name == LIB.rm_cosmo_status_name(status).decode()
+
+
+@pytest.mark.parametrize("name", ["h0", "om0", "t_cmb0", "n_eff"])
+def test_constructor_validation(name: str) -> None:
+    """Given an invalid constructor input, when built, then its C name and reason are preserved."""
+    inputs = {"h0": 70.0, "om0": 0.3, "t_cmb0": 0.0, "n_eff": 0.0, name: -1.0}
+    with pytest.raises(rc.InvalidInputError) as error:
+        rc.Cosmology.flat(**inputs)
+    assert error.value.name == name
+    assert error.value.reason
+
+
+def test_radiation_arguments() -> None:
+    """Given positional radiation, when built, then it equals the keyword spelling."""
+    args = (70, 0.3, 0.6, rc.ConstantW(-0.9))
+    assert rc.Cosmology.curved(*args, 2.725, 3.046) == rc.Cosmology.curved(
+        *args,
+        t_cmb0=2.725,
+        n_eff=3.046,
+    )
