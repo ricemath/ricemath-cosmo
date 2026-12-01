@@ -21,7 +21,7 @@ macro_rules! kernels {
             #[target_feature(enable = "neon")]
             fn ld(c: &[$t]) -> $v {
                 let Some(c) = c.first_chunk::<$l>() else {
-                    return $set(0.0 as $t);
+                    return $set(0.0);
                 };
                 // SAFETY: `c` is a reference to exactly the lanes of one vector.
                 unsafe { $load(c.as_ptr()) }
