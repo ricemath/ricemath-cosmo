@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: transverse_comoving_distance
 module: transverse
-status: planned
+status: implemented
 row: TRANSVERSE-DISTANCE-AND-DISTANCE-BETWEEN
 functions: [hubble_distance, transverse_comoving_distance]
 signatures: |

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: distance_between
 module: transverse
-status: planned
+status: implemented
 row: TRANSVERSE-DISTANCE-AND-DISTANCE-BETWEEN
 functions: [comoving_distance_between, angular_diameter_distance_between]
 signatures: |

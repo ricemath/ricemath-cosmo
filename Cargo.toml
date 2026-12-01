@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-cosmo"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "FLRW cosmology for f32 and f64: the Hubble function, comoving, luminosity and angular diameter distances, lookback time, age and comoving volume for LCDM, wCDM and w0wa models with radiation; no_std, no allocation, bit-identical on every platform through libm."
