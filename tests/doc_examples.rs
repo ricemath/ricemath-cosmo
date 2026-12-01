@@ -218,8 +218,8 @@ fn lookback_time_and_universe_age_block_1() -> Result<(), Box<dyn core::error::E
 #[test]
 fn redshift_from_distance_or_time_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_cosmo::{
-        Cosmology, DarkEnergy, Error, Radiation, lookback_time, luminosity_distance, redshift_at_age,
-        redshift_at_lookback_time, redshift_at_luminosity_distance,
+        Cosmology, DarkEnergy, Error, Radiation, lookback_time, luminosity_distance,
+        redshift_at_age, redshift_at_lookback_time, redshift_at_luminosity_distance,
     };
     use std::io::Write;
     let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
