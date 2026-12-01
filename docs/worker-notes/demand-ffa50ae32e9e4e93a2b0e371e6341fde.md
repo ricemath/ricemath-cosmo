@@ -6,3 +6,4 @@ Checked specs and runtime error paths; CodeGraph has no indexed Rust entries. Ne
 - 2026-12-01T16:30:29Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ffa50ae32e9e4e93a2b0e371e6341fde.md.
 Added Usage, Errors, Examples and See also to all 18 functions; retained public module paths for batch APIs because no root exports exist. Next: focused doctests and warning-free rustdoc.
 All 18 rustdoc structures pass checks; runtime code and summaries unchanged. All 38 doctests pass. Running the full declared gate next.
+Gate has passed fixture/spec checks, formatting, clippy and lint checks; workspace tests are running. No runtime or fixture edits were needed.
