@@ -5,6 +5,7 @@ src/float.rs 4
 src/integrate.rs 1
 src/lib.rs 2
 src/model.rs 1
+tests/batch.rs 1
 tests/common/mod.rs 5
 tests/constants.rs 1
 tests/density.rs 1
