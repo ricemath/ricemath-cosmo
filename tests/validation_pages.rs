@@ -316,10 +316,10 @@ fn load() -> World {
     for spec in &specs {
         for kind in ["f64", "f32"] {
             let file = typed_fixture(&spec.fixture_file, kind);
-            if !counts.contains_key(&file) {
+            counts.entry(file.clone()).or_insert_with(|| {
                 let path = root().join("tests/fixtures").join(&file);
-                counts.insert(file, index_fixture(&path));
-            }
+                index_fixture(&path)
+            });
         }
     }
     World {
