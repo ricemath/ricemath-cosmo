@@ -120,10 +120,15 @@ macro_rules! core_result {
     };
 }
 
+/// Widens the bits of a float to 64 bits; generic, so no cast is trivial for `f64`.
+fn widen<B: Into<u64>>(bits: B) -> u64 {
+    bits.into()
+}
+
 macro_rules! impl_dispatch {
     ($t:ident, $model:ident; $( $module:ident::$function:ident, $c:ident, ($($arg:ident),*), $mode:ident; )*) => {
         impl Abi for $t {
-            fn bits(self) -> u64 { self.to_bits() as u64 }
+            fn bits(self) -> u64 { widen(self.to_bits()) }
             fn model(p: &RmCosmoParams<Self>, out: &mut RmCosmoModelValues<Self>) -> i32 {
                 // SAFETY: both pointers refer to live local values of the correct types.
                 unsafe { $model(p, out) }
