@@ -5,3 +5,4 @@ Intent: replay inverse.tsv and inverse_f32.tsv through the C inverse functions w
 Plan: read capi replay.rs, lib.rs and tests/common replay_inverse; add inverse replay and input checks in capi/tests/replay.rs; add capi/tests/threads.rs; if threads leak, fix only capi/src/lib.rs; try a wrong redshift_at_age call then restore it; run the two tests and tools/gate.sh.
 
 Limits: tests only unless C differs from core; no fixture edits; no src/ edits; no commit from this session.
+- 2026-12-01T08:51:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
