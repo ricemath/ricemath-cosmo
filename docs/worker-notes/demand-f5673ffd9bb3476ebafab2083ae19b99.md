@@ -5,3 +5,5 @@ Run the focused race tests and the declared project gate; leave git writes to th
 Read the Rust implementations, replay counts, and Go helper APIs. CodeGraph has no relevant indexed symbols; direct reads supply the missing source. Next write tests and capture the expected missing-function failure.
 Added the requested replay and Rust property tests first. Initial test execution hit the read-only default Go cache; retrying with a task-local cache under /tmp.
 The test-first run is compiling with the writable Go cache. The new tests cover both fixture types, time identities, invalid-input ordering, zero values, and curvature boundaries.
+Confirmed the test-first failure: all new public functions were undefined. Implemented all eight functions and volumeFactor with Rust arithmetic and error ordering; focused race tests are running.
+Focused race tests passed, including both precision fixture replays and all requested identities. The four Go files total 383 lines. Formatted with gofumpt and goimports; full gate now running.
