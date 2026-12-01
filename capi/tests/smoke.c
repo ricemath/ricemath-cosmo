@@ -29,41 +29,48 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
     expect(ls == 0 && err.status == status && strcmp(err.name, name) == 0, tag, label);
 }
 
-#define CALL_Z(T, fn, p, tag, label)                                       \
-    do {                                                                   \
-        T out_ = (T)-123;                                                  \
-        int32_t st_ = (fn)(&(p), (T)1, &out_);                             \
-        expect(st_ == 0 && isfinite(out_), (tag), (label));                \
-    } while (0)
+/* Typed helpers keep each status/value check in its own function. */
+#define DEFINE_CALLS(T, PS, SX)                                             \
+    static void check_z##SX(int32_t (*fn)(const PS *, T, T *),              \
+        const PS *p, const char *tag, const char *label)                    \
+    {                                                                      \
+        T out = (T)-123;                                                    \
+        int32_t st = fn(p, (T)1, &out);                                    \
+        expect(st == 0 && isfinite(out), tag, label);                       \
+    }                                                                      \
+    static void check_bare##SX(int32_t (*fn)(const PS *, T *),              \
+        const PS *p, const char *tag, const char *label)                    \
+    {                                                                      \
+        T out = (T)-123;                                                    \
+        int32_t st = fn(p, &out);                                          \
+        expect(st == 0 && isfinite(out), tag, label);                       \
+    }                                                                      \
+    static void check_pair##SX(int32_t (*fn)(const PS *, T, T, T *),        \
+        const PS *p, T a, T b, const char *tag, const char *label)          \
+    {                                                                      \
+        T out = (T)-123;                                                    \
+        int32_t st = fn(p, a, b, &out);                                    \
+        expect(st == 0 && isfinite(out), tag, label);                       \
+    }                                                                      \
+    static void check_inverse##SX(int32_t (*fwd)(const PS *, T, T *),       \
+        int32_t (*inv)(const PS *, T, T *), const PS *p, T tol,             \
+        const char *tag, const char *label)                                \
+    {                                                                      \
+        T value = (T)-123;                                                  \
+        T back = (T)-123;                                                   \
+        int32_t stf = fwd(p, (T)1, &value);                                \
+        int32_t sti = inv(p, value, &back);                                \
+        expect(stf == 0 && sti == 0 && isfinite(back)                       \
+            && fabs((double)back - 1.0) <= (double)tol, tag, label);        \
+    }
 
-#define CALL_BARE(T, fn, p, tag, label)                                    \
-    do {                                                                   \
-        T out_ = (T)-123;                                                  \
-        int32_t st_ = (fn)(&(p), &out_);                                   \
-        expect(st_ == 0 && isfinite(out_), (tag), (label));                \
-    } while (0)
-
-#define CALL_PAIR(T, fn, p, a, b, tag, label)                              \
-    do {                                                                   \
-        T out_ = (T)-123;                                                  \
-        int32_t st_ = (fn)(&(p), (T)(a), (T)(b), &out_);                   \
-        expect(st_ == 0 && isfinite(out_), (tag), (label));                \
-    } while (0)
-
-#define CALL_INV(T, fwd, inv, p, tol, tag, label)                          \
-    do {                                                                   \
-        T fwd_ = (T)-123;                                                  \
-        T back_ = (T)-123;                                                 \
-        int32_t stf_ = (fwd)(&(p), (T)1, &fwd_);                           \
-        int32_t sti_ = (inv)(&(p), fwd_, &back_);                          \
-        expect(stf_ == 0 && sti_ == 0 && isfinite(back_)                   \
-                   && fabs((double)back_ - 1.0) <= (double)(tol),          \
-            (tag), (label));                                               \
-    } while (0)
+DEFINE_CALLS(double, rm_cosmo_params, )
+DEFINE_CALLS(float, rm_cosmo_params_f32, _f32)
 
 /* The checks of one numeric type. SX is empty for f64 and _f32 for f32. */
-#define CHECK_TYPE(T, PS, VS, SX, REL, ITOL, SP, OK, SV, OF, TAG)          \
-    do {                                                                   \
+#define DEFINE_CHECK_TYPE(T, PS, VS, SX, REL, ITOL, SP, OK, SV, OF, TAG)          \
+    static void check_type##SX(void)                                       \
+    {                                                                      \
         PS p = {0, 0, 0, 0, 0, 0, 0, 0, 0};                                \
         VS mv;                                                             \
         T out;                                                             \
@@ -103,36 +110,36 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
         ref = 977.7922216807892 / 70.0;                                    \
         rel = fabs((double)out - ref) / fabs(ref);                         \
         expect(st == 0 && rel < (double)(REL), TAG, "hubble_time");        \
-        CALL_Z(T, rm_cosmo_e_function##SX, p, TAG, "e_function");           \
-        CALL_Z(T, rm_cosmo_inv_e_function##SX, p, TAG, "inv_e_function");   \
-        CALL_Z(T, rm_cosmo_hubble_parameter##SX, p, TAG, "hubble_parameter"); \
-        CALL_Z(T, rm_cosmo_comoving_distance##SX, p, TAG, "comoving_distance"); \
-        CALL_Z(T, rm_cosmo_luminosity_distance##SX, p, TAG, "luminosity_distance"); \
-        CALL_Z(T, rm_cosmo_angular_diameter_distance##SX, p, TAG, "angular_diameter_distance"); \
-        CALL_Z(T, rm_cosmo_omega_matter##SX, p, TAG, "omega_matter");       \
-        CALL_Z(T, rm_cosmo_omega_dark_energy##SX, p, TAG, "omega_dark_energy"); \
-        CALL_Z(T, rm_cosmo_omega_photon##SX, p, TAG, "omega_photon");       \
-        CALL_Z(T, rm_cosmo_omega_neutrino##SX, p, TAG, "omega_neutrino");   \
-        CALL_Z(T, rm_cosmo_omega_curvature##SX, p, TAG, "omega_curvature"); \
-        CALL_Z(T, rm_cosmo_dark_energy_density_scale##SX, p, TAG, "dark_energy_density_scale"); \
-        CALL_Z(T, rm_cosmo_dark_energy_w##SX, p, TAG, "dark_energy_w");     \
-        CALL_Z(T, rm_cosmo_critical_density##SX, p, TAG, "critical_density"); \
-        CALL_Z(T, rm_cosmo_lookback_time##SX, p, TAG, "lookback_time");     \
-        CALL_Z(T, rm_cosmo_age##SX, p, TAG, "age");                         \
-        CALL_Z(T, rm_cosmo_transverse_comoving_distance##SX, p, TAG, "transverse_comoving_distance"); \
-        CALL_Z(T, rm_cosmo_comoving_volume##SX, p, TAG, "comoving_volume"); \
-        CALL_Z(T, rm_cosmo_differential_comoving_volume##SX, p, TAG, "differential_comoving_volume"); \
-        CALL_Z(T, rm_cosmo_distance_modulus##SX, p, TAG, "distance_modulus"); \
-        CALL_Z(T, rm_cosmo_proper_kpc_per_arcmin##SX, p, TAG, "proper_kpc_per_arcmin"); \
-        CALL_Z(T, rm_cosmo_comoving_kpc_per_arcmin##SX, p, TAG, "comoving_kpc_per_arcmin"); \
-        CALL_BARE(T, rm_cosmo_hubble_distance##SX, p, TAG, "hubble_distance"); \
-        CALL_PAIR(T, rm_cosmo_comoving_distance_between##SX, p, 0.5, 2, TAG, "between 0.5,2"); \
-        CALL_PAIR(T, rm_cosmo_angular_diameter_distance_between##SX, p, 0.5, 2, TAG, "angular_diameter_distance_between"); \
-        CALL_INV(T, rm_cosmo_comoving_distance##SX, rm_cosmo_redshift_at_comoving_distance##SX, p, ITOL, TAG, "inverse comoving"); \
-        CALL_INV(T, rm_cosmo_luminosity_distance##SX, rm_cosmo_redshift_at_luminosity_distance##SX, p, ITOL, TAG, "inverse luminosity"); \
-        CALL_INV(T, rm_cosmo_distance_modulus##SX, rm_cosmo_redshift_at_distance_modulus##SX, p, ITOL, TAG, "inverse modulus"); \
-        CALL_INV(T, rm_cosmo_lookback_time##SX, rm_cosmo_redshift_at_lookback_time##SX, p, ITOL, TAG, "inverse lookback"); \
-        CALL_INV(T, rm_cosmo_age##SX, rm_cosmo_redshift_at_age##SX, p, ITOL, TAG, "inverse age"); \
+        check_z##SX(rm_cosmo_e_function##SX, &p, TAG, "e_function");           \
+        check_z##SX(rm_cosmo_inv_e_function##SX, &p, TAG, "inv_e_function");   \
+        check_z##SX(rm_cosmo_hubble_parameter##SX, &p, TAG, "hubble_parameter"); \
+        check_z##SX(rm_cosmo_comoving_distance##SX, &p, TAG, "comoving_distance"); \
+        check_z##SX(rm_cosmo_luminosity_distance##SX, &p, TAG, "luminosity_distance"); \
+        check_z##SX(rm_cosmo_angular_diameter_distance##SX, &p, TAG, "angular_diameter_distance"); \
+        check_z##SX(rm_cosmo_omega_matter##SX, &p, TAG, "omega_matter");       \
+        check_z##SX(rm_cosmo_omega_dark_energy##SX, &p, TAG, "omega_dark_energy"); \
+        check_z##SX(rm_cosmo_omega_photon##SX, &p, TAG, "omega_photon");       \
+        check_z##SX(rm_cosmo_omega_neutrino##SX, &p, TAG, "omega_neutrino");   \
+        check_z##SX(rm_cosmo_omega_curvature##SX, &p, TAG, "omega_curvature"); \
+        check_z##SX(rm_cosmo_dark_energy_density_scale##SX, &p, TAG, "dark_energy_density_scale"); \
+        check_z##SX(rm_cosmo_dark_energy_w##SX, &p, TAG, "dark_energy_w");     \
+        check_z##SX(rm_cosmo_critical_density##SX, &p, TAG, "critical_density"); \
+        check_z##SX(rm_cosmo_lookback_time##SX, &p, TAG, "lookback_time");     \
+        check_z##SX(rm_cosmo_age##SX, &p, TAG, "age");                         \
+        check_z##SX(rm_cosmo_transverse_comoving_distance##SX, &p, TAG, "transverse_comoving_distance"); \
+        check_z##SX(rm_cosmo_comoving_volume##SX, &p, TAG, "comoving_volume"); \
+        check_z##SX(rm_cosmo_differential_comoving_volume##SX, &p, TAG, "differential_comoving_volume"); \
+        check_z##SX(rm_cosmo_distance_modulus##SX, &p, TAG, "distance_modulus"); \
+        check_z##SX(rm_cosmo_proper_kpc_per_arcmin##SX, &p, TAG, "proper_kpc_per_arcmin"); \
+        check_z##SX(rm_cosmo_comoving_kpc_per_arcmin##SX, &p, TAG, "comoving_kpc_per_arcmin"); \
+        check_bare##SX(rm_cosmo_hubble_distance##SX, &p, TAG, "hubble_distance"); \
+        check_pair##SX(rm_cosmo_comoving_distance_between##SX, &p, (T)0.5, (T)2, TAG, "between 0.5,2"); \
+        check_pair##SX(rm_cosmo_angular_diameter_distance_between##SX, &p, (T)0.5, (T)2, TAG, "angular_diameter_distance_between"); \
+        check_inverse##SX(rm_cosmo_comoving_distance##SX, rm_cosmo_redshift_at_comoving_distance##SX, &p, (T)(ITOL), TAG, "inverse comoving"); \
+        check_inverse##SX(rm_cosmo_luminosity_distance##SX, rm_cosmo_redshift_at_luminosity_distance##SX, &p, (T)(ITOL), TAG, "inverse luminosity"); \
+        check_inverse##SX(rm_cosmo_distance_modulus##SX, rm_cosmo_redshift_at_distance_modulus##SX, &p, (T)(ITOL), TAG, "inverse modulus"); \
+        check_inverse##SX(rm_cosmo_lookback_time##SX, rm_cosmo_redshift_at_lookback_time##SX, &p, (T)(ITOL), TAG, "inverse lookback"); \
+        check_inverse##SX(rm_cosmo_age##SX, rm_cosmo_redshift_at_age##SX, &p, (T)(ITOL), TAG, "inverse age"); \
         bad = p;                                                           \
         bad.h0 = (T)-70;                                                   \
         out = (T)-123;                                                     \
@@ -154,7 +161,11 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
         st = rm_cosmo_e_function##SX(&p, (T)1, &out);                      \
         expect(st == 0, TAG, "status 0 call");                             \
         expect_error(0, "", TAG, "record after ok");                       \
-    } while (0)
+    }
+
+DEFINE_CHECK_TYPE(double, rm_cosmo_params, rm_cosmo_model_values, , 1e-12, 1e-9, 64, 56, 64, 56, "f64")
+
+DEFINE_CHECK_TYPE(float, rm_cosmo_params_f32, rm_cosmo_model_values_f32, _f32, 1e-6, 1e-3, 36, 28, 32, 28, "f32")
 
 static void check_names(void)
 {
@@ -188,8 +199,8 @@ int main(void)
     expect(offsetof(rm_cosmo_error, status) == (size_t)0, "error", "offset status");
     expect(offsetof(rm_cosmo_error, name) == (size_t)4, "error", "offset name");
     expect(offsetof(rm_cosmo_error, reason) == (size_t)32, "error", "offset reason");
-    CHECK_TYPE(double, rm_cosmo_params, rm_cosmo_model_values, , 1e-12, 1e-9, 64, 56, 64, 56, "f64");
-    CHECK_TYPE(float, rm_cosmo_params_f32, rm_cosmo_model_values_f32, _f32, 1e-6, 1e-3, 36, 28, 32, 28, "f32");
+    check_type();
+    check_type_f32();
     printf("%d checks\n", checks);
     return failed ? 1 : 0;
 }
