@@ -53,7 +53,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert result.returncode != 0
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
-    assert "target/release" in result.stderr
+    assert str(Path("target") / "release") in result.stderr
 
 
 def test_models_and_errors() -> None:
