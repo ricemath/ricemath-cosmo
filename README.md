@@ -80,6 +80,12 @@ The C library `capi/` gives every function to C with the bits of the Rust result
 the C boundary; the Rust crate has no unsafe code. It is not published. See
 [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` exposes all functions in f64 and f32 through the JavaScript wrapper
+`wasm/js/`, with type declarations. The wrapper is private and not published; see
+[docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
+
 ## Licence
 
 MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
