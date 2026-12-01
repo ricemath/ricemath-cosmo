@@ -361,7 +361,7 @@ def self_test() -> bool:
                 ("src/lib.rs", lambda text: text.replace("#![deny(unsafe_code)]", "// removed")),
                 (
                     "src/batch.rs",
-                    lambda text: text + '\n#[expect(unsafe_code, reason = "probe")]\nfn probe() {}\n',
+                    lambda t: t + '\n#[expect(unsafe_code, reason = "p")]\nfn probe() {}\n',
                 ),
                 (
                     "capi/Cargo.toml",
