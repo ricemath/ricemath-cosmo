@@ -8,3 +8,4 @@ Confirmed new tests fail on the base with undefined distance functions; implemen
 Focused race tests pass for both float types, all fixture counts, closed forms, precision, additivity, and ordered errors; full gate is running.
 Gate has passed fixture integrity, specs, Rust lint/tests, and validation-report comparison; no_std and binding checks continue.
 Rust std/no_std tests and documentation pass; cross-platform and binding stages are in progress. Reviewed the four Go files for check order and line budget.
+Gate passed Rust, C, WebAssembly and Go build/format stages, then staticcheck could not write its home cache. Restarting with XDG and lint caches in /tmp.
