@@ -9,7 +9,20 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | 1 | Crate wasm/: call exports for the model and all 31 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+Run these commands from the repository root. Installing the target is an owner
+step; the gate does not install it.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-cosmo-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_cosmo_wasm.wasm`.
+No wasm-bindgen, wasm-pack, or npm is needed.
 
 ## Module ABI
 
@@ -143,6 +156,11 @@ names and unknown `darkEnergy` values throw status `STATUS.BAD_CALL` (100)
 before calling the module. A nonzero module status decodes its error record;
 a WebAssembly trap remains a trap.
 
+## Use from Node
+
+With Node 22, run an ES module from the repository root. Read the built module
+with `readFileSync` and pass its bytes to `load`:
+
 ```js
 import { load } from './wasm/js/cosmo.js';
 import { readFileSync } from 'node:fs';
@@ -152,6 +170,20 @@ const params = { h0: 70, om0: 0.3 };
 console.log(cosmo.f64.model(params).flat); // true
 console.log(cosmo.f64.lookbackTime(params, 0)); // 0 Gyr
 ```
+
+## Rules
+
+- One instance is for one thread. The module has no imports or host callbacks.
+- The `f32` object rounds each floating input to f32, computes in f32, and returns
+  f32 values represented as JavaScript numbers.
+- Each call builds the model from `params` again. An invalid model throws the
+  constructor's `CosmoError`, with the invalid input name in `input`.
+- Units are km/s/Mpc for the Hubble constant and parameter, Mpc for distances,
+  Gyr for times, kg/m^3 for densities, K for temperatures, and Mpc^3 for volumes.
+  The table above gives the units for angular scales and differential volume.
+- A Rust panic is a `WebAssembly.RuntimeError`.
+- `@ricemath/cosmo` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
 
 ## Tests and proof of equal bits
 
@@ -163,3 +195,27 @@ Numbers use comma-joined 16-digit f64 hex bits; errors use `-` for results; abse
 `wasm/tests/check-types.mjs` checks exports, declarations, members and package metadata; it prints `types check: 3 exports, 7 declarations, 38 members match`.
 `wasm/tests/replay.mjs` compares raw exports with every native row and checks named wrappers, errors and version. It prints `wasm replay: 17452 fixture rows with equal bits
 (f64 8731, f32 8721), 28 wrapper checks` on one line. Both scripts exit 1 on failure.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) uses a flat model with radiation,
+then a curved w0wa model, and catches a `CosmoError`. Every printed result comes
+from the module. The gate copies the release module to `target/wasm/` and
+compares the example output with the block below. After the build above, run:
+
+```sh
+mkdir -p target/wasm
+cp target/wasm32-unknown-unknown/release/ricemath_cosmo_wasm.wasm target/wasm/ricemath_cosmo_wasm.wasm
+node wasm/js/example.mjs target/wasm/ricemath_cosmo_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+model: ode0 0.699914680948442, or0 0.0000853190515584357, ok0 0
+luminosity distance at z 1: 6607.05237686707 Mpc
+age at z 0: 13.4616971036152 Gyr
+redshift at that luminosity distance: 1
+f32 luminosity distance at z 1: 6607.05 Mpc
+curved w0wa comoving volume at z 1: 132046519360.266 Mpc^3
+distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
+```
