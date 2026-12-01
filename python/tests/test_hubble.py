@@ -1,9 +1,11 @@
 """Given checked models, calls preserve the core's values and errors."""
 
+import ctypes as ct
 import struct
 
 import pytest
 import ricemath_cosmo as rc
+from ricemath_cosmo._native import LIB, ErrorRecord
 
 
 def test_exact_hubble() -> None:
@@ -23,6 +25,10 @@ def test_invalid_redshift(z: float) -> None:
     assert error.value.name == "z"
     assert error.value.status == 1
     assert error.value.reason
+    record = ErrorRecord()
+    assert LIB.rm_cosmo_last_error(ct.byref(record)) == 0
+    assert error.value.reason == record.reason.decode()
+    assert error.value.name == record.name.decode()
 
 
 # Bit patterns copied from one direct Rust core run (f32 results widened to f64).
@@ -92,3 +98,6 @@ def test_no_value() -> None:
             rc.e_function(model, z)
         assert error.value.status == 2
         assert error.value.reason
+        record = ErrorRecord()
+        assert LIB.rm_cosmo_last_error(ct.byref(record)) == 0
+        assert error.value.reason == record.reason.decode()
