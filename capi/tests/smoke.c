@@ -106,28 +106,20 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         expect(st == 0, TAG, "status 0 call");                             \
         expect_error(0, "", TAG, "record after ok");                       \
     }                                                                      \
-    static void check_type_##T(void) {                                      \
-        PS p = {0, 0, 0, 0, 0, 0, 0, 0, 0};                                \
-        VS mv;                                                             \
-        T out;                                                             \
-        int32_t st;                                                        \
-        double ref;                                                        \
-        double rel;                                                        \
+    static void check_layout_##T(void) {                                  \
         expect(sizeof(PS) == (size_t)(SP), TAG, "sizeof params");          \
         expect(offsetof(PS, kind) == (size_t)(OK), TAG, "offset kind");   \
         expect(offsetof(PS, dark_energy) == (size_t)(OK) + (size_t)4,     \
             TAG, "offset dark_energy");                                    \
         expect(sizeof(VS) == (size_t)(SV), TAG, "sizeof values");          \
         expect(offsetof(VS, flat) == (size_t)(OF), TAG, "offset flat");    \
-        p.h0 = (T)70;                                                      \
-        p.om0 = (T)0.3;                                                    \
-        p.ode0 = (T)0;                                                     \
-        p.t_cmb0 = (T)2.725;                                               \
-        p.n_eff = (T)3.046;                                                \
-        p.w0 = (T)0;                                                       \
-        p.wa = (T)0;                                                       \
-        p.kind = RM_COSMO_KIND_FLAT;                                       \
-        p.dark_energy = RM_COSMO_DE_LAMBDA;                                \
+    }                                                                     \
+    static void check_model_##T(PS p) {                                   \
+        VS mv;                                                            \
+        T out;                                                            \
+        int32_t st;                                                       \
+        double ref;                                                       \
+        double rel;                                                       \
         memset(&mv, 0, sizeof mv);                                         \
         mv.flat = -1;                                                      \
         mv.ok0 = (T)1;                                                     \
@@ -145,6 +137,8 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         ref = 977.7922216807892 / 70.0;                                    \
         rel = fabs((double)out - ref) / fabs(ref);                         \
         expect(st == 0 && rel < (double)(REL), TAG, "hubble_time");        \
+    }                                                                     \
+    static void check_functions_##T(PS p) {                               \
         CALL_Z(T, rm_cosmo_e_function##SX, p, TAG, "e_function");           \
         CALL_Z(T, rm_cosmo_inv_e_function##SX, p, TAG, "inv_e_function");   \
         CALL_Z(T, rm_cosmo_hubble_parameter##SX, p, TAG, "hubble_parameter"); \
@@ -175,6 +169,21 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         CALL_INV(T, rm_cosmo_distance_modulus##SX, rm_cosmo_redshift_at_distance_modulus##SX, p, ITOL, TAG, "inverse modulus"); \
         CALL_INV(T, rm_cosmo_lookback_time##SX, rm_cosmo_redshift_at_lookback_time##SX, p, ITOL, TAG, "inverse lookback"); \
         CALL_INV(T, rm_cosmo_age##SX, rm_cosmo_redshift_at_age##SX, p, ITOL, TAG, "inverse age"); \
+    }                                                                     \
+    static void check_type_##T(void) {                                    \
+        PS p = {0, 0, 0, 0, 0, 0, 0, 0, 0};                                \
+        check_layout_##T();                                               \
+        p.h0 = (T)70;                                                      \
+        p.om0 = (T)0.3;                                                    \
+        p.ode0 = (T)0;                                                     \
+        p.t_cmb0 = (T)2.725;                                               \
+        p.n_eff = (T)3.046;                                                \
+        p.w0 = (T)0;                                                       \
+        p.wa = (T)0;                                                       \
+        p.kind = RM_COSMO_KIND_FLAT;                                       \
+        p.dark_energy = RM_COSMO_DE_LAMBDA;                                \
+        check_model_##T(p);                                               \
+        check_functions_##T(p);                                           \
         check_errors_##T(p);                                              \
     }
 
@@ -206,13 +215,18 @@ static void check_names(void)
     }
 }
 
-int main(void)
+static void check_error_layout(void)
 {
-    check_names();
     expect(sizeof(rm_cosmo_error) == (size_t)128, "error", "sizeof");
     expect(offsetof(rm_cosmo_error, status) == (size_t)0, "error", "offset status");
     expect(offsetof(rm_cosmo_error, name) == (size_t)4, "error", "offset name");
     expect(offsetof(rm_cosmo_error, reason) == (size_t)32, "error", "offset reason");
+}
+
+int main(void)
+{
+    check_names();
+    check_error_layout();
     check_type_double();
     check_type_float();
     printf("%d checks\n", checks);
