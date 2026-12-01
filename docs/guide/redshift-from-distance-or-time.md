@@ -19,9 +19,7 @@ let z_time = redshift_at_lookback_time(&model, t_gyr)?;
 let z_dist = redshift_at_luminosity_distance(&model, d_mpc)?;
 writeln!(
     std::io::stdout(),
-    "z from time={} z from distance={}",
-    z_time,
-    z_dist
+    "z from time={z_time} z from distance={z_dist}"
 )?;
 assert!((z_time - 1.0).abs() < 1e-9);
 assert!((z_dist - 1.0).abs() < 1e-9);
