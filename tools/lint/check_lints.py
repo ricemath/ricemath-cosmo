@@ -211,11 +211,29 @@ def check(root: Path, quiet: bool = False) -> bool:
             except (tokenize.TokenError, IndentationError) as error:
                 fault(relative, f"invalid Python source: {error}")
                 comments = ""
-        else:
+        elif path.suffix in {
+            ".rs",
+            ".c",
+            ".h",
+            ".cc",
+            ".cpp",
+            ".cxx",
+            ".hpp",
+            ".hxx",
+            ".js",
+            ".mjs",
+            ".jsx",
+            ".ts",
+            ".tsx",
+            ".go",
+            ".sh",
+        }:
             try:
                 comments = path.read_text(encoding="utf-8")
             except UnicodeDecodeError:
                 comments = ""
+        else:
+            comments = ""
         counts[relative] += len(
             re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", comments)
         )
