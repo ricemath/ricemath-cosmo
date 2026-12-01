@@ -3,9 +3,9 @@
 import ast
 import inspect
 import os
+import re
 import subprocess
 import sys
-import tomllib
 from dataclasses import FrozenInstanceError
 from pathlib import Path
 
@@ -27,7 +27,10 @@ def test_public_stub() -> None:
                 assert list(inspect.signature(getattr(rc, name)).parameters) == [
                     arg.arg for arg in definitions[name].args.args
                 ]
-    assert rc.__version__ == tomllib.loads((root / "Cargo.toml").read_text())["package"]["version"]
+    assert (
+        rc.__version__
+        == re.search(r'(?m)^version = "([^"]+)"', (root / "Cargo.toml").read_text())[1]
+    )
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -50,14 +53,17 @@ def test_models_and_errors() -> None:
     """Given checked models, when built in either precision, then values and errors survive."""
     for values in (rc.model_values, rc.model_values_f32):
         model = values(rc.Cosmology.flat(70, 1))
-        assert model.h0 == 70 and model.om0 == 1 and model.flat
+        assert model.h0 == 70
+        assert model.om0 == 1
+        assert model.flat
         assert model.ode0 == model.or0 == model.ok0 == 0
         with pytest.raises(FrozenInstanceError):
             model.h0 = 1
     assert not rc.model_values(rc.Cosmology.curved(70, 0.3, 0.6, rc.ConstantW(-0.9))).flat
     with pytest.raises(rc.InvalidInputError, match="h0") as error:
         rc.Cosmology.flat(-70, 1)
-    assert error.value.name == "h0" and error.value.reason
+    assert error.value.name == "h0"
+    assert error.value.reason
     for status, expected in (
         (1, rc.InvalidInputError),
         (2, rc.NoValueError),

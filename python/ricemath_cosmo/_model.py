@@ -46,11 +46,10 @@ class ModelValues:
     flat: bool
 
 
-if TYPE_CHECKING:
-
-    class _Radiation(TypedDict, total=False):
-        t_cmb0: float
-        n_eff: float
+@dataclass(frozen=True)
+class _Radiation:
+    t_cmb0: float = 0.0
+    n_eff: float = 0.0
 
 
 @dataclass(frozen=True)
