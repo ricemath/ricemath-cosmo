@@ -112,6 +112,16 @@ func replayTable[T Float](t *testing.T, base string) *fixture.Table {
 	return read(t, base+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 }
 
+func replayTwins[T Float](t *testing.T) (*fixture.Table, map[string][]string) {
+	t.Helper()
+	table := replayTable[T](t, "models")
+	rows := make(map[string][]string, len(table.Rows))
+	for _, row := range table.Rows {
+		rows[row[table.Col("id")]] = row
+	}
+	return table, rows
+}
+
 type replayFunction[T Float] func(string, *Cosmology[T], T, T) (T, error)
 
 // collectReplay shares row validation; arity selects model-only, z, or (z1,z2).
@@ -120,11 +130,7 @@ func collectReplay[T Float](t *testing.T, function string, arity int, f replayFu
 	t.Helper()
 	table := replayTable[T](t, "values")
 	models := fixtureModels[T](t)
-	twins := replayTable[T](t, "models")
-	twinRows := make(map[string][]string, len(twins.Rows))
-	for _, row := range twins.Rows {
-		twinRows[row[twins.Col("id")]] = row
-	}
+	twins, twinRows := replayTwins[T](t)
 	s := replayState{last: make(map[string][2]float64)}
 	for _, row := range table.Rows {
 		field := func(name string) string { return row[table.Col(name)] }
@@ -215,6 +221,8 @@ func replayZ[T Float](t *testing.T, function string, f func(string, *Cosmology[T
 }
 
 // replayModelOnly checks O and X for rows whose z and z2 fields are absent.
+//
+//nolint:unused // Shared helper for subsequent Go rows with model-only functions.
 func replayModelOnly[T Float](t *testing.T, function string, f func(string, *Cosmology[T]) T) report {
 	t.Helper()
 	r, failures := collectReplay(t, function, 0, func(id string, c *Cosmology[T], _, _ T) (T, error) { return f(id, c), nil })
@@ -222,6 +230,8 @@ func replayModelOnly[T Float](t *testing.T, function string, f func(string, *Cos
 }
 
 // replayBetween checks O, X, twins, exact zero and the z1/z2 invalid-input cases.
+//
+//nolint:unused // Shared helper for subsequent Go rows with two-redshift functions.
 func replayBetween[T Float](t *testing.T, function string, f func(string, *Cosmology[T], T, T) (T, error)) report {
 	t.Helper()
 	r, failures := collectReplay(t, function, 2, f)
