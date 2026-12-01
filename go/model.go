@@ -1,5 +1,7 @@
 package cosmo
 
+import "math"
+
 // DarkEnergyKind identifies the dark energy equation of state.
 type DarkEnergyKind int
 
@@ -96,7 +98,7 @@ func Flat[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (Cosmology[T],
 		return Cosmology[T]{}, err
 	}
 	ode := 1 - om0 - (og + on)
-	if !(ode >= 0) {
+	if math.IsNaN(float64(ode)) || ode < 0 {
 		return Cosmology[T]{}, &InvalidInputError{Name: "om0", Reason: "flat model: om0 plus the radiation density must be at most 1"}
 	}
 	return Cosmology[T]{h0: h0, om0: om0, ode0: ode, ogamma0: og, onu0: on, darkEnergy: de, radiation: rad, flat: true}, nil

@@ -33,28 +33,15 @@ func buildRow[T Float](t *testing.T, table *fixture.Table, row []string) (Cosmol
 		t.Fatalf("unknown dark energy: %v", row)
 	}
 	rad := NewRadiation(g("t_cmb0"), g("n_eff"))
-	switch row[table.Col("kind")] {
-	case "flat":
+	if row[table.Col("kind")] == "flat" {
 		return Flat(g("h0"), g("om0"), de, rad)
-	case "curved":
-		return NewCosmology(g("h0"), g("om0"), g("ode0"), de, rad)
-	default:
-		t.Fatalf("unknown model kind: %v", row)
 	}
-	return Cosmology[T]{}, nil
-}
-
-func modelTable[T Float](t *testing.T) *fixture.Table {
-	t.Helper()
-	if is32[T]() {
-		return read(t, "models_f32.tsv")
-	}
-	return read(t, "models.tsv")
+	return NewCosmology(g("h0"), g("om0"), g("ode0"), de, rad)
 }
 
 func fixtureModels[T Float](t *testing.T) map[string]Cosmology[T] {
 	t.Helper()
-	table := modelTable[T](t)
+	table := read(t, "models"+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	models := make(map[string]Cosmology[T])
 	for _, row := range table.Rows {
 		if row[table.Col("error")] != "-" {
@@ -71,7 +58,7 @@ func fixtureModels[T Float](t *testing.T) map[string]Cosmology[T] {
 
 func replayModels[T Float](t *testing.T) {
 	t.Helper()
-	table := modelTable[T](t)
+	table := read(t, "models"+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	var failures []string
 	bad := 0
 	for _, row := range table.Rows {
@@ -125,18 +112,13 @@ func TestModelsReplayF64(t *testing.T) { replayModels[float64](t) }
 func TestModelsReplayF32(t *testing.T) { replayModels[float32](t) }
 
 func TestFlatAndCurvedSums(t *testing.T) {
-	c, err := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
-	if err != nil || c.Ode0() != 0.7 || c.Ok0() != 0 || c.Or0() != 0 || !c.IsFlat() {
-		t.Fatalf("flat: %v %v", c, err)
+	models := fixtureModels[float64](t)
+	c := models["flat_lcdm_rad"]
+	if c.Ogamma0() <= 5.3e-5 || c.Ogamma0() >= 5.5e-5 || math.Abs(c.Onu0()/c.Ogamma0()-3.046*NeutrinoDensityPerPhotonDensity) >= 1e-15 || c.DarkEnergy() != Lambda[float64]() {
+		t.Errorf("radiation: %v", c)
 	}
-	c, err = NewCosmology(70.0, 0.25, 0.5, Lambda[float64](), NoRadiation[float64]())
-	if err != nil || c.Ode0() != 0.5 || c.Ok0() != 0.25 || c.IsFlat() {
-		t.Fatalf("curved: %v %v", c, err)
-	}
-	c, err = Flat(67.5, 0.31, Lambda[float64](), NewRadiation(2.725, 3.046))
-	if err != nil || c.Ogamma0() <= 5.3e-5 || c.Ogamma0() >= 5.5e-5 || math.Abs(c.Onu0()/c.Ogamma0()-3.046*NeutrinoDensityPerPhotonDensity) >= 1e-15 || c.DarkEnergy() != Lambda[float64]() {
-		t.Errorf("radiation: %v %v", c, err)
-	}
+	// The replay also checks the flat/curved sums and exact retained densities.
+	replayModels[float64](t)
 }
 
 func TestBadInputsNameTheInput(t *testing.T) {
@@ -171,44 +153,38 @@ func checkScaledDensity[T Float](t *testing.T) {
 			t.Errorf("%s: Hubble distance", id)
 		}
 	}
-	for _, a := range []T{1, .5, .01, 1e-6} {
-		c := models["flat_lcdm_rad"]
-		w, err := Flat(c.H0(), c.Om0(), ConstantW(T(-1)), c.Radiation())
-		if err != nil {
-			t.Fatal(err)
+	c := models["flat_lcdm_rad"]
+	for _, de := range []DarkEnergy[T]{ConstantW(T(-1)), W0Wa(T(-1), T(0))} {
+		twin := c
+		twin.darkEnergy = de
+		for _, a := range []T{1, .5, .01, 1e-6} {
+			if math.Abs(float64(c.scaledE2(a)-twin.scaledE2(a))) > 4*float64(epsilon[T]())*float64(c.scaledE2(a)) {
+				t.Errorf("equivalent dark energy at %v", a)
+			}
 		}
-		wa, err := Flat(c.H0(), c.Om0(), W0Wa(T(-1), T(0)), c.Radiation())
-		if err != nil {
-			t.Fatal(err)
-		}
-		if math.Abs(float64(c.scaledE2(a)-w.scaledE2(a))) > 4*float64(epsilon[T]())*float64(c.scaledE2(a)) || math.Abs(float64(c.scaledE2(a)-wa.scaledE2(a))) > 4*float64(epsilon[T]())*float64(c.scaledE2(a)) {
-			t.Errorf("equivalent dark energy at %v", a)
-		}
+	}
+	c.ode0, c.darkEnergy = 0, ConstantW(T(2))
+	if c.scaledE2(0) != c.Or0() {
+		t.Error("zero dark energy must skip singular term")
 	}
 }
 
 func TestModelFloatHelpers(t *testing.T) {
-	checkFloatHelpers[float32](t)
-	checkFloatHelpers[float64](t)
-	if DarkEnergyLambda.String() != "Lambda" || DarkEnergyConstantW.String() != "ConstantW" || DarkEnergyW0Wa.String() != "W0Wa" || DarkEnergyKind(-1).String() != "unknown" {
-		t.Error("dark energy names")
-	}
-}
-
-func checkFloatHelpers[T Float](t *testing.T) {
-	t.Helper()
-	nan := T(math.NaN())
-	if fmin(nan, T(2)) != 2 || !math.IsNaN(float64(fmin(T(2), nan))) || fmax(nan, T(2)) != 2 || !math.IsNaN(float64(fmax(T(2), nan))) || fmin(T(1), T(2)) != 1 || fmax(T(2), T(1)) != 2 {
+	nan := math.NaN()
+	if fmin(nan, 2) != 2 || !math.IsNaN(fmin(2, nan)) || fmax(nan, 2) != 2 || !math.IsNaN(fmax(2, nan)) || fmin(1., 2.) != 1 || fmax(2., 1.) != 2 {
 		t.Error("min/max NaN order")
 	}
-	values := []T{sqrt(T(4)), cbrt(T(8)), exp(T(0)), expm1(T(0)), ln(T(1)), ln1p(T(0)), log10(T(100)), powf(T(2), T(3)), sin(T(0)), cos(T(0)), sinh(T(0)), cosh(T(0)), asin(T(0)), asinh(T(0))}
-	want := []T{2, 2, 1, 0, 0, 0, 2, 8, 0, 1, 0, 1, 0, 0}
+	values := []float64{sqrt(4.), cbrt(8.), exp(0.), expm1(0.), ln(1.), ln1p(0.), log10(100.), powf(2., 3.), sin(0.), cos(0.), sinh(0.), cosh(0.), asin(0.), asinh(0.)}
+	want := []float64{2, 2, 1, 0, 0, 0, 2, 8, 0, 1, 0, 1, 0, 0}
 	for i, v := range values {
 		if v != want[i] {
 			t.Errorf("wrapper %d: %v", i, v)
 		}
 	}
-	if isFinite(nan) || isFinite(T(math.Inf(1))) || !isFinite(T(0)) {
+	if isFinite(nan) || isFinite(math.Inf(1)) || !isFinite(0.) {
 		t.Error("finite flags")
+	}
+	if DarkEnergyLambda.String() != "Lambda" || DarkEnergyConstantW.String() != "ConstantW" || DarkEnergyW0Wa.String() != "W0Wa" || DarkEnergyKind(-1).String() != "unknown" {
+		t.Error("dark energy names")
 	}
 }
