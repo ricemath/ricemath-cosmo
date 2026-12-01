@@ -6,3 +6,4 @@ Read contracts; CodeGraph has zero indexed files, so direct source reads are req
 - 2026-12-01T05:21:15Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-b64fe2dd6da842bcae09b2ca41525e19.md.
 Added timeout/panic harness and constructor, redshift, inverse, between and Hubble scale cases. First compile found function-pointer coercions and a constant name to correct.
 Focused suite passes all 10 tests in 0.21 s. Observed subnormal distance-modulus NoValue and f64 inverse NoConvergence; preserving behavior and documenting it.
+First gate stopped at clippy: the added scale documentation needs a paragraph separator. Fixed that formatting issue; rerunning the complete gate.
