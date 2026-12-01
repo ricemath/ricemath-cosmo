@@ -17,7 +17,21 @@
 //!
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
-#![allow(dead_code)]
+
+#![expect(
+    clippy::float_cmp,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    not(test),
+    expect(
+        dead_code,
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::print_stderr,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 
 use std::collections::HashMap;
 use std::fs;
@@ -26,7 +40,7 @@ use std::path::PathBuf;
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Float, Radiation};
 
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
-pub struct Table {
+pub(crate) struct Table {
     pub name: String,
     pub columns: Vec<String>,
     pub rows: Vec<Vec<String>>,
@@ -34,7 +48,7 @@ pub struct Table {
 
 impl Table {
     /// Reads `tests/fixtures/<base>.tsv` (f64) or `<base>_f32.tsv` (f32).
-    pub fn read<T: Float>(base: &str) -> Self {
+    pub(crate) fn read<T: Float>(base: &str) -> Self {
         if T::MANTISSA_DIGITS == 53 {
             Self::read_file(&format!("{base}.tsv"))
         } else {
@@ -43,7 +57,7 @@ impl Table {
     }
 
     /// Reads `tests/fixtures/<name>`.
-    pub fn read_file(name: &str) -> Self {
+    pub(crate) fn read_file(name: &str) -> Self {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
@@ -70,7 +84,7 @@ impl Table {
     }
 
     /// The index of a column.
-    pub fn col(&self, column: &str) -> usize {
+    pub(crate) fn col(&self, column: &str) -> usize {
         self.columns
             .iter()
             .position(|c| c == column)
@@ -79,29 +93,29 @@ impl Table {
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
-pub fn num(field: &str) -> f64 {
+pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
         .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
 }
 
 /// An optional number field (`-` is none).
-pub fn opt(field: &str) -> Option<f64> {
+pub(crate) fn opt(field: &str) -> Option<f64> {
     (field != "-").then(|| num(field))
 }
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
-pub fn within(err: f64, bound: f64) -> bool {
+pub(crate) fn within(err: f64, bound: f64) -> bool {
     err <= bound
 }
 
 /// The machine epsilon of `T` as `f64`.
-pub fn eps<T: Float>() -> f64 {
+pub(crate) fn eps<T: Float>() -> f64 {
     T::EPSILON.to_f64()
 }
 
 /// Panics with the list of failures, if there is one.
-pub fn finish(file: &str, failures: &[String]) {
+pub(crate) fn finish(file: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{file}: {} failed rows:\n{}",
@@ -112,7 +126,7 @@ pub fn finish(file: &str, failures: &[String]) {
 
 /// The model of one row of `models.tsv`, made by the constructor that the row names
 /// (`flat`: [`Cosmology::flat`]; `curved`: [`Cosmology::new`]).
-pub fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, Error> {
+pub(crate) fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, Error> {
     let g = |column: &str| T::from_f64(num(&r[t.col(column)]));
     let dark_energy = match r[t.col("de")].as_str() {
         "lambda" => DarkEnergy::Lambda,
@@ -132,7 +146,7 @@ pub fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, Error> {
 }
 
 /// One good model of `models.tsv`.
-pub struct Model<T> {
+pub(crate) struct Model<T> {
     pub id: String,
     pub cosmology: Cosmology<T>,
     /// The id of the model that gives nearly the same values, and the band of the fixture.
@@ -140,7 +154,7 @@ pub struct Model<T> {
 }
 
 /// The good models of `models.tsv` (the rows with no error), in the order of the file.
-pub fn models<T: Float>() -> Vec<Model<T>> {
+pub(crate) fn models<T: Float>() -> Vec<Model<T>> {
     let t = Table::read::<T>("models");
     let (id, twin, band, error) = (
         t.col("id"),
@@ -161,7 +175,7 @@ pub fn models<T: Float>() -> Vec<Model<T>> {
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Report {
+pub(crate) struct Report {
     /// The rows of the function.
     pub rows: usize,
     /// The rows that must give an error (`NoValue`, or the named `InvalidInput` of `models.tsv`).
@@ -183,7 +197,7 @@ pub struct Report {
 ///   oracle value), `ode0` (scale `1 + om0 + or0`) and `ok0` (scale `1 + om0 + ode0 + or0`).
 /// - Route P: a flat model has `ok0 == 0` exactly and `is_flat()`; a curved model keeps its
 ///   `ode0` input exactly; `or0 = ogamma0 + onu0`; the getters return the inputs.
-pub fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmology<T>, Error>>(
+pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmology<T>, Error>>(
     make: F,
 ) -> Report {
     let t = Table::read::<T>("models");
@@ -355,7 +369,7 @@ fn check_twin(
 ///   scale`, where `y_twin` is `f` of the twin model at the same redshift (when it has a value).
 /// - Input checks: for each model, z in {-0.001, -1, NaN, inf, -inf} must give
 ///   `InvalidInput` with the name `z`.
-pub fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
+pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -415,7 +429,7 @@ pub fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
 
 /// Replays the rows of `function` (a function of the model only: the columns `z` and `z2`
 /// are `-`) through `f(id, model)`. Routes O and X as [`replay`].
-pub fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
+pub(crate) fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
     function: &str,
     f: F,
 ) -> Report {
@@ -448,7 +462,7 @@ pub fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
 ///   (`z1 = z2`) must give exactly 0.
 /// - Input checks, for each model: `(-1, 1)` and `(NaN, 1)` must give `InvalidInput` with
 ///   the name `z1`; `(1, NaN)`, `(1, inf)` and `(2, 1)` (the order is wrong) the name `z2`.
-pub fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Result<T, Error>>(
+pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Result<T, Error>>(
     function: &str,
     f: F,
 ) -> Report {
@@ -510,7 +524,7 @@ pub fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Result<T, Er
 ///   with scale 0 (value 0) must give exactly 0.
 /// - Input checks, for each model of the rows: a value of NaN, inf or -inf must give
 ///   `InvalidInput` with the name `value`.
-pub fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
+pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
     function: &str,
     f: F,
 ) -> Report {

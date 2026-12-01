@@ -1,5 +1,26 @@
 //! Numbered C ABI calls for WebAssembly, without host callbacks or imports.
 //! One instance is for one thread. A Rust panic is a trap; the module allocates its lists.
+#![expect(
+    clippy::borrow_as_ptr,
+    clippy::cast_possible_truncation,
+    clippy::cast_possible_wrap,
+    clippy::cast_sign_loss,
+    clippy::float_cmp,
+    clippy::indexing_slicing,
+    clippy::items_after_statements,
+    clippy::std_instead_of_core,
+    clippy::unreachable,
+    trivial_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::assert_is_empty,
+        unused_qualifications,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 use core::ffi::CStr;
 use ricemath_cosmo::Float;
 use ricemath_cosmo_capi::{

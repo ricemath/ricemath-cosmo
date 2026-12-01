@@ -1,4 +1,14 @@
 //! Special floating-point inputs must return within one second without unwinding.
+#![expect(
+    clippy::cast_possible_truncation,
+    clippy::float_cmp,
+    clippy::float_cmp_const,
+    clippy::needless_pass_by_value,
+    clippy::std_instead_of_core,
+    trivial_casts,
+    trivial_numeric_casts,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 use ricemath_cosmo::*;
 use std::{
     fmt::Debug,

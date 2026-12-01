@@ -1,6 +1,7 @@
 //! Checks of the fixture files themselves: each file of a pair holds the same functions, every
 //! function of the plan has rows, and the tolerance factors have their floor.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use common::Table;
