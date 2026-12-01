@@ -1,93 +1,132 @@
 # ricemath-cosmo
 
-Distances and times of Friedmann-Lemaitre-Robertson-Walker cosmology in Rust for `f32` and `f64`: the Hubble
-function `E(z)`, the comoving, transverse, luminosity and angular diameter distances, the distance modulus,
-the comoving volume, the lookback time and the age, the density parameters at a redshift, and the redshift
-of a given distance or time, for flat and curved LCDM, wCDM and w0wa models with radiation and massless
-neutrinos. `no_std`, no allocation, no unsafe code, results bit-identical on every platform (all
-transcendental math through `libm`).
+Compute FLRW cosmology distances in Mpc, times in Gyr, and redshifts in Rust for engineers and scientists using flat or curved LCDM, wCDM, and Chevallier–Polarski–Linder (CPL, w0wa) models.
 
-## Status: release 0.1 ready for the owner
+## What you can compute
 
-All 31 release functions are implemented and validated. Release 0.1.0 is ready for the owner to publish.
-Nothing is on crates.io yet; the crate keeps `publish = false`. See the
-[release checklist](docs/release-checklist-0.1.md) for owner steps and open validation points.
+The following guide paths are reserved for the next documentation rows; the function index below covers the current API.
 
-Validation uses an mpmath oracle at 60 digits (two independent integrations that must agree),
-`scipy.integrate.quad` reference values where available, and properties (the relation of the luminosity distance and the
-angular diameter distance, the values today, the limit of zero curvature, the models that must agree).
-There is no comparison with another cosmology package yet.
+- [Compute Hubble expansion and density parameters](docs/guide/hubble-expansion-and-density-parameters.md): E(z), H(z), critical density, and dark energy evolution.
+- [Compute cosmological distances from redshift](docs/guide/cosmological-distances-from-redshift.md): line-of-sight, transverse, luminosity, angular diameter, and between-redshift distances.
+- [Compute distance modulus and angular scale](docs/guide/distance-modulus-and-angular-scale.md): magnitudes and proper or comoving kpc per arcminute.
+- [Compute comoving volume from redshift](docs/guide/comoving-volume-from-redshift.md): whole-sky volume and volume per redshift and steradian.
+- [Compute lookback time and universe age](docs/guide/lookback-time-and-universe-age.md): Hubble time, elapsed time, and age at redshift.
+- [Find redshift from distance or time](docs/guide/redshift-from-distance-or-time.md): inverse distance, distance modulus, lookback time, and age.
 
-```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, age};
+## Install and compute luminosity distance
 
-let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046)).unwrap();
-let age_at_z = age(&c, 1.0).unwrap(); // Gyr
+Version 0.1.0 is ready for owner publication; it is not yet on crates.io and keeps `publish = false`.
+For a local checkout, add this dependency to your application's `Cargo.toml`, adjusting the path:
+
+```toml
+[dependencies]
+ricemath-cosmo = { path = "../ricemath-cosmo-rust", version = "0.1.0" }
 ```
 
-Units: the Hubble constant in km/s/Mpc, distances in Mpc, times in Gyr, densities in kg/m^3.
+This example computes luminosity distance at redshift 1 in Mpc. The model uses H0 in km/s/Mpc,
+a dimensionless matter density, CMB temperature in K, and a dimensionless massless-neutrino count.
+The example body runs in a function returning `Result<(), Error>`.
 
-## Functions
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Error, Radiation, luminosity_distance
+};
+let model = Cosmology::flat(
+    70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046),
+)?;
+let distance_mpc = luminosity_distance(&model, 1.0)?;
+assert!(distance_mpc.is_finite());
+assert!(distance_mpc > 0.0);
+Ok::<(), Error>(())
+```
 
-The table covers flat and curved LCDM, wCDM and w0wa models. Descriptions and ranges summarize
-[`spec/`](spec/); all inputs must be finite. A valid path requires P(a) > 0 along the integration
-interval; transverse quantities also require a point before the antipode of a closed model.
-Functions return errors outside their domain or at numerical limits; see the specs for full rules.
+## Function index: compute cosmological quantities
 
-The last two columns copy the largest measured route O errors (`worst`) from
-[`docs/validation-report.json`](docs/validation-report.json), in units of `eps * scale` of each
-fixture row, where eps is 2^-52 for f64 and 2^-23 for f32. These are measured fixture maxima,
-not absolute errors or promises over the whole input domain. The fixture scale accounts for
-conditioning (including the derivative for inverse functions); each row's bound is `k * eps * scale`.
+Every free function re-exported by [the crate root](src/lib.rs) is listed below.
+All take `&Cosmology<T>`; `z`, `z1`, and `z2` are dimensionless redshifts.
+The model contains H0 (km/s/Mpc), density fractions (dimensionless), radiation temperature (K),
+and the dimensionless dark energy parameters. See [the specs](spec/) for full domains.
 
-| Function | What it gives (unit) | Stated range (short form) | Route O f64 | Route O f32 |
-|---|---|---|---:|---:|
-| `omega_matter` | Matter density / critical density (dimensionless) | z >= 0; P(a) > 0 | 1.667e0 | 1.444e0 |
-| `omega_dark_energy` | Dark energy density / critical density (dimensionless) | z >= 0; P(a) > 0 | 3.314e1 | 1.331e1 |
-| `omega_photon` | Photon density / critical density (dimensionless) | z >= 0; P(a) > 0 | 1.125e0 | 1.675e0 |
-| `omega_neutrino` | Massless neutrino density / critical density (dimensionless) | z >= 0; P(a) > 0 | 1.881e0 | 1.684e0 |
-| `omega_curvature` | Curvature density parameter (dimensionless) | z >= 0; P(a) > 0 | 1.539e1 | 6.974e0 |
-| `critical_density` | Critical density (kg/m^3) | z >= 0; P(a) > 0; finite result | 2.372e0 | 2.834e0 |
-| `dark_energy_density_scale` | Dark energy density / its value today (dimensionless) | z >= 0; finite result; E(z) not required | 1.203e1 | 2.080e1 |
-| `dark_energy_w` | Dark energy equation of state (dimensionless) | z >= 0; E(z) not required | 8.333e-1 | 5.574e-1 |
-| `comoving_distance` | Line-of-sight comoving distance (Mpc) | z >= 0; P(a) > 0 along path | 2.671e0 | 8.510e0 |
-| `luminosity_distance` | Luminosity distance (Mpc) | z >= 0; valid path; before closed antipode | 2.607e1 | 8.605e0 |
-| `angular_diameter_distance` | Angular diameter distance (Mpc) | z >= 0; valid path; before closed antipode | 2.624e1 | 8.835e0 |
-| `e_function` | E(z) = H(z) / H0 (dimensionless) | z >= 0; P(a) > 0; E representable | 1.061e0 | 1.196e0 |
-| `inv_e_function` | 1 / E(z) (dimensionless) | z >= 0; P(a) > 0; may underflow to 0 | 1.141e0 | 1.490e0 |
-| `hubble_parameter` | H(z) (km/s/Mpc) | z >= 0; P(a) > 0; finite result | 1.241e0 | 1.286e0 |
-| `redshift_at_comoving_distance` | Redshift for a comoving distance in Mpc (dimensionless) | value >= 0; solution in 0 <= z <= 1e12 | 9.885e-1 | 9.432e-1 |
-| `redshift_at_luminosity_distance` | Redshift for a luminosity distance in Mpc (dimensionless) | value >= 0; solution in 0 <= z <= 1e12 | 8.751e-1 | 9.179e-1 |
-| `redshift_at_distance_modulus` | Redshift for a distance modulus in magnitudes (dimensionless) | Any finite value; solution in 0 <= z <= 1e12 | 2.107e-1 | 2.528e-1 |
-| `redshift_at_lookback_time` | Redshift for a lookback time in Gyr (dimensionless) | value >= 0; solution in 0 <= z <= 1e12 | 9.595e-1 | 5.086e0 |
-| `redshift_at_age` | Redshift for an age in Gyr (dimensionless) | value > 0; solution in 0 <= z <= 1e12 | 2.202e0 | 5.013e0 |
-| `distance_modulus` | Distance modulus m - M (magnitudes) | z > 0; luminosity distance must have a value | 4.432e0 | 6.017e0 |
-| `proper_kpc_per_arcmin` | Proper length spanned by one arcminute (kpc/arcmin) | z >= 0; angular diameter distance must have a value | 2.653e1 | 8.837e0 |
-| `comoving_kpc_per_arcmin` | Comoving length spanned by one arcminute (kpc/arcmin) | z >= 0; transverse distance must have a value | 2.653e1 | 9.149e0 |
-| `hubble_time` | 1 / H0 (Gyr) | Checked model; no redshift argument | 5.727e-1 | 3.138e-1 |
-| `lookback_time` | Lookback time to z (Gyr) | z >= 0; P(a) > 0 along path | 2.276e0 | 5.337e0 |
-| `age` | Age of the universe at z (Gyr) | z >= 0; finite integral; P(a) > 0 from z to infinity | 1.023e1 | 7.435e0 |
-| `hubble_distance` | c / H0 (Mpc) | Checked model; no redshift argument | 9.222e-1 | 6.970e-1 |
-| `transverse_comoving_distance` | Transverse comoving distance (Mpc) | z >= 0; valid path; before closed antipode | 2.573e1 | 8.510e0 |
-| `comoving_distance_between` | Comoving distance between z1 and z2 (Mpc) | 0 <= z1 <= z2; valid path; before closed antipode; equal gives 0 | 7.451e0 | 4.966e0 |
-| `angular_diameter_distance_between` | Angular diameter distance between z1 and z2 (Mpc) | 0 <= z1 <= z2; valid path; before closed antipode; equal gives 0 | 9.601e0 | 5.151e0 |
-| `comoving_volume` | Whole-sky comoving volume to z (Mpc^3) | z >= 0; valid path; before closed antipode; finite result | 1.315e1 | 2.327e1 |
-| `differential_comoving_volume` | Comoving volume per unit z and steradian (Mpc^3/sr) | z >= 0; valid path; before closed antipode; finite result | 5.104e1 | 1.793e1 |
+| Function | Returns (units) | Main inputs beyond model (units) | Note |
+|---|---|---|---|
+| `omega_matter` | Matter / critical density (dimensionless) | z (dimensionless) | Matter density parameter at z. |
+| `omega_dark_energy` | Dark energy / critical density (dimensionless) | z (dimensionless) | Includes the chosen dark energy evolution. |
+| `omega_photon` | Photon / critical density (dimensionless) | z (dimensionless) | CMB photons. |
+| `omega_neutrino` | Neutrino / critical density (dimensionless) | z (dimensionless) | Massless neutrinos only. |
+| `omega_curvature` | Curvature parameter (dimensionless) | z (dimensionless) | Signed curvature contribution. |
+| `critical_density` | Critical density (kg/m³) | z (dimensionless) | Uses H(z). |
+| `dark_energy_density_scale` | Dark energy density / density today (dimensionless) | z (dimensionless) | Does not require a positive E(z)². |
+| `dark_energy_w` | Equation of state w(z) (dimensionless) | z (dimensionless) | Lambda, constant w, or CPL. |
+| `comoving_distance` | Line-of-sight comoving distance (Mpc) | z (dimensionless) | Integrates from today to z. |
+| `luminosity_distance` | Luminosity distance (Mpc) | z (dimensionless) | D_L = (1 + z)² D_A. |
+| `angular_diameter_distance` | Angular diameter distance (Mpc) | z (dimensionless) | Converts angle to proper size. |
+| `e_function` | E(z) = H(z) / H0 (dimensionless) | z (dimensionless) | Normalized expansion rate. |
+| `inv_e_function` | 1 / E(z) (dimensionless) | z (dimensionless) | Can underflow to zero. |
+| `hubble_parameter` | H(z) (km/s/Mpc) | z (dimensionless) | Expansion rate at z. |
+| `redshift_at_comoving_distance` | Redshift (dimensionless) | value (Mpc) | Inverts line-of-sight distance. |
+| `redshift_at_luminosity_distance` | Redshift (dimensionless) | value (Mpc) | Inverts luminosity distance. |
+| `redshift_at_distance_modulus` | Redshift (dimensionless) | value (magnitudes) | Finite negative moduli are accepted. |
+| `redshift_at_lookback_time` | Redshift (dimensionless) | value (Gyr) | Zero lookback gives zero redshift. |
+| `redshift_at_age` | Redshift (dimensionless) | value (Gyr) | Age must be positive. |
+| `distance_modulus` | m − M (magnitudes) | z (dimensionless) | Requires z > 0. |
+| `proper_kpc_per_arcmin` | Proper angular scale (kpc/arcmin) | z (dimensionless) | Uses angular diameter distance. |
+| `comoving_kpc_per_arcmin` | Comoving angular scale (kpc/arcmin) | z (dimensionless) | Uses transverse comoving distance. |
+| `hubble_time` | 1 / H0 (Gyr) | None | Returns T directly; can overflow to infinity. |
+| `lookback_time` | Lookback time (Gyr) | z (dimensionless) | Time elapsed since emission at z. |
+| `age` | Universe age at z (Gyr) | z (dimensionless) | Requires a finite age integral. |
+| `hubble_distance` | c / H0 (Mpc) | None | Returns T directly; can overflow to infinity. |
+| `transverse_comoving_distance` | Transverse comoving distance (Mpc) | z (dimensionless) | Includes curvature. |
+| `comoving_distance_between` | Line-of-sight comoving separation (Mpc) | z1, z2 (dimensionless) | Ordered endpoints; equal gives zero. |
+| `angular_diameter_distance_between` | Angular diameter separation (Mpc) | z1, z2 (dimensionless) | Includes curvature and the far-end scale factor. |
+| `comoving_volume` | Whole-sky comoving volume (Mpc³) | z (dimensionless) | Enclosed volume to z. |
+| `differential_comoving_volume` | dV / (dz dΩ) (Mpc³/sr) | z (dimensionless) | Per unit redshift and steradian. |
 
-## C library
+## Handle errors and choose f32, f64, or no_std
 
-The C library `capi/` gives every function to C with the bits of the Rust result. It uses `unsafe` only at
-the C boundary; the Rust crate has no unsafe code. It is not published. See
-[docs/c-api.md](docs/c-api.md).
+Except for `hubble_distance` and `hubble_time`, functions return `Result<T, Error>`.
+[Error](src/error.rs) is non-exhaustive; match it with a fallback arm.
 
-## JavaScript and WebAssembly
+- `InvalidInput { name, reason }`: NaN, infinity, or an input outside its domain.
+  H0 must be positive; matter and dark energy densities, temperature, and neutrino count must be nonnegative.
+  The flat constructor also rejects a matter-plus-radiation fraction above 1. Dark energy w, w0, and wa must be finite.
+  Redshifts must be nonnegative; between-redshift calls require z1 ≤ z2.
+  Inverse targets must be nonnegative, except distance modulus accepts any finite value and age requires a positive value.
+- `NoValue { reason }`: valid inputs with no finite physical or representable result.
+  Examples include nonpositive expansion-rate squared, a divergent age, distance modulus at z = 0,
+  or a transverse quantity at or beyond a closed model's antipode.
+  Inverse searches return this error when no solution is found within 0 ≤ z ≤ 1e12; forward errors propagate.
+- `NoConvergence { reason }`: integration or inverse refinement reaches its iteration limit.
 
-The WebAssembly module `wasm/` exposes all functions in f64 and f32 through the JavaScript wrapper
-`wasm/js/`, with type declarations. The wrapper is private and not published; see
-[docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
+`Cosmology::flat` derives the dark energy fraction; `Cosmology::new` accepts it and derives curvature.
+`Radiation::new` stores inputs; the cosmology constructor checks them.
+Use `70.0_f64` or `70.0_f32` to choose the model's numeric type; all function inputs share that type.
+The sealed `Float` trait supports these two types. Distances use Mpc, times use Gyr (10^9 Julian years),
+and angular scales use kpc/arcmin. Transcendental operations use `libm`.
+The core allocates nothing. Disable the default `std` feature with `default-features = false` in the dependency entry for `no_std`.
 
-## Licence
+## Check accuracy and validation
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+[The validation report](docs/validation-report.json) has 62 entries: 31 functions in each of f64 and f32, with 8,687 and 8,677 replayed rows respectively, including 282 expected-error rows per type.
+Route O compares against mpmath at 60 digits; route S cross-checks its integrals using scale-factor integration and closed forms before fixtures are emitted.
+Route X uses SciPy/NumPy float64 references where available; inverse functions use round trips through forward functions with their own X checks, with no separate X inverse fixtures.
+Route P checks identities, limits, monotonicity, and round trips; [PLAN.md](PLAN.md) describes coverage and limitations, including no independent cosmology-package comparison.
+Report `worst` is the largest measured error divided by eps × fixture scale; each bound is k × eps × scale, with conditioning included in scale. These are fixture measurements, not domain-wide accuracy guarantees.
 
-Development cycle 2 (dev-002) starts from the dev-001 close-out (2f2da54f96a0).
+## Use other languages
+
+- [C library](docs/c-api.md): [capi/](capi/) exposes the functions for f64 and f32.
+- [JavaScript and WebAssembly](docs/wasm.md): [wasm/](wasm/) includes a JavaScript wrapper and type declarations.
+- [Go](go/): the API port uses the Go standard library.
+
+## Citations and licence
+
+[PROVENANCE.md](PROVENANCE.md) records source permissions; [the specs](spec/) record citation states.
+`read: none` means no source text was read; it does not mean a direct verification against that text.
+
+- Hogg, D. W. (1999), *Distance measures in cosmology*: `read: none`, locator `missing`.
+- Chevallier and Polarski (2001); Linder (2003), CPL w(a) = w0 + wa (1 − a): `read: none`, locator `missing`.
+- The SI, CODATA 2018, IAU 2012 Resolution B2, IAU 2015 Resolution B2, and the IAU Julian year definition: constants as commonly given; no source text read (`read: none`); no locator recorded in [constants rustdoc](src/constants.rs).
+- mpmath 1.3.0, SciPy 1.16.3, and NumPy 2.3.5: numerical reference tools, not ported code. SciPy citations record `read: none`, locator `route X values only; source not read`.
+- The defining Friedmann equation and FLRW distance and time integrals: `read: none`, locator `missing`.
+
+Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material and [the release checklist](docs/release-checklist-0.1.md) for publication steps.
