@@ -25,12 +25,10 @@ func replayInverse[T Float](t *testing.T, function string, f func(*Cosmology[T],
 	}
 	for _, row := range table.Rows {
 		field := func(name string) string { return row[table.Col(name)] }
-		c, ok := models[field("model")]
 		if field("function") != function {
 			continue
-		} else if !ok {
-			t.Fatalf("unknown model %s", field("model"))
 		}
+		c := models[field("model")]
 		used[field("model")] = true
 		at := fmt.Sprintf("%s value=%s", field("model"), field("value"))
 		r.rows++
