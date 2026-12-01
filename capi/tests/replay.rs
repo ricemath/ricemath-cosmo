@@ -352,9 +352,7 @@ fn check_values<T: Abi>(
         *counts
             .get_mut(function)
             .ok_or_else(|| format!("unknown function {function}"))? += 1;
-        let (p, c) = by_id
-            .get(id)
-            .ok_or_else(|| format!("unknown model {id}"))?;
+        let (p, c) = by_id.get(id).ok_or_else(|| format!("unknown model {id}"))?;
         let mut out = T::from_f64(-12345.5);
         let (core, status) = T::dispatch(function, c, p, number(z)?, number(z2)?, &mut out)?;
         errors += usize::from(core.is_err());
