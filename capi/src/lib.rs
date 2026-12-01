@@ -6,17 +6,24 @@
 //! the status is [`RM_COSMO_OK`]. Each thread keeps the record of its last call.
 
 #![expect(
-    clippy::borrow_as_ptr,
     clippy::cast_possible_wrap,
-    clippy::cast_sign_loss,
     clippy::indexing_slicing,
     clippy::must_use_candidate,
     clippy::std_instead_of_core,
     clippy::unnecessary_wraps,
-    trivial_casts,
-    unused_qualifications,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::borrow_as_ptr,
+        clippy::cast_sign_loss,
+        trivial_casts,
+        unused_qualifications,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
+
 use core::ffi::{CStr, c_char};
 use std::cell::Cell;
 use std::panic::{AssertUnwindSafe, catch_unwind};

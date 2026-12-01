@@ -57,14 +57,13 @@ if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import mirror as M
+import models as O
 import mpmath
 import numpy as np
 import scipy
 from mpmath import mp, mpf
 from scipy import integrate as si
-
-import mirror as M
-import models as O
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -112,7 +111,7 @@ def pow2ceil(v):
 
 
 def round_up_2(v):
-    """v rounded up to 2 significant digits (0 stays 0)."""
+    """V rounded up to 2 significant digits (0 stays 0)."""
     if v == 0:
         return 0.0
     e = math.floor(math.log10(v)) - 1
@@ -125,7 +124,8 @@ def rel(a, b):
 
 class XMirror(M.Mirror):
     """The float64 mirror with its three integrals replaced by scipy.integrate.quad on the
-    integrals over z (route X)."""
+    integrals over z (route X).
+    """
 
     def _e(self, t):
         y = 1.0 + t
@@ -385,8 +385,7 @@ def write(path, versions, title, columns, rows, rules, notes):
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
-        for line in rules + notes:
-            fh.write(f"# {line}\n")
+        fh.writelines(f"# {line}\n" for line in rules + notes)
         fh.write("\t".join(columns) + "\n")
         for r in rows:
             assert len(r) == len(columns), (path, r)
@@ -455,12 +454,10 @@ def write_gauss(path, versions):
                  "//! The values are the nearest binary64 values. The f32 rule uses `Float::from_f64` of them.\n\n")
         fh.write("/// The positive nodes on [-1, 1], rising. The rule also uses their negatives.\n")
         fh.write("pub(crate) const GL8_X: [f64; 4] = [\n")
-        for x in xs:
-            fh.write(f"    {float(x)!r},\n")
+        fh.writelines(f"    {float(x)!r},\n" for x in xs)
         fh.write("];\n\n/// The weights of the nodes of `GL8_X`.\n")
         fh.write("pub(crate) const GL8_W: [f64; 4] = [\n")
-        for w in ws:
-            fh.write(f"    {float(w)!r},\n")
+        fh.writelines(f"    {float(w)!r},\n" for w in ws)
         fh.write("];\n")
     return path, 0
 
@@ -469,7 +466,7 @@ def check_constants(root):
     """src/constants.rs must hold the nearest binary64 value of each oracle constant."""
     text = open(os.path.join(root, "src", "constants.rs"), encoding="utf-8").read()
     found = {n: float(v.replace("_", "")) for n, v in
-             re.findall(r"^pub const (\w+): f64 = ([^;]+);", text, re.M)}
+             re.findall(r"^pub const (\w+): f64 = ([^;]+);", text, re.MULTILINE)}
     want = {n: float(v) for n, v in O.constants().items()}
     if found != want:
         raise SystemExit(f"src/constants.rs differs from the oracle: {sorted(set(found.items()) ^ set(want.items()))}")
@@ -519,8 +516,7 @@ def main():
         fh.write("# sha256 of each fixture file, of the generated node table and of the generator sources; "
                  "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked "
                  "by tools/check_fixtures.py.\n")
-        for path, n in tracked:
-            fh.write(f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n")
+        fh.writelines(f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n" for path, n in tracked)
 
 
 if __name__ == "__main__":
