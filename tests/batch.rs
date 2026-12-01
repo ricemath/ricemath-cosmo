@@ -153,5 +153,13 @@ fn length_mismatch() {
 
 #[test]
 fn kernel_name() {
-    assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2"));
+    let scalar = std::env::var("RICEMATH_COSMO_BATCH_KERNEL").is_ok_and(|v| v == "scalar");
+    let want: &[&str] = if scalar {
+        &["scalar"]
+    } else if cfg!(target_arch = "aarch64") {
+        &["aarch64 neon"]
+    } else {
+        &["scalar", "x86-64-v3 avx2"]
+    };
+    assert!(want.contains(&batch_kernel()));
 }
