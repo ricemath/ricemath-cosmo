@@ -38,22 +38,14 @@ func TestVersion(t *testing.T) {
 
 func TestConstants(t *testing.T) {
 	got := map[string]float64{
-		"SPEED_OF_LIGHT_M_S":                  SpeedOfLightMS,
-		"SPEED_OF_LIGHT_KM_S":                 SpeedOfLightKMS,
-		"GRAVITATIONAL_CONSTANT":              GravitationalConstant,
-		"ASTRONOMICAL_UNIT_M":                 AstronomicalUnitM,
-		"PARSEC_M":                            ParsecM,
-		"MEGAPARSEC_M":                        MegaparsecM,
-		"JULIAN_YEAR_S":                       JulianYearS,
-		"GIGAYEAR_S":                          GigayearS,
-		"BOLTZMANN_CONSTANT":                  BoltzmannConstant,
-		"PLANCK_CONSTANT":                     PlanckConstant,
-		"STEFAN_BOLTZMANN_CONSTANT":           StefanBoltzmannConstant,
-		"HUBBLE_TIME_GYR_KM_S_MPC":            HubbleTimeGyrKMSMpc,
-		"CRITICAL_DENSITY_KG_M3_PER_H2":       CriticalDensityKGM3PerH2,
-		"PHOTON_DENSITY_H2_PER_K4":            PhotonDensityH2PerK4,
-		"NEUTRINO_DENSITY_PER_PHOTON_DENSITY": NeutrinoDensityPerPhotonDensity,
-		"ARCMINUTE_RAD":                       ArcminuteRad,
+		"SPEED_OF_LIGHT_M_S": SpeedOfLightMS, "SPEED_OF_LIGHT_KM_S": SpeedOfLightKMS,
+		"GRAVITATIONAL_CONSTANT": GravitationalConstant, "ASTRONOMICAL_UNIT_M": AstronomicalUnitM,
+		"PARSEC_M": ParsecM, "MEGAPARSEC_M": MegaparsecM,
+		"JULIAN_YEAR_S": JulianYearS, "GIGAYEAR_S": GigayearS,
+		"BOLTZMANN_CONSTANT": BoltzmannConstant, "PLANCK_CONSTANT": PlanckConstant,
+		"STEFAN_BOLTZMANN_CONSTANT": StefanBoltzmannConstant, "HUBBLE_TIME_GYR_KM_S_MPC": HubbleTimeGyrKMSMpc,
+		"CRITICAL_DENSITY_KG_M3_PER_H2": CriticalDensityKGM3PerH2, "PHOTON_DENSITY_H2_PER_K4": PhotonDensityH2PerK4,
+		"NEUTRINO_DENSITY_PER_PHOTON_DENSITY": NeutrinoDensityPerPhotonDensity, "ARCMINUTE_RAD": ArcminuteRad,
 	}
 	table := read(t, "constants.tsv")
 	name, value := table.Col("name"), table.Col("value")
