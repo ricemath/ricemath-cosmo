@@ -69,9 +69,14 @@ fixture_lanes!(fixture_lanes_equal_scalar_f32, f32);
 #[test]
 fn chunk_edges() {
     assert_eq!(BATCH_CHUNK, 64);
+    chunks::<f64>();
+    chunks::<f32>();
+}
+
+fn chunks<T: Float>() {
     for n in [0, 1, 63, 64, 65, 200] {
-        for model in common::models::<f64>() {
-            let z: Vec<_> = (0..n).map(|i| f64::from(i) / 8.0).collect();
+        for model in common::models::<T>() {
+            let z: Vec<_> = (0..n).map(|i| T::from_f64(f64::from(i) / 8.0)).collect();
             same(&model.cosmology, &z, None);
         }
     }
