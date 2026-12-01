@@ -218,16 +218,30 @@ fn inverse_round_trips<T: Float>(s: &Case<T>) -> Result<(), Error> {
 // additivity: integrals split at a point; an observer at zero has the usual D_A.
 fn additivity<T: Float>(s: &Case<T>) -> Result<(), Error> {
     let (c, z) = (&s.c, s.z);
+    // Tolerance of the two split-integral laws: PLAN.md C6 accepts an interval when
+    // err <= tol*|halves|, with tol=2^-39 (f64) or 2^-17 (f32), so each integral is within
+    // (tol+eps)*value. The integrals cover different intervals and do not share rounding.
+    // Their three positive values sum to at most 2*max, hence the relative bound
+    // 2*(tol+eps), never below K*eps (K*eps still applies in f32).
+    let tol = if T::MANTISSA_DIGITS == 53 {
+        2.0_f64.powi(-39)
+    } else {
+        2.0_f64.powi(-17)
+    };
+    let eps = T::EPSILON.to_f64();
+    let split = (K * eps).max(2.0 * (tol + eps));
     // Use the endpoint scale for subtraction: nearby distances lose relative digits.
     let d = comoving_distance(c, z)?;
     let d1 = comoving_distance(c, s.z1)?;
     let between = comoving_distance_between(c, s.z1, z)?;
-    s.close("D_C12+D_C1=D_C2", between + d1, d);
-    s.close(
+    s.bound("D_C12+D_C1=D_C2", between + d1, d, split);
+    s.bound(
         "lookback+age=age0",
         lookback_time(c, z)? + age(c, z)?,
         age(c, T::ZERO)?,
+        split,
     );
+    // D_A(0,z) has no split integral, so it keeps K*eps.
     s.close(
         "D_A(0,z)=D_A(z)",
         angular_diameter_distance_between(c, T::ZERO, z)?,
