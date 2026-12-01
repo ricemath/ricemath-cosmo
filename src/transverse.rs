@@ -48,19 +48,28 @@ use crate::model::Cosmology;
 ///
 /// The model constructor requires a finite, positive `H0`.
 ///
-/// # Errors
+/// # Usage
 ///
-/// This function returns no error. A distance outside the finite range of `T` is infinite.
-/// Subnormal `H0` can give infinity; `H0 = MAX` gives a positive finite distance.
+/// Use for the distance scale of a checked cosmology with finite, positive
+/// `H0` in km/s/Mpc; use [`crate::comoving_distance`] for a distance to a
+/// redshift instead. The result is in Mpc, not kpc, and is independent of `z`.
+/// Extremely small `H0`, including subnormal values, can give infinity;
+/// `H0 = MAX` gives a positive finite distance.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{hubble_distance, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// let d = ricemath_cosmo::transverse::hubble_distance(&c);
-/// assert!((d - 2997.92458).abs() < 1e-11);
+/// let d = hubble_distance(&c);
+/// assert_eq!(d, ricemath_cosmo::constants::SPEED_OF_LIGHT_KM_S / 100.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::hubble_time`]: the corresponding time scale.
+/// - [`crate::comoving_distance`]: the line-of-sight distance to a redshift.
+/// - [`transverse_comoving_distance`]: the transverse distance to a redshift.
 pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
     c.hubble_distance_mpc()
 }
@@ -70,6 +79,15 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
 /// `chi` and the curvature factor `S` are defined in the module doc. `z` must be finite
 /// and at least zero.
 ///
+/// # Usage
+///
+/// Use for transverse separations in comoving coordinates; use
+/// [`crate::comoving_distance`] for the line of sight or
+/// [`crate::angular_diameter_distance`] for proper sizes at emission.
+/// `c` is a checked cosmology; `z` is finite, dimensionless and at least 0.
+/// The result is in Mpc and is zero at `z = 0`. In curved models, do not
+/// substitute the line-of-sight distance; the closed-model antipode has no value.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is not finite or is below zero.
@@ -77,13 +95,19 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
 ///   the point is at or beyond a closed model's antipode, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{transverse_comoving_distance, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::transverse::transverse_comoving_distance(&c, 0.0), Ok(0.0));
+/// assert_eq!(transverse_comoving_distance(&c, 0.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::comoving_distance`]: the line-of-sight distance.
+/// - [`crate::angular_diameter_distance`]: the proper angular-size distance.
+/// - [`crate::comoving_kpc_per_arcmin`]: the comoving angular scale in kpc.
 pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * crate::distance::transverse_ratio(c, z)?)
@@ -112,20 +136,35 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
 /// Both redshifts must be finite and at least zero, with `z1 <= z2`.
 /// Equal redshifts give exactly zero.
 ///
+/// # Usage
+///
+/// Use for a line-of-sight comoving separation between two epochs; use
+/// [`angular_diameter_distance_between`] for angular sizes seen from `z1`.
+/// `c` is a checked cosmology; `z1` and `z2` are finite, dimensionless redshifts
+/// with `0 <= z1 <= z2`. The result is in Mpc; equal redshifts give zero.
+/// Do not reverse the endpoints. Use [`crate::comoving_distance`] when the
+/// near endpoint is today's observer (`z1 = 0`).
+///
 /// # Errors
 ///
-/// - [`Error::InvalidInput`]: checks `z1` first, then `z2`, then the ordering (name `"z2"`).
+/// - [`Error::InvalidInput`]: `z1` or `z2` is nonfinite or negative, or `z2 < z1`
+///   (name `"z2"`). Checks `z1` first, then `z2`, then the ordering.
 /// - [`Error::NoValue`]: the expansion rate squared is not positive along the interval,
 ///   or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{comoving_distance_between, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::transverse::comoving_distance_between(&c, 1.0, 1.0), Ok(0.0));
+/// assert_eq!(comoving_distance_between(&c, 1.0, 1.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`angular_diameter_distance_between`]: the angular-size distance between epochs.
+/// - [`crate::comoving_distance`]: the distance from today to one redshift.
 pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     value(c.hubble_distance_mpc() * chi_between(c, z1, z2)?)
 }
@@ -137,18 +176,35 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
 /// curvature factor. Both redshifts must be finite and at least zero, with `z1 <= z2`.
 /// Equal redshifts give exactly zero.
 ///
+/// # Usage
+///
+/// Use for a proper transverse size per radian at `z2`, as seen from `z1`;
+/// use [`comoving_distance_between`] for a line-of-sight comoving separation.
+/// `c` is a checked cosmology; `z1` and `z2` are finite, dimensionless redshifts
+/// with `0 <= z1 <= z2`. The result is in Mpc; equal redshifts give zero.
+/// Do not subtract two observer-to-source angular diameter distances to get
+/// this quantity. A closed model's antipodal separation has no value.
+///
 /// # Errors
 ///
-/// As [`comoving_distance_between`]; also [`Error::NoValue`] when the separation is at
-/// or beyond the antipode of a closed model.
+/// - [`Error::InvalidInput`]: `z1` or `z2` is nonfinite or negative, or `z2 < z1`
+///   (name `"z2"`).
+/// - [`Error::NoValue`]: the expansion rate squared is not positive along the interval,
+///   the separation is at or beyond a closed model's antipode, or the result is not finite.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{angular_diameter_distance_between, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::transverse::angular_diameter_distance_between(&c, 1.0, 1.0), Ok(0.0));
+/// assert_eq!(angular_diameter_distance_between(&c, 1.0, 1.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`comoving_distance_between`]: the line-of-sight comoving separation.
+/// - [`crate::angular_diameter_distance`]: the angular-size distance from today.
 pub fn angular_diameter_distance_between<T: Float>(
     c: &Cosmology<T>,
     z1: T,
