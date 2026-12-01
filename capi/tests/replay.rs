@@ -485,8 +485,8 @@ const ONE_F32: &[(&str, One<f32>)] = ones!(
     rm_cosmo_distance_modulus_f32,
 );
 
-/// Replays each inverse row. Returns after the part-4 compare rule holds for every row.
-fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Checked<()> {
+/// Replays each inverse row. Returns the row count after the part-4 compare rule holds.
+fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Checked<usize> {
     let mut counts: BTreeMap<&str, usize> = inv.iter().map(|f| (f.name, 0)).collect();
     assert_eq!(counts.len(), 5);
     let (mut errors, mut differences) = (0_usize, 0_usize);
@@ -527,8 +527,7 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
     assert_eq!(table.rows.len(), 287, "{}", table.name);
     assert_eq!(errors, 21, "{}", table.name);
     assert!(counts.values().all(|&n| n > 0), "{counts:?}");
-    eprintln!("{}: {} replayed rows", table.name, table.rows.len());
-    Ok(())
+    Ok(table.rows.len())
 }
 
 fn reject<T: Abi>(id: &str, fun: &str, status: i32, out: T, want: &str, marker: T) {
@@ -594,7 +593,9 @@ fn replay_inverse_f64() -> Checked<()> {
         "inverse.tsv",
         include_str!("../../tests/fixtures/inverse.tsv"),
     )?;
-    check_inverse(&rows, &check_models::<f64>(&models)?, INV_F64)
+    let count = check_inverse(&rows, &check_models::<f64>(&models)?, INV_F64)?;
+    eprintln!("inverse.tsv: {count} replayed rows");
+    Ok(())
 }
 
 #[test]
@@ -607,7 +608,9 @@ fn replay_inverse_f32() -> Checked<()> {
         "inverse_f32.tsv",
         include_str!("../../tests/fixtures/inverse_f32.tsv"),
     )?;
-    check_inverse(&rows, &check_models::<f32>(&models)?, INV_F32)
+    let count = check_inverse(&rows, &check_models::<f32>(&models)?, INV_F32)?;
+    eprintln!("inverse_f32.tsv: {count} replayed rows");
+    Ok(())
 }
 
 #[test]
