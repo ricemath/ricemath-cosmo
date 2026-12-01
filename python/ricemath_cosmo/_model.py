@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes as ct
 from dataclasses import dataclass
+from inspect import Parameter, signature
 
 from ._errors import check
 from ._native import LIB, PARAMS, VALUE_NAMES, VALUES
@@ -95,7 +96,19 @@ class Cosmology:
         elif not isinstance(dark_energy, Lambda):
             message = "dark_energy must be Lambda, ConstantW or W0Wa"
             raise TypeError(message)
-        return cls((h0, om0, ode0 or 0.0, t_cmb0, n_eff, w0, wa, int(ode0 is not None), code))
+        return cls(
+            (
+                h0,
+                om0,
+                0.0 if ode0 is None else ode0,
+                t_cmb0,
+                n_eff,
+                w0,
+                wa,
+                int(ode0 is not None),
+                code,
+            )
+        )
 
 
 def params(model: Cosmology, suffix: str) -> ct.Structure:
@@ -120,3 +133,10 @@ def model_values(model: Cosmology) -> ModelValues:
 def model_values_f32(model: Cosmology) -> ModelValues:
     """Build and return the model using f32 arithmetic."""
     return _values(model, "_f32")
+
+
+# Preserve the public constructor signature while forwarding the radiation pair.
+_constructor = signature(Cosmology.flat.__func__)
+_arguments = list(_constructor.parameters.values())
+_arguments.insert(3, Parameter("ode0", Parameter.POSITIONAL_OR_KEYWORD, annotation=float))
+Cosmology.curved.__func__.__signature__ = _constructor.replace(parameters=_arguments)
