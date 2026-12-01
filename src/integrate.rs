@@ -187,7 +187,7 @@ mod tests {
         ));
         assert!(matches!(
             integrate(|x: f64| 1.0 / x, 0.0, 1.0),
-            Err(Error::NoConvergence { .. }) | Err(Error::NoValue { .. })
+            Err(Error::NoConvergence { .. } | Error::NoValue { .. })
         ));
         // A singular lower end fills the stack: the rule stops at its limit.
         assert!(matches!(
