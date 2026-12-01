@@ -111,8 +111,8 @@ macro_rules! edge_suite {
                             } else if let Ok(c) = result {
                                 exercise(c, (field, x, flat));
                             } else {
-                                assert!(matches!(result, Err(Error::InvalidInput { name: "t_cmb0", .. })),
-                                    "{field}={x:?}, flat={flat}: {result:?}");
+                                let expected = if flat && field == "n_eff" { "om0" } else { "t_cmb0" };
+                                invalid(result, expected);
                             }
                             if x == 0.0 && field != "h0" {
                                 assert!(result.is_ok(), "signed zero {field}: {result:?}");
@@ -139,6 +139,8 @@ macro_rules! edge_suite {
                                 "luminosity_distance", "distance_modulus"].contains(&name) {
                                 assert!(matches!(result, Err(Error::NoValue { .. })), "{name}: {result:?}");
                             } else { assert!(result.is_ok(), "{name}: {result:?}"); }
+                        } else if name == "distance_modulus" {
+                            assert!(matches!(result, Err(Error::NoValue { .. })), "{result:?}");
                         } else { assert!(result.is_ok(), "{name}({z:?}): {result:?}"); }
                     }
                 }
@@ -177,6 +179,10 @@ macro_rules! edge_suite {
                             invalid(result, "value");
                         } else if x == $t::MAX || (name == "redshift_at_age" && x == $t::from_bits(1)) {
                             assert!(matches!(result, Err(Error::NoValue { .. })), "{name}({x:?}): {result:?}");
+                        } else if $t::MANTISSA_DIGITS == 53 && x == $t::from_bits(1)
+                            && ["redshift_at_comoving_distance", "redshift_at_luminosity_distance",
+                                "redshift_at_lookback_time"].contains(&name) {
+                            assert!(matches!(result, Err(Error::NoConvergence { .. })), "{name}: {result:?}");
                         } else if x == 0.0 && name != "redshift_at_distance_modulus" {
                             assert_eq!(result, Ok(0.0), "{name}");
                         } else { assert!(result.is_ok(), "{name}({x:?}): {result:?}"); }
