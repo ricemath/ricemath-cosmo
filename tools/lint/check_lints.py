@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import shutil
 import subprocess
 import tempfile
+import tokenize
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -197,13 +199,26 @@ def check(root: Path, quiet: bool = False) -> bool:
             r"#\s*noqa\b", path.read_text(encoding="utf-8"), re.IGNORECASE
         ):
             fault(relative, "noqa is forbidden")
-        if path.suffix in {".c", ".h", ".cc", ".cpp", ".hpp", ".js", ".mjs", ".ts", ".go", ".rs"}:
-            counts[relative] += len(
-                re.findall(
-                    r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:",
-                    path.read_text(encoding="utf-8"),
+        if path.suffix == ".py":
+            try:
+                comments = "\n".join(
+                    token.string
+                    for token in tokenize.generate_tokens(
+                        io.StringIO(path.read_text(encoding="utf-8")).readline
+                    )
+                    if token.type == tokenize.COMMENT
                 )
-            )
+            except (tokenize.TokenError, IndentationError) as error:
+                fault(relative, f"invalid Python source: {error}")
+                comments = ""
+        else:
+            try:
+                comments = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                comments = ""
+        counts[relative] += len(
+            re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", comments)
+        )
         if not counts[relative]:
             del counts[relative]
     baseline = {}
@@ -323,6 +338,13 @@ def self_test() -> bool:
                 ),
                 ("tools/lint/baseline.txt", lambda text: text + "src/probe.rs 1\n"),
                 ("tools/lint/ruff-baseline.toml", lambda text: text + "\n[extra]\nvalue = true\n"),
+            ]
+        )
+        mutations.extend(
+            [
+                ("src/lib.rs", lambda text: text + "\n// NOLINTNEXTLINE(bugprone-example)\n"),
+                ("tools/check_specs.py", lambda text: text + "\n# " + "noqa\n"),
+                ("tools/check_specs.py", lambda text: text + "\n# " + "NOLINT\n"),
             ]
         )
         for path, mutate in mutations:
