@@ -428,184 +428,265 @@ def scale_of(name, o, orc, z):
     return a
 
 
-def model_rows(kind, notes, density=1):
-    """All rows of one kind: (model rows, value rows, inverse rows)."""
-    T = DT[kind]
-    eps = EPS[kind]
-    lo_range, hi_range = RANGE[kind]
-
-    def rnd(v):
-        return None if v is None else float(T(float(v)))
-
-    consts = {k: float(v) for k, v in O.constants().items()}
-    gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
+def _sample_grid(kind, density, rnd):
+    """Redshifts, pair indices and inverse indices. Density 1 is today's grid."""
     if density == 1:
-        zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32)]
-        z_pairs, inverse_z = O.Z_PAIRS, O.INVERSE_Z
-    else:
-        zs_f, index_of = dense_redshift_grid(kind, density, rnd)
-        z_pairs = dense_pairs(O.Z_PAIRS, index_of, density, len(zs_f) - 1)
-        inverse_z = dense_index_sample(O.INVERSE_Z, index_of, density, len(zs_f) - 1)
-    zs = [mpf(z) for z in zs_f]
-    params, oracles, mirrors, xmirrors = {}, {}, {}, {}
-    values = {}       # (function, model, z index or None, z2 index or None) -> dict
-    order = []
-    dropped, x_dropped, os_max = 0, 0, mpf(0)
-    for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
-        p = (mkind, rnd(h0), rnd(om0), rnd(ode0), rnd(t_cmb0), rnd(n_eff), de, rnd(w0), rnd(wa))
-        params[mid] = p
-        orc = oracles[mid] = O.Oracle(*p)
-        mir = mirrors[mid] = M.Mirror(T, consts, gl, *p)
-        xm = xmirrors[mid] = XMirror(np.float64, consts, gl, *p)
-        chi, look, age, segs = orc.base_o(zs)
-        chi_s, look_s, age_s, segs_s = orc.base_s(zs)
-        seg_pairs = [(None if u is None else u[n], None if v is None else v[n])
-                     for n in (0, 1) for u, v in zip(segs[1:], segs_s[1:])]
-        for name, a, b in (("chi", chi, chi_s), ("lookback", look, look_s), ("age", age, age_s),
-                           ("segment", [u for u, _ in seg_pairs], [v for _, v in seg_pairs])):
-            for i, (u, v) in enumerate(zip(a, b)):
-                if (u is None) != (v is None):
-                    raise SystemExit(f"{kind} {mid} {name} {i}: O and S differ in validity")
-                if u is not None:
-                    d = rel(u, v)
-                    os_max = max(os_max, d)
-                    if d > OS_TOL:
-                        raise SystemExit(f"{kind} {mid} {name} {i}: O and S differ by {d}")
-        for i, z in enumerate(zs):
-            cf = orc.closed_forms(z)
-            if cf is None:
+        top = O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32
+        zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(top)]
+        return zs_f, O.Z_PAIRS, O.INVERSE_Z
+    zs_f, index_of = dense_redshift_grid(kind, density, rnd)
+    last = len(zs_f) - 1
+    pairs = dense_pairs(O.Z_PAIRS, index_of, density, last)
+    sample = dense_index_sample(O.INVERSE_Z, index_of, density, last)
+    return zs_f, pairs, sample
+
+
+class _Sheet:
+    """Rows of one fixture kind while they are built. Base integrals stay off Oracle."""
+
+    def __init__(self, kind, density):
+        """Constants, the redshift sample and empty row tables."""
+        self.kind = kind
+        self.T = DT[kind]
+        self.eps = EPS[kind]
+        self.lo, self.hi = RANGE[kind]
+        self.params, self.oracles, self.values = {}, {}, {}
+        self.order, self.kmax, self.worst, self.mono, self.bands, self.bases = {}, {}, {}, {}, {}, {}
+        self.order = []
+        self.dropped, self.x_dropped, self.os_max = 0, 0, mpf(0)
+        self.consts = {k: float(v) for k, v in O.constants().items()}
+        self.gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
+        self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(kind, density, self.rnd)
+        self.zs = [mpf(z) for z in self.zs_f]
+
+    def rnd(self, v):
+        """v rounded to this file's float type, or None."""
+        return None if v is None else float(self.T(float(v)))
+
+
+def _check_os(sheet, mid, base_o, base_s):
+    """Routes O and S must agree on validity and on the value, within OS_TOL."""
+    chi, look, age, segs = base_o
+    chi_s, look_s, age_s, segs_s = base_s
+    seg_pairs = [(None if u is None else u[n], None if v is None else v[n])
+                 for n in (0, 1) for u, v in zip(segs[1:], segs_s[1:])]
+    series = (("chi", chi, chi_s), ("lookback", look, look_s), ("age", age, age_s),
+              ("segment", [u for u, _ in seg_pairs], [v for _, v in seg_pairs]))
+    os_max = sheet.os_max
+    for name, a, b in series:
+        for i, (u, v) in enumerate(zip(a, b)):
+            if (u is None) != (v is None):
+                raise SystemExit(f"{sheet.kind} {mid} {name} {i}: O and S differ in validity")
+            if u is not None:
+                d = rel(u, v)
+                os_max = max(os_max, d)
+                if d > OS_TOL:
+                    raise SystemExit(f"{sheet.kind} {mid} {name} {i}: O and S differ by {d}")
+    sheet.os_max = os_max
+
+
+def _check_closed(sheet, mid, orc, chi, look, age):
+    """A closed form, when the model has one, must match route O."""
+    for i, z in enumerate(sheet.zs):
+        cf = orc.closed_forms(z)
+        if cf is None:
+            continue
+        triples = (("chi", chi[i], cf[0]), ("lookback", look[i], cf[1]), ("age", age[i], cf[2]))
+        for name, u, v in triples:
+            if v is None or u is None:
+                if (v is None) != (u is None):
+                    raise SystemExit(f"{sheet.kind} {mid} {name}: closed form validity differs")
                 continue
-            for name, u, v in (("chi", chi[i], cf[0]), ("lookback", look[i], cf[1]),
-                               ("age", age[i], cf[2])):
-                if v is None or u is None:
-                    if (v is None) != (u is None):
-                        raise SystemExit(f"{kind} {mid} {name}: closed form validity differs")
-                    continue
-                d = abs(u - v) / max(abs(v), mpf(10) ** -30 * (1 + abs(z)))
-                if d > mpf(10) ** -35:
-                    raise SystemExit(f"{kind} {mid} {name} z={zs_f[i]}: closed form differs by {d}")
-        mf, xf = mir.functions(), xm.functions()
+            d = abs(u - v) / max(abs(v), mpf(10) ** -30 * (1 + abs(z)))
+            if d > mpf(10) ** -35:
+                raise SystemExit(f"{sheet.kind} {mid} {name} z={sheet.zs_f[i]}: closed form differs by {d}")
 
-        def add(name, zi, z2i, o, sc):
-            if o is not None and o != 0 and not lo_range < abs(o) < hi_range:
-                return False
-            y = call(mf[name], *[T(zs_f[j]) for j in (zi, z2i) if j is not None])
-            x = call(xf[name], *[np.float64(zs_f[j]) for j in (zi, z2i) if j is not None])
-            values[(name, mid, zi, z2i)] = {"o": o, "scale": sc, "y": y, "x": x}
-            order.append((name, mid, zi, z2i))
-            return True
 
-        for i, z in enumerate(zs):
-            pv = orc.point_values(z)
-            iv = orc.integral_values(z, chi[i], look[i], age[i])
-            for name in POINT + INTEGRAL:
-                o = pv[name] if name in pv else iv[name]
-                sc = None if o is None else scale_of(name, o, orc, z)
-                if not add(name, i, None, o, sc):
-                    dropped += 1
-        add("hubble_distance", None, None, orc.dh, orc.dh)
-        add("hubble_time", None, None, orc.th, orc.th)
-        for i, j in z_pairs:
-            part = [segs[n] for n in range(i + 1, j + 1)]
-            chi12 = None if any(u is None for u in part) else sum((u[0] for u in part), mpf(0))
-            bv = orc.between_values(zs[j], chi12)
-            x1, x2 = mp.log1p(zs[i]), mp.log1p(zs[j])
-            for name in BETWEEN:
-                o = bv[name]
-                sc = None if o is None else (abs(o) * (x1 + x2) / (x2 - x1) if j != i else mpf(0))
-                if not add(name, i, j, o, sc):
-                    dropped += 1
-        orc.grid = (chi, look, age)
-    # --- checks of the mirror, the factor k, the x values, mono, the twin bands -------------
-    kmax = {}
-    for key in order:
-        name, mid = key[0], key[1]
-        v = values[key]
+def _adder(sheet, mf, xf, mid):
+    """Record one row unless its oracle value is outside the range of this file."""
+
+    def add(name, zi, z2i, o, sc):
+        if o is not None and o != 0 and not sheet.lo < abs(o) < sheet.hi:
+            return False
+        args = [sheet.T(sheet.zs_f[j]) for j in (zi, z2i) if j is not None]
+        xargs = [np.float64(sheet.zs_f[j]) for j in (zi, z2i) if j is not None]
+        sheet.values[(name, mid, zi, z2i)] = {
+            "o": o, "scale": sc, "y": call(mf[name], *args), "x": call(xf[name], *xargs)}
+        sheet.order.append((name, mid, zi, z2i))
+        return True
+
+    return add
+
+
+def _chi_between(segs, i, j):
+    """Sum of chi on (i, j], or None when a piece has no value. Empty span is 0."""
+    total = mpf(0)
+    for n in range(i + 1, j + 1):
+        seg = segs[n]
+        if seg is None:
+            return None
+        total += seg[0]
+    return total
+
+
+def _add_forward(sheet, orc, chi, look, age, segs, add):
+    """Point, integral, Hubble and between-redshift rows, in that order."""
+    for i, z in enumerate(sheet.zs):
+        pv = orc.point_values(z)
+        iv = orc.integral_values(z, chi[i], look[i], age[i])
+        for name in POINT + INTEGRAL:
+            o = pv[name] if name in pv else iv[name]
+            sc = None if o is None else scale_of(name, o, orc, z)
+            if not add(name, i, None, o, sc):
+                sheet.dropped += 1
+    add("hubble_distance", None, None, orc.dh, orc.dh)
+    add("hubble_time", None, None, orc.th, orc.th)
+    for i, j in sheet.z_pairs:
+        chi12 = _chi_between(segs, i, j)
+        bv = orc.between_values(sheet.zs[j], chi12)
+        x1, x2 = mp.log1p(sheet.zs[i]), mp.log1p(sheet.zs[j])
+        for name in BETWEEN:
+            o = bv[name]
+            sc = None if o is None else (abs(o) * (x1 + x2) / (x2 - x1) if j != i else mpf(0))
+            if not add(name, i, j, o, sc):
+                sheet.dropped += 1
+
+
+def _build_models(sheet):
+    """One pass over the models: routes O and S, then the forward rows."""
+    for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
+        p = (mkind, sheet.rnd(h0), sheet.rnd(om0), sheet.rnd(ode0), sheet.rnd(t_cmb0),
+             sheet.rnd(n_eff), de, sheet.rnd(w0), sheet.rnd(wa))
+        sheet.params[mid] = p
+        orc = O.Oracle(*p)
+        sheet.oracles[mid] = orc
+        mir = M.Mirror(sheet.T, sheet.consts, sheet.gl, *p)
+        xm = XMirror(np.float64, sheet.consts, sheet.gl, *p)
+        base_o = orc.base_o(sheet.zs)
+        base_s = orc.base_s(sheet.zs)
+        chi, look, age, segs = base_o
+        _check_os(sheet, mid, base_o, base_s)
+        _check_closed(sheet, mid, orc, chi, look, age)
+        add = _adder(sheet, mir.functions(), xm.functions(), mid)
+        _add_forward(sheet, orc, chi, look, age, segs, add)
+        sheet.bases[mid] = (chi, look, age)
+
+
+def _score_mirror(sheet):
+    """Mirror error, the factor k inputs, and route X values that are too far from O."""
+    for key in sheet.order:
+        v = sheet.values[key]
         o, y = v["o"], v["y"]
         if (o is None) != (y is None):
-            raise SystemExit(f"{kind} {key}: oracle {o} but the float mirror gives {y}")
+            raise SystemExit(f"{sheet.kind} {key}: oracle {o} but the float mirror gives {y}")
         if o is None:
             v["x"] = None
             continue
         sc = v["scale"]
         if sc == 0:
             if y != 0:
-                raise SystemExit(f"{kind} {key}: the oracle is 0 but the mirror gives {y}")
+                raise SystemExit(f"{sheet.kind} {key}: the oracle is 0 but the mirror gives {y}")
             err = 0.0
         else:
-            err = float(abs(mpf(y) - o) / (eps * sc))
+            err = float(abs(mpf(y) - o) / (sheet.eps * sc))
         v["err"] = err
-        kmax[(name, mid)] = max(kmax.get((name, mid), 0.0), err)
-        if v["x"] is not None and abs(mpf(v["x"]) - o) > X_DROP * (sc if sc != 0 else 1):
+        name, mid = key[0], key[1]
+        sheet.kmax[(name, mid)] = max(sheet.kmax.get((name, mid), 0.0), err)
+        limit = X_DROP * (sc if sc != 0 else 1)
+        if v["x"] is not None and abs(mpf(v["x"]) - o) > limit:
             v["x"] = None
-            x_dropped += 1
-    worst = {}
-    for (name, mid), e in kmax.items():
-        if e > worst.get(name, (0.0, ""))[0]:
-            worst[name] = (e, mid)
-    mono = {}
+            sheet.x_dropped += 1
+    for (name, mid), err in sheet.kmax.items():
+        if err > sheet.worst.get(name, (0.0, ""))[0]:
+            sheet.worst[name] = (err, mid)
+
+
+def _score_mono(sheet):
+    """up or down when the oracle moves strictly with z. Uses pairwise successors."""
     for name in POINT + INTEGRAL:
-        for mid in oracles:
-            seq = [values[(name, mid, i, None)]["o"] for i in range(len(zs))
-                   if (name, mid, i, None) in values]
+        for mid in sheet.oracles:
+            seq = [sheet.values[(name, mid, i, None)]["o"] for i in range(len(sheet.zs))
+                   if (name, mid, i, None) in sheet.values]
             seq = [s for s in seq if s is not None]
-            if len(seq) >= 3 and all(b > a for a, b in zip(seq, seq[1:])):
-                mono[(name, mid)] = "up"
-            elif len(seq) >= 3 and all(b < a for a, b in zip(seq, seq[1:])):
-                mono[(name, mid)] = "down"
-    bands = {}
+            if len(seq) >= 3 and all(b > a for a, b in pairwise(seq)):
+                sheet.mono[(name, mid)] = "up"
+            elif len(seq) >= 3 and all(b < a for a, b in pairwise(seq)):
+                sheet.mono[(name, mid)] = "down"
+
+
+def _twin_band(sheet, mid, twin):
+    """0 for an exact twin, else 1.5 times the largest oracle difference, two digits."""
+    worst_d = mpf(0)
+    for key in sheet.order:
+        if key[1] != mid:
+            continue
+        a = sheet.values[key]
+        b = sheet.values.get((key[0], twin) + key[2:])
+        if b is None or a["o"] is None or b["o"] is None:
+            continue
+        d = abs(a["o"] - b["o"])
+        if a["scale"] == 0:
+            if d != 0:
+                raise SystemExit(f"{sheet.kind} {key}: twin differs at scale 0")
+            continue
+        worst_d = max(worst_d, d / a["scale"])
+    if mid in O.EXACT_TWINS:
+        if worst_d > mpf(10) ** -45:
+            raise SystemExit(f"{sheet.kind} {mid}: exact twin differs by {worst_d}")
+        return 0.0
+    return round_up_2(float(worst_d) * 1.5)
+
+
+def _score_twins(sheet):
+    """Twin band of each model that names a twin."""
     for mid, *_rest, twin in O.MODELS:
         if twin is None:
             continue
-        worst_d = mpf(0)
-        for key in order:
-            if key[1] != mid:
-                continue
-            a, b = values[key], values.get((key[0], twin) + key[2:])
-            if b is None or a["o"] is None or b["o"] is None:
-                continue
-            d = abs(a["o"] - b["o"])
-            if a["scale"] == 0:
-                if d != 0:
-                    raise SystemExit(f"{kind} {key}: twin differs at scale 0")
-                continue
-            worst_d = max(worst_d, d / a["scale"])
-        if mid in O.EXACT_TWINS:
-            if worst_d > mpf(10) ** -45:
-                raise SystemExit(f"{kind} {mid}: exact twin differs by {worst_d}")
-            bands[mid] = 0.0
-        else:
-            bands[mid] = round_up_2(float(worst_d) * 1.5)
-    # --- rows -------------------------------------------------------------------------------
+        sheet.bands[mid] = _twin_band(sheet, mid, twin)
+
+
+def _model_table(sheet):
+    """Model rows, then the bad constructor rows."""
     mrows = []
     for mid, *_rest, twin in O.MODELS:
-        p, orc = params[mid], oracles[mid]
+        p, orc = sheet.params[mid], sheet.oracles[mid]
         mrows.append([mid, p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8]),
                      fmt(orc.ogamma0), fmt(orc.onu0), fmt(orc.ode0), fmt(orc.ok0), str(K_FLOOR),
-                     twin or "-", fmt(bands[mid]) if twin else "-", "-"])
+                     twin or "-", fmt(sheet.bands[mid]) if twin else "-", "-"])
     for n, bad in enumerate(O.BAD_MODELS):
-        p = (bad[0],) + tuple(rnd(v) for v in bad[1:6]) + (bad[6], rnd(bad[7]), rnd(bad[8]))
+        p = ((bad[0],) + tuple(sheet.rnd(v) for v in bad[1:6])
+             + (bad[6], sheet.rnd(bad[7]), sheet.rnd(bad[8])))
         mrows.append([f"bad_{n:02d}", p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8])]
                      + ["-"] * 4 + [str(K_FLOOR), "-", "-", bad[9]])
+    return mrows
+
+
+def _value_table(sheet):
+    """Value rows in the order they were recorded."""
     vrows = []
-    for key in order:
+    for key in sheet.order:
         name, mid, zi, z2i = key
-        v = values[key]
-        k = max(K_FLOOR, pow2ceil(4 * kmax.get((name, mid), 0.0)))
-        vrows.append([name, mid, fmt(None if zi is None else zs_f[zi]),
-                      fmt(None if z2i is None else zs_f[z2i]), fmt(v["o"]), dec(v["o"]),
-                      fmt(v["scale"]), str(k), fmt(v["x"]), mono.get((name, mid), "-")])
+        v = sheet.values[key]
+        k = max(K_FLOOR, pow2ceil(4 * sheet.kmax.get((name, mid), 0.0)))
+        vrows.append([name, mid, fmt(None if zi is None else sheet.zs_f[zi]),
+                      fmt(None if z2i is None else sheet.zs_f[z2i]), fmt(v["o"]), dec(v["o"]),
+                      fmt(v["scale"]), str(k), fmt(v["x"]), sheet.mono.get((name, mid), "-")])
+    return vrows
+
+
+def _inverse_table(sheet):
+    """Inverse rows: grid samples, the zero rows, then the three values with no redshift."""
     irows = []
     for mid in O.INVERSE_MODELS:
-        orc = oracles[mid]
-        chi, look, age = orc.grid
-        for i in inverse_z:
-            z = zs[i]
+        orc = sheet.oracles[mid]
+        chi, look, age = sheet.bases[mid]
+        for i in sheet.inverse_z:
+            z = sheet.zs[i]
             pv = orc.integral_values(z, chi[i], look[i], age[i])
             dv = orc.derivatives(z, chi[i])
             for name in INVERSE:
                 exact = pv[INVERSE_OF[name]]
-                v = mpf(rnd(exact))
+                v = mpf(sheet.rnd(exact))
                 dz = (v - exact) / dv[name]
                 z_o = z + dz
                 sc = abs(z_o) + abs(v / dv[name])
@@ -614,17 +695,28 @@ def model_rows(kind, notes, density=1):
                                                          "redshift_at_age")]
         for name in zero:
             irows.append([name, mid, "0.0", "0.0", "0.0", "0.0", str(K_INVERSE)])
-        chi_inf = orc.chi_infinity_s(zs[-1], chi[-1])
+        chi_inf = orc.chi_infinity_s(sheet.zs[-1], chi[-1])
         age0 = orc.th * age[0]
         for name, v in (("redshift_at_comoving_distance", 1.5 * orc.dh * chi_inf),
                         ("redshift_at_lookback_time", 1.25 * age0),
                         ("redshift_at_age", 1.25 * age0)):
-            irows.append([name, mid, fmt(rnd(v)), "-", "-", "-", str(K_INVERSE)])
-    notes.append(f"largest relative difference of routes O and S (base integrals): {mpmath.nstr(os_max, 3)}")
+            irows.append([name, mid, fmt(sheet.rnd(v)), "-", "-", "-", str(K_INVERSE)])
+    return irows
+
+
+def model_rows(kind, notes, density=1):
+    """All rows of one kind: (model rows, value rows, inverse rows)."""
+    sheet = _Sheet(kind, density)
+    _build_models(sheet)
+    _score_mirror(sheet)
+    _score_mono(sheet)
+    _score_twins(sheet)
+    mrows, vrows, irows = _model_table(sheet), _value_table(sheet), _inverse_table(sheet)
+    notes.append(f"largest relative difference of routes O and S (base integrals): {mpmath.nstr(sheet.os_max, 3)}")
     notes.append("largest error of the float mirror per function (units of eps * scale; model): "
-                 + ", ".join(f"{n} {e:.1f} ({m})" for n, (e, m) in sorted(worst.items())))
-    notes.append(f"rows not written because the value is outside the range of the file: {dropped}; "
-                 f"x values dropped (more than {X_DROP} from o): {x_dropped}")
+                 + ", ".join(f"{n} {e:.1f} ({m})" for n, (e, m) in sorted(sheet.worst.items())))
+    notes.append(f"rows not written because the value is outside the range of the file: {sheet.dropped}; "
+                 f"x values dropped (more than {X_DROP} from o): {sheet.x_dropped}")
     return mrows, vrows, irows
 
 
