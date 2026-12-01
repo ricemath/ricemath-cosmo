@@ -1,7 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The `wasm/` crate exposes the model and all 31 functions through a plain C ABI with no imports or host callbacks.
-It provides f64 and f32 calls without wasm-bindgen, wasm-pack, or npm.
+The `wasm/` crate exposes the model and all 31 functions through a plain C ABI with no imports or host callbacks. It provides f64 and f32 calls without wasm-bindgen, wasm-pack, or npm.
 
 ## Status
 
@@ -14,8 +13,7 @@ It provides f64 and f32 calls without wasm-bindgen, wasm-pack, or npm.
 
 ## Module ABI
 
-All addresses are u32 byte offsets in exported linear `memory`; strings end with a zero byte.
-One instance is for one thread. A Rust panic traps. The module allocates its lists.
+All addresses are u32 byte offsets in exported linear `memory`; strings end with a zero byte. One instance is for one thread. A Rust panic traps. The module allocates its lists.
 
 | Export | Arguments | Result |
 | --- | --- | --- |
@@ -30,27 +28,11 @@ One instance is for one thread. A Rust panic traps. The module allocates its lis
 | rm_cosmo_wasm_status_name | status: i32 | u32 string address; unknown codes give `unknown` |
 | rm_cosmo_wasm_version | none | u32 core version string address |
 
-Call `args(count)`, then write the input list, then call `call(number)` or `call_f32(number)`.
-Every list begins with nine f64 values: `kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w0, wa`.
-`kind` is 0 for flat or 1 for curved; `dark_energy` is 0 for Lambda, 1 for constant w, or 2 for w0wa.
-Both codes must be whole numbers from 0 to 255; unsupported integral codes give core invalid-input errors.
-Flat models derive `ode0`; Lambda ignores `w0, wa`, and constant w ignores `wa`.
-The f32 call rounds each floating input to f32 and widens each result exactly to f64.
-On success read `result_len()` f64 slots at `result_ptr()`; on failure the results are empty.
-Read `error_ptr()` for the last call's record, which is all zero on success.
-Argument addresses last until the next `args` call; results last until the next call.
-The error address lasts for the instance; metadata strings are static.
-Allocation may grow memory: recreate JavaScript memory views after calls that allocate.
+Call `args(count)`, then write the input list, then call `call(number)` or `call_f32(number)`. Every list begins with nine f64 values: `kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w0, wa`. `kind` is 0 for flat or 1 for curved; `dark_energy` is 0 for Lambda, 1 for constant w, or 2 for w0wa. Both codes must be whole numbers from 0 to 255; unsupported integral codes give core invalid-input errors. Flat models derive `ode0`; Lambda ignores `w0, wa`, and constant w ignores `wa`. The f32 call rounds each floating input to f32 and widens each result exactly to f64. On success read `result_len()` f64 slots at `result_ptr()`; on failure the results are empty. Read `error_ptr()` for the last call's record, which is all zero on success. Argument addresses last until the next `args` call; results last until the next call. The error address lasts for the instance; metadata strings are static. Allocation may grow memory: recreate JavaScript memory views after calls that allocate.
 
-The error record is 128 bytes: signed i32 status at byte 0, zero-terminated 28-byte name at byte 4,
-and zero-terminated 96-byte reason at byte 32. Text is truncated to leave a final zero byte.
-Status codes are 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `no_convergence`, 4 `null_pointer`,
-5 `panic`, 6 `unknown_error`, and 100 `bad_call`. Codes 4 and 5 belong to the shared C ABI;
-these scalar exports accept no host pointers and a Rust panic traps instead of returning 5.
-Unknown numbers, incorrect counts, and malformed code encodings return 100 with a reason.
+The error record is 128 bytes: signed i32 status at byte 0, zero-terminated 28-byte name at byte 4, and zero-terminated 96-byte reason at byte 32. Text is truncated to leave a final zero byte. Status codes are 0 `ok`, 1 `invalid_input`, 2 `no_value`, 3 `no_convergence`, 4 `null_pointer`, 5 `panic`, 6 `unknown_error`, and 100 `bad_call`. Codes 4 and 5 belong to the shared C ABI; these scalar exports accept no host pointers and a Rust panic traps instead of returning 5. Unknown numbers, incorrect counts, and malformed code encodings return 100 with a reason.
 
-The following arguments follow the nine model values. Units follow the core API: Mpc, Gyr,
-kg/m^3, Mpc^3, Mpc^3/sr, kpc/arcmin, and magnitudes as appropriate; redshifts are dimensionless.
+The following arguments follow the nine model values. Units follow the core API: Mpc, Gyr, kg/m^3, Mpc^3, Mpc^3/sr, kpc/arcmin, and magnitudes as appropriate; redshifts are dimensionless.
 
 | Number | Function | Extra arguments | Results |
 | --- | --- | --- | --- |
