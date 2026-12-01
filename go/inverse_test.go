@@ -207,24 +207,37 @@ func TestEndpointsAndInputRules(t *testing.T) {
 
 // goFunctions maps each Rust function of src/lib.rs to its Go function.
 var goFunctions = [][2]any{
-	{"e_function", EFunction[float64]}, {"inv_e_function", InvEFunction[float64]},
-	{"hubble_parameter", HubbleParameter[float64]}, {"critical_density", CriticalDensity[float64]},
-	{"dark_energy_density_scale", DarkEnergyDensityScale[float64]}, {"dark_energy_w", DarkEnergyW[float64]},
-	{"omega_curvature", OmegaCurvature[float64]}, {"omega_dark_energy", OmegaDarkEnergy[float64]},
-	{"omega_matter", OmegaMatter[float64]}, {"omega_neutrino", OmegaNeutrino[float64]},
-	{"omega_photon", OmegaPhoton[float64]}, {"angular_diameter_distance", AngularDiameterDistance[float64]},
-	{"comoving_distance", ComovingDistance[float64]}, {"luminosity_distance", LuminosityDistance[float64]},
+	{"e_function", EFunction[float64]},
+	{"inv_e_function", InvEFunction[float64]},
+	{"hubble_parameter", HubbleParameter[float64]},
+	{"critical_density", CriticalDensity[float64]},
+	{"dark_energy_density_scale", DarkEnergyDensityScale[float64]},
+	{"dark_energy_w", DarkEnergyW[float64]},
+	{"omega_curvature", OmegaCurvature[float64]},
+	{"omega_dark_energy", OmegaDarkEnergy[float64]},
+	{"omega_matter", OmegaMatter[float64]},
+	{"omega_neutrino", OmegaNeutrino[float64]},
+	{"omega_photon", OmegaPhoton[float64]},
+	{"angular_diameter_distance", AngularDiameterDistance[float64]},
+	{"comoving_distance", ComovingDistance[float64]},
+	{"luminosity_distance", LuminosityDistance[float64]},
 	{"angular_diameter_distance_between", AngularDiameterDistanceBetween[float64]},
 	{"comoving_distance_between", ComovingDistanceBetween[float64]},
-	{"hubble_distance", HubbleDistance[float64]}, {"transverse_comoving_distance", TransverseComovingDistance[float64]},
-	{"age", Age[float64]}, {"hubble_time", HubbleTime[float64]}, {"lookback_time", LookbackTime[float64]},
-	{"comoving_kpc_per_arcmin", ComovingKpcPerArcmin[float64]}, {"distance_modulus", DistanceModulus[float64]},
-	{"proper_kpc_per_arcmin", ProperKpcPerArcmin[float64]}, {"comoving_volume", ComovingVolume[float64]},
+	{"hubble_distance", HubbleDistance[float64]},
+	{"transverse_comoving_distance", TransverseComovingDistance[float64]},
+	{"age", Age[float64]},
+	{"hubble_time", HubbleTime[float64]},
+	{"lookback_time", LookbackTime[float64]},
+	{"comoving_kpc_per_arcmin", ComovingKpcPerArcmin[float64]},
+	{"distance_modulus", DistanceModulus[float64]},
+	{"proper_kpc_per_arcmin", ProperKpcPerArcmin[float64]},
+	{"comoving_volume", ComovingVolume[float64]},
 	{"differential_comoving_volume", DifferentialComovingVolume[float64]},
 	{"redshift_at_comoving_distance", RedshiftAtComovingDistance[float64]},
 	{"redshift_at_luminosity_distance", RedshiftAtLuminosityDistance[float64]},
 	{"redshift_at_distance_modulus", RedshiftAtDistanceModulus[float64]},
-	{"redshift_at_lookback_time", RedshiftAtLookbackTime[float64]}, {"redshift_at_age", RedshiftAtAge[float64]},
+	{"redshift_at_lookback_time", RedshiftAtLookbackTime[float64]},
+	{"redshift_at_age", RedshiftAtAge[float64]},
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -244,7 +257,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ported := map[string]bool{}
 	for _, entry := range goFunctions {
 		name := entry[0].(string)
-		if ported[name] = true; !rust[name] {
+		ported[name] = true
+		if !rust[name] {
 			t.Errorf("Go entry %s is not a Rust function of src/lib.rs", name)
 		}
 	}
