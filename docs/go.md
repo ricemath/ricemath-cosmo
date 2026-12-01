@@ -146,5 +146,10 @@ The output of the two parts, one after the other:
 <!-- expected output of go/example_test.go -->
 
 ```text
-PENDING
+z = 1: luminosity distance = 6607.052377 Mpc
+z = 1100: luminosity distance = 14993244.72 Mpc
+true true
+input "h0": must be finite and greater than 0
+invalid input h0: must be finite and greater than 0
+true no value: the luminosity distance is not greater than 0
 ```
