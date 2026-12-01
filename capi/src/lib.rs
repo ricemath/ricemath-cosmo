@@ -266,7 +266,7 @@ export!(rm_cosmo_comoving_distance | rm_cosmo_comoving_distance_f32 => comoving_
 export!(rm_cosmo_luminosity_distance | rm_cosmo_luminosity_distance_f32 => luminosity_distance(z) -> Value);
 export!(rm_cosmo_angular_diameter_distance | rm_cosmo_angular_diameter_distance_f32 => angular_diameter_distance(z) -> Value);
 
-/// Copies the record of the last value function of this thread. It does not change the record.
+/// Copies the record of the last model or value function of this thread, and does not change it.
 ///
 /// # Safety
 ///
