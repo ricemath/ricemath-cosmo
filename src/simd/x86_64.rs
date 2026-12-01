@@ -192,7 +192,7 @@ kernels!(
     _mm256_sqrt_ps
 );
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std"))]
 mod tests {
     use crate::batch::kernel;
 
@@ -234,7 +234,10 @@ mod tests {
                     return;
                 }
                 let raw = inputs(100_000);
-                let x: Vec<$t> = raw.iter().map(|&v| <$t as crate::Float>::from_f64(v)).collect();
+                let x: Vec<$t> = raw
+                    .iter()
+                    .map(|&v| <$t as crate::Float>::from_f64(v))
+                    .collect();
                 let y: Vec<$t> = x.iter().rev().copied().collect();
                 for len in (1..=17).chain([100_000]) {
                     let (x, y) = (&x[..len], &y[..len]);
@@ -246,7 +249,8 @@ mod tests {
                     assert_eq!(bits(&g.0), bits(&w.0));
                     assert_eq!(bits(&g.1), bits(&w.1));
                     for de in [0.0, 0.7] {
-                        let (mut g, mut w) = (vec![<$t>::default(); len], vec![<$t>::default(); len]);
+                        let (mut g, mut w) =
+                            (vec![<$t>::default(); len], vec![<$t>::default(); len]);
                         // SAFETY: AVX2 was detected above.
                         unsafe { super::$m::scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut g) };
                         kernel::scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut w);
