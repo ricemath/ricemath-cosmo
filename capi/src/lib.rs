@@ -229,14 +229,19 @@ unsafe fn call<P: Copy, O>(
 /// The output type of a function that gives one number.
 type Value<T> = T;
 
+/// [`model_of`] in the form of a core function.
+fn model_values<T: Float>(c: &Cosmology<T>) -> Result<RmCosmoModelValues<T>, Error> {
+    Ok(model_of(c))
+}
+
 /// Makes the `f64` and the `_f32` export of one function.
 macro_rules! export {
-    ($name:ident, $name32:ident, ($($arg:ident),*), $out:ident, |$c:ident| $body:expr) => {
-        export!(@one $name, f64, ($($arg),*), $out, |$c| $body);
-        export!(@one $name32, f32, ($($arg),*), $out, |$c| $body);
+    ($name:ident | $name32:ident => $core:ident $args:tt -> $out:ident) => {
+        export!(@one $name, f64, $core $args -> $out);
+        export!(@one $name32, f32, $core $args -> $out);
     };
-    (@one $name:ident, $t:ty, ($($arg:ident),*), $out:ident, |$c:ident| $body:expr) => {
-        #[doc = concat!("C export `", stringify!($name), "`: writes the result for the model.")]
+    (@one $name:ident, $t:ty, $core:ident($($arg:ident),*) -> $out:ident) => {
+        #[doc = concat!("`", stringify!($core), "` of the model of `params`.")]
         ///
         /// # Safety
         ///
@@ -248,25 +253,18 @@ macro_rules! export {
             out: *mut $out<$t>,
         ) -> i32 {
             // SAFETY: the caller's contract for both pointers is that of `call`.
-            unsafe {
-                call(params, out, |p| {
-                    let $c = &build(p)?;
-                    $body
-                })
-            }
+            unsafe { call(params, out, |p| $core(&build(p)?, $($arg),*)) }
         }
     };
 }
 
-export!(rm_cosmo_model, rm_cosmo_model_f32, (), RmCosmoModelValues, |c| Ok(model_of(c)));
-export!(rm_cosmo_e_function, rm_cosmo_e_function_f32, (z), Value, |c| e_function(c, z));
-export!(rm_cosmo_inv_e_function, rm_cosmo_inv_e_function_f32, (z), Value, |c| inv_e_function(c, z));
-export!(rm_cosmo_hubble_parameter, rm_cosmo_hubble_parameter_f32, (z), Value, |c| hubble_parameter(c, z));
-export!(rm_cosmo_comoving_distance, rm_cosmo_comoving_distance_f32, (z), Value, |c| comoving_distance(c, z));
-export!(rm_cosmo_luminosity_distance, rm_cosmo_luminosity_distance_f32, (z), Value, |c| luminosity_distance(c, z));
-export!(rm_cosmo_angular_diameter_distance, rm_cosmo_angular_diameter_distance_f32, (z), Value, |c| {
-    angular_diameter_distance(c, z)
-});
+export!(rm_cosmo_model | rm_cosmo_model_f32 => model_values() -> RmCosmoModelValues);
+export!(rm_cosmo_e_function | rm_cosmo_e_function_f32 => e_function(z) -> Value);
+export!(rm_cosmo_inv_e_function | rm_cosmo_inv_e_function_f32 => inv_e_function(z) -> Value);
+export!(rm_cosmo_hubble_parameter | rm_cosmo_hubble_parameter_f32 => hubble_parameter(z) -> Value);
+export!(rm_cosmo_comoving_distance | rm_cosmo_comoving_distance_f32 => comoving_distance(z) -> Value);
+export!(rm_cosmo_luminosity_distance | rm_cosmo_luminosity_distance_f32 => luminosity_distance(z) -> Value);
+export!(rm_cosmo_angular_diameter_distance | rm_cosmo_angular_diameter_distance_f32 => angular_diameter_distance(z) -> Value);
 
 /// Copies the record of the last value function of this thread. It does not change the record.
 ///
@@ -334,7 +332,8 @@ mod tests {
     }
 
     macro_rules! precision_tests {
-        ($module:ident, $t:ty, $model:ident, $e:ident, $inv:ident, $h:ident, $dc:ident, $dl:ident, $da:ident) => {
+        ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
+         $da:ident) => {
             mod $module {
                 use super::*;
 
@@ -351,6 +350,11 @@ mod tests {
                     wa: 0.0,
                     kind: RM_COSMO_KIND_FLAT,
                     dark_energy: RM_COSMO_DE_LAMBDA,
+                };
+
+                const DE3: RmCosmoParams<$t> = RmCosmoParams {
+                    dark_energy: 3,
+                    ..P
                 };
 
                 fn core_model() -> Cosmology<$t> {
@@ -436,7 +440,7 @@ mod tests {
                     let bad = [
                         (RmCosmoParams { h0: -70.0, ..P }, 1.0, "h0"),
                         (RmCosmoParams { kind: 2, ..P }, 1.0, "kind"),
-                        (RmCosmoParams { dark_energy: 3, ..P }, 1.0, "dark_energy"),
+                        (DE3, 1.0, "dark_energy"),
                         (P, -1.0, "z"),
                     ];
                     for (p, z, name) in bad {
@@ -487,16 +491,12 @@ mod tests {
         };
     }
 
-    precision_tests!(
-        double, f64, rm_cosmo_model, rm_cosmo_e_function, rm_cosmo_inv_e_function,
-        rm_cosmo_hubble_parameter, rm_cosmo_comoving_distance, rm_cosmo_luminosity_distance,
-        rm_cosmo_angular_diameter_distance
-    );
-    precision_tests!(
-        single, f32, rm_cosmo_model_f32, rm_cosmo_e_function_f32, rm_cosmo_inv_e_function_f32,
-        rm_cosmo_hubble_parameter_f32, rm_cosmo_comoving_distance_f32,
-        rm_cosmo_luminosity_distance_f32, rm_cosmo_angular_diameter_distance_f32
-    );
+    precision_tests!(double f64: rm_cosmo_model rm_cosmo_e_function rm_cosmo_inv_e_function
+        rm_cosmo_hubble_parameter rm_cosmo_comoving_distance rm_cosmo_luminosity_distance
+        rm_cosmo_angular_diameter_distance);
+    precision_tests!(single f32: rm_cosmo_model_f32 rm_cosmo_e_function_f32
+        rm_cosmo_inv_e_function_f32 rm_cosmo_hubble_parameter_f32 rm_cosmo_comoving_distance_f32
+        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32);
 
     #[test]
     fn records_and_panic() {
