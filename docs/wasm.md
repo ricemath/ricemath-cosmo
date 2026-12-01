@@ -8,7 +8,7 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | --- | --- | --- |
 | 1 | Crate wasm/: call exports for the model and all 31 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -152,3 +152,14 @@ const params = { h0: 70, om0: 0.3 };
 console.log(cosmo.f64.model(params).flat); // true
 console.log(cosmo.f64.lookbackTime(params, 0)); // 0 Gyr
 ```
+
+## Tests and proof of equal bits
+
+After the C library steps, `tools/gate.sh` builds the release module offline, checks types, and replays fixtures under Node. Missing Node or wasm32 prints `SKIPPED:`; no host imports are needed.
+
+`wasm/examples/fixture_results.rs` checks every dispatcher result against a direct core call, then emits tab-separated `R`, precision, function, file:line, arguments, status, results, and invalid-input name.
+Numbers use comma-joined 16-digit f64 hex bits; errors use `-` for results; absent input names use `-`.
+`END 17452` follows 8731 f64 and 8721 f32 rows. Oracle columns are unused here.
+`wasm/tests/check-types.mjs` checks exports, declarations, members and package metadata; it prints `types check: 3 exports, 7 declarations, 38 members match`.
+`wasm/tests/replay.mjs` compares raw exports with every native row and checks named wrappers, errors and version. It prints `wasm replay: 17452 fixture rows with equal bits
+(f64 8731, f32 8721), 28 wrapper checks` on one line. Both scripts exit 1 on failure.

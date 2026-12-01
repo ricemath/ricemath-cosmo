@@ -6,8 +6,8 @@
 //! 1. `whole` is the 8-point rule on `[a, b]`; `halves` is the sum of the 8-point rules on
 //!    `[a, m]` and `[m, b]`; `err = |halves - whole|`.
 //! 2. The interval is accepted with the value `halves` when `err <= tol * |halves|`, or when
-//!    `err <= tol * |first| * (b - a) / (hi - lo)`, where `first` is `halves` of the full
-//!    interval `[lo, hi]`.
+//!    `err <= eps * |first| * (b - a) / (hi - lo)`, where `eps` is the machine epsilon and
+//!    `first` is `halves` of the full interval `[lo, hi]`.
 //! 3. Else the two halves are examined in the same way, the left half first.
 //!
 //! `tol` is `2^-39` for `f64` and `2^-17` for `f32`. The error of `halves` is much smaller
@@ -93,7 +93,9 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
         }
         intervals += 1;
         let err = (halves - whole).abs();
-        if err <= tol * halves.abs() || err <= tol * first * ((b - a) / width) {
+        // The absolute budget cannot assume the high-order error reduction of a smooth
+        // integrand: fractional-power endpoints can have much slower convergence.
+        if err <= tol * halves.abs() || err <= T::EPSILON * first * ((b - a) / width) {
             total = total + halves;
             continue;
         }
@@ -180,6 +182,36 @@ mod tests {
         // The integral of x^2.5 over [0, 1] is 2/7 (the second accept rule ends the bisection).
         let y = integrate(|x: f64| x * x * libm::sqrt(x), 0.0, 1.0).unwrap();
         assert!(Float::abs(y - 2.0 / 7.0) < 1e-13, "{y}");
+    }
+
+    #[test]
+    fn comoving_distance_reaches_a_few_epsilon_for_decaying_integrands() {
+        use crate::distance::comoving_distance;
+        use crate::model::{Cosmology, DarkEnergy, Radiation};
+
+        // Given a flat, pure constant-w model, E(z) = (1+z)^(3(1+w)/2).
+        // When integrating to z, then compare to the analytic antiderivative.
+        for w in [0.0, 1.0, 5.0, 10.0, 20.0] {
+            let c = Cosmology::flat(70.0_f64, 0.0, DarkEnergy::ConstantW { w }, Radiation::NONE)
+                .unwrap();
+            let exponent = -(1.0 + 3.0 * w) / 2.0;
+            for z in [1.0_f64, 10.0, 100.0, 1100.0] {
+                let want =
+                    c.hubble_distance_mpc() * libm::expm1(exponent * libm::log1p(z)) / exponent;
+                let y = comoving_distance(&c, z).unwrap();
+                assert!(close(y, want, 8.0), "w={w}, z={z}: {y}, want={want}");
+            }
+        }
+    }
+
+    #[test]
+    fn absolute_acceptance_reaches_a_few_epsilon() {
+        // Given a fractional-power endpoint, when the absolute clause ends refinement,
+        // then the integral must still meet the few-eps bound of C6.
+        for power in [1.5, 2.5, 3.5] {
+            let y = integrate(|x: f64| libm::pow(x, power), 0.0, 1.0).unwrap();
+            assert!(close(y, 1.0 / (power + 1.0), 8.0), "power={power}: {y}");
+        }
     }
 
     #[test]
