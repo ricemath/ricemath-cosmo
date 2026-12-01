@@ -19,6 +19,7 @@ import argparse
 import hashlib
 import math
 import os
+import pathlib
 import re
 import sys
 import time
@@ -56,10 +57,11 @@ def refresh_source_hashes():
 
 def refuse_fixture_dir(root, out):
     """Stop a dense run whose --out is tests/fixtures/ or a directory inside it."""
-    fix = os.path.realpath(os.path.join(root, "tests", "fixtures"))
-    dest = os.path.realpath(out if os.path.isabs(out) else os.path.join(os.getcwd(), out))
+    fix = os.path.abspath(os.path.join(root, "tests", "fixtures"))
+    dest = os.path.abspath(out)
     if dest == fix or dest.startswith(fix + os.sep):
-        raise SystemExit("refusing to write a dense grid over tests/fixtures/")
+        msg = "refusing to write a dense grid over tests/fixtures/"
+        raise SystemExit(msg)
 
 
 def early_density_guard(argv):
@@ -100,7 +102,8 @@ def early_density_guard(argv):
     if k <= 1:
         return
     if out is None:
-        raise SystemExit("--out is required when --density is greater than 1")
+        msg = "--out is required when --density is greater than 1"
+        raise SystemExit(msg)
     root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     refuse_fixture_dir(root, out)
 
@@ -149,7 +152,7 @@ INVERSE_OF = {"redshift_at_comoving_distance": "comoving_distance",
 
 
 def _linspace_ints(lo, hi, count):
-    """count rising integers from lo to hi inclusive. The ends are lo and hi when count > 1."""
+    """Rising integers from lo to hi inclusive. The ends are lo and hi when count > 1."""
     room = hi - lo + 1
     if count >= room:
         return list(range(lo, hi + 1))
@@ -160,7 +163,7 @@ def _linspace_ints(lo, hi, count):
 
 
 def _pick(lo, hi, count, must):
-    """count indices in lo..hi inclusive that include every index in must that lies in range."""
+    """Indices in lo..hi inclusive that include every index in must that lies in range."""
     required = sorted({m for m in must if lo <= m <= hi})
     if count >= hi - lo + 1:
         return list(range(lo, hi + 1))
@@ -188,7 +191,7 @@ def _pick(lo, hi, count, must):
 
 
 def _mids(z0, z1, m, rnd, T):
-    """m values of type T strictly between z0 and z1, spaced in ln(1 + z)."""
+    """Values of type T strictly between z0 and z1, spaced in ln(1 + z)."""
     if m <= 0:
         return []
     x0, x1 = math.log1p(z0), math.log1p(z1)
@@ -216,10 +219,7 @@ def dense_redshift_grid(kind, density, rnd):
     New redshifts lie strictly between today's points. The f32 file ends at Z_TOP_F32, as it
     does for density 1, so no new point sits above that end.
     """
-    if kind == "f64":
-        raw = list(O.Z_GRID)
-    else:
-        raw = list(O.Z_GRID[:-1]) + [O.Z_TOP_F32]
+    raw = list(O.Z_GRID) if kind == "f64" else list(O.Z_GRID[:-1]) + [O.Z_TOP_F32]
     anchors = [rnd(z) for z in raw]
     n = len(anchors)
     extra = n * (density - 1)
@@ -278,7 +278,7 @@ def dense_pairs(pairs, index_of, density, last):
     need = density * len(pairs)
     step = 1
     while len(out) < need and step <= last:
-        for a in range(0, last - step + 1):
+        for a in range(last - step + 1):
             add(a, a + step)
             if len(out) >= need:
                 break
@@ -712,14 +712,16 @@ def main():
     ap.add_argument("--density", type=int, default=1)
     args = ap.parse_args()
     if args.density < 1:
-        raise SystemExit("--density must be an integer >= 1")
+        msg = "--density must be an integer >= 1"
+        raise SystemExit(msg)
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.abspath(os.path.join(here, "..", ".."))
     if args.density > 1:
         if args.out is None:
-            raise SystemExit("--out is required when --density is greater than 1")
+            msg = "--out is required when --density is greater than 1"
+            raise SystemExit(msg)
         refuse_fixture_dir(root, args.out)
-        os.makedirs(args.out, exist_ok=True)
+        pathlib.Path(args.out).mkdir(parents=True, exist_ok=True)
     elif args.out is None:
         args.out = "tests/fixtures"
     warnings.simplefilter("ignore")
