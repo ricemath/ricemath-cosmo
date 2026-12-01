@@ -487,7 +487,8 @@ const ONE_F32: &[(&str, One<f32>)] = ones!(
 
 /// Replays each inverse row. Returns after the part-4 compare rule holds for every row.
 fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Checked<()> {
-    let mut counts = vec![0_usize; inv.len()];
+    let mut counts: BTreeMap<&str, usize> = inv.iter().map(|f| (f.name, 0)).collect();
+    assert_eq!(counts.len(), 5);
     let (mut errors, mut differences) = (0_usize, 0_usize);
     let mut failures = Vec::new();
     for row in &table.rows {
@@ -495,15 +496,17 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
         let id = table.get(row, "model")?;
         let shown = table.get(row, "value")?;
         let value = number::<T>(shown)?.ok_or_else(|| format!("{function}: empty value"))?;
-        let slot = inv
+        let f = inv
             .iter()
-            .position(|f| f.name == function)
+            .find(|item| item.name == function)
             .ok_or_else(|| format!("unknown function {function}"))?;
-        counts[slot] += 1;
+        *counts
+            .get_mut(function)
+            .ok_or_else(|| format!("unknown function {function}"))? += 1;
         let (p, c) = by_id.get(id).ok_or_else(|| format!("unknown model {id}"))?;
         let mut out = T::from_f64(-12345.5);
-        let core = (inv[slot].core)(c, value);
-        let status = apply_one(inv[slot].c, p, value, &mut out);
+        let core = (f.core)(c, value);
+        let status = apply_one(f.c, p, value, &mut out);
         errors += usize::from(core.is_err());
         if !row_matches(&core, status, out) {
             differences += 1;
@@ -521,10 +524,9 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
         "C/core differences:\n{}",
         failures.join("\n")
     );
-    assert_eq!(inv.len(), 5);
     assert_eq!(table.rows.len(), 287, "{}", table.name);
     assert_eq!(errors, 21, "{}", table.name);
-    assert!(counts.iter().all(|&n| n > 0), "{counts:?}");
+    assert!(counts.values().all(|&n| n > 0), "{counts:?}");
     eprintln!("{}: {} replayed rows", table.name, table.rows.len());
     Ok(())
 }

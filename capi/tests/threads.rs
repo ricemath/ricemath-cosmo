@@ -9,52 +9,69 @@ use ricemath_cosmo_capi::{
     rm_cosmo_redshift_at_luminosity_distance,
 };
 
+type Checked<T> = Result<T, String>;
+
 struct Sheet {
     columns: Vec<&'static str>,
     rows: Vec<Vec<&'static str>>,
 }
 
 impl Sheet {
-    fn open(text: &'static str) -> Self {
+    fn open(text: &'static str) -> Checked<Self> {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns = lines.next().unwrap().split('\t').collect();
+        let columns = lines
+            .next()
+            .ok_or_else(|| "fixture has no column names".to_string())?
+            .split('\t')
+            .collect();
         let rows = lines.map(|l| l.split('\t').collect()).collect();
-        Self { columns, rows }
+        Ok(Self { columns, rows })
     }
 
-    fn get<'a>(&'a self, row: &'a [&'static str], column: &str) -> &'a str {
-        row[self.columns.iter().position(|c| *c == column).unwrap()]
+    fn get<'a>(&'a self, row: &'a [&'static str], column: &str) -> Checked<&'a str> {
+        let index = self
+            .columns
+            .iter()
+            .position(|c| *c == column)
+            .ok_or_else(|| format!("no column {column}"))?;
+        row.get(index)
+            .copied()
+            .ok_or_else(|| format!("short row at {column}"))
     }
 }
 
-fn num(s: &str) -> f64 {
-    if s == "-" { 0.0 } else { s.parse().unwrap() }
+fn num(s: &str) -> Checked<f64> {
+    if s == "-" {
+        Ok(0.0)
+    } else {
+        s.parse()
+            .map_err(|e| format!("fixture number {s}: {e}"))
+    }
 }
 
-fn params(sheet: &Sheet, row: &[&'static str]) -> RmCosmoParams<f64> {
-    let n = |key: &str| num(sheet.get(row, key));
-    let kind = match sheet.get(row, "kind") {
+fn params(sheet: &Sheet, row: &[&'static str]) -> Checked<RmCosmoParams<f64>> {
+    let kind = match sheet.get(row, "kind")? {
         "flat" => RM_COSMO_KIND_FLAT,
         "curved" => RM_COSMO_KIND_CURVED,
-        other => panic!("unknown kind {other}"),
+        other => return Err(format!("unknown kind {other}")),
     };
-    let dark_energy = match sheet.get(row, "de") {
+    let dark_energy = match sheet.get(row, "de")? {
         "lambda" => RM_COSMO_DE_LAMBDA,
         "w" => RM_COSMO_DE_CONSTANT_W,
         "w0wa" => RM_COSMO_DE_W0WA,
-        other => panic!("unknown dark energy {other}"),
+        other => return Err(format!("unknown dark energy {other}")),
     };
-    RmCosmoParams {
-        h0: n("h0"),
-        om0: n("om0"),
-        ode0: n("ode0"),
-        t_cmb0: n("t_cmb0"),
-        n_eff: n("n_eff"),
-        w0: n("w0"),
-        wa: n("wa"),
+    Ok(RmCosmoParams {
+        h0: num(sheet.get(row, "h0")?)?,
+        om0: num(sheet.get(row, "om0")?)?,
+        ode0: num(sheet.get(row, "ode0")?)?,
+        t_cmb0: num(sheet.get(row, "t_cmb0")?)?,
+        n_eff: num(sheet.get(row, "n_eff")?)?,
+        w0: num(sheet.get(row, "w0")?)?,
+        wa: num(sheet.get(row, "wa")?)?,
         kind,
         dark_energy,
-    }
+    })
 }
 
 #[derive(Clone, Copy)]
@@ -85,7 +102,7 @@ fn record() -> RmCosmoError {
         reason: [0; 96],
     };
     // SAFETY: out points to a live local record.
-    let status = unsafe { rm_cosmo_last_error(&mut out) };
+    let status = unsafe { rm_cosmo_last_error(&raw mut out) };
     assert_eq!(status, RM_COSMO_OK);
     out
 }
@@ -95,15 +112,21 @@ fn once(job: &Job) -> Seen {
     let status = match job.kind {
         Kind::Luminosity => {
             // SAFETY: params and out refer to live local values.
-            unsafe { rm_cosmo_luminosity_distance(&job.params, job.value, &mut out) }
+            unsafe { rm_cosmo_luminosity_distance(&raw const job.params, job.value, &raw mut out) }
         }
         Kind::Age => {
             // SAFETY: params and out refer to live local values.
-            unsafe { rm_cosmo_age(&job.params, job.value, &mut out) }
+            unsafe { rm_cosmo_age(&raw const job.params, job.value, &raw mut out) }
         }
         Kind::RedshiftAtLuminosity => {
             // SAFETY: params and out refer to live local values.
-            unsafe { rm_cosmo_redshift_at_luminosity_distance(&job.params, job.value, &mut out) }
+            unsafe {
+                rm_cosmo_redshift_at_luminosity_distance(
+                    &raw const job.params,
+                    job.value,
+                    &raw mut out,
+                )
+            }
         }
     };
     Seen {
@@ -120,68 +143,78 @@ fn push_rows(
     function: &str,
     kind: Kind,
     argument: &str,
-) -> usize {
+) -> Checked<usize> {
     let mut errors = 0_usize;
     for row in &sheet.rows {
-        if sheet.get(row, "function") != function {
+        if sheet.get(row, "function")? != function {
             continue;
         }
-        let id = sheet.get(row, "model");
-        let value = num(sheet.get(row, argument));
+        let id = sheet.get(row, "model")?;
+        let built = models
+            .get(id)
+            .ok_or_else(|| format!("unknown model {id}"))?;
         jobs.push(Job {
             kind,
-            params: models[id],
-            value,
+            params: *built,
+            value: num(sheet.get(row, argument)?)?,
         });
-        if argument == "z" && sheet.get(row, "o") == "-" {
-            errors += 1;
-        }
-        if argument == "value" && sheet.get(row, "z") == "-" {
-            errors += 1;
-        }
+        let missing = if argument == "z" {
+            sheet.get(row, "o")? == "-"
+        } else {
+            sheet.get(row, "z")? == "-"
+        };
+        errors += usize::from(missing);
     }
-    errors
+    Ok(errors)
 }
 
-fn jobs() -> Vec<Job> {
-    let models = Sheet::open(include_str!("../../tests/fixtures/models.tsv"));
-    let values = Sheet::open(include_str!("../../tests/fixtures/values.tsv"));
-    let inverse = Sheet::open(include_str!("../../tests/fixtures/inverse.tsv"));
+fn jobs() -> Checked<Vec<Job>> {
+    let models = Sheet::open(include_str!("../../tests/fixtures/models.tsv"))?;
+    let values = Sheet::open(include_str!("../../tests/fixtures/values.tsv"))?;
+    let inverse = Sheet::open(include_str!("../../tests/fixtures/inverse.tsv"))?;
     let mut by_id = BTreeMap::new();
     let mut bad = None;
     for row in &models.rows {
-        let built = params(&models, row);
-        if models.get(row, "error") == "-" {
-            assert!(by_id.insert(models.get(row, "id"), built).is_none());
+        let built = params(&models, row)?;
+        if models.get(row, "error")? == "-" {
+            let id = models.get(row, "id")?;
+            if by_id.insert(id, built).is_some() {
+                return Err(format!("duplicate model {id}"));
+            }
         } else if bad.is_none() {
             bad = Some(built);
         }
     }
-    let mut jobs = Vec::new();
-    let age_errors = push_rows(&mut jobs, &values, &by_id, "age", Kind::Age, "z");
+    let mut out = Vec::new();
+    let age_errors = push_rows(&mut out, &values, &by_id, "age", Kind::Age, "z")?;
     push_rows(
-        &mut jobs,
+        &mut out,
         &values,
         &by_id,
         "luminosity_distance",
         Kind::Luminosity,
         "z",
-    );
+    )?;
     push_rows(
-        &mut jobs,
+        &mut out,
         &inverse,
         &by_id,
         "redshift_at_luminosity_distance",
         Kind::RedshiftAtLuminosity,
         "value",
-    );
-    assert!(age_errors > 0, "no age NoValue row");
-    jobs.push(Job {
+    )?;
+    if age_errors == 0 {
+        return Err("no age NoValue row".to_string());
+    }
+    let Some(bad) = bad else {
+        return Err("models.tsv has no invalid model".to_string());
+    };
+    out.push(Job {
         kind: Kind::Age,
-        params: bad.expect("models.tsv has an invalid model"),
+        params: bad,
         value: 1.0,
     });
-    jobs
+    Ok(out)
 }
 
 fn rounds(jobs: &[Job], expected: &[Seen], start: usize) -> Result<(), String> {
@@ -189,11 +222,25 @@ fn rounds(jobs: &[Job], expected: &[Seen], start: usize) -> Result<(), String> {
     for _round in 0..3 {
         for step in 0..n {
             let i = (start + step) % n;
-            let got = once(&jobs[i]);
-            if got != expected[i] {
+            let Some(job) = jobs.get(i) else {
+                return Err(format!("missing row {i}"));
+            };
+            let Some(want) = expected.get(i) else {
+                return Err(format!("missing expected row {i}"));
+            };
+            let got = once(job);
+            if got != *want {
                 return Err(format!(
-                    "row {i} from start {start}: status {} vs {}, bits {} vs {}",
-                    got.status, expected[i].status, got.bits, expected[i].bits
+                    "row {i} from start {start}: status {} vs {}, bits {} vs {}, record {}",
+                    got.status,
+                    want.status,
+                    got.bits,
+                    want.bits,
+                    if got.record == want.record {
+                        "equal"
+                    } else {
+                        "differs"
+                    }
                 ));
             }
         }
@@ -202,12 +249,13 @@ fn rounds(jobs: &[Job], expected: &[Seen], start: usize) -> Result<(), String> {
 }
 
 #[test]
-fn error_record_of_each_thread() {
-    let jobs = jobs();
+fn error_record_of_each_thread() -> Result<(), String> {
+    let jobs = jobs()?;
     let expected: Vec<Seen> = jobs.iter().map(once).collect();
     assert!(expected.iter().any(|s| s.status == RM_COSMO_NO_VALUE));
     assert!(expected.iter().any(|s| s.status == RM_COSMO_INVALID_INPUT));
     let n = jobs.len();
+    assert!(n >= 4, "need four different start rows");
     let jobs_ref = &jobs;
     let expected_ref = &expected;
     let mut failures = Vec::new();
@@ -218,14 +266,19 @@ fn error_record_of_each_thread() {
             handles.push(scope.spawn(move || rounds(jobs_ref, expected_ref, start)));
         }
         for handle in handles {
-            if let Err(message) = handle.join().unwrap() {
-                failures.push(message);
+            match handle.join() {
+                Ok(Ok(())) => {}
+                Ok(Err(message)) => failures.push(message),
+                Err(_) => failures.push("a thread panicked".to_string()),
             }
         }
     });
-    assert!(
-        failures.is_empty(),
-        "thread record differed:\n{}",
-        failures.join("\n")
-    );
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "thread record differed:\n{}",
+            failures.join("\n")
+        ))
+    }
 }
