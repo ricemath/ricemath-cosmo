@@ -111,7 +111,12 @@ pub fn build<T: Float>(p: &RmCosmoParams<T>) -> Result<Cosmology<T>, Error> {
         RM_COSMO_DE_LAMBDA => DarkEnergy::Lambda,
         RM_COSMO_DE_CONSTANT_W => DarkEnergy::ConstantW { w: p.w0 },
         RM_COSMO_DE_W0WA => DarkEnergy::W0Wa { w0: p.w0, wa: p.wa },
-        _ => return invalid("dark_energy", "must be 0 (lambda), 1 (constant w) or 2 (w0 wa)"),
+        _ => {
+            return invalid(
+                "dark_energy",
+                "must be 0 (lambda), 1 (constant w) or 2 (w0 wa)",
+            );
+        }
     };
     let radiation = Radiation::new(p.t_cmb0, p.n_eff);
     if p.kind == RM_COSMO_KIND_FLAT {
