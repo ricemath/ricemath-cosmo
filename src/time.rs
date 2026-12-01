@@ -48,6 +48,7 @@ use crate::model::{Cosmology, DarkEnergy};
 /// # Errors
 ///
 /// This function returns no error. An extremely small `H0` can overflow the result type.
+/// Subnormal `H0` can give infinity; `H0 = MAX` gives a positive finite time.
 ///
 /// # Example
 ///

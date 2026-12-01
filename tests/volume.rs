@@ -1,4 +1,5 @@
 //! Comoving volumes against fixture routes O, X and P and geometric identities.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use core::f64::consts::PI;

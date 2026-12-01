@@ -34,15 +34,22 @@
 //!     distance_modulus, redshift_at_luminosity_distance, redshift_at_age,
 //! };
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
 mod float;
+#[expect(
+    clippy::doc_markdown,
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[path = "generated/gauss.rs"]
 mod gauss_nodes;
 mod integrate;
 mod model;
 
+pub mod batch;
 pub mod constants;
 pub mod density;
 pub mod distance;
@@ -84,6 +91,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

@@ -14,3 +14,18 @@ version = "0.1.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-cosmo-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-cosmo",
+]
+
+[[package]]
+name = "ricemath-cosmo-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-cosmo",
+ "ricemath-cosmo-capi",
+]
