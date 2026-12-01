@@ -14,57 +14,31 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
-    /// Hidden hook: the lane kernels of the batch functions, per type.
-    pub trait Sealed: Sized {
-        fn k_scale(z: &[Self], y: &mut [Self], a: &mut [Self]);
-        fn k_lambda_term(a: &[Self], term: &mut [Self]);
-        fn k_scaled_e2(
-            or0: Self,
-            om0: Self,
-            ok0: Self,
-            ode0: Self,
-            a: &[Self],
-            term: &[Self],
-            p: &mut [Self],
-        );
-        fn k_e_value(y: &[Self], p: &[Self], e: &mut [Self]);
-        fn k_inv_e_value(y: &[Self], p: &[Self], e: &mut [Self]);
-        fn k_hubble_value(h0: Self, y: &[Self], p: &[Self], out: &mut [Self]);
-    }
-    macro_rules! hook {
-        ($t:ty, $m:ident) => {
+    macro_rules! hooks {
+        ($(fn $n:ident($($a:ident: $at:ty),*) = $k:ident;)*) => {
+            /// Hidden hook: the lane kernels of the batch functions, per type.
+            pub trait Sealed: Sized {
+                $(fn $n($($a: $at),*);)*
+            }
+            hooks!(@impl f32, single, $(fn $n($($a: $at),*) = $k;)*);
+            hooks!(@impl f64, double, $(fn $n($($a: $at),*) = $k;)*);
+        };
+        (@impl $t:ty, $m:ident, $(fn $n:ident($($a:ident: $at:ty),*) = $k:ident;)*) => {
             impl Sealed for $t {
-                fn k_scale(z: &[Self], y: &mut [Self], a: &mut [Self]) {
-                    crate::simd::$m::scale(z, y, a);
-                }
-                fn k_lambda_term(a: &[Self], term: &mut [Self]) {
-                    crate::simd::$m::lambda_term(a, term);
-                }
-                fn k_scaled_e2(
-                    or0: Self,
-                    om0: Self,
-                    ok0: Self,
-                    ode0: Self,
-                    a: &[Self],
-                    term: &[Self],
-                    p: &mut [Self],
-                ) {
-                    crate::simd::$m::scaled_e2(or0, om0, ok0, ode0, a, term, p);
-                }
-                fn k_e_value(y: &[Self], p: &[Self], e: &mut [Self]) {
-                    crate::simd::$m::e_value(y, p, e);
-                }
-                fn k_inv_e_value(y: &[Self], p: &[Self], e: &mut [Self]) {
-                    crate::simd::$m::inv_e_value(y, p, e);
-                }
-                fn k_hubble_value(h0: Self, y: &[Self], p: &[Self], out: &mut [Self]) {
-                    crate::simd::$m::hubble_value(h0, y, p, out);
-                }
+                $(fn $n($($a: $at),*) { crate::simd::$m::$k($($a),*); })*
             }
         };
     }
-    hook!(f32, single);
-    hook!(f64, double);
+    #[rustfmt::skip]
+    hooks! {
+        fn k_scale(z: &[Self], y: &mut [Self], a: &mut [Self]) = scale;
+        fn k_lambda_term(a: &[Self], term: &mut [Self]) = lambda_term;
+        fn k_scaled_e2(or0: Self, om0: Self, ok0: Self, ode0: Self, a: &[Self], term: &[Self],
+                       p: &mut [Self]) = scaled_e2;
+        fn k_e_value(y: &[Self], p: &[Self], e: &mut [Self]) = e_value;
+        fn k_inv_e_value(y: &[Self], p: &[Self], e: &mut [Self]) = inv_e_value;
+        fn k_hubble_value(h0: Self, y: &[Self], p: &[Self], out: &mut [Self]) = hubble_value;
+    }
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
