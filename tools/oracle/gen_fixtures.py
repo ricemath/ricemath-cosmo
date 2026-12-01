@@ -407,6 +407,10 @@ def scale_of(name, o, orc, z):
     return a
 
 
+def _round_value(float_type, value):
+    return None if value is None else float(float_type(float(value)))
+
+
 def _sample_grid(kind, density, rnd):
     if density == 1:
         top = O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32
@@ -420,7 +424,7 @@ def _sample_grid(kind, density, rnd):
 
 
 class _Sheet:
-    def __init__(self, kind, density):
+    def __init__(self, kind, density) -> None:
         self.kind = kind
         self.T = DT[kind]
         self.eps = EPS[kind]
@@ -431,11 +435,9 @@ class _Sheet:
         self.dropped, self.x_dropped, self.os_max = 0, 0, mpf(0)
         self.consts = {k: float(v) for k, v in O.constants().items()}
         self.gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
-        self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(kind, density, self._rnd)
+        self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(
+            kind, density, lambda v: _round_value(self.T, v))
         self.zs = [mpf(z) for z in self.zs_f]
-
-    def _rnd(self, v):
-        return None if v is None else float(self.T(float(v)))
 
 
 def _check_os(sheet, mid, base_o, base_s):
@@ -522,8 +524,8 @@ def _add_forward(sheet, orc, chi, look, age, segs, add):
 
 def _build_models(sheet):
     for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
-        p = (mkind, sheet._rnd(h0), sheet._rnd(om0), sheet._rnd(ode0), sheet._rnd(t_cmb0),
-             sheet._rnd(n_eff), de, sheet._rnd(w0), sheet._rnd(wa))
+        p = (mkind, _round_value(sheet.T, h0), _round_value(sheet.T, om0), _round_value(sheet.T, ode0), _round_value(sheet.T, t_cmb0),
+             _round_value(sheet.T, n_eff), de, _round_value(sheet.T, w0), _round_value(sheet.T, wa))
         sheet.params[mid] = p
         orc = O.Oracle(*p)
         sheet.oracles[mid] = orc
@@ -616,8 +618,8 @@ def _model_table(sheet):
                      fmt(orc.ogamma0), fmt(orc.onu0), fmt(orc.ode0), fmt(orc.ok0), str(K_FLOOR),
                      twin or "-", fmt(sheet.bands[mid]) if twin else "-", "-"])
     for n, bad in enumerate(O.BAD_MODELS):
-        p = ((bad[0],) + tuple(sheet._rnd(v) for v in bad[1:6])
-             + (bad[6], sheet._rnd(bad[7]), sheet._rnd(bad[8])))
+        p = ((bad[0],) + tuple(_round_value(sheet.T, v) for v in bad[1:6])
+             + (bad[6], _round_value(sheet.T, bad[7]), _round_value(sheet.T, bad[8])))
         mrows.append([f"bad_{n:02d}", p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8])]
                      + ["-"] * 4 + [str(K_FLOOR), "-", "-", bad[9]])
     return mrows
@@ -646,7 +648,7 @@ def _inverse_table(sheet):
             dv = orc.derivatives(z, chi[i])
             for name in INVERSE:
                 exact = pv[INVERSE_OF[name]]
-                v = mpf(sheet._rnd(exact))
+                v = mpf(_round_value(sheet.T, exact))
                 dz = (v - exact) / dv[name]
                 z_o = z + dz
                 sc = abs(z_o) + abs(v / dv[name])
@@ -660,7 +662,7 @@ def _inverse_table(sheet):
         for name, v in (("redshift_at_comoving_distance", 1.5 * orc.dh * chi_inf),
                         ("redshift_at_lookback_time", 1.25 * age0),
                         ("redshift_at_age", 1.25 * age0)):
-            irows.append([name, mid, fmt(sheet._rnd(v)), "-", "-", "-", str(K_INVERSE)])
+            irows.append([name, mid, fmt(_round_value(sheet.T, v)), "-", "-", "-", str(K_INVERSE)])
     return irows
 
 
