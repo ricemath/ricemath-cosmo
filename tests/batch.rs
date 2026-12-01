@@ -52,7 +52,7 @@ fn fixture_lanes<T: Float>() {
                 })
                 .map(|row| T::from_f64(common::num(&row[table.col("z")])))
                 .collect();
-            assert!(!z.is_empty());
+            assert_eq!(z.len(), 15);
             compare(&model.cosmology, &z, scalar, batch);
         }
     }
