@@ -123,6 +123,7 @@ impl<T: Float> Cosmology<T> {
     /// than 0; `om0`, `t_cmb0` or `n_eff` not finite or below 0; `w`, `w0` or `wa` not
     /// finite; `om0` when `om0` plus the radiation density is above 1 (the derived dark
     /// energy density would be below 0).
+    /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     pub fn flat(
         h0: T,
         om0: T,
@@ -157,6 +158,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// [`Error::InvalidInput`] with the name of the input, as [`Cosmology::flat`]; `ode0`
     /// not finite or below 0.
+    /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     pub fn new(
         h0: T,
         om0: T,

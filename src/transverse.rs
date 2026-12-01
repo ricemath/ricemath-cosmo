@@ -51,6 +51,7 @@ use crate::model::Cosmology;
 /// # Errors
 ///
 /// This function returns no error. A distance outside the finite range of `T` is infinite.
+/// Subnormal `H0` can give infinity; `H0 = MAX` gives a positive finite distance.
 ///
 /// # Example
 ///
