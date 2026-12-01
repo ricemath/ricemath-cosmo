@@ -271,6 +271,10 @@ impl<T: Float> Cosmology<T> {
     }
 }
 
+#[expect(
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[cfg(test)]
 mod tests {
     use super::{Cosmology, DarkEnergy, Radiation};
