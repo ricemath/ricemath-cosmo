@@ -148,6 +148,167 @@ INVERSE_OF = {"redshift_at_comoving_distance": "comoving_distance",
               "redshift_at_lookback_time": "lookback_time", "redshift_at_age": "age"}
 
 
+def _linspace_ints(lo, hi, count):
+    """count rising integers from lo to hi inclusive. The ends are lo and hi when count > 1."""
+    room = hi - lo + 1
+    if count >= room:
+        return list(range(lo, hi + 1))
+    if count <= 1:
+        return [lo]
+    span = hi - lo
+    return [lo + span * s // (count - 1) for s in range(count)]
+
+
+def _pick(lo, hi, count, must):
+    """count indices in lo..hi inclusive that include every index in must that lies in range."""
+    required = sorted({m for m in must if lo <= m <= hi})
+    if count >= hi - lo + 1:
+        return list(range(lo, hi + 1))
+    chosen = _linspace_ints(lo, hi, count)
+    for m in required:
+        if m in chosen:
+            continue
+        best, best_d = None, None
+        for i, v in enumerate(chosen):
+            if v in required:
+                continue
+            d = abs(v - m)
+            if best is None or d < best_d:
+                best, best_d = i, d
+        if best is not None:
+            chosen[best] = m
+    chosen = sorted(set(chosen))
+    cursor = lo
+    while len(chosen) < count and cursor <= hi:
+        if cursor not in chosen:
+            chosen.append(cursor)
+            chosen.sort()
+        cursor += 1
+    return chosen
+
+
+def _mids(z0, z1, m, rnd, T):
+    """m values of type T strictly between z0 and z1, spaced in ln(1 + z)."""
+    if m <= 0:
+        return []
+    x0, x1 = math.log1p(z0), math.log1p(z1)
+    out, prev = [], z0
+    for j in range(1, m + 1):
+        r = rnd(math.expm1(x0 + (x1 - x0) * j / (m + 1)))
+        if r <= prev:
+            r = float(np.nextafter(T(prev), T(np.inf)))
+        if r <= prev or r >= z1:
+            break
+        out.append(r)
+        prev = r
+    while len(out) < m:
+        prev = out[-1] if out else z0
+        r = float(np.nextafter(T(prev), T(z1)))
+        if r <= prev or r >= z1:
+            break
+        out.append(r)
+    return out
+
+
+def dense_redshift_grid(kind, density, rnd):
+    """K times the redshifts of this fixture file. Today's redshifts stay, in the same order.
+
+    New redshifts lie strictly between today's points. The f32 file ends at Z_TOP_F32, as it
+    does for density 1, so no new point sits above that end.
+    """
+    if kind == "f64":
+        raw = list(O.Z_GRID)
+    else:
+        raw = list(O.Z_GRID[:-1]) + [O.Z_TOP_F32]
+    anchors = [rnd(z) for z in raw]
+    n = len(anchors)
+    extra = n * (density - 1)
+    per, rem = divmod(extra, n - 1)
+    dense, index_of = [], []
+    T = DT[kind]
+    for i, z0 in enumerate(anchors):
+        if i:
+            m = per + (1 if (i - 1) < rem else 0)
+            mids = _mids(anchors[i - 1], z0, m, rnd, T)
+            if len(mids) != m:
+                raise SystemExit(
+                    f"{kind} density {density}: interval {i} holds {len(mids)} of {m} redshifts")
+            dense.extend(mids)
+        dense.append(z0)
+        index_of.append(len(dense) - 1)
+    need = n * density
+    if len(dense) != need:
+        raise SystemExit(f"{kind} density {density}: {len(dense)} redshifts, need {need}")
+    return dense, index_of
+
+
+def dense_pairs(pairs, index_of, density, last):
+    """K times today's redshift pairs. Each of today's pairs is kept (indices on the dense grid)."""
+    out, seen = [], set()
+
+    def add(a, b):
+        if a > b:
+            a, b = b, a
+        if (a, b) in seen or not 0 <= a <= b <= last:
+            return False
+        seen.add((a, b))
+        out.append((a, b))
+        return True
+
+    mapped = []
+    for i, j in pairs:
+        ni, nj = index_of[i], index_of[j]
+        mapped.append((ni, nj))
+        add(ni, nj)
+    for ni, nj in mapped:
+        if ni == nj:
+            for t in _pick(0, last, density, (ni,)):
+                add(t, t)
+            continue
+        edges = _pick(ni, nj, min(density + 1, nj - ni + 1), (ni, nj))
+        for a, b in zip(edges, edges[1:]):
+            add(a, b)
+        width = 1
+        while width <= nj - ni and sum(1 for a, b in out if ni <= a <= b <= nj) < density:
+            a = ni
+            while a + width <= nj:
+                add(a, a + width)
+                a += max(1, (nj - ni) // density)
+            width += 1
+    need = density * len(pairs)
+    step = 1
+    while len(out) < need and step <= last:
+        for a in range(0, last - step + 1):
+            add(a, a + step)
+            if len(out) >= need:
+                break
+        step += 1
+    t = 0
+    while len(out) < need and t <= last:
+        add(t, t)
+        t += 1
+    if len(out) < need:
+        raise SystemExit(f"density {density} needs {need} redshift pairs, got {len(out)}")
+    return out[:need]
+
+
+def dense_index_sample(indices, index_of, density, last):
+    """K times today's inverse-sample indices, on the dense grid, today's indices included."""
+    mapped = [index_of[i] for i in indices]
+    need = density * len(indices)
+    lo, hi = min(mapped), max(mapped)
+    while hi - lo + 1 < need and (lo > 0 or hi < last):
+        if lo > 0:
+            lo -= 1
+        if hi < last and hi - lo + 1 < need:
+            hi += 1
+    chosen = _pick(lo, hi, min(need, hi - lo + 1), mapped)
+    missing = [m for m in mapped if m not in chosen]
+    if missing:
+        raise SystemExit(f"dense inverse sample dropped grid indices {missing}")
+    return chosen
+
+
 def fmt(v):
     if v is None:
         return "-"
