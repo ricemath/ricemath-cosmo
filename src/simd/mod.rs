@@ -15,7 +15,6 @@ fn avx2() -> bool {
     {
         false
     }
-    #[cfg(target_arch = "x86_64")]
     #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -38,11 +37,13 @@ pub(crate) fn kernel_name() -> &'static str {
 macro_rules! entry {
     ($m:ident, $name:ident, $($a:ident: $at:ty),*) => {
         pub(crate) fn $name($($a: $at),*) {
-            #[cfg(target_arch = "x86_64")]
             if avx2() {
-                // SAFETY: `avx2()` is true only when the CPU or the build has AVX2.
-                unsafe { super::x86_64::$m::$name($($a),*) };
-                return;
+                #[cfg(target_arch = "x86_64")]
+                {
+                    // SAFETY: `avx2()` is true only when the CPU or the build has AVX2.
+                    unsafe { super::x86_64::$m::$name($($a),*) };
+                    return;
+                }
             }
             kernel::$name($($a),*);
         }
