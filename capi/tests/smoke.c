@@ -236,13 +236,18 @@ static void check_names(void)
     }
 }
 
-int main(void)
+static void check_error_layout(void)
 {
-    check_names();
     expect(sizeof(rm_cosmo_error) == (size_t)128, "error", "sizeof");
     expect(offsetof(rm_cosmo_error, status) == (size_t)0, "error", "offset status");
     expect(offsetof(rm_cosmo_error, name) == (size_t)4, "error", "offset name");
     expect(offsetof(rm_cosmo_error, reason) == (size_t)32, "error", "offset reason");
+}
+
+int main(void)
+{
+    check_names();
+    check_error_layout();
     check_type();
     check_type_f32();
     printf("%d checks\n", checks);

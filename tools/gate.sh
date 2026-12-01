@@ -201,4 +201,19 @@ if have_go "Go cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+step "Python: strict ruff lint and format"
+if have ruff; then
+  ruff check --config tools/lint/ruff.toml python
+  ruff format --config tools/lint/ruff.toml --check python
+fi
+
+step "Python: native reference results and pytest"
+mkdir -p target/python
+cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/python/fixture_results.tsv
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  PYTHONPATH=python python3 -m pytest -q python/tests
+else
+  echo "SKIPPED: pytest is not installed; Python tests"
+fi
+
 printf '\nGATE GREEN\n'

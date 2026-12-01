@@ -35,20 +35,38 @@ use crate::{Cosmology, Error, Float};
 /// `value` must be finite and nonnegative; zero gives exactly zero. The search
 /// ends at `z = 1e12`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] with name `"value"` for an invalid input,
-/// [`Error::NoValue`] when no redshift in the search range has the requested
-/// lookback time, or [`Error::NoConvergence`] if refinement fails. Errors from
-/// the forward lookback time pass through unchanged.
-/// In `f64`, the smallest positive subnormal target reaches [`Error::NoConvergence`].
+/// # Usage
+/// Use it when you know how long ago the light left (lookback time). If you know the
+/// age of the universe at that moment, use [`redshift_at_age`] instead.
+/// `value` is in Gyr (not years), finite and at least 0, and below the age today.
+/// Do not pass an age: the two count from opposite ends.
+/// The test bound is `256 eps (|z| + |value / (d value / dz)|)`; in `f32` (`eps = 2^-23`)
+/// that is about `3e-5` of the scale, so prefer `f64` when you need more.
 ///
-/// # Example
+/// # Errors
+/// - [`Error::InvalidInput`] named `"value"`: `value` is not finite or is below 0.
+/// - [`Error::NoValue`]: no redshift from 0 to `1e12` has the lookback time, for
+///   example a time above the age today.
+/// - [`Error::NoConvergence`]: refinement fails. In `f64`, the smallest positive
+///   subnormal target does this.
+/// - Errors of the forward lookback time pass through unchanged.
+///
+/// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{lookback_time, redshift_at_lookback_time};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
-/// assert_eq!(ricemath_cosmo::inverse_time::redshift_at_lookback_time(&c, 0.0)?, 0.0);
+/// let t = lookback_time(&c, 1.0)?; // Gyr
+/// let z = redshift_at_lookback_time(&c, t)?;
+/// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`lookback_time`](crate::lookback_time): the forward function.
+/// - [`redshift_at_age`]: the input is the age at the redshift.
+/// - [`redshift_at_comoving_distance`](crate::redshift_at_comoving_distance): the input
+///   is a distance.
 pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     crate::inverse::solve_rising(|z| crate::time::lookback_time(c, z), value)
@@ -60,20 +78,37 @@ pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result
 /// age falls with redshift, the solver inverts `-t(z) = -value`. The search ends
 /// at `z = 1e12`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] with name `"value"` for an invalid input,
-/// [`Error::NoValue`] when no redshift in the search range has the requested age,
-/// or [`Error::NoConvergence`] if refinement fails. Errors from the forward age
-/// pass through unchanged, including when the model has no finite age.
+/// # Usage
+/// Use it when you know the age of the universe at an event. If you know how long ago
+/// the event was, use [`redshift_at_lookback_time`] instead.
+/// `value` is in Gyr (not years), finite, greater than 0 and at most the age today.
+/// Zero is invalid. Do not pass a lookback time.
+/// The test bound is `256 eps (|z| + |value / (d value / dz)|)`; in `f32` (`eps = 2^-23`)
+/// that is about `3e-5` of the scale, so prefer `f64` when you need more.
 ///
-/// # Example
+/// # Errors
+/// - [`Error::InvalidInput`] named `"value"`: `value` is not finite or not above 0.
+/// - [`Error::NoValue`]: no redshift from 0 to `1e12` has the age, for example an age
+///   above the age today.
+/// - [`Error::NoConvergence`]: refinement fails.
+/// - Errors of the forward age pass through unchanged, including when the model has no
+///   finite age.
+///
+/// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{age, redshift_at_age};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
-/// let today = ricemath_cosmo::time::age(&c, 0.0)?;
-/// assert_eq!(ricemath_cosmo::inverse_time::redshift_at_age(&c, today)?, 0.0);
+/// let t = age(&c, 1.0)?; // Gyr
+/// let z = redshift_at_age(&c, t)?;
+/// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`age`](crate::age): the forward function.
+/// - [`redshift_at_lookback_time`]: the input is the time before today.
+/// - [`hubble_time`](crate::hubble_time): the time scale `1 / H0`, not an age.
 pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_positive("value", value)?;
     crate::inverse::solve_rising(|z| crate::time::age(c, z).map(|t| -t), -value)
