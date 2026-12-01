@@ -131,6 +131,7 @@ else
   diff -u target/wasm/example.expected target/wasm/example.actual
 fi
 
+echo "TIMING start $SECONDS"; trap 'echo "TIMING end $SECONDS"' EXIT
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 have_go() { command -v go >/dev/null 2>&1 || { echo "SKIPPED: go is not installed; $1"; return 1; }; }
