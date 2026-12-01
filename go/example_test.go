@@ -93,4 +93,8 @@ func Example_errors() {
 	// docs:end
 
 	// Output:
+	// true true
+	// input "h0": must be finite and greater than 0
+	// invalid input h0: must be finite and greater than 0
+	// true no value: the luminosity distance is not greater than 0
 }
