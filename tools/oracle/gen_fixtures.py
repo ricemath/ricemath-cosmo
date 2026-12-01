@@ -251,7 +251,7 @@ def _pair_adder(last):
     """Unique in-range pairs, in the order they were accepted."""
     out, seen = [], set()
 
-    def add(a, b):
+    def _add(a, b):
         if a > b:
             a, b = b, a
         if (a, b) in seen or not 0 <= a <= b <= last:
@@ -260,7 +260,7 @@ def _pair_adder(last):
         out.append((a, b))
         return True
 
-    return out, add
+    return out, _add
 
 
 def _fill_span(ni, nj, density, out, add):
@@ -456,10 +456,10 @@ class _Sheet:
         self.dropped, self.x_dropped, self.os_max = 0, 0, mpf(0)
         self.consts = {k: float(v) for k, v in O.constants().items()}
         self.gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
-        self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(kind, density, self.rnd)
+        self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(kind, density, self._rnd)
         self.zs = [mpf(z) for z in self.zs_f]
 
-    def rnd(self, v):
+    def _rnd(self, v):
         """v rounded to this file's float type, or None."""
         return None if v is None else float(self.T(float(v)))
 
@@ -505,7 +505,7 @@ def _check_closed(sheet, mid, orc, chi, look, age):
 def _adder(sheet, mf, xf, mid):
     """Record one row unless its oracle value is outside the range of this file."""
 
-    def add(name, zi, z2i, o, sc):
+    def _add(name, zi, z2i, o, sc):
         if o is not None and o != 0 and not sheet.lo < abs(o) < sheet.hi:
             return False
         args = [sheet.T(sheet.zs_f[j]) for j in (zi, z2i) if j is not None]
@@ -515,7 +515,7 @@ def _adder(sheet, mf, xf, mid):
         sheet.order.append((name, mid, zi, z2i))
         return True
 
-    return add
+    return _add
 
 
 def _chi_between(segs, i, j):
@@ -555,8 +555,8 @@ def _add_forward(sheet, orc, chi, look, age, segs, add):
 def _build_models(sheet):
     """One pass over the models: routes O and S, then the forward rows."""
     for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
-        p = (mkind, sheet.rnd(h0), sheet.rnd(om0), sheet.rnd(ode0), sheet.rnd(t_cmb0),
-             sheet.rnd(n_eff), de, sheet.rnd(w0), sheet.rnd(wa))
+        p = (mkind, sheet._rnd(h0), sheet._rnd(om0), sheet._rnd(ode0), sheet._rnd(t_cmb0),
+             sheet._rnd(n_eff), de, sheet._rnd(w0), sheet._rnd(wa))
         sheet.params[mid] = p
         orc = O.Oracle(*p)
         sheet.oracles[mid] = orc
@@ -654,8 +654,8 @@ def _model_table(sheet):
                      fmt(orc.ogamma0), fmt(orc.onu0), fmt(orc.ode0), fmt(orc.ok0), str(K_FLOOR),
                      twin or "-", fmt(sheet.bands[mid]) if twin else "-", "-"])
     for n, bad in enumerate(O.BAD_MODELS):
-        p = ((bad[0],) + tuple(sheet.rnd(v) for v in bad[1:6])
-             + (bad[6], sheet.rnd(bad[7]), sheet.rnd(bad[8])))
+        p = ((bad[0],) + tuple(sheet._rnd(v) for v in bad[1:6])
+             + (bad[6], sheet._rnd(bad[7]), sheet._rnd(bad[8])))
         mrows.append([f"bad_{n:02d}", p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8])]
                      + ["-"] * 4 + [str(K_FLOOR), "-", "-", bad[9]])
     return mrows
@@ -686,7 +686,7 @@ def _inverse_table(sheet):
             dv = orc.derivatives(z, chi[i])
             for name in INVERSE:
                 exact = pv[INVERSE_OF[name]]
-                v = mpf(sheet.rnd(exact))
+                v = mpf(sheet._rnd(exact))
                 dz = (v - exact) / dv[name]
                 z_o = z + dz
                 sc = abs(z_o) + abs(v / dv[name])
@@ -700,7 +700,7 @@ def _inverse_table(sheet):
         for name, v in (("redshift_at_comoving_distance", 1.5 * orc.dh * chi_inf),
                         ("redshift_at_lookback_time", 1.25 * age0),
                         ("redshift_at_age", 1.25 * age0)):
-            irows.append([name, mid, fmt(sheet.rnd(v)), "-", "-", "-", str(K_INVERSE)])
+            irows.append([name, mid, fmt(sheet._rnd(v)), "-", "-", "-", str(K_INVERSE)])
     return irows
 
 
