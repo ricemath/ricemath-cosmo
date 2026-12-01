@@ -13,41 +13,19 @@ func checkDensityReplay[T Float](t *testing.T, name string, f func(*Cosmology[T]
 	}
 }
 
-func checkBoth(t *testing.T, name string, f64 func(*Cosmology[float64], float64) (float64, error), f32 func(*Cosmology[float32], float32) (float32, error)) {
-	checkDensityReplay(t, name, f64)
-	checkDensityReplay(t, name, f32)
-}
-
-func TestOmegaMatterReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "omega_matter", OmegaMatter[float64], OmegaMatter[float32])
-}
-
-func TestOmegaDarkEnergyReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "omega_dark_energy", OmegaDarkEnergy[float64], OmegaDarkEnergy[float32])
-}
-
-func TestOmegaPhotonReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "omega_photon", OmegaPhoton[float64], OmegaPhoton[float32])
-}
-
-func TestOmegaNeutrinoReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "omega_neutrino", OmegaNeutrino[float64], OmegaNeutrino[float32])
-}
-
-func TestOmegaCurvatureReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "omega_curvature", OmegaCurvature[float64], OmegaCurvature[float32])
-}
-
-func TestCriticalDensityReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "critical_density", CriticalDensity[float64], CriticalDensity[float32])
-}
-
-func TestDarkEnergyDensityScaleReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "dark_energy_density_scale", DarkEnergyDensityScale[float64], DarkEnergyDensityScale[float32])
-}
-
-func TestDarkEnergyWReplaysTheFixtures(t *testing.T) {
-	checkBoth(t, "dark_energy_w", DarkEnergyW[float64], DarkEnergyW[float32])
+func TestOmegaAndOtherDensitiesReplayTheFixtures(t *testing.T) {
+	both := func(name string, f64 func(*Cosmology[float64], float64) (float64, error), f32 func(*Cosmology[float32], float32) (float32, error)) {
+		checkDensityReplay(t, name, f64)
+		checkDensityReplay(t, name, f32)
+	}
+	both("omega_matter", OmegaMatter[float64], OmegaMatter[float32])
+	both("omega_dark_energy", OmegaDarkEnergy[float64], OmegaDarkEnergy[float32])
+	both("omega_photon", OmegaPhoton[float64], OmegaPhoton[float32])
+	both("omega_neutrino", OmegaNeutrino[float64], OmegaNeutrino[float32])
+	both("omega_curvature", OmegaCurvature[float64], OmegaCurvature[float32])
+	both("critical_density", CriticalDensity[float64], CriticalDensity[float32])
+	both("dark_energy_density_scale", DarkEnergyDensityScale[float64], DarkEnergyDensityScale[float32])
+	both("dark_energy_w", DarkEnergyW[float64], DarkEnergyW[float32])
 }
 
 func TestRoutePSumTodayCriticalDensityAndLambda(t *testing.T) {
