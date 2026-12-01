@@ -1,0 +1,6 @@
+COSMO-GO-7: fix gofumpt and golangci-lint findings in go/inverse_test.go
+
+One entry per line in the function table, errors.Is for the error check,
+a preallocated model list, and a helper for the bad-value check.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
