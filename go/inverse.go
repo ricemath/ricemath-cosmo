@@ -1,9 +1,8 @@
 package cosmo
 
-// bracket is an interval lo..hi of redshift with the residuals f-target at its ends.
+// bracket is lo..hi with the residuals f-target at its ends; nearer gives the closer end.
 type bracket[T Float] struct{ lo, hi, fl, fh T }
 
-// nearer returns the end of the bracket whose residual is smaller in size.
 func (b *bracket[T]) nearer() T {
 	if abs(b.fl) <= abs(b.fh) {
 		return b.lo
@@ -84,19 +83,11 @@ func solveRising[T Float](f func(T) (T, error), target T) (T, error) {
 		}
 		if residual < 0 {
 			b.lo, b.fl, wl = z, residual, residual
-			if side == -1 {
-				wh /= 2
-			} else {
-				wh = b.fh
-			}
+			wh = map[bool]T{true: wh / 2, false: b.fh}[side == -1]
 			side = -1
 		} else {
 			b.hi, b.fh, wh = z, residual, residual
-			if side == 1 {
-				wl /= 2
-			} else {
-				wl = b.fl
-			}
+			wl = map[bool]T{true: wl / 2, false: b.fl}[side == 1]
 			side = 1
 		}
 	}
@@ -111,8 +102,7 @@ func RedshiftAtComovingDistance[T Float](c *Cosmology[T], value T) (T, error) {
 	return solveRising(func(z T) (T, error) { return ComovingDistance(c, z) }, value)
 }
 
-// RedshiftAtLuminosityDistance returns z with D_L(z) = value, value in Mpc. The errors are
-// those of RedshiftAtComovingDistance. The luminosity distance must rise up to the answer.
+// RedshiftAtLuminosityDistance returns z with D_L(z) = value, value in Mpc.
 func RedshiftAtLuminosityDistance[T Float](c *Cosmology[T], value T) (T, error) {
 	if err := checkNonNegative("value", value); err != nil {
 		return 0, err
@@ -120,9 +110,7 @@ func RedshiftAtLuminosityDistance[T Float](c *Cosmology[T], value T) (T, error) 
 	return solveRising(func(z T) (T, error) { return LuminosityDistance(c, z) }, value)
 }
 
-// RedshiftAtDistanceModulus returns z with 5 log10(D_L/Mpc) + 25 = value. InvalidInputError
-// names value when it is not finite. NoValueError means the distance 10^((value-25)/5) is
-// not finite, or no z up to 1e12 has it.
+// RedshiftAtDistanceModulus returns z with 5 log10(D_L/Mpc) + 25 = value.
 func RedshiftAtDistanceModulus[T Float](c *Cosmology[T], value T) (T, error) {
 	if err := checkFinite("value", value); err != nil {
 		return 0, err
@@ -134,8 +122,7 @@ func RedshiftAtDistanceModulus[T Float](c *Cosmology[T], value T) (T, error) {
 	return RedshiftAtLuminosityDistance(c, d)
 }
 
-// RedshiftAtLookbackTime returns z with t_L(z) = value, value in Gyr. InvalidInputError
-// names value when it is negative or not finite. NoValueError means no z has the time.
+// RedshiftAtLookbackTime returns z with t_L(z) = value, value in Gyr.
 func RedshiftAtLookbackTime[T Float](c *Cosmology[T], value T) (T, error) {
 	if err := checkNonNegative("value", value); err != nil {
 		return 0, err
@@ -144,8 +131,7 @@ func RedshiftAtLookbackTime[T Float](c *Cosmology[T], value T) (T, error) {
 }
 
 // RedshiftAtAge returns z with t(z) = value, value in Gyr. The age falls with z, so the
-// solver inverts -t(z) = -value. InvalidInputError names value when it is not finite and
-// above 0. NoValueError means no z has the age, for example an age above the age today.
+// solver inverts -t(z) = -value.
 func RedshiftAtAge[T Float](c *Cosmology[T], value T) (T, error) {
 	if err := checkPositive("value", value); err != nil {
 		return 0, err
