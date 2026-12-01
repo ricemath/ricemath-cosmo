@@ -7,3 +7,4 @@ Checked specs and runtime error paths; CodeGraph has no indexed Rust entries. Ne
 Added Usage, Errors, Examples and See also to all 18 functions; retained public module paths for batch APIs because no root exports exist. Next: focused doctests and warning-free rustdoc.
 All 18 rustdoc structures pass checks; runtime code and summaries unchanged. All 38 doctests pass. Running the full declared gate next.
 Gate has passed fixture/spec checks, formatting, clippy and lint checks; workspace tests are running. No runtime or fixture edits were needed.
+Workspace tests and all 38 doctests passed in the gate; validation report is unchanged. The gate is now checking no_std, docs and platform builds.
