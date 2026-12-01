@@ -68,7 +68,6 @@ macro_rules! kernels {
             /// # Safety
             /// The CPU must support AVX2.
             #[target_feature(enable = "avx2")]
-            #[allow(clippy::too_many_arguments)]
             pub(in crate::simd) unsafe fn scaled_e2(
                 or0: $t,
                 om0: $t,
@@ -215,7 +214,10 @@ mod tests {
                     std::println!("SKIPPED: no avx2");
                     return;
                 }
-                let x: Vec<$t> = inputs(100_000).iter().map(|&v| v as $t).collect();
+                let x: Vec<$t> = inputs(100_000)
+                    .iter()
+                    .map(|&v| <$t as crate::Float>::from_f64(v))
+                    .collect();
                 let y: Vec<$t> = x.iter().rev().copied().collect();
                 for len in (1..=17).chain([100_000]) {
                     let (x, y) = (&x[..len], &y[..len]);
