@@ -67,21 +67,20 @@ fn dispatch_matches_scalar_functions() {
 }
 
 fn models<T: Float>() -> Vec<Cosmology<T>> {
-    let h = T::from_f64(70.0);
-    let mut v = vec![Cosmology::flat(
-        h,
-        T::from_f64(0.3),
-        DarkEnergy::Lambda,
-        Radiation::NONE,
-    )];
-    v.push(Cosmology::flat(
-        h,
-        T::ONE,
-        DarkEnergy::Lambda,
-        Radiation::NONE,
-    ));
-    v.extend(common::models::<T>().into_iter().map(|m| Ok(m.cosmology)));
-    v.into_iter().flatten().collect()
+    let flat = |om| {
+        Cosmology::flat(
+            T::from_f64(70.0),
+            T::from_f64(om),
+            DarkEnergy::Lambda,
+            Radiation::NONE,
+        )
+    };
+    let mut v: Vec<_> = [0.3, 1.0]
+        .into_iter()
+        .filter_map(|om| flat(om).ok())
+        .collect();
+    v.extend(common::models::<T>().into_iter().map(|m| m.cosmology));
+    v
 }
 
 #[test]

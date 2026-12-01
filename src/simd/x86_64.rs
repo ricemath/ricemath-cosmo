@@ -206,6 +206,15 @@ mod tests {
             .collect()
     }
 
+    macro_rules! same {
+        ($m:ident, $g:ident, $w:ident, $avx:ident($($a:expr),*), $sc:ident($($b:expr),*)) => {
+            // SAFETY: AVX2 was detected at the start of the test.
+            unsafe { super::$m::$avx($($a),*) };
+            kernel::$sc($($b),*);
+            assert_eq!(bits(&$g), bits(&$w));
+        };
+    }
+
     macro_rules! compare {
         ($name:ident, $m:ident, $t:ty) => {
             #[test]
@@ -223,32 +232,39 @@ mod tests {
                     let (x, y) = (&x[..len], &y[..len]);
                     let z = || vec![<$t>::default(); len];
                     let (mut g, mut w, mut g2, mut w2) = (z(), z(), z(), z());
-                    // SAFETY: AVX2 was detected above (the same for each call below).
-                    unsafe { super::$m::scale(x, &mut g, &mut g2) };
-                    kernel::scale(x, &mut w, &mut w2);
-                    assert!(bits(&g) == bits(&w) && bits(&g2) == bits(&w2));
+                    same!(
+                        $m,
+                        g,
+                        w,
+                        scale(x, &mut g, &mut g2),
+                        scale(x, &mut w, &mut w2)
+                    );
+                    assert_eq!(bits(&g2), bits(&w2));
                     for de in [0.0, 0.7] {
-                        // SAFETY: AVX2 was detected above.
-                        unsafe { super::$m::scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut g) };
-                        kernel::scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut w);
-                        assert_eq!(bits(&g), bits(&w));
+                        same!(
+                            $m,
+                            g,
+                            w,
+                            scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut g),
+                            scaled_e2(1e-4, 0.3, -0.1, de, x, y, &mut w)
+                        );
                     }
-                    // SAFETY: AVX2 was detected above.
-                    unsafe { super::$m::lambda_term(x, &mut g) };
-                    kernel::lambda_term(x, &mut w);
-                    assert_eq!(bits(&g), bits(&w));
-                    // SAFETY: AVX2 was detected above.
-                    unsafe { super::$m::e_value(x, y, &mut g) };
-                    kernel::e_value(x, y, &mut w);
-                    assert_eq!(bits(&g), bits(&w));
-                    // SAFETY: AVX2 was detected above.
-                    unsafe { super::$m::inv_e_value(x, y, &mut g) };
-                    kernel::inv_e_value(x, y, &mut w);
-                    assert_eq!(bits(&g), bits(&w));
-                    // SAFETY: AVX2 was detected above.
-                    unsafe { super::$m::hubble_value(70.0, x, y, &mut g) };
-                    kernel::hubble_value(70.0, x, y, &mut w);
-                    assert_eq!(bits(&g), bits(&w));
+                    same!($m, g, w, lambda_term(x, &mut g), lambda_term(x, &mut w));
+                    same!($m, g, w, e_value(x, y, &mut g), e_value(x, y, &mut w));
+                    same!(
+                        $m,
+                        g,
+                        w,
+                        inv_e_value(x, y, &mut g),
+                        inv_e_value(x, y, &mut w)
+                    );
+                    same!(
+                        $m,
+                        g,
+                        w,
+                        hubble_value(70.0, x, y, &mut g),
+                        hubble_value(70.0, x, y, &mut w)
+                    );
                 }
             }
         };
