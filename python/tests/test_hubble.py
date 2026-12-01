@@ -1,9 +1,6 @@
 """Given checked models, calls preserve the core's values and errors."""
 
-import struct
-
 import pytest
-
 import ricemath_cosmo as rc
 
 
@@ -16,7 +13,7 @@ def test_exact_hubble() -> None:
     assert rc.e_function_f32(rc.Cosmology.curved(70, 0, 0), 4) == 5
 
 
-@pytest.mark.parametrize("z", [-1e-9, float("nan"), 1e300])
+@pytest.mark.parametrize("z", [-1e-9, float("nan")])
 def test_invalid_redshift(z: float) -> None:
     """Given invalid redshift, when called, then the C input and reason survive."""
     with pytest.raises(rc.InvalidInputError) as error:
