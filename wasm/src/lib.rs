@@ -13,6 +13,14 @@
     trivial_casts,
     reason = "lint standard v1 baseline: refactory clears it"
 )]
+#![cfg_attr(
+    test,
+    expect(
+        clippy::assert_is_empty,
+        unused_qualifications,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )
+)]
 use core::ffi::CStr;
 use ricemath_cosmo::Float;
 use ricemath_cosmo_capi::{

@@ -352,10 +352,7 @@ fn routes_are_listed() {
             require_contains(&label, &page, &format!("- {letter} = "));
             require_contains(&label, &page, what);
             require_contains(&label, &page, test);
-            assert!(
-                root().join(test).is_file(),
-                "{label} missing line: {test}"
-            );
+            assert!(root().join(test).is_file(), "{label} missing line: {test}");
         }
     }
 }

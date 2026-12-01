@@ -19,4 +19,4 @@ tests/scale.rs 1
 tests/time.rs 1
 tests/transverse.rs 1
 tests/volume.rs 1
-wasm/src/lib.rs 10
+wasm/src/lib.rs 12
