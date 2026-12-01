@@ -45,7 +45,7 @@ The numbers come from `docs/validation-report.json`, which the gate regenerates 
 
 | function | type | rows | error rows | worst (eps * scale) | k range |
 | --- | --- | --- | --- | --- | --- |
-| redshift_at_lookback_time | f64 | 63 | 7 | 9.595e-1 | 256..256 |
+| redshift_at_lookback_time | f64 | 63 | 7 | 9.059e-1 | 256..256 |
 | redshift_at_lookback_time | f32 | 63 | 7 | 5.086e0 | 256..256 |
 | redshift_at_age | f64 | 56 | 7 | 2.202e0 | 256..256 |
 | redshift_at_age | f32 | 56 | 7 | 5.013e0 | 256..256 |
