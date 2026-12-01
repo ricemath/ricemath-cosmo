@@ -287,43 +287,187 @@ impl<T: Float> Cosmology<T> {
     }
 
     /// The dark energy density parameter today.
+    ///
+    /// # Usage
+    /// Reads `ode0`: derived by [`Cosmology::flat`], given to [`Cosmology::new`].
+    /// A fraction of the critical density, at least 0.
+    /// At another redshift use [`omega_dark_energy`](crate::omega_dark_energy).
+    /// Common mistake: expecting exactly `1 - om0` when the model has radiation.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert_eq!(c.ode0(), 0.7);
+    /// ```
+    ///
+    /// # See also
+    /// - [`omega_dark_energy`](crate::omega_dark_energy): the parameter at redshift `z`.
+    /// - [`dark_energy_density_scale`](crate::dark_energy_density_scale): density over today's.
+    /// - [`Cosmology::dark_energy`]: the equation of state model.
     pub fn ode0(&self) -> T {
         self.ode0
     }
 
     /// The photon density parameter today, from the temperature `t_cmb0`.
+    ///
+    /// # Usage
+    /// Photons only; for photons plus neutrinos use [`Cosmology::or0`].
+    /// Dimensionless; it grows as `t_cmb0^4 / h0^2` and is 0 when `t_cmb0` is 0.
+    /// At another redshift use [`omega_photon`](crate::omega_photon).
+    /// Common mistake: expecting it to be non-zero with [`Radiation::NONE`].
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert!(c.ogamma0() > 5.3e-5 && c.ogamma0() < 5.5e-5);
+    /// ```
+    ///
+    /// # See also
+    /// - [`Cosmology::onu0`]: the neutrino part.
+    /// - [`Cosmology::or0`]: the sum of both.
+    /// - [`omega_photon`](crate::omega_photon): the parameter at redshift `z`.
     pub fn ogamma0(&self) -> T {
         self.ogamma0
     }
 
     /// The density parameter of the massless neutrinos today:
     /// `n_eff (7/8) (4/11)^(4/3) ogamma0`.
+    ///
+    /// # Usage
+    /// Massless neutrinos only; for all radiation use [`Cosmology::or0`].
+    /// Dimensionless; 0 when `n_eff` or `t_cmb0` is 0.
+    /// At another redshift use [`omega_neutrino`](crate::omega_neutrino).
+    /// Common mistake: expecting massive neutrinos; the model has none.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// use ricemath_cosmo::constants::NEUTRINO_DENSITY_PER_PHOTON_DENSITY as RATIO;
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert!((c.onu0() / c.ogamma0() - 3.046 * RATIO).abs() < 1e-15);
+    /// ```
+    ///
+    /// # See also
+    /// - [`Cosmology::ogamma0`]: the photon part.
+    /// - [`Cosmology::or0`]: the sum of both.
+    /// - [`omega_neutrino`](crate::omega_neutrino): the parameter at redshift `z`.
     pub fn onu0(&self) -> T {
         self.onu0
     }
 
     /// The radiation density parameter today: `ogamma0 + onu0`.
+    ///
+    /// # Usage
+    /// Use it for all radiation; use [`Cosmology::ogamma0`] or [`Cosmology::onu0`] for one
+    /// part. Dimensionless, at least 0. This is the value today, not at redshift `z`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert_eq!(c.or0(), c.ogamma0() + c.onu0());
+    /// ```
+    ///
+    /// # See also
+    /// - [`Cosmology::ogamma0`]: photons only.
+    /// - [`Cosmology::onu0`]: neutrinos only.
+    /// - [`omega_photon`](crate::omega_photon): the photon parameter at redshift `z`.
     pub fn or0(&self) -> T {
         self.ogamma0 + self.onu0
     }
 
     /// The curvature density parameter today. It is exactly 0 for a model made by
     /// [`Cosmology::flat`].
+    ///
+    /// # Usage
+    /// Use the sign for the geometry: above 0 open, below 0 closed. Dimensionless.
+    /// To ask how the model was built, use [`Cosmology::is_flat`].
+    /// At another redshift use [`omega_curvature`](crate::omega_curvature).
+    /// Common mistake: testing a model from [`Cosmology::new`] for `ok0 == 0` despite rounding.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let c = Cosmology::new(70.0_f64, 0.25, 0.5, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert_eq!(c.ok0(), 0.25);
+    /// ```
+    ///
+    /// # See also
+    /// - [`Cosmology::is_flat`]: how the model was constructed.
+    /// - [`omega_curvature`](crate::omega_curvature): the parameter at redshift `z`.
+    /// - [`transverse_comoving_distance`](crate::transverse_comoving_distance): uses it.
     pub fn ok0(&self) -> T {
         self.ok0
     }
 
     /// The dark energy model.
+    ///
+    /// # Usage
+    /// Reads the [`DarkEnergy`] value given to the constructor (parameters finite).
+    /// For `w` at a redshift use [`dark_energy_w`](crate::dark_energy_w).
+    /// Common mistake: matching without a wildcard arm; the enum is non-exhaustive.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let de = DarkEnergy::ConstantW { w: -0.9 };
+    /// let c = Cosmology::flat(70.0_f64, 0.3, de, Radiation::NONE).unwrap();
+    /// assert_eq!(c.dark_energy(), de);
+    /// ```
+    ///
+    /// # See also
+    /// - [`dark_energy_w`](crate::dark_energy_w): `w` at redshift `z`.
+    /// - [`dark_energy_density_scale`](crate::dark_energy_density_scale): density over today's.
+    /// - [`Cosmology::ode0`]: the density parameter today.
     pub fn dark_energy(&self) -> DarkEnergy<T> {
         self.dark_energy
     }
 
     /// The radiation input (temperature and neutrino number).
+    ///
+    /// # Usage
+    /// Use it to get back `t_cmb0` (K) and `n_eff`, for example to build a second model.
+    /// For density parameters use [`Cosmology::or0`]; this returns inputs, not densities.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert_eq!(c.radiation(), r);
+    /// ```
+    ///
+    /// # See also
+    /// - [`Radiation::new`]: makes the value.
+    /// - [`Cosmology::ogamma0`]: the photon density that follows from it.
+    /// - [`Cosmology::onu0`]: the neutrino density that follows from it.
     pub fn radiation(&self) -> Radiation<T> {
         self.radiation
     }
 
     /// True for a model made by [`Cosmology::flat`].
+    ///
+    /// # Usage
+    /// Tells which constructor made the model, not whether the curvature is small.
+    /// For the curvature value use [`Cosmology::ok0`].
+    /// Common mistake: expecting `true` from [`Cosmology::new`] when the densities add to 1.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert!(c.is_flat());
+    /// ```
+    ///
+    /// # See also
+    /// - [`Cosmology::ok0`]: the curvature density parameter.
+    /// - [`Cosmology::flat`]: the constructor that gives `true`.
+    /// - [`Cosmology::new`]: the constructor that gives `false`.
     pub fn is_flat(&self) -> bool {
         self.flat
     }
