@@ -1,10 +1,8 @@
 //! Checks `docs/validation/` against `spec/*.yaml`, the validation report and the fixtures.
 //! Parsing uses string splits, so the check adds no dependency.
-
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-
 const O_TEXT: &str =
     "high-precision oracle, mpmath at 60 digits, with the generator's route S agreement";
 const X_TEXT: &str = "cross-implementation, scipy and numpy float64";
@@ -20,25 +18,20 @@ const SECTIONS: [&str; 4] = [
     "## How we know it is right",
     "## Measured",
 ];
-
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
-
 fn read_at(rel: &str) -> String {
     fs::read_to_string(root().join(rel)).unwrap_or_else(|_| panic!("{rel} missing line: absent"))
 }
-
 fn page_label(stem: &str) -> String {
     format!("docs/validation/{stem}.md")
 }
-
 fn require_contains(label: &str, hay: &str, line: &str) {
     if !hay.contains(line) {
         panic!("{label} missing line: {line}");
     }
 }
-
 struct Spec {
     stem: String,
     functions: Vec<String>,
@@ -47,7 +40,6 @@ struct Spec {
     citations: Vec<[String; 3]>,
     routes: Vec<[String; 3]>,
 }
-
 struct Entry {
     name: String,
     kind: String,
@@ -57,27 +49,21 @@ struct Entry {
     error_rows: u64,
     worst: String,
 }
-
 struct Counts {
     rows: u64,
     error_rows: u64,
     k_min: u64,
     k_max: u64,
 }
-
 struct World {
     specs: Vec<Spec>,
     entries: Vec<Entry>,
     counts: HashMap<String, HashMap<String, Counts>>,
     reexports: Vec<String>,
 }
-
 fn unquote(line: &str) -> String {
-    let start = line.find('"').expect("quote") + 1;
-    let end = line.rfind('"').expect("quote");
-    line[start..end].to_string()
+    line.trim_matches('"').to_string()
 }
-
 fn vals<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
     text.lines()
         .filter_map(|line| {
@@ -89,19 +75,13 @@ fn vals<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
         })
         .collect()
 }
-
 fn one<'a>(text: &'a str, key: &str) -> &'a str {
-    vals(text, key)
-        .into_iter()
-        .next()
-        .unwrap_or_else(|| panic!("missing {key}"))
+    vals(text, key)[0]
 }
-
 fn name_list(value: &str) -> Vec<String> {
     let inner = value.trim().trim_matches(['[', ']']);
     inner.split(',').map(|s| s.trim().to_string()).collect()
 }
-
 fn signatures_of(text: &str) -> Vec<String> {
     text.lines()
         .skip_while(|line| !line.starts_with("signatures:"))
@@ -110,7 +90,6 @@ fn signatures_of(text: &str) -> Vec<String> {
         .map(|line| line.trim().to_string())
         .collect()
 }
-
 fn parse_spec(text: &str, stem: &str) -> Spec {
     let triples = |keys: [&str; 3]| {
         let [a, b, c] = keys.map(|key| vals(text, key));
@@ -149,7 +128,6 @@ fn parse_spec(text: &str, stem: &str) -> Spec {
         routes,
     }
 }
-
 fn json_field<'a>(line: &'a str, key: &str) -> &'a str {
     let pat = format!("\"{key}\":");
     let start = line.find(&pat).unwrap_or_else(|| panic!("missing {key}")) + pat.len();
@@ -162,7 +140,6 @@ fn json_field<'a>(line: &'a str, key: &str) -> &'a str {
         rest[..end].trim()
     }
 }
-
 fn parse_report(text: &str) -> Vec<Entry> {
     let mut entries = Vec::new();
     for line in text.lines() {
@@ -183,7 +160,6 @@ fn parse_report(text: &str) -> Vec<Entry> {
     }
     entries
 }
-
 fn reexported_functions(text: &str) -> Vec<String> {
     const SKIP: &[&str] = &["Error", "Float", "Cosmology", "DarkEnergy", "Radiation"];
     let mut names = Vec::new();
@@ -210,7 +186,6 @@ fn reexported_functions(text: &str) -> Vec<String> {
     names.dedup();
     names
 }
-
 fn index_fixture(path: &Path) -> HashMap<String, Counts> {
     let text = fs::read_to_string(path).expect("fixture");
     let mut lines = text
@@ -231,14 +206,12 @@ fn index_fixture(path: &Path) -> HashMap<String, Counts> {
     for line in lines {
         let cells: Vec<&str> = line.split('\t').collect();
         let k: u64 = cells[i_k].parse().expect("k");
-        let entry = map
-            .entry(cells[i_fn].to_string())
-            .or_insert_with(|| Counts {
-                rows: 0,
-                error_rows: 0,
-                k_min: k,
-                k_max: k,
-            });
+        let entry = map.entry(cells[i_fn].to_string()).or_insert(Counts {
+            rows: 0,
+            error_rows: 0,
+            k_min: k,
+            k_max: k,
+        });
         entry.rows += 1;
         if cells[i_err] == "-" {
             entry.error_rows += 1;
@@ -248,7 +221,6 @@ fn index_fixture(path: &Path) -> HashMap<String, Counts> {
     }
     map
 }
-
 fn typed_fixture(base: &str, kind: &str) -> String {
     if kind == "f32" {
         base.replacen(".tsv", "_f32.tsv", 1)
@@ -256,7 +228,6 @@ fn typed_fixture(base: &str, kind: &str) -> String {
         base.to_string()
     }
 }
-
 fn load() -> World {
     let mut stems: Vec<String> = fs::read_dir(root().join("spec"))
         .unwrap()
@@ -294,7 +265,6 @@ fn load() -> World {
         reexports,
     }
 }
-
 fn spec_for<'a>(world: &'a World, name: &str) -> &'a Spec {
     world
         .specs
@@ -302,7 +272,6 @@ fn spec_for<'a>(world: &'a World, name: &str) -> &'a Spec {
         .find(|s| s.functions.iter().any(|f| f == name))
         .expect("spec owns the function")
 }
-
 fn counts_for<'a>(world: &'a World, spec: &Spec, name: &str, kind: &str) -> &'a Counts {
     let file = typed_fixture(&spec.fixture_file, kind);
     let label = page_label(&spec.stem);
@@ -310,20 +279,17 @@ fn counts_for<'a>(world: &'a World, spec: &Spec, name: &str, kind: &str) -> &'a 
         .get(name)
         .unwrap_or_else(|| panic!("{label} missing line: {name} {kind}"))
 }
-
 fn report_line(entry: &Entry, counts: &Counts) -> String {
-    let Entry {
-        name,
-        kind,
-        rows_text,
-        error_text,
-        worst,
-        ..
-    } = entry;
-    let Counts { k_min, k_max, .. } = counts;
-    format!("| {name} | {kind} | {rows_text} | {error_text} | {worst} | {k_min}..{k_max} |")
+    let name = &entry.name;
+    let kind = &entry.kind;
+    let rows = &entry.rows_text;
+    let errors = &entry.error_text;
+    let worst = &entry.worst;
+    format!(
+        "| {name} | {kind} | {rows} | {errors} | {worst} | {}..{} |",
+        counts.k_min, counts.k_max
+    )
 }
-
 fn require_order(label: &str, page: &str, title: &str) {
     let mut prev = None;
     for heading in std::iter::once(title).chain(SECTIONS) {
@@ -335,7 +301,6 @@ fn require_order(label: &str, page: &str, title: &str) {
         }
     }
 }
-
 #[test]
 fn every_function_has_a_page() {
     let world = load();
@@ -364,7 +329,6 @@ fn every_function_has_a_page() {
         require_contains("docs/validation/README.md", &readme, &link);
     }
 }
-
 #[test]
 fn citations_are_copied() {
     let world = load();
@@ -380,7 +344,6 @@ fn citations_are_copied() {
         }
     }
 }
-
 #[test]
 fn routes_are_listed() {
     let world = load();
@@ -400,7 +363,6 @@ fn routes_are_listed() {
         }
     }
 }
-
 #[test]
 fn report_lines_match() {
     let world = load();
@@ -424,7 +386,6 @@ fn report_lines_match() {
         require_contains(&label, &page, &line);
     }
 }
-
 #[test]
 fn row_counts_match_the_fixtures() {
     let world = load();
