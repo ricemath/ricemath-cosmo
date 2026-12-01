@@ -1,10 +1,12 @@
 //! Replays fixture inputs through the C ABI and compares them with the Rust core.
 
 use std::collections::BTreeMap;
-use std::time::Instant;
 
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Float, Radiation};
 use ricemath_cosmo_capi::*;
+
+/// Fixture and harness problems are reported as a message, so a test fails without a panic.
+type Checked<X> = Result<X, String>;
 
 struct Table {
     name: &'static str,
@@ -13,77 +15,103 @@ struct Table {
 }
 
 impl Table {
-    fn new(name: &'static str, text: &'static str) -> Self {
+    fn new(name: &'static str, text: &'static str) -> Checked<Self> {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-        let columns: Vec<_> = lines.next().expect("column names").split('\t').collect();
+        let columns: Vec<_> = lines
+            .next()
+            .ok_or_else(|| format!("{name}: no column names"))?
+            .split('\t')
+            .collect();
         let rows = lines
             .map(|l| {
                 let row: Vec<_> = l.split('\t').collect();
-                assert_eq!(row.len(), columns.len(), "{name}: {l}");
-                row
+                if row.len() == columns.len() {
+                    Ok(row)
+                } else {
+                    Err(format!("{name}: bad row {l}"))
+                }
             })
-            .collect();
-        Self {
+            .collect::<Checked<Vec<_>>>()?;
+        Ok(Self {
             name,
             columns,
             rows,
-        }
+        })
     }
 
-    fn get(&self, row: &[&'static str], column: &str) -> &'static str {
-        row[self
+    fn get(&self, row: &[&'static str], column: &str) -> Checked<&'static str> {
+        let index = self
             .columns
             .iter()
             .position(|&c| c == column)
-            .expect(column)]
+            .ok_or_else(|| format!("{}: no column {column}", self.name))?;
+        row.get(index)
+            .copied()
+            .ok_or_else(|| format!("{}: short row at {column}", self.name))
     }
 }
 
-fn number<T: Float>(s: &str) -> Option<T> {
-    (s != "-").then(|| T::from_f64(s.parse::<f64>().expect("fixture number")))
+fn number<T: Float>(s: &str) -> Checked<Option<T>> {
+    if s == "-" {
+        return Ok(None);
+    }
+    let value = s
+        .parse::<f64>()
+        .map_err(|e| format!("fixture number {s}: {e}"))?;
+    Ok(Some(T::from_f64(value)))
 }
 
-fn params<T: Float>(t: &Table, row: &[&'static str]) -> RmCosmoParams<T> {
-    let n = |key| number(t.get(row, key)).unwrap_or(T::ZERO);
-    RmCosmoParams {
-        h0: n("h0"),
-        om0: n("om0"),
-        ode0: n("ode0"),
-        t_cmb0: n("t_cmb0"),
-        n_eff: n("n_eff"),
-        w0: n("w0"),
-        wa: n("wa"),
-        kind: match t.get(row, "kind") {
-            "flat" => RM_COSMO_KIND_FLAT,
-            "curved" => RM_COSMO_KIND_CURVED,
-            other => panic!("unknown kind {other}"),
-        },
-        dark_energy: match t.get(row, "de") {
-            "lambda" => RM_COSMO_DE_LAMBDA,
-            "w" => RM_COSMO_DE_CONSTANT_W,
-            "w0wa" => RM_COSMO_DE_W0WA,
-            other => panic!("unknown dark energy {other}"),
-        },
-    }
+fn params<T: Float>(t: &Table, row: &[&'static str]) -> Checked<RmCosmoParams<T>> {
+    let n = |key: &str| -> Checked<T> { Ok(number::<T>(t.get(row, key)?)?.unwrap_or(T::ZERO)) };
+    let kind = match t.get(row, "kind")? {
+        "flat" => RM_COSMO_KIND_FLAT,
+        "curved" => RM_COSMO_KIND_CURVED,
+        other => return Err(format!("unknown kind {other}")),
+    };
+    let dark_energy = match t.get(row, "de")? {
+        "lambda" => RM_COSMO_DE_LAMBDA,
+        "w" => RM_COSMO_DE_CONSTANT_W,
+        "w0wa" => RM_COSMO_DE_W0WA,
+        other => return Err(format!("unknown dark energy {other}")),
+    };
+    Ok(RmCosmoParams {
+        h0: n("h0")?,
+        om0: n("om0")?,
+        ode0: n("ode0")?,
+        t_cmb0: n("t_cmb0")?,
+        n_eff: n("n_eff")?,
+        w0: n("w0")?,
+        wa: n("wa")?,
+        kind,
+        dark_energy,
+    })
 }
 
 // Independent constructor route matching the fixture helper, without using C params.
-fn direct<T: Float>(t: &Table, row: &[&'static str]) -> Result<Cosmology<T>, Error> {
-    let n = |key| number(t.get(row, key)).expect("required constructor number");
-    let de = match t.get(row, "de") {
-        "lambda" => DarkEnergy::Lambda,
-        "w" => DarkEnergy::ConstantW { w: n("w0") },
-        "w0wa" => DarkEnergy::W0Wa {
-            w0: n("w0"),
-            wa: n("wa"),
-        },
-        other => panic!("unknown dark energy {other}"),
+fn direct<T: Float>(t: &Table, row: &[&'static str]) -> Checked<Result<Cosmology<T>, Error>> {
+    let n = |key: &str| -> Checked<T> {
+        number::<T>(t.get(row, key)?)?.ok_or_else(|| format!("required constructor number {key}"))
     };
-    let radiation = Radiation::new(n("t_cmb0"), n("n_eff"));
-    match t.get(row, "kind") {
-        "flat" => Cosmology::flat(n("h0"), n("om0"), de, radiation),
-        "curved" => Cosmology::new(n("h0"), n("om0"), n("ode0"), de, radiation),
-        other => panic!("unknown kind {other}"),
+    let de = match t.get(row, "de")? {
+        "lambda" => DarkEnergy::Lambda,
+        "w" => DarkEnergy::ConstantW { w: n("w0")? },
+        "w0wa" => DarkEnergy::W0Wa {
+            w0: n("w0")?,
+            wa: n("wa")?,
+        },
+        other => return Err(format!("unknown dark energy {other}")),
+    };
+    let radiation = Radiation::new(n("t_cmb0")?, n("n_eff")?);
+    match t.get(row, "kind")? {
+        "flat" => Ok(Cosmology::flat(n("h0")?, n("om0")?, de, radiation)),
+        "curved" => Ok(Cosmology::new(
+            n("h0")?,
+            n("om0")?,
+            n("ode0")?,
+            de,
+            radiation,
+        )),
+        other => Err(format!("unknown kind {other}")),
     }
 }
 
@@ -94,8 +122,19 @@ fn last_error() -> RmCosmoError {
         reason: [0; 96],
     };
     // SAFETY: out points to a live local record.
-    assert_eq!(unsafe { rm_cosmo_last_error(&mut out) }, RM_COSMO_OK);
+    let status = unsafe { rm_cosmo_last_error(&raw mut out) };
+    assert_eq!(status, RM_COSMO_OK);
     out
+}
+
+/// The name field of an error record as text.
+fn record_name(record: &RmCosmoError) -> String {
+    record
+        .name
+        .iter()
+        .take_while(|&&v| v != 0)
+        .map(|v| char::from(u8::from_ne_bytes(v.to_ne_bytes())))
+        .collect()
 }
 
 trait Abi: Float {
@@ -108,7 +147,7 @@ trait Abi: Float {
         z: Option<Self>,
         z2: Option<Self>,
         out: &mut Self,
-    ) -> (Result<Self, Error>, i32);
+    ) -> Checked<(Result<Self, Error>, i32)>;
 }
 
 macro_rules! core_result {
