@@ -29,7 +29,7 @@ The example body runs in a function returning `Result<(), Error>`.
 
 ```rust
 use ricemath_cosmo::{
-    Cosmology, DarkEnergy, Error, Radiation, luminosity_distance,
+    Cosmology, DarkEnergy, Error, Radiation, luminosity_distance
 };
 let model = Cosmology::flat(
     70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046),
@@ -106,7 +106,7 @@ The core allocates nothing. Disable the default `std` feature with `default-feat
 
 ## Check accuracy and validation
 
-[The validation report](docs/validation-report.json) has 62 entries: 31 functions in each of f64 and f32, with 8,687 and 8,677 numeric rows respectively, plus 282 expected-error rows per type.
+[The validation report](docs/validation-report.json) has 62 entries: 31 functions in each of f64 and f32, with 8,687 and 8,677 replayed rows respectively, including 282 expected-error rows per type.
 Route O compares against mpmath at 60 digits; route S cross-checks its integrals using scale-factor integration and closed forms before fixtures are emitted.
 Route X uses SciPy/NumPy float64 references where available; inverse functions use round trips through forward functions with their own X checks, with no separate X inverse fixtures.
 Route P checks identities, limits, monotonicity, and round trips; [PLAN.md](PLAN.md) describes coverage and limitations, including no independent cosmology-package comparison.
@@ -125,7 +125,7 @@ Report `worst` is the largest measured error divided by eps × fixture scale; ea
 
 - Hogg, D. W. (1999), *Distance measures in cosmology*: `read: none`, locator `missing`.
 - Chevallier and Polarski (2001); Linder (2003), CPL w(a) = w0 + wa (1 − a): `read: none`, locator `missing`.
-- The SI, CODATA 2018, IAU 2012 Resolution B2, and IAU 2015 Resolution B2: constants as commonly given; no source text read (`read: none`, locator `missing` in the constants citations).
+- The SI, CODATA 2018, IAU 2012 Resolution B2, IAU 2015 Resolution B2, and the IAU Julian year definition: constants as commonly given; no source text read (`read: none`); no locator recorded in [constants rustdoc](src/constants.rs).
 - mpmath 1.3.0, SciPy 1.16.3, and NumPy 2.3.5: numerical reference tools, not ported code. SciPy citations record `read: none`, locator `route X values only; source not read`.
 - The defining Friedmann equation and FLRW distance and time integrals: `read: none`, locator `missing`.
 
