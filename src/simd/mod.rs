@@ -21,7 +21,9 @@ fn neon() -> bool {
     #[cfg(all(target_arch = "aarch64", target_feature = "neon", feature = "std"))]
     {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-        *ON.get_or_init(|| !std::env::var("RICEMATH_COSMO_BATCH_KERNEL").is_ok_and(|v| v == "scalar"))
+        *ON.get_or_init(|| {
+            !std::env::var("RICEMATH_COSMO_BATCH_KERNEL").is_ok_and(|v| v == "scalar")
+        })
     }
     #[cfg(all(target_arch = "aarch64", target_feature = "neon", not(feature = "std")))]
     {
