@@ -7,3 +7,5 @@ Added the requested replay and Rust property tests first. Initial test execution
 The test-first run is compiling with the writable Go cache. The new tests cover both fixture types, time identities, invalid-input ordering, zero values, and curvature boundaries.
 Confirmed the test-first failure: all new public functions were undefined. Implemented all eight functions and volumeFactor with Rust arithmetic and error ordering; focused race tests are running.
 Focused race tests passed, including both precision fixture replays and all requested identities. The four Go files total 383 lines. Formatted with gofumpt and goimports; full gate now running.
+Gate passed fixture integrity, spec checks, Rust clippy, and repository lint checks; Rust tests are passing so far. The dependency-head diff includes pre-existing guide changes; this session changed only the four Go files and required notes.
+Go golangci-lint completed with zero issues. Full gate continues through no_std tests; no failures observed. No implementation changes are needed after the focused tests.
