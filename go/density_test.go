@@ -6,7 +6,6 @@ import (
 )
 
 func checkDensityReplay[T Float](t *testing.T, name string, f func(*Cosmology[T], T) (T, error)) {
-	t.Helper()
 	r := replayZ(t, name, func(_ string, c *Cosmology[T], z T) (T, error) { return f(c, z) })
 	if r.rows == 0 {
 		t.Errorf("%s: no rows", name)

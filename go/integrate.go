@@ -7,26 +7,12 @@ package cosmo
 // The values of the nodes and weights come from src/generated/gauss.rs (GL8_X, GL8_W).
 // Do not edit them: TestGaussNodesMatchTheGeneratedTable compares them with that file.
 var (
-	gl8X = [4]float64{
-		0.1834346424956498,
-		0.525532409916329,
-		0.7966664774136267,
-		0.9602898564975363,
-	}
-	gl8W = [4]float64{
-		0.362683783378362,
-		0.31370664587788727,
-		0.22238103445337448,
-		0.10122853629037626,
-	}
+	gl8X = [4]float64{0.1834346424956498, 0.525532409916329, 0.7966664774136267, 0.9602898564975363}
+	gl8W = [4]float64{0.362683783378362, 0.31370664587788727, 0.22238103445337448, 0.10122853629037626}
 )
 
-const (
-	// maxDepth: the stack holds maxDepth+1 intervals that wait.
-	maxDepth = 30
-	// maxIntervals is the largest number of intervals that one call examines.
-	maxIntervals = 2000
-)
+// maxDepth: the stack holds maxDepth+1 waiting intervals. maxIntervals: the most one call examines.
+const maxDepth, maxIntervals = 30, 2000
 
 // tolerance is 2^-39 for float64 and 2^-17 for float32.
 func tolerance[T Float]() T {
