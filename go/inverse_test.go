@@ -14,7 +14,6 @@ import (
 // |y-z| <= k*eps*scale, a "-" oracle needs ErrNoValue, scale zero needs exactly zero, and
 // NaN and infinite values need InvalidInputError named value.
 func replayInverse[T Float](t *testing.T, function string, f func(*Cosmology[T], T) (T, error)) report {
-	t.Helper()
 	table := replayTable[T](t, "inverse")
 	models := fixtureModels[T](t)
 	var r report
