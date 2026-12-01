@@ -45,19 +45,28 @@ use crate::model::{Cosmology, DarkEnergy};
 /// The model supplies a checked, finite, positive `H0` in km/s/Mpc; the conversion is
 /// `HUBBLE_TIME_GYR_KM_S_MPC / H0`.
 ///
-/// # Errors
+/// # Usage
 ///
-/// This function returns no error. An extremely small `H0` can overflow the result type.
-/// Subnormal `H0` can give infinity; `H0 = MAX` gives a positive finite time.
+/// Use for the expansion time scale of a checked cosmology with finite,
+/// positive `H0` in km/s/Mpc. Use [`age`] for the universe's age instead:
+/// the Hubble time is a scale, not generally the age. The result is in Gyr,
+/// not years. Extremely small `H0`, including subnormal values, can overflow
+/// to infinity; `H0 = MAX` gives a positive finite time.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{hubble_time, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// let t = ricemath_cosmo::time::hubble_time(&c);
-/// assert!(t > 13.0 && t < 14.0); // Gyr
+/// let t = hubble_time(&c);
+/// assert_eq!(t, ricemath_cosmo::constants::HUBBLE_TIME_GYR_KM_S_MPC / 70.0);
 /// ```
+///
+/// # See also
+///
+/// - [`age`]: the age at a redshift.
+/// - [`lookback_time`]: the elapsed time since emission.
+/// - [`crate::hubble_distance`]: the corresponding distance scale.
 pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
     T::from_f64(crate::constants::HUBBLE_TIME_GYR_KM_S_MPC) / c.h0()
 }
@@ -67,6 +76,14 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 /// `t_L(z) = t_H * integral of a^2 / sqrt(P(a)) dx` from 0 to `ln(1 + z)`,
 /// where `a = exp(-x)` and `P(a) = a^4 E(a)^2`.
 ///
+/// # Usage
+///
+/// Use for the elapsed time between emission at `z` and today; use [`age`]
+/// for the universe's age at emission instead. `c` is a checked cosmology;
+/// `z` is a finite, dimensionless redshift at least 0. The result is in Gyr,
+/// not years. At `z = 0` the lookback time is zero, not the present age.
+/// The expansion rate squared must stay positive from today to `z`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or negative.
@@ -74,13 +91,19 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 ///   or the result is not finite in the chosen type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{lookback_time, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::time::lookback_time(&c, 0.0), Ok(0.0));
+/// assert_eq!(lookback_time(&c, 0.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`age`]: the age at emission.
+/// - [`hubble_time`]: the expansion time scale.
+/// - [`crate::redshift_at_lookback_time`]: invert an elapsed time.
 pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let integral = integrate(
@@ -104,6 +127,15 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// `t(z) = t_H * integral of 2 s^3 / sqrt(P(s^2)) ds` from 0 to
 /// `1 / sqrt(1 + z)`, with `s = sqrt(a)` and `P(a) = a^4 E(a)^2`.
 ///
+/// # Usage
+///
+/// Use for the universe's age at emission at `z`; use [`lookback_time`]
+/// for the elapsed time since emission instead. `c` is a checked cosmology;
+/// `z` is finite, dimensionless and at least 0. The result is in Gyr, not years.
+/// `z = 0` gives the present age. Some models, including pure Lambda with no
+/// matter or radiation, have no finite age. This is the defining integral
+/// also for models without a big bang.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or negative.
@@ -112,15 +144,21 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   not positive along the integration interval, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{age, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// let t = ricemath_cosmo::time::age(&c, 0.0).unwrap();
-/// let want = 2.0 / 3.0 * ricemath_cosmo::time::hubble_time(&c);
+/// let t = age(&c, 0.0).unwrap();
+/// let want = 2.0 / 3.0 * ricemath_cosmo::hubble_time(&c);
 /// assert!((t - want).abs() <= 16.0 * f64::EPSILON * want);
 /// ```
+///
+/// # See also
+///
+/// - [`lookback_time`]: the elapsed time since emission.
+/// - [`hubble_time`]: the expansion time scale.
+/// - [`crate::redshift_at_age`]: invert an age.
 pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let early_w = match c.dark_energy() {

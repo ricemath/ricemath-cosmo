@@ -24,6 +24,14 @@ use crate::model::Cosmology;
 ///
 /// `z` must be finite and at least 0.
 ///
+/// # Usage
+///
+/// Use for the apparent minus absolute magnitude; use [`crate::luminosity_distance`]
+/// for a distance in Mpc instead. `c` is a checked cosmology and `z` is a
+/// finite, dimensionless redshift at least 0. The result is in magnitudes.
+/// At `z = 0` there is no finite modulus; the smallest positive subnormal
+/// redshift can also round the distance to zero. Do not supply a distance as `z`.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
@@ -34,20 +42,25 @@ use crate::model::Cosmology;
 ///
 /// The smallest positive subnormal `z` rounds the distance to zero and gives [`Error::NoValue`].
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation};
+/// use ricemath_cosmo::{distance_modulus, Cosmology, DarkEnergy, Error, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert!(matches!(
-///     ricemath_cosmo::scale::distance_modulus(&c, 0.0),
+///     distance_modulus(&c, 0.0),
 ///     Err(Error::NoValue { .. })
 /// ));
-/// let mu = ricemath_cosmo::scale::distance_modulus(&c, 1.0).unwrap();
+/// let mu = distance_modulus(&c, 1.0).unwrap();
 /// let d = ricemath_cosmo::luminosity_distance(&c, 1.0).unwrap();
 /// // Within 4 eps of `5 log10(D_L) + 25` (relative to `mu`).
 /// assert!((mu - (5.0 * d.log10() + 25.0)).abs() <= 4.0 * f64::EPSILON * mu.abs());
 /// ```
+///
+/// # See also
+///
+/// - [`crate::luminosity_distance`]: the underlying distance in Mpc.
+/// - [`crate::redshift_at_distance_modulus`]: invert a modulus to a redshift.
 pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let d = crate::distance::luminosity_distance(c, z)?;
     if d > T::ZERO {
@@ -66,6 +79,14 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// `z` must be finite and at least 0. The length is 0 at `z = 0`.
 ///
+/// # Usage
+///
+/// Use to convert an angular size in arcminutes to a proper length at emission;
+/// use [`comoving_kpc_per_arcmin`] for a comoving length instead.
+/// `c` is a checked cosmology; `z` is finite, dimensionless and at least 0.
+/// Multiply the result by the angle in arcminutes to obtain kpc, not Mpc.
+/// The scale is zero at `z = 0`; a closed model's antipode has no value.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
@@ -74,18 +95,23 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   the result is not a finite value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{proper_kpc_per_arcmin, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::scale::proper_kpc_per_arcmin(&c, 0.0), Ok(0.0));
-/// let span = ricemath_cosmo::scale::proper_kpc_per_arcmin(&c, 1.0).unwrap();
+/// assert_eq!(proper_kpc_per_arcmin(&c, 0.0), Ok(0.0));
+/// let span = proper_kpc_per_arcmin(&c, 1.0).unwrap();
 /// let da = ricemath_cosmo::angular_diameter_distance(&c, 1.0).unwrap();
 /// let want = da * 1000.0 * ricemath_cosmo::constants::ARCMINUTE_RAD;
 /// // Within 4 eps of `D_A * 1000 * ARCMINUTE_RAD` (relative to `span`).
 /// assert!((span - want).abs() <= 4.0 * f64::EPSILON * span.abs());
 /// ```
+///
+/// # See also
+///
+/// - [`comoving_kpc_per_arcmin`]: the scale in comoving coordinates.
+/// - [`crate::angular_diameter_distance`]: the underlying distance in Mpc.
 pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let kpc = T::from_f64(1000.0) * T::from_f64(crate::constants::ARCMINUTE_RAD);
     value(crate::distance::angular_diameter_distance(c, z)? * kpc)
@@ -99,6 +125,14 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 ///
 /// `z` must be finite and at least 0. The length is 0 at `z = 0`.
 ///
+/// # Usage
+///
+/// Use to convert an angular size in arcminutes to a comoving length;
+/// use [`proper_kpc_per_arcmin`] for a proper length at emission instead.
+/// `c` is a checked cosmology; `z` is finite, dimensionless and at least 0.
+/// Multiply the result by the angle in arcminutes to obtain kpc, not Mpc.
+/// The scale is zero at `z = 0`; a closed model's antipode has no value.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
@@ -107,21 +141,26 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 ///   the result is not a finite value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{comoving_kpc_per_arcmin, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(
-///     ricemath_cosmo::scale::comoving_kpc_per_arcmin(&c, 0.0),
+///     comoving_kpc_per_arcmin(&c, 0.0),
 ///     Ok(0.0)
 /// );
 /// let z = 1.0;
-/// let comoving = ricemath_cosmo::scale::comoving_kpc_per_arcmin(&c, z).unwrap();
-/// let proper = ricemath_cosmo::scale::proper_kpc_per_arcmin(&c, z).unwrap();
+/// let comoving = comoving_kpc_per_arcmin(&c, z).unwrap();
+/// let proper = ricemath_cosmo::proper_kpc_per_arcmin(&c, z).unwrap();
 /// // Within 8 eps of `(1 + z)` times the proper scale (relative to `comoving`).
 /// assert!((comoving - (1.0 + z) * proper).abs() <= 8.0 * f64::EPSILON * comoving.abs());
 /// ```
+///
+/// # See also
+///
+/// - [`proper_kpc_per_arcmin`]: the scale in proper coordinates.
+/// - [`crate::transverse_comoving_distance`]: the underlying distance in Mpc.
 pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let kpc = T::from_f64(1000.0) * T::from_f64(crate::constants::ARCMINUTE_RAD);
