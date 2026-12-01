@@ -1,4 +1,4 @@
-//! Checks `docs/validation/` against `spec/*.yaml`, the validation report and the fixtures.
+//! Checks validation pages against specs, the report, and generated fixtures.
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -191,7 +191,7 @@ fn index_fixture(path: &Path) -> HashMap<String, Counts> {
         .filter(|l| !l.is_empty() && !l.starts_with('#'));
     let cols: Vec<&str> = lines.next().expect("header").split('\t').collect();
     let at = |name: &str| cols.iter().position(|c| *c == name).expect(name);
-    let i_k = at("k");
+    let i_fn = at("function");
     let file = path.file_name().unwrap().to_str().unwrap();
     let err = if file.starts_with("inverse") {
         "z"
@@ -202,8 +202,8 @@ fn index_fixture(path: &Path) -> HashMap<String, Counts> {
     let mut map = HashMap::new();
     for line in lines {
         let cells: Vec<&str> = line.split('\t').collect();
-        let k: u64 = cells[i_k].parse().expect("k");
-        let entry = map.entry(cells[at("function")].to_string()).or_insert(Counts {
+        let k: u64 = cells[at("k")].parse().expect("k");
+        let entry = map.entry(cells[i_fn].to_string()).or_insert(Counts {
             rows: 0,
             error_rows: 0,
             k_min: k,
