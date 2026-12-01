@@ -380,16 +380,7 @@ mod tests {
         };
     }
 
-    macro_rules! rm_cosmo_e_function_of {
-        (f64) => {
-            rm_cosmo_e_function
-        };
-        (f32) => {
-            rm_cosmo_e_function_f32
-        };
-    }
-
-    precision_test!(double f64: rm_cosmo_model
+    precision_test!(double f64: rm_cosmo_model, rm_cosmo_e_function;
         rm_cosmo_e_function = e_function
         rm_cosmo_inv_e_function = inv_e_function
         rm_cosmo_hubble_parameter = hubble_parameter
