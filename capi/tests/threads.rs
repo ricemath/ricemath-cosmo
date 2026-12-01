@@ -44,8 +44,7 @@ fn num(s: &str) -> Checked<f64> {
     if s == "-" {
         Ok(0.0)
     } else {
-        s.parse()
-            .map_err(|e| format!("fixture number {s}: {e}"))
+        s.parse().map_err(|e| format!("fixture number {s}: {e}"))
     }
 }
 
@@ -276,9 +275,6 @@ fn error_record_of_each_thread() -> Result<(), String> {
     if failures.is_empty() {
         Ok(())
     } else {
-        Err(format!(
-            "thread record differed:\n{}",
-            failures.join("\n")
-        ))
+        Err(format!("thread record differed:\n{}", failures.join("\n")))
     }
 }
