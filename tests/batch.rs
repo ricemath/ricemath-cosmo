@@ -153,5 +153,5 @@ fn length_mismatch() {
 
 #[test]
 fn kernel_name() {
-    assert_eq!(batch_kernel(), "scalar");
+    assert!(matches!(batch_kernel(), "scalar" | "x86-64-v3 avx2"));
 }

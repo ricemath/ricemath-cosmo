@@ -34,7 +34,7 @@
 //!     distance_modulus, redshift_at_luminosity_distance, redshift_at_age,
 //! };
 //! ```
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -48,6 +48,14 @@ mod float;
 mod gauss_nodes;
 mod integrate;
 mod model;
+#[cfg_attr(
+    target_arch = "x86_64",
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 pub mod batch;
 pub mod constants;
