@@ -7,3 +7,4 @@ Plan: read capi replay.rs, lib.rs and tests/common replay_inverse; add inverse r
 Limits: tests only unless C differs from core; no fixture edits; no src/ edits; no commit from this session.
 - 2026-12-01T08:51:53Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
 - 2026-12-01T08:52:54Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
+- 2026-12-01T08:53:54Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
