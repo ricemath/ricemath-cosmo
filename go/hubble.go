@@ -7,10 +7,10 @@ func scaled[T Float](c *Cosmology[T], z T) (T, T, error) {
 	}
 	y := 1 + z
 	p := c.scaledE2(1 / y)
-	if !(p > 0) {
-		return 0, 0, &NoValueError{Reason: "E(z)^2 is not greater than 0 at this redshift"}
+	if p > 0 {
+		return y, p, nil
 	}
-	return y, p, nil
+	return 0, 0, &NoValueError{Reason: "E(z)^2 is not greater than 0 at this redshift"}
 }
 
 // value checks that a computed result is finite in its type. Underflow is allowed.
