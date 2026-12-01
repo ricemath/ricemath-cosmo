@@ -18,3 +18,5 @@ python3 -I tools/check_fixtures.py
 
 A change of `models.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate
 fails until the generator is run again. Function rows do not run it and do not edit this directory.
+
+`--density K` is an integer, default 1: the generator keeps today's redshift, pair and inverse points and inserts points between them so each of those samples has K times the rows. When K is greater than 1, `--out DIR` is required and the files are written only there, never over `tests/fixtures/`; the header of each file states the density, and the tolerance rules stay the same.

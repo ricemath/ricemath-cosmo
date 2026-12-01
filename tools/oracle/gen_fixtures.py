@@ -608,7 +608,7 @@ def model_rows(kind, notes, density=1):
 def write(path, versions, title, columns, rows, rules, notes, density=1):
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
-        # Density 1 must stay byte for byte with the fixtures of today, so this line exists only then.
+        # Density 1 stays byte for byte the fixtures of today, so the density line is not written then.
         if density != 1:
             fh.write(f"# density: {density}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
