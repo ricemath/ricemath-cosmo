@@ -34,6 +34,7 @@
 //!     distance_modulus, redshift_at_luminosity_distance, redshift_at_age,
 //! };
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
