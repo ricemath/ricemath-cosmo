@@ -24,7 +24,12 @@ impl Rng {
     }
 
     fn uniform(&mut self, lo: f64, hi: f64) -> f64 {
-        lo + (hi - lo) * ((self.next() >> 11) as f64 / ((1_u64 << 53) as f64))
+        // The top 53 bits, converted exactly through two 32-bit halves, divided by 2^53.
+        let bits = self.next() >> 11;
+        let high = u32::try_from(bits >> 32).unwrap();
+        let low = u32::try_from(bits & u64::from(u32::MAX)).unwrap();
+        let unit = (f64::from(high) * 4_294_967_296.0 + f64::from(low)) / 9_007_199_254_740_992.0;
+        lo + (hi - lo) * unit
     }
 
     fn model<T: Float>(&mut self, flat: bool, no_radiation: bool) -> Cosmology<T> {
@@ -365,7 +370,7 @@ fn volume_derivative() {
         s.bound(
             "dV/dz=4 pi differential",
             derivative,
-            4.0 * std::f64::consts::PI * differential_comoving_volume(&s.c, z)?,
+            4.0 * core::f64::consts::PI * differential_comoving_volume(&s.c, z)?,
             1e-6,
         );
         Ok(())
