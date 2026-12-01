@@ -208,12 +208,14 @@ fn error_record_of_each_thread() {
     assert!(expected.iter().any(|s| s.status == RM_COSMO_NO_VALUE));
     assert!(expected.iter().any(|s| s.status == RM_COSMO_INVALID_INPUT));
     let n = jobs.len();
+    let jobs_ref = &jobs;
+    let expected_ref = &expected;
     let mut failures = Vec::new();
     std::thread::scope(|scope| {
         let mut handles = Vec::new();
         for thread in 0..4 {
             let start = thread * n / 4;
-            handles.push(scope.spawn(move || rounds(&jobs, &expected, start)));
+            handles.push(scope.spawn(move || rounds(jobs_ref, expected_ref, start)));
         }
         for handle in handles {
             if let Err(message) = handle.join().unwrap() {
