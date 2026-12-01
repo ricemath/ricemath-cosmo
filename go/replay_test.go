@@ -122,6 +122,21 @@ func replayTwins[T Float](t *testing.T) (*fixture.Table, map[string][]string) {
 	return table, rows
 }
 
+func replayRedshifts[T Float](t *testing.T, arity int, field func(string) string, n func(string) float64) (T, T) {
+	t.Helper()
+	if (field("z") != "-") != (arity > 0) || (field("z2") != "-") != (arity == 2) {
+		t.Fatalf("wrong replay arity %d", arity)
+	}
+	var z1, z2 T
+	if arity > 0 {
+		z1 = T(n("z"))
+	}
+	if arity == 2 {
+		z2 = T(n("z2"))
+	}
+	return z1, z2
+}
+
 type replayFunction[T Float] func(string, *Cosmology[T], T, T) (T, error)
 
 // collectReplay shares row validation; arity selects model-only, z, or (z1,z2).
@@ -143,16 +158,7 @@ func collectReplay[T Float](t *testing.T, function string, arity int, f replayFu
 		if !exists {
 			t.Fatalf("unknown model %s", id)
 		}
-		if (field("z") != "-") != (arity > 0) || (field("z2") != "-") != (arity == 2) {
-			t.Fatalf("%s: wrong replay arity %d", function, arity)
-		}
-		var z1, z2 T
-		if arity > 0 {
-			z1 = T(n("z"))
-		}
-		if arity == 2 {
-			z2 = T(n("z2"))
-		}
+		z1, z2 := replayRedshifts[T](t, arity, field, n)
 		at := fmt.Sprintf("%s %s z=%s z2=%s", function, id, field("z"), field("z2"))
 		got, err := f(id, &c, z1, z2)
 		y := float64(got)
