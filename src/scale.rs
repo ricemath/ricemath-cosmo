@@ -31,6 +31,7 @@ use crate::model::Cosmology;
 ///   `z = 0`), the luminosity distance itself has no value, or the result is not a finite
 ///   value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
 /// The smallest positive subnormal `z` rounds the distance to zero and gives [`Error::NoValue`].
 ///
 /// # Example
