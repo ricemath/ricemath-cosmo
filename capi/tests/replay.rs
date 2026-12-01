@@ -389,31 +389,31 @@ fn replay<T: Abi>(models: &Table, values: &Table, expected_rows: usize) -> Check
 }
 
 #[test]
-fn replay_f64() {
+fn replay_f64() -> Checked<()> {
     replay::<f64>(
-        Table::new(
+        &Table::new(
             "models.tsv",
             include_str!("../../tests/fixtures/models.tsv"),
-        ),
-        Table::new(
+        )?,
+        &Table::new(
             "values.tsv",
             include_str!("../../tests/fixtures/values.tsv"),
-        ),
+        )?,
         8400,
-    );
+    )
 }
 
 #[test]
-fn replay_f32() {
+fn replay_f32() -> Checked<()> {
     replay::<f32>(
-        Table::new(
+        &Table::new(
             "models_f32.tsv",
             include_str!("../../tests/fixtures/models_f32.tsv"),
-        ),
-        Table::new(
+        )?,
+        &Table::new(
             "values_f32.tsv",
             include_str!("../../tests/fixtures/values_f32.tsv"),
-        ),
+        )?,
         8390,
-    );
+    )
 }
