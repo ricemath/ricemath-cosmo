@@ -409,7 +409,6 @@ def scale_of(name, o, orc, z):
 
 
 def _sample_grid(kind, density, rnd):
-    """Redshifts, pair indices and inverse indices. Density 1 is today's grid."""
     if density == 1:
         top = O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32
         zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(top)]
@@ -422,10 +421,7 @@ def _sample_grid(kind, density, rnd):
 
 
 class _Sheet:
-    """Rows of one fixture kind while they are built. Base integrals stay off Oracle."""
-
     def __init__(self, kind, density):
-        """Constants, the redshift sample and empty row tables."""
         self.kind = kind
         self.T = DT[kind]
         self.eps = EPS[kind]
@@ -440,12 +436,10 @@ class _Sheet:
         self.zs = [mpf(z) for z in self.zs_f]
 
     def _rnd(self, v):
-        """v rounded to this file's float type, or None."""
         return None if v is None else float(self.T(float(v)))
 
 
 def _check_os(sheet, mid, base_o, base_s):
-    """Routes O and S must agree on validity and on the value, within OS_TOL."""
     chi, look, age, segs = base_o
     chi_s, look_s, age_s, segs_s = base_s
     seg_pairs = [(None if u is None else u[n], None if v is None else v[n])
@@ -466,7 +460,6 @@ def _check_os(sheet, mid, base_o, base_s):
 
 
 def _check_closed(sheet, mid, orc, chi, look, age):
-    """A closed form, when the model has one, must match route O."""
     for i, z in enumerate(sheet.zs):
         cf = orc.closed_forms(z)
         if cf is None:
@@ -483,8 +476,6 @@ def _check_closed(sheet, mid, orc, chi, look, age):
 
 
 def _adder(sheet, mf, xf, mid):
-    """Record one row unless its oracle value is outside the range of this file."""
-
     def _add(name, zi, z2i, o, sc):
         if o is not None and o != 0 and not sheet.lo < abs(o) < sheet.hi:
             return False
@@ -499,7 +490,6 @@ def _adder(sheet, mf, xf, mid):
 
 
 def _chi_between(segs, i, j):
-    """Sum of chi on (i, j], or None when a piece has no value. Empty span is 0."""
     total = mpf(0)
     for n in range(i + 1, j + 1):
         seg = segs[n]
@@ -510,7 +500,6 @@ def _chi_between(segs, i, j):
 
 
 def _add_forward(sheet, orc, chi, look, age, segs, add):
-    """Point, integral, Hubble and between-redshift rows, in that order."""
     for i, z in enumerate(sheet.zs):
         pv = orc.point_values(z)
         iv = orc.integral_values(z, chi[i], look[i], age[i])
@@ -533,7 +522,6 @@ def _add_forward(sheet, orc, chi, look, age, segs, add):
 
 
 def _build_models(sheet):
-    """One pass over the models: routes O and S, then the forward rows."""
     for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
         p = (mkind, sheet._rnd(h0), sheet._rnd(om0), sheet._rnd(ode0), sheet._rnd(t_cmb0),
              sheet._rnd(n_eff), de, sheet._rnd(w0), sheet._rnd(wa))
@@ -553,7 +541,6 @@ def _build_models(sheet):
 
 
 def _score_mirror(sheet):
-    """Mirror error, the factor k inputs, and route X values that are too far from O."""
     for key in sheet.order:
         v = sheet.values[key]
         o, y = v["o"], v["y"]
@@ -582,7 +569,6 @@ def _score_mirror(sheet):
 
 
 def _score_mono(sheet):
-    """up or down when the oracle moves strictly with z. Uses pairwise successors."""
     for name in POINT + INTEGRAL:
         for mid in sheet.oracles:
             seq = [sheet.values[(name, mid, i, None)]["o"] for i in range(len(sheet.zs))
@@ -595,7 +581,6 @@ def _score_mono(sheet):
 
 
 def _twin_band(sheet, mid, twin):
-    """0 for an exact twin, else 1.5 times the largest oracle difference, two digits."""
     worst_d = mpf(0)
     for key in sheet.order:
         if key[1] != mid:
@@ -618,7 +603,6 @@ def _twin_band(sheet, mid, twin):
 
 
 def _score_twins(sheet):
-    """Twin band of each model that names a twin."""
     for mid, *_rest, twin in O.MODELS:
         if twin is None:
             continue
@@ -626,7 +610,6 @@ def _score_twins(sheet):
 
 
 def _model_table(sheet):
-    """Model rows, then the bad constructor rows."""
     mrows = []
     for mid, *_rest, twin in O.MODELS:
         p, orc = sheet.params[mid], sheet.oracles[mid]
@@ -642,7 +625,6 @@ def _model_table(sheet):
 
 
 def _value_table(sheet):
-    """Value rows in the order they were recorded."""
     vrows = []
     for key in sheet.order:
         name, mid, zi, z2i = key
@@ -655,7 +637,6 @@ def _value_table(sheet):
 
 
 def _inverse_table(sheet):
-    """Inverse rows: grid samples, the zero rows, then the three values with no redshift."""
     irows = []
     for mid in O.INVERSE_MODELS:
         orc = sheet.oracles[mid]
