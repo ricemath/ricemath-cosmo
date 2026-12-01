@@ -74,6 +74,15 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
 /// curvature factor `g` defined in the module documentation. For a flat model this
 /// is the sphere volume `(4 PI / 3) D_C^3`. The redshift must be finite and at least 0.
 ///
+/// # Usage
+///
+/// Use for the whole-sky comoving volume enclosed by `z`; use
+/// [`differential_comoving_volume`] for a shell per unit redshift and steradian.
+/// `c` is a checked cosmology; `z` is finite, dimensionless and at least 0.
+/// The result is in Mpc^3 and is zero at `z = 0`. It already includes the
+/// whole sky: do not multiply it by another `4 pi`. The flat sphere formula
+/// does not apply to curved models; the closed-model antipode has no value.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
@@ -81,13 +90,18 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
 ///   the point is at or beyond the antipode of a closed model, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{comoving_volume, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::volume::comoving_volume(&c, 0.0), Ok(0.0));
+/// assert_eq!(comoving_volume(&c, 0.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`differential_comoving_volume`]: the shell volume per redshift and steradian.
+/// - [`crate::comoving_distance`]: the radius used in the flat sphere formula.
 pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let x = crate::distance::chi(c, z)?;
@@ -101,6 +115,15 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// The redshift must be finite and at least 0.
 ///
+/// # Usage
+///
+/// Use for a shell volume per unit redshift and steradian; use
+/// [`comoving_volume`] for the enclosed whole-sky volume instead.
+/// `c` is a checked cosmology; `z` is finite, dimensionless and at least 0.
+/// The result is in Mpc^3 per unit redshift per steradian and is zero at `z = 0`.
+/// For a small bin, multiply by its redshift width and solid angle in steradians,
+/// not square degrees. The closed-model antipode has no value.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
@@ -108,13 +131,19 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   the point is at or beyond the antipode of a closed model, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{differential_comoving_volume, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::volume::differential_comoving_volume(&c, 0.0), Ok(0.0));
+/// assert_eq!(differential_comoving_volume(&c, 0.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`comoving_volume`]: the enclosed whole-sky volume.
+/// - [`crate::transverse_comoving_distance`]: the transverse distance in the volume element.
+/// - [`crate::inv_e_function`]: the inverse expansion factor in the volume element.
 pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let y = T::ONE + z;
