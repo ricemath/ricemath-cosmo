@@ -8,7 +8,7 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | --- | --- | --- |
 | 1 | Crate wasm/: call exports for the model and all 31 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
-| 3 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | planned |
 
 ## Module ABI
