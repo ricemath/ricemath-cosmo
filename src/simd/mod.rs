@@ -10,9 +10,13 @@ mod x86_64;
 
 /// True when the AVX2 kernels run. Detected once; `RICEMATH_COSMO_BATCH_KERNEL=scalar` forces
 /// the scalar kernels.
-#[cfg(target_arch = "x86_64")]
 fn avx2() -> bool {
-    #[cfg(feature = "std")]
+    #[cfg(not(target_arch = "x86_64"))]
+    {
+        false
+    }
+    #[cfg(target_arch = "x86_64")]
+    #[cfg(all(target_arch = "x86_64", feature = "std"))]
     {
         static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ON.get_or_init(|| {
@@ -20,7 +24,7 @@ fn avx2() -> bool {
             !forced && std::is_x86_feature_detected!("avx2") && std::is_x86_feature_detected!("fma")
         })
     }
-    #[cfg(not(feature = "std"))]
+    #[cfg(all(target_arch = "x86_64", not(feature = "std")))]
     {
         cfg!(target_feature = "avx2")
     }
@@ -28,11 +32,7 @@ fn avx2() -> bool {
 
 /// Name of the kernel set in use.
 pub(crate) fn kernel_name() -> &'static str {
-    #[cfg(target_arch = "x86_64")]
-    if avx2() {
-        return "x86-64-v3 avx2";
-    }
-    "scalar"
+    if avx2() { "x86-64-v3 avx2" } else { "scalar" }
 }
 
 macro_rules! entry {
