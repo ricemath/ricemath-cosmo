@@ -1,5 +1,7 @@
 """Given checked models, calls preserve the core's values and errors."""
 
+import struct
+
 import pytest
 import ricemath_cosmo as rc
 
@@ -88,4 +90,5 @@ def test_no_value() -> None:
     for model, z in [(rc.Cosmology.flat(70, 1), 1e300), (rc.Cosmology.curved(70, 0.1, 2), 1)]:
         with pytest.raises(rc.NoValueError) as error:
             rc.e_function(model, z)
-        assert error.value.status == 2 and error.value.reason
+        assert error.value.status == 2
+        assert error.value.reason
