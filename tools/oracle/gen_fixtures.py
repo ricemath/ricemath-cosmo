@@ -405,7 +405,7 @@ def scale_of(name, o, orc, z):
     return a
 
 
-def model_rows(kind, notes):
+def model_rows(kind, notes, density=1):
     """All rows of one kind: (model rows, value rows, inverse rows)."""
     T = DT[kind]
     eps = EPS[kind]
@@ -416,7 +416,13 @@ def model_rows(kind, notes):
 
     consts = {k: float(v) for k, v in O.constants().items()}
     gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
-    zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32)]
+    if density == 1:
+        zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32)]
+        z_pairs, inverse_z = O.Z_PAIRS, O.INVERSE_Z
+    else:
+        zs_f, index_of = dense_redshift_grid(kind, density, rnd)
+        z_pairs = dense_pairs(O.Z_PAIRS, index_of, density, len(zs_f) - 1)
+        inverse_z = dense_index_sample(O.INVERSE_Z, index_of, density, len(zs_f) - 1)
     zs = [mpf(z) for z in zs_f]
     params, oracles, mirrors, xmirrors = {}, {}, {}, {}
     values = {}       # (function, model, z index or None, z2 index or None) -> dict
@@ -476,7 +482,7 @@ def model_rows(kind, notes):
                     dropped += 1
         add("hubble_distance", None, None, orc.dh, orc.dh)
         add("hubble_time", None, None, orc.th, orc.th)
-        for i, j in O.Z_PAIRS:
+        for i, j in z_pairs:
             part = [segs[n] for n in range(i + 1, j + 1)]
             chi12 = None if any(u is None for u in part) else sum((u[0] for u in part), mpf(0))
             bv = orc.between_values(zs[j], chi12)
@@ -570,7 +576,7 @@ def model_rows(kind, notes):
     for mid in O.INVERSE_MODELS:
         orc = oracles[mid]
         chi, look, age = orc.grid
-        for i in O.INVERSE_Z:
+        for i in inverse_z:
             z = zs[i]
             pv = orc.integral_values(z, chi[i], look[i], age[i])
             dv = orc.derivatives(z, chi[i])
@@ -599,9 +605,12 @@ def model_rows(kind, notes):
     return mrows, vrows, irows
 
 
-def write(path, versions, title, columns, rows, rules, notes):
+def write(path, versions, title, columns, rows, rules, notes, density=1):
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
+        # Density 1 must stay byte for byte with the fixtures of today, so this line exists only then.
+        if density != 1:
+            fh.write(f"# density: {density}\n")
         fh.write(f"# file: {title}; {len(rows)} rows\n")
         fh.writelines(f"# {line}\n" for line in rules + notes)
         fh.write("\t".join(columns) + "\n")
@@ -698,42 +707,58 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    ap.add_argument("--out", default="tests/fixtures")
+    ap.add_argument("--out", default=None)
     ap.add_argument("--gauss", default="src/generated/gauss.rs")
+    ap.add_argument("--density", type=int, default=1)
     args = ap.parse_args()
+    if args.density < 1:
+        raise SystemExit("--density must be an integer >= 1")
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = os.path.abspath(os.path.join(here, "..", ".."))
+    if args.density > 1:
+        if args.out is None:
+            raise SystemExit("--out is required when --density is greater than 1")
+        refuse_fixture_dir(root, args.out)
+        os.makedirs(args.out, exist_ok=True)
+    elif args.out is None:
+        args.out = "tests/fixtures"
     warnings.simplefilter("ignore")
     mp.dps = DPS
     t0 = time.time()
-    here = os.path.dirname(os.path.abspath(__file__))
-    root = os.path.abspath(os.path.join(here, "..", ".."))
     check_constants(root)
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
                 f"scipy {scipy.__version__}; date {args.date}")
     files = [write(os.path.join(args.out, "constants.tsv"), versions, "the constants of src/constants.rs",
                    ["name", "value", "value_dec"],
-                   [[n, fmt(v), dec(v)] for n, v in O.constants().items()], CONSTANT_RULES, [])]
+                   [[n, fmt(v), dec(v)] for n, v in O.constants().items()], CONSTANT_RULES, [],
+                   args.density)]
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
         notes = []
-        mrows, vrows, irows = model_rows(kind, notes)
+        mrows, vrows, irows = model_rows(kind, notes, args.density)
         files.append(write(os.path.join(args.out, f"models{suf}.tsv"), versions, f"{kind} models",
                            ["id", "kind", "h0", "om0", "ode0", "t_cmb0", "n_eff", "de", "w0", "wa",
                             "ogamma0", "onu0", "ode0_o", "ok0_o", "k", "twin", "twin_band", "error"],
-                           mrows, MODEL_RULES, []))
+                           mrows, MODEL_RULES, [], args.density))
         files.append(write(os.path.join(args.out, f"values{suf}.tsv"), versions, f"{kind} function values",
                            ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
-                           vrows, VALUE_RULES, notes))
+                           vrows, VALUE_RULES, notes, args.density))
         files.append(write(os.path.join(args.out, f"inverse{suf}.tsv"), versions,
                            f"{kind} redshift from a value",
                            ["function", "model", "value", "z", "z_dec", "scale", "k"],
-                           irows, INVERSE_RULES, []))
+                           irows, INVERSE_RULES, [], args.density))
         print(f"{kind}: {time.time() - t0:.1f} s; " + "; ".join(notes[1:]), flush=True)
-    tracked = files + [write_gauss(args.gauss, versions)]
-    tracked += [(os.path.join(here, n), 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
+    # The node table does not depend on the redshift grid. A dense run must not rewrite src/.
+    tracked = list(files)
+    if args.density == 1:
+        tracked.append(write_gauss(args.gauss, versions))
+        tracked += [(os.path.join(here, n), 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
     with open(os.path.join(args.out, "MANIFEST"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("# sha256 of each fixture file, of the generated node table and of the generator sources; "
                  "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked "
                  "by tools/check_fixtures.py.\n")
+        if args.density != 1:
+            fh.write(f"# density: {args.density}\n")
         fh.writelines(f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n" for path, n in tracked)
 
 
