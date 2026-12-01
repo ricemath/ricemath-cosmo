@@ -1,6 +1,7 @@
 //! The constructors of `Cosmology` against `tests/fixtures/models.tsv` (the derived
 //! parameters and the input checks; see `tests/common/mod.rs`).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation};

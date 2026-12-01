@@ -3,28 +3,24 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import json
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import tempfile
 import tomllib
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", ".codegraph", "__pycache__"}
 GROUP = {"level": "deny", "priority": -1}
 RUST = dict.fromkeys(
-    "missing_docs missing_debug_implementations unreachable_pub trivial_casts "
-    "trivial_numeric_casts unused_qualifications unsafe_op_in_unsafe_fn".split(), "deny"
+    ["missing_docs", "missing_debug_implementations", "unreachable_pub", "trivial_casts", "trivial_numeric_casts", "unused_qualifications", "unsafe_op_in_unsafe_fn"], "deny"
 )
 RUST = {"rust_2018_idioms": GROUP, **RUST}
 CLIPPY = {"all": GROUP, "pedantic": GROUP, "many_single_char_names": "allow", **dict.fromkeys(
-    "allow_attributes allow_attributes_without_reason cognitive_complexity dbg_macro expect_used "
-    "float_cmp_const indexing_slicing lossy_float_literal multiple_unsafe_ops_per_block panic "
-    "print_stderr print_stdout std_instead_of_core todo undocumented_unsafe_blocks unimplemented "
-    "unreachable unwrap_used".split(), "deny"
+    ["allow_attributes", "allow_attributes_without_reason", "cognitive_complexity", "dbg_macro", "expect_used", "float_cmp_const", "indexing_slicing", "lossy_float_literal", "multiple_unsafe_ops_per_block", "panic", "print_stderr", "print_stdout", "std_instead_of_core", "todo", "undocumented_unsafe_blocks", "unimplemented", "unreachable", "unwrap_used"], "deny"
 )}
 TEXTS = {
     ".cargo/config.toml": """[env]
@@ -123,7 +119,7 @@ def check(root: Path, quiet: bool = False) -> bool:
 
     counts = Counter()
     # Strip comments before examining Rust attributes, preserving quoted literals.
-    rust_tokens = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.S)
+    rust_tokens = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
     for path in files(root):
         relative = path.relative_to(root).as_posix()
         if path.suffix == ".rs":
@@ -131,16 +127,16 @@ def check(root: Path, quiet: bool = False) -> bool:
                 lambda match: match[0] if match[0].startswith('"') else " ",
                 path.read_text(encoding="utf-8"),
             )
-            for attribute in re.finditer(r"#!?\s*\[(.*?)\]", source, re.S):
+            for attribute in re.finditer(r"#!?\s*\[(.*?)\]", source, re.DOTALL):
                 body = attribute[1]
                 if re.search(r"\ballow\s*\(", body):
                     fault(relative, "allow attribute is forbidden")
-                for expectation in re.finditer(r"\bexpect\s*\((.*?)\)", body, re.S):
+                for expectation in re.finditer(r"\bexpect\s*\((.*?)\)", body, re.DOTALL):
                     before, separator, _ = expectation[1].partition("reason")
                     if not separator or not re.search(r'\breason\s*=\s*"', expectation[1]):
                         fault(relative, "expect attribute needs a literal reason")
                     counts[relative] += len([name for name in before.split(",") if name.strip()])
-        if path.suffix == ".py" and re.search(r"#\s*noqa\b", path.read_text(encoding="utf-8"), re.I):
+        if path.suffix == ".py" and re.search(r"#\s*noqa\b", path.read_text(encoding="utf-8"), re.IGNORECASE):
             fault(relative, "noqa is forbidden")
         if path.suffix in {".c", ".h", ".cc", ".cpp", ".hpp", ".js", ".mjs", ".ts", ".go", ".rs"}:
             counts[relative] += len(re.findall(
