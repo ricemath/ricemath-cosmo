@@ -66,3 +66,38 @@ fn readme_rust_blocks_match_executable_tests() {
         assert_eq!(compact(body), compact(test_body.unwrap_or_default()));
     }
 }
+
+// Given the four guide pages, when their Rust blocks change, then matching tests run them.
+#[test]
+fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn std::error::Error>> {
+    let source = include_str!("doc_examples.rs");
+    for page in [
+        "hubble-expansion-and-density-parameters",
+        "cosmological-distances-from-redshift",
+        "distance-modulus-and-angular-scale",
+        "comoving-volume-from-redshift",
+    ] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("docs/guide")
+            .join(format!("{page}.md"));
+        let guide = std::fs::read_to_string(path)?;
+        for (index, block) in guide.split("```rust\n").skip(1).enumerate() {
+            let name = format!("fn {}_block_{}()", page.replace('-', "_"), index + 1);
+            let test_body = source
+                .split(&name)
+                .nth(1)
+                .and_then(|text| text.split_once('{').map(|(_, body)| body))
+                .and_then(|text| text.split("\n}").next());
+            assert!(test_body.is_some(), "missing test: {name}");
+            let compact = |text: &str| text.split_whitespace().collect::<String>();
+            assert_eq!(
+                compact(block.split("```").next().unwrap_or_default()),
+                compact(test_body.unwrap_or_default()),
+                "{page} block {}",
+                index + 1
+            );
+        }
+        assert!(guide.contains("```rust\n"), "no example: {page}");
+    }
+    Ok(())
+}
