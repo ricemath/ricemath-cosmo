@@ -4,7 +4,7 @@ use crate::error::{check_z, value};
 use crate::{Cosmology, DarkEnergy, Error, Float};
 use core::fmt;
 
-mod kernel;
+pub(crate) mod kernel;
 
 /// Maximum number of lanes processed together on the stack.
 pub const BATCH_CHUNK: usize = 64;
@@ -37,7 +37,7 @@ impl core::error::Error for BatchError {}
 /// The lane kernel currently in use.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    "scalar"
+    crate::simd::kernel_name()
 }
 
 /// Compute [`crate::e_function`] for each redshift, preserving its exact bits and errors.
@@ -60,7 +60,7 @@ pub fn e_function_batch<T: Float>(
     z: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(c, z, out, kernel::e_value)
+    run(c, z, out, T::k_e_value)
 }
 
 /// Compute [`crate::inv_e_function`] for each redshift with the same bits and errors.
@@ -83,7 +83,7 @@ pub fn inv_e_function_batch<T: Float>(
     z: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(c, z, out, kernel::inv_e_value)
+    run(c, z, out, T::k_inv_e_value)
 }
 
 /// Compute [`crate::hubble_parameter`] in km/s/Mpc for each redshift, with identical bits
@@ -107,7 +107,7 @@ pub fn hubble_parameter_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     run(c, z, out, |y, p, out| {
-        kernel::hubble_value(c.h0(), y, p, out);
+        T::k_hubble_value(c.h0(), y, p, out);
     })
 }
 
@@ -142,17 +142,17 @@ fn run<T: Float>(
                 *safe = z;
             }
         }
-        kernel::scale(safe, y, a);
+        T::k_scale(safe, y, a);
         if c.ode0() != T::ZERO {
             if matches!(c.dark_energy(), DarkEnergy::Lambda) {
-                kernel::lambda_term(a, term);
+                T::k_lambda_term(a, term);
             } else {
                 for (&a, term) in a.iter().zip(term.iter_mut()) {
                     *term = c.dark_energy_term(a);
                 }
             }
         }
-        kernel::scaled_e2(c.or0(), c.om0(), c.ok0(), c.ode0(), a, term, p);
+        T::k_scaled_e2(c.or0(), c.om0(), c.ok0(), c.ode0(), a, term, p);
         evaluate(y, p, values);
         for ((out, &p), &v) in out.iter_mut().zip(p.iter()).zip(values.iter()) {
             *out = out.and_then(|_| {

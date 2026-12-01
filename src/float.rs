@@ -14,9 +14,31 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
-    pub trait Sealed {}
-    impl Sealed for f32 {}
-    impl Sealed for f64 {}
+    macro_rules! hooks {
+        ($(fn $n:ident($($a:ident: $at:ty),*) = $k:ident;)*) => {
+            /// Hidden hook: the lane kernels of the batch functions, per type.
+            pub trait Sealed: Sized {
+                $(fn $n($($a: $at),*);)*
+            }
+            hooks!(@impl f32, single, $(fn $n($($a: $at),*) = $k;)*);
+            hooks!(@impl f64, double, $(fn $n($($a: $at),*) = $k;)*);
+        };
+        (@impl $t:ty, $m:ident, $(fn $n:ident($($a:ident: $at:ty),*) = $k:ident;)*) => {
+            impl Sealed for $t {
+                $(fn $n($($a: $at),*) { crate::simd::$m::$k($($a),*); })*
+            }
+        };
+    }
+    #[rustfmt::skip]
+    hooks! {
+        fn k_scale(z: &[Self], y: &mut [Self], a: &mut [Self]) = scale;
+        fn k_lambda_term(a: &[Self], term: &mut [Self]) = lambda_term;
+        fn k_scaled_e2(or0: Self, om0: Self, ok0: Self, ode0: Self, a: &[Self], term: &[Self],
+                       p: &mut [Self]) = scaled_e2;
+        fn k_e_value(y: &[Self], p: &[Self], e: &mut [Self]) = e_value;
+        fn k_inv_e_value(y: &[Self], p: &[Self], e: &mut [Self]) = inv_e_value;
+        fn k_hubble_value(h0: Self, y: &[Self], p: &[Self], out: &mut [Self]) = hubble_value;
+    }
 }
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
