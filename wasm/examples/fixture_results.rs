@@ -70,13 +70,7 @@ fn core_model<T: Float>(values: &[f64; 9]) -> Result<Cosmology<T>, Error> {
     let t = T::from_f64;
     build(&RmCosmoParams {
         kind: i32::from(kind != 0.0),
-        dark_energy: if dark == 0.0 {
-            0
-        } else if dark.to_bits() == 1.0_f64.to_bits() {
-            1
-        } else {
-            2
-        },
+        dark_energy: if dark > 1.0 { 2 } else { i32::from(dark > 0.0) },
         h0: t(h0),
         om0: t(om0),
         ode0: t(ode0),
@@ -204,14 +198,8 @@ fn replay<T: Float>(files: [(&str, &str); 3], expected: usize) -> Result<usize, 
             }
             let (status, input) = match got {
                 Ok(()) => (0, "-"),
-                Err(Fault::Core(e)) => (
-                    error_status(&e),
-                    if let Error::InvalidInput { name, .. } = e {
-                        name
-                    } else {
-                        "-"
-                    },
-                ),
+                Err(Fault::Core(e @ Error::InvalidInput { name, .. })) => (error_status(&e), name),
+                Err(Fault::Core(e)) => (error_status(&e), "-"),
                 Err(Fault::BadCall(_)) => (100, "-"),
             };
             let results = if status == 0 { hex(&out) } else { "-".into() };
