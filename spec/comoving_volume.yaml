@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: comoving_volume
 module: volume
-status: planned
+status: implemented
 row: COMOVING-VOLUME
 functions: [comoving_volume, differential_comoving_volume]
 signatures: |

@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: redshift_at_time
 module: inverse_time
-status: planned
+status: implemented
 row: REDSHIFT-FROM-TIME
 functions: [redshift_at_lookback_time, redshift_at_age]
 signatures: |

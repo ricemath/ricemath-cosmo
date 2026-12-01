@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: lookback_time
 module: time
-status: planned
+status: implemented
 row: LOOKBACK-TIME-AND-AGE
 functions: [hubble_time, lookback_time]
 signatures: |
