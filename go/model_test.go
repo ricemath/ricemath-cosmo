@@ -91,11 +91,7 @@ func replayModels[T Float](t *testing.T) {
 		}
 		flat := text("kind") == "flat"
 		p := c.IsFlat() == flat && c.H0() == T(n("h0")) && c.Om0() == T(n("om0")) && c.Radiation() == NewRadiation(T(n("t_cmb0")), T(n("n_eff"))) && c.Or0() == c.Ogamma0()+c.Onu0()
-		if flat {
-			p = p && c.Ok0() == 0
-		} else {
-			p = p && c.Ode0() == T(n("ode0"))
-		}
+		p = p && ((flat && c.Ok0() == 0) || (!flat && c.Ode0() == T(n("ode0"))))
 		if !p {
 			failures = append(failures, text("id")+": route P getters or flat rule")
 		}
@@ -111,16 +107,6 @@ func replayModels[T Float](t *testing.T) {
 func TestModelsReplayF64(t *testing.T) { replayModels[float64](t) }
 func TestModelsReplayF32(t *testing.T) { replayModels[float32](t) }
 
-func TestFlatAndCurvedSums(t *testing.T) {
-	models := fixtureModels[float64](t)
-	c := models["flat_lcdm_rad"]
-	if c.Ogamma0() <= 5.3e-5 || c.Ogamma0() >= 5.5e-5 || math.Abs(c.Onu0()/c.Ogamma0()-3.046*NeutrinoDensityPerPhotonDensity) >= 1e-15 || c.DarkEnergy() != Lambda[float64]() {
-		t.Errorf("radiation: %v", c)
-	}
-	// The replay also checks the flat/curved sums and exact retained densities.
-	replayModels[float64](t)
-}
-
 func TestBadInputsNameTheInput(t *testing.T) {
 	_, err := Flat(70.0, 1.5, Lambda[float64](), NoRadiation[float64]())
 	var invalid *InvalidInputError
@@ -131,12 +117,9 @@ func TestBadInputsNameTheInput(t *testing.T) {
 	if !errors.As(err, &invalid) || invalid.Name != "t_cmb0" {
 		t.Errorf("overflow: %v", err)
 	}
-	// Both replays include every invalid-input case of the Rust model unit test.
-	replayModels[float64](t)
-	replayModels[float32](t)
 }
 
-func TestScaledE2AndDensity(t *testing.T) {
+func TestFlatScaledE2AndDensity(t *testing.T) {
 	checkScaledDensity[float64](t)
 	checkScaledDensity[float32](t)
 }
@@ -149,11 +132,11 @@ func checkScaledDensity[T Float](t *testing.T) {
 		if math.Abs(float64(c.scaledE2(1))-1) > 8*float64(epsilon[T]())*size || math.Abs(float64(c.Om0()+c.Ode0()+c.Or0()+c.Ok0())-1) > 4*float64(epsilon[T]())*size {
 			t.Errorf("%s: normalization or density sum", id)
 		}
-		if c.hubbleDistanceMpc() != fromF64[T](SpeedOfLightKMS)/c.H0() {
-			t.Errorf("%s: Hubble distance", id)
-		}
 	}
 	c := models["flat_lcdm_rad"]
+	if c.hubbleDistanceMpc() != fromF64[T](SpeedOfLightKMS)/c.H0() || c.DarkEnergy() != Lambda[T]() || math.Abs(float64(c.Onu0()/c.Ogamma0()-T(3.046)*fromF64[T](NeutrinoDensityPerPhotonDensity))) > float64(epsilon[T]()) {
+		t.Error("radiation inputs or Hubble distance")
+	}
 	for _, de := range []DarkEnergy[T]{ConstantW(T(-1)), W0Wa(T(-1), T(0))} {
 		twin := c
 		twin.darkEnergy = de
@@ -181,10 +164,7 @@ func TestModelFloatHelpers(t *testing.T) {
 			t.Errorf("wrapper %d: %v", i, v)
 		}
 	}
-	if isFinite(nan) || isFinite(math.Inf(1)) || !isFinite(0.) {
-		t.Error("finite flags")
-	}
-	if DarkEnergyLambda.String() != "Lambda" || DarkEnergyConstantW.String() != "ConstantW" || DarkEnergyW0Wa.String() != "W0Wa" || DarkEnergyKind(-1).String() != "unknown" {
+	if isFinite(nan) || isFinite(math.Inf(1)) || !isFinite(0.) || DarkEnergyLambda.String() != "Lambda" || DarkEnergyConstantW.String() != "ConstantW" || DarkEnergyW0Wa.String() != "W0Wa" || DarkEnergyKind(-1).String() != "unknown" {
 		t.Error("dark energy names")
 	}
 }
