@@ -134,19 +134,36 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// `value` must be finite and nonnegative; zero gives exactly zero. The search ends
 /// at `z = 1e12`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid value, [`Error::NoValue`] when
-/// the target is outside the search range, or [`Error::NoConvergence`] if refinement
-/// fails. Errors of the forward distance pass through unchanged.
-/// In `f64`, the smallest positive subnormal target reaches [`Error::NoConvergence`].
+/// # Usage
+/// Use it when you have a line-of-sight comoving distance and need the redshift. For a
+/// luminosity distance or a distance modulus, use the related functions below.
+/// `value` is in Mpc (not Gpc or light-years), finite and at least 0.
+/// The test bound is `256 eps (|z| + |value / (d value / dz)|)`; in `f32` (`eps = 2^-23`)
+/// that is about `3e-5` of the scale, so prefer `f64` when you need more.
 ///
-/// # Example
+/// # Errors
+/// - [`Error::InvalidInput`] named `"value"`: `value` is not finite or is below 0.
+/// - [`Error::NoValue`]: no redshift from 0 to `1e12` has the value.
+/// - [`Error::NoConvergence`]: refinement fails. In `f64`, the smallest positive
+///   subnormal target does this.
+/// - Errors of the forward distance pass through unchanged.
+///
+/// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{comoving_distance, redshift_at_comoving_distance};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
-/// assert_eq!(ricemath_cosmo::inverse::redshift_at_comoving_distance(&c, 0.0)?, 0.0);
+/// let d = comoving_distance(&c, 1.0)?; // Mpc
+/// let z = redshift_at_comoving_distance(&c, d)?;
+/// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`comoving_distance`](crate::comoving_distance): the forward function.
+/// - [`redshift_at_luminosity_distance`]: the input is a luminosity distance.
+/// - [`redshift_at_distance_modulus`]: the input is a modulus in magnitudes.
+/// - [`redshift_at_lookback_time`](crate::redshift_at_lookback_time): the input is a time.
 pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     solve_rising(|z| crate::distance::comoving_distance(c, z), value)
@@ -158,19 +175,36 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
 /// distance must rise up to the answer; closed models that violate this are outside
 /// the contract. The search ends at `z = 1e12`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid value, [`Error::NoValue`] when
-/// the target is outside the search range, or [`Error::NoConvergence`] if refinement
-/// fails. Errors of the forward distance pass through unchanged.
-/// In `f64`, the smallest positive subnormal target reaches [`Error::NoConvergence`].
+/// # Usage
+/// Use it when you have a luminosity distance and need the redshift. If you have a
+/// modulus in magnitudes, use [`redshift_at_distance_modulus`] instead.
+/// `value` is in Mpc, finite and at least 0. Do not pass a comoving or angular diameter
+/// distance: they differ from the luminosity distance by powers of `1 + z`.
+/// The test bound is `256 eps (|z| + |value / (d value / dz)|)`; in `f32` (`eps = 2^-23`)
+/// that is about `3e-5` of the scale, so prefer `f64` when you need more.
 ///
-/// # Example
+/// # Errors
+/// - [`Error::InvalidInput`] named `"value"`: `value` is not finite or is below 0.
+/// - [`Error::NoValue`]: no redshift from 0 to `1e12` has the value.
+/// - [`Error::NoConvergence`]: refinement fails. In `f64`, the smallest positive
+///   subnormal target does this.
+/// - Errors of the forward distance pass through unchanged.
+///
+/// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{luminosity_distance, redshift_at_luminosity_distance};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
-/// assert_eq!(ricemath_cosmo::inverse::redshift_at_luminosity_distance(&c, 0.0)?, 0.0);
+/// let d = luminosity_distance(&c, 1.0)?; // Mpc
+/// let z = redshift_at_luminosity_distance(&c, d)?;
+/// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 1.5);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`luminosity_distance`](crate::luminosity_distance): the forward function.
+/// - [`redshift_at_distance_modulus`]: the same inversion from magnitudes.
+/// - [`redshift_at_comoving_distance`]: the input is a comoving distance.
 pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     solve_rising(|z| crate::distance::luminosity_distance(c, z), value)
@@ -182,19 +216,36 @@ pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> 
 /// are valid. Inverts `D_L = 10^((value - 25) / 5)` Mpc. The luminosity distance
 /// must rise up to the answer. The search ends at `z = 1e12`.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for a nonfinite modulus, [`Error::NoValue`] if
-/// the converted distance is nonfinite or outside the search range, or
-/// [`Error::NoConvergence`] if refinement fails. Forward errors pass through unchanged.
+/// # Usage
+/// Use it when you have a distance modulus, for example from a standard candle. If you
+/// have a distance in Mpc, use [`redshift_at_luminosity_distance`].
+/// `value` is `m - M` in magnitudes, finite; it is not an apparent magnitude and not a
+/// distance. A very large value gives a distance that the type cannot hold.
+/// The test bound is `256 eps (|z| + |value / (d value / dz)|)`; in `f32` (`eps = 2^-23`)
+/// that is about `3e-5` of the scale, so prefer `f64` when you need more.
 ///
-/// # Example
+/// # Errors
+/// - [`Error::InvalidInput`] named `"value"`: `value` is not finite.
+/// - [`Error::NoValue`]: the converted distance is not finite, or no redshift from 0
+///   to `1e12` has it.
+/// - [`Error::NoConvergence`]: refinement fails.
+/// - Errors of the forward distance pass through unchanged.
+///
+/// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{distance_modulus, redshift_at_distance_modulus};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
-/// let z = ricemath_cosmo::inverse::redshift_at_distance_modulus(&c, -5.0)?;
-/// assert!(z > 0.0 && z < 1e-8);
+/// let mu = distance_modulus(&c, 1.0)?; // magnitudes
+/// let z = redshift_at_distance_modulus(&c, mu)?;
+/// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # See also
+/// - [`distance_modulus`](crate::distance_modulus): the forward function.
+/// - [`redshift_at_luminosity_distance`]: the same inversion from Mpc.
+/// - [`redshift_at_comoving_distance`]: the input is a comoving distance.
 pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_finite("value", value)?;
     let d = T::from_f64(10.0).powf((value - T::from_f64(25.0)) / T::from_f64(5.0));
