@@ -17,6 +17,7 @@ Nothing here calls the crate. There is no independent cosmology package in this 
 
 import argparse
 import hashlib
+import importlib
 import math
 import os
 import pathlib
@@ -24,6 +25,7 @@ import re
 import sys
 import time
 import warnings
+from itertools import pairwise
 
 
 def refresh_source_hashes():
@@ -64,6 +66,26 @@ def refuse_fixture_dir(root, out):
         raise SystemExit(msg)
 
 
+def _flag(argv, name):
+    """The last text after --name or --name=, or None when that flag is absent."""
+    found = None
+    i = 1
+    flag = "--" + name
+    prefix = flag + "="
+    while i < len(argv):
+        arg = argv[i]
+        if arg == flag and i + 1 < len(argv):
+            found = argv[i + 1]
+            i += 2
+            continue
+        if arg.startswith(prefix):
+            found = arg.split("=", 1)[1]
+            i += 1
+            continue
+        i += 1
+    return found
+
+
 def early_density_guard(argv):
     """Reject a dense run with no --out, or with --out over the committed fixtures.
 
@@ -72,27 +94,7 @@ def early_density_guard(argv):
     """
     if "--help" in argv or "-h" in argv:
         return
-    density, out = None, None
-    i = 1
-    while i < len(argv):
-        a = argv[i]
-        if a == "--density" and i + 1 < len(argv):
-            density = argv[i + 1]
-            i += 2
-            continue
-        if a.startswith("--density="):
-            density = a.split("=", 1)[1]
-            i += 1
-            continue
-        if a == "--out" and i + 1 < len(argv):
-            out = argv[i + 1]
-            i += 2
-            continue
-        if a.startswith("--out="):
-            out = a.split("=", 1)[1]
-            i += 1
-            continue
-        i += 1
+    density = _flag(argv, "density")
     if density is None:
         return
     try:
@@ -101,6 +103,7 @@ def early_density_guard(argv):
         return
     if k <= 1:
         return
+    out = _flag(argv, "out")
     if out is None:
         msg = "--out is required when --density is greater than 1"
         raise SystemExit(msg)
@@ -121,9 +124,11 @@ import mirror as M
 import models as O
 import mpmath
 import numpy as np
-import scipy
 from mpmath import mp, mpf
-from scipy import integrate as si
+
+# A full run needs scipy. Import by name: the type checker has no scipy install.
+scipy = importlib.import_module("scipy")
+si = importlib.import_module("scipy.integrate")
 
 GENERATOR_VERSION = "1.0"
 DPS = 60
@@ -242,8 +247,8 @@ def dense_redshift_grid(kind, density, rnd):
     return dense, index_of
 
 
-def dense_pairs(pairs, index_of, density, last):
-    """K times today's redshift pairs. Each of today's pairs is kept (indices on the dense grid)."""
+def _pair_adder(last):
+    """Unique in-range pairs, in the order they were accepted."""
     out, seen = [], set()
 
     def add(a, b):
@@ -255,27 +260,27 @@ def dense_pairs(pairs, index_of, density, last):
         out.append((a, b))
         return True
 
-    mapped = []
-    for i, j in pairs:
-        ni, nj = index_of[i], index_of[j]
-        mapped.append((ni, nj))
-        add(ni, nj)
-    for ni, nj in mapped:
-        if ni == nj:
-            for t in _pick(0, last, density, (ni,)):
-                add(t, t)
-            continue
-        edges = _pick(ni, nj, min(density + 1, nj - ni + 1), (ni, nj))
-        for a, b in zip(edges, edges[1:]):
-            add(a, b)
-        width = 1
-        while width <= nj - ni and sum(1 for a, b in out if ni <= a <= b <= nj) < density:
-            a = ni
-            while a + width <= nj:
-                add(a, a + width)
-                a += max(1, (nj - ni) // density)
-            width += 1
-    need = density * len(pairs)
+    return out, add
+
+
+def _fill_span(ni, nj, density, out, add):
+    """Pairs strictly inside one of today's unequal redshift pairs, today's ends kept."""
+    edges = _pick(ni, nj, min(density + 1, nj - ni + 1), (ni, nj))
+    for left, right in pairwise(edges):
+        add(left, right)
+    width = 1
+    span = nj - ni
+    while width <= span and sum(1 for a, b in out if ni <= a <= b <= nj) < density:
+        a = ni
+        step = max(1, span // density)
+        while a + width <= nj:
+            add(a, a + width)
+            a += step
+        width += 1
+
+
+def _pad_pairs(out, need, last, add, density):
+    """Add further pairs until `need`, then stop. Same order as one growing scan."""
     step = 1
     while len(out) < need and step <= last:
         for a in range(last - step + 1):
@@ -289,6 +294,24 @@ def dense_pairs(pairs, index_of, density, last):
         t += 1
     if len(out) < need:
         raise SystemExit(f"density {density} needs {need} redshift pairs, got {len(out)}")
+
+
+def dense_pairs(pairs, index_of, density, last):
+    """K times today's redshift pairs. Each of today's pairs is kept (indices on the dense grid)."""
+    out, add = _pair_adder(last)
+    mapped = []
+    for i, j in pairs:
+        ni, nj = index_of[i], index_of[j]
+        mapped.append((ni, nj))
+        add(ni, nj)
+    for ni, nj in mapped:
+        if ni == nj:
+            for t in _pick(0, last, density, (ni,)):
+                add(t, t)
+            continue
+        _fill_span(ni, nj, density, out, add)
+    need = density * len(pairs)
+    _pad_pairs(out, need, last, add, density)
     return out[:need]
 
 
