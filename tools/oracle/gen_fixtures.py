@@ -58,7 +58,6 @@ def refresh_source_hashes():
 
 
 def refuse_fixture_dir(root, out):
-    """Stop a dense run whose --out is tests/fixtures/ or a directory inside it."""
     fix = os.path.abspath(os.path.join(root, "tests", "fixtures"))
     dest = os.path.abspath(out)
     if dest == fix or dest.startswith(fix + os.sep):
@@ -67,7 +66,6 @@ def refuse_fixture_dir(root, out):
 
 
 def _flag(argv, name):
-    """The last text after --name or --name=, or None when that flag is absent."""
     found = None
     i = 1
     flag = "--" + name
@@ -87,11 +85,6 @@ def _flag(argv, name):
 
 
 def early_density_guard(argv):
-    """Reject a dense run with no --out, or with --out over the committed fixtures.
-
-    This runs before the oracle imports, so a bad invocation needs only the standard library.
-    A run with the default density (or with --density 1) returns without changing anything.
-    """
     if "--help" in argv or "-h" in argv:
         return
     density = _flag(argv, "density")
@@ -157,7 +150,6 @@ INVERSE_OF = {"redshift_at_comoving_distance": "comoving_distance",
 
 
 def _linspace_ints(lo, hi, count):
-    """Rising integers from lo to hi inclusive. The ends are lo and hi when count > 1."""
     room = hi - lo + 1
     if count >= room:
         return list(range(lo, hi + 1))
@@ -168,7 +160,6 @@ def _linspace_ints(lo, hi, count):
 
 
 def _pick(lo, hi, count, must):
-    """Indices in lo..hi inclusive that include every index in must that lies in range."""
     required = sorted({m for m in must if lo <= m <= hi})
     if count >= hi - lo + 1:
         return list(range(lo, hi + 1))
@@ -196,7 +187,6 @@ def _pick(lo, hi, count, must):
 
 
 def _mids(z0, z1, m, rnd, T):
-    """Values of type T strictly between z0 and z1, spaced in ln(1 + z)."""
     if m <= 0:
         return []
     x0, x1 = math.log1p(z0), math.log1p(z1)
@@ -219,11 +209,6 @@ def _mids(z0, z1, m, rnd, T):
 
 
 def dense_redshift_grid(kind, density, rnd):
-    """K times the redshifts of this fixture file. Today's redshifts stay, in the same order.
-
-    New redshifts lie strictly between today's points. The f32 file ends at Z_TOP_F32, as it
-    does for density 1, so no new point sits above that end.
-    """
     raw = list(O.Z_GRID) if kind == "f64" else list(O.Z_GRID[:-1]) + [O.Z_TOP_F32]
     anchors = [rnd(z) for z in raw]
     n = len(anchors)
@@ -248,7 +233,6 @@ def dense_redshift_grid(kind, density, rnd):
 
 
 def _pair_adder(last):
-    """Unique in-range pairs, in the order they were accepted."""
     out, seen = [], set()
 
     def _add(a, b):
@@ -264,7 +248,6 @@ def _pair_adder(last):
 
 
 def _fill_span(ni, nj, density, out, add):
-    """Pairs strictly inside one of today's unequal redshift pairs, today's ends kept."""
     edges = _pick(ni, nj, min(density + 1, nj - ni + 1), (ni, nj))
     for left, right in pairwise(edges):
         add(left, right)
@@ -280,7 +263,6 @@ def _fill_span(ni, nj, density, out, add):
 
 
 def _pad_pairs(out, need, last, add, density):
-    """Add further pairs until `need`, then stop. Same order as one growing scan."""
     step = 1
     while len(out) < need and step <= last:
         for a in range(last - step + 1):
@@ -297,7 +279,6 @@ def _pad_pairs(out, need, last, add, density):
 
 
 def dense_pairs(pairs, index_of, density, last):
-    """K times today's redshift pairs. Each of today's pairs is kept (indices on the dense grid)."""
     out, add = _pair_adder(last)
     mapped = []
     for i, j in pairs:
@@ -316,7 +297,6 @@ def dense_pairs(pairs, index_of, density, last):
 
 
 def dense_index_sample(indices, index_of, density, last):
-    """K times today's inverse-sample indices, on the dense grid, today's indices included."""
     mapped = [index_of[i] for i in indices]
     need = density * len(indices)
     lo, hi = min(mapped), max(mapped)
