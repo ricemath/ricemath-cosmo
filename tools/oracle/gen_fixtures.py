@@ -4,6 +4,9 @@ Run from the repository root (needs mpmath, numpy and scipy; the gate does not r
 
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 
+--density K (integer, default 1) writes K times as many redshift, pair and inverse samples.
+K = 1 is the command above. K > 1 requires --out DIR and never writes tests/fixtures/.
+
 Route O: mpmath.quad of the defining integrals at DPS digits, in x = ln(1 + z) (models.py).
 Route S: the same integrals over the scale factor a with a different split; closed forms
 (2F1, asinh) where a model has them. The run fails when O and S differ.
@@ -51,9 +54,63 @@ def refresh_source_hashes():
     print("fixture source hashes refreshed; fixture and node bytes unchanged")
 
 
+def refuse_fixture_dir(root, out):
+    """Stop a dense run whose --out is tests/fixtures/ or a directory inside it."""
+    fix = os.path.realpath(os.path.join(root, "tests", "fixtures"))
+    dest = os.path.realpath(out if os.path.isabs(out) else os.path.join(os.getcwd(), out))
+    if dest == fix or dest.startswith(fix + os.sep):
+        raise SystemExit("refusing to write a dense grid over tests/fixtures/")
+
+
+def early_density_guard(argv):
+    """Reject a dense run with no --out, or with --out over the committed fixtures.
+
+    This runs before the oracle imports, so a bad invocation needs only the standard library.
+    A run with the default density (or with --density 1) returns without changing anything.
+    """
+    if "--help" in argv or "-h" in argv:
+        return
+    density, out = None, None
+    i = 1
+    while i < len(argv):
+        a = argv[i]
+        if a == "--density" and i + 1 < len(argv):
+            density = argv[i + 1]
+            i += 2
+            continue
+        if a.startswith("--density="):
+            density = a.split("=", 1)[1]
+            i += 1
+            continue
+        if a == "--out" and i + 1 < len(argv):
+            out = argv[i + 1]
+            i += 2
+            continue
+        if a.startswith("--out="):
+            out = a.split("=", 1)[1]
+            i += 1
+            continue
+        i += 1
+    if density is None:
+        return
+    try:
+        k = int(density)
+    except ValueError:
+        return
+    if k <= 1:
+        return
+    if out is None:
+        raise SystemExit("--out is required when --density is greater than 1")
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    refuse_fixture_dir(root, out)
+
+
 if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
     refresh_source_hashes()
     raise SystemExit(0)
+
+if __name__ == "__main__":
+    early_density_guard(sys.argv)
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
