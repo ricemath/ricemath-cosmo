@@ -17,3 +17,4 @@ input_checks passed. replay_inverse_f64 and replay_inverse_f32 passed and printe
 - 2026-12-01T08:54:54Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
 - 2026-12-01T08:55:54Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
 - 2026-12-01T08:56:55Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
+- 2026-12-01T08:59:55Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: capi/tests/replay.rs, capi/tests/threads.rs, docs/worker-notes/demand-2a8dc86bea6345419eaeab41b8c1e1a5.md.
