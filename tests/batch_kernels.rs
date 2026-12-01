@@ -93,7 +93,7 @@ fn odd_lane_counts() {
         }
     }
     for c in models::<f32>() {
-        let z: Vec<f32> = base.iter().map(|&v| v as f32).collect();
+        let z: Vec<f32> = base.iter().map(|&v| f32::from_f64(v)).collect();
         for n in 1..=17 {
             same(&c, &z[..n]);
         }
@@ -108,7 +108,7 @@ fn special_values() {
     for c in models::<f64>() {
         same(&c, &z);
     }
-    let z32: Vec<f32> = z.iter().map(|&v| v as f32).collect();
+    let z32: Vec<f32> = z.iter().map(|&v| f32::from_f64(v)).collect();
     for c in models::<f32>() {
         same(&c, &z32);
     }
