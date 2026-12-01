@@ -110,12 +110,8 @@ fn hubble_expansion_and_density_parameters_block_1() -> Result<(), Box<dyn core:
         omega_matter,
     };
     use std::io::Write;
-    let model = Cosmology::flat(
-        70.0_f64,
-        0.3,
-        DarkEnergy::Lambda,
-        Radiation::new(2.725, 3.046),
-    )?;
+    let radiation = Radiation::new(2.725, 3.046); // K and massless-neutrino count
+    let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, radiation)?;
     let z = 1.0; // dimensionless; H0 above is in km/s/Mpc, temperature in K
     writeln!(
         std::io::stdout(),
@@ -170,10 +166,8 @@ fn distance_modulus_and_angular_scale_block_1() -> Result<(), Box<dyn core::erro
         proper_kpc_per_arcmin(&model, z)?,
         comoving_kpc_per_arcmin(&model, z)?
     )?;
-    assert!(matches!(
-        distance_modulus(&model, 0.0),
-        Err(Error::NoValue { .. })
-    ));
+    let zero_modulus = distance_modulus(&model, 0.0);
+    assert!(matches!(zero_modulus, Err(Error::NoValue { .. })));
     assert_eq!(proper_kpc_per_arcmin(&model, 0.0)?, 0.0);
     Ok::<(), Box<dyn core::error::Error>>(())
 }
@@ -194,9 +188,7 @@ fn comoving_volume_from_redshift_block_1() -> Result<(), Box<dyn core::error::Er
         differential_comoving_volume(&model, z)?
     )?;
     assert_eq!(comoving_volume(&model, 0.0)?, 0.0);
-    assert!(matches!(
-        comoving_volume(&model, -1.0),
-        Err(Error::InvalidInput { .. })
-    ));
+    let negative_redshift = comoving_volume(&model, -1.0);
+    assert!(matches!(negative_redshift, Err(Error::InvalidInput { .. })));
     Ok::<(), Box<dyn core::error::Error>>(())
 }

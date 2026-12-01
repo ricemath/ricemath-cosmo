@@ -12,12 +12,8 @@ use ricemath_cosmo::{
     omega_matter,
 };
 use std::io::Write;
-let model = Cosmology::flat(
-    70.0_f64,
-    0.3,
-    DarkEnergy::Lambda,
-    Radiation::new(2.725, 3.046),
-)?;
+let radiation = Radiation::new(2.725, 3.046); // K and massless-neutrino count
+let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, radiation)?;
 let z = 1.0; // dimensionless; H0 above is in km/s/Mpc, temperature in K
 writeln!(
     std::io::stdout(),

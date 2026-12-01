@@ -21,10 +21,8 @@ writeln!(
     proper_kpc_per_arcmin(&model, z)?,
     comoving_kpc_per_arcmin(&model, z)?
 )?;
-assert!(matches!(
-    distance_modulus(&model, 0.0),
-    Err(Error::NoValue { .. })
-));
+let zero_modulus = distance_modulus(&model, 0.0);
+assert!(matches!(zero_modulus, Err(Error::NoValue { .. })));
 assert_eq!(proper_kpc_per_arcmin(&model, 0.0)?, 0.0);
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
