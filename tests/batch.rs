@@ -1,6 +1,9 @@
 //! Batch lanes preserve the scalar functions' values and errors.
 
-#[expect(dead_code, reason = "shared fixture helpers are used by separate test modules")]
+#[expect(
+    dead_code,
+    reason = "shared fixture helpers are used by separate test modules"
+)]
 mod common;
 
 use ricemath_cosmo::batch::{
@@ -41,8 +44,12 @@ fn fixture_lanes<T: Float>() {
     let table = common::Table::read::<T>("values");
     for model in common::models::<T>() {
         for (name, scalar, batch) in functions() {
-            let z: Vec<T> = table.rows.iter()
-                .filter(|row| row[table.col("function")] == name && row[table.col("model")] == model.id)
+            let z: Vec<T> = table
+                .rows
+                .iter()
+                .filter(|row| {
+                    row[table.col("function")] == name && row[table.col("model")] == model.id
+                })
                 .map(|row| T::from_f64(common::num(&row[table.col("z")])))
                 .collect();
             assert!(!z.is_empty());
@@ -75,15 +82,28 @@ fn chunk_edges() {
 }
 
 fn edges<T: Float>(tiny: T, huge: T) {
-    let z = [T::from_f64(-1e-9), T::NAN, T::from_f64(f64::INFINITY),
-        T::ZERO, tiny, huge, T::ONE, -T::ZERO];
+    let z = [
+        T::from_f64(-1e-9),
+        T::NAN,
+        T::from_f64(f64::INFINITY),
+        T::ZERO,
+        tiny,
+        huge,
+        T::ONE,
+        -T::ZERO,
+    ];
     for model in common::models::<T>() {
         for (_, scalar, batch) in functions() {
             compare(&model.cosmology, &z, scalar, batch);
         }
     }
-    let bounce = Cosmology::new(T::from_f64(70.0), T::from_f64(0.1), T::TWO,
-        DarkEnergy::Lambda, Radiation::NONE);
+    let bounce = Cosmology::new(
+        T::from_f64(70.0),
+        T::from_f64(0.1),
+        T::TWO,
+        DarkEnergy::Lambda,
+        Radiation::NONE,
+    );
     assert!(bounce.is_ok());
     if let Ok(c) = bounce {
         for (_, scalar, batch) in functions() {
@@ -105,16 +125,26 @@ fn length_mismatch() {
         for (_, _, batch) in functions() {
             for (z_len, out_len) in [(0, 1), (1, 0), (65, 64), (64, 65)] {
                 let z = vec![f64::NAN; z_len];
-                let sentinel = Err(Error::NoValue { reason: "untouched" });
+                let sentinel = Err(Error::NoValue {
+                    reason: "untouched",
+                });
                 let mut out = vec![sentinel; out_len];
-                assert_eq!(batch(&model.cosmology, &z, &mut out),
-                    Err(BatchError::LengthMismatch { z: z_len, out: out_len }));
+                assert_eq!(
+                    batch(&model.cosmology, &z, &mut out),
+                    Err(BatchError::LengthMismatch {
+                        z: z_len,
+                        out: out_len
+                    })
+                );
                 assert!(out.iter().all(|&lane| lane == sentinel));
             }
         }
     }
     let error = BatchError::LengthMismatch { z: 1, out: 2 };
-    assert_eq!(error.to_string(), "batch length mismatch: z has 1 lanes, out has 2");
+    assert_eq!(
+        error.to_string(),
+        "batch length mismatch: z has 1 lanes, out has 2"
+    );
     let error: &dyn core::error::Error = &error;
     assert!(error.source().is_none());
 }
