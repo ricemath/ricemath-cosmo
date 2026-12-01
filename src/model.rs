@@ -6,7 +6,6 @@
 //! temperature of the cosmic microwave background and the number of massless neutrino
 //! species ([`Radiation`]).
 
-#![expect(clippy::unreadable_literal, reason = "lint standard v1 baseline: refactory clears it")]
 use crate::constants::{NEUTRINO_DENSITY_PER_PHOTON_DENSITY, PHOTON_DENSITY_H2_PER_K4};
 use crate::error::{Error, check_finite, check_non_negative, check_positive};
 use crate::float::Float;
@@ -272,6 +271,10 @@ impl<T: Float> Cosmology<T> {
     }
 }
 
+#[expect(
+    clippy::unreadable_literal,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 #[cfg(test)]
 mod tests {
     use super::{Cosmology, DarkEnergy, Radiation};
