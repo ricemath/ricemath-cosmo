@@ -50,6 +50,8 @@ func ExampleLuminosityDistance() {
 	// docs:end
 
 	// Output:
+	// z = 1: luminosity distance = 6607.052377 Mpc
+	// z = 1100: luminosity distance = 14993244.72 Mpc
 }
 
 func ExampleAge() {
