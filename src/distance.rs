@@ -71,6 +71,15 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 
 /// The comoving distance on the line of sight, `D_C(z)`, in Mpc.
 ///
+/// # Usage
+///
+/// Use for radial comoving separation from the observer in Mpc in checked model `c`;
+/// use [`crate::transverse_comoving_distance`] for transverse separation with curvature.
+/// `z` is dimensionless, finite and at least 0; `z = 0` gives zero.
+/// This is not a luminosity distance or an angular diameter distance.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
@@ -78,7 +87,7 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 ///   or the result is not a finite value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_distance};
@@ -87,6 +96,12 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// let d = comoving_distance(&c, 3.0).unwrap();
 /// assert!((d - 2997.92458).abs() < 1e-11);
 /// ```
+///
+/// # See also
+///
+/// [`crate::transverse_comoving_distance`] includes curvature;
+/// [`luminosity_distance`] relates luminosity to flux;
+/// [`crate::redshift_at_comoving_distance`] solves for redshift.
 pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * chi(c, z)?)
@@ -94,12 +109,23 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// The luminosity distance, `D_L(z) = (1 + z) D_M(z)`, in Mpc.
 ///
+/// # Usage
+///
+/// Use to relate luminosity to observed flux, with distance in Mpc in checked model `c`;
+/// use [`angular_diameter_distance`] for physical size inferred from angular size.
+/// `z` is dimensionless, finite and at least 0; `z = 0` gives zero.
+/// Do not substitute radial comoving distance; closed models stop at the antipode.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Errors
 ///
-/// As [`comoving_distance`]; also [`Error::NoValue`] at or beyond the antipode of a closed
-/// model.
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `E(z')^2` is not positive along the integration path,
+///   an integrand or result is not finite, or a closed model reaches or passes its antipode.
+/// - [`Error::NoConvergence`]: the integration reaches its bisection or interval limit.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -109,6 +135,12 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let da = angular_diameter_distance(&c, 1.0).unwrap();
 /// assert!((dl - 4.0 * da).abs() < 1e-11 * dl);
 /// ```
+///
+/// # See also
+///
+/// [`angular_diameter_distance`] relates size to angle;
+/// [`crate::distance_modulus`] gives the magnitude form;
+/// [`crate::redshift_at_luminosity_distance`] solves for redshift.
 pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? * (T::ONE + z))
@@ -116,9 +148,37 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 /// The angular diameter distance, `D_A(z) = D_M(z) / (1 + z)`, in Mpc.
 ///
+/// # Usage
+///
+/// Use to relate angular size to physical transverse size, with distance in Mpc
+/// in checked model `c`; use [`luminosity_distance`] to relate luminosity to flux.
+/// `z` is dimensionless, finite and at least 0; `z = 0` gives zero.
+/// Do not substitute comoving size; closed models stop at the antipode.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Errors
 ///
-/// As [`luminosity_distance`].
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
+/// - [`Error::NoValue`]: `E(z')^2` is not positive along the integration path,
+///   an integrand or result is not finite, or a closed model reaches or passes its antipode.
+/// - [`Error::NoConvergence`]: the integration reaches its bisection or interval limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance};
+/// // Einstein-de Sitter at z = 3: D_A = D_H / 4.
+/// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let da = angular_diameter_distance(&c, 3.0).unwrap();
+/// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f64::EPSILON * da);
+/// ```
+///
+/// # See also
+///
+/// [`luminosity_distance`] relates luminosity to flux;
+/// [`crate::transverse_comoving_distance`] gives comoving size;
+/// [`crate::angular_diameter_distance_between`] uses two redshifts.
 pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? / (T::ONE + z))
