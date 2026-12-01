@@ -78,9 +78,11 @@ func DarkEnergyDensityScale[T Float](c *Cosmology[T], z T) (T, error) {
 		return value(T(1))
 	case DarkEnergyConstantW:
 		return value(powf(y, T(3*(1+de.W))))
-	default:
+	case DarkEnergyW0Wa:
 		first := powf(y, T(3*(1+de.W0+de.Wa)))
 		return value(T(first * exp(T(T(-3*de.Wa)*T(z/y)))))
+	default:
+		panic("invalid dark energy kind")
 	}
 }
 
@@ -96,7 +98,9 @@ func DarkEnergyW[T Float](c *Cosmology[T], z T) (T, error) {
 		return -1, nil
 	case DarkEnergyConstantW:
 		return de.W, nil
-	default:
+	case DarkEnergyW0Wa:
 		return de.W0 + T(de.Wa*T(z/y)), nil
+	default:
+		panic("invalid dark energy kind")
 	}
 }

@@ -44,7 +44,7 @@ func gl8[T Float](f func(T) T, a, b T) T {
 	var sum T
 	for i := range gl8X {
 		d := T(half * T(gl8X[i]))
-		sum = sum + T(T(gl8W[i])*(f(center-d)+f(center+d)))
+		sum += T(T(gl8W[i])*(f(center-d)+f(center+d)))
 	}
 	return T(sum * half)
 }
@@ -81,7 +81,7 @@ func integrate[T Float](f func(T) T, lo, hi T) (T, error) {
 		intervals++
 		diff := abs(halves - cur.whole)
 		if diff <= T(tol*abs(halves)) || diff <= T(T(eps*first)*T((b-a)/width)) {
-			total = total + halves
+			total += halves
 			continue
 		}
 		if n+2 > len(stack) || intervals >= maxIntervals || m <= a || m >= b {
