@@ -415,3 +415,216 @@ fn replay_f32() -> Checked<()> {
         8390,
     )
 }
+
+type One<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, *mut T) -> i32;
+type Two<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, T, *mut T) -> i32;
+
+struct Inv<T> {
+    name: &'static str,
+    core: fn(&Cosmology<T>, T) -> Result<T, Error>,
+    c: One<T>,
+}
+
+fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> i32 {
+    // SAFETY: both pointers refer to live values of the correct types.
+    unsafe { f(p, x, out) }
+}
+
+fn apply_two<T>(f: Two<T>, p: &RmCosmoParams<T>, z1: T, z2: T, out: &mut T) -> i32 {
+    // SAFETY: both pointers refer to live values of the correct types.
+    unsafe { f(p, z1, z2, out) }
+}
+
+macro_rules! inverses {
+    ($t:ty; $($name:ident, $core:path, $c:ident;)*) => {
+        &[$(Inv::<$t> {
+            name: stringify!($name),
+            core: $core,
+            c: $c,
+        }),*]
+    };
+}
+
+const INV_F64: &[Inv<f64>] = inverses!(f64;
+    redshift_at_comoving_distance, ricemath_cosmo::inverse::redshift_at_comoving_distance::<f64>, rm_cosmo_redshift_at_comoving_distance;
+    redshift_at_luminosity_distance, ricemath_cosmo::inverse::redshift_at_luminosity_distance::<f64>, rm_cosmo_redshift_at_luminosity_distance;
+    redshift_at_distance_modulus, ricemath_cosmo::inverse::redshift_at_distance_modulus::<f64>, rm_cosmo_redshift_at_distance_modulus;
+    redshift_at_lookback_time, ricemath_cosmo::inverse_time::redshift_at_lookback_time::<f64>, rm_cosmo_redshift_at_lookback_time;
+    redshift_at_age, ricemath_cosmo::inverse_time::redshift_at_age::<f64>, rm_cosmo_redshift_at_age;
+);
+
+const INV_F32: &[Inv<f32>] = inverses!(f32;
+    redshift_at_comoving_distance, ricemath_cosmo::inverse::redshift_at_comoving_distance::<f32>, rm_cosmo_redshift_at_comoving_distance_f32;
+    redshift_at_luminosity_distance, ricemath_cosmo::inverse::redshift_at_luminosity_distance::<f32>, rm_cosmo_redshift_at_luminosity_distance_f32;
+    redshift_at_distance_modulus, ricemath_cosmo::inverse::redshift_at_distance_modulus::<f32>, rm_cosmo_redshift_at_distance_modulus_f32;
+    redshift_at_lookback_time, ricemath_cosmo::inverse_time::redshift_at_lookback_time::<f32>, rm_cosmo_redshift_at_lookback_time_f32;
+    redshift_at_age, ricemath_cosmo::inverse_time::redshift_at_age::<f32>, rm_cosmo_redshift_at_age_f32;
+);
+
+macro_rules! ones {
+    ($($c:ident),* $(,)?) => {
+        &[$((stringify!($c), $c)),*]
+    };
+}
+
+const ONE_F64: &[(&str, One<f64>)] = ones!(
+    rm_cosmo_e_function,
+    rm_cosmo_omega_matter,
+    rm_cosmo_age,
+    rm_cosmo_transverse_comoving_distance,
+    rm_cosmo_comoving_volume,
+    rm_cosmo_distance_modulus,
+);
+
+const ONE_F32: &[(&str, One<f32>)] = ones!(
+    rm_cosmo_e_function_f32,
+    rm_cosmo_omega_matter_f32,
+    rm_cosmo_age_f32,
+    rm_cosmo_transverse_comoving_distance_f32,
+    rm_cosmo_comoving_volume_f32,
+    rm_cosmo_distance_modulus_f32,
+);
+
+/// Replays each inverse row. Returns after the part-4 compare rule holds for every row.
+fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Checked<()> {
+    let mut counts = vec![0_usize; inv.len()];
+    let (mut errors, mut differences) = (0_usize, 0_usize);
+    let mut failures = Vec::new();
+    for row in &table.rows {
+        let function = table.get(row, "function")?;
+        let id = table.get(row, "model")?;
+        let shown = table.get(row, "value")?;
+        let value = number::<T>(shown)?.ok_or_else(|| format!("{function}: empty value"))?;
+        let slot = inv
+            .iter()
+            .position(|f| f.name == function)
+            .ok_or_else(|| format!("unknown function {function}"))?;
+        counts[slot] += 1;
+        let (p, c) = by_id.get(id).ok_or_else(|| format!("unknown model {id}"))?;
+        let mut out = T::from_f64(-12345.5);
+        let core = (inv[slot].core)(c, value);
+        let status = apply_one(inv[slot].c, p, value, &mut out);
+        errors += usize::from(core.is_err());
+        if !row_matches(&core, status, out) {
+            differences += 1;
+            if failures.len() < 20 {
+                failures.push(format!(
+                    "{} {function} {id} value={shown}: core={core:?}, status={status}, out={out:?}",
+                    table.name
+                ));
+            }
+        }
+    }
+    assert_eq!(
+        differences,
+        0,
+        "C/core differences:\n{}",
+        failures.join("\n")
+    );
+    assert_eq!(inv.len(), 5);
+    assert_eq!(table.rows.len(), 287, "{}", table.name);
+    assert_eq!(errors, 21, "{}", table.name);
+    assert!(counts.iter().all(|&n| n > 0), "{counts:?}");
+    eprintln!("{}: {} replayed rows", table.name, table.rows.len());
+    Ok(())
+}
+
+fn reject<T: Abi>(id: &str, fun: &str, status: i32, out: T, want: &str, marker: T) {
+    assert_eq!(status, 1, "{id} {fun} status {status}");
+    assert_eq!(record_name(&last_error()), want, "{id} {fun}");
+    assert_eq!(out.bits(), marker.bits(), "{id} {fun} wrote out");
+}
+
+fn reject_between<T: Abi>(id: &str, p: &RmCosmoParams<T>, between: Two<T>, marker: T) {
+    let cases = [
+        (T::from_f64(-1.0), T::ONE, "z1"),
+        (T::from_f64(2.0), T::ONE, "z2"),
+    ];
+    for (z1, z2, want) in cases {
+        let mut out = marker;
+        let status = apply_two(between, p, z1, z2, &mut out);
+        reject(
+            id,
+            "rm_cosmo_comoving_distance_between",
+            status,
+            out,
+            want,
+            marker,
+        );
+    }
+}
+
+fn check_names<T: Abi>(
+    by_id: &Models<T>,
+    ones: &[(&str, One<T>)],
+    inv: &[Inv<T>],
+    between: Two<T>,
+) {
+    let marker = T::from_f64(-12345.5);
+    let zs = [-0.001_f64, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64);
+    let values = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64);
+    for (id, (p, _)) in by_id {
+        for z in zs {
+            for &(name, f) in ones {
+                let mut out = marker;
+                let status = apply_one(f, p, z, &mut out);
+                reject(id, name, status, out, "z", marker);
+            }
+        }
+        reject_between(id, p, between, marker);
+        for value in values {
+            for f in inv {
+                let mut out = marker;
+                let status = apply_one(f.c, p, value, &mut out);
+                reject(id, f.name, status, out, "value", marker);
+            }
+        }
+    }
+}
+
+#[test]
+fn replay_inverse_f64() -> Checked<()> {
+    let models = Table::new(
+        "models.tsv",
+        include_str!("../../tests/fixtures/models.tsv"),
+    )?;
+    let rows = Table::new(
+        "inverse.tsv",
+        include_str!("../../tests/fixtures/inverse.tsv"),
+    )?;
+    check_inverse(&rows, &check_models::<f64>(&models)?, INV_F64)
+}
+
+#[test]
+fn replay_inverse_f32() -> Checked<()> {
+    let models = Table::new(
+        "models_f32.tsv",
+        include_str!("../../tests/fixtures/models_f32.tsv"),
+    )?;
+    let rows = Table::new(
+        "inverse_f32.tsv",
+        include_str!("../../tests/fixtures/inverse_f32.tsv"),
+    )?;
+    check_inverse(&rows, &check_models::<f32>(&models)?, INV_F32)
+}
+
+#[test]
+fn input_checks() -> Checked<()> {
+    let models = Table::new(
+        "models.tsv",
+        include_str!("../../tests/fixtures/models.tsv"),
+    )?;
+    check_names(
+        &check_models::<f64>(&models)?,
+        ONE_F64,
+        INV_F64,
+        rm_cosmo_comoving_distance_between,
+    );
+    check_names(
+        &check_models::<f32>(&models)?,
+        ONE_F32,
+        INV_F32,
+        rm_cosmo_comoving_distance_between_f32,
+    );
+    Ok(())
+}
