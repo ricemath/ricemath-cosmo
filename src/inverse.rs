@@ -138,6 +138,7 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// Returns [`Error::InvalidInput`] for an invalid value, [`Error::NoValue`] when
 /// the target is outside the search range, or [`Error::NoConvergence`] if refinement
 /// fails. Errors of the forward distance pass through unchanged.
+/// In `f64`, the smallest positive subnormal target reaches [`Error::NoConvergence`].
 ///
 /// # Example
 /// ```
@@ -161,6 +162,7 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
 /// Returns [`Error::InvalidInput`] for an invalid value, [`Error::NoValue`] when
 /// the target is outside the search range, or [`Error::NoConvergence`] if refinement
 /// fails. Errors of the forward distance pass through unchanged.
+/// In `f64`, the smallest positive subnormal target reaches [`Error::NoConvergence`].
 ///
 /// # Example
 /// ```

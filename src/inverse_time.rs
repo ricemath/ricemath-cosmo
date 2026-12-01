@@ -40,6 +40,7 @@ use crate::{Cosmology, Error, Float};
 /// [`Error::NoValue`] when no redshift in the search range has the requested
 /// lookback time, or [`Error::NoConvergence`] if refinement fails. Errors from
 /// the forward lookback time pass through unchanged.
+/// In `f64`, the smallest positive subnormal target reaches [`Error::NoConvergence`].
 ///
 /// # Example
 /// ```
