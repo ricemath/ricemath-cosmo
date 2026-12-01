@@ -1,6 +1,0 @@
-COSMO-GO-4: cut the Go density and integrate files to the 400-line budget
-
-Merge the eight replay tests into one table test, put the node table on
-two lines, and drop duplicate float32 cases.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
