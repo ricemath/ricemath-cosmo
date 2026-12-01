@@ -39,28 +39,13 @@ fn require_contains(label: &str, hay: &str, line: &str) {
     }
 }
 
-struct Citation {
-    source: String,
-    locator: String,
-    read: String,
-}
-
-struct Route {
-    letter: String,
-    what: String,
-    test: String,
-}
-
 struct Spec {
     stem: String,
     functions: Vec<String>,
-    summary: String,
-    formula: String,
-    range_note: String,
-    signatures: Vec<String>,
+    required_text: Vec<String>,
     fixture_file: String,
-    citations: Vec<Citation>,
-    routes: Vec<Route>,
+    citations: Vec<[String; 3]>,
+    routes: Vec<[String; 3]>,
 }
 
 struct Entry {
@@ -113,15 +98,8 @@ fn one<'a>(text: &'a str, key: &str) -> &'a str {
 }
 
 fn name_list(value: &str) -> Vec<String> {
-    value
-        .trim()
-        .trim_start_matches('[')
-        .trim_end_matches(']')
-        .split(',')
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(str::to_string)
-        .collect()
+    let inner = value.trim().trim_matches(['[', ']']);
+    inner.split(',').map(|s| s.trim().to_string()).collect()
 }
 
 fn signatures_of(text: &str) -> Vec<String> {
@@ -134,43 +112,34 @@ fn signatures_of(text: &str) -> Vec<String> {
 }
 
 fn parse_spec(text: &str, stem: &str) -> Spec {
-    let sources = vals(text, "source:");
-    let locators = vals(text, "locator:");
-    let reads = vals(text, "read:");
-    let letters = vals(text, "route:");
-    let whats = vals(text, "what:");
-    let tests = vals(text, "test:");
-    assert_eq!(sources.len(), locators.len(), "{stem}: locators");
-    assert_eq!(sources.len(), reads.len(), "{stem}: reads");
-    assert_eq!(letters.len(), 3, "{stem}: routes");
-    let citations = sources
-        .iter()
-        .zip(&locators)
-        .zip(&reads)
-        .map(|((source, locator), read)| Citation {
-            source: unquote(source),
-            locator: locator.to_string(),
-            read: read.to_string(),
-        })
-        .collect();
-    let routes = letters
-        .iter()
-        .zip(&whats)
-        .zip(&tests)
-        .map(|((letter, what), test)| Route {
-            letter: letter.to_string(),
-            what: unquote(what),
-            test: test.to_string(),
-        })
-        .collect();
+    let triples = |keys: [&str; 3]| {
+        let [a, b, c] = keys.map(|key| vals(text, key));
+        assert_eq!(a.len(), b.len(), "{stem}: {}", keys[1]);
+        assert_eq!(a.len(), c.len(), "{stem}: {}", keys[2]);
+        a.iter()
+            .zip(b)
+            .zip(c)
+            .map(|((a, b), c)| [a.to_string(), b.to_string(), c.to_string()])
+            .collect::<Vec<_>>()
+    };
+    let mut citations = triples(["source:", "locator:", "read:"]);
+    for citation in &mut citations {
+        citation[0] = unquote(&citation[0]);
+    }
+    let mut routes = triples(["route:", "what:", "test:"]);
+    assert_eq!(routes.len(), 3, "{stem}: routes");
+    for route in &mut routes {
+        route[1] = unquote(&route[1]);
+    }
+    let mut required_text = signatures_of(text);
+    for key in ["summary:", "formula:", "range_note:"] {
+        required_text.push(unquote(one(text, key)));
+    }
     let fixture = one(text, "fixture:");
     Spec {
         stem: stem.to_string(),
         functions: name_list(one(text, "functions:")),
-        summary: unquote(one(text, "summary:")),
-        formula: unquote(one(text, "formula:")),
-        range_note: unquote(one(text, "range_note:")),
-        signatures: signatures_of(text),
+        required_text,
         fixture_file: fixture
             .split_whitespace()
             .next()
@@ -218,14 +187,13 @@ fn parse_report(text: &str) -> Vec<Entry> {
 fn reexported_functions(text: &str) -> Vec<String> {
     const SKIP: &[&str] = &["Error", "Float", "Cosmology", "DarkEnergy", "Radiation"];
     let mut names = Vec::new();
-    for statement in text.split(';') {
-        let Some(start) = statement
-            .lines()
-            .position(|line| line.trim().starts_with("pub use "))
-        else {
-            continue;
-        };
-        let statement = statement.lines().skip(start).collect::<String>();
+    let exports = text
+        .lines()
+        .filter(|line| !line.trim().starts_with("//"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for statement in exports.split("pub use ").skip(1) {
+        let statement = statement.split(';').next().expect("re-export").trim();
         let body = if let Some((_, group)) = statement.split_once('{') {
             group.trim_end_matches('}').to_string()
         } else {
@@ -344,16 +312,16 @@ fn counts_for<'a>(world: &'a World, spec: &Spec, name: &str, kind: &str) -> &'a 
 }
 
 fn report_line(entry: &Entry, counts: &Counts) -> String {
-    format!(
-        "| {} | {} | {} | {} | {} | {}..{} |",
-        entry.name,
-        entry.kind,
-        entry.rows_text,
-        entry.error_text,
-        entry.worst,
-        counts.k_min,
-        counts.k_max
-    )
+    let Entry {
+        name,
+        kind,
+        rows_text,
+        error_text,
+        worst,
+        ..
+    } = entry;
+    let Counts { k_min, k_max, .. } = counts;
+    format!("| {name} | {kind} | {rows_text} | {error_text} | {worst} | {k_min}..{k_max} |")
 }
 
 fn require_order(label: &str, page: &str, title: &str) {
@@ -378,12 +346,9 @@ fn every_function_has_a_page() {
         let page = read_at(&label);
         require_order(&label, &page, &format!("# {}", spec.stem));
         let head = page.split("## Where this comes from").next().unwrap();
-        require_contains(&label, head, &spec.summary);
-        require_contains(&label, head, &spec.formula);
-        require_contains(&label, head, &spec.range_note);
         require_contains(&label, head, "Unit:");
-        for sig in &spec.signatures {
-            require_contains(&label, head, sig);
+        for text in &spec.required_text {
+            require_contains(&label, head, text);
         }
         for function in &spec.functions {
             assert!(!listed.contains(function), "{function} is listed twice");
@@ -406,10 +371,10 @@ fn citations_are_copied() {
     for spec in &world.specs {
         let label = page_label(&spec.stem);
         let page = read_at(&label);
-        for citation in &spec.citations {
-            require_contains(&label, &page, &citation.source);
-            let locator = format!("- locator: {}", citation.locator);
-            let read = format!("- read: {}", citation.read);
+        for [source, locator, read] in &spec.citations {
+            require_contains(&label, &page, source);
+            let locator = format!("- locator: {locator}");
+            let read = format!("- read: {read}");
             require_contains(&label, &page, &locator);
             require_contains(&label, &page, &read);
         }
@@ -425,12 +390,12 @@ fn routes_are_listed() {
         require_contains(&label, &page, O_TEXT);
         require_contains(&label, &page, X_TEXT);
         require_contains(&label, &page, P_TEXT);
-        for route in &spec.routes {
-            require_contains(&label, &page, &format!("- {} = ", route.letter));
-            require_contains(&label, &page, &route.what);
-            require_contains(&label, &page, &route.test);
-            if !root().join(&route.test).is_file() {
-                panic!("{label} missing line: {}", route.test);
+        for [letter, what, test] in &spec.routes {
+            require_contains(&label, &page, &format!("- {letter} = "));
+            require_contains(&label, &page, what);
+            require_contains(&label, &page, test);
+            if !root().join(test).is_file() {
+                panic!("{label} missing line: {test}");
             }
         }
     }
