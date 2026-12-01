@@ -100,47 +100,38 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
     }
     let z = t(extra.first().copied().unwrap_or(0.0));
     let z2 = t(extra.get(1).copied().unwrap_or(0.0));
+    // Each branch calls the core module directly; no dispatcher or oracle values are reused.
+    macro_rules! unary {
+        ($module:ident: $($function:ident),+) => { $(
+            if name == stringify!($function) {
+                return $module::$function(&c, z).map(|v| vec![v.to_f64()]);
+            }
+        )+ };
+    }
+    unary!(time: age, lookback_time);
+    unary!(distance: angular_diameter_distance, comoving_distance, luminosity_distance);
+    unary!(transverse: transverse_comoving_distance);
+    unary!(scale: comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin);
+    unary!(volume: comoving_volume, differential_comoving_volume);
+    unary!(density: critical_density, dark_energy_density_scale, dark_energy_w,
+        omega_curvature, omega_dark_energy, omega_matter, omega_neutrino, omega_photon);
+    unary!(hubble: e_function, hubble_parameter, inv_e_function);
+    unary!(inverse_time: redshift_at_age, redshift_at_lookback_time);
+    unary!(inverse: redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance);
     let value = match name {
-        "age" => time::age(&c, z),
-        "hubble_time" => Ok(time::hubble_time(&c)),
-        "lookback_time" => time::lookback_time(&c, z),
-        "angular_diameter_distance" => distance::angular_diameter_distance(&c, z),
-        "comoving_distance" => distance::comoving_distance(&c, z),
-        "luminosity_distance" => distance::luminosity_distance(&c, z),
+        "hubble_time" => time::hubble_time(&c),
+        "hubble_distance" => transverse::hubble_distance(&c),
         "angular_diameter_distance_between" => {
-            transverse::angular_diameter_distance_between(&c, z, z2)
+            transverse::angular_diameter_distance_between(&c, z, z2)?
         }
-        "comoving_distance_between" => transverse::comoving_distance_between(&c, z, z2),
-        "hubble_distance" => Ok(transverse::hubble_distance(&c)),
-        "transverse_comoving_distance" => transverse::transverse_comoving_distance(&c, z),
-        "comoving_kpc_per_arcmin" => scale::comoving_kpc_per_arcmin(&c, z),
-        "distance_modulus" => scale::distance_modulus(&c, z),
-        "proper_kpc_per_arcmin" => scale::proper_kpc_per_arcmin(&c, z),
-        "comoving_volume" => volume::comoving_volume(&c, z),
-        "differential_comoving_volume" => volume::differential_comoving_volume(&c, z),
-        "critical_density" => density::critical_density(&c, z),
-        "dark_energy_density_scale" => density::dark_energy_density_scale(&c, z),
-        "dark_energy_w" => density::dark_energy_w(&c, z),
-        "omega_curvature" => density::omega_curvature(&c, z),
-        "omega_dark_energy" => density::omega_dark_energy(&c, z),
-        "omega_matter" => density::omega_matter(&c, z),
-        "omega_neutrino" => density::omega_neutrino(&c, z),
-        "omega_photon" => density::omega_photon(&c, z),
-        "e_function" => hubble::e_function(&c, z),
-        "hubble_parameter" => hubble::hubble_parameter(&c, z),
-        "inv_e_function" => hubble::inv_e_function(&c, z),
-        "redshift_at_age" => inverse_time::redshift_at_age(&c, z),
-        "redshift_at_lookback_time" => inverse_time::redshift_at_lookback_time(&c, z),
-        "redshift_at_comoving_distance" => inverse::redshift_at_comoving_distance(&c, z),
-        "redshift_at_distance_modulus" => inverse::redshift_at_distance_modulus(&c, z),
-        "redshift_at_luminosity_distance" => inverse::redshift_at_luminosity_distance(&c, z),
+        "comoving_distance_between" => transverse::comoving_distance_between(&c, z, z2)?,
         _ => {
             return Err(Error::InvalidInput {
                 name: "function",
                 reason: "unknown direct function",
             });
         }
-    }?;
+    };
     Ok(vec![value.to_f64()])
 }
 fn hex(values: &[f64]) -> String {
