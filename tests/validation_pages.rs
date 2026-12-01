@@ -1,5 +1,4 @@
 //! Checks `docs/validation/` against `spec/*.yaml`, the validation report and the fixtures.
-//! Parsing uses string splits, so the check adds no dependency.
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -114,12 +113,11 @@ fn parse_spec(text: &str, stem: &str) -> Spec {
     for key in ["summary:", "formula:", "range_note:"] {
         required_text.push(unquote(one(text, key)));
     }
-    let fixture = one(text, "fixture:");
     Spec {
         stem: stem.to_string(),
         functions: name_list(one(text, "functions:")),
         required_text,
-        fixture_file: fixture
+        fixture_file: one(text, "fixture:")
             .split_whitespace()
             .next()
             .expect("fixture")
@@ -193,7 +191,6 @@ fn index_fixture(path: &Path) -> HashMap<String, Counts> {
         .filter(|l| !l.is_empty() && !l.starts_with('#'));
     let cols: Vec<&str> = lines.next().expect("header").split('\t').collect();
     let at = |name: &str| cols.iter().position(|c| *c == name).expect(name);
-    let i_fn = at("function");
     let i_k = at("k");
     let file = path.file_name().unwrap().to_str().unwrap();
     let err = if file.starts_with("inverse") {
@@ -206,7 +203,7 @@ fn index_fixture(path: &Path) -> HashMap<String, Counts> {
     for line in lines {
         let cells: Vec<&str> = line.split('\t').collect();
         let k: u64 = cells[i_k].parse().expect("k");
-        let entry = map.entry(cells[i_fn].to_string()).or_insert(Counts {
+        let entry = map.entry(cells[at("function")].to_string()).or_insert(Counts {
             rows: 0,
             error_rows: 0,
             k_min: k,
