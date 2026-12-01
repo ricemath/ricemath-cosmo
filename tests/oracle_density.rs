@@ -24,10 +24,7 @@ fn python(args: &[&str]) -> std::process::Output {
 fn readme_describes_density_and_out() {
     let path = std::path::Path::new(repo()).join("tools/oracle/README.md");
     let text = std::fs::read_to_string(&path).unwrap_or_else(|err| panic!("{err}"));
-    assert!(
-        text.contains("--density"),
-        "README must describe --density"
-    );
+    assert!(text.contains("--density"), "README must describe --density");
     assert!(text.contains("--out"), "README must describe --out");
 }
 
@@ -62,10 +59,10 @@ fn density_above_one_requires_a_folder_other_than_the_fixtures() {
         "--date",
         "2026-12-01",
     ]);
-    assert!(!over.status.success(), "density 10 over tests/fixtures must fail");
-    let over_err = String::from_utf8_lossy(&over.stderr);
     assert!(
-        over_err.contains("tests/fixtures"),
-        "stderr was {over_err}"
+        !over.status.success(),
+        "density 10 over tests/fixtures must fail"
     );
+    let over_err = String::from_utf8_lossy(&over.stderr);
+    assert!(over_err.contains("tests/fixtures"), "stderr was {over_err}");
 }
