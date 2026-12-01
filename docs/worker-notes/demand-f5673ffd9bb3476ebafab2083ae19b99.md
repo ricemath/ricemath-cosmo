@@ -10,3 +10,4 @@ Focused race tests passed, including both precision fixture replays and all requ
 Gate passed fixture integrity, spec checks, Rust clippy, and repository lint checks; Rust tests are passing so far. The dependency-head diff includes pre-existing guide changes; this session changed only the four Go files and required notes.
 Go golangci-lint completed with zero issues. Full gate continues through no_std tests; no failures observed. No implementation changes are needed after the focused tests.
 Full gate passed Rust, no_std, aarch64, C, and WebAssembly checks, then hit staticcheck caching in a read-only directory. Retrying the unchanged gate with XDG_CACHE_HOME under /tmp as well.
+The gate retry uses writable caches without changing repository configuration. Formatting and zero-issue Go lint are verified; the repeated Rust and cross-language checks continue to pass.
