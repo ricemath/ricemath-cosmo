@@ -16,57 +16,55 @@ use ricemath_cosmo::{e_function, hubble_parameter, inv_e_function};
 type Scalar<T> = fn(&Cosmology<T>, T) -> Result<T, Error>;
 type Batch<T> = fn(&Cosmology<T>, &[T], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn functions<T: Float>() -> [(&'static str, Scalar<T>, Batch<T>); 3] {
-    [
+fn same<T: Float>(c: &Cosmology<T>, z: &[T], function: Option<&str>) {
+    let functions: [(&str, Scalar<T>, Batch<T>); 3] = [
         ("e_function", e_function, e_function_batch),
         ("inv_e_function", inv_e_function, inv_e_function_batch),
         ("hubble_parameter", hubble_parameter, hubble_parameter_batch),
-    ]
-}
-
-fn same<T: Float>(x: Result<T, Error>, y: Result<T, Error>) {
-    match (x, y) {
-        // Widening f32 is exact and preserves the sign of zero.
-        (Ok(x), Ok(y)) => assert_eq!(x.to_f64().to_bits(), y.to_f64().to_bits()),
-        (x, y) => assert_eq!(x, y),
-    }
-}
-
-fn compare<T: Float>(c: &Cosmology<T>, z: &[T], scalar: Scalar<T>, batch: Batch<T>) {
-    let mut out = vec![Ok(T::NAN); z.len()];
-    assert_eq!(batch(c, z, &mut out), Ok(()));
-    for (&z, got) in z.iter().zip(out) {
-        same(got, scalar(c, z));
-    }
-}
-
-fn fixture_lanes<T: Float>() {
-    let table = common::Table::read::<T>("values");
-    for model in common::models::<T>() {
-        for (name, scalar, batch) in functions() {
-            let z: Vec<T> = table
-                .rows
-                .iter()
-                .filter(|row| {
-                    row[table.col("function")] == name && row[table.col("model")] == model.id
-                })
-                .map(|row| T::from_f64(common::num(&row[table.col("z")])))
-                .collect();
-            assert_eq!(z.len(), 15);
-            compare(&model.cosmology, &z, scalar, batch);
+    ];
+    for (name, scalar, batch) in functions {
+        if function.is_some_and(|selected| selected != name) {
+            continue;
+        }
+        let mut out = vec![Ok(T::NAN); z.len()];
+        assert_eq!(batch(c, z, &mut out), Ok(()));
+        for (&z, got) in z.iter().zip(out) {
+            match (got, scalar(c, z)) {
+                // Widening f32 is exact and preserves the sign of zero.
+                (Ok(x), Ok(y)) => assert_eq!(x.to_f64().to_bits(), y.to_f64().to_bits()),
+                (x, y) => assert_eq!(x, y),
+            }
         }
     }
 }
 
-#[test]
-fn fixture_lanes_equal_scalar_f64() {
-    fixture_lanes::<f64>();
+macro_rules! fixture_lanes {
+    ($name:ident, $float:ty) => {
+        #[test]
+        fn $name() {
+            type T = $float;
+            let table = common::Table::read::<T>("values");
+            for model in common::models::<T>() {
+                for name in ["e_function", "inv_e_function", "hubble_parameter"] {
+                    let z: Vec<T> = table
+                        .rows
+                        .iter()
+                        .filter(|row| {
+                            row[table.col("function")] == name
+                                && row[table.col("model")] == model.id
+                        })
+                        .map(|row| T::from_f64(common::num(&row[table.col("z")])))
+                        .collect();
+                    assert_eq!(z.len(), 15);
+                    same(&model.cosmology, &z, Some(name));
+                }
+            }
+        }
+    };
 }
 
-#[test]
-fn fixture_lanes_equal_scalar_f32() {
-    fixture_lanes::<f32>();
-}
+fixture_lanes!(fixture_lanes_equal_scalar_f64, f64);
+fixture_lanes!(fixture_lanes_equal_scalar_f32, f32);
 
 #[test]
 fn chunk_edges() {
@@ -74,9 +72,7 @@ fn chunk_edges() {
     for n in [0, 1, 63, 64, 65, 200] {
         for model in common::models::<f64>() {
             let z: Vec<_> = (0..n).map(|i| f64::from(i) / 8.0).collect();
-            for (_, scalar, batch) in functions() {
-                compare(&model.cosmology, &z, scalar, batch);
-            }
+            same(&model.cosmology, &z, None);
         }
     }
 }
@@ -93,9 +89,7 @@ fn edges<T: Float>(tiny: T, huge: T) {
         -T::ZERO,
     ];
     for model in common::models::<T>() {
-        for (_, scalar, batch) in functions() {
-            compare(&model.cosmology, &z, scalar, batch);
-        }
+        same(&model.cosmology, &z, None);
     }
     let bounce = Cosmology::new(
         T::from_f64(70.0),
@@ -106,9 +100,7 @@ fn edges<T: Float>(tiny: T, huge: T) {
     );
     assert!(bounce.is_ok());
     if let Ok(c) = bounce {
-        for (_, scalar, batch) in functions() {
-            compare(&c, &z, scalar, batch);
-        }
+        same(&c, &z, None);
     }
 }
 
@@ -122,7 +114,12 @@ fn edge_lanes() {
 fn length_mismatch() {
     let models = common::models::<f64>();
     for model in models {
-        for (_, _, batch) in functions() {
+        let functions: [Batch<f64>; 3] = [
+            e_function_batch,
+            inv_e_function_batch,
+            hubble_parameter_batch,
+        ];
+        for batch in functions {
             for (z_len, out_len) in [(0, 1), (1, 0), (65, 64), (64, 65)] {
                 let z = vec![f64::NAN; z_len];
                 let sentinel = Err(Error::NoValue {
