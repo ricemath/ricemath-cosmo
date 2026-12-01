@@ -119,7 +119,6 @@ import mpmath
 import numpy as np
 from mpmath import mp, mpf
 
-# A full run needs scipy. Import by name: the type checker has no scipy install.
 scipy = importlib.import_module("scipy")
 si = importlib.import_module("scipy.integrate")
 
