@@ -308,7 +308,7 @@ mod tests {
     }
 
     macro_rules! precision_test {
-        ($test:ident $t:ident: $model:ident $($f:ident = $core:ident)*) => {
+        ($test:ident $t:ident: $model:ident, $e:ident; $($f:ident = $core:ident)*) => {
             #[test]
             fn $test() {
                 const P: RmCosmoParams<$t> = RmCosmoParams {
@@ -354,7 +354,7 @@ mod tests {
                         (RmCosmoParams { dark_energy: 3, ..P }, 1.0, "dark_energy"),
                         (P, -1.0, "z"),
                     ] {
-                        assert_eq!(rm_cosmo_e_function_of!($t)(&p, z, &mut out), 1);
+                        assert_eq!($e(&p, z, &mut out), 1);
                         let (status, got, reason) = last();
                         assert_eq!((status, got.as_str(), reason.is_empty()), (1, name, false));
                     }
@@ -363,7 +363,7 @@ mod tests {
                     let Err(Error::NoValue { reason }) = e_function(&build(&p).unwrap(), 1.0) else {
                         panic!("the core gives a value");
                     };
-                    assert_eq!(rm_cosmo_e_function_of!($t)(&p, 1.0, &mut out), 2);
+                    assert_eq!($e(&p, 1.0, &mut out), 2);
                     assert_eq!(last(), (2, "".into(), reason.into()));
                     $(
                         assert_eq!($f(null(), 1.0, &mut out), 4);
@@ -387,7 +387,7 @@ mod tests {
         rm_cosmo_comoving_distance = comoving_distance
         rm_cosmo_luminosity_distance = luminosity_distance
         rm_cosmo_angular_diameter_distance = angular_diameter_distance);
-    precision_test!(single f32: rm_cosmo_model_f32
+    precision_test!(single f32: rm_cosmo_model_f32, rm_cosmo_e_function_f32;
         rm_cosmo_e_function_f32 = e_function
         rm_cosmo_inv_e_function_f32 = inv_e_function
         rm_cosmo_hubble_parameter_f32 = hubble_parameter
