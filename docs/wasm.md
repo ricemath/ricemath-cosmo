@@ -9,7 +9,20 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | 1 | Crate wasm/: call exports for the model and all 31 functions | done |
 | 2 | JavaScript wrapper wasm/js/ with types | done |
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 4 | Document, Node example, README | planned |
+| 4 | Document, Node example, README | done |
+
+## Build
+
+Run these commands from the repository root. Installing the target is an owner
+step; the gate does not install it.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo build --release --target wasm32-unknown-unknown -p ricemath-cosmo-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_cosmo_wasm.wasm`.
+No wasm-bindgen, wasm-pack, or npm is needed.
 
 ## Module ABI
 
@@ -143,6 +156,11 @@ names and unknown `darkEnergy` values throw status `STATUS.BAD_CALL` (100)
 before calling the module. A nonzero module status decodes its error record;
 a WebAssembly trap remains a trap.
 
+## Use from Node
+
+With Node 22, run an ES module from the repository root. Read the built module
+with `readFileSync` and pass its bytes to `load`:
+
 ```js
 import { load } from './wasm/js/cosmo.js';
 import { readFileSync } from 'node:fs';
@@ -152,6 +170,20 @@ const params = { h0: 70, om0: 0.3 };
 console.log(cosmo.f64.model(params).flat); // true
 console.log(cosmo.f64.lookbackTime(params, 0)); // 0 Gyr
 ```
+
+## Rules
+
+- One instance is for one thread. The module has no imports or host callbacks.
+- The `f32` object rounds each floating input to f32, computes in f32, and returns
+  f32 values represented as JavaScript numbers.
+- Each call builds the model from `params` again. An invalid model throws the
+  constructor's `CosmoError`, with the invalid input name in `input`.
+- Units are km/s/Mpc for the Hubble constant and parameter, Mpc for distances,
+  Gyr for times, kg/m^3 for densities, K for temperatures, and Mpc^3 for volumes.
+  The table above gives the units for angular scales and differential volume.
+- A Rust panic is a `WebAssembly.RuntimeError`.
+- `@ricemath/cosmo` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
 
 ## Tests and proof of equal bits
 
