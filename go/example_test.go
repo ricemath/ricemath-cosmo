@@ -25,6 +25,13 @@ func ExampleFlat() {
 	fmt.Printf("Ok0 = %.10g\n", c.Ok0())
 	fmt.Printf("flat = %v\n", c.IsFlat())
 	// Output:
+	// H0 = 70
+	// Om0 = 0.3
+	// Ode0 = 0.6999146809
+	// Ogamma0 = 5.043185986e-05
+	// Onu0 = 3.48871917e-05
+	// Ok0 = 0
+	// flat = true
 }
 
 func ExampleLuminosityDistance() {
@@ -41,6 +48,7 @@ func ExampleLuminosityDistance() {
 		fmt.Printf("z = %g: luminosity distance = %.10g Mpc\n", z, d)
 	}
 	// docs:end
+
 	// Output:
 }
 
@@ -54,6 +62,8 @@ func ExampleAge() {
 		fmt.Printf("z = %g: age = %.10g Gyr\n", z, t)
 	}
 	// Output:
+	// z = 0: age = 13.4616971 Gyr
+	// z = 1: age = 5.746976515 Gyr
 }
 
 func ExampleRedshiftAtLuminosityDistance() {
@@ -64,6 +74,7 @@ func ExampleRedshiftAtLuminosityDistance() {
 	}
 	fmt.Printf("redshift = %.6f\n", z)
 	// Output:
+	// redshift = 1.000074
 }
 
 func Example_errors() {
@@ -78,5 +89,6 @@ func Example_errors() {
 	_, err = cosmo.DistanceModulus(&c, 0)
 	fmt.Println(errors.Is(err, cosmo.ErrNoValue), err)
 	// docs:end
+
 	// Output:
 }
