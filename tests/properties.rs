@@ -72,8 +72,9 @@ impl<T: Float> Case<T> {
         let tolerance = relative * a.abs().max(b.abs());
         assert!(
             a.is_finite() && b.is_finite() && (a - b).abs() <= tolerance,
-            "{law}: seed={:#x}, {self:?}, lhs={a:e}, rhs={b:e}, tolerance={tolerance:e}",
-            self.seed
+            "{law}: seed={:#x}, case={}, {self:?}, lhs={a:e}, rhs={b:e}, tolerance={tolerance:e}",
+            self.seed,
+            self.index
         );
     }
 }
