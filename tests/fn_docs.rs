@@ -31,7 +31,14 @@ fn missing_sections_are_reported_at_the_function_line() {
     let output = check("pub fn probe() -> Result<(), Error> { Ok(()) }\n");
     assert!(!output.status.success());
     let message = String::from_utf8_lossy(&output.stdout);
-    for expected in ["src/probe.rs:1", "probe", "# Usage", "# Examples", "# See also", "# Errors"] {
+    for expected in [
+        "src/probe.rs:1",
+        "probe",
+        "# Usage",
+        "# Examples",
+        "# See also",
+        "# Errors",
+    ] {
         assert!(message.contains(expected), "{output:?}");
     }
     for section in ["Usage", "Examples", "See also", "Errors"] {
