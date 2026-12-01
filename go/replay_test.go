@@ -227,8 +227,6 @@ func replayZ[T Float](t *testing.T, function string, f func(string, *Cosmology[T
 }
 
 // replayModelOnly checks O and X for rows whose z and z2 fields are absent.
-//
-//nolint:unused // Shared helper for subsequent Go rows with model-only functions.
 func replayModelOnly[T Float](t *testing.T, function string, f func(string, *Cosmology[T]) T) report {
 	t.Helper()
 	r, failures := collectReplay(t, function, 0, func(id string, c *Cosmology[T], _, _ T) (T, error) { return f(id, c), nil })
@@ -236,10 +234,14 @@ func replayModelOnly[T Float](t *testing.T, function string, f func(string, *Cos
 }
 
 // replayBetween checks O, X, twins, exact zero and the z1/z2 invalid-input cases.
-//
-//nolint:unused // Shared helper for subsequent Go rows with two-redshift functions.
 func replayBetween[T Float](t *testing.T, function string, f func(string, *Cosmology[T], T, T) (T, error)) report {
 	t.Helper()
 	r, failures := collectReplay(t, function, 2, f)
 	return finishReplay(t, r, failures)
 }
+
+// Compile-time contracts keep the shared helpers available to later function rows.
+var (
+	_ func(*testing.T, string, func(string, *Cosmology[float64]) float64) report                            = replayModelOnly[float64]
+	_ func(*testing.T, string, func(string, *Cosmology[float64], float64, float64) (float64, error)) report = replayBetween[float64]
+)
