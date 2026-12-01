@@ -6,3 +6,5 @@ Read Rust formulas, property bounds, and Go replay contracts; added tests before
 Implemented logarithmic distance integrals and all seven functions with Rust check/error order; retrying tests with a writable cache.
 Confirmed new tests fail on the base with undefined distance functions; implementation is 368 lines across the four Go files.
 Focused race tests pass for both float types, all fixture counts, closed forms, precision, additivity, and ordered errors; full gate is running.
+Gate has passed fixture integrity, specs, Rust lint/tests, and validation-report comparison; no_std and binding checks continue.
+Rust std/no_std tests and documentation pass; cross-platform and binding stages are in progress. Reviewed the four Go files for check order and line budget.
