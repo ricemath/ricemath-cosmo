@@ -7,8 +7,7 @@
 //!    `[a, m]` and `[m, b]`; `err = |halves - whole|`.
 //! 2. The interval is accepted with the value `halves` when `err <= tol * |halves|`, or when
 //!    `err <= eps * |first| * (b - a) / (hi - lo)`, where `eps` is the machine epsilon and
-//!    `first` is `halves` of the full
-//!    interval `[lo, hi]`.
+//!    `first` is `halves` of the full interval `[lo, hi]`.
 //! 3. Else the two halves are examined in the same way, the left half first.
 //!
 //! `tol` is `2^-39` for `f64` and `2^-17` for `f32`. The error of `halves` is much smaller
@@ -94,6 +93,8 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
         }
         intervals += 1;
         let err = (halves - whole).abs();
+        // The absolute budget cannot assume the high-order error reduction of a smooth
+        // integrand: fractional-power endpoints can have much slower convergence.
         if err <= tol * halves.abs() || err <= T::EPSILON * first * ((b - a) / width) {
             total = total + halves;
             continue;
