@@ -162,7 +162,21 @@ def check(root: Path, quiet: bool = False) -> bool:
         r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', " ", read("src/lib.rs"), flags=re.DOTALL
     )
     if not re.search(r"#!\s*\[\s*forbid\s*\(\s*unsafe_code\s*\)\s*\]", core_source):
-        fault("src/lib.rs", "missing #![forbid(unsafe_code)]")
+        # One module may carry the one expect(unsafe_code): the crate root denies the lint.
+        expects = [
+            path.relative_to(root).as_posix()
+            for path in (root / "src").rglob("*.rs")
+            for _ in re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8"))
+        ]
+        on_simd = re.search(
+            r"expect\s*\(\s*unsafe_code\b[^\]]*\]\s*\)?\s*\]?\s*mod\s+simd\s*;", core_source
+        )
+        if not (
+            re.search(r"#!\s*\[\s*deny\s*\(\s*unsafe_code\s*\)\s*\]", core_source)
+            and expects == ["src/lib.rs"]
+            and on_simd
+        ):
+            fault("src/lib.rs", "missing #![forbid(unsafe_code)]")
     for path, expected in TEXTS.items():
         if normalized(read(path)) != normalized(expected):
             fault(path, "configuration differs from standard v1")
@@ -344,7 +358,11 @@ def self_test() -> bool:
                     ),
                 ),
                 ("src/lib.rs", lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
-                ("src/lib.rs", lambda text: text.replace("#![forbid(unsafe_code)]", "// removed")),
+                ("src/lib.rs", lambda text: text.replace("#![deny(unsafe_code)]", "// removed")),
+                (
+                    "src/batch.rs",
+                    lambda text: text + '\n#[expect(unsafe_code, reason = "probe")]\nfn probe() {}\n',
+                ),
                 (
                     "capi/Cargo.toml",
                     lambda text: text.replace("workspace = true", "workspace = false"),
