@@ -1,6 +1,9 @@
 //! Native fixture replay: dispatcher results must equal independent core calls.
 use core::error::Error as StdError;
-use ricemath_cosmo::{Error, Float};
+use ricemath_cosmo::{
+    Cosmology, Error, Float, density, distance, hubble, inverse, inverse_time, scale, time,
+    transverse, volume,
+};
 use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
 use ricemath_cosmo_wasm::{FUNCTION_NAMES, Fault, call};
 use std::collections::BTreeMap;
@@ -62,14 +65,14 @@ fn model(row: &Row<'_>) -> Result<[f64; 9], Failure> {
         n("wa")?,
     ])
 }
-fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<f64>, Error> {
+fn core_model<T: Float>(values: &[f64; 9]) -> Result<Cosmology<T>, Error> {
     let [kind, dark, h0, om0, ode0, t_cmb0, n_eff, w0, wa] = *values;
     let t = T::from_f64;
-    let c = build(&RmCosmoParams {
+    build(&RmCosmoParams {
         kind: i32::from(kind != 0.0),
         dark_energy: if dark == 0.0 {
             0
-        } else if dark == 1.0 {
+        } else if dark.to_bits() == 1.0_f64.to_bits() {
             1
         } else {
             2
@@ -81,7 +84,11 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
         n_eff: t(n_eff),
         w0: t(w0),
         wa: t(wa),
-    })?;
+    })
+}
+fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<f64>, Error> {
+    let c = core_model::<T>(values)?;
+    let t = T::from_f64;
     if name == "model" {
         let m = model_of(&c);
         let mut out = vec![m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0]
@@ -94,53 +101,39 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
     let z = t(extra.first().copied().unwrap_or(0.0));
     let z2 = t(extra.get(1).copied().unwrap_or(0.0));
     let value = match name {
-        "age" => ricemath_cosmo::time::age(&c, z),
-        "hubble_time" => Ok(ricemath_cosmo::time::hubble_time(&c)),
-        "lookback_time" => ricemath_cosmo::time::lookback_time(&c, z),
-        "angular_diameter_distance" => ricemath_cosmo::distance::angular_diameter_distance(&c, z),
-        "comoving_distance" => ricemath_cosmo::distance::comoving_distance(&c, z),
-        "luminosity_distance" => ricemath_cosmo::distance::luminosity_distance(&c, z),
+        "age" => time::age(&c, z),
+        "hubble_time" => Ok(time::hubble_time(&c)),
+        "lookback_time" => time::lookback_time(&c, z),
+        "angular_diameter_distance" => distance::angular_diameter_distance(&c, z),
+        "comoving_distance" => distance::comoving_distance(&c, z),
+        "luminosity_distance" => distance::luminosity_distance(&c, z),
         "angular_diameter_distance_between" => {
-            ricemath_cosmo::transverse::angular_diameter_distance_between(&c, z, z2)
+            transverse::angular_diameter_distance_between(&c, z, z2)
         }
-        "comoving_distance_between" => {
-            ricemath_cosmo::transverse::comoving_distance_between(&c, z, z2)
-        }
-        "hubble_distance" => Ok(ricemath_cosmo::transverse::hubble_distance(&c)),
-        "transverse_comoving_distance" => {
-            ricemath_cosmo::transverse::transverse_comoving_distance(&c, z)
-        }
-        "comoving_kpc_per_arcmin" => ricemath_cosmo::scale::comoving_kpc_per_arcmin(&c, z),
-        "distance_modulus" => ricemath_cosmo::scale::distance_modulus(&c, z),
-        "proper_kpc_per_arcmin" => ricemath_cosmo::scale::proper_kpc_per_arcmin(&c, z),
-        "comoving_volume" => ricemath_cosmo::volume::comoving_volume(&c, z),
-        "differential_comoving_volume" => {
-            ricemath_cosmo::volume::differential_comoving_volume(&c, z)
-        }
-        "critical_density" => ricemath_cosmo::density::critical_density(&c, z),
-        "dark_energy_density_scale" => ricemath_cosmo::density::dark_energy_density_scale(&c, z),
-        "dark_energy_w" => ricemath_cosmo::density::dark_energy_w(&c, z),
-        "omega_curvature" => ricemath_cosmo::density::omega_curvature(&c, z),
-        "omega_dark_energy" => ricemath_cosmo::density::omega_dark_energy(&c, z),
-        "omega_matter" => ricemath_cosmo::density::omega_matter(&c, z),
-        "omega_neutrino" => ricemath_cosmo::density::omega_neutrino(&c, z),
-        "omega_photon" => ricemath_cosmo::density::omega_photon(&c, z),
-        "e_function" => ricemath_cosmo::hubble::e_function(&c, z),
-        "hubble_parameter" => ricemath_cosmo::hubble::hubble_parameter(&c, z),
-        "inv_e_function" => ricemath_cosmo::hubble::inv_e_function(&c, z),
-        "redshift_at_age" => ricemath_cosmo::inverse_time::redshift_at_age(&c, z),
-        "redshift_at_lookback_time" => {
-            ricemath_cosmo::inverse_time::redshift_at_lookback_time(&c, z)
-        }
-        "redshift_at_comoving_distance" => {
-            ricemath_cosmo::inverse::redshift_at_comoving_distance(&c, z)
-        }
-        "redshift_at_distance_modulus" => {
-            ricemath_cosmo::inverse::redshift_at_distance_modulus(&c, z)
-        }
-        "redshift_at_luminosity_distance" => {
-            ricemath_cosmo::inverse::redshift_at_luminosity_distance(&c, z)
-        }
+        "comoving_distance_between" => transverse::comoving_distance_between(&c, z, z2),
+        "hubble_distance" => Ok(transverse::hubble_distance(&c)),
+        "transverse_comoving_distance" => transverse::transverse_comoving_distance(&c, z),
+        "comoving_kpc_per_arcmin" => scale::comoving_kpc_per_arcmin(&c, z),
+        "distance_modulus" => scale::distance_modulus(&c, z),
+        "proper_kpc_per_arcmin" => scale::proper_kpc_per_arcmin(&c, z),
+        "comoving_volume" => volume::comoving_volume(&c, z),
+        "differential_comoving_volume" => volume::differential_comoving_volume(&c, z),
+        "critical_density" => density::critical_density(&c, z),
+        "dark_energy_density_scale" => density::dark_energy_density_scale(&c, z),
+        "dark_energy_w" => density::dark_energy_w(&c, z),
+        "omega_curvature" => density::omega_curvature(&c, z),
+        "omega_dark_energy" => density::omega_dark_energy(&c, z),
+        "omega_matter" => density::omega_matter(&c, z),
+        "omega_neutrino" => density::omega_neutrino(&c, z),
+        "omega_photon" => density::omega_photon(&c, z),
+        "e_function" => hubble::e_function(&c, z),
+        "hubble_parameter" => hubble::hubble_parameter(&c, z),
+        "inv_e_function" => hubble::inv_e_function(&c, z),
+        "redshift_at_age" => inverse_time::redshift_at_age(&c, z),
+        "redshift_at_lookback_time" => inverse_time::redshift_at_lookback_time(&c, z),
+        "redshift_at_comoving_distance" => inverse::redshift_at_comoving_distance(&c, z),
+        "redshift_at_distance_modulus" => inverse::redshift_at_distance_modulus(&c, z),
+        "redshift_at_luminosity_distance" => inverse::redshift_at_luminosity_distance(&c, z),
         _ => {
             return Err(Error::InvalidInput {
                 name: "function",
@@ -156,6 +149,20 @@ fn hex(values: &[f64]) -> String {
         .map(|v| format!("{:016x}", v.to_bits()))
         .collect::<Vec<_>>()
         .join(",")
+}
+fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
+    let keys: &[&str] = if file.starts_with("models") {
+        &[]
+    } else if file.starts_with("inverse") {
+        &["value"]
+    } else {
+        &["z", "z2"]
+    };
+    keys.iter()
+        .map(|key| field(row, key))
+        .filter(|v| !matches!(v, Ok("-")))
+        .map(|v| number(v?))
+        .collect()
 }
 fn replay<T: Float>(files: [(&str, &str); 3], expected: usize) -> Result<usize, Failure> {
     let precision = if T::MANTISSA_DIGITS == 53 {
@@ -183,19 +190,7 @@ fn replay<T: Float>(files: [(&str, &str); 3], expected: usize) -> Result<usize, 
             if is_model {
                 models.insert(field(&row, "id")?, values);
             }
-            let mut extra = Vec::new();
-            for key in if file.starts_with("inverse") {
-                &["value"][..]
-            } else if is_model {
-                &[][..]
-            } else {
-                &["z", "z2"][..]
-            } {
-                let value = field(&row, key)?;
-                if value != "-" {
-                    extra.push(number(value)?);
-                }
-            }
+            let extra = extra_args(file, &row)?;
             let function = FUNCTION_NAMES
                 .iter()
                 .position(|n| n.to_bytes() == name.as_bytes())
@@ -246,38 +241,12 @@ fn replay<T: Float>(files: [(&str, &str); 3], expected: usize) -> Result<usize, 
     Ok(count)
 }
 fn main() -> Result<(), Failure> {
-    let a = replay::<f64>(
-        [
-            (
-                "models.tsv",
-                include_str!("../../tests/fixtures/models.tsv"),
-            ),
-            (
-                "values.tsv",
-                include_str!("../../tests/fixtures/values.tsv"),
-            ),
-            (
-                "inverse.tsv",
-                include_str!("../../tests/fixtures/inverse.tsv"),
-            ),
-        ],
-        8731,
-    )?;
+    macro_rules! fixtures {
+        ($($name:literal),+) => { [$(($name, include_str!(concat!("../../tests/fixtures/", $name)))),+] };
+    }
+    let a = replay::<f64>(fixtures!("models.tsv", "values.tsv", "inverse.tsv"), 8731)?;
     let b = replay::<f32>(
-        [
-            (
-                "models_f32.tsv",
-                include_str!("../../tests/fixtures/models_f32.tsv"),
-            ),
-            (
-                "values_f32.tsv",
-                include_str!("../../tests/fixtures/values_f32.tsv"),
-            ),
-            (
-                "inverse_f32.tsv",
-                include_str!("../../tests/fixtures/inverse_f32.tsv"),
-            ),
-        ],
+        fixtures!("models_f32.tsv", "values_f32.tsv", "inverse_f32.tsv"),
         8721,
     )?;
     writeln!(io::stdout(), "END {}", a + b)?;
