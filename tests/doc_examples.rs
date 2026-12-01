@@ -101,3 +101,102 @@ fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn std::error::
     }
     Ok(())
 }
+
+// Given a checked model, when the guide example runs, then quantities print and edge checks pass.
+#[test]
+fn hubble_expansion_and_density_parameters_block_1() -> Result<(), Box<dyn std::error::Error>> {
+    use ricemath_cosmo::{
+        Cosmology, DarkEnergy, Radiation, critical_density, e_function, hubble_parameter,
+        omega_matter,
+    };
+    use std::io::Write;
+    let model = Cosmology::flat(
+        70.0_f64,
+        0.3,
+        DarkEnergy::Lambda,
+        Radiation::new(2.725, 3.046),
+    )?;
+    let z = 1.0; // dimensionless; H0 above is in km/s/Mpc, temperature in K
+    writeln!(
+        std::io::stdout(),
+        "E={} H={} km/s/Mpc Omega_m={} rho_c={} kg/m^3",
+        e_function(&model, z)?,
+        hubble_parameter(&model, z)?,
+        omega_matter(&model, z)?,
+        critical_density(&model, z)?
+    )?;
+    assert_eq!(e_function(&model, 0.0)?, 1.0);
+    Ok::<(), Box<dyn std::error::Error>>(())
+}
+
+// Given a checked model, when the guide example runs, then quantities print and edge checks pass.
+#[test]
+fn cosmological_distances_from_redshift_block_1() -> Result<(), Box<dyn std::error::Error>> {
+    use ricemath_cosmo::{
+        Cosmology, DarkEnergy, Radiation, angular_diameter_distance,
+        angular_diameter_distance_between, comoving_distance, luminosity_distance,
+        transverse_comoving_distance,
+    };
+    use std::io::Write;
+    let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    let z = 1.0; // dimensionless; H0 above is in km/s/Mpc
+    writeln!(
+        std::io::stdout(),
+        "D_C={} Mpc D_M={} Mpc D_L={} Mpc D_A={} Mpc D_A12={} Mpc",
+        comoving_distance(&model, z)?,
+        transverse_comoving_distance(&model, z)?,
+        luminosity_distance(&model, z)?,
+        angular_diameter_distance(&model, z)?,
+        angular_diameter_distance_between(&model, z, 2.0)?
+    )?;
+    assert_eq!(comoving_distance(&model, 0.0)?, 0.0);
+    Ok::<(), Box<dyn std::error::Error>>(())
+}
+
+// Given a checked model, when the guide example runs, then quantities print and edge checks pass.
+#[test]
+fn distance_modulus_and_angular_scale_block_1() -> Result<(), Box<dyn std::error::Error>> {
+    use ricemath_cosmo::{
+        Cosmology, DarkEnergy, Error, Radiation, comoving_kpc_per_arcmin, distance_modulus,
+        proper_kpc_per_arcmin,
+    };
+    use std::io::Write;
+    let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    let z = 1.0; // dimensionless; H0 above is in km/s/Mpc
+    writeln!(
+        std::io::stdout(),
+        "m-M={} mag proper={} kpc/arcmin comoving={} kpc/arcmin",
+        distance_modulus(&model, z)?,
+        proper_kpc_per_arcmin(&model, z)?,
+        comoving_kpc_per_arcmin(&model, z)?
+    )?;
+    assert!(matches!(
+        distance_modulus(&model, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert_eq!(proper_kpc_per_arcmin(&model, 0.0)?, 0.0);
+    Ok::<(), Box<dyn std::error::Error>>(())
+}
+
+// Given a checked model, when the guide example runs, then quantities print and edge checks pass.
+#[test]
+fn comoving_volume_from_redshift_block_1() -> Result<(), Box<dyn std::error::Error>> {
+    use ricemath_cosmo::{
+        Cosmology, DarkEnergy, Error, Radiation, comoving_volume, differential_comoving_volume,
+    };
+    use std::io::Write;
+    let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    let z = 1.0; // dimensionless; H0 above is in km/s/Mpc
+    writeln!(
+        std::io::stdout(),
+        "V={} Mpc^3 dV/(dz dOmega)={} Mpc^3/sr",
+        comoving_volume(&model, z)?,
+        differential_comoving_volume(&model, z)?
+    )?;
+    assert_eq!(comoving_volume(&model, 0.0)?, 0.0);
+    assert!(matches!(
+        comoving_volume(&model, -1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    Ok::<(), Box<dyn std::error::Error>>(())
+}
