@@ -6,6 +6,7 @@ import "math"
 // wrappers use different algorithms from libm, computing float32 in float64;
 // results agree with Rust within fixture tolerances, not bit for bit.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -19,6 +20,7 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
@@ -46,12 +48,14 @@ func checkFinite[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkPositive[T Float](name string, v T) error {
 	if !isFinite(v) || v <= 0 {
 		return &InvalidInputError{Name: name, Reason: "must be finite and greater than 0"}
 	}
 	return nil
 }
+
 func checkNonNegative[T Float](name string, v T) error {
 	if !isFinite(v) || v < 0 {
 		return &InvalidInputError{Name: name, Reason: "must be finite and at least 0"}

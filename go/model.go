@@ -11,16 +11,10 @@ const (
 )
 
 func (k DarkEnergyKind) String() string {
-	switch k {
-	case DarkEnergyLambda:
-		return "Lambda"
-	case DarkEnergyConstantW:
-		return "ConstantW"
-	case DarkEnergyW0Wa:
-		return "W0Wa"
-	default:
+	if k < DarkEnergyLambda || k > DarkEnergyW0Wa {
 		return "unknown"
 	}
+	return [...]string{"Lambda", "ConstantW", "W0Wa"}[k]
 }
 
 // DarkEnergy specifies a cosmological constant, constant w, or w(a) = w0 + wa(1-a).
@@ -102,7 +96,7 @@ func Flat[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (Cosmology[T],
 		return Cosmology[T]{}, err
 	}
 	ode := 1 - om0 - (og + on)
-	if ode != ode || ode < 0 {
+	if !(ode >= 0) {
 		return Cosmology[T]{}, &InvalidInputError{Name: "om0", Reason: "flat model: om0 plus the radiation density must be at most 1"}
 	}
 	return Cosmology[T]{h0: h0, om0: om0, ode0: ode, ogamma0: og, onu0: on, darkEnergy: de, radiation: rad, flat: true}, nil
@@ -160,9 +154,10 @@ func (c *Cosmology[T]) darkEnergyTerm(a T) T {
 	case DarkEnergyW0Wa:
 		return powf(a, 1-T(3*(c.darkEnergy.W0+c.darkEnergy.Wa))) * exp(-3*c.darkEnergy.Wa*(1-a))
 	default:
-		return T(0) / T(0)
+		panic("invalid dark energy kind")
 	}
 }
+
 func (c *Cosmology[T]) scaledE2(a T) T {
 	p := c.Or0() + T(a*(c.om0+T(a*c.ok0)))
 	if c.ode0 == 0 {
