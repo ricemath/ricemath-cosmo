@@ -29,41 +29,57 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
     expect(ls == 0 && err.status == status && strcmp(err.name, name) == 0, tag, label);
 }
 
-#define CALL_Z(T, fn, p, tag, label)                                       \
-    do {                                                                   \
-        T out_ = (T)-123;                                                  \
-        int32_t st_ = (fn)(&(p), (T)1, &out_);                             \
-        expect(st_ == 0 && isfinite(out_), (tag), (label));                \
-    } while (0)
+/* Keep each API call in a typed helper so macro expansion does not multiply
+ * the control flow of the smoke-test driver. */
+#define DEFINE_CALLS(T, PS)                                                \
+    static void call_z_##T(int32_t (*fn)(const PS *, T, T *),               \
+                          const PS *p, const char *tag, const char *label)  \
+    {                                                                      \
+        T out = (T)-123;                                                    \
+        int32_t st = fn(p, (T)1, &out);                                     \
+        expect(st == 0 && isfinite(out), tag, label);                        \
+    }                                                                      \
+    static void call_bare_##T(int32_t (*fn)(const PS *, T *),               \
+                             const PS *p, const char *tag, const char *label) \
+    {                                                                      \
+        T out = (T)-123;                                                    \
+        int32_t st = fn(p, &out);                                           \
+        expect(st == 0 && isfinite(out), tag, label);                        \
+    }                                                                      \
+    static void call_pair_##T(int32_t (*fn)(const PS *, T, T, T *),         \
+                             const PS *p, T a, T b,                        \
+                             const char *tag, const char *label)            \
+    {                                                                      \
+        T out = (T)-123;                                                    \
+        int32_t st = fn(p, a, b, &out);                                     \
+        expect(st == 0 && isfinite(out), tag, label);                        \
+    }                                                                      \
+    static void call_inv_##T(int32_t (*fwd)(const PS *, T, T *),            \
+                            int32_t (*inv)(const PS *, T, T *),            \
+                            const PS *p, double tol,                       \
+                            const char *tag, const char *label)            \
+    {                                                                      \
+        T value = (T)-123;                                                  \
+        T back = (T)-123;                                                   \
+        int32_t stf = fwd(p, (T)1, &value);                                 \
+        int32_t sti = inv(p, value, &back);                                 \
+        expect(stf == 0 && sti == 0 && isfinite(back)                        \
+                   && fabs((double)back - 1.0) <= tol, tag, label);         \
+    }
 
-#define CALL_BARE(T, fn, p, tag, label)                                    \
-    do {                                                                   \
-        T out_ = (T)-123;                                                  \
-        int32_t st_ = (fn)(&(p), &out_);                                   \
-        expect(st_ == 0 && isfinite(out_), (tag), (label));                \
-    } while (0)
+DEFINE_CALLS(double, rm_cosmo_params)
+DEFINE_CALLS(float, rm_cosmo_params_f32)
 
-#define CALL_PAIR(T, fn, p, a, b, tag, label)                              \
-    do {                                                                   \
-        T out_ = (T)-123;                                                  \
-        int32_t st_ = (fn)(&(p), (T)(a), (T)(b), &out_);                   \
-        expect(st_ == 0 && isfinite(out_), (tag), (label));                \
-    } while (0)
-
-#define CALL_INV(T, fwd, inv, p, tol, tag, label)                          \
-    do {                                                                   \
-        T fwd_ = (T)-123;                                                  \
-        T back_ = (T)-123;                                                 \
-        int32_t stf_ = (fwd)(&(p), (T)1, &fwd_);                           \
-        int32_t sti_ = (inv)(&(p), fwd_, &back_);                          \
-        expect(stf_ == 0 && sti_ == 0 && isfinite(back_)                   \
-                   && fabs((double)back_ - 1.0) <= (double)(tol),          \
-            (tag), (label));                                               \
-    } while (0)
+#define CALL_Z(T, fn, p, tag, label) call_z_##T(fn, &(p), tag, label)
+#define CALL_BARE(T, fn, p, tag, label) call_bare_##T(fn, &(p), tag, label)
+#define CALL_PAIR(T, fn, p, a, b, tag, label) \
+    call_pair_##T(fn, &(p), (T)(a), (T)(b), tag, label)
+#define CALL_INV(T, fwd, inv, p, tol, tag, label) \
+    call_inv_##T(fwd, inv, &(p), (double)(tol), tag, label)
 
 /* The checks of one numeric type. SX is empty for f64 and _f32 for f32. */
 #define CHECK_TYPE(T, PS, VS, SX, REL, ITOL, SP, OK, SV, OF, TAG)          \
-    do {                                                                   \
+    static void check_type_##T(void) {                                      \
         PS p = {0, 0, 0, 0, 0, 0, 0, 0, 0};                                \
         VS mv;                                                             \
         T out;                                                             \
@@ -154,7 +170,10 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
         st = rm_cosmo_e_function##SX(&p, (T)1, &out);                      \
         expect(st == 0, TAG, "status 0 call");                             \
         expect_error(0, "", TAG, "record after ok");                       \
-    } while (0)
+    }
+
+CHECK_TYPE(double, rm_cosmo_params, rm_cosmo_model_values, , 1e-12, 1e-9, 64, 56, 64, 56, "f64")
+CHECK_TYPE(float, rm_cosmo_params_f32, rm_cosmo_model_values_f32, _f32, 1e-6, 1e-3, 36, 28, 32, 28, "f32")
 
 static void check_names(void)
 {
@@ -188,8 +207,8 @@ int main(void)
     expect(offsetof(rm_cosmo_error, status) == (size_t)0, "error", "offset status");
     expect(offsetof(rm_cosmo_error, name) == (size_t)4, "error", "offset name");
     expect(offsetof(rm_cosmo_error, reason) == (size_t)32, "error", "offset reason");
-    CHECK_TYPE(double, rm_cosmo_params, rm_cosmo_model_values, , 1e-12, 1e-9, 64, 56, 64, 56, "f64");
-    CHECK_TYPE(float, rm_cosmo_params_f32, rm_cosmo_model_values_f32, _f32, 1e-6, 1e-3, 36, 28, 32, 28, "f32");
+    check_type_double();
+    check_type_float();
     printf("%d checks\n", checks);
     return failed ? 1 : 0;
 }
