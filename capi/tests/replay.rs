@@ -173,17 +173,17 @@ macro_rules! impl_dispatch {
                 unsafe { $model(p, out) }
             }
             fn dispatch(name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
-                z: Option<Self>, z2: Option<Self>, out: &mut Self) -> (Result<Self, Error>, i32) {
+                z: Option<Self>, z2: Option<Self>, out: &mut Self) -> Checked<(Result<Self, Error>, i32)> {
                 match name {
                     $(stringify!($function) => {
                         assert_eq!((z.is_some(), z2.is_some()), impl_dispatch!(@shape $($arg),*));
-                        $(let $arg = impl_dispatch!(@arg $arg, z, z2).expect("required redshift");)*
+                        $(let $arg = impl_dispatch!(@arg $arg, z, z2).ok_or("required redshift")?;)*
                         let core = core_result!($mode, ricemath_cosmo::$module::$function(c, $($arg),*));
                         // SAFETY: params and out refer to live values of the correct types.
                         let status = unsafe { $c(p, $($arg,)* out) };
-                        (core, status)
+                        Ok((core, status))
                     },)*
-                    _ => panic!("unknown function {name}"),
+                    _ => Err(format!("unknown function {name}")),
                 }
             }
         }
@@ -253,86 +253,112 @@ fn marker<T: Abi>() -> RmCosmoModelValues<T> {
     }
 }
 
-fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
-    let start = Instant::now();
+type Models<T> = BTreeMap<&'static str, (RmCosmoParams<T>, Cosmology<T>)>;
+
+fn check_valid<T: Abi>(
+    id: &str,
+    c: &Cosmology<T>,
+    d: &Cosmology<T>,
+    out: &RmCosmoModelValues<T>,
+    status: i32,
+) {
+    assert_eq!(c, d, "{id}: constructors");
+    assert_eq!(status, RM_COSMO_OK, "{id}");
+    let getters = RmCosmoModelValues {
+        h0: d.h0(),
+        om0: d.om0(),
+        ode0: d.ode0(),
+        ogamma0: d.ogamma0(),
+        onu0: d.onu0(),
+        or0: d.or0(),
+        ok0: d.ok0(),
+        flat: i32::from(d.is_flat()),
+    };
+    assert_eq!(model_bits(&model_of(c)), model_bits(&getters), "{id}");
+    assert_eq!(model_bits(out), model_bits(&getters), "{id}");
+}
+
+fn check_invalid<T: Abi>(
+    id: &str,
+    expected_name: &str,
+    (e, d): (&Error, &Error),
+    out: &RmCosmoModelValues<T>,
+    status: i32,
+) {
+    assert_eq!(error_record(e), error_record(d), "{id}");
+    assert_eq!(status, error_status(e), "{id}");
+    assert_eq!(status, RM_COSMO_INVALID_INPUT, "{id}");
+    assert_eq!(model_bits(out), model_bits(&marker::<T>()), "{id}");
+    let record = last_error();
+    assert_eq!(record, error_record(e), "{id}");
+    assert_eq!(record_name(&record), expected_name, "{id}");
+}
+
+fn check_models<T: Abi>(models: &Table) -> Checked<Models<T>> {
     let mut by_id = BTreeMap::new();
     let (mut good, mut bad) = (0, 0);
     for row in &models.rows {
-        let id = models.get(row, "id");
-        let p = params::<T>(&models, row);
+        let id = models.get(row, "id")?;
+        let expected = models.get(row, "error")?;
+        let p = params::<T>(models, row)?;
         let core = build(&p);
-        let independent = direct::<T>(&models, row);
+        let independent = direct::<T>(models, row)?;
         let mut out = marker();
         let status = T::model(&p, &mut out);
         match (core, independent) {
             (Ok(c), Ok(d)) => {
-                assert_eq!(c, d, "{} {id}: constructors", models.name);
-                assert_eq!(models.get(row, "error"), "-", "{id}");
-                assert_eq!(status, RM_COSMO_OK, "{id}");
-                let getters = RmCosmoModelValues {
-                    h0: d.h0(),
-                    om0: d.om0(),
-                    ode0: d.ode0(),
-                    ogamma0: d.ogamma0(),
-                    onu0: d.onu0(),
-                    or0: d.or0(),
-                    ok0: d.ok0(),
-                    flat: i32::from(d.is_flat()),
-                };
-                assert_eq!(model_bits(&model_of(&c)), model_bits(&getters), "{id}");
-                assert_eq!(model_bits(&out), model_bits(&getters), "{id}");
+                assert_eq!(expected, "-", "{id}");
+                check_valid(id, &c, &d, &out, status);
                 assert!(by_id.insert(id, (p, c)).is_none(), "duplicate {id}");
                 good += 1;
             }
             (Err(e), Err(d)) => {
-                assert_eq!(error_record(&e), error_record(&d), "{id}");
-                assert_eq!(status, error_status(&e), "{id}");
-                assert_eq!(status, RM_COSMO_INVALID_INPUT, "{id}");
-                assert_eq!(model_bits(&out), model_bits(&marker::<T>()), "{id}");
-                let record = last_error();
-                assert_eq!(record, error_record(&e), "{id}");
-                let name: String = record
-                    .name
-                    .iter()
-                    .take_while(|&&v| v != 0)
-                    .map(|&v| char::from(v as u8))
-                    .collect();
-                assert_eq!(name, models.get(row, "error"), "{id}");
+                check_invalid::<T>(id, expected, (&e, &d), &out, status);
                 bad += 1;
             }
-            _ => panic!("{} {id}: constructors disagree", models.name),
+            _ => return Err(format!("{} {id}: constructors disagree", models.name)),
         }
     }
-    println!(
-        "{}: {} rows, {good} valid, {bad} invalid",
-        models.name,
-        models.rows.len()
-    );
     assert_eq!((models.rows.len(), good, bad), (44, 24, 20));
+    Ok(by_id)
+}
 
-    let mut counts: BTreeMap<_, usize> = FUNCTIONS.iter().map(|&f| (f, 0)).collect();
+/// True when the C result has the bits of the core result, or the same error.
+fn row_matches<T: Abi>(core: &Result<T, Error>, status: i32, out: T) -> bool {
+    match core {
+        Ok(v) => status == RM_COSMO_OK && out.bits() == v.bits(),
+        Err(e) => {
+            status == error_status(e)
+                && out.bits() == T::from_f64(-12345.5).bits()
+                && last_error() == error_record(e)
+        }
+    }
+}
+
+/// Replays each value row; returns the rows per function and the number of error rows.
+fn check_values<T: Abi>(
+    values: &Table,
+    by_id: &Models<T>,
+) -> Checked<(BTreeMap<&'static str, usize>, usize)> {
+    let mut counts: BTreeMap<&'static str, usize> = FUNCTIONS.iter().map(|&f| (f, 0)).collect();
     assert_eq!(counts.len(), 26);
     let (mut errors, mut differences) = (0, 0);
     let mut failures = Vec::new();
     for row in &values.rows {
-        let function = values.get(row, "function");
-        let id = values.get(row, "model");
-        let z = values.get(row, "z");
-        let z2 = values.get(row, "z2");
-        *counts.get_mut(function).expect("known function") += 1;
-        let (p, c) = &by_id[id];
+        let function = values.get(row, "function")?;
+        let id = values.get(row, "model")?;
+        let z = values.get(row, "z")?;
+        let z2 = values.get(row, "z2")?;
+        *counts
+            .get_mut(function)
+            .ok_or_else(|| format!("unknown function {function}"))? += 1;
+        let (p, c) = by_id
+            .get(id)
+            .ok_or_else(|| format!("unknown model {id}"))?;
         let mut out = T::from_f64(-12345.5);
-        let (core, status) = T::dispatch(function, c, p, number(z), number(z2), &mut out);
-        let matches = match core {
-            Ok(v) => status == RM_COSMO_OK && out.bits() == v.bits(),
-            Err(e) => {
-                errors += 1;
-                status == error_status(&e)
-                    && out.bits() == T::from_f64(-12345.5).bits()
-                    && last_error() == error_record(&e)
-            }
-        };
-        if !matches {
+        let (core, status) = T::dispatch(function, c, p, number(z)?, number(z2)?, &mut out)?;
+        errors += usize::from(core.is_err());
+        if !row_matches(&core, status, out) {
             differences += 1;
             if failures.len() < 20 {
                 failures.push(format!(
@@ -342,24 +368,24 @@ fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
             }
         }
     }
-    println!(
-        "{}: {} rows, {} functions, {errors} errors, {:.3}s",
-        values.name,
-        values.rows.len(),
-        counts.len(),
-        start.elapsed().as_secs_f64()
-    );
     assert_eq!(
         differences,
         0,
         "C/core differences:\n{}",
         failures.join("\n")
     );
+    Ok((counts, errors))
+}
+
+fn replay<T: Abi>(models: &Table, values: &Table, expected_rows: usize) -> Checked<()> {
+    let by_id = check_models::<T>(models)?;
+    let (counts, errors) = check_values(values, &by_id)?;
     assert_eq!(values.rows.len(), expected_rows);
     assert_eq!(errors, 261, "{}", values.name);
     for (function, count) in counts {
         assert!(count > 0, "{}: missing {function}", values.name);
     }
+    Ok(())
 }
 
 #[test]
