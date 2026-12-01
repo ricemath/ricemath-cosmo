@@ -3,3 +3,5 @@ Write fixture replays and mathematical/input-order tests before implementation.
 Keep the four Go files within the line budget; leave fixtures and shared code unchanged.
 Run focused race tests and tools/gate.sh; leave git writes to the launcher.
 Read Rust formulas, property bounds, and Go replay contracts; added tests before implementation.
+Implemented logarithmic distance integrals and all seven functions with Rust check/error order; retrying tests with a writable cache.
+Confirmed new tests fail on the base with undefined distance functions; implementation is 368 lines across the four Go files.
