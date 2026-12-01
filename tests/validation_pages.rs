@@ -27,9 +27,7 @@ fn page_label(stem: &str) -> String {
     format!("docs/validation/{stem}.md")
 }
 fn require_contains(label: &str, hay: &str, line: &str) {
-    if !hay.contains(line) {
-        panic!("{label} missing line: {line}");
-    }
+    assert!(hay.contains(line), "{label} missing line: {line}");
 }
 struct Spec {
     stem: String,
@@ -289,7 +287,7 @@ fn report_line(entry: &Entry, counts: &Counts) -> String {
 }
 fn require_order(label: &str, page: &str, title: &str) {
     let mut prev = None;
-    for heading in std::iter::once(title).chain(SECTIONS) {
+    for heading in core::iter::once(title).chain(SECTIONS) {
         let pos = page.lines().position(|line| line == heading);
         match (prev, pos) {
             (_, None) => panic!("{label} missing line: {heading}"),
@@ -354,9 +352,10 @@ fn routes_are_listed() {
             require_contains(&label, &page, &format!("- {letter} = "));
             require_contains(&label, &page, what);
             require_contains(&label, &page, test);
-            if !root().join(test).is_file() {
-                panic!("{label} missing line: {test}");
-            }
+            assert!(
+                root().join(test).is_file(),
+                "{label} missing line: {test}"
+            );
         }
     }
 }
