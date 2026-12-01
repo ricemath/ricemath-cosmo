@@ -49,6 +49,7 @@ mod gauss_nodes;
 mod integrate;
 mod model;
 
+pub mod batch;
 pub mod constants;
 pub mod density;
 pub mod distance;
