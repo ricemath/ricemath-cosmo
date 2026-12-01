@@ -42,12 +42,15 @@ fn missing_sections_are_reported_at_the_function_line() {
         assert!(message.contains(expected), "{output:?}");
     }
     for section in ["Usage", "Examples", "See also", "Errors"] {
-        let source = ["Usage", "Examples", "See also", "Errors"]
-            .into_iter()
-            .filter(|heading| *heading != section)
-            .map(|heading| format!("/// # {heading}\n"))
-            .collect::<String>()
-            + "pub fn probe() -> core::result::Result<(), Error> { Ok(()) }";
+        let mut source = String::new();
+        for heading in ["Usage", "Examples", "See also", "Errors"] {
+            if heading != section {
+                source.push_str("/// # ");
+                source.push_str(heading);
+                source.push('\n');
+            }
+        }
+        source.push_str("pub fn probe() -> core::result::Result<(), Error> { Ok(()) }");
         let output = check(&source);
         assert!(!output.status.success(), "missing {section}: {output:?}");
         assert!(String::from_utf8_lossy(&output.stdout).contains(&format!("# {section}")));

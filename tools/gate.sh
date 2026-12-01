@@ -187,31 +187,35 @@ fi
 
 step "Go: staticcheck and golangci-lint"
 if have_go "Go lint"; then
-  if have staticcheck; then (
-    cd go
-    staticcheck ./...
-  ); fi
-  if have golangci-lint; then (
-    cd go
-    golangci-lint run ./...
-  ); fi
+  if have staticcheck; then
+    (
+      cd go
+      staticcheck ./...
+    )
+  fi
+  if have golangci-lint; then
+    (
+      cd go
+      golangci-lint run ./...
+    )
+  fi
 fi
 
 step "Go: tests with the race detector, benchmarks once"
 if have_go "Go tests and benchmarks"; then
   if command -v cc >/dev/null 2>&1; then
     (
-    cd go
-    CGO_ENABLED=1 go test -race -count=1 ./...
-    CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
-  )
+      cd go
+      CGO_ENABLED=1 go test -race -count=1 ./...
+      CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+    )
   else
     echo "SKIPPED: cc is not installed; Go race detector and cgo package"
     (
-    cd go
-    CGO_ENABLED=0 go test -count=1 ./...
-    CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...
-  )
+      cd go
+      CGO_ENABLED=0 go test -count=1 ./...
+      CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...
+    )
   fi
 fi
 
@@ -219,9 +223,9 @@ step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endia
 if have_go "Go cross builds"; then
   for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
     (
-    cd go
-    CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...
-  )
+      cd go
+      CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...
+    )
   done
   (
     cd go
