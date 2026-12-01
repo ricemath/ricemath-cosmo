@@ -237,11 +237,19 @@ fn model_values<T: Float>(c: &Cosmology<T>) -> Result<RmCosmoModelValues<T>, Err
 /// Makes the `f64` and the `_f32` export of one function.
 macro_rules! export {
     ($name:ident | $name32:ident => $core:ident $args:tt -> $out:ident) => {
-        export!(@one $name, f64, $core $args -> $out);
-        export!(@one $name32, f32, $core $args -> $out);
+        export!(@one $name, f64, [$core] $args -> $out; "");
+        export!(@one $name32, f32, [$core] $args -> $out; "");
     };
-    (@one $name:ident, $t:ty, $core:ident($($arg:ident),*) -> $out:ident) => {
-        #[doc = concat!("`", stringify!($core), "` of the model of `params`.")]
+    ($name:ident | $name32:ident => $module:ident::$core:ident $args:tt; $unit:literal) => {
+        export!(@one $name, f64, [ricemath_cosmo::$module::$core] $args -> Value; $unit);
+        export!(@one $name32, f32, [ricemath_cosmo::$module::$core] $args -> Value; $unit);
+    };
+    ($name:ident | $name32:ident => $module:ident::$core:ident(); infallible; $unit:literal) => {
+        export!(@one $name, f64, [|c| Ok(ricemath_cosmo::$module::$core(c))] () -> Value; $unit);
+        export!(@one $name32, f32, [|c| Ok(ricemath_cosmo::$module::$core(c))] () -> Value; $unit);
+    };
+    (@one $name:ident, $t:ty, [$core:expr] ($($arg:ident),*) -> $out:ident; $unit:literal) => {
+        #[doc = concat!("`", stringify!($core), "` of the model of `params`. ", $unit)]
         ///
         /// # Safety
         ///
@@ -253,7 +261,7 @@ macro_rules! export {
             out: *mut $out<$t>,
         ) -> i32 {
             // SAFETY: the caller's contract for both pointers is that of `call`.
-            unsafe { call(params, out, |p| $core(&build(p)?, $($arg),*)) }
+            unsafe { call(params, out, |p| ($core)(&build(p)?, $($arg),*)) }
         }
     };
 }
@@ -265,6 +273,32 @@ export!(rm_cosmo_hubble_parameter | rm_cosmo_hubble_parameter_f32 => hubble_para
 export!(rm_cosmo_comoving_distance | rm_cosmo_comoving_distance_f32 => comoving_distance(z) -> Value);
 export!(rm_cosmo_luminosity_distance | rm_cosmo_luminosity_distance_f32 => luminosity_distance(z) -> Value);
 export!(rm_cosmo_angular_diameter_distance | rm_cosmo_angular_diameter_distance_f32 => angular_diameter_distance(z) -> Value);
+
+export!(rm_cosmo_omega_matter | rm_cosmo_omega_matter_f32 => density::omega_matter(z); "Dimensionless.");
+export!(rm_cosmo_omega_dark_energy | rm_cosmo_omega_dark_energy_f32 => density::omega_dark_energy(z); "Dimensionless.");
+export!(rm_cosmo_omega_photon | rm_cosmo_omega_photon_f32 => density::omega_photon(z); "Dimensionless.");
+export!(rm_cosmo_omega_neutrino | rm_cosmo_omega_neutrino_f32 => density::omega_neutrino(z); "Dimensionless.");
+export!(rm_cosmo_omega_curvature | rm_cosmo_omega_curvature_f32 => density::omega_curvature(z); "Dimensionless.");
+export!(rm_cosmo_dark_energy_density_scale | rm_cosmo_dark_energy_density_scale_f32 => density::dark_energy_density_scale(z); "Dimensionless.");
+export!(rm_cosmo_dark_energy_w | rm_cosmo_dark_energy_w_f32 => density::dark_energy_w(z); "Dimensionless.");
+export!(rm_cosmo_critical_density | rm_cosmo_critical_density_f32 => density::critical_density(z); "Result in kg/m^3.");
+export!(rm_cosmo_lookback_time | rm_cosmo_lookback_time_f32 => time::lookback_time(z); "Result in Gyr.");
+export!(rm_cosmo_age | rm_cosmo_age_f32 => time::age(z); "Result in Gyr.");
+export!(rm_cosmo_transverse_comoving_distance | rm_cosmo_transverse_comoving_distance_f32 => transverse::transverse_comoving_distance(z); "Result in Mpc.");
+export!(rm_cosmo_comoving_volume | rm_cosmo_comoving_volume_f32 => volume::comoving_volume(z); "Result in Mpc^3.");
+export!(rm_cosmo_differential_comoving_volume | rm_cosmo_differential_comoving_volume_f32 => volume::differential_comoving_volume(z); "Result in Mpc^3 per unit redshift per steradian.");
+export!(rm_cosmo_distance_modulus | rm_cosmo_distance_modulus_f32 => scale::distance_modulus(z); "Result in magnitudes.");
+export!(rm_cosmo_proper_kpc_per_arcmin | rm_cosmo_proper_kpc_per_arcmin_f32 => scale::proper_kpc_per_arcmin(z); "Result in kpc per arcminute.");
+export!(rm_cosmo_comoving_kpc_per_arcmin | rm_cosmo_comoving_kpc_per_arcmin_f32 => scale::comoving_kpc_per_arcmin(z); "Result in kpc per arcminute.");
+export!(rm_cosmo_hubble_time | rm_cosmo_hubble_time_f32 => time::hubble_time(); infallible; "Result in Gyr.");
+export!(rm_cosmo_hubble_distance | rm_cosmo_hubble_distance_f32 => transverse::hubble_distance(); infallible; "Result in Mpc.");
+export!(rm_cosmo_comoving_distance_between | rm_cosmo_comoving_distance_between_f32 => transverse::comoving_distance_between(z1, z2); "Result in Mpc.");
+export!(rm_cosmo_angular_diameter_distance_between | rm_cosmo_angular_diameter_distance_between_f32 => transverse::angular_diameter_distance_between(z1, z2); "Result in Mpc.");
+export!(rm_cosmo_redshift_at_comoving_distance | rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance(value); "Dimensionless redshift; input in Mpc.");
+export!(rm_cosmo_redshift_at_luminosity_distance | rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance(value); "Dimensionless redshift; input in Mpc.");
+export!(rm_cosmo_redshift_at_distance_modulus | rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus(value); "Dimensionless redshift; input in magnitudes.");
+export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time(value); "Dimensionless redshift; input in Gyr.");
+export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
 
 /// Copies the record of the last model or value function of this thread, and does not change it.
 ///
@@ -497,7 +531,6 @@ mod tests {
     precision_tests!(single f32: rm_cosmo_model_f32 rm_cosmo_e_function_f32
         rm_cosmo_inv_e_function_f32 rm_cosmo_hubble_parameter_f32 rm_cosmo_comoving_distance_f32
         rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32);
-
 
     macro_rules! remaining_tests {
         ($module:ident $t:ident;
