@@ -1,0 +1,7 @@
+# COSMO-C-LIBRARY-5 inverse replay and thread test
+
+Intent: replay inverse.tsv and inverse_f32.tsv through the C inverse functions with equal bits, add C input-check tests, and prove the error record is per-thread.
+
+Plan: read capi replay.rs, lib.rs and tests/common replay_inverse; add inverse replay and input checks in capi/tests/replay.rs; add capi/tests/threads.rs; if threads leak, fix only capi/src/lib.rs; try a wrong redshift_at_age call then restore it; run the two tests and tools/gate.sh.
+
+Limits: tests only unless C differs from core; no fixture edits; no src/ edits; no commit from this session.
