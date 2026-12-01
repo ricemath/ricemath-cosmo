@@ -35,17 +35,46 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The lane kernel currently in use.
+///
+/// # Usage
+///
+/// Use for diagnostics to identify the lane kernel selected for batch calls.
+/// There are no inputs or units. The name depends on the runtime and build target;
+/// use the batch functions to compute values rather than branching on this name.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::batch::batch_kernel;
+/// assert!(!batch_kernel().is_empty());
+/// ```
+///
+/// # See also
+///
+/// [`e_function_batch`] computes expansion lanes; [`hubble_parameter_batch`] computes rates.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     crate::simd::kernel_name()
 }
 
 /// Compute [`crate::e_function`] for each redshift, preserving its exact bits and errors.
-/// Empty slices succeed. Storage is bounded by [`BATCH_CHUNK`]; no allocation is used.
+///
+/// # Usage
+///
+/// Use to evaluate dimensionless `E(z)` for many redshifts in one checked model `c`;
+/// use [`crate::e_function`] for one redshift. Each `z` is dimensionless, finite and
+/// at least 0; `out` must have the same length. Empty slices succeed, without allocation.
+/// Inspect each output lane even when the call succeeds; invalid lanes do not stop others.
+/// As for the scalar spec, validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
+///
 /// Returns [`BatchError::LengthMismatch`] before writing any output if lengths differ.
-/// Each output lane carries the errors documented by [`crate::e_function`].
+/// Each lane returns [`Error::InvalidInput`] for a NaN, infinite or negative redshift,
+/// or [`Error::NoValue`] if `P(a)` is not positive or the result is not finite.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, batch::e_function_batch};
@@ -55,6 +84,11 @@ pub fn batch_kernel() -> &'static str {
 /// assert_eq!(out, [Ok(1.0), Ok(8.0)]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::e_function`] handles one redshift; [`inv_e_function_batch`] gives reciprocals;
+/// [`hubble_parameter_batch`] gives km/s/Mpc; [`batch_kernel`] identifies the kernel.
 pub fn e_function_batch<T: Float>(
     c: &Cosmology<T>,
     z: &[T],
@@ -64,11 +98,23 @@ pub fn e_function_batch<T: Float>(
 }
 
 /// Compute [`crate::inv_e_function`] for each redshift with the same bits and errors.
-/// A result that underflows is zero. Empty slices succeed.
+///
+/// # Usage
+///
+/// Use for dimensionless `1 / E(z)` at many redshifts in one checked model `c`;
+/// use [`crate::inv_e_function`] for a single redshift, not an inverse redshift solver.
+/// Each `z` is dimensionless, finite and at least 0; `out` must have the same length.
+/// Empty slices succeed; underflow produces zero. Inspect individual lane errors.
+/// Scalar validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
+///
 /// Returns [`BatchError::LengthMismatch`] before writing any output if lengths differ.
-/// Each output lane carries the errors documented by [`crate::inv_e_function`].
+/// Each lane returns [`Error::InvalidInput`] for a NaN, infinite or negative redshift,
+/// or [`Error::NoValue`] if `P(a)` is not positive or the reciprocal is not finite.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, batch::inv_e_function_batch};
@@ -78,6 +124,11 @@ pub fn e_function_batch<T: Float>(
 /// assert_eq!(out, [Ok(0.125)]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::inv_e_function`] handles one redshift; [`e_function_batch`] gives expansion;
+/// [`hubble_parameter_batch`] gives km/s/Mpc.
 pub fn inv_e_function_batch<T: Float>(
     c: &Cosmology<T>,
     z: &[T],
@@ -89,9 +140,23 @@ pub fn inv_e_function_batch<T: Float>(
 /// Compute [`crate::hubble_parameter`] in km/s/Mpc for each redshift, with identical bits
 /// and errors. Empty slices succeed.
 ///
+/// # Usage
+///
+/// Use for `H(z)` in km/s/Mpc at many dimensionless redshifts in checked model `c`;
+/// use [`crate::hubble_parameter`] for one redshift or [`e_function_batch`] for `H/H0`.
+/// Each `z` must be finite and at least 0; `out` must have the same length.
+/// Empty slices succeed. Do not treat the output as SI inverse seconds;
+/// inspect lane errors even after a successful call.
+/// Scalar validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Errors
+///
 /// Returns [`BatchError::LengthMismatch`] before writing any output if lengths differ.
-/// Each output lane carries the errors documented by [`crate::hubble_parameter`].
+/// Each lane returns [`Error::InvalidInput`] for a NaN, infinite or negative redshift,
+/// or [`Error::NoValue`] if `P(a)` is not positive or the result is not finite.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, batch::hubble_parameter_batch};
@@ -101,6 +166,11 @@ pub fn inv_e_function_batch<T: Float>(
 /// assert_eq!(out, [Ok(560.0)]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # See also
+///
+/// [`crate::hubble_parameter`] handles one redshift; [`e_function_batch`] gives `H/H0`;
+/// [`batch_kernel`] identifies the kernel.
 pub fn hubble_parameter_batch<T: Float>(
     c: &Cosmology<T>,
     z: &[T],
