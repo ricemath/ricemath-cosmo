@@ -2,11 +2,12 @@
 
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_cosmo::Error> {
-    use ricemath_cosmo::{
-        Cosmology, DarkEnergy, Error, Radiation, luminosity_distance,
-    };
+    use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation, luminosity_distance};
     let model = Cosmology::flat(
-        70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046),
+        70.0_f64,
+        0.3,
+        DarkEnergy::Lambda,
+        Radiation::new(2.725, 3.046),
     )?;
     let distance_mpc = luminosity_distance(&model, 1.0)?;
     assert!(distance_mpc.is_finite());
@@ -19,15 +20,27 @@ fn readme_quick_start_block_1() -> Result<(), ricemath_cosmo::Error> {
 fn readme_indexes_every_root_function() {
     let root = include_str!("../src/lib.rs");
     let readme = include_str!("../README.md");
-    let exports = root.split("// Root-level re-exports of the functions.").nth(1);
+    let exports = root
+        .split("// Root-level re-exports of the functions.")
+        .nth(1);
     assert!(exports.is_some());
-    for export in exports.into_iter().flat_map(|text| text.split("pub use ").skip(1)) {
-        let names = export.split('{').nth(1).and_then(|text| text.split('}').next());
+    for export in exports
+        .into_iter()
+        .flat_map(|text| text.split("pub use ").skip(1))
+    {
+        let names = export
+            .split('{')
+            .nth(1)
+            .and_then(|text| text.split('}').next());
         assert!(names.is_some());
         for name in names.into_iter().flat_map(|text| text.split(',')) {
             let name = name.trim();
             if !name.is_empty() {
-                assert_eq!(readme.matches(&format!("| `{name}` | ")).count(), 1, "{name}");
+                assert_eq!(
+                    readme.matches(&format!("| `{name}` | ")).count(),
+                    1,
+                    "{name}"
+                );
             }
         }
     }
@@ -40,7 +53,9 @@ fn readme_rust_blocks_match_executable_tests() {
     let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
     assert_eq!(blocks.len(), 1);
     let source = include_str!("doc_examples.rs");
-    let test_body = source.split("fn readme_quick_start_block_1()").nth(1)
+    let test_body = source
+        .split("fn readme_quick_start_block_1()")
+        .nth(1)
         .and_then(|text| text.split_once('{').map(|(_, body)| body))
         .and_then(|text| text.split("\n}").next());
     assert!(test_body.is_some());

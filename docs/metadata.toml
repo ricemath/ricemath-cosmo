@@ -1,0 +1,30 @@
+description = "Rust FLRW cosmology for flat and curved LCDM, wCDM, and CPL (w0wa) models: cosmological distances, universe age, lookback time, comoving volume, density parameters, and redshift inversion. Supports f32, f64, and no_std."
+topics = [
+    "cosmology", "astronomy", "flrw", "lcdm", "wcdm", "cpl", "w0wa",
+    "comoving-distance", "luminosity-distance", "angular-diameter-distance",
+    "distance-modulus", "lookback-time", "universe-age", "comoving-volume",
+    "redshift", "hubble-parameter", "dark-energy", "rust", "no-std",
+    "gauss-legendre",
+]
+search_phrases = [
+    "Rust FLRW cosmology",
+    "LCDM cosmological distances",
+    "wCDM constant w cosmology",
+    "Chevallier Polarski Linder CPL cosmology",
+    "w0wa dark energy equation of state",
+    "comoving distance from redshift in Mpc",
+    "luminosity distance from redshift",
+    "angular diameter distance between redshifts",
+    "distance modulus in magnitudes",
+    "proper kpc per arcminute",
+    "comoving volume per steradian",
+    "lookback time from redshift in Gyr",
+    "age of universe at redshift",
+    "redshift from luminosity distance",
+    "redshift from lookback time",
+    "Hubble parameter H z",
+    "critical density kg per cubic metre",
+    "massless neutrino density parameter",
+    "no_std cosmology f32 f64",
+    "Gauss Legendre cosmology integration",
+]
