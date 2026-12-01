@@ -29,8 +29,9 @@ func exampleText(t *testing.T) string {
 
 // markedParts returns the text between each docs:start and docs:end line, without indentation.
 func markedParts(src string) []string {
-	var parts []string
-	for _, m := range regexp.MustCompile(`(?s)// docs:start\n(.*?)\n[ \t]*// docs:end`).FindAllStringSubmatch(src, -1) {
+	found := regexp.MustCompile(`(?s)// docs:start\n(.*?)\n[ \t]*// docs:end`).FindAllStringSubmatch(src, -1)
+	parts := make([]string, 0, len(found))
+	for _, m := range found {
 		lines := strings.Split(m[1], "\n")
 		for i, line := range lines {
 			lines[i] = strings.TrimLeft(line, "\t ")
