@@ -9,3 +9,4 @@ Confirmed the test-first failure: all new public functions were undefined. Imple
 Focused race tests passed, including both precision fixture replays and all requested identities. The four Go files total 383 lines. Formatted with gofumpt and goimports; full gate now running.
 Gate passed fixture integrity, spec checks, Rust clippy, and repository lint checks; Rust tests are passing so far. The dependency-head diff includes pre-existing guide changes; this session changed only the four Go files and required notes.
 Go golangci-lint completed with zero issues. Full gate continues through no_std tests; no failures observed. No implementation changes are needed after the focused tests.
+Full gate passed Rust, no_std, aarch64, C, and WebAssembly checks, then hit staticcheck caching in a read-only directory. Retrying the unchanged gate with XDG_CACHE_HOME under /tmp as well.
