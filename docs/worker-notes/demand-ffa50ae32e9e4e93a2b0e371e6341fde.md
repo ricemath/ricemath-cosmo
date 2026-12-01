@@ -11,3 +11,4 @@ Workspace tests and all 38 doctests passed in the gate; validation report is unc
 no_std tests and doctests passed; cargo doc passed with warnings denied and no broken links. Platform and binding checks remain in the gate.
 Gate passed Rust, rustdoc, no_std, ARM, C and WebAssembly checks, then Go could not write its default cache on the read-only filesystem. Rerun with writable caches under target/.
 - 2026-12-01T16:34:29Z launcher: no commit for 60 s; 360 s elapsed. Files changed so far: docs/worker-notes/demand-ffa50ae32e9e4e93a2b0e371e6341fde.md, src/batch.rs, src/density.rs, src/distance.rs, src/hubble.rs.
+Gate rerun uses writable build caches; repeated Rust, ARM and C checks pass. Waiting for the remaining Go checks.
