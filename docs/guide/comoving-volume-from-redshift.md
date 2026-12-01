@@ -20,10 +20,8 @@ writeln!(
     differential_comoving_volume(&model, z)?
 )?;
 assert_eq!(comoving_volume(&model, 0.0)?, 0.0);
-assert!(matches!(
-    comoving_volume(&model, -1.0),
-    Err(Error::InvalidInput { .. })
-));
+let negative_redshift = comoving_volume(&model, -1.0);
+assert!(matches!(negative_redshift, Err(Error::InvalidInput { .. })));
 Ok::<(), Box<dyn core::error::Error>>(())
 ```
 
