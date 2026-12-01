@@ -69,7 +69,7 @@ fn readme_rust_blocks_match_executable_tests() {
 
 // Given the four guide pages, when their Rust blocks change, then matching tests run them.
 #[test]
-fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn std::error::Error>> {
+fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn core::error::Error>> {
     let source = include_str!("doc_examples.rs");
     for page in [
         "hubble-expansion-and-density-parameters",
@@ -104,7 +104,7 @@ fn guide_rust_blocks_match_executable_tests() -> Result<(), Box<dyn std::error::
 
 // Given a checked model, when the guide example runs, then quantities print and edge checks pass.
 #[test]
-fn hubble_expansion_and_density_parameters_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn hubble_expansion_and_density_parameters_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_cosmo::{
         Cosmology, DarkEnergy, Radiation, critical_density, e_function, hubble_parameter,
         omega_matter,
@@ -126,12 +126,12 @@ fn hubble_expansion_and_density_parameters_block_1() -> Result<(), Box<dyn std::
         critical_density(&model, z)?
     )?;
     assert_eq!(e_function(&model, 0.0)?, 1.0);
-    Ok::<(), Box<dyn std::error::Error>>(())
+    Ok::<(), Box<dyn core::error::Error>>(())
 }
 
 // Given a checked model, when the guide example runs, then quantities print and edge checks pass.
 #[test]
-fn cosmological_distances_from_redshift_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn cosmological_distances_from_redshift_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_cosmo::{
         Cosmology, DarkEnergy, Radiation, angular_diameter_distance,
         angular_diameter_distance_between, comoving_distance, luminosity_distance,
@@ -150,12 +150,12 @@ fn cosmological_distances_from_redshift_block_1() -> Result<(), Box<dyn std::err
         angular_diameter_distance_between(&model, z, 2.0)?
     )?;
     assert_eq!(comoving_distance(&model, 0.0)?, 0.0);
-    Ok::<(), Box<dyn std::error::Error>>(())
+    Ok::<(), Box<dyn core::error::Error>>(())
 }
 
 // Given a checked model, when the guide example runs, then quantities print and edge checks pass.
 #[test]
-fn distance_modulus_and_angular_scale_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn distance_modulus_and_angular_scale_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_cosmo::{
         Cosmology, DarkEnergy, Error, Radiation, comoving_kpc_per_arcmin, distance_modulus,
         proper_kpc_per_arcmin,
@@ -175,12 +175,12 @@ fn distance_modulus_and_angular_scale_block_1() -> Result<(), Box<dyn std::error
         Err(Error::NoValue { .. })
     ));
     assert_eq!(proper_kpc_per_arcmin(&model, 0.0)?, 0.0);
-    Ok::<(), Box<dyn std::error::Error>>(())
+    Ok::<(), Box<dyn core::error::Error>>(())
 }
 
 // Given a checked model, when the guide example runs, then quantities print and edge checks pass.
 #[test]
-fn comoving_volume_from_redshift_block_1() -> Result<(), Box<dyn std::error::Error>> {
+fn comoving_volume_from_redshift_block_1() -> Result<(), Box<dyn core::error::Error>> {
     use ricemath_cosmo::{
         Cosmology, DarkEnergy, Error, Radiation, comoving_volume, differential_comoving_volume,
     };
@@ -198,5 +198,5 @@ fn comoving_volume_from_redshift_block_1() -> Result<(), Box<dyn std::error::Err
         comoving_volume(&model, -1.0),
         Err(Error::InvalidInput { .. })
     ));
-    Ok::<(), Box<dyn std::error::Error>>(())
+    Ok::<(), Box<dyn core::error::Error>>(())
 }
