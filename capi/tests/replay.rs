@@ -222,6 +222,7 @@ fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
         let status = T::model(&p, &mut out);
         match (core, independent) {
             (Ok(c), Ok(d)) => {
+                assert_eq!(c, d, "{} {id}: constructors", models.name);
                 assert_eq!(models.get(row, "error"), "-", "{id}");
                 assert_eq!(status, RM_COSMO_OK, "{id}");
                 let getters = RmCosmoModelValues {
