@@ -194,3 +194,72 @@ fn comoving_volume_from_redshift_block_1() -> Result<(), Box<dyn core::error::Er
     assert!(matches!(negative_redshift, Err(Error::InvalidInput { .. })));
     Ok::<(), Box<dyn core::error::Error>>(())
 }
+
+// Given a checked model, when the guide example runs, then times print and edge checks pass.
+#[test]
+fn lookback_time_and_universe_age_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, age, hubble_time, lookback_time};
+    use std::io::Write;
+    let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    let z = 1.0; // dimensionless; H0 above is in km/s/Mpc
+    writeln!(
+        std::io::stdout(),
+        "t_H={} Gyr lookback={} Gyr age={} Gyr",
+        hubble_time(&model),
+        lookback_time(&model, z)?,
+        age(&model, z)?
+    )?;
+    assert_eq!(lookback_time(&model, 0.0)?, 0.0);
+    assert!(age(&model, 0.0)? > age(&model, z)?);
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+// Given a checked model, when the guide example runs, then round trips recover the redshift.
+#[test]
+fn redshift_from_distance_or_time_block_1() -> Result<(), Box<dyn core::error::Error>> {
+    use ricemath_cosmo::{
+        Cosmology, DarkEnergy, Error, Radiation, lookback_time, luminosity_distance, redshift_at_age,
+        redshift_at_lookback_time, redshift_at_luminosity_distance,
+    };
+    use std::io::Write;
+    let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    let t_gyr = lookback_time(&model, 1.0)?; // Gyr
+    let d_mpc = luminosity_distance(&model, 1.0)?; // Mpc
+    let z_time = redshift_at_lookback_time(&model, t_gyr)?;
+    let z_dist = redshift_at_luminosity_distance(&model, d_mpc)?;
+    writeln!(
+        std::io::stdout(),
+        "z from time={} z from distance={}",
+        z_time,
+        z_dist
+    )?;
+    assert!((z_time - 1.0).abs() < 1e-9);
+    assert!((z_dist - 1.0).abs() < 1e-9);
+    assert_eq!(redshift_at_lookback_time(&model, 0.0)?, 0.0);
+    let zero_age = redshift_at_age(&model, 0.0);
+    assert!(matches!(zero_age, Err(Error::InvalidInput { .. })));
+    Ok::<(), Box<dyn core::error::Error>>(())
+}
+
+// Given README and guide pages, when links are read, then each relative file link resolves.
+#[test]
+fn readme_and_guide_links_resolve() -> Result<(), Box<dyn core::error::Error>> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        pages.push(entry?.path());
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page)?;
+        let dir = page.parent().unwrap_or(root);
+        for part in text.split("](").skip(1) {
+            let target = part.split(')').next().unwrap_or_default();
+            let file = target.split('#').next().unwrap_or_default();
+            if file.is_empty() || file.contains("://") {
+                continue;
+            }
+            assert!(dir.join(file).exists(), "{} -> {target}", page.display());
+        }
+    }
+    Ok(())
+}
