@@ -168,8 +168,10 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance};
-/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(angular_diameter_distance(&c, 0.0), Ok(0.0));
+/// // Einstein-de Sitter at z = 3: D_A = D_H / 4.
+/// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let da = angular_diameter_distance(&c, 3.0).unwrap();
+/// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f64::EPSILON * da);
 /// ```
 ///
 /// # See also

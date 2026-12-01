@@ -71,16 +71,8 @@ pub fn batch_kernel() -> &'static str {
 /// # Errors
 ///
 /// Returns [`BatchError::LengthMismatch`] before writing any output if lengths differ.
-/// Each output lane carries the errors documented by [`crate::e_function`].
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, batch::e_function_batch};
-/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
-/// let mut out = [Ok(0.0); 2];
-/// e_function_batch(&c, &[0.0, 3.0], &mut out)?;
-/// assert_eq!(out, [Ok(1.0), Ok(8.0)]);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
-/// ```
+/// Each lane returns [`Error::InvalidInput`] for a NaN, infinite or negative redshift,
+/// or [`Error::NoValue`] if `P(a)` is not positive or the result is not finite.
 ///
 /// # Examples
 ///
@@ -119,16 +111,8 @@ pub fn e_function_batch<T: Float>(
 /// # Errors
 ///
 /// Returns [`BatchError::LengthMismatch`] before writing any output if lengths differ.
-/// Each output lane carries the errors documented by [`crate::inv_e_function`].
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, batch::inv_e_function_batch};
-/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
-/// let mut out = [Ok(0.0)];
-/// inv_e_function_batch(&c, &[3.0], &mut out)?;
-/// assert_eq!(out, [Ok(0.125)]);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
-/// ```
+/// Each lane returns [`Error::InvalidInput`] for a NaN, infinite or negative redshift,
+/// or [`Error::NoValue`] if `P(a)` is not positive or the reciprocal is not finite.
 ///
 /// # Examples
 ///
@@ -169,16 +153,8 @@ pub fn inv_e_function_batch<T: Float>(
 /// # Errors
 ///
 /// Returns [`BatchError::LengthMismatch`] before writing any output if lengths differ.
-/// Each output lane carries the errors documented by [`crate::hubble_parameter`].
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, batch::hubble_parameter_batch};
-/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
-/// let mut out = [Ok(0.0)];
-/// hubble_parameter_batch(&c, &[3.0], &mut out)?;
-/// assert_eq!(out, [Ok(560.0)]);
-/// # Ok::<(), Box<dyn std::error::Error>>(())
-/// ```
+/// Each lane returns [`Error::InvalidInput`] for a NaN, infinite or negative redshift,
+/// or [`Error::NoValue`] if `P(a)` is not positive or the result is not finite.
 ///
 /// # Examples
 ///
