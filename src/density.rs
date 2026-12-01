@@ -39,22 +39,30 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 
 /// Matter density parameter `Om(z) = om0 * a / P(a)`, with `a = 1 / (1 + z)`.
 ///
-/// Dimensionless (a fraction of the critical density at `z`). `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for the dimensionless matter fraction of critical density at redshift `z`
+/// in checked model `c`; use [`critical_density`] for a density in kg/m^3.
+/// `z` is dimensionless, finite and at least 0; this is not the density today unless `z = 0`.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
-/// # Example
-///
-/// Einstein-de Sitter (`om0 = 1`, no radiation): the value is exactly 1 at every redshift.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_matter};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::omega_matter(&c, 3.0), Ok(1.0));
+/// assert_eq!(omega_matter(&c, 3.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`critical_density`] gives kg/m^3; [`omega_dark_energy`] gives the dark energy fraction.
 pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
     value(c.om0() * a / p)
@@ -62,23 +70,32 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Dark energy density parameter `Ode(z) = ode0 * d(a) / P(a)`, or 0 when `ode0` is 0.
 ///
-/// `d(a)` is the dark energy term of `P`. A model with `ode0 = 0` does not compute it. The
-/// value is dimensionless. `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for the dimensionless dark energy fraction of critical density at `z`
+/// in checked model `c`; use [`dark_energy_density_scale`] for evolution relative to today.
+/// `z` is dimensionless, finite and at least 0. The fraction is not the evolution scale;
+/// a model with no dark energy returns zero only where `E(z)^2` is positive.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
-/// # Example
-///
-/// Einstein-de Sitter has no dark energy, so the parameter is exactly 0.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_dark_energy};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::omega_dark_energy(&c, 3.0), Ok(0.0));
+/// assert_eq!(omega_dark_energy(&c, 3.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// [`dark_energy_density_scale`] gives evolution relative to today;
+/// [`omega_matter`] gives the matter fraction; [`dark_energy_w`] gives the equation of state.
 pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
     if c.ode0() == T::ZERO {
@@ -90,22 +107,32 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Photon density parameter `Ogamma(z) = ogamma0 / P(a)`.
 ///
-/// Dimensionless. `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for the dimensionless photon fraction of critical density at `z` in checked
+/// model `c`; use [`omega_neutrino`] for the other massless radiation component.
+/// `z` is dimensionless, finite and at least 0. This excludes neutrinos;
+/// no radiation gives zero only where `E(z)^2` is positive.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
-/// # Example
-///
-/// Einstein-de Sitter has no radiation, so the photon parameter is exactly 0.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_photon};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::omega_photon(&c, 3.0), Ok(0.0));
+/// assert_eq!(omega_photon(&c, 3.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// [`omega_neutrino`] gives the massless-neutrino fraction;
+/// [`critical_density`] gives the normalization in kg/m^3.
 pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, _, p) = scaled(c, z)?;
     value(c.ogamma0() / p)
@@ -113,22 +140,32 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Neutrino density parameter `Onu(z) = onu0 / P(a)` (massless neutrinos).
 ///
-/// Dimensionless. `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for the dimensionless massless-neutrino fraction of critical density at `z`
+/// in checked model `c`; use [`omega_photon`] for the photon component.
+/// `z` is dimensionless, finite and at least 0. Massive neutrinos are not modeled;
+/// no neutrinos gives zero only where `E(z)^2` is positive.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
-/// # Example
-///
-/// Einstein-de Sitter has no neutrinos, so the parameter is exactly 0.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_neutrino};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::omega_neutrino(&c, 3.0), Ok(0.0));
+/// assert_eq!(omega_neutrino(&c, 3.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// [`omega_photon`] gives the photon fraction;
+/// [`critical_density`] gives the normalization in kg/m^3.
 pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, _, p) = scaled(c, z)?;
     value(c.onu0() / p)
@@ -136,22 +173,32 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Curvature density parameter `Ok(z) = ok0 * a * a / P(a)`.
 ///
-/// Dimensionless, negative for a closed model. `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for the dimensionless curvature contribution at `z` in checked model `c`;
+/// use [`omega_matter`] for the matter density fraction.
+/// `z` is dimensionless, finite and at least 0. Negative curvature density denotes
+/// a closed model, not an invalid density; flat models give zero where `E(z)^2` is positive.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
-/// # Example
-///
-/// Einstein-de Sitter is flat, so the curvature parameter is exactly 0.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_curvature};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::omega_curvature(&c, 3.0), Ok(0.0));
+/// assert_eq!(omega_curvature(&c, 3.0), Ok(0.0));
 /// ```
+///
+/// # See also
+///
+/// [`omega_matter`] gives the matter fraction;
+/// [`crate::transverse_comoving_distance`] includes curvature in a distance.
 pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
     value(c.ok0() * a * a / p)
@@ -159,29 +206,35 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Critical density at redshift `z`, in kg/m^3: `(K * h0 * E) * (h0 * E)`.
 ///
-/// `E = (1 + z)^2 sqrt(P(a))` and `K` is `CRITICAL_DENSITY_KG_M3_PER_H2` (`h0` in km/s/Mpc).
-/// The factors are grouped so a large `E` does not overflow in `f32` before the result does.
-/// `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for the critical density in kg/m^3 at dimensionless redshift `z` in checked
+/// model `c`; use [`omega_matter`] for a dimensionless fraction of that density.
+/// `z` must be finite and at least 0; the model's `h0` is in km/s/Mpc, not SI units.
+/// Validation extends to `z = 1e10` (`f64`), `1e9` (`f32`); `f32` fixtures exclude
+/// densities outside `1e-30 .. 1e30` kg/m^3. Prefer `f64` outside that validation range.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
-/// # Example
-///
-/// Einstein-de Sitter at `z = 0` has `E = 1`, so the density is `(K * h0) * h0`.
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::constants::CRITICAL_DENSITY_KG_M3_PER_H2;
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, critical_density};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let h0 = 70.0_f64;
 /// assert_eq!(
-///     ricemath_cosmo::density::critical_density(&c, 0.0),
+///     critical_density(&c, 0.0),
 ///     Ok((CRITICAL_DENSITY_KG_M3_PER_H2 * h0) * h0)
 /// );
 /// ```
+///
+/// # See also
+///
+/// [`omega_matter`] gives a density fraction; [`crate::hubble_parameter`] gives `H(z)`.
 pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, _, p) = scaled(c, z)?;
     let e = y * y * p.sqrt();
@@ -190,24 +243,31 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Dark energy density at `z` divided by its value today (dimensionless).
 ///
-/// The scale is 1 for a cosmological constant, `(1 + z)^(3 (1 + w))` for a constant `w`, and
-/// `(1 + z)^(3 (1 + w0 + wa)) exp(-3 wa z / (1 + z))` for `w(a) = w0 + wa (1 - a)`. It does
-/// not use `E(z)`. `z` must be finite and at least 0.
+/// # Usage
+///
+/// Use for dimensionless dark energy density relative to today in checked model `c`;
+/// use [`omega_dark_energy`] for its fraction of critical density instead.
+/// `z` is dimensionless, finite and at least 0. The scale remains defined even where
+/// `E(z)^2` is not positive; it is not an absolute density in kg/m^3.
+/// For a cosmological constant the scale is 1, even when the model has no dark energy.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: the scale is not a finite value of the type.
 ///
-/// # Example
-///
-/// A cosmological constant does not change: the scale is exactly 1.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_density_scale};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::dark_energy_density_scale(&c, 3.0), Ok(1.0));
+/// assert_eq!(dark_energy_density_scale(&c, 3.0), Ok(1.0));
 /// ```
+///
+/// # See also
+///
+/// [`omega_dark_energy`] gives the critical-density fraction;
+/// [`dark_energy_w`] gives the equation of state.
 pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let y = T::ONE + z;
@@ -223,23 +283,29 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 
 /// Equation of state `w(z) = pressure / (density c^2)` of the dark energy.
 ///
-/// The value is -1 for a cosmological constant, the constant `w` of a wCDM model, and
-/// `w0 + wa z / (1 + z)` for `w(a) = w0 + wa (1 - a)`. It does not use `E(z)`. `z` must be
-/// finite and at least 0.
+/// # Usage
+///
+/// Use for the dimensionless dark energy equation of state at `z` in checked model `c`;
+/// use [`dark_energy_density_scale`] for the resulting density evolution.
+/// `z` is dimensionless, finite and at least 0. Negative `w` is valid and is not a
+/// negative density. This function remains defined even where `E(z)^2` is not positive.
 ///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 ///
-/// # Example
-///
-/// A cosmological constant has `w = -1` at every redshift.
+/// # Examples
 ///
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_w};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-/// assert_eq!(ricemath_cosmo::density::dark_energy_w(&c, 3.0), Ok(-1.0));
+/// assert_eq!(dark_energy_w(&c, 3.0), Ok(-1.0));
 /// ```
+///
+/// # See also
+///
+/// [`dark_energy_density_scale`] gives density evolution;
+/// [`omega_dark_energy`] gives the critical-density fraction.
 pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let y = T::ONE + z;
