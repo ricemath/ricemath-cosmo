@@ -35,6 +35,6 @@ fn the_error_has_a_message_and_is_an_error_type() {
         e.to_string(),
         "invalid input h0: must be finite and greater than 0"
     );
-    assert!(std::error::Error::source(&e).is_none());
+    assert!(core::error::Error::source(&e).is_none());
     assert!(matches!(e, Error::InvalidInput { name: "h0", .. }));
 }
