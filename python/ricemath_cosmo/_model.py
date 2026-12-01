@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import ctypes as ct
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import TypedDict, Unpack
 
 from ._errors import check
 from ._native import LIB, PARAMS, VALUE_NAMES, VALUES
@@ -46,6 +50,12 @@ class ModelValues:
     flat: bool
 
 
+if TYPE_CHECKING:
+    class _Radiation(TypedDict, total=False):
+        t_cmb0: float
+        n_eff: float
+
+
 @dataclass(frozen=True)
 class Cosmology:
     """A checked model; use flat or curved to choose the density constraint."""
@@ -76,11 +86,10 @@ class Cosmology:
         om0: float,
         ode0: float | None,
         dark_energy: Lambda | ConstantW | W0Wa = _LAMBDA,
-        *,
-        t_cmb0: float = 0.0,
-        n_eff: float = 0.0,
+        **radiation: Unpack[_Radiation],
     ) -> Cosmology:
         """Derive curvature from the supplied dark energy density."""
+        t_cmb0, n_eff = radiation.get("t_cmb0", 0.0), radiation.get("n_eff", 0.0)
         code, w0, wa = 0, -1.0, 0.0
         if isinstance(dark_energy, ConstantW):
             code, w0 = 1, dark_energy.w
