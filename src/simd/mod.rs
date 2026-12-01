@@ -1,4 +1,4 @@
-//! Lane kernels chosen at run time: AVX2 when the CPU has it, else the scalar kernels.
+//! Lane kernels: AVX2 when the CPU has it (run time), NEON on aarch64 (compile time), else scalar.
 //!
 //! The scalar kernels of `batch::kernel` are the bit-exact reference. This is the one module
 //! of the crate that holds unsafe code (see `x86_64`).
@@ -7,6 +7,27 @@ use crate::batch::kernel;
 
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
+
+#[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+mod aarch64;
+
+/// True when the NEON kernels run (compile-time baseline of aarch64). With `std`,
+/// `RICEMATH_COSMO_BATCH_KERNEL=scalar` forces the scalar kernels.
+fn neon() -> bool {
+    #[cfg(not(all(target_arch = "aarch64", target_feature = "neon")))]
+    {
+        false
+    }
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon", feature = "std"))]
+    {
+        static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *ON.get_or_init(|| !std::env::var("RICEMATH_COSMO_BATCH_KERNEL").is_ok_and(|v| v == "scalar"))
+    }
+    #[cfg(all(target_arch = "aarch64", target_feature = "neon", not(feature = "std")))]
+    {
+        true
+    }
+}
 
 /// True when the AVX2 kernels run. Detected once; `RICEMATH_COSMO_BATCH_KERNEL=scalar` forces
 /// the scalar kernels.
@@ -31,7 +52,13 @@ fn avx2() -> bool {
 
 /// Name of the kernel set in use.
 pub(crate) fn kernel_name() -> &'static str {
-    if avx2() { "x86-64-v3 avx2" } else { "scalar" }
+    if avx2() {
+        "x86-64-v3 avx2"
+    } else if neon() {
+        "aarch64 neon"
+    } else {
+        "scalar"
+    }
 }
 
 macro_rules! entry {
@@ -45,6 +72,13 @@ macro_rules! entry {
                     return;
                 }
             }
+            if neon() {
+                #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
+                {
+                    super::aarch64::$m::$name($($a),*);
+                    return;
+                }
+            }
             kernel::$name($($a),*);
         }
     };
@@ -53,7 +87,7 @@ macro_rules! entry {
 macro_rules! entries {
     ($m:ident, $t:ty) => {
         pub(crate) mod $m {
-            use super::{avx2, kernel};
+            use super::{avx2, kernel, neon};
             entry!($m, scale, z: &[$t], y: &mut [$t], a: &mut [$t]);
             entry!($m, lambda_term, a: &[$t], term: &mut [$t]);
             entry!($m, scaled_e2, or0: $t, om0: $t, ok0: $t, ode0: $t, a: &[$t], term: &[$t],
