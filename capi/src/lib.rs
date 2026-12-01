@@ -278,8 +278,11 @@ pub extern "C" fn rm_cosmo_status_name(status: i32) -> *const c_char {
 
 static VERSION_TEXT: [u8; VERSION.len() + 1] = const {
     let mut text = [0; VERSION.len() + 1];
-    let (head, _) = text.split_at_mut(VERSION.len());
-    head.copy_from_slice(VERSION.as_bytes());
+    let mut i = 0;
+    while i < VERSION.len() {
+        text[i] = VERSION.as_bytes()[i];
+        i += 1;
+    }
     text
 };
 
@@ -300,11 +303,15 @@ mod tests {
         let mut r = record(99, "x", "x");
         // SAFETY: `r` is a local value.
         assert_eq!(unsafe { rm_cosmo_last_error(&mut r) }, RM_COSMO_OK);
-        let text = |p: &[c_char]| {
+        let text = |p: &[c_char]| -> String {
             let end = p.iter().position(|&b| b == 0).expect("no 0 byte");
             p[..end].iter().map(|&b| char::from(b as u8)).collect()
         };
         (r.status, text(&r.name), text(&r.reason))
+    }
+
+    fn rec(status: i32, name: &str, reason: &str) -> (i32, String, String) {
+        (status, name.into(), reason.into())
     }
 
     macro_rules! precision_test {
@@ -325,7 +332,7 @@ mod tests {
                         $(
                             assert_eq!($f(&P, z, &mut out), 0);
                             assert_eq!(out.to_bits(), $core(&c, z).unwrap().to_bits());
-                            assert_eq!(last(), (0, "".into(), "".into()));
+                            assert_eq!(last(), rec(0, "", ""));
                         )*
                     }
                     let open = Cosmology::new(P.h0, P.om0, 0.6, DarkEnergy::Lambda, r).unwrap();
@@ -364,16 +371,16 @@ mod tests {
                         panic!("the core gives a value");
                     };
                     assert_eq!($e(&p, 1.0, &mut out), 2);
-                    assert_eq!(last(), (2, "".into(), reason.into()));
+                    assert_eq!(last(), rec(2, "", reason));
                     $(
                         assert_eq!($f(null(), 1.0, &mut out), 4);
-                        assert_eq!(last(), (4, "params".into(), "".into()));
+                        assert_eq!(last(), rec(4, "params", ""));
                         assert_eq!($f(&P, 1.0, null_mut()), 4);
-                        assert_eq!(last(), (4, "out".into(), "".into()));
+                        assert_eq!(last(), rec(4, "out", ""));
                     )*
                     assert_eq!($model(&P, null_mut()), 4);
                     assert_eq!(rm_cosmo_last_error(null_mut()), 4);
-                    assert_eq!(last(), (4, "out".into(), "".into()));
+                    assert_eq!(last(), rec(4, "out", ""));
                     assert_eq!((v, out), (marker, -123.0));
                 }
             }
@@ -397,16 +404,15 @@ mod tests {
 
     #[test]
     fn records_panic_names_and_version() {
-        let r = error_record(&Error::NoConvergence { reason: "r" });
-        finish(r);
-        assert_eq!(last(), (3, "".into(), "r".into()));
+        finish(error_record(&Error::NoConvergence { reason: "r" }));
+        assert_eq!(last(), rec(3, "", "r"));
         finish(record(1, &"n".repeat(40), &"r".repeat(120)));
-        assert_eq!(last(), (1, "n".repeat(27), "r".repeat(95)));
+        assert_eq!(last(), rec(1, &"n".repeat(27), &"r".repeat(95)));
         let (p, mut out) = (0_i32, 7_i32);
         // SAFETY: both pointers are to local values.
         let status = unsafe { call(&p, &mut out, |_| panic!("expected by the test")) };
         assert_eq!((status, out), (RM_COSMO_PANIC, 7));
-        assert_eq!(last(), (5, "".into(), "".into()));
+        assert_eq!(last(), rec(5, "", ""));
         // SAFETY: both functions return a pointer to a static text that ends with 0.
         let read = |p| unsafe { CStr::from_ptr(p) }.to_str().unwrap();
         let names = "ok invalid_input no_value no_convergence null_pointer panic unknown_error";
