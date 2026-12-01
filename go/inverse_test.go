@@ -222,10 +222,9 @@ var goFunctions = map[string]any{
 	"comoving_kpc_per_arcmin": ComovingKpcPerArcmin[float64], "distance_modulus": DistanceModulus[float64],
 	"proper_kpc_per_arcmin": ProperKpcPerArcmin[float64], "comoving_volume": ComovingVolume[float64],
 	"differential_comoving_volume": DifferentialComovingVolume[float64],
-	"redshift_at_comoving_distance":   RedshiftAtComovingDistance[float64],
-	"redshift_at_luminosity_distance": RedshiftAtLuminosityDistance[float64],
-	"redshift_at_distance_modulus":    RedshiftAtDistanceModulus[float64],
-	"redshift_at_lookback_time": RedshiftAtLookbackTime[float64], "redshift_at_age": RedshiftAtAge[float64],
+	"redshift_at_comoving_distance": RedshiftAtComovingDistance[float64], "redshift_at_luminosity_distance": RedshiftAtLuminosityDistance[float64],
+	"redshift_at_distance_modulus": RedshiftAtDistanceModulus[float64], "redshift_at_lookback_time": RedshiftAtLookbackTime[float64],
+	"redshift_at_age": RedshiftAtAge[float64],
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
