@@ -18,6 +18,7 @@ macro_rules! kernels {
             use core::arch::aarch64::{$add, $div, $load, $mul, $set, $sqrt, $store};
 
             #[inline]
+            #[target_feature(enable = "neon")]
             fn ld(c: &[$t]) -> $v {
                 let Some(c) = c.first_chunk::<$l>() else {
                     return $set(0.0 as $t);
@@ -27,6 +28,7 @@ macro_rules! kernels {
             }
 
             #[inline]
+            #[target_feature(enable = "neon")]
             fn st(c: &mut [$t], v: $v) {
                 let Some(c) = c.first_chunk_mut::<$l>() else {
                     return;
@@ -35,7 +37,10 @@ macro_rules! kernels {
                 unsafe { $store(c.as_mut_ptr(), v) };
             }
 
-            pub(in crate::simd) fn scale(z: &[$t], y: &mut [$t], a: &mut [$t]) {
+            /// # Safety
+            /// The CPU must support NEON.
+            #[target_feature(enable = "neon")]
+            pub(in crate::simd) unsafe fn scale(z: &[$t], y: &mut [$t], a: &mut [$t]) {
                 let n = z.len().min(y.len()).min(a.len()) / $l * $l;
                 let one = $set(1.0);
                 for i in (0..n).step_by($l) {
@@ -46,7 +51,10 @@ macro_rules! kernels {
                 kernel::scale(rest(z, n), rest_mut(y, n), rest_mut(a, n));
             }
 
-            pub(in crate::simd) fn lambda_term(a: &[$t], term: &mut [$t]) {
+            /// # Safety
+            /// The CPU must support NEON.
+            #[target_feature(enable = "neon")]
+            pub(in crate::simd) unsafe fn lambda_term(a: &[$t], term: &mut [$t]) {
                 let n = a.len().min(term.len()) / $l * $l;
                 for i in (0..n).step_by($l) {
                     let a2 = ld(rest(a, i));
@@ -56,7 +64,10 @@ macro_rules! kernels {
                 kernel::lambda_term(rest(a, n), rest_mut(term, n));
             }
 
-            pub(in crate::simd) fn scaled_e2(
+            /// # Safety
+            /// The CPU must support NEON.
+            #[target_feature(enable = "neon")]
+            pub(in crate::simd) unsafe fn scaled_e2(
                 or0: $t,
                 om0: $t,
                 ok0: $t,
@@ -87,7 +98,10 @@ macro_rules! kernels {
                 );
             }
 
-            pub(in crate::simd) fn e_value(y: &[$t], p: &[$t], e: &mut [$t]) {
+            /// # Safety
+            /// The CPU must support NEON.
+            #[target_feature(enable = "neon")]
+            pub(in crate::simd) unsafe fn e_value(y: &[$t], p: &[$t], e: &mut [$t]) {
                 let n = y.len().min(p.len()).min(e.len()) / $l * $l;
                 for i in (0..n).step_by($l) {
                     let y = ld(rest(y, i));
@@ -96,7 +110,10 @@ macro_rules! kernels {
                 kernel::e_value(rest(y, n), rest(p, n), rest_mut(e, n));
             }
 
-            pub(in crate::simd) fn inv_e_value(y: &[$t], p: &[$t], e: &mut [$t]) {
+            /// # Safety
+            /// The CPU must support NEON.
+            #[target_feature(enable = "neon")]
+            pub(in crate::simd) unsafe fn inv_e_value(y: &[$t], p: &[$t], e: &mut [$t]) {
                 let n = y.len().min(p.len()).min(e.len()) / $l * $l;
                 let one = $set(1.0);
                 for i in (0..n).step_by($l) {
@@ -109,7 +126,10 @@ macro_rules! kernels {
                 kernel::inv_e_value(rest(y, n), rest(p, n), rest_mut(e, n));
             }
 
-            pub(in crate::simd) fn hubble_value(h0: $t, y: &[$t], p: &[$t], o: &mut [$t]) {
+            /// # Safety
+            /// The CPU must support NEON.
+            #[target_feature(enable = "neon")]
+            pub(in crate::simd) unsafe fn hubble_value(h0: $t, y: &[$t], p: &[$t], o: &mut [$t]) {
                 let n = y.len().min(p.len()).min(o.len()) / $l * $l;
                 let h = $set(h0);
                 for i in (0..n).step_by($l) {
@@ -161,7 +181,8 @@ mod tests {
 
     macro_rules! same {
         ($m:ident, $g:ident, $w:ident, $f:ident($($a:expr),*)) => {
-            super::$m::$f($($a,)* &mut $g);
+            // SAFETY: NEON is part of the aarch64 baseline.
+            unsafe { super::$m::$f($($a,)* &mut $g) };
             kernel::$f($($a,)* &mut $w);
             assert_eq!(bits(&$g), bits(&$w));
         };
@@ -178,7 +199,8 @@ mod tests {
                     let (x, y) = (&x[..len], &y[..len]);
                     let z = || vec![<$t>::default(); len];
                     let (mut g, mut w, mut g2, mut w2) = (z(), z(), z(), z());
-                    super::$m::scale(x, &mut g, &mut g2);
+                    // SAFETY: NEON is part of the aarch64 baseline.
+                    unsafe { super::$m::scale(x, &mut g, &mut g2) };
                     kernel::scale(x, &mut w, &mut w2);
                     assert!(bits(&g) == bits(&w) && bits(&g2) == bits(&w2));
                     for de in [0.0, 0.7] {

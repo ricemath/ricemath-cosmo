@@ -77,7 +77,8 @@ macro_rules! entry {
             if neon() {
                 #[cfg(all(target_arch = "aarch64", target_feature = "neon"))]
                 {
-                    super::aarch64::$m::$name($($a),*);
+                    // SAFETY: `neon()` is true only when NEON is in the build baseline.
+                    unsafe { super::aarch64::$m::$name($($a),*) };
                     return;
                 }
             }
