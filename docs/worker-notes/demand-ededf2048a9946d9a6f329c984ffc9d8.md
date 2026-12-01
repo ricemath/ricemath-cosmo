@@ -2,3 +2,4 @@ Implement the JavaScript wrapper, declarations, package metadata, and wrapper gu
 Read the module ABI first; keep all calculations in WebAssembly.
 Verify the requested Node behavior, then run the declared project gate.
 Checked the ABI and error layout; the initial Node import fails because the wrapper does not exist yet.
+- 2026-12-01T06:01:20Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-ededf2048a9946d9a6f329c984ffc9d8.md.
