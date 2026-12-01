@@ -16,16 +16,26 @@ impl Table {
     fn new(name: &'static str, text: &'static str) -> Self {
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<_> = lines.next().expect("column names").split('\t').collect();
-        let rows = lines.map(|l| {
-            let row: Vec<_> = l.split('\t').collect();
-            assert_eq!(row.len(), columns.len(), "{name}: {l}");
-            row
-        }).collect();
-        Self { name, columns, rows }
+        let rows = lines
+            .map(|l| {
+                let row: Vec<_> = l.split('\t').collect();
+                assert_eq!(row.len(), columns.len(), "{name}: {l}");
+                row
+            })
+            .collect();
+        Self {
+            name,
+            columns,
+            rows,
+        }
     }
 
     fn get(&self, row: &[&'static str], column: &str) -> &'static str {
-        row[self.columns.iter().position(|&c| c == column).expect(column)]
+        row[self
+            .columns
+            .iter()
+            .position(|&c| c == column)
+            .expect(column)]
     }
 }
 
@@ -36,8 +46,13 @@ fn number<T: Float>(s: &str) -> Option<T> {
 fn params<T: Float>(t: &Table, row: &[&'static str]) -> RmCosmoParams<T> {
     let n = |key| number(t.get(row, key)).unwrap_or(T::ZERO);
     RmCosmoParams {
-        h0: n("h0"), om0: n("om0"), ode0: n("ode0"),
-        t_cmb0: n("t_cmb0"), n_eff: n("n_eff"), w0: n("w0"), wa: n("wa"),
+        h0: n("h0"),
+        om0: n("om0"),
+        ode0: n("ode0"),
+        t_cmb0: n("t_cmb0"),
+        n_eff: n("n_eff"),
+        w0: n("w0"),
+        wa: n("wa"),
         kind: match t.get(row, "kind") {
             "flat" => RM_COSMO_KIND_FLAT,
             "curved" => RM_COSMO_KIND_CURVED,
@@ -58,7 +73,10 @@ fn direct<T: Float>(t: &Table, row: &[&'static str]) -> Result<Cosmology<T>, Err
     let de = match t.get(row, "de") {
         "lambda" => DarkEnergy::Lambda,
         "w" => DarkEnergy::ConstantW { w: n("w0") },
-        "w0wa" => DarkEnergy::W0Wa { w0: n("w0"), wa: n("wa") },
+        "w0wa" => DarkEnergy::W0Wa {
+            w0: n("w0"),
+            wa: n("wa"),
+        },
         other => panic!("unknown dark energy {other}"),
     };
     let radiation = Radiation::new(n("t_cmb0"), n("n_eff"));
@@ -70,7 +88,11 @@ fn direct<T: Float>(t: &Table, row: &[&'static str]) -> Result<Cosmology<T>, Err
 }
 
 fn last_error() -> RmCosmoError {
-    let mut out = RmCosmoError { status: -99, name: [0; 28], reason: [0; 96] };
+    let mut out = RmCosmoError {
+        status: -99,
+        name: [0; 28],
+        reason: [0; 96],
+    };
     // SAFETY: out points to a live local record.
     assert_eq!(unsafe { rm_cosmo_last_error(&mut out) }, RM_COSMO_OK);
     out
@@ -79,13 +101,23 @@ fn last_error() -> RmCosmoError {
 trait Abi: Float {
     fn bits(self) -> u64;
     fn model(p: &RmCosmoParams<Self>, out: &mut RmCosmoModelValues<Self>) -> i32;
-    fn dispatch(name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
-        z: Option<Self>, z2: Option<Self>, out: &mut Self) -> (Result<Self, Error>, i32);
+    fn dispatch(
+        name: &str,
+        c: &Cosmology<Self>,
+        p: &RmCosmoParams<Self>,
+        z: Option<Self>,
+        z2: Option<Self>,
+        out: &mut Self,
+    ) -> (Result<Self, Error>, i32);
 }
 
 macro_rules! core_result {
-    (fallible, $value:expr) => { $value };
-    (infallible, $value:expr) => { Ok($value) };
+    (fallible, $value:expr) => {
+        $value
+    };
+    (infallible, $value:expr) => {
+        Ok($value)
+    };
 }
 
 macro_rules! impl_dispatch {
@@ -157,12 +189,24 @@ forward_functions! {
 }
 
 fn model_bits<T: Abi>(m: &RmCosmoModelValues<T>) -> ([u64; 7], i32) {
-    ([m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0].map(T::bits), m.flat)
+    (
+        [m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0].map(T::bits),
+        m.flat,
+    )
 }
 
 fn marker<T: Abi>() -> RmCosmoModelValues<T> {
     let v = T::from_f64(-12345.5);
-    RmCosmoModelValues { h0: v, om0: v, ode0: v, ogamma0: v, onu0: v, or0: v, ok0: v, flat: -99 }
+    RmCosmoModelValues {
+        h0: v,
+        om0: v,
+        ode0: v,
+        ogamma0: v,
+        onu0: v,
+        or0: v,
+        ok0: v,
+        flat: -99,
+    }
 }
 
 fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
@@ -180,8 +224,16 @@ fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
             (Ok(c), Ok(d)) => {
                 assert_eq!(models.get(row, "error"), "-", "{id}");
                 assert_eq!(status, RM_COSMO_OK, "{id}");
-                let getters = RmCosmoModelValues { h0: d.h0(), om0: d.om0(), ode0: d.ode0(),
-                    ogamma0: d.ogamma0(), onu0: d.onu0(), or0: d.or0(), ok0: d.ok0(), flat: i32::from(d.is_flat()) };
+                let getters = RmCosmoModelValues {
+                    h0: d.h0(),
+                    om0: d.om0(),
+                    ode0: d.ode0(),
+                    ogamma0: d.ogamma0(),
+                    onu0: d.onu0(),
+                    or0: d.or0(),
+                    ok0: d.ok0(),
+                    flat: i32::from(d.is_flat()),
+                };
                 assert_eq!(model_bits(&model_of(&c)), model_bits(&getters), "{id}");
                 assert_eq!(model_bits(&out), model_bits(&getters), "{id}");
                 assert!(by_id.insert(id, (p, c)).is_none(), "duplicate {id}");
@@ -194,15 +246,23 @@ fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
                 assert_eq!(model_bits(&out), model_bits(&marker::<T>()), "{id}");
                 let record = last_error();
                 assert_eq!(record, error_record(&e), "{id}");
-                let name: String = record.name.iter().take_while(|&&v| v != 0)
-                    .map(|&v| char::from(v as u8)).collect();
+                let name: String = record
+                    .name
+                    .iter()
+                    .take_while(|&&v| v != 0)
+                    .map(|&v| char::from(v as u8))
+                    .collect();
                 assert_eq!(name, models.get(row, "error"), "{id}");
                 bad += 1;
             }
             _ => panic!("{} {id}: constructors disagree", models.name),
         }
     }
-    println!("{}: {} rows, {good} valid, {bad} invalid", models.name, models.rows.len());
+    println!(
+        "{}: {} rows, {good} valid, {bad} invalid",
+        models.name,
+        models.rows.len()
+    );
     assert_eq!((models.rows.len(), good, bad), (44, 24, 20));
 
     let mut counts: BTreeMap<_, usize> = FUNCTIONS.iter().map(|&f| (f, 0)).collect();
@@ -222,33 +282,67 @@ fn replay<T: Abi>(models: Table, values: Table, expected_rows: usize) {
             Ok(v) => status == RM_COSMO_OK && out.bits() == v.bits(),
             Err(e) => {
                 errors += 1;
-                status == error_status(&e) && out.bits() == T::from_f64(-12345.5).bits()
+                status == error_status(&e)
+                    && out.bits() == T::from_f64(-12345.5).bits()
                     && last_error() == error_record(&e)
             }
         };
         if !matches {
             differences += 1;
             if failures.len() < 20 {
-                failures.push(format!("{} {function} {id} z={z} z2={z2}: core={core:?}, status={status}, out={out:?}", values.name));
+                failures.push(format!(
+                    "{} {function} {id} z={z} z2={z2}: core={core:?}, status={status}, out={out:?}",
+                    values.name
+                ));
             }
         }
     }
-    println!("{}: {} rows, {} functions, {errors} errors, {:.3}s", values.name,
-        values.rows.len(), counts.len(), start.elapsed().as_secs_f64());
-    assert_eq!(differences, 0, "C/core differences:\n{}", failures.join("\n"));
+    println!(
+        "{}: {} rows, {} functions, {errors} errors, {:.3}s",
+        values.name,
+        values.rows.len(),
+        counts.len(),
+        start.elapsed().as_secs_f64()
+    );
+    assert_eq!(
+        differences,
+        0,
+        "C/core differences:\n{}",
+        failures.join("\n")
+    );
     assert_eq!(values.rows.len(), expected_rows);
     assert_eq!(errors, 261, "{}", values.name);
-    for (function, count) in counts { assert!(count > 0, "{}: missing {function}", values.name); }
+    for (function, count) in counts {
+        assert!(count > 0, "{}: missing {function}", values.name);
+    }
 }
 
 #[test]
 fn replay_f64() {
-    replay::<f64>(Table::new("models.tsv", include_str!("../../tests/fixtures/models.tsv")),
-        Table::new("values.tsv", include_str!("../../tests/fixtures/values.tsv")), 8400);
+    replay::<f64>(
+        Table::new(
+            "models.tsv",
+            include_str!("../../tests/fixtures/models.tsv"),
+        ),
+        Table::new(
+            "values.tsv",
+            include_str!("../../tests/fixtures/values.tsv"),
+        ),
+        8400,
+    );
 }
 
 #[test]
 fn replay_f32() {
-    replay::<f32>(Table::new("models_f32.tsv", include_str!("../../tests/fixtures/models_f32.tsv")),
-        Table::new("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv")), 8390);
+    replay::<f32>(
+        Table::new(
+            "models_f32.tsv",
+            include_str!("../../tests/fixtures/models_f32.tsv"),
+        ),
+        Table::new(
+            "values_f32.tsv",
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+        ),
+        8390,
+    );
 }
