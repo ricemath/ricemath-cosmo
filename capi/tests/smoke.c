@@ -32,21 +32,22 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
 /* Keep each API call in a typed helper so macro expansion does not multiply
  * the control flow of the smoke-test driver. */
 #define DEFINE_CALLS(T, PS)                                                \
-    static void call_z_##T(int32_t (*fn)(const PS *p, T z, T *out),               \
+    typedef T scalar_##T;                                                  \
+    static void call_z_##T(int32_t (*fn)(const PS *p, T z, scalar_##T *out),               \
                           const PS *p, const char *tag, const char *label)  \
     {                                                                      \
         T out = (T)-123;                                                    \
         int32_t st = fn(p, (T)1, &out);                                     \
         expect(st == 0 && isfinite(out), tag, label);                        \
     }                                                                      \
-    static void call_bare_##T(int32_t (*fn)(const PS *p, T *out),               \
+    static void call_bare_##T(int32_t (*fn)(const PS *p, scalar_##T *out),               \
                              const PS *p, const char *tag, const char *label) \
     {                                                                      \
         T out = (T)-123;                                                    \
         int32_t st = fn(p, &out);                                           \
         expect(st == 0 && isfinite(out), tag, label);                        \
     }                                                                      \
-    static void call_pair_##T(int32_t (*fn)(const PS *p, T a, T b, T *out),         \
+    static void call_pair_##T(int32_t (*fn)(const PS *p, T a, T b, scalar_##T *out),         \
                              const PS *p, T a, T b,                        \
                              const char *tag, const char *label)            \
     {                                                                      \
@@ -54,8 +55,8 @@ static void expect_error(int32_t status, const char *name, const char *tag, cons
         int32_t st = fn(p, a, b, &out);                                     \
         expect(st == 0 && isfinite(out), tag, label);                        \
     }                                                                      \
-    static void call_inv_##T(int32_t (*fwd)(const PS *p, T z, T *out),            \
-                            int32_t (*inv)(const PS *p, T z, T *out),            \
+    static void call_inv_##T(int32_t (*fwd)(const PS *p, T z, scalar_##T *out),            \
+                            int32_t (*inv)(const PS *p, T z, scalar_##T *out),            \
                             const PS *p, double tol,                       \
                             const char *tag, const char *label)            \
     {                                                                      \
