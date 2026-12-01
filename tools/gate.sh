@@ -16,6 +16,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "public function rustdoc sections (standard-library check)"
+python3 -I tools/lint/check_fn_docs.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -24,7 +27,8 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
 have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
 step "lint standard v1"
-python3 -I tools/lint/check_lints.py && python3 -I tools/lint/check_lints.py --self-test
+python3 -I tools/lint/check_lints.py
+python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
@@ -164,7 +168,11 @@ step "Go: build, vet, standard library only (go/)"
 if have_go "Go build and vet"; then
   test ! -e go/go.sum
   ! grep -q '^require' go/go.mod || { echo "go/go.mod has a require line"; exit 1; }
-  (cd go && go build ./... && go vet ./...)
+  (
+    cd go
+    go build ./...
+    go vet ./...
+  )
 fi
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -179,26 +187,46 @@ fi
 
 step "Go: staticcheck and golangci-lint"
 if have_go "Go lint"; then
-  if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+  if have staticcheck; then (
+    cd go
+    staticcheck ./...
+  ); fi
+  if have golangci-lint; then (
+    cd go
+    golangci-lint run ./...
+  ); fi
 fi
 
 step "Go: tests with the race detector, benchmarks once"
 if have_go "Go tests and benchmarks"; then
   if command -v cc >/dev/null 2>&1; then
-    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+    (
+    cd go
+    CGO_ENABLED=1 go test -race -count=1 ./...
+    CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+  )
   else
     echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+    (
+    cd go
+    CGO_ENABLED=0 go test -count=1 ./...
+    CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...
+  )
   fi
 fi
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
 if have_go "Go cross builds"; then
   for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
-    (cd go && CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...)
+    (
+    cd go
+    CGO_ENABLED=0 GOOS="${pair%/*}" GOARCH="${pair#*/}" go build ./...
+  )
   done
-  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
+  (
+    cd go
+    CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
+  )
 fi
 
 step "Python: strict ruff lint and format"
