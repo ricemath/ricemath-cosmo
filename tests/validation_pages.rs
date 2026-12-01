@@ -94,15 +94,15 @@ fn unquote(line: &str) -> String {
 }
 
 fn vals<'a>(text: &'a str, key: &str) -> Vec<&'a str> {
-    let mut out = Vec::new();
-    for line in text.lines() {
-        let trimmed = line.trim();
-        let body = trimmed.strip_prefix("- ").unwrap_or(trimmed);
-        if let Some(value) = body.strip_prefix(key) {
-            out.push(value.trim());
-        }
-    }
-    out
+    text.lines()
+        .filter_map(|line| {
+            let line = line.trim();
+            line.strip_prefix("- ")
+                .unwrap_or(line)
+                .strip_prefix(key)
+                .map(str::trim)
+        })
+        .collect()
 }
 
 fn one<'a>(text: &'a str, key: &str) -> &'a str {
@@ -113,30 +113,24 @@ fn one<'a>(text: &'a str, key: &str) -> &'a str {
 }
 
 fn name_list(value: &str) -> Vec<String> {
-    let mut names = Vec::new();
-    let inner = value.trim().trim_start_matches('[').trim_end_matches(']');
-    for part in inner.split(',') {
-        let part = part.trim();
-        if !part.is_empty() {
-            names.push(part.to_string());
-        }
-    }
-    names
+    value
+        .trim()
+        .trim_start_matches('[')
+        .trim_end_matches(']')
+        .split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 fn signatures_of(text: &str) -> Vec<String> {
-    let mut names = Vec::new();
-    let mut on = false;
-    for line in text.lines() {
-        if line.starts_with("signatures:") {
-            on = true;
-        } else if on && (line.starts_with(' ') || line.starts_with('\t')) {
-            names.push(line.trim().to_string());
-        } else if on {
-            break;
-        }
-    }
-    names
+    text.lines()
+        .skip_while(|line| !line.starts_with("signatures:"))
+        .skip(1)
+        .take_while(|line| line.starts_with([' ', '\t']))
+        .map(|line| line.trim().to_string())
+        .collect()
 }
 
 fn parse_spec(text: &str, stem: &str) -> Spec {
@@ -149,22 +143,26 @@ fn parse_spec(text: &str, stem: &str) -> Spec {
     assert_eq!(sources.len(), locators.len(), "{stem}: locators");
     assert_eq!(sources.len(), reads.len(), "{stem}: reads");
     assert_eq!(letters.len(), 3, "{stem}: routes");
-    let mut citations = Vec::new();
-    for i in 0..sources.len() {
-        citations.push(Citation {
-            source: unquote(sources[i]),
-            locator: locators[i].to_string(),
-            read: reads[i].to_string(),
-        });
-    }
-    let mut routes = Vec::new();
-    for i in 0..letters.len() {
-        routes.push(Route {
-            letter: letters[i].to_string(),
-            what: unquote(whats[i]),
-            test: tests[i].to_string(),
-        });
-    }
+    let citations = sources
+        .iter()
+        .zip(&locators)
+        .zip(&reads)
+        .map(|((source, locator), read)| Citation {
+            source: unquote(source),
+            locator: locator.to_string(),
+            read: read.to_string(),
+        })
+        .collect();
+    let routes = letters
+        .iter()
+        .zip(&whats)
+        .zip(&tests)
+        .map(|((letter, what), test)| Route {
+            letter: letter.to_string(),
+            what: unquote(what),
+            test: test.to_string(),
+        })
+        .collect();
     let fixture = one(text, "fixture:");
     Spec {
         stem: stem.to_string(),
@@ -220,28 +218,25 @@ fn parse_report(text: &str) -> Vec<Entry> {
 fn reexported_functions(text: &str) -> Vec<String> {
     const SKIP: &[&str] = &["Error", "Float", "Cosmology", "DarkEnergy", "Radiation"];
     let mut names = Vec::new();
-    let mut stmt = String::new();
-    for line in text.lines() {
-        let trimmed = line.trim();
-        if stmt.is_empty() && !trimmed.starts_with("pub use ") {
+    for statement in text.split(';') {
+        let Some(start) = statement
+            .lines()
+            .position(|line| line.trim().starts_with("pub use "))
+        else {
             continue;
-        }
-        stmt.push_str(trimmed);
-        if !trimmed.ends_with(';') {
-            continue;
-        }
-        let done = std::mem::take(&mut stmt);
-        let body = if let Some(mid) = done.split(['{', '}']).nth(1) {
-            mid.to_string()
-        } else {
-            let tail = done.trim_end_matches(';');
-            tail.rsplit("::").next().unwrap_or("").to_string()
         };
-        for part in body.split(|c: char| !c.is_ascii_alphanumeric() && c != '_') {
-            if part.len() > 1 && !SKIP.contains(&part) {
-                names.push(part.to_string());
-            }
-        }
+        let statement = statement.lines().skip(start).collect::<String>();
+        let body = if let Some((_, group)) = statement.split_once('{') {
+            group.trim_end_matches('}').to_string()
+        } else {
+            statement.rsplit("::").next().unwrap().to_string()
+        };
+        names.extend(
+            body.split(',')
+                .map(str::trim)
+                .filter(|name| !name.is_empty() && !SKIP.contains(name))
+                .map(str::to_string),
+        );
     }
     names.sort();
     names.dedup();
@@ -295,14 +290,16 @@ fn typed_fixture(base: &str, kind: &str) -> String {
 }
 
 fn load() -> World {
-    let mut stems = Vec::new();
-    for ent in fs::read_dir(root().join("spec")).unwrap() {
-        let name = ent.unwrap().file_name();
-        let name = name.to_str().unwrap();
-        if let Some(stem) = name.strip_suffix(".yaml") {
-            stems.push(stem.to_string());
-        }
-    }
+    let mut stems: Vec<String> = fs::read_dir(root().join("spec"))
+        .unwrap()
+        .map(|ent| ent.unwrap().file_name())
+        .filter_map(|name| {
+            name.to_str()
+                .unwrap()
+                .strip_suffix(".yaml")
+                .map(str::to_string)
+        })
+        .collect();
     stems.sort();
     assert_eq!(stems.len(), 15, "spec/*.yaml");
     let mut specs = Vec::new();
@@ -470,18 +467,11 @@ fn row_counts_match_the_fixtures() {
         let spec = spec_for(&world, &entry.name);
         let label = page_label(&spec.stem);
         let counts = counts_for(&world, spec, &entry.name, &entry.kind);
-        if counts.rows != entry.rows {
-            panic!(
-                "{label} missing line: | {} | {} | {} |",
-                entry.name, entry.kind, entry.rows_text
-            );
-        }
-        if counts.error_rows != entry.error_rows {
-            let bad = entry.error_text.as_str();
-            panic!(
-                "{label} missing line: | {} | {} | error_rows {bad} |",
-                entry.name, entry.kind
-            );
-        }
+        let line = report_line(entry, counts);
+        assert_eq!(counts.rows, entry.rows, "{label} missing line: {line}");
+        assert_eq!(
+            counts.error_rows, entry.error_rows,
+            "{label} missing line: {line}"
+        );
     }
 }
