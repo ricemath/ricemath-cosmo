@@ -1,0 +1,26 @@
+name: sound_horizon
+module: transverse
+status: implemented
+row: COSMO-SOUND-HORIZON
+functions: [sound_horizon]
+signatures: |
+  pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Error>
+summary: "the comoving photon-baryon sound horizon at a caller's redshift, in Mpc"
+fixture: ../data/sound_horizon.tsv sound_horizon
+formula: "D_H integral from 0 to 1/sqrt(1+z) of 2 s / (sqrt(P(s^2)) sqrt(3 (1 + r0 s^2))) ds; r0 = 3 ob0 / (4 ogamma0)"
+range_note: "ob0 finite, 0 <= ob0 <= om0 (InvalidInput ob0), then z finite and nonnegative (InvalidInput z); no photons or P <= 0 gives NoValue; no drag or recombination fit; module path only"
+citations:
+  - source: "Eisenstein and Hu (1998), photon-baryon sound horizon; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits over scale factor; tests/data/sound_horizon{,_f32}.tsv; bounds in header"
+    test: tests/sound_horizon.rs
+  - route: X
+    what: "scipy.integrate.quad over redshift from z to infinity, float64; retained within 1e-9"
+    test: tests/sound_horizon.rs
+  - route: P
+    what: "zero baryons gives particle_horizon/sqrt(3) within 4 k eps; falls with z and baryon density, both types"
+    test: tests/sound_horizon.rs
+types: [f32, f64]
