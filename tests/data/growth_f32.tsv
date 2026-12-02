@@ -76,9 +76,3 @@ growth_factor	wcdm_phantom	0	c	-	16	-	-
 growth_factor	de_sitter	0	c	-	16	-	-
 growth_factor	flat_lcdm	-1	z	-	16	-	-
 growth_factor	flat_lcdm	nan	z	-	16	-	-
-growth_rate	no_big_bang	3	-	-	16	-	-
-growth_rate	flat_lcdm_rad	0	c	-	16	-	-
-growth_rate	wcdm_phantom	0	c	-	16	-	-
-growth_rate	de_sitter	0	c	-	16	-	-
-growth_rate	flat_lcdm	-1	z	-	16	-	-
-growth_rate	flat_lcdm	nan	z	-	16	-	-

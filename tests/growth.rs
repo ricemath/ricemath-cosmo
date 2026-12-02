@@ -1,4 +1,3 @@
-//! Given generated O/X rows, replay both types and check the growth identities (route P).
 mod common;
 use ricemath_cosmo::density::{growth_factor, growth_rate};
 use ricemath_cosmo::{Error, Float};
@@ -52,9 +51,9 @@ fn properties(function: &str, id: &str, z: f64, y: f64, bound: f64) {
 }
 #[test]
 fn growth_rows_and_properties() {
+    use ricemath_cosmo::*;
     replay::<f64>(include_str!("data/growth.tsv"));
     replay::<f32>(include_str!("data/growth_f32.tsv"));
-    use ricemath_cosmo::*;
     common::replay_models::<f64, _>(common::build);
     common::replay::<f64, _>("omega_matter", |_, c, z| omega_matter(c, z));
     common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c));

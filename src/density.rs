@@ -316,7 +316,6 @@ pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     })
 }
 
-/// Scale factor and growth integral for matter, curvature and Lambda models.
 fn growth_integral<T: Float>(c: &Cosmology<T>, a: T) -> Result<T, Error> {
     let f = |s: T| {
         let s2 = s * s;

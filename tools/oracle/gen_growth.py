@@ -15,14 +15,12 @@ models, mirror = (importlib.import_module(n) for n in ("models", "mirror"))
 mpmath, scipy, si = (importlib.import_module(n) for n in ("mpmath", "scipy", "scipy.integrate"))
 mp = mpmath.mp
 mp.dps = 60
-IDS = ("flat_lcdm", "einstein_de_sitter", "open_lcdm", "closed_matter", "near_flat_open")
 def values(m: object, a: object, T: object, integral: object, sqrt: object) -> tuple[float, float]:
     """Evaluate the defining growth expressions using the selected arithmetic and integral."""
     p, i, a2 = m.p(a), integral(a), a*a
     dp = m.om0 + T(2)*m.ok0*a + T(4)*m.ode0*a2*a
     return (float(sqrt(p)*i/a2/(sqrt(m.p(T(1)))*integral(T(1)))),
             float(a*dp/(T(2)*p)-T(2)+a2*a2/(p*sqrt(p)*i)))
-
 def ode(m: object) -> object:
     """Route X: solve the second-order growth equation with matter-era initial data."""
     def rhs(a: float, y: np.ndarray) -> list[float]:
@@ -48,7 +46,7 @@ consts = {k: float(v) for k, v in models.constants().items()}
 gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
 for suffix, T in (("", np.float64), ("_f32", np.float32)):
     rows = []
-    for mid in IDS:
+    for mid in ("flat_lcdm", "einstein_de_sitter", "open_lcdm", "closed_matter", "near_flat_open"):
         raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
         p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
         orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
