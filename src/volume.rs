@@ -110,6 +110,75 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(T::from_f64(4.0) * T::PI / T::from_f64(3.0) * d * d * d * g)
 }
 
+/// The whole-sky comoving volume between ordered redshifts, in Mpc^3.
+///
+/// # Usage
+///
+/// Integrates `4 PI D_H^3 (x S(ok0 x^2))^2` over the radial shell directly,
+/// without subtracting enclosed volumes; `0 <= z1 <= z2`. Equal valid endpoints
+/// give zero. Radial endpoint rounding reduces thin-bin accuracy; prefer `f64`.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`]: checks finite, nonnegative `z1`, then `z2`, then
+///   ordering (`name: "z2"` when reversed).
+/// - [`Error::NoValue`]: nonpositive expansion rate squared along the path,
+///   an endpoint at or beyond a closed-model antipode, or a nonfinite result.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, volume::comoving_volume_between};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(comoving_volume_between(&c, 1.0, 1.0).unwrap(), 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`comoving_volume`] gives the enclosed volume; [`differential_comoving_volume`]
+/// gives the volume per redshift and steradian.
+pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
+    crate::error::check_non_negative("z1", z1)?;
+    crate::error::check_non_negative("z2", z2)?;
+    if z2 < z1 {
+        return Err(Error::InvalidInput {
+            name: "z2",
+            reason: "must be at least z1",
+        });
+    }
+    let d_h = c.hubble_distance_mpc();
+    let x1 = crate::distance::chi(c, z1)?;
+    let dx = crate::transverse::comoving_distance_between(c, z1, z2)? / d_h;
+    if c.ok0() < T::ZERO && (-c.ok0()).sqrt() * (x1 + dx) >= T::PI {
+        return Err(Error::NoValue {
+            reason: "the point is at or beyond the antipode of the closed model",
+        });
+    }
+    let shell = crate::integrate::integrate(
+        |x| {
+            let r = x * shell_curvature_factor(c.ok0() * x * x);
+            r * r
+        },
+        x1,
+        x1 + dx,
+    )?;
+    value(T::from_f64(4.0) * T::PI * d_h * d_h * d_h * shell)
+}
+
+/// C8's transverse curvature factor for a shell already checked against the antipode.
+fn shell_curvature_factor<T: Float>(u: T) -> T {
+    if u > T::ZERO {
+        let t = u.sqrt();
+        t.sinh() / t
+    } else if u < T::ZERO {
+        let t = (-u).sqrt();
+        t.sin() / t
+    } else {
+        T::ONE
+    }
+}
+
 /// The differential comoving volume `D_H D_M^2 / E(z)`, in Mpc^3 per unit
 /// redshift and per steradian, where `D_M` is the transverse comoving distance.
 ///
