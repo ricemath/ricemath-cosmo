@@ -1,6 +1,6 @@
 //! Replay `particle_horizon` against `tests/data/horizon{,_f32}.tsv` (routes O and X), and
 //! check its identities (route P).
-pub mod common;
+mod common;
 
 use ricemath_cosmo::distance::comoving_distance;
 use ricemath_cosmo::transverse::{hubble_distance, particle_horizon};
@@ -182,4 +182,38 @@ fn horizon_rejects_a_bad_redshift() {
         particle_horizon(&m.cosmology, -1.0),
         Err(Error::InvalidInput { name: "z", .. })
     ));
+}
+
+/// Validate the shared model reader and reference functions used by the horizon checks.
+#[test]
+fn horizon_reference_helpers_replay_existing_fixtures() {
+    use ricemath_cosmo::transverse::comoving_distance_between;
+    use ricemath_cosmo::{redshift_at_comoving_distance, transverse_comoving_distance};
+
+    assert!(common::replay_models::<f64, _>(common::build).rows > 0);
+    assert!(
+        common::replay::<f64, _>("transverse_comoving_distance", |_, c, z| {
+            transverse_comoving_distance(c, z)
+        })
+        .rows
+            > 0
+    );
+    assert!(
+        common::replay_model_only::<f64, _>("hubble_distance", |_, c| { hubble_distance(c) }).rows
+            > 0
+    );
+    assert!(
+        common::replay_between::<f64, _>("comoving_distance_between", |_, c, z1, z2| {
+            comoving_distance_between(c, z1, z2)
+        })
+        .rows
+            > 0
+    );
+    assert!(
+        common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
+            redshift_at_comoving_distance(c, d)
+        })
+        .rows
+            > 0
+    );
 }
