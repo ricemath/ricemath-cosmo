@@ -10,7 +10,7 @@ fn replay<T: Float>(text: &str) {
         let v: Vec<_> = line.split('\t').collect();
         assert_eq!(v.len(), 8);
         let [function, id, z, o, scale, k, x, mono] = v.as_slice() else {
-            unreachable!()
+            panic!("bad growth row: {line}")
         };
         let c = &models.iter().find(|m| m.id == *id).unwrap().cosmology;
         let z = common::num(z);
@@ -35,17 +35,7 @@ fn replay<T: Float>(text: &str) {
             if let Some(x) = common::opt(x) {
                 assert!((y - x).abs() <= bound + (x - o).abs());
             }
-            if *function == "growth_factor" && z == 0.0 {
-                assert_eq!(y.to_bits(), 1.0_f64.to_bits());
-            }
-            if *id == "einstein_de_sitter" {
-                let want = if *function == "growth_factor" {
-                    1.0 / (1.0 + z)
-                } else {
-                    1.0
-                };
-                assert!((y - want).abs() <= 4.0 * bound);
-            }
+            properties(function, id, z, y, bound);
             if *mono == "down" {
                 if let Some((last_id, prev)) = previous {
                     if last_id == *id {
@@ -55,6 +45,19 @@ fn replay<T: Float>(text: &str) {
                 previous = Some((*id, y));
             }
         }
+    }
+}
+fn properties(function: &str, id: &str, z: f64, y: f64, bound: f64) {
+    if *function == "growth_factor" && z == 0.0 {
+        assert_eq!(y.to_bits(), 1.0_f64.to_bits());
+    }
+    if *id == "einstein_de_sitter" {
+        let want = if *function == "growth_factor" {
+            1.0 / (1.0 + z)
+        } else {
+            1.0
+        };
+        assert!((y - want).abs() <= 4.0 * bound);
     }
 }
 #[test]
