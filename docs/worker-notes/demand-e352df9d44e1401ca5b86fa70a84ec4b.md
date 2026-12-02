@@ -8,3 +8,4 @@ Standard Rust suite and validation report comparison passed; gate is finishing n
 Gate passed no_std, rustdoc, microcontroller build, aarch64 emulation, C and WebAssembly checks; Go checks remain.
 Gate stopped at staticcheck because its default cache is read-only; retrying with XDG_CACHE_HOME under /tmp.
 Gate retry with a writable temporary cache is passing; both Rust modes are being verified again.
+Retry has reached Go static analysis after passing aarch64, C and WebAssembly checks again; writable cache is in use.
