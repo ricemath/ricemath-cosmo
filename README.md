@@ -112,6 +112,19 @@ Route X uses SciPy/NumPy float64 references where available; inverse functions u
 Route P checks identities, limits, monotonicity, and round trips; [PLAN.md](PLAN.md) describes coverage and limitations, including no independent cosmology-package comparison.
 Report `worst` is the largest measured error divided by eps × fixture scale; each bound is k × eps × scale, with conditioning included in scale. These are fixture measurements, not domain-wide accuracy guarantees.
 
+## Batch API and SIMD
+
+`e_function_batch`, `inv_e_function_batch` and `hubble_parameter_batch` compute many
+redshifts of one model in one call: slices in, slices out. Input and output lengths
+must match, or the call returns `BatchError::LengthMismatch`. Each output lane holds
+its own result or error. Results have the same bits as the scalar functions.
+
+Kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
+and in `no_std` without the target feature. The `ConstantW` and `W0Wa` dark energy
+terms stay scalar per lane. Set `RICEMATH_COSMO_BATCH_KERNEL=scalar` to force the
+scalar kernel. See [the measured benchmarks](docs/benchmarks.md) for timings and
+the command to rerun them.
+
 ## Use other languages
 
 - [C library](docs/c-api.md): [capi/](capi/) exposes the functions for f64 and f32.
