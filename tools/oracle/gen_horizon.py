@@ -123,41 +123,38 @@ def main():
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
     warnings.simplefilter("ignore")
-    mp.dps = DPS
     consts = {k: float(v) for k, v in O.constants().items()}
     gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
-    versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
-                f"scipy {scipy.__version__}; date {args.date}")
-    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-    os.makedirs(os.path.join(root, "tests", "data"), exist_ok=True)
+    py = sys.version.split()[0]
+    versions = f"python {py}; mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}"
+    out_dir = HERE.parent.parent / "tests" / "data"
+    out_dir.mkdir(parents=True, exist_ok=True)
     for kind in ("f64", "f32"):
-        rows, worst = rows_for(kind, consts, gl)
-        suf = "" if kind == "f64" else "_f32"
-        path = os.path.join(root, "tests", "data", f"horizon{suf}.tsv")
+        with mp.workdps(DPS):
+            rows, worst = rows_for(kind, consts, gl)
+        path = out_dir / f"horizon{'' if kind == 'f64' else '_f32'}.tsv"
         head = [
             f"# generator: tools/oracle/gen_horizon.py {VERSION}; {versions}",
             f"# file: {kind} particle_horizon values; {len(rows)} rows",
-            "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 file are rounded to f32 "
-            "and the oracle is computed at the rounded inputs; an oracle value is the nearest binary64 "
-            f"value; route O: mpmath {mpmath.__version__} at {DPS} digits",
-            "# function model z o scale k x mono: o is the oracle value in Mpc ('-': the function must "
-            "return the error NoValue); scale = |o|; route O: mpmath.quad of a / sqrt(P(a)) dx over x "
-            "from ln(1 + z) to infinity, times D_H",
-            "# route O check: |y - o| <= k * eps * scale; k: the least power of two >= 4 * (largest "
-            "error of the float mirror of the Rust method in units of eps * scale, tools/oracle/mirror.py), "
-            f"at least {K_FLOOR}",
-            "# x (route X): scipy.integrate.quad (float64) of 1 / E from z to infinity, times D_H ('-': "
-            f"dropped, more than {X_DROP:g} from o); check |y - x| <= k * eps * scale + |x - o|",
-            "# mono (route P): down, the oracle falls strictly with z over the rows of the model; check: "
-            "no step up larger than 2 * k * eps * scale",
+            "# eps = 2^-52 (f64 file) or 2^-23 (f32 file); f32 inputs are rounded to f32",
+            "# the oracle is computed at the rounded inputs; an oracle value is the nearest binary64",
+            f"# route O: mpmath {mpmath.__version__} at {DPS} digits",
+            "# function model z o scale k x mono: o is the oracle value in Mpc",
+            "# ('-': the function must return the error NoValue); scale = |o|",
+            "# route O: mpmath.quad of a / sqrt(P(a)) dx over x from ln(1 + z) to infinity, times D_H",
+            "# route O check: |y - o| <= k * eps * scale; k: the least power of two >= 4 * (largest",
+            "# error of the float mirror of the Rust method in units of eps * scale, mirror.py),",
+            f"# at least {K_FLOOR}",
+            "# x (route X): scipy.integrate.quad (float64) of 1 / E from z to infinity, times D_H",
+            f"# ('-': dropped, more than {X_DROP:g} from o); check |y - x| <= k * eps * scale + |x - o|",
+            "# mono (route P): down, the oracle falls strictly with z over the rows of the model;",
+            "# check: no step up larger than 2 * k * eps * scale",
             "# largest error of the float mirror (units of eps * scale; model): "
             + ", ".join(f"{m} {v:.1f}" for m, v in sorted(worst.items())),
             "function\tmodel\tz\to\tscale\tk\tx\tmono",
         ]
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("\n".join(head) + "\n")
-            for r in rows:
-                fh.write("\t".join(["particle_horizon", r[0], r[1], r[2], r[3], r[4], r[5], r[6]]) + "\n")
+        body = ["\t".join(["particle_horizon", *r]) for r in rows]
+        path.write_text("\n".join([*head, *body]) + "\n", encoding="utf-8", newline="\n")
         print(path, len(rows))
 
 
