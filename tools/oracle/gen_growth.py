@@ -41,49 +41,46 @@ def mirrored(m: object, b: object) -> object:
         p = m.p(s2)
         return T(2)*s2*s2*s2*s/(p*np.sqrt(p))
     return m.integrate(f, T(0), np.sqrt(b))
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    args = ap.parse_args()
-    consts = {k: float(v) for k, v in models.constants().items()}
-    gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
-    for suffix, T in (("", np.float64), ("_f32", np.float32)):
-        rows = []
-        for mid in IDS:
-            raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
-            p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
-            orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
-            sol = ode(mirror.Mirror(np.float64, consts, gl, *p))
-            for z in (0, 0.5, 1, 3, 10, 100, 1e4):
-                a = 1/(1+mp.mpf(z))
-                os = values(orc, a, mp.mpf,
-                            lambda b, m=orc: mp.quad(lambda t: t**3/m.p(t)**mp.mpf("1.5"), [0, b]),
-                            mp.sqrt)
-                ms = values(mir, T(1)/(T(1)+T(z)), T, lambda b, m=mir: mirrored(m, b), np.sqrt)
-                y = sol(float(a))
-                xs = (y[0]/sol(1)[0], float(a)*y[1]/y[0])
-                for fn, o, v, x in zip(("growth_factor", "growth_rate"), os, ms, xs, strict=True):
-                    kept = float(x) if abs(x-o) <= 1e-8*abs(o) else "-"
-                    err = 4*abs(v-o)/(np.finfo(T).eps*abs(o))
-                    k = max(16, 2**math.ceil(math.log2(max(1, err))))
-                    mono = "down" if fn == "growth_factor" else "-"
-                    rows.append([fn, mid, z, o, abs(o), k, kept, mono])
-        for fn in ("growth_factor", "growth_rate"):
-            for mid, z, error in (("no_big_bang", 3, "-"), ("flat_lcdm_rad", 0, "c"),
-                                  ("wcdm_phantom", 0, "c"), ("de_sitter", 0, "c"),
-                                  ("flat_lcdm", -1, "z"), ("flat_lcdm", "nan", "z")):
-                rows.append([fn, mid, z, error, "-", 16, "-", "-"])
-        header = [
-            (f"# gen_growth.py 1.0; {args.date}; O: integral in a, 60 digits; rounded inputs; "
-             f"Python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
-             f"numpy {np.__version__}; scipy {scipy.__version__}; "
-             "Bound k eps |o|; eps=2^-52/2^-23; k=pow2ceil(4 mirror error/(eps |o|)), >=16. "
-             "o='-': NoValue; c/z: InvalidInput name. EdS D=a,f=1 within 4k eps |o|; D(0)=1; "
-             "down: strictly falling D. X: solve_ivp growth ODE, rtol=1e-12, D=a,D'=1 at 1e-5, "
-             "normalized at 1; '-' if relative error>1e-8; |y-x|<=k eps |o|+|x-o|."),
-            "function\tmodel\tz\to\tscale\tk\tx\tmono"]
-        path = HERE.parent.parent / "tests" / "data" / f"growth{suffix}.tsv"
-        body = ["\t".join(map(str, row)) for row in rows]
-        path.write_text("\n".join(header + body)+"\n", encoding="utf-8")
-if __name__ == "__main__":
-    main()
+ap = argparse.ArgumentParser()
+ap.add_argument("--date", required=True)
+args = ap.parse_args()
+consts = {k: float(v) for k, v in models.constants().items()}
+gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
+for suffix, T in (("", np.float64), ("_f32", np.float32)):
+    rows = []
+    for mid in IDS:
+        raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
+        p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
+        orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
+        sol = ode(mirror.Mirror(np.float64, consts, gl, *p))
+        for z in (0, 0.5, 1, 3, 10, 100, 1e4):
+            a = 1/(1+mp.mpf(z))
+            os = values(orc, a, mp.mpf,
+                        lambda b, m=orc: mp.quad(lambda t: t**3/m.p(t)**mp.mpf("1.5"), [0, b]),
+                        mp.sqrt)
+            ms = values(mir, T(1)/(T(1)+T(z)), T, lambda b, m=mir: mirrored(m, b), np.sqrt)
+            y = sol(float(a))
+            xs = (y[0]/sol(1)[0], float(a)*y[1]/y[0])
+            for fn, o, v, x in zip(("growth_factor", "growth_rate"), os, ms, xs, strict=True):
+                kept = float(x) if abs(x-o) <= 1e-8*abs(o) else "-"
+                err = 4*abs(v-o)/(np.finfo(T).eps*abs(o))
+                k = max(16, 2**math.ceil(math.log2(max(1, err))))
+                mono = "down" if fn == "growth_factor" else "-"
+                rows.append([fn, mid, z, o, abs(o), k, kept, mono])
+    for fn in ("growth_factor", "growth_rate"):
+        for mid, z, error in (("no_big_bang", 3, "-"), ("flat_lcdm_rad", 0, "c"),
+                              ("wcdm_phantom", 0, "c"), ("de_sitter", 0, "c"),
+                              ("flat_lcdm", -1, "z"), ("flat_lcdm", "nan", "z")):
+            rows.append([fn, mid, z, error, "-", 16, "-", "-"])
+    header = [
+        (f"# gen_growth.py 1.0; {args.date}; O: integral in a, 60 digits; rounded inputs; "
+         f"Python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
+         f"numpy {np.__version__}; scipy {scipy.__version__}; "
+         "Bound k eps |o|; eps=2^-52/2^-23; k=pow2ceil(4 mirror error/(eps |o|)), >=16. "
+         "o='-': NoValue; c/z: InvalidInput name. EdS D=a,f=1 within 4k eps |o|; D(0)=1; "
+         "down: strictly falling D. X: solve_ivp growth ODE, rtol=1e-12, D=a,D'=1 at 1e-5, "
+         "normalized at 1; '-' if relative error>1e-8; |y-x|<=k eps |o|+|x-o|."),
+        "function\tmodel\tz\to\tscale\tk\tx\tmono"]
+    path = HERE.parent.parent / "tests" / "data" / f"growth{suffix}.tsv"
+    body = ["\t".join(map(str, row)) for row in rows]
+    path.write_text("\n".join(header + body)+"\n", encoding="utf-8")
