@@ -6,3 +6,4 @@ Focused Rust sound-horizon test passes in both types; Ruff passes; Pyright and t
 Pyright now reports 0 errors and 0 warnings. Full gate has passed fixture, spec, docs, format, Clippy, lint and initial Rust checks.
 Standard Rust suite and validation report comparison passed; gate is finishing no_std and binding checks.
 Gate passed no_std, rustdoc, microcontroller build, aarch64 emulation, C and WebAssembly checks; Go checks remain.
+Gate stopped at staticcheck because its default cache is read-only; retrying with XDG_CACHE_HOME under /tmp.
