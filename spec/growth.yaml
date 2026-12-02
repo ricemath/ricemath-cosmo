@@ -16,12 +16,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "60-digit mpmath defining growth integral, both target types"
     test: tests/growth.rs
   - route: X
-    what: "Independent scipy solve_ivp growth ODE from a = 1e-5; relative agreement within 1e-8"
     test: tests/growth.rs
   - route: P
-    what: "Einstein-de Sitter D = a and f = 1; exact D(0) = 1; D falls with z, both types"
     test: tests/growth.rs
 types: [f32, f64]
