@@ -3,7 +3,6 @@
 #![expect(
     clippy::borrow_as_ptr,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     clippy::float_cmp,
     clippy::indexing_slicing,
@@ -38,6 +37,7 @@ pub struct RmCosmoError {
 }
 
 /// The record of a core error.
+#[must_use]
 pub fn error_record(e: &Error) -> RmCosmoError {
     let (name, reason) = match *e {
         Error::InvalidInput { name, reason } => (name, reason),

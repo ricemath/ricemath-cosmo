@@ -68,7 +68,7 @@ def load() -> ct.CDLL:
             output = VALUES[suffix] if name == "model" else scalar
             function.argtypes = [
                 ct.POINTER(PARAMS[suffix]),
-                *([scalar] * len(arguments) - 2),
+                *([scalar] * (len(arguments) - 2)),
                 ct.POINTER(output),
             ]
             function.restype = ct.c_int32

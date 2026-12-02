@@ -2,12 +2,12 @@
 
 import ast
 import ctypes as ct
-from concurrent.futures import ThreadPoolExecutor
 import inspect
 import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
 from pathlib import Path
 
