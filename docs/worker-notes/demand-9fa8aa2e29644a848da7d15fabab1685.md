@@ -5,3 +5,4 @@ The inherited implementation already supplies stateless codes and cross-thread t
 All focused C and WebAssembly Rust tests passed, including fixture replay and cross-thread decoding; the full gate is running. I strengthened the kind-name test to cover unencoded kinds as well.
 The compiled C example produced the required no-value line; its output was copied into the documentation. Obsolete-symbol searches and whitespace checks are clean, and task additions remain below 400 lines.
 The workspace test run has passed the C/WebAssembly-focused checks and is progressing through core regression tests; no failure has appeared. Formatting and the reduced lint baseline also pass.
+The full workspace tests and validation-report comparison passed. The gate is now building and testing the core without default features before the C, WebAssembly, Go, and Python integration stages.
