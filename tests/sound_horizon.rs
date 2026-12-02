@@ -34,7 +34,7 @@ fn replay<T: Float>(text: &str) {
                 let later = sound_horizon(c, ob, T::TWO * z + T::ONE).unwrap();
                 assert!(later.to_f64() < y);
                 if ob > T::ZERO {
-                    assert!(sound_horizon(c, T::ZERO, z).unwrap().to_f64() + bound >= y);
+                    assert!(sound_horizon(c, ob / T::TWO, z).unwrap().to_f64() + bound >= y);
                 } else {
                     let want = (particle_horizon(c, z).unwrap() / T::from_f64(3.0).sqrt()).to_f64();
                     assert!(common::within((y - want).abs(), 4.0 * bound));
@@ -46,11 +46,8 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(count, 80);
 }
 #[test]
-fn sound_horizon_f64() {
+fn sound_horizon_both_types() {
     replay::<f64>(include_str!("data/sound_horizon.tsv"));
-}
-#[test]
-fn sound_horizon_f32() {
     replay::<f32>(include_str!("data/sound_horizon_f32.tsv"));
 }
 

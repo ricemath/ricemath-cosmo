@@ -65,7 +65,6 @@ def main() -> None:
     ap = gh.argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
-    gh.warnings.simplefilter("ignore")
     for kind in ("f64", "f32"):
         with mp.workdps(60):
             body = rows(kind)
@@ -85,7 +84,6 @@ def main() -> None:
         path = HERE.parent.parent / "tests" / "data" / name
         content = "\n".join([" ".join(header[:-1]), header[-1], *body]) + "\n"
         path.write_text(content, encoding="utf-8")
-        print(path, len(body))
 
 
 if __name__ == "__main__":

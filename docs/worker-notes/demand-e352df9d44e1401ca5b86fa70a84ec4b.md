@@ -7,3 +7,4 @@ Initial focused test failed for missing function/data as expected; generator now
 Oracle rows pass f64; f32 exposed an unresolvable strict baryon decrease at high z, so the property now allows the declared rounding bound. Resolving lint and shared-helper warnings next.
 All three focused tests pass in 0.26 s. First gate found one test semicolon lint; fixed it and Python lint, then regenerated data with compact provenance headers for the line budget.
 Compacted generator setup and header text to meet the row line limit; independent formulas and all required input cases remain intact.
+Python lint is clean and regenerated all 160 rows; tightened baryon monotonicity to compare each positive density with half that density. Gate is progressing through repository checks.
