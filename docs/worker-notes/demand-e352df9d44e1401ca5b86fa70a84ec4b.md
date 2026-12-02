@@ -9,3 +9,4 @@ Gate passed no_std, rustdoc, microcontroller build, aarch64 emulation, C and Web
 Gate stopped at staticcheck because its default cache is read-only; retrying with XDG_CACHE_HOME under /tmp.
 Gate retry with a writable temporary cache is passing; both Rust modes are being verified again.
 Retry has reached Go static analysis after passing aarch64, C and WebAssembly checks again; writable cache is in use.
+Completed: Pyright 0 errors/0 warnings, Ruff clean, focused sound-horizon test passed, full gate finished GATE GREEN with a writable temporary cache.
