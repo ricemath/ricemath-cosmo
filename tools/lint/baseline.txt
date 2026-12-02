@@ -1,5 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
-capi/src/lib.rs 8
+capi/src/lib.rs 7
 src/error.rs 1
 src/float.rs 4
 src/integrate.rs 1

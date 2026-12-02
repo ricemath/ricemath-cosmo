@@ -102,7 +102,6 @@ typedef struct rm_cosmo_model_values_f32 {
     int32_t flat;
 } rm_cosmo_model_values_f32;
 
-
 /* Model values. h0 is in km/s/Mpc. Density parameters are dimensionless. */
 int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out);
 int32_t rm_cosmo_model_f32(const rm_cosmo_params_f32 *params, rm_cosmo_model_values_f32 *out);
