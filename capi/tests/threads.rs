@@ -4,8 +4,8 @@ use std::collections::BTreeMap;
 
 use ricemath_cosmo_capi::{
     RM_COSMO_DE_CONSTANT_W, RM_COSMO_DE_LAMBDA, RM_COSMO_DE_W0WA, RM_COSMO_INVALID_INPUT,
-    RM_COSMO_KIND_CURVED, RM_COSMO_KIND_FLAT, RM_COSMO_NO_VALUE, RM_COSMO_OK,
-    RmCosmoParams, rm_cosmo_age, rm_cosmo_error_kind, rm_cosmo_error_kind_name, rm_cosmo_luminosity_distance,
+    RM_COSMO_KIND_CURVED, RM_COSMO_KIND_FLAT, RM_COSMO_NO_VALUE, RmCosmoParams, rm_cosmo_age,
+    rm_cosmo_error_kind, rm_cosmo_error_kind_name, rm_cosmo_luminosity_distance,
     rm_cosmo_redshift_at_luminosity_distance,
 };
 
@@ -216,12 +216,8 @@ fn rounds(jobs: &[Job], expected: &[Seen], start: usize) -> Result<(), String> {
             let got = once(job);
             if got != *want {
                 return Err(format!(
-                    "row {i} from start {start}: status {} vs {}, bits {} vs {}, record {}",
-                    got.status,
-                    want.status,
-                    got.bits,
-                    want.bits,
-
+                    "row {i} from start {start}: status {} vs {}, bits {} vs {}",
+                    got.status, want.status, got.bits, want.bits,
                 ));
             }
         }
@@ -234,7 +230,11 @@ fn codes_and_bits_on_each_thread() -> Result<(), String> {
     let jobs = jobs()?;
     let expected: Vec<Seen> = jobs.iter().map(once).collect();
     assert!(expected.iter().any(|s| s.status == RM_COSMO_NO_VALUE));
-    assert!(expected.iter().any(|s| rm_cosmo_error_kind(s.status) == RM_COSMO_INVALID_INPUT));
+    assert!(
+        expected
+            .iter()
+            .any(|s| rm_cosmo_error_kind(s.status) == RM_COSMO_INVALID_INPUT)
+    );
     let n = jobs.len();
     assert!(n >= 4, "need four different start rows");
     let jobs_ref = &jobs;
@@ -267,16 +267,32 @@ fn code_decodes_after_origin_thread_ends() {
         let mut out = -1.0;
         // SAFETY: a null params pointer is supported and out is live.
         unsafe { rm_cosmo_age(core::ptr::null(), 0.0, &raw mut out) }
-    }).join().unwrap();
+    })
+    .join()
+    .unwrap();
     std::thread::spawn(move || {
-        let p = RmCosmoParams { h0: 70.0, om0: 0.3, ode0: 0.0, t_cmb0: 0.0,
-            n_eff: 0.0, w0: 0.0, wa: 0.0, kind: 0, dark_energy: 0 };
+        let p = RmCosmoParams {
+            h0: 70.0,
+            om0: 0.3,
+            ode0: 0.0,
+            t_cmb0: 0.0,
+            n_eff: 0.0,
+            w0: 0.0,
+            wa: 0.0,
+            kind: 0,
+            dark_energy: 0,
+        };
         // SAFETY: params is live and a null output pointer is supported.
-        assert_eq!(unsafe { rm_cosmo_age(&raw const p, 0.0, core::ptr::null_mut()) }, 772);
+        assert_eq!(
+            unsafe { rm_cosmo_age(&raw const p, 0.0, core::ptr::null_mut()) },
+            772
+        );
         assert_eq!(rm_cosmo_error_kind(code), 4);
         // SAFETY: the decoder returns a static nul-terminated string.
         let name = unsafe { core::ffi::CStr::from_ptr(rm_cosmo_error_kind_name(code)) };
         assert_eq!(name, c"null_pointer");
         assert_eq!((code >> 8) - 1, 0);
-    }).join().unwrap();
+    })
+    .join()
+    .unwrap();
 }

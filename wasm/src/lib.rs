@@ -23,9 +23,7 @@
 )]
 use core::ffi::{CStr, c_char};
 use ricemath_cosmo::{Error, Float};
-use ricemath_cosmo_capi::{
-    RmCosmoParams, build, error_status, model_of,
-};
+use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
 use std::cell::RefCell;
 /// The record of a call. Each text ends with a 0 byte.
 #[repr(C)]
