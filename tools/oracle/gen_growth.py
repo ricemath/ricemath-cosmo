@@ -58,8 +58,9 @@ def main() -> None:
             for z in (0, 0.5, 1, 3, 10, 100, 1e4):
                 a = 1/(1+mp.mpf(z))
                 os = values(orc, a, mp.mpf,
-                            lambda b: mp.quad(lambda t: t**3/orc.p(t)**mp.mpf("1.5"), [0, b]), mp.sqrt)
-                ms = values(mir, T(1)/(T(1)+T(z)), T, lambda b: mirrored(mir, b), np.sqrt)
+                            lambda b, m=orc: mp.quad(lambda t: t**3/m.p(t)**mp.mpf("1.5"), [0, b]),
+                            mp.sqrt)
+                ms = values(mir, T(1)/(T(1)+T(z)), T, lambda b, m=mir: mirrored(m, b), np.sqrt)
                 y = sol(float(a))
                 xs = (y[0]/sol(1)[0], float(a)*y[1]/y[0])
                 for fn, o, v, x in zip(("growth_factor", "growth_rate"), os, ms, xs, strict=True):
