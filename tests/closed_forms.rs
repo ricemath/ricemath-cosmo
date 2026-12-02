@@ -60,8 +60,7 @@ fn closed(model: Model, z: f64, dh: f64, th: f64) -> (f64, f64, f64, Option<f64>
 }
 
 /// Checks `got` against `want` with bound `K eps |want|`; the message names law, model, z and h0.
-fn check(law: &str, (model, z, h0): (Model, f64, f64), got: f64, want: f64) {
-    let eps = f64::EPSILON;
+fn check(law: &str, (model, z, h0, eps): (Model, f64, f64, f64), got: f64, want: f64) {
     let scale = want.abs();
     let err = (got - want).abs();
     assert!(
@@ -90,7 +89,8 @@ fn run<T: Float>(model: Model, seed: u64) {
         let c: Cosmology<T> = cosmology(model, h0);
         let (dh, th) = (hubble_distance(&c).to_f64(), hubble_time(&c).to_f64());
         let (d_c, d_m, t_b, t_a) = closed(model, zf, dh, th);
-        let ck = |law: &str, got: f64, want: f64| check(law, (model, zf, h0), got, want);
+        let eps = T::EPSILON.to_f64();
+        let ck = |law: &str, got: f64, want: f64| check(law, (model, zf, h0, eps), got, want);
         let fwd = |f: fn(&Cosmology<T>, T) -> Result<T, Error>| f(&c, z).unwrap().to_f64();
 
         ck("comoving_distance", fwd(comoving_distance), d_c);
@@ -114,7 +114,7 @@ fn run<T: Float>(model: Model, seed: u64) {
         };
         let got = inverse(model, &c, T::from_f64(v)).unwrap().to_f64();
         let scale = zf + (v / deriv).abs();
-        let (eps, err) = (f64::EPSILON, (got - zf).abs());
+        let err = (got - zf).abs();
         assert!(
             err <= K * eps * scale,
             "inverse: model={model:?}, z={zf:e}, h0={h0:e}, error={:e} k eps scale",
