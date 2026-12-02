@@ -21,11 +21,11 @@ sys.path.insert(0, str(HERE))
 
 import mirror as M
 import models as O
-import mpmath
 import numpy as np
 from gen_fixtures import fmt, pow2ceil
-from mpmath import mp, mpf
 
+mpmath = importlib.import_module("mpmath")
+mp, mpf = mpmath.mp, mpmath.mpf
 si = importlib.import_module("scipy.integrate")
 scipy = importlib.import_module("scipy")
 
@@ -49,18 +49,14 @@ def oracle_horizon(orc, z):
     x0 = mp.log1p(mpf(z))
     pts = [x0 + 3 * i for i in range(30)] + [mp.inf]
 
-    def f(x):
-        a = mp.exp(-x)
-        return a / mp.sqrt(orc.p(a))
-    return orc.dh * mp.quad(f, pts)
+    return orc.dh * mp.quad(lambda x: mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x))), pts)
 
 
 def route_x(mir, z):
     """scipy.integrate.quad of 1 / E from z to infinity, float64; None when not kept."""
     def inv_e(t):
-        y = 1.0 + t
-        p = float(mir.p(np.float64(1.0 / y)))
-        return 1.0 / (y * y * math.sqrt(p)) if p > 0 else math.nan
+        p = float(mir.p(np.float64(1.0 / (1.0 + t))))
+        return 1.0 / ((1.0 + t) ** 2 * math.sqrt(p)) if p > 0 else math.nan
     v = si.quad(inv_e, z, math.inf, epsabs=0.0, epsrel=1e-13, limit=400)[0]
     return float(mir.dh) * v if math.isfinite(v) else None
 
@@ -70,8 +66,7 @@ def mirror_horizon(mir, z, T):
     def f(s):
         p = mir.p(s * s)
         with np.errstate(all="ignore"):
-            v = T(2) * s / np.sqrt(p)
-        return np.where(p > 0, v, T(np.nan)).astype(T)
+            return np.where(p > 0, T(2) * s / np.sqrt(p), T(np.nan)).astype(T)
     return mir.dh * mir.integrate(f, T(0), T(1) / np.sqrt(T(1) + z))
 
 
