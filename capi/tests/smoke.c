@@ -175,7 +175,7 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         expect(st == 769 && out == (T)-123, TAG, "z2 position"); \
         st = rm_cosmo_model##SX(&p, NULL); \
         expect(st == 516, TAG, "null model out"); \
-        st = rm_cosmo_e_function##SX(&p, (T)1, (T *)0); \
+        st = rm_cosmo_age##SX(&p, (T)1, (T *)0); \
         expect(st == 772, TAG, "null out"); \
         out = (T)-123; \
         st = rm_cosmo_e_function##SX(&p, (T)1, &out); \

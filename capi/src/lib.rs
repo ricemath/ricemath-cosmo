@@ -16,7 +16,6 @@
     test,
     expect(
         clippy::borrow_as_ptr,
-        clippy::cast_sign_loss,
         trivial_casts,
         unused_qualifications,
         reason = "lint standard v1 baseline: refactory clears it"
@@ -493,9 +492,7 @@ mod tests {
                     // SAFETY: each pointer is null or to a local value.
                     unsafe {
                         assert_eq!($e(core::ptr::null(), 1.0, &mut out), 260);
-
                         assert_eq!($e(&P, 1.0, core::ptr::null_mut()), 772);
-
                         assert_eq!($model(&P, core::ptr::null_mut()), 516);
                     }
                     assert_eq!(out, -123.0);
@@ -560,7 +557,6 @@ mod tests {
                             assert_eq!(out.to_bits(), $inverse_core(&c, value).unwrap().to_bits(),
                                 stringify!($inverse));)*
                         }
-
                     }
                 }
 
@@ -577,16 +573,13 @@ mod tests {
                     for (export, value, error) in cases {
                         // SAFETY: both pointers refer to local values.
                         assert_eq!(unsafe { export(&P, value, &mut out) }, if matches!(error, Error::InvalidInput { .. }) { 513 } else { 2 });
-
                         assert_eq!(out, -123.0);
                     }
                     // SAFETY: both pointers refer to local values.
                     assert_eq!(unsafe { $distance(&P, 2.0, 1.0, &mut out) }, 769);
-
                     assert_eq!(out, -123.0);
                     // SAFETY: both pointers refer to local values.
                     assert_eq!(unsafe { $time(&bad, &mut out) }, 257);
-
                     assert_eq!(out, -123.0);
                 }
 
@@ -605,7 +598,6 @@ mod tests {
                         assert_eq!($age(&P, 1.0, core::ptr::null_mut()), 772);
                     }
                     assert_eq!(out, -123.0);
-
                 }
             }
         };
