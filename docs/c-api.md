@@ -73,8 +73,8 @@ int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out)
 | `RM_COSMO_DE_W0WA` | 2 | `w0` and `wa` |
 
 Each call builds the model again from `params`; the library keeps no model. An invalid model gives
-`RM_COSMO_INVALID_INPUT`: the `InvalidInput` of the Rust constructor, with the input name. An unknown code
-gives the same status with the name `kind` or `dark_energy`.
+code 257: kind `RM_COSMO_INVALID_INPUT` at argument `params`. An unknown model kind or dark energy
+code gives the same code. The returned code does not identify the invalid field within `params`.
 
 ## The model values: `rm_cosmo_model_values`
 
