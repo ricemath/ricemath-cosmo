@@ -5,8 +5,12 @@ import importlib
 import sys
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from mirror import Mirror
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -36,14 +40,14 @@ def rows(kind: str) -> list[str]:
                 o = float(orc.dh * mp.quad(
                     lambda a, orc=orc, r=r: 1 / mp.sqrt(orc.p(a) * 3 * (1 + r * a)),
                     [0, amax / 100, amax / 10, amax]))
-                def integrand(mir: mirror.Mirror, r_m: np.floating, s: np.ndarray) -> np.ndarray:
+                def integrand(mir: Mirror, r_m: np.floating, s: np.ndarray) -> np.ndarray:
                     a = s * s
                     return T(2) * s / (np.sqrt(mir.p(a)) * np.sqrt(T(3) * (T(1) + r_m * a)))
                 hi = T(1) / np.sqrt(T(1) + T(z))
                 y = float(mir.dh * mir.integrate(partial(integrand, mir, r_m), T(0), hi))
                 k = max(16, fixtures.pow2ceil(4 * abs(y - o) / (eps * abs(o))))
                 # Scaling the infinite redshift interval retains its small high-z tail.
-                def inv_e(z: float, r_x: float, mir64: mirror.Mirror, u: float) -> float:
+                def inv_e(z: float, r_x: float, mir64: Mirror, u: float) -> float:
                     zp = z + (1 + z) * u
                     a = 1 / (1 + zp)
                     denom = float(mir64.p(np.float64(a))) * 3 * (1 + r_x * a)
