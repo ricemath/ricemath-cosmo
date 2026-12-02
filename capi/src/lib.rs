@@ -731,6 +731,15 @@ mod tests {
     }
 
     #[test]
+    fn encoded_kinds() {
+        assert_eq!(rm_cosmo_error_kind(513), 1);
+        for kind in 0..=6 {
+            assert_eq!(rm_cosmo_error_kind_name(kind + 256), rm_cosmo_status_name(kind));
+        }
+        assert_eq!(rm_cosmo_error_kind_name(99), rm_cosmo_status_name(99));
+    }
+
+    #[test]
     fn names_and_version() {
         // SAFETY: both functions return a pointer to a static text that ends with 0.
         let read = |p| unsafe { CStr::from_ptr(p) }.to_str().unwrap();
