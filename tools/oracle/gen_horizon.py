@@ -177,8 +177,10 @@ def main() -> None:
             "# error of the float mirror of the Rust method in units of eps * scale, mirror.py),",
             f"# at least {K_FLOOR}",
             "# x (route X): scipy.integrate.quad (float64) of 1 / E from z to infinity, times D_H",
-            f"# ('-': dropped, more than {X_DROP:g} from o); "
-            "check |y - x| <= k * eps * scale + |x - o|",
+            (
+                f"# ('-': dropped, more than {X_DROP:g} from o); "
+                "check |y - x| <= k * eps * scale + |x - o|"
+            ),
             "# mono (route P): down, the oracle falls strictly with z over the rows of the model;",
             "# check: no step up larger than 2 * k * eps * scale",
             "# largest error of the float mirror (units of eps * scale; model): "
