@@ -109,13 +109,18 @@ struct Case {
 }
 
 impl Case {
+    fn describe(&self) -> String {
+        format!("model={:?}, z={:e}, h0={:e}", self.model, self.z, self.h0)
+    }
+
     /// Checks `got` against `want`, with the bound `K eps scale`.
     fn check(&self, law: &str, got: f64, want: f64, scale: f64) {
         let bound = K * self.eps * scale;
         let err = (got - want).abs();
         assert!(
             err <= bound,
-            "{law}: {self:?}, got={got:e}, want={want:e}, error={:e} eps*scale (bound {K} eps*scale), scale={scale:e}",
+            "{law}: {}, got={got:e}, want={want:e}, error={:e} eps*scale (bound {K} eps*scale), scale={scale:e}",
+            self.describe(),
             err / (self.eps * scale),
         );
     }
@@ -162,7 +167,8 @@ fn run<T: Float>(model: Model, seed: u64) {
             }
             None => assert!(
                 matches!(age(&c, zt), Err(Error::NoValue { .. })),
-                "age: {case:?}, expected Error::NoValue"
+                "age: {}, expected Error::NoValue",
+                case.describe()
             ),
         }
 
