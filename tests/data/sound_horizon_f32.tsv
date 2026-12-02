@@ -1,10 +1,4 @@
-# generator: tools/oracle/gen_sound_horizon.py 1.0; python 3.14.4; date 2026-12-01
-# mpmath 1.4.1, 60 digits; numpy 2.5.5; scipy 1.18.1; f32 rounded inputs
-# O: D_H integral da / (sqrt(P(a)) sqrt(3 (1 + r0 a))), 0 to 1/(1+z); nearest binary64
-# X: scipy quad of c_s/(c E) dz' from z to infinity; scaled interval; drop if relative difference > 1e-9
-# bound: |y-o| <= k eps |o|; X: |y-x| <= k eps |o| + |x-o|; eps = 2^-52 or 2^-23
-# k: least power of two >= 4 mirror error/(eps |o|), at least 16; mirror.Mirror.integrate
-# P: down with z and ob0; ob0=0 gives particle_horizon/sqrt(3) within 4 k eps |o|; ob0/z: InvalidInput; '-': NoValue
+# generator: tools/oracle/gen_sound_horizon.py 1; py 3.14.4; date 2026-12-01 # mpmath 1.4.1, 60 digits; numpy 2.5.5; scipy 1.18.1; f32 rounded inputs # O: D_H integral da/(sqrt(P(a)) sqrt(3(1+r0 a))), 0..1/(1+z); nearest binary64 # X: scipy quad c_s/(c E) dz', z..infinity, scaled interval; drop if relerr > 1e-9 # bound: |y-o| <= k eps |o|; X: |y-x| <= k eps |o| + |x-o|; eps = 2^-52 or 2^-23 # k: least 2^n >= 4 mirror error/(eps |o|), >= 16; mirror.Mirror.integrate # P: down with z/ob0; ob0=0: particle_horizon/sqrt(3) within 4 k eps |o|; ob0/z: InvalidInput; '-': NoValue
 function	model	z	ob0	o	scale	k	x	mono
 sound_horizon	flat_lcdm_rad	0.0	0.0	8206.230326218565	8206.230326218565	16	8206.230326218565	down
 sound_horizon	flat_lcdm_rad	1.0	0.0	6239.908532607148	6239.908532607148	16	6239.908532607148	down

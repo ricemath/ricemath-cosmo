@@ -21,7 +21,7 @@ fn replay<T: Float>(text: &str) {
         let got = sound_horizon(c, ob, z);
         match f[4] {
             "ob0" | "z" => {
-                assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == f[4]))
+                assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == f[4]));
             }
             "-" => assert!(matches!(got, Err(Error::NoValue { .. }))),
             _ => {

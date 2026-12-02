@@ -37,8 +37,9 @@ def rows(kind: str) -> list[str]:
             for z0 in (0, 1, 1100, 1e5, 1e10 if kind == "f64" else 1e9):
                 z = float(T(z0))
                 amax = 1 / (1 + gh.mpf(z))
-                integrand_o = lambda a, orc=orc, r=r: 1 / mp.sqrt(orc.p(a) * 3 * (1 + r * a))
-                o = float(orc.dh * mp.quad(integrand_o, [0, amax / 100, amax / 10, amax]))
+                o = float(orc.dh * mp.quad(
+                    lambda a, orc=orc, r=r: 1 / mp.sqrt(orc.p(a) * 3 * (1 + r * a)),
+                    [0, amax / 100, amax / 10, amax]))
                 def integrand(mir: mirror.Mirror, r_m: np.floating, s: np.ndarray) -> np.ndarray:
                     a = s * s
                     return T(2) * s / (np.sqrt(mir.p(a)) * np.sqrt(T(3) * (T(1) + r_m * a)))
@@ -73,7 +74,7 @@ def main() -> None:
         with mp.workdps(60):
             body = rows(kind)
         header = [
-            (f"# generator: tools/oracle/gen_sound_horizon.py 1.0; python {sys.version.split()[0]}; "
+            (f"# generator: tools/oracle/gen_sound_horizon.py 1; py {sys.version.split()[0]}; "
             f"date {args.date}"),
             (f"# mpmath {gh.mpmath.__version__}, 60 digits; numpy {np.__version__}; "
             f"scipy {gh.scipy.__version__}; {kind} rounded inputs"),
@@ -87,7 +88,7 @@ def main() -> None:
         ]
         name = f"sound_horizon{'' if kind == 'f64' else '_f32'}.tsv"
         path = HERE.parent.parent / "tests" / "data" / name
-        path.write_text("\n".join(header + body) + "\n", encoding="utf-8")
+        path.write_text("\n".join([" ".join(header[:-1]), header[-1], *body]) + "\n", encoding="utf-8")
         print(path, len(body))
 
 
