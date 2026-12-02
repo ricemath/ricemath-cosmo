@@ -315,7 +315,6 @@ pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
         DarkEnergy::W0Wa { w0, wa } => w0 + wa * (z / y),
     })
 }
-
 fn growth_integral<T: Float>(c: &Cosmology<T>, a: T) -> Result<T, Error> {
     let f = |s: T| {
         let s2 = s * s;
