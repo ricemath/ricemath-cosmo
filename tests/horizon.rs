@@ -1,6 +1,5 @@
 //! Replay `particle_horizon` against `tests/data/horizon{,_f32}.tsv` (routes O and X), and
 //! check its identities (route P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::distance::comoving_distance;
@@ -10,7 +9,7 @@ use ricemath_cosmo::{Error, Float};
 const F64: &str = include_str!("data/horizon.tsv");
 const F32: &str = include_str!("data/horizon_f32.tsv");
 
-/// One data row: model, z, o (none: NoValue), scale, k, x, mono.
+/// One data row: model, z, o (none: `NoValue`), scale, k, x, mono.
 struct Row {
     model: String,
     z: f64,
@@ -102,7 +101,7 @@ fn horizon_replays_the_f32_data() {
     replay::<f32>(F32);
 }
 
-/// horizon(0) - horizon(z) = comoving_distance(z) within 4 k eps horizon(0).
+/// `horizon(0) - horizon(z) = comoving_distance(z)` within `4 k eps horizon(0)`.
 fn route_p<T: Float>(text: &str) {
     let rows = parse(text);
     let eps = common::eps::<T>();
