@@ -83,7 +83,7 @@ pub enum Fault {
     /// The function number, argument count, or code encoding is invalid.
     BadCall(&'static str),
     /// The model or core function failed.
-    Core(ricemath_cosmo::Error),
+    Core(Error),
 }
 /// Calls a numbered function with nine model values followed by its arguments.
 /// The output is replaced, and remains empty on error.
