@@ -1,7 +1,6 @@
 """Generate growth O/X data and mirror-derived bounds without calling the crate."""
 from __future__ import annotations
 
-import argparse
 import importlib
 import math
 import sys
@@ -39,9 +38,8 @@ def mirrored(m: object, b: object) -> object:
         p = m.p(s2)
         return T(2)*s2*s2*s2*s/(p*np.sqrt(p))
     return m.integrate(f, T(0), np.sqrt(b))
-ap = argparse.ArgumentParser()
-ap.add_argument("--date", required=True)
-args = ap.parse_args()
+assert sys.argv[1:-1] == ["--date"], "usage: gen_growth.py --date YYYY-MM-DD"
+date = sys.argv[2]
 consts = {k: float(v) for k, v in models.constants().items()}
 gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
 for suffix, T in (("", np.float64), ("_f32", np.float32)):
@@ -71,7 +69,7 @@ for suffix, T in (("", np.float64), ("_f32", np.float32)):
         rows.append(["growth_factor", mid, z, error, "-", 16, "-", "-"])
     versions = ", ".join(f"{m.__name__} {m.__version__}" for m in (mpmath, np, scipy))
     header = [
-        (f"# gen_growth.py 1.0; {args.date}; Python {sys.version.split()[0]}; {versions}; "
+        (f"# gen_growth.py 1.0; {date}; Python {sys.version.split()[0]}; {versions}; "
          "O: integral in a, 60 digits, rounded inputs; bound k eps |o|; eps=2^-52/2^-23; "
          "k=pow2ceil(4 mirror error/(eps |o|)), >=16. '-' NoValue; c/z InvalidInput name. "
          "P: EdS D=a,f=1 within 4k eps |o|; D(0)=1; down: strictly falling D. "
