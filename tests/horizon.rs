@@ -24,7 +24,10 @@ struct Row {
 fn parse(text: &str) -> Vec<Row> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let head: Vec<&str> = lines.next().unwrap().split('\t').collect();
-    assert_eq!(head, ["function", "model", "z", "o", "scale", "k", "x", "mono"]);
+    assert_eq!(
+        head,
+        ["function", "model", "z", "o", "scale", "k", "x", "mono"]
+    );
     lines
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
@@ -104,13 +107,20 @@ fn route_p<T: Float>(text: &str) {
     let rows = parse(text);
     let eps = common::eps::<T>();
     for m in common::models::<T>() {
-        let Some(z0) = rows.iter().find(|r| r.model == m.id && r.z == 0.0 && r.o.is_some()) else {
+        let Some(z0) = rows
+            .iter()
+            .find(|r| r.model == m.id && r.z == 0.0 && r.o.is_some())
+        else {
             continue;
         };
         let h0 = particle_horizon(&m.cosmology, T::ZERO).unwrap().to_f64();
         for z in [0.5_f64, 1.0, 3.0, 1100.0] {
-            let hz = particle_horizon(&m.cosmology, T::from_f64(z)).unwrap().to_f64();
-            let chi = comoving_distance(&m.cosmology, T::from_f64(z)).unwrap().to_f64();
+            let hz = particle_horizon(&m.cosmology, T::from_f64(z))
+                .unwrap()
+                .to_f64();
+            let chi = comoving_distance(&m.cosmology, T::from_f64(z))
+                .unwrap()
+                .to_f64();
             assert!(
                 (h0 - hz - chi).abs() <= 4.0 * z0.k * eps * h0,
                 "{} z={z}: {h0} - {hz} vs {chi}",
@@ -135,9 +145,14 @@ fn eds<T: Float>(text: &str) {
     let k = rows.iter().find(|r| r.model == m.id).unwrap().k;
     let dh = hubble_distance(&m.cosmology).to_f64();
     for z in [0.0_f64, 1.0, 10.0, 1100.0] {
-        let got = particle_horizon(&m.cosmology, T::from_f64(z)).unwrap().to_f64();
+        let got = particle_horizon(&m.cosmology, T::from_f64(z))
+            .unwrap()
+            .to_f64();
         let want = 2.0 * dh / (1.0 + z).sqrt();
-        assert!((got - want).abs() <= 4.0 * k * common::eps::<T>() * want, "z={z}");
+        assert!(
+            (got - want).abs() <= 4.0 * k * common::eps::<T>() * want,
+            "z={z}"
+        );
     }
 }
 

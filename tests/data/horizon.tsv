@@ -1,12 +1,12 @@
 # generator: tools/oracle/gen_horizon.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
 # file: f64 particle_horizon values; 34 rows
 # eps = 2^-52 (f64 file) or 2^-23 (f32 file); f32 inputs are rounded to f32
-# the oracle is computed at the rounded inputs; an oracle value is the nearest binary64
+# the oracle uses rounded inputs; oracle values are nearest binary64
 # route O: mpmath 1.4.1 at 60 digits
 # function model z o scale k x mono: o is the oracle value in Mpc
 # ('-': the function must return the error NoValue); scale = |o|
-# route O: mpmath.quad of a / sqrt(P(a)) dx over x from ln(1 + z) to infinity, times D_H
-# route O check: |y - o| <= k * eps * scale; k: the least power of two >= 4 * (largest
+# route O: D_H times mpmath.quad of a / sqrt(P(a)) dx, ln(1 + z) to infinity
+# route O check: |y - o| <= k * eps * scale; k: least power of two >= 4 * (largest
 # error of the float mirror of the Rust method in units of eps * scale, mirror.py),
 # at least 16
 # x (route X): scipy.integrate.quad (float64) of 1 / E from z to infinity, times D_H
