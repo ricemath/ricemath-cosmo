@@ -189,34 +189,17 @@ fn introduction(doc: &mut Vec<u8>, quick: bool) -> BenchResult<()> {
         doc,
         "# Benchmarks of the batch API\n\nRerun from the repository root:\n\n```sh\n{RERUN}\n```\n"
     )?;
-    writeln!(
-        doc,
-        "Measures `inv_e_function`, the distance integrand, using `z_k = 10 * k / n` (multiply, then divide)."
-    )?;
-    writeln!(
-        doc,
-        "Both models use `Cosmology::flat(67.5, 0.31, dark_energy, Radiation::new(2.725, 3.046))`."
-    )?;
-    writeln!(
-        doc,
-        "Lambda uses `DarkEnergy::Lambda`; W0Wa uses `DarkEnergy::W0Wa {{ w0: -0.9, wa: 0.2 }}`."
-    )?;
-    writeln!(
-        doc,
-        "The W0Wa dark energy term stays scalar per lane, so its expected gain is smaller."
-    )?;
-    writeln!(
-        doc,
-        "For f64 and f32, the three ways are `scalar loop`, `batch, scalar kernel`, and `batch, SIMD kernel`."
-    )?;
-    writeln!(
-        doc,
-        "The batch ways run in separate child processes, with the scalar override set or removed, respectively."
-    )?;
-    writeln!(
-        doc,
-        "Each way checks every lane against the scalar bits before timing. Allocations and checks are outside timing."
-    )?;
+    for line in [
+        "Measures `inv_e_function`, the distance integrand, using `z_k = 10 * k / n` (multiply, then divide).",
+        "Both models use `Cosmology::flat(67.5, 0.31, dark_energy, Radiation::new(2.725, 3.046))`.",
+        "Lambda uses `DarkEnergy::Lambda`; W0Wa uses `DarkEnergy::W0Wa { w0: -0.9, wa: 0.2 }`.",
+        "The W0Wa dark energy term stays scalar per lane, so its expected gain is smaller.",
+        "For f64 and f32, the three ways are `scalar loop`, `batch, scalar kernel`, and `batch, SIMD kernel`.",
+        "The batch ways run in separate child processes, with the scalar override set or removed, respectively.",
+        "Each way checks every lane against the scalar bits before timing. Allocations and checks are outside timing.",
+    ] {
+        writeln!(doc, "{line}")?;
+    }
     writeln!(
         doc,
         "Reports median of {} runs in nanoseconds per lane (32 calls per run up to 1000 lanes, 4 above that), using Instant and black_box.\n",
