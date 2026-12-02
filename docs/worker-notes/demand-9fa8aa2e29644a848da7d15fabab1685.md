@@ -10,3 +10,4 @@ The no-default-features tests, documentation build, microcontroller build, and f
 C smoke (121 checks), static/shared examples, and WebAssembly replay (17,452 rows and 28 wrapper checks) passed. The gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG_CACHE_HOME in writable temporary storage.
 All 17 Python tests passed, including the transferred-code exception test. The gate rerun uses only an environment cache override and makes no project configuration change.
 - 2026-12-02T08:00:45Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: capi/src/lib.rs, docs/c-api.md, docs/worker-notes/demand-9fa8aa2e29644a848da7d15fabab1685.md.
+The rerun again passed workspace tests, the validation report, no-default-features tests, docs, and the scalar checks. I am waiting for the remaining integration stages with the writable cache override.
