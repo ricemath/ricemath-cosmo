@@ -1,5 +1,26 @@
 # ricemath-cosmo
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-02 16:33:18 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 45
+Commits to the 500 close: 455
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 53 | 8 | 1 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute FLRW cosmology distances in Mpc, times in Gyr, and redshifts in Rust for engineers and scientists using flat or curved LCDM, wCDM, and Chevallier–Polarski–Linder (CPL, w0wa) models.
 
 ## What you can compute
