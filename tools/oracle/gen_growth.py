@@ -30,6 +30,10 @@ def values(m: Oracle | Mirror, a: Scalar, T: Callable[..., Scalar],
     dp = m.om0 + T(2)*m.ok0*a + T(4)*m.ode0*a2*a
     return (float(sqrt(p)*i/a2/(sqrt(m.p(T(1)))*integral(T(1)))),
             float(a*dp/(T(2)*p)-T(2)+a2*a2/(p*sqrt(p)*i)))
+def rhs(m: Mirror, a: float, y: np.ndarray) -> list[float]:
+    """Route X: second-order growth equation with matter-era initial data."""
+    p, dp = float(m.p(a)), float(m.om0 + 2*m.ok0*a + 4*m.ode0*a**3)
+    return [y[1], -(1/a + dp/(2*p))*y[1] + 1.5*float(m.om0)*y[0]/(a*p)]
 def mirrored(m: Mirror, b: np.floating) -> np.floating:
     """Mirror the transformed quadrature with target-type operations."""
     T = m.T
@@ -49,11 +53,8 @@ with mp.workdps(60):
             raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
             p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
             orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
-            xmir = mirror.Mirror(np.float64, consts, gl, *p)
-            def rhs(a: float, y: np.ndarray) -> list[float]:
-                p, dp = float(xmir.p(a)), float(xmir.om0 + 2*xmir.ok0*a + 4*xmir.ode0*a**3)
-                return [y[1], -(1/a + dp/(2*p))*y[1] + 1.5*float(xmir.om0)*y[0]/(a*p)]
-            result = si.solve_ivp(rhs, (1e-5, 1), [1e-5, 1], method="DOP853",
+            result = si.solve_ivp(partial(rhs, mirror.Mirror(np.float64, consts, gl, *p)),
+                                  (1e-5, 1), [1e-5, 1], method="DOP853",
                                   rtol=1e-12, atol=1e-16, dense_output=True)
             assert result.success
             sol = result.sol
