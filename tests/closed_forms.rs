@@ -54,7 +54,12 @@ fn closed(model: Model, z: f64, dh: f64, th: f64) -> (f64, f64, f64, Option<f64>
             (d, d, lb, Some((2.0 / 3.0) * th * (-1.5 * l).exp()))
         }
         // (y - 1/y) / 2 = z (z + 2) / (2 y).
-        Model::Milne => (dh * l, dh * z * (z + 2.0) / (2.0 * y), th * z / y, Some(th / y)),
+        Model::Milne => (
+            dh * l,
+            dh * z * (z + 2.0) / (2.0 * y),
+            th * z / y,
+            Some(th / y),
+        ),
         Model::DeSitter => (dh * z, dh * z, th * l, None),
     }
 }
@@ -94,9 +99,17 @@ fn run<T: Float>(model: Model, seed: u64) {
         let fwd = |f: fn(&Cosmology<T>, T) -> Result<T, Error>| f(&c, z).unwrap().to_f64();
 
         ck("comoving_distance", fwd(comoving_distance), d_c);
-        ck("transverse_comoving_distance", fwd(transverse_comoving_distance), d_m);
+        ck(
+            "transverse_comoving_distance",
+            fwd(transverse_comoving_distance),
+            d_m,
+        );
         ck("luminosity_distance", fwd(luminosity_distance), y * d_m);
-        ck("angular_diameter_distance", fwd(angular_diameter_distance), d_m / y);
+        ck(
+            "angular_diameter_distance",
+            fwd(angular_diameter_distance),
+            d_m / y,
+        );
         ck("lookback_time", fwd(lookback_time), t_b);
         match t_a {
             Some(a) => ck("age", fwd(age), a),
