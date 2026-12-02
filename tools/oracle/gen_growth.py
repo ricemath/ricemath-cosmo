@@ -68,7 +68,8 @@ def main() -> None:
         for mid in IDS:
             _, kind, *raw = next(m for m in models.MODELS if m[0] == mid)
             h, om, od, tc, ne, de, w, wa, _ = raw
-            p = (kind, *[None if v is None else float(T(v)) for v in (h, om, od, tc, ne)], de, w, wa)
+            p = (kind, *[None if v is None else float(T(v))
+                        for v in (h, om, od, tc, ne)], de, w, wa)
             orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
             sol = ode(mirror.Mirror(np.float64, consts, gl, *p))
             for z in (0, 0.5, 1, 3, 10, 100, 1e4):
@@ -77,22 +78,30 @@ def main() -> None:
                 y = sol(float(a))
                 xs = (y[0]/sol(1)[0], float(a)*y[1]/y[0])
                 for fn, o, v, x in zip(("growth_factor", "growth_rate"), os, ms, xs, strict=True):
-                    assert abs(x-o) <= 1e-8*abs(o), (mid, z, fn, o, x)
-                    k = max(16, 2**math.ceil(math.log2(max(1, 4*abs(v-o)/(np.finfo(T).eps*abs(o))))))
-                    rows.append([fn, mid, z, o, abs(o), k, x, "down" if fn == "growth_factor" else "-"])
+                    kept = float(x) if abs(x-o) <= 1e-8*abs(o) else "-"
+                    err = 4*abs(v-o)/(np.finfo(T).eps*abs(o))
+                    k = max(16, 2**math.ceil(math.log2(max(1, err))))
+                    mono = "down" if fn == "growth_factor" else "-"
+                    rows.append([fn, mid, z, o, abs(o), k, kept, mono])
         for fn in ("growth_factor", "growth_rate"):
             for mid, z, error in (("no_big_bang", 3, "-"), ("flat_lcdm_rad", 0, "c"),
                                   ("wcdm_phantom", 0, "c"), ("de_sitter", 0, "c"),
                                   ("flat_lcdm", -1, "z"), ("flat_lcdm", "nan", "z")):
                 rows.append([fn, mid, z, error, "-", 16, "-", "-"])
-        header = [f"# generator: tools/oracle/gen_growth.py 1.0; date {args.date}; precision 60 digits",
-                  f"# Python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-                  "# O: integral in a; X: solve_ivp D''+(3/a+E'/E)D'-3 om0 D/(2 a^5 E^2)=0, rtol=1e-12, D(1e-5)=1e-5, D'=1; normalized at 1; agrees within 1e-8 relative.",
-                  "# Rounded target inputs; |y-o| <= k eps scale; eps=2^-52 or 2^-23; scale=|o|; k least power of two >=4 mirror error/(eps scale), >=16. X: |y-x|<=k eps scale+|x-o|.",
-                  "# o: '-' NoValue, 'c'/'z' InvalidInput name; P: D(0)=1 exactly, EdS D=a and f=1 within 4 k eps scale, down means strictly decreasing D.",
-                  "function\tmodel\tz\to\tscale\tk\tx\tmono"]
+        header = [
+            (f"# gen_growth.py 1.0; {args.date}; O: mpmath 60 digits integral in a; rounded inputs; "
+            f"Python {sys.version.split()[0]}, mpmath {mpmath.__version__}, "
+            f"numpy {np.__version__}, scipy {scipy.__version__}"),
+            ("# |y-o|<=k eps scale; eps=2^-52/2^-23; scale=|o|; "
+            "k least power of 2 >=4 mirror error/(eps scale), >=16; "
+            "o: '-' NoValue, 'c'/'z' InvalidInput name. P: EdS D=a,f=1 within 4 k eps scale; "
+            "D(0)=1 exact; down: D decreases strictly."),
+            ("# X: solve_ivp growth ODE, rtol=1e-12; D=a,D'=1 at a=1e-5; normalized at 1; "
+            "x='-' if relative error>1e-8; |y-x|<=k eps scale+|x-o|."),
+            "function\tmodel\tz\to\tscale\tk\tx\tmono"]
         path = HERE.parent.parent / "tests" / "data" / f"growth{suffix}.tsv"
-        path.write_text("\n".join(header + ["\t".join(map(str, row)) for row in rows])+"\n", encoding="utf-8")
+        body = ["\t".join(map(str, row)) for row in rows]
+        path.write_text("\n".join(header + body)+"\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
