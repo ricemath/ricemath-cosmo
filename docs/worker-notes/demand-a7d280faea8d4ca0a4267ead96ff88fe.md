@@ -2,3 +2,4 @@ I inspected the repository plan and the existing row-cap rule.
 I changed only the cap from 400 to 800; search found no AGENTS cap check in tools or tests.
 I will run the project gate and record its result here.
 The gate passed fixture, spec, rustdoc, format, clippy, lint and reached cargo tests; tests still run.
+- 2026-12-02T19:29:24Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-a7d280faea8d4ca0a4267ead96ff88fe.md.
