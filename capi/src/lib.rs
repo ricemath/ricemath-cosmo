@@ -6,7 +6,6 @@
 //! the status is [`RM_COSMO_OK`]. The returned code carries the error kind and argument position.
 
 #![expect(
-    clippy::cast_possible_wrap,
     clippy::indexing_slicing,
     clippy::must_use_candidate,
     clippy::std_instead_of_core,
