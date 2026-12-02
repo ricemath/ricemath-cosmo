@@ -1,0 +1,26 @@
+name: volume_between
+module: volume
+status: implemented
+row: COSMO-SHELL-VOLUME-BETWEEN-REDSHIFTS
+functions: [comoving_volume_between]
+signatures: |
+  pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+summary: "whole-sky comoving shell volume in Mpc^3 without subtracting enclosed volumes"
+fixture: ../data/volume_between.tsv comoving_volume_between
+formula: "4 pi D_H^3 integral from chi(z1) to chi(z1)+D_C12/D_H of (x S(ok0 x^2))^2 dx; C8 curvature factor"
+range_note: "check z1, z2 finite and nonnegative, then z2 >= z1; NoValue at or beyond closed antipode or for nonfinite results; equal valid endpoints give zero"
+citations:
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; closed-form enclosed volume difference; generated per-row mirror bounds"
+    test: tests/volume_between.rs
+  - route: X
+    what: "scipy quad over z of 4 pi D_H D_M^2/E with inner quad for D_M; retained within 1e-9 relative"
+    test: tests/volume_between.rs
+  - route: P
+    what: "origin equals enclosed volume; additive splitting within 4 k eps V; volume rises with far endpoint, both types"
+    test: tests/volume_between.rs
+types: [f32, f64]
