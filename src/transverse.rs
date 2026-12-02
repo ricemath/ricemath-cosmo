@@ -288,24 +288,15 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 }
 
 /// The comoving photon-baryon sound horizon at `z`, in Mpc.
-///
 /// # Usage
-///
-/// Supply today's baryon density parameter `ob0` with `0 <= ob0 <= c.om0()`.
-/// The sound speed is `c / sqrt(3 (1 + R))`, with `R = 3 ob0 a / (4 ogamma0)`.
-/// Integrates from the big bang to the caller's finite, nonnegative redshift;
-/// this does not estimate the drag or recombination redshift. Photons are required.
-///
+/// Supply finite `0 <= ob0 <= c.om0()` and finite `z >= 0`; photons are required.
+/// Integrates from the big bang with sound speed `c/sqrt(3(1+R))`,
+/// `R = 3 ob0 a/(4 ogamma0)`. Does not estimate drag or recombination redshifts.
 /// # Errors
-///
-/// - [`Error::InvalidInput`]: `ob0` is nonfinite or outside its range (name `"ob0"`),
-///   then `z` is checked for nonfinite or negative values (name `"z"`).
-/// - [`Error::NoValue`]: no photons, nonpositive expansion rate squared along the
-///   interval, or a result that is not finite.
+/// - [`Error::InvalidInput`]: invalid `ob0` (name `"ob0"`), then invalid `z` (name `"z"`).
+/// - [`Error::NoValue`]: no photons, nonpositive expansion rate squared, or nonfinite result.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 /// use ricemath_cosmo::transverse::sound_horizon;
@@ -313,11 +304,8 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///     Radiation { t_cmb0: 2.725, n_eff: 3.046 }).unwrap();
 /// assert!(sound_horizon(&c, 0.049, 1100.0).unwrap() > 0.0);
 /// ```
-///
 /// # See also
-///
-/// - [`particle_horizon`]: the corresponding horizon for light.
-/// - [`hubble_distance`]: the distance scale in Mpc.
+/// [`particle_horizon`] for light; [`hubble_distance`] for the distance scale.
 pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Error> {
     check_non_negative("ob0", ob0)?;
     if ob0 > c.om0() {
