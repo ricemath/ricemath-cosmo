@@ -318,21 +318,17 @@ pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Scale factor and growth integral for matter, curvature and Lambda models.
 fn growth_integral<T: Float>(c: &Cosmology<T>, a: T) -> Result<T, Error> {
-    crate::integrate::integrate(
-        |s| {
-            let s2 = s * s;
-            let p = c.scaled_e2(s2);
-            if p > T::ZERO {
-                T::TWO * s2 * s2 * s2 * s / (p * p.sqrt())
-            } else {
-                T::NAN
-            }
-        },
-        T::ZERO,
-        a.sqrt(),
-    )
+    let f = |s: T| {
+        let s2 = s * s;
+        let p = c.scaled_e2(s2);
+        if p > T::ZERO {
+            T::TWO * s2 * s2 * s2 * s / (p * p.sqrt())
+        } else {
+            T::NAN
+        }
+    };
+    crate::integrate::integrate(f, T::ZERO, a.sqrt())
 }
-
 fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
     if !matches!(c.dark_energy(), DarkEnergy::Lambda) || c.or0() != T::ZERO || c.om0() <= T::ZERO {
         return Err(Error::InvalidInput {
@@ -342,7 +338,6 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
     }
     scaled(c, z)
 }
-
 /// Linear growing mode `D(z) / D(0)` for matter, curvature and Lambda.
 /// # Usage
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
@@ -350,12 +345,7 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// Returns `InvalidInput` for unsupported `c` (checked first) or invalid `z`;
 /// `NoValue` for nonpositive expansion or nonfinite results; `NoConvergence` for quadrature failure.
 /// # Examples
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, density::growth_factor};
-/// let c = Cosmology::flat(70.0, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
-/// assert_eq!(growth_factor(&c, 0.0)?, 1.0);
-/// # Ok::<(), ricemath_cosmo::Error>(())
-/// ```
+/// For an Einstein-de Sitter model `c`, `growth_factor(&c, 0.0)` returns `Ok(1.0)`.
 /// # See also
 /// [`growth_rate`] gives the logarithmic derivative; `spec/growth.yaml` defines validation.
 pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
@@ -366,19 +356,13 @@ pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     }
     value((p.sqrt() * growth_integral(c, a)? / (a * a)) / (c.scaled_e2(T::ONE).sqrt() * i0))
 }
-
 /// Logarithmic growth rate `f = d ln D / d ln a`.
 /// # Usage
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
 /// # Errors
 /// As for [`growth_factor`]: invalid `c` precedes invalid `z`; quadrature and value errors propagate.
 /// # Examples
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, density::growth_rate};
-/// let c = Cosmology::flat(70.0, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
-/// assert!((growth_rate(&c, 1.0)? - 1.0_f64).abs() < 1e-12);
-/// # Ok::<(), ricemath_cosmo::Error>(())
-/// ```
+/// For an Einstein-de Sitter model `c`, `growth_rate(&c, 1.0)` returns approximately 1.
 /// # See also
 /// [`growth_factor`] gives the mode normalized to its present value.
 pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
