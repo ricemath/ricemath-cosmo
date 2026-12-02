@@ -1,11 +1,14 @@
 """Generate growth O/X data and mirror-derived bounds without calling the crate."""
 from __future__ import annotations
+
 import argparse
 import importlib
 import math
 import sys
 from pathlib import Path
+
 import numpy as np
+
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 models, mirror = (importlib.import_module(n) for n in ("models", "mirror"))
