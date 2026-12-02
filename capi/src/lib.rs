@@ -683,6 +683,7 @@ mod tests {
     fn encoded_kinds() {
         assert_eq!(rm_cosmo_error_kind(513), 1);
         for kind in 0..=6 {
+            assert_eq!(rm_cosmo_error_kind_name(kind), rm_cosmo_status_name(kind));
             assert_eq!(
                 rm_cosmo_error_kind_name(kind + 256),
                 rm_cosmo_status_name(kind)
