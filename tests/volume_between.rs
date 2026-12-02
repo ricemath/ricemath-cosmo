@@ -8,7 +8,10 @@ const F32: &str = include_str!("data/volume_between_f32.tsv");
 fn replay<T: Float>(text: &str) {
     let models = common::models::<T>();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(lines.next().unwrap(), "function\tmodel\tz1\tz2\to\tscale\tk\tx\tmono");
+    assert_eq!(
+        lines.next().unwrap(),
+        "function\tmodel\tz1\tz2\to\tscale\tk\tx\tmono"
+    );
     let mut counts = [0; 3];
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
@@ -19,7 +22,10 @@ fn replay<T: Float>(text: &str) {
         let z2 = T::from_f64(common::num(f[3]));
         let got = comoving_volume_between(c, z1, z2);
         if f[4].starts_with("InvalidInput:") {
-            assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == &f[4][13..]), "{line}: {got:?}");
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == &f[4][13..]),
+                "{line}: {got:?}"
+            );
             counts[2] += 1;
             continue;
         }
@@ -34,7 +40,10 @@ fn replay<T: Float>(text: &str) {
         let bound = k * common::eps::<T>() * common::num(f[5]);
         assert!(common::within((y - o).abs(), bound), "O {line}: {y}");
         if let Some(x) = common::opt(f[7]) {
-            assert!(common::within((y - x).abs(), bound + (x - o).abs()), "X {line}: {y}");
+            assert!(
+                common::within((y - x).abs(), bound + (x - o).abs()),
+                "X {line}: {y}"
+            );
         }
         if z1 == z2 {
             assert_eq!(y, 0.0);
@@ -45,7 +54,10 @@ fn replay<T: Float>(text: &str) {
         let p_bound = 4.0 * k * common::eps::<T>() * v2.abs();
         assert!(common::within((v1 + y - v2).abs(), p_bound), "P add {line}");
         let enclosed = comoving_volume(c, z2).unwrap().to_f64();
-        assert!(common::within((v2 - enclosed).abs(), p_bound), "P origin {line}");
+        assert!(
+            common::within((v2 - enclosed).abs(), p_bound),
+            "P origin {line}"
+        );
         if f[8] == "up" {
             let mid = z1 + (z2 - z1) / T::TWO;
             let smaller = comoving_volume_between(c, z1, mid).unwrap().to_f64();
@@ -55,6 +67,10 @@ fn replay<T: Float>(text: &str) {
     assert!(counts[0] >= 30 && counts[1] >= 1 && counts[2] == 3);
 }
 #[test]
-fn shell_volume_f64_routes_o_x_p() { replay::<f64>(F64); }
+fn shell_volume_f64_routes_o_x_p() {
+    replay::<f64>(F64);
+}
 #[test]
-fn shell_volume_f32_routes_o_x_p() { replay::<f32>(F32); }
+fn shell_volume_f32_routes_o_x_p() {
+    replay::<f32>(F32);
+}
