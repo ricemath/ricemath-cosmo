@@ -1,7 +1,4 @@
-"""Generate sound horizon data: independent scale-factor O, redshift X, and float mirror.
-
-Run with python -I tools/oracle/gen_sound_horizon.py --date YYYY-MM-DD.
-"""
+"""Generate independent sound-horizon references and float-mirror bounds."""
 from __future__ import annotations
 
 import importlib
@@ -25,12 +22,11 @@ def rows(kind: str) -> list[str]:
     gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
     out = []
     for mid in ("flat_lcdm_rad", "closed_lcdm_rad", "strong_radiation", "wcdm", "w0wa"):
-        _, mk, h, om, od, tc, ne, de, w, wa, _ = next(m for m in models.MODELS if m[0] == mid)
-        p = (mk, *[None if v is None else float(T(v)) for v in (h, om, od, tc, ne)],
-             de, None if w is None else float(T(w)), None if wa is None else float(T(wa)))
+        model = next(m for m in models.MODELS if m[0] == mid)
+        p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in model[1:-1])
         orc = models.Oracle(*p)
         mir, mir64 = mirror.Mirror(T, consts, gl, *p), mirror.Mirror(np.float64, consts, gl, *p)
-        for ob in (T(0), T(0.049), T(om)):
+        for ob in (T(0), T(0.049), T(model[3])):
             r = 3 * gh.mpf(float(ob)) / (4 * orc.ogamma0)
             r_m = T(3) * ob / (T(4) * mir.ogamma0)
             r_x = 3 * float(ob) / (4 * float(mir64.ogamma0))
@@ -74,21 +70,21 @@ def main() -> None:
         with mp.workdps(60):
             body = rows(kind)
         header = [
-            (f"# generator: tools/oracle/gen_sound_horizon.py 1; py {sys.version.split()[0]}; "
-            f"date {args.date}"),
-            (f"# mpmath {gh.mpmath.__version__}, 60 digits; numpy {np.__version__}; "
-            f"scipy {gh.scipy.__version__}; {kind} rounded inputs"),
-            "# O: D_H integral da/(sqrt(P(a)) sqrt(3(1+r0 a))), 0..1/(1+z); nearest binary64",
-            "# X: scipy quad c_s/(c E) dz', z..infinity, scaled interval; drop if relerr > 1e-9",
-            "# bound: |y-o| <= k eps |o|; X: |y-x| <= k eps |o| + |x-o|; eps = 2^-52 or 2^-23",
-            "# k: least 2^n >= 4 mirror error/(eps |o|), >= 16; mirror.Mirror.integrate",
-            ("# P: down with z/ob0; ob0=0: particle_horizon/sqrt(3) within 4 k eps |o|; "
-            "ob0/z: InvalidInput; '-': NoValue"),
+            f"# generator: tools/oracle/gen_sound_horizon.py 1; py {sys.version.split()[0]}; "
+            + f"date {args.date}; mpmath {gh.mpmath.__version__}, 60 digits; "
+            + f"numpy {np.__version__}; scipy {gh.scipy.__version__}; {kind} rounded inputs;",
+            "O: D_H integral da/(sqrt(P(a)) sqrt(3(1+r0 a))), 0..1/(1+z); nearest binary64;",
+            "X: scipy quad c_s/(c E) dz', z..infinity, scaled interval; drop if relerr > 1e-9;",
+            "bound: |y-o| <= k eps |o|; X: |y-x| <= k eps |o| + |x-o|; eps = 2^-52 or 2^-23;",
+            "k: least 2^n >= 4 mirror error/(eps |o|), >= 16; mirror.Mirror.integrate;",
+            "P: down with z/ob0; ob0=0: particle_horizon/sqrt(3) within 4 k eps |o|; "
+            + "ob0/z: InvalidInput; '-': NoValue",
             "function\tmodel\tz\tob0\to\tscale\tk\tx\tmono",
         ]
         name = f"sound_horizon{'' if kind == 'f64' else '_f32'}.tsv"
         path = HERE.parent.parent / "tests" / "data" / name
-        path.write_text("\n".join([" ".join(header[:-1]), header[-1], *body]) + "\n", encoding="utf-8")
+        content = "\n".join([" ".join(header[:-1]), header[-1], *body]) + "\n"
+        path.write_text(content, encoding="utf-8")
         print(path, len(body))
 
 

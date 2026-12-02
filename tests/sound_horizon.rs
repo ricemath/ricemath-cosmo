@@ -6,10 +6,8 @@ use ricemath_cosmo::{Error, Float};
 fn replay<T: Float>(text: &str) {
     let models = common::models::<T>();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(
-        lines.next().unwrap(),
-        "function\tmodel\tz\tob0\to\tscale\tk\tx\tmono"
-    );
+    let header = lines.next().unwrap();
+    assert_eq!(header, "function\tmodel\tz\tob0\to\tscale\tk\tx\tmono");
     let mut count = 0;
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
