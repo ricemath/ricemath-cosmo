@@ -115,9 +115,8 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # Usage
 ///
 /// Integrates `4 PI D_H^3 (x S(ok0 x^2))^2` over the radial shell directly,
-/// avoiding subtraction of enclosed volumes. Inputs satisfy `0 <= z1 <= z2`.
-/// Equal redshifts give zero within the model's domain. Thin bins have reduced
-/// relative accuracy from rounding the radial endpoints; prefer `f64` for them.
+/// without subtracting enclosed volumes; `0 <= z1 <= z2`. Equal valid endpoints
+/// give zero. Radial endpoint rounding reduces thin-bin accuracy; prefer `f64`.
 ///
 /// # Errors
 ///
