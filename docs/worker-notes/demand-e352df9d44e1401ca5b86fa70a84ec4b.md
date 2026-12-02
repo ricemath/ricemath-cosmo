@@ -3,3 +3,5 @@ Inspect repository rules and generator context, then make the smallest valid cor
 Run the sound-horizon tests and declared project gate; record outcomes here.
 Replaced dynamic-module type annotations with a TYPE_CHECKING import of Mirror; runtime calculations are unchanged.
 Focused Rust sound-horizon test passes in both types; Ruff passes; Pyright and the full gate are running.
+Pyright now reports 0 errors and 0 warnings. Full gate has passed fixture, spec, docs, format, Clippy, lint and initial Rust checks.
+Standard Rust suite and validation report comparison passed; gate is finishing no_std and binding checks.
