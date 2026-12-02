@@ -16,6 +16,9 @@ fn replay<T: Float>(text: &str) {
             assert_eq!(function, "growth_rate");
             growth_rate(c, T::from_f64(z))
         };
+        if matches!(o, "c" | "z" | "-") {
+            assert_eq!(got, growth_rate(c, T::from_f64(z)));
+        }
         if o == "c" || o == "z" {
             assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == o));
         } else if o == "-" {
@@ -40,12 +43,10 @@ fn properties(function: &str, id: &str, z: f64, y: f64, bound: f64) {
         assert_eq!(y.to_bits(), 1.0_f64.to_bits());
     }
     if id == "einstein_de_sitter" {
-        let want = 1.0
-            / if function == "growth_factor" {
-                1.0 + z
-            } else {
-                1.0
-            };
+        let want = match function {
+            "growth_factor" => 1.0 / (1.0 + z),
+            _ => 1.0,
+        };
         assert!((y - want).abs() <= 4.0 * bound);
     }
 }
