@@ -11,16 +11,19 @@ Run from the repository root:
 import argparse
 import importlib
 import math
-import os
 import sys
 import warnings
+from itertools import pairwise
+from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
 
 import mirror as M
 import models as O
 import mpmath
 import numpy as np
+from gen_fixtures import fmt, pow2ceil
 from mpmath import mp, mpf
 
 si = importlib.import_module("scipy.integrate")
@@ -39,24 +42,12 @@ Z_F64 = [0.0, 1.0, 1100.0, 1e10]
 Z_F32 = [0.0, 1.0, 1100.0, 1e9]
 
 
-def fmt(v):
-    return "-" if v is None else repr(float(v))
-
-
-def rounded(T, v):
-    return None if v is None else float(T(float(v)))
-
-
-def pow2ceil(v):
-    return 1 if v <= 1 else 2 ** math.ceil(math.log2(v))
-
-
 def oracle_horizon(orc, z):
     """D_H times the integral of a / sqrt(P(a)) over x = ln(1 + z) .. infinity."""
-    if orc.or0 == 0 and orc.om0 == 0 and (orc.ode0 == 0 or 1 - 3 * orc.early_w() >= 2):
+    if orc.or0 == orc.om0 == 0 and (orc.ode0 == 0 or 1 - 3 * orc.early_w() >= 2):
         return None
     x0 = mp.log1p(mpf(z))
-    pts = [x0 + 3 * i for i in range(0, 30)] + [mp.inf]
+    pts = [x0 + 3 * i for i in range(30)] + [mp.inf]
 
     def f(x):
         a = mp.exp(-x)
@@ -86,13 +77,13 @@ def mirror_horizon(mir, z, T):
 
 def rows_for(kind, consts, gl):
     T = DT[kind]
-    zs = [rounded(T, z) for z in (Z_F64 if kind == "f64" else Z_F32)]
+    zs = [float(T(float(z))) for z in (Z_F64 if kind == "f64" else Z_F32)]
     table = {m[0]: m for m in O.MODELS}
     out, worst = [], {}
     for mid in MODEL_IDS + NO_VALUE_IDS:
         _, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin = table[mid]
-        p = (mkind, rounded(T, h0), rounded(T, om0), rounded(T, ode0), rounded(T, t_cmb0),
-             rounded(T, n_eff), de, rounded(T, w0), rounded(T, wa))
+        p = (mkind, float(T(float(h0))), float(T(float(om0))), float(T(float(ode0))), float(T(float(t_cmb0))),
+             float(T(float(n_eff))), de, float(T(float(w0))), float(T(float(wa))))
         orc = O.Oracle(*p)
         mir = M.Mirror(T, consts, gl, *p)
         mir64 = M.Mirror(np.float64, consts, gl, *p)
@@ -115,7 +106,7 @@ def rows_for(kind, consts, gl):
             if xv is not None and abs(xv - of) > X_DROP * abs(of):
                 xv = None
             model_rows.append([mid, repr(z), repr(of), repr(of), None, fmt(xv), None, err])
-        for prev, nxt in zip(model_rows, model_rows[1:]):
+        for prev, nxt in pairwise(model_rows):
             assert float(nxt[2]) < float(prev[2]), mid
         kmax = max((r[7] for r in model_rows), default=0)
         k = max(K_FLOOR, pow2ceil(4 * kmax))
