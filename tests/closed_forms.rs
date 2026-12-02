@@ -1,10 +1,9 @@
 //! Distances, times and inverse functions against exact closed forms of three models:
 //! Einstein-de Sitter (`E = (1+z)^1.5`), Milne (`E = 1+z`) and de Sitter (`E = 1`).
 //!
-//! Each model is sampled at 2000 seeded random redshifts (log-uniform in `[1e-6, 1e6]`) with a
-//! random `h0` in `[50, 100]`, in `f64` and `f32`. The reference is evaluated in `f64` at the
-//! redshift rounded to the working type. The bound is `256 eps` times the scale; the inverse
-//! checks use `256 eps (|z| + |value / (d value / dz)|)`.
+//! Each model is sampled at 2000 seeded random redshifts (log-uniform in `[1e-6, 1e6]`, rounded
+//! to the working type) with a random `h0` in `[50, 100]`, in `f64` and `f32`. The reference is
+//! evaluated in `f64`. Bound: `256 eps` times the scale; inverses use `256 eps (|z| + |v / v'|)`.
 
 use ricemath_cosmo::distance::{angular_diameter_distance, comoving_distance, luminosity_distance};
 use ricemath_cosmo::inverse::redshift_at_comoving_distance;
@@ -27,7 +26,7 @@ enum Model {
     DeSitter,
 }
 
-/// Xorshift64* generator with its own seed per model.
+/// Xorshift64* generator.
 struct Rng(u64);
 
 impl Rng {
@@ -55,51 +54,39 @@ fn cosmology<T: Float>(model: Model, h0: f64) -> Cosmology<T> {
     built.unwrap()
 }
 
-/// Closed forms in `f64` for one redshift; `dh` and `th` are `D_H` and `t_H`.
-struct Closed {
-    comoving: f64,
-    transverse: f64,
-    lookback: f64,
-    age: Option<f64>,
-}
-
-fn closed(model: Model, z: f64, dh: f64, th: f64) -> Closed {
+/// Closed forms `(comoving, transverse, lookback, age)` at `z`; `dh` is `D_H`, `th` is `t_H`.
+/// `age` is `None` where the model has no age.
+fn closed(model: Model, z: f64, dh: f64, th: f64) -> (f64, f64, f64, Option<f64>) {
     let y = 1.0 + z;
     let l = z.ln_1p();
     match model {
         // 2 D_H (1 - y^-1/2) and (2/3) t_H (1 - y^-3/2), with 1 - y^-a = -expm1(-a ln y).
         Model::EdS => {
-            let comoving = -2.0 * dh * (-0.5 * l).exp_m1();
-            Closed {
-                comoving,
-                transverse: comoving,
-                lookback: -(2.0 / 3.0) * th * (-1.5 * l).exp_m1(),
-                age: Some((2.0 / 3.0) * th * (-1.5 * l).exp()),
-            }
+            let d = -2.0 * dh * (-0.5 * l).exp_m1();
+            let lb = -(2.0 / 3.0) * th * (-1.5 * l).exp_m1();
+            (d, d, lb, Some((2.0 / 3.0) * th * (-1.5 * l).exp()))
         }
-        Model::Milne => Closed {
-            comoving: dh * l,
-            // D_H (y - 1/y) / 2 = D_H z (z + 2) / (2 y).
-            transverse: dh * z * (z + 2.0) / (2.0 * y),
-            lookback: th * z / y,
-            age: Some(th / y),
-        },
-        Model::DeSitter => Closed {
-            comoving: dh * z,
-            transverse: dh * z,
-            lookback: th * l,
-            age: None,
-        },
+        // D_H (y - 1/y) / 2 = D_H z (z + 2) / (2 y).
+        Model::Milne => (
+            dh * l,
+            dh * z * (z + 2.0) / (2.0 * y),
+            th * z / y,
+            Some(th / y),
+        ),
+        Model::DeSitter => (dh * z, dh * z, th * l, None),
     }
 }
 
 /// Checks `got` against `want` with bound `K eps scale`; a failure names model, z and h0.
-fn check(law: &str, (model, z, h0): (Model, f64, f64), eps: f64, got: f64, want: f64, scale: f64) {
+fn check(law: &str, at: (Model, f64, f64), eps: f64, got: f64, want: f64, scale: f64) {
     let err = (got - want).abs();
     assert!(
         err <= K * eps * scale,
-        "{law}: model={model:?}, z={z:e}, h0={h0:e}, got={got:e}, want={want:e}, \
+        "{law}: model={:?}, z={:e}, h0={:e}, got={got:e}, want={want:e}, \
          error={:e} eps*scale (bound {K} eps*scale)",
+        at.0,
+        at.1,
+        at.2,
         err / (eps * scale),
     );
 }
@@ -115,28 +102,25 @@ fn run<T: Float>(model: Model, seed: u64) {
         let y = 1.0 + z;
         let c: Cosmology<T> = cosmology(model, h0);
         let (dh, th) = (hubble_distance(&c).to_f64(), hubble_time(&c).to_f64());
-        let want = closed(model, z, dh, th);
+        let (d_c, d_m, t_b, t_a) = closed(model, z, dh, th);
         let at = (model, z, h0);
-        let ck = |law: &str, got: f64, w: f64| check(law, at, eps, got, w, w.abs());
+        let ck = |law: &str, got: f64, want: f64| check(law, at, eps, got, want, want.abs());
 
-        // Forward distances, from the closed forms above.
-        let d_c = comoving_distance(&c, zt).unwrap().to_f64();
-        ck("comoving_distance", d_c, want.comoving);
-        let d_m = transverse_comoving_distance(&c, zt).unwrap().to_f64();
-        ck("transverse_comoving_distance", d_m, want.transverse);
-        let d_l = luminosity_distance(&c, zt).unwrap().to_f64();
-        ck("luminosity_distance", d_l, y * want.transverse);
-        let d_a = angular_diameter_distance(&c, zt).unwrap().to_f64();
-        ck("angular_diameter_distance", d_a, want.transverse / y);
+        // Forward distances.
+        let got = comoving_distance(&c, zt).unwrap().to_f64();
+        ck("comoving_distance", got, d_c);
+        let got = transverse_comoving_distance(&c, zt).unwrap().to_f64();
+        ck("transverse_comoving_distance", got, d_m);
+        let got = luminosity_distance(&c, zt).unwrap().to_f64();
+        ck("luminosity_distance", got, y * d_m);
+        let got = angular_diameter_distance(&c, zt).unwrap().to_f64();
+        ck("angular_diameter_distance", got, d_m / y);
 
         // Forward times.
-        let t_b = lookback_time(&c, zt).unwrap().to_f64();
-        ck("lookback_time", t_b, want.lookback);
-        match want.age {
-            Some(a) => {
-                let t_a = age(&c, zt).unwrap().to_f64();
-                ck("age", t_a, a);
-            }
+        let got = lookback_time(&c, zt).unwrap().to_f64();
+        ck("lookback_time", got, t_b);
+        match t_a {
+            Some(a) => ck("age", age(&c, zt).unwrap().to_f64(), a),
             None => assert!(
                 matches!(age(&c, zt), Err(Error::NoValue { .. })),
                 "age: model={model:?}, z={z:e}, h0={h0:e}, expected Error::NoValue"
@@ -145,27 +129,26 @@ fn run<T: Float>(model: Model, seed: u64) {
 
         // Inverses, fed the closed-form value rounded to the working type.
         let (law, v, deriv, got) = match model {
+            // d/dz (D_H z) = D_H.
             Model::DeSitter => {
-                let v = T::from_f64(want.comoving);
-                // d/dz (D_H z) = D_H.
+                let v = T::from_f64(d_c);
                 let got = redshift_at_comoving_distance(&c, v).unwrap().to_f64();
                 ("redshift_at_comoving_distance", v, dh, got)
             }
+            // d/dz (t_H z / y) = t_H / y^2.
             Model::Milne => {
-                let v = T::from_f64(want.lookback);
-                // d/dz (t_H z / y) = t_H / y^2.
+                let v = T::from_f64(t_b);
                 let got = redshift_at_lookback_time(&c, v).unwrap().to_f64();
                 ("redshift_at_lookback_time", v, th / (y * y), got)
             }
+            // d/dz ((2/3) t_H y^-3/2) = -t_H y^-5/2.
             Model::EdS => {
-                let v = T::from_f64(want.age.unwrap());
-                // d/dz ((2/3) t_H y^-3/2) = -t_H y^-5/2.
+                let v = T::from_f64(t_a.unwrap());
                 let got = redshift_at_age(&c, v).unwrap().to_f64();
                 ("redshift_at_age", v, -th * y.powf(-2.5), got)
             }
         };
-        let scale = z + (v.to_f64() / deriv).abs();
-        check(law, at, eps, got, z, scale);
+        check(law, at, eps, got, z, z + (v.to_f64() / deriv).abs());
     }
 }
 
