@@ -28,7 +28,10 @@ fn replay<T: Float>(text: &str) {
             let y = got.unwrap().to_f64();
             let o = common::num(o);
             let bound = common::num(k) * common::eps::<T>() * common::num(scale);
-            assert!((y - o).abs() <= bound, "{line}: got {y}, bound {bound}");
+            assert!(
+                common::within((y - o).abs(), bound),
+                "{line}: got {y}, bound {bound}"
+            );
             if let Some(x) = common::opt(x) {
                 assert!((y - x).abs() <= bound + (x - o).abs());
             }
@@ -61,4 +64,19 @@ fn growth_rows_and_properties_f64() {
 #[test]
 fn growth_rows_and_properties_f32() {
     replay::<f32>(include_str!("data/growth_f32.tsv"));
+}
+
+#[test]
+fn growth_reference_helpers() {
+    use ricemath_cosmo::*;
+    common::finish("growth", &[]);
+    common::replay_models::<f64, _>(common::build);
+    common::replay::<f64, _>("omega_matter", |_, c, z| omega_matter(c, z));
+    common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c));
+    common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| {
+        comoving_distance_between(c, a, b)
+    });
+    common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
+        redshift_at_comoving_distance(c, d)
+    });
 }
