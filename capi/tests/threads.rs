@@ -284,6 +284,7 @@ fn code_decodes_after_origin_thread_ends() {
         };
         // SAFETY: params is live and a null output pointer is supported.
         assert_eq!(
+            // SAFETY: params is live and a null output pointer is supported.
             unsafe { rm_cosmo_age(&raw const p, 0.0, core::ptr::null_mut()) },
             772
         );
