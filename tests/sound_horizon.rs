@@ -6,7 +6,10 @@ use ricemath_cosmo::{Error, Float};
 fn replay<T: Float>(text: &str) {
     let models = common::models::<T>();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(lines.next().unwrap(), "function\tmodel\tz\tob0\to\tscale\tk\tx\tmono");
+    assert_eq!(
+        lines.next().unwrap(),
+        "function\tmodel\tz\tob0\to\tscale\tk\tx\tmono"
+    );
     let mut count = 0;
     for line in lines {
         let f: Vec<_> = line.split('\t').collect();
@@ -17,7 +20,9 @@ fn replay<T: Float>(text: &str) {
         let ob = T::from_f64(common::num(f[3]));
         let got = sound_horizon(c, ob, z);
         match f[4] {
-            "ob0" | "z" => assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == f[4])),
+            "ob0" | "z" => {
+                assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == f[4]))
+            }
             "-" => assert!(matches!(got, Err(Error::NoValue { .. }))),
             _ => {
                 let y = got.unwrap().to_f64();
@@ -43,6 +48,10 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(count, 80);
 }
 #[test]
-fn sound_horizon_f64() { replay::<f64>(include_str!("data/sound_horizon.tsv")); }
+fn sound_horizon_f64() {
+    replay::<f64>(include_str!("data/sound_horizon.tsv"));
+}
 #[test]
-fn sound_horizon_f32() { replay::<f32>(include_str!("data/sound_horizon_f32.tsv")); }
+fn sound_horizon_f32() {
+    replay::<f32>(include_str!("data/sound_horizon_f32.tsv"));
+}
