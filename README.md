@@ -118,6 +118,8 @@ Report `worst` is the largest measured error divided by eps × fixture scale; ea
 - [JavaScript and WebAssembly](docs/wasm.md): [wasm/](wasm/) includes a JavaScript wrapper and type declarations.
 - [Go](go/): the API port uses the Go standard library.
 
+A pure Go port of every function is in `go/` (package `cosmo`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) records source permissions; [the specs](spec/) record citation states.
