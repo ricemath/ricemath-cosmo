@@ -7,3 +7,4 @@ Pyright now reports 0 errors and 0 warnings. Full gate has passed fixture, spec,
 Standard Rust suite and validation report comparison passed; gate is finishing no_std and binding checks.
 Gate passed no_std, rustdoc, microcontroller build, aarch64 emulation, C and WebAssembly checks; Go checks remain.
 Gate stopped at staticcheck because its default cache is read-only; retrying with XDG_CACHE_HOME under /tmp.
+Gate retry with a writable temporary cache is passing; both Rust modes are being verified again.
