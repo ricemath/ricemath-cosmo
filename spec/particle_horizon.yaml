@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: particle_horizon
+module: transverse
+status: implemented
+row: COSMO-PARTICLE-HORIZON
+functions: [particle_horizon]
+signatures: |
+  pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the comoving particle horizon at redshift z, in Mpc: c times the conformal age"
+fixture: ../data/horizon.tsv particle_horizon
+formula: "D_PH(z) = D_H integral from z to infinity of dz' / E(z'); computed in s = sqrt(a) as D_H integral from 0 to 1 / sqrt(1 + z) of 2 s / sqrt(P(s^2)) ds"
+range_note: "z finite and at least 0 (else InvalidInput z); NoValue when the integral diverges (no matter, no radiation, and no dark energy or an early exponent 1 - 3 w >= 2) or P <= 0 on the interval; reached by module path, no root re-export"
+citations:
+  - source: "The Friedmann equation and the conformal time integral of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology"
+    locator: "missing"
+    read: none
+  - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"
+    locator: "route X values only; source not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, tests/data/horizon.tsv and its _f32 twin; the bound of the file header"
+    test: tests/horizon.rs
+  - route: X
+    what: "scipy.integrate.quad (float64) of 1 / E from z to infinity, the x column"
+    test: tests/horizon.rs
+  - route: P
+    what: "horizon(0) - horizon(z) = comoving_distance(z); Einstein-de Sitter 2 D_H / sqrt(1 + z); the horizon falls with z"
+    test: tests/horizon.rs
+types: [f32, f64]
