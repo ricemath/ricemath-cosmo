@@ -124,7 +124,7 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
             reason: "must be at least z1",
         });
     }
-    crate::integrate::integrate(
+    integrate(
         |x| crate::distance::comoving_integrand(c, x),
         z1.ln_1p(),
         z2.ln_1p(),
