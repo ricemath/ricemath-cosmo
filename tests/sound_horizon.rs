@@ -1,3 +1,4 @@
+//! Sound-horizon oracle replay and sound-speed properties.
 mod common;
 use ricemath_cosmo::transverse::{particle_horizon, sound_horizon};
 use ricemath_cosmo::*;
