@@ -21,8 +21,7 @@ def values(m: object, a: object, T: object, integral: object, sqrt: object) -> t
 def ode(m: object) -> object:
     """Route X: solve the second-order growth equation with matter-era initial data."""
     def rhs(a: float, y: np.ndarray) -> list[float]:
-        p = float(m.p(a))
-        dp = float(m.om0 + 2*m.ok0*a + 4*m.ode0*a**3)
+        p, dp = float(m.p(a)), float(m.om0 + 2*m.ok0*a + 4*m.ode0*a**3)
         return [y[1], -(1/a + dp/(2*p))*y[1] + 1.5*float(m.om0)*y[0]/(a*p)]
     result = si.solve_ivp(rhs, (1e-5, 1), [1e-5, 1], method="DOP853",
                           rtol=1e-12, atol=1e-16, dense_output=True)
@@ -32,12 +31,10 @@ def mirrored(m: object, b: object) -> object:
     """Mirror the transformed quadrature with target-type operations."""
     T = m.T
     def f(s: np.ndarray) -> np.ndarray:
-        s2 = s*s
-        p = m.p(s2)
+        s2, p = s*s, m.p(s*s)
         return T(2)*s2*s2*s2*s/(p*np.sqrt(p))
     return m.integrate(f, T(0), np.sqrt(b))
 assert sys.argv[1:-1] == ["--date"], "usage: gen_growth.py --date YYYY-MM-DD"
-date = sys.argv[2]
 consts = {k: float(v) for k, v in models.constants().items()}
 gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
 for suffix, T in (("", np.float64), ("_f32", np.float32)):
@@ -67,7 +64,7 @@ for suffix, T in (("", np.float64), ("_f32", np.float32)):
         rows.append(["growth_factor", mid, z, error, "-", 16, "-", "-"])
     versions = ", ".join(f"{m.__name__} {m.__version__}" for m in (mpmath, np, scipy))
     header = [
-        (f"# gen_growth.py 1.0; {date}; Python {sys.version.split()[0]}; {versions}; "
+        (f"# gen_growth.py 1.0; {sys.argv[2]}; Python {sys.version.split()[0]}; {versions}; "
          "O: integral in a, 60 digits, rounded inputs; bound k eps |o|; eps=2^-52/2^-23; "
          "k=pow2ceil(4 mirror error/(eps |o|)), >=16. '-' NoValue; c/z InvalidInput name. "
          "P: EdS D=a,f=1 within 4k eps |o|; D(0)=1; down: strictly falling D. "
