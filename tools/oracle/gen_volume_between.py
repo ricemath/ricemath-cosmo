@@ -35,7 +35,7 @@ def oracle(orc: Oracle, z1: float, z2: float) -> float | None:
     return float(4 * mp.pi * orc.dh**3 * (orc.volume_integral(b) - orc.volume_integral(a)))
 def route_x(mir: XMirror, z1: float, z2: float) -> float:
     """Nested scipy quadrature over redshift with float64 expansion and curvature."""
-    dvolume = mir.calls()["differential_comoving_volume"]
+    dvolume = mir.functions()["differential_comoving_volume"]
     return si.quad(lambda z: 4 * np.pi * dvolume(z), z1, z2,
                    epsabs=0, epsrel=1e-12)[0] if z1 != z2 else 0.0
 def mirrored(mir: Mirror, z1: np.floating, z2: np.floating) -> float:
