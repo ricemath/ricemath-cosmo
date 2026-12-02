@@ -9,3 +9,4 @@ The full workspace tests and validation-report comparison passed. The gate is no
 The no-default-features tests, documentation build, microcontroller build, and forced-scalar tests passed. The final C unit-test change also passes clippy with warnings denied; cross-target and language-binding checks remain in progress.
 C smoke (121 checks), static/shared examples, and WebAssembly replay (17,452 rows and 28 wrapper checks) passed. The gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG_CACHE_HOME in writable temporary storage.
 All 17 Python tests passed, including the transferred-code exception test. The gate rerun uses only an environment cache override and makes no project configuration change.
+- 2026-12-02T08:00:45Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: capi/src/lib.rs, docs/c-api.md, docs/worker-notes/demand-9fa8aa2e29644a848da7d15fabab1685.md.
