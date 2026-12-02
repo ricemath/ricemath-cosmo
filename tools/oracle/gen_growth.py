@@ -16,14 +16,13 @@ mpmath, scipy, si = (importlib.import_module(n) for n in ("mpmath", "scipy", "sc
 mp = mpmath.mp
 mp.dps = 60
 IDS = ("flat_lcdm", "einstein_de_sitter", "open_lcdm", "closed_matter", "near_flat_open")
-def values(orc: object, a: object) -> tuple[float, float]:
-    """Route O: defining integral in a, at 60 digits."""
-    def integral(b: object) -> object:
-        return mp.quad(lambda t: t**3 / orc.p(t)**mp.mpf("1.5"), [0, b])
-    p, i = orc.p(a), integral(a)
-    dp = orc.om0 + 2 * orc.ok0 * a + 4 * orc.ode0 * a**3
-    return (float(mp.sqrt(p) * i / a**2 / (mp.sqrt(orc.p(1)) * integral(1))),
-            float(a * dp / (2*p) - 2 + a**4 / (p**mp.mpf("1.5") * i)))
+def values(m: object, a: object, T: object, integral: object, sqrt: object) -> tuple[float, float]:
+    """Evaluate the defining growth expressions using the selected arithmetic and integral."""
+    p, i, a2 = m.p(a), integral(a), a*a
+    dp = m.om0 + T(2)*m.ok0*a + T(4)*m.ode0*a2*a
+    return (float(sqrt(p)*i/a2/(sqrt(m.p(T(1)))*integral(T(1)))),
+            float(a*dp/(T(2)*p)-T(2)+a2*a2/(p*sqrt(p)*i)))
+
 def ode(m: object) -> object:
     """Route X: solve the second-order growth equation with matter-era initial data."""
     def rhs(a: float, y: np.ndarray) -> list[float]:
@@ -34,19 +33,14 @@ def ode(m: object) -> object:
                           rtol=1e-12, atol=1e-16, dense_output=True)
     assert result.success
     return result.sol
-def mirrored(m: object, a: object) -> tuple[float, float]:
+def mirrored(m: object, b: object) -> object:
     """Mirror the transformed quadrature with target-type operations."""
     T = m.T
-    def integral(b: object) -> object:
-        def f(s: np.ndarray) -> np.ndarray:
-            s2 = s*s
-            p = m.p(s2)
-            return T(2)*s2*s2*s2*s/(p*np.sqrt(p))
-        return m.integrate(f, T(0), np.sqrt(b))
-    p, i, a2 = m.p(a), integral(a), a*a
-    dp = m.om0 + T(2)*m.ok0*a + T(4)*m.ode0*a2*a
-    return (float(np.sqrt(p)*i/a2/(np.sqrt(m.p(T(1)))*integral(T(1)))),
-            float(a*dp/(T(2)*p)-T(2)+a2*a2/(p*np.sqrt(p)*i)))
+    def f(s: np.ndarray) -> np.ndarray:
+        s2 = s*s
+        p = m.p(s2)
+        return T(2)*s2*s2*s2*s/(p*np.sqrt(p))
+    return m.integrate(f, T(0), np.sqrt(b))
 def main() -> None:
     """Write both data files from rounded model inputs and independent validation routes."""
     ap = argparse.ArgumentParser()
@@ -57,15 +51,15 @@ def main() -> None:
     for suffix, T in (("", np.float64), ("_f32", np.float32)):
         rows = []
         for mid in IDS:
-            _, kind, h, om, od, tc, ne, de, w, wa, _ = next(
-                m for m in models.MODELS if m[0] == mid)
-            p = (kind, *[None if v is None else float(T(v))
-                        for v in (h, om, od, tc, ne)], de, w, wa)
+            raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
+            p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
             orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
             sol = ode(mirror.Mirror(np.float64, consts, gl, *p))
             for z in (0, 0.5, 1, 3, 10, 100, 1e4):
                 a = 1/(1+mp.mpf(z))
-                os, ms = values(orc, a), mirrored(mir, T(1)/(T(1)+T(z)))
+                os = values(orc, a, mp.mpf,
+                            lambda b: mp.quad(lambda t: t**3/orc.p(t)**mp.mpf("1.5"), [0, b]), mp.sqrt)
+                ms = values(mir, T(1)/(T(1)+T(z)), T, lambda b: mirrored(mir, b), np.sqrt)
                 y = sol(float(a))
                 xs = (y[0]/sol(1)[0], float(a)*y[1]/y[0])
                 for fn, o, v, x in zip(("growth_factor", "growth_rate"), os, ms, xs, strict=True):
