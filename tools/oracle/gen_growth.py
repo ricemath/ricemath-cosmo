@@ -89,7 +89,7 @@ def main() -> None:
                                   ("flat_lcdm", -1, "z"), ("flat_lcdm", "nan", "z")):
                 rows.append([fn, mid, z, error, "-", 16, "-", "-"])
         header = [
-            (f"# gen_growth.py 1.0; {args.date}; O: mpmath 60 digits integral in a; rounded inputs; "
+            (f"# gen_growth.py 1.0; {args.date}; O: mpmath 60 digits integral in a; rounded; "
             f"Python {sys.version.split()[0]}, mpmath {mpmath.__version__}, "
             f"numpy {np.__version__}, scipy {scipy.__version__}"),
             ("# |y-o|<=k eps scale; eps=2^-52/2^-23; scale=|o|; "
