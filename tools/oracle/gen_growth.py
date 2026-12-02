@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import importlib
 import sys
-from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -11,11 +10,12 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mirror import Mirror
     from models import Oracle
-    from mpmath import mpf
 
-    Scalar = mpf | np.float32 | np.float64
+    Scalar = float | np.float32 | np.float64
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -52,7 +52,9 @@ with mp.workdps(60):
     gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
     for suffix, T in (("", np.float64), ("_f32", np.float32)):
         rows = []
-        for mid in ("flat_lcdm", "einstein_de_sitter", "open_lcdm", "closed_matter", "near_flat_open"):
+        for mid in (
+            "flat_lcdm", "einstein_de_sitter", "open_lcdm", "closed_matter", "near_flat_open",
+        ):
             raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
             p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
             orc, mir = models.Oracle(*p), mirror.Mirror(T, consts, gl, *p)
