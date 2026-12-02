@@ -70,47 +70,38 @@ def mirror_horizon(mir, z, T):
     return mir.dh * mir.integrate(f, T(0), T(1) / np.sqrt(T(1) + z))
 
 
+def model_rows(mid, kind, zs, consts, gl):
+    """Rows and the largest mirror error (units of eps * scale) for one model."""
+    T = DT[kind]
+    _, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin = next(m for m in O.MODELS if m[0] == mid)
+    p = (mkind, *[float(T(float(v))) for v in (h0, om0, ode0, t_cmb0, n_eff)], de,
+         float(T(float(w0))), float(T(float(wa))))
+    orc, mir, mir64 = O.Oracle(*p), M.Mirror(T, consts, gl, *p), M.Mirror(np.float64, consts, gl, *p)
+    if oracle_horizon(orc, zs[0]) is None:
+        try:
+            mirror_horizon(mir, T(zs[0]), T)
+        except (M.NoValue, FloatingPointError):
+            return [[mid, repr(z), "-", "-", "16", "-", "-"] for z in zs], 0
+        raise SystemExit(f"{mid}: the oracle has no value, the mirror has")
+    vals = [(z, float(oracle_horizon(orc, z))) for z in zs]
+    errs = [abs(float(mirror_horizon(mir, T(z), T)) - o) / (EPS[kind] * abs(o)) for z, o in vals]
+    assert all(b < a for (_, a), (_, b) in pairwise(vals)), mid
+    k = str(max(K_FLOOR, pow2ceil(4 * max(errs))))
+    xs = [route_x(mir64, z) for z, _ in vals]
+    keep = [x if x is not None and abs(x - o) <= X_DROP * abs(o) else None for x, (_, o) in zip(xs, vals)]
+    return [[mid, repr(z), repr(o), repr(o), k, fmt(x), "down"] for (z, o), x in zip(vals, keep)], max(errs)
+
+
 def rows_for(kind, consts, gl):
     T = DT[kind]
     zs = [float(T(float(z))) for z in (Z_F64 if kind == "f64" else Z_F32)]
-    table = {m[0]: m for m in O.MODELS}
     out, worst = [], {}
     for mid in MODEL_IDS + NO_VALUE_IDS:
-        _, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin = table[mid]
-        p = (mkind, float(T(float(h0))), float(T(float(om0))), float(T(float(ode0))), float(T(float(t_cmb0))),
-             float(T(float(n_eff))), de, float(T(float(w0))), float(T(float(wa))))
-        orc = O.Oracle(*p)
-        mir = M.Mirror(T, consts, gl, *p)
-        mir64 = M.Mirror(np.float64, consts, gl, *p)
-        model_rows = []
-        for z in zs:
-            o = oracle_horizon(orc, z)
-            if o is None:
-                try:
-                    mirror_horizon(mir, T(z), T)
-                except (M.NoValue, FloatingPointError):
-                    pass
-                else:
-                    msg = f"{mid} z={z}: the oracle has no value, the mirror has"
-                    raise SystemExit(msg)
-                out.append([mid, repr(z), "-", "-", "16", "-", "-"])
-                continue
-            of = float(o)
-            err = abs(float(mirror_horizon(mir, T(z), T)) - of) / (EPS[kind] * abs(of))
-            xv = route_x(mir64, z)
-            if xv is not None and abs(xv - of) > X_DROP * abs(of):
-                xv = None
-            model_rows.append([mid, repr(z), repr(of), repr(of), None, fmt(xv), None, err])
-        for prev, nxt in pairwise(model_rows):
-            assert float(nxt[2]) < float(prev[2]), mid
-        kmax = max((r[7] for r in model_rows), default=0)
-        k = max(K_FLOOR, pow2ceil(4 * kmax))
-        worst[mid] = kmax
-        for r in model_rows:
-            out.append([r[0], r[1], r[2], r[3], str(k), r[5], "down"])
-    order = {m: i for i, m in enumerate(MODEL_IDS + NO_VALUE_IDS)}
-    out.sort(key=lambda r: order[r[0]])
+        rows, worst[mid] = model_rows(mid, kind, zs, consts, gl)
+        out += rows
     return out, worst
+
+
 
 
 def main():
