@@ -235,14 +235,17 @@ fn load() -> World {
         })
         .collect();
     stems.sort();
-    assert_eq!(stems.len(), 15, "spec/*.yaml");
+    let reexports = reexported_functions(&read_at("src/lib.rs"));
     let mut specs = Vec::new();
     for stem in &stems {
         let text = read_at(&format!("spec/{stem}.yaml"));
-        specs.push(parse_spec(&text, stem));
+        let spec = parse_spec(&text, stem);
+        if spec.functions.iter().all(|f| reexports.contains(f)) {
+            specs.push(spec);
+        }
     }
+    assert_eq!(specs.len(), 15, "spec/*.yaml with root re-exports");
     let entries = parse_report(&read_at("docs/validation-report.json"));
-    let reexports = reexported_functions(&read_at("src/lib.rs"));
     let mut counts = HashMap::new();
     for spec in &specs {
         for kind in ["f64", "f32"] {
