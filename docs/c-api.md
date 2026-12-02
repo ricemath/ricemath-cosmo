@@ -192,5 +192,5 @@ age at z 0: 13.4616971036152 Gyr
 distance modulus at z 0.1: 38.3151855031058 mag
 redshift at that luminosity distance: 1
 f32 luminosity distance at z 1: 6607.05 Mpc
-distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
+distance modulus at z 0: status 2 (no_value)
 ```

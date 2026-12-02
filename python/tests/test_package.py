@@ -108,6 +108,7 @@ def test_radiation_arguments() -> None:
 
 def test_code_crosses_threads() -> None:
     """Given a code from an ended thread, when decoded elsewhere, then its name survives."""
+
     def fail() -> int:
         output = ct.c_double(-123)
         model = PARAMS[""](70, 0.3, 0, 0, 0, 0, 0, 0, 0)
