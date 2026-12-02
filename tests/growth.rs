@@ -1,3 +1,4 @@
+//! Growth integral replay and identities for f64 and f32.
 mod common;
 use ricemath_cosmo::density::{growth_factor, growth_rate};
 use ricemath_cosmo::{Error, Float};
