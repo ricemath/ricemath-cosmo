@@ -143,18 +143,27 @@ pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Resu
     crate::error::check_non_negative("z1", z1)?;
     crate::error::check_non_negative("z2", z2)?;
     if z2 < z1 {
-        return Err(Error::InvalidInput { name: "z2", reason: "must be at least z1" });
+        return Err(Error::InvalidInput {
+            name: "z2",
+            reason: "must be at least z1",
+        });
     }
     let d_h = c.hubble_distance_mpc();
     let x1 = crate::distance::chi(c, z1)?;
     let dx = crate::transverse::comoving_distance_between(c, z1, z2)? / d_h;
     if c.ok0() < T::ZERO && (-c.ok0()).sqrt() * (x1 + dx) >= T::PI {
-        return Err(Error::NoValue { reason: "the point is at or beyond the antipode of the closed model" });
+        return Err(Error::NoValue {
+            reason: "the point is at or beyond the antipode of the closed model",
+        });
     }
-    let shell = crate::integrate::integrate(|x| {
-        let r = x * shell_curvature_factor(c.ok0() * x * x);
-        r * r
-    }, x1, x1 + dx)?;
+    let shell = crate::integrate::integrate(
+        |x| {
+            let r = x * shell_curvature_factor(c.ok0() * x * x);
+            r * r
+        },
+        x1,
+        x1 + dx,
+    )?;
     value(T::from_f64(4.0) * T::PI * d_h * d_h * d_h * shell)
 }
 
