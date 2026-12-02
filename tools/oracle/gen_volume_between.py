@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import math
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -24,25 +23,21 @@ mirror = importlib.import_module("mirror")
 fixtures = importlib.import_module("gen_fixtures")
 mpmath = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
+si = importlib.import_module("scipy.integrate")
 mp = mpmath.mp
 IDS = ["flat_lcdm", "open_lcdm", "closed_lcdm_rad", "closed_antipode", "near_flat_closed", "wcdm"]
 PAIRS = [(0, 1), (1, 1), (1, 1 + 1e-6), (0.5, 2), (2, 1100), (1e-8, 1e-4)]
 def oracle(orc: Oracle, z1: float, z2: float) -> float | None:
     """Subtract analytic volume primitives at 60 digits, independent of the shell rule."""
-    a, b = (orc._seg_o(0, z)[0] for z in (z1, z2))
+    a, b = orc.base_o([mp.mpf(0), mp.mpf(z1), mp.mpf(z2)])[0][1:]
     if orc.curvature(b) is None:
         return None
     return float(4 * mp.pi * orc.dh**3 * (orc.volume_integral(b) - orc.volume_integral(a)))
 def route_x(mir: XMirror, z1: float, z2: float) -> float:
     """Nested scipy quadrature over redshift with float64 expansion and curvature."""
-    def integrand(z: float) -> float:
-        x = mir.chi(z)
-        u = float(mir.ok0) * x * x
-        s = math.sinh(math.sqrt(u)) / math.sqrt(u) if u > 0 else 1.0
-        if u < 0:
-            s = math.sin(math.sqrt(-u)) / math.sqrt(-u)
-        return 4 * math.pi * float(mir.dh)**3 * (x * s)**2 / mir._e(z)
-    return float(mir._quad(integrand, z1, z2))
+    dvolume = mir.calls()["differential_comoving_volume"]
+    return si.quad(lambda z: 4 * np.pi * dvolume(z), z1, z2,
+                   epsabs=0, epsrel=1e-12)[0] if z1 != z2 else 0.0
 def mirrored(mir: Mirror, z1: np.floating, z2: np.floating) -> float:
     """Follow the specified radial-shell method in the target arithmetic."""
     T = mir.T
