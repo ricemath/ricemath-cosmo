@@ -3,7 +3,6 @@
 #![expect(
     clippy::borrow_as_ptr,
     clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
     clippy::cast_sign_loss,
     clippy::float_cmp,
     clippy::indexing_slicing,
@@ -21,12 +20,49 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
-use core::ffi::CStr;
-use ricemath_cosmo::Float;
-use ricemath_cosmo_capi::{
-    RmCosmoError, RmCosmoParams, build, error_record, error_status, model_of,
-};
+use core::ffi::{CStr, c_char};
+use ricemath_cosmo::{Error, Float};
+use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
 use std::cell::RefCell;
+/// The record of a call. Each text ends with a 0 byte.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCosmoError {
+    /// The status code.
+    pub status: i32,
+    /// The name of the input or argument, or empty.
+    pub name: [c_char; 28],
+    /// The reason, or empty.
+    pub reason: [c_char; 96],
+}
+
+/// The record of a core error.
+#[must_use]
+pub fn error_record(e: &Error) -> RmCosmoError {
+    let (name, reason) = match *e {
+        Error::InvalidInput { name, reason } => (name, reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", reason),
+        _ => ("", ""),
+    };
+    record(error_status(e), name, reason)
+}
+
+/// A record with the texts cut so that a 0 byte stays at the end.
+fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
+    fn text<const N: usize>(s: &str) -> [c_char; N] {
+        let mut out = [0; N];
+        for (to, from) in out.iter_mut().take(N - 1).zip(s.bytes()) {
+            *to = c_char::from_ne_bytes([from]);
+        }
+        out
+    }
+    RmCosmoError {
+        status,
+        name: text(name),
+        reason: text(reason),
+    }
+}
+
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 32] = [
@@ -45,7 +81,7 @@ pub enum Fault {
     /// The function number, argument count, or code encoding is invalid.
     BadCall(&'static str),
     /// The model or core function failed.
-    Core(ricemath_cosmo::Error),
+    Core(Error),
 }
 /// Calls a numbered function with nine model values followed by its arguments.
 /// The output is replaced, and remains empty on error.
@@ -164,7 +200,7 @@ fn run<T: Float>(function: u32) -> i32 {
                 let mut r = CLEAR;
                 r.status = RM_COSMO_WASM_BAD_CALL;
                 for (to, from) in r.reason.iter_mut().take(95).zip(reason.bytes()) {
-                    *to = from as core::ffi::c_char;
+                    *to = c_char::from_ne_bytes([from]);
                 }
                 r
             }
@@ -290,7 +326,13 @@ mod tests {
         let version = unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_cosmo::VERSION);
         assert_eq!(rm_cosmo_wasm_version(), version.as_ptr() as usize as u32);
+        let long = record(1, &"n".repeat(40), &"r".repeat(120));
+        assert_eq!(long.name.iter().take_while(|&&b| b != 0).count(), 27);
+        assert_eq!(long.reason.iter().take_while(|&&b| b != 0).count(), 95);
+        let convergence = error_record(&Error::NoConvergence { reason: "r" });
+        assert_eq!(convergence, record(3, "", "r"));
         assert_eq!(core::mem::size_of::<RmCosmoError>(), 128);
+        assert_eq!(core::mem::offset_of!(RmCosmoError, status), 0);
         assert_eq!(core::mem::offset_of!(RmCosmoError, name), 4);
         assert_eq!(core::mem::offset_of!(RmCosmoError, reason), 32);
     }

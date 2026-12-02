@@ -25,13 +25,19 @@ extern "C" {
  * Units: the Hubble constant in km/s/Mpc, distances in Mpc, times in Gyr,
  * densities in kg/m^3, temperature in K, volume in Mpc^3.
  *
- * Output rule: status 0 writes *out; another status does not.
- * Null rule: a null pointer argument gives status 4.
- * Model rule: each call builds the model from rm_cosmo_params; an invalid
- * model gives RM_COSMO_INVALID_INPUT with the input name.
- * Error record: rm_cosmo_last_error returns the record of the last call of
- * the calling thread.
- * Thread rule: there is no shared state between threads.
+ * Code rule: success is 0; an error is kind + 256 * (position + 1).
+ * Position is zero-based among ALL C arguments, including output pointers.
+ * With no applicable argument the position part is 0 (the code is kind).
+ * Model, hubble_time, hubble_distance: params 0, out 1.
+ * One redshift: params 0, z 1, out 2; inverse: params 0, value 1, out 2.
+ * Between redshifts: params 0, z1 1, z2 2, out 3. Same for f32.
+ * Aliases: kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w, w0 and wa
+ * refer to params. Other names absent from the argument list have no position.
+ * Output rule: code 0 writes *out; another code does not.
+ * Null rule: kind 4 with the pointer position; params is checked before out.
+ * Panic: code 5. Unknown core error: code 6.
+ * The code does not carry a params field name or reason text.
+ * Thread rule: no state; a code can be decoded on any thread.
  * Returned strings are static and must not be freed.
  */
 
@@ -95,12 +101,6 @@ typedef struct rm_cosmo_model_values_f32 {
     float ok0;
     int32_t flat;
 } rm_cosmo_model_values_f32;
-
-typedef struct rm_cosmo_error {
-    int32_t status;
-    char name[28];
-    char reason[96];
-} rm_cosmo_error;
 
 /* Model values. h0 is in km/s/Mpc. Density parameters are dimensionless. */
 int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out);
@@ -190,8 +190,9 @@ int32_t rm_cosmo_redshift_at_lookback_time_f32(const rm_cosmo_params_f32 *params
 int32_t rm_cosmo_redshift_at_age(const rm_cosmo_params *params, double value, double *out);
 int32_t rm_cosmo_redshift_at_age_f32(const rm_cosmo_params_f32 *params, float value, float *out);
 
-/* The error record of the calling thread, and static strings. Do not free them. */
-int32_t rm_cosmo_last_error(rm_cosmo_error *out);
+/* Decode a code on any thread. Static strings must not be freed. */
+int32_t rm_cosmo_error_kind(int32_t code);
+const char *rm_cosmo_error_kind_name(int32_t code);
 const char *rm_cosmo_status_name(int32_t status);
 const char *rm_cosmo_version(void);
 
