@@ -42,7 +42,8 @@
 
 use crate::error::{Error, check_non_negative, check_z, value};
 use crate::float::Float;
-use crate::model::Cosmology;
+use crate::integrate::integrate;
+use crate::model::{Cosmology, DarkEnergy};
 
 /// The Hubble distance `D_H = c / H0`, in Mpc, for a checked cosmology.
 ///
@@ -123,7 +124,7 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
             reason: "must be at least z1",
         });
     }
-    crate::integrate::integrate(
+    integrate(
         |x| crate::distance::comoving_integrand(c, x),
         z1.ln_1p(),
         z2.ln_1p(),
@@ -217,4 +218,71 @@ pub fn angular_diameter_distance_between<T: Float>(
             * crate::distance::curvature_factor(c.ok0() * chi12 * chi12)?
             / (T::ONE + z2),
     )
+}
+
+/// The comoving particle horizon at redshift `z`, in Mpc: `D_H` times the integral of
+/// `dz / E` from `z` to infinity (the distance light travels from the big bang to `z`).
+///
+/// The integral runs in `s = sqrt(a)` as [`crate::age`] does:
+/// `D_H * integrate(|s| 2 s / sqrt(P(s^2)), 0, 1 / sqrt(1 + z))`, with `P = c.scaled_e2`.
+///
+/// # Usage
+///
+/// Use for the largest comoving distance from which a signal can reach an observer at
+/// `z`. `c` is a checked cosmology; `z` is finite, dimensionless and at least 0. The result
+/// is in Mpc and falls as `z` rises. At `z = 0` it is the comoving radius of the
+/// observable universe. Models with no matter and no radiation, and with dark energy or
+/// curvature only, have no horizon.
+///
+/// # Errors
+///
+/// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or negative.
+/// - [`Error::NoValue`]: the integral to the big bang diverges, `P(a)` is not positive
+///   along the interval, or the result is not finite.
+/// - [`Error::NoConvergence`]: the integration rule reached a limit.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::transverse::{hubble_distance, particle_horizon};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let want = 2.0 * hubble_distance(&c);
+/// assert!((particle_horizon(&c, 0.0).unwrap() - want).abs() <= 16.0 * f64::EPSILON * want);
+/// ```
+///
+/// # See also
+///
+/// - [`crate::comoving_distance`]: the distance from the observer to `z`.
+/// - [`crate::age`]: the age at `z`, the same integral in time.
+/// - [`hubble_distance`]: the distance scale.
+pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    check_z(z)?;
+    let early_w = match c.dark_energy() {
+        DarkEnergy::Lambda => -T::ONE,
+        DarkEnergy::ConstantW { w } => w,
+        DarkEnergy::W0Wa { w0, wa } => w0 + wa,
+    };
+    let three = T::from_f64(3.0);
+    if c.or0() == T::ZERO
+        && c.om0() == T::ZERO
+        && (c.ode0() == T::ZERO || T::ONE - three * early_w >= T::TWO)
+    {
+        return Err(Error::NoValue {
+            reason: "the particle horizon integral has no finite value",
+        });
+    }
+    let integral = integrate(
+        |s| {
+            let p = c.scaled_e2(s * s);
+            if p > T::ZERO {
+                T::TWO * s / p.sqrt()
+            } else {
+                T::NAN
+            }
+        },
+        T::ZERO,
+        T::ONE / (T::ONE + z).sqrt(),
+    )?;
+    value(c.hubble_distance_mpc() * integral)
 }

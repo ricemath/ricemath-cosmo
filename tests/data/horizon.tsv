@@ -1,0 +1,51 @@
+# generator: tools/oracle/gen_horizon.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
+# file: f64 particle_horizon values; 34 rows
+# eps = 2^-52 (f64 file) or 2^-23 (f32 file); f32 inputs are rounded to f32
+# the oracle uses rounded inputs; oracle values are nearest binary64
+# route O: mpmath 1.4.1 at 60 digits
+# function model z o scale k x mono: o is the oracle value in Mpc
+# ('-': the function must return the error NoValue); scale = |o|
+# route O: D_H times mpmath.quad of a / sqrt(P(a)) dx, ln(1 + z) to infinity
+# route O check: |y - o| <= k * eps * scale; k: least power of two >= 4 * (largest
+# error of the float mirror of the Rust method in units of eps * scale, mirror.py),
+# at least 16
+# x (route X): scipy.integrate.quad (float64) of 1 / E from z to infinity, times D_H
+# ('-': dropped, more than 1e-09 from o); check |y - x| <= k * eps * scale + |x - o|
+# mono (route P): down, the oracle falls strictly with z over the rows of the model;
+# check: no step up larger than 2 * k * eps * scale
+# largest error of the float mirror (units of eps * scale; model): closed_lcdm_rad 2.4, de_sitter 0.0, einstein_de_sitter 1.4, flat_lcdm 1.6, flat_lcdm_rad 1.8, milne 0.0, open_lcdm 1.8, strong_radiation 3.1, w0wa_closed 1.5, wcdm_open_stiff 29.7
+function	model	z	o	scale	k	x	mono
+particle_horizon	flat_lcdm	0.0	14154.811521268439	14154.811521268439	16	14154.811521268468	down
+particle_horizon	flat_lcdm	1.0	10850.982715380971	10850.982715380971	16	10850.982715381007	down
+particle_horizon	flat_lcdm	1100.0	471.3010113263657	471.3010113263657	16	471.3010113263671	down
+particle_horizon	flat_lcdm	10000000000.0	0.1563838969602952	0.1563838969602952	16	-	down
+particle_horizon	flat_lcdm_rad	0.0	14213.607888163164	14213.607888163164	16	14213.607888163162	down
+particle_horizon	flat_lcdm_rad	1.0	10807.838632910407	10807.838632910407	16	10807.838632910407	down
+particle_horizon	flat_lcdm_rad	1100.0	279.1618310809688	279.1618310809688	16	279.16183108096874	down
+particle_horizon	flat_lcdm_rad	10000000000.0	4.6365998484590576e-05	4.6365998484590576e-05	16	-	down
+particle_horizon	einstein_de_sitter	0.0	8565.4988	8565.4988	16	8565.4988	down
+particle_horizon	einstein_de_sitter	1.0	6056.722285725235	6056.722285725235	16	6056.722285725225	down
+particle_horizon	einstein_de_sitter	1100.0	258.14219531068466	258.14219531068466	16	258.1421953106844	down
+particle_horizon	einstein_de_sitter	10000000000.0	0.08565498799571725	0.08565498799571725	16	-	down
+particle_horizon	open_lcdm	0.0	13535.563805476288	13535.563805476288	16	13535.56380547631	down
+particle_horizon	open_lcdm	1.0	10410.69779971236	10410.69779971236	16	10410.697799712396	down
+particle_horizon	open_lcdm	1100.0	471.2534613747222	471.2534613747222	16	471.25346137472184	down
+particle_horizon	open_lcdm	10000000000.0	0.1563838969585576	0.1563838969585576	16	-	down
+particle_horizon	closed_lcdm_rad	0.0	13723.692379465001	13723.692379465001	16	13723.692379464996	down
+particle_horizon	closed_lcdm_rad	1.0	10186.522705390276	10186.522705390276	16	10186.522705390274	down
+particle_horizon	closed_lcdm_rad	1100.0	261.029072509601	261.029072509601	16	261.02907250960095	down
+particle_horizon	closed_lcdm_rad	10000000000.0	4.636599734762465e-05	4.636599734762465e-05	16	-	down
+particle_horizon	wcdm_open_stiff	0.0	11652.359829660145	11652.359829660145	128	11652.359829660143	down
+particle_horizon	wcdm_open_stiff	1.0	8918.590687922753	8918.590687922753	128	8918.590687922755	down
+particle_horizon	wcdm_open_stiff	1100.0	275.87220217234307	275.87220217234307	128	275.8722021723431	down
+particle_horizon	wcdm_open_stiff	10000000000.0	4.636599832498885e-05	4.636599832498885e-05	128	4.636599832499631e-05	down
+particle_horizon	w0wa_closed	0.0	14695.828645977894	14695.828645977894	16	14695.828645977901	down
+particle_horizon	w0wa_closed	1.0	11135.458222779569	11135.458222779569	16	11135.458222779507	down
+particle_horizon	w0wa_closed	1100.0	471.3129029262254	471.3129029262254	16	471.31290292622595	down
+particle_horizon	w0wa_closed	10000000000.0	0.15638389696072957	0.15638389696072957	16	-	down
+particle_horizon	strong_radiation	0.0	6735.960091774633	6735.960091774633	16	6735.960091774631	down
+particle_horizon	strong_radiation	1.0	3912.0412853893004	3912.0412853893004	16	3912.0412853892994	down
+particle_horizon	strong_radiation	1100.0	7.8406179770841495	7.8406179770841495	16	7.840617977084148	down
+particle_horizon	strong_radiation	10000000000.0	8.634113445140613e-07	8.634113445140613e-07	16	-	down
+particle_horizon	de_sitter	0.0	-	-	16	-	-
+particle_horizon	milne	0.0	-	-	16	-	-
