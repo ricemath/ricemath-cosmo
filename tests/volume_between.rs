@@ -22,10 +22,7 @@ fn replay<T: Float>(text: &str) {
         let z2 = T::from_f64(common::num(f[3]));
         let got = comoving_volume_between(c, z1, z2);
         if f[4].starts_with("InvalidInput:") {
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == &f[4][13..]),
-                "{line}: {got:?}"
-            );
+            invalid(got, &f[4][13..]);
             counts[2] += 1;
             continue;
         }
@@ -82,4 +79,8 @@ fn shell_reference_helpers() {
     common::replay_model_only::<f64, _>("hubble_distance", |_, c| dh(c));
     common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| dc(c, a, b));
     common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| inverse(c, d));
+}
+
+fn invalid<T: Float>(got: Result<T, Error>, name: &str) {
+    assert!(matches!(got, Err(Error::InvalidInput { name: n, .. }) if n == name));
 }
