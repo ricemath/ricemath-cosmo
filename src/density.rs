@@ -315,3 +315,57 @@ pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
         DarkEnergy::W0Wa { w0, wa } => w0 + wa * (z / y),
     })
 }
+fn growth_integral<T: Float>(c: &Cosmology<T>, a: T) -> Result<T, Error> {
+    let f = |s: T| {
+        let s2 = s * s;
+        let p = c.scaled_e2(s2);
+        if p > T::ZERO {
+            T::TWO * s2 * s2 * s2 * s / (p * p.sqrt())
+        } else {
+            T::NAN
+        }
+    };
+    crate::integrate::integrate(f, T::ZERO, a.sqrt())
+}
+fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
+    if !matches!(c.dark_energy(), DarkEnergy::Lambda) || c.or0() != T::ZERO || c.om0() <= T::ZERO {
+        return Err(Error::InvalidInput {
+            name: "c",
+            reason: "growth requires Lambda, no radiation and positive matter",
+        });
+    }
+    scaled(c, z)
+}
+/// Linear growing mode `D(z) / D(0)` for matter, curvature and Lambda.
+/// # Usage
+/// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
+/// # Errors
+/// Invalid `c` precedes invalid `z`; nonpositive expansion gives `NoValue`; quadrature may fail.
+/// # Examples
+/// For an Einstein-de Sitter model `c`, `growth_factor(&c, 0.0)` returns `Ok(1.0)`.
+/// # See also
+/// [`growth_rate`] gives the logarithmic derivative; `spec/growth.yaml` defines validation.
+pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    let (_, a, p) = growth_input(c, z)?;
+    let i0 = growth_integral(c, T::ONE)?;
+    if z == T::ZERO {
+        return value(T::ONE);
+    }
+    value((p.sqrt() * growth_integral(c, a)? / (a * a)) / (c.scaled_e2(T::ONE).sqrt() * i0))
+}
+/// Logarithmic growth rate `f = d ln D / d ln a`.
+/// # Usage
+/// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
+/// # Errors
+/// As for [`growth_factor`]: invalid `c` precedes invalid `z`; quadrature and value errors propagate.
+/// # Examples
+/// For an Einstein-de Sitter model `c`, `growth_rate(&c, 1.0)` returns approximately 1.
+/// # See also
+/// [`growth_factor`] gives the mode normalized to its present value.
+pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    let (_, a, p) = growth_input(c, z)?;
+    let i = growth_integral(c, a)?;
+    let a2 = a * a;
+    let dp = c.om0() + T::TWO * c.ok0() * a + T::from_f64(4.0) * c.ode0() * a2 * a;
+    value(a * dp / (T::TWO * p) - T::TWO + a2 * a2 / (p * p.sqrt() * i))
+}
