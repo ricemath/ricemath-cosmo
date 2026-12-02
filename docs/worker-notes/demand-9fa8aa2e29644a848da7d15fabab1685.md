@@ -12,3 +12,5 @@ All 17 Python tests passed, including the transferred-code exception test. The g
 - 2026-12-02T08:00:45Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: capi/src/lib.rs, docs/c-api.md, docs/worker-notes/demand-9fa8aa2e29644a848da7d15fabab1685.md.
 The rerun again passed workspace tests, the validation report, no-default-features tests, docs, and the scalar checks. I am waiting for the remaining integration stages with the writable cache override.
 The writable cache resolved the environment failure: Go lint reports zero issues and race tests pass. C/WebAssembly integration passes again; Go cross-builds and final Python gate steps remain.
+The gate remains in Go cross-builds with no reported errors; all task-specific C, Python, and WebAssembly checks have passed. No further source change is needed.
+Finished: the full gate exited 0 and ended GATE GREEN with a writable temporary cache; all 17 Python tests passed in the gate. Documentation and decoder coverage are corrected, with no git write or publication performed.
