@@ -184,11 +184,7 @@ fn features() -> String {
     names.join(", ")
 }
 
-fn report(options: &Options) -> BenchResult<String> {
-    let rows = suite(options.quick, false)?;
-    let (scalar_kernel, scalar) = child(options.quick, true)?;
-    let (simd_kernel, simd) = child(options.quick, false)?;
-    let mut doc = Vec::new();
+fn introduction(doc: &mut Vec<u8>, quick: bool) -> BenchResult<()> {
     writeln!(
         doc,
         "# Benchmarks of the batch API\n\nRerun from the repository root:\n\n```sh\n{RERUN}\n```\n"
@@ -224,8 +220,17 @@ fn report(options: &Options) -> BenchResult<String> {
     writeln!(
         doc,
         "Reports median of {} runs in nanoseconds per lane (32 calls per run up to 1000 lanes, 4 above that), using Instant and black_box.\n",
-        if options.quick { 3 } else { 7 }
+        if quick { 3 } else { 7 }
     )?;
+    Ok(())
+}
+
+fn report(options: &Options) -> BenchResult<String> {
+    let rows = suite(options.quick, false)?;
+    let (scalar_kernel, scalar) = child(options.quick, true)?;
+    let (simd_kernel, simd) = child(options.quick, false)?;
+    let mut doc = Vec::new();
+    introduction(&mut doc, options.quick)?;
     writeln!(
         doc,
         "Machine: {}, {} logical CPUs, features: {}, kernel: {}, {}\n",
