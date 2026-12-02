@@ -318,17 +318,27 @@ pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Scale factor and growth integral for matter, curvature and Lambda models.
 fn growth_integral<T: Float>(c: &Cosmology<T>, a: T) -> Result<T, Error> {
-    crate::integrate::integrate(|s| {
-        let s2 = s * s;
-        let p = c.scaled_e2(s2);
-        if p > T::ZERO { T::TWO * s2 * s2 * s2 * s / (p * p.sqrt()) }
-        else { T::NAN }
-    }, T::ZERO, a.sqrt())
+    crate::integrate::integrate(
+        |s| {
+            let s2 = s * s;
+            let p = c.scaled_e2(s2);
+            if p > T::ZERO {
+                T::TWO * s2 * s2 * s2 * s / (p * p.sqrt())
+            } else {
+                T::NAN
+            }
+        },
+        T::ZERO,
+        a.sqrt(),
+    )
 }
 
 fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
     if !matches!(c.dark_energy(), DarkEnergy::Lambda) || c.or0() != T::ZERO || c.om0() <= T::ZERO {
-        return Err(Error::InvalidInput { name: "c", reason: "growth requires Lambda, no radiation and positive matter" });
+        return Err(Error::InvalidInput {
+            name: "c",
+            reason: "growth requires Lambda, no radiation and positive matter",
+        });
     }
     scaled(c, z)
 }
@@ -342,7 +352,7 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, density::growth_factor};
-/// let c = Cosmology::flat(70.0, 1.0, DarkEnergy::Lambda, Radiation::none())?;
+/// let c = Cosmology::flat(70.0, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
 /// assert_eq!(growth_factor(&c, 0.0)?, 1.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
@@ -351,7 +361,9 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = growth_input(c, z)?;
     let i0 = growth_integral(c, T::ONE)?;
-    if z == T::ZERO { return value(T::ONE); }
+    if z == T::ZERO {
+        return value(T::ONE);
+    }
     value((p.sqrt() * growth_integral(c, a)? / (a * a)) / (c.scaled_e2(T::ONE).sqrt() * i0))
 }
 
@@ -363,7 +375,7 @@ pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # Examples
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, density::growth_rate};
-/// let c = Cosmology::flat(70.0, 1.0, DarkEnergy::Lambda, Radiation::none())?;
+/// let c = Cosmology::flat(70.0, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
 /// assert!((growth_rate(&c, 1.0)? - 1.0_f64).abs() < 1e-12);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
