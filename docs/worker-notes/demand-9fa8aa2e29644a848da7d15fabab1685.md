@@ -4,3 +4,4 @@ I will keep changes in the named task paths and run the project gate to verify t
 The inherited implementation already supplies stateless codes and cross-thread tests; focused Rust tests are running, and I corrected stale model-field wording in the C documentation.
 All focused C and WebAssembly Rust tests passed, including fixture replay and cross-thread decoding; the full gate is running. I strengthened the kind-name test to cover unencoded kinds as well.
 The compiled C example produced the required no-value line; its output was copied into the documentation. Obsolete-symbol searches and whitespace checks are clean, and task additions remain below 400 lines.
+The workspace test run has passed the C/WebAssembly-focused checks and is progressing through core regression tests; no failure has appeared. Formatting and the reduced lint baseline also pass.
