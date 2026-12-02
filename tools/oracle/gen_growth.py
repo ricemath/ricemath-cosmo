@@ -1,6 +1,4 @@
 """Generate growth O/X data and mirror-derived bounds without calling the crate."""
-from __future__ import annotations
-
 import importlib
 import math
 import sys
