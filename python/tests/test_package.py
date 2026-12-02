@@ -1,6 +1,8 @@
 """Given the public package, validate its ABI, typing and loader contract."""
 
 import ast
+import ctypes as ct
+from concurrent.futures import ThreadPoolExecutor
 import inspect
 import os
 import re
@@ -12,7 +14,7 @@ from pathlib import Path
 import pytest
 import ricemath_cosmo as rc
 from ricemath_cosmo._errors import check
-from ricemath_cosmo._native import LIB
+from ricemath_cosmo._native import LIB, PARAMS
 
 
 def test_public_stub() -> None:
@@ -67,10 +69,10 @@ def test_models_and_errors() -> None:
         with pytest.raises(FrozenInstanceError):
             model.h0 = 1
     assert not rc.model_values(rc.Cosmology.curved(70, 0.3, 0.6, rc.ConstantW(-0.9))).flat
-    with pytest.raises(rc.InvalidInputError, match="h0") as error:
-        rc.Cosmology.flat(-70, 1)
-    assert error.value.name == "h0"
-    assert error.value.reason
+    with pytest.raises(rc.InvalidInputError, match="params") as error:
+        rc.Cosmology.flat(-70, 0.3)
+    assert error.value.name == "params"
+    assert not hasattr(error.value, "reason")
     for status, expected in (
         (1, rc.InvalidInputError),
         (2, rc.NoValueError),
@@ -80,18 +82,18 @@ def test_models_and_errors() -> None:
         (6, rc.CosmoError),
     ):
         with pytest.raises(expected) as error:
-            check(status)
+            check(status, ("params", "out"))
         assert error.value.status_name == LIB.rm_cosmo_status_name(status).decode()
 
 
 @pytest.mark.parametrize("name", ["h0", "om0", "t_cmb0", "n_eff"])
 def test_constructor_validation(name: str) -> None:
-    """Given an invalid constructor input, when built, then its C name and reason are preserved."""
+    """Given an invalid constructor input, when built, then its C argument name is preserved."""
     inputs = {"h0": 70.0, "om0": 0.3, "t_cmb0": 0.0, "n_eff": 0.0, name: -1.0}
     with pytest.raises(rc.InvalidInputError) as error:
         rc.Cosmology.flat(**inputs)
-    assert error.value.name == name
-    assert error.value.reason
+    assert error.value.name == "params"
+    assert not hasattr(error.value, "reason")
 
 
 def test_radiation_arguments() -> None:
@@ -102,3 +104,28 @@ def test_radiation_arguments() -> None:
         t_cmb0=2.725,
         n_eff=3.046,
     )
+
+
+def test_code_crosses_threads() -> None:
+    """Given a code from an ended thread, when decoded elsewhere, then its name survives."""
+    def fail() -> int:
+        output = ct.c_double(-123)
+        model = PARAMS[""](70, 0.3, 0, 0, 0, 0, 0, 0, 0)
+        code = LIB.rm_cosmo_e_function(ct.byref(model), -1e-9, ct.byref(output))
+        assert output.value == -123
+        return code
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        code = pool.submit(fail).result()
+
+    def decode() -> None:
+        with pytest.raises(rc.InvalidInputError):
+            rc.Cosmology.flat(-70, 0.3)
+        with pytest.raises(rc.InvalidInputError) as error:
+            check(code, ("params", "z", "out"))
+        assert error.value.status == 1
+        assert error.value.status_name == "invalid_input"
+        assert error.value.name == "z"
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pool.submit(decode).result()

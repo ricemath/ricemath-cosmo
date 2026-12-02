@@ -32,14 +32,8 @@ for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
     )
 
 
-class ErrorRecord(ct.Structure):
-    """Thread-local error record copied from the C library."""
-
-    _fields_ = [("status", ct.c_int32), ("name", ct.c_char * 28), ("reason", ct.c_char * 96)]
-
-
-FUNCTIONS = [("model", ())] + [
-    (name, ("z",))
+FUNCTIONS = [("model", ("params", "out"))] + [
+    (name, ("params", "z", "out"))
     for name in (
         "e_function",
         "inv_e_function",
@@ -74,12 +68,13 @@ def load() -> ct.CDLL:
             output = VALUES[suffix] if name == "model" else scalar
             function.argtypes = [
                 ct.POINTER(PARAMS[suffix]),
-                *([scalar] * len(arguments)),
+                *([scalar] * len(arguments) - 2),
                 ct.POINTER(output),
             ]
             function.restype = ct.c_int32
     for name, arguments, result in (
-        ("last_error", [ct.POINTER(ErrorRecord)], ct.c_int32),
+        ("error_kind", [ct.c_int32], ct.c_int32),
+        ("error_kind_name", [ct.c_int32], ct.c_char_p),
         ("status_name", [ct.c_int32], ct.c_char_p),
         ("version", [], ct.c_char_p),
     ):
