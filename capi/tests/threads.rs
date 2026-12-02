@@ -262,14 +262,14 @@ fn codes_and_bits_on_each_thread() -> Result<(), String> {
 }
 
 #[test]
-fn code_decodes_after_origin_thread_ends() {
+fn code_decodes_after_origin_thread_ends() -> Result<(), String> {
     let code = std::thread::spawn(|| {
         let mut out = -1.0;
         // SAFETY: a null params pointer is supported and out is live.
         unsafe { rm_cosmo_age(core::ptr::null(), 0.0, &raw mut out) }
     })
     .join()
-    .unwrap();
+    .map_err(|_| "thread panicked".to_string())?;
     std::thread::spawn(move || {
         let p = RmCosmoParams {
             h0: 70.0,
@@ -295,5 +295,6 @@ fn code_decodes_after_origin_thread_ends() {
         assert_eq!((code >> 8) - 1, 0);
     })
     .join()
-    .unwrap();
+    .map_err(|_| "thread panicked".to_string())?;
+    Ok(())
 }

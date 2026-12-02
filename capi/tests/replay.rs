@@ -143,7 +143,8 @@ fn expected_code(error: &Error, function: &str) -> i32 {
         * arguments
             .iter()
             .position(|&a| a == name)
-            .map_or(0, |i| i32::try_from(i + 1).unwrap())
+            .and_then(|i| i32::try_from(i + 1).ok())
+            .unwrap_or(0)
 }
 
 trait Abi: Float {
