@@ -8,7 +8,7 @@
 static void check(int32_t status)
 {
     if (status != RM_COSMO_OK) {
-        (void)fprintf(stderr, "%s\n", rm_cosmo_status_name(status));
+        (void)fprintf(stderr, "%s\n", rm_cosmo_error_kind_name(status));
         exit(EXIT_FAILURE);
     }
 }
@@ -19,7 +19,6 @@ int main(void)
     const rm_cosmo_params p = {70.0, 0.3, 0.0, 2.725, 3.046, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
     const rm_cosmo_params_f32 q = {70.0F, 0.3F, 0.0F, 2.725F, 3.046F, 0.0F, 0.0F, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
     rm_cosmo_model_values m;
-    rm_cosmo_error err;
     double dl = 0.0;
     double x = 0.0;
     float y = 0.0F;
@@ -40,7 +39,10 @@ int main(void)
 
     /* The distance modulus has no value at z 0: x is not written. */
     status = rm_cosmo_distance_modulus(&p, 0.0, &x);
-    check(rm_cosmo_last_error(&err));
-    printf("distance modulus at z 0: status %d (%s): %s\n", (int)status, rm_cosmo_status_name(status), err.reason);
+    printf("distance modulus at z 0: status %d (%s)", (int)rm_cosmo_error_kind(status), rm_cosmo_error_kind_name(status));
+    if ((status >> 8) != 0) {
+        printf(" argument %d", (int)((status >> 8) - 1));
+    }
+    printf("\n");
     return 0;
 }
