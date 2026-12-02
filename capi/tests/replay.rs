@@ -115,26 +115,30 @@ fn direct<T: Float>(t: &Table, row: &[&'static str]) -> Checked<Result<Cosmology
     }
 }
 
-fn last_error() -> RmCosmoError {
-    let mut out = RmCosmoError {
-        status: -99,
-        name: [0; 28],
-        reason: [0; 96],
+// Independent encoding from core errors and this harness's C argument lists.
+fn expected_code(error: &Error, function: &str) -> i32 {
+    let (kind, name) = match error {
+        Error::InvalidInput { name, .. } => (1, *name),
+        Error::NoValue { .. } => (2, ""),
+        Error::NoConvergence { .. } => (3, ""),
+        _ => (6, ""),
     };
-    // SAFETY: out points to a live local record.
-    let status = unsafe { rm_cosmo_last_error(&raw mut out) };
-    assert_eq!(status, RM_COSMO_OK);
-    out
-}
-
-/// The name field of an error record as text.
-fn record_name(record: &RmCosmoError) -> String {
-    record
-        .name
-        .iter()
-        .take_while(|&&v| v != 0)
-        .map(|v| char::from(u8::from_ne_bytes(v.to_ne_bytes())))
-        .collect()
+    let arguments: &[&str] = if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
+        &["params", "out"]
+    } else if function.ends_with("_between") {
+        &["params", "z1", "z2", "out"]
+    } else if function.starts_with("redshift_at_") {
+        &["params", "value", "out"]
+    } else {
+        &["params", "z", "out"]
+    };
+    let name = match name {
+        "kind" | "dark_energy" | "h0" | "om0" | "ode0" | "t_cmb0" | "n_eff"
+        | "w" | "w0" | "wa" => "params",
+        other => other,
+    };
+    kind + 256 * arguments.iter().position(|&a| a == name)
+        .map_or(0, |i| i32::try_from(i + 1).unwrap())
 }
 
 trait Abi: Float {
@@ -285,13 +289,11 @@ fn check_invalid<T: Abi>(
     out: &RmCosmoModelValues<T>,
     status: i32,
 ) {
-    assert_eq!(error_record(e), error_record(d), "{id}");
-    assert_eq!(status, error_status(e), "{id}");
-    assert_eq!(status, RM_COSMO_INVALID_INPUT, "{id}");
+    assert_eq!(e, d, "{id}");
+    assert_eq!(status, expected_code(e, "model"), "{id}");
+    assert_eq!(status, 257, "{id}");
     assert_eq!(model_bits(out), model_bits(&marker::<T>()), "{id}");
-    let record = last_error();
-    assert_eq!(record, error_record(e), "{id}");
-    assert_eq!(record_name(&record), expected_name, "{id}");
+    assert!(matches!(e, Error::InvalidInput { name, .. } if *name == expected_name), "{id}");
 }
 
 fn check_models<T: Abi>(models: &Table) -> Checked<Models<T>> {
@@ -324,13 +326,12 @@ fn check_models<T: Abi>(models: &Table) -> Checked<Models<T>> {
 }
 
 /// True when the C result has the bits of the core result, or the same error.
-fn row_matches<T: Abi>(core: &Result<T, Error>, status: i32, out: T) -> bool {
+fn row_matches<T: Abi>(function: &str, core: &Result<T, Error>, status: i32, out: T) -> bool {
     match core {
         Ok(v) => status == RM_COSMO_OK && out.bits() == v.bits(),
         Err(e) => {
-            status == error_status(e)
+            status == expected_code(e, function)
                 && out.bits() == T::from_f64(-12345.5).bits()
-                && last_error() == error_record(e)
         }
     }
 }
@@ -356,7 +357,7 @@ fn check_values<T: Abi>(
         let mut out = T::from_f64(-12345.5);
         let (core, status) = T::dispatch(function, c, p, number(z)?, number(z2)?, &mut out)?;
         errors += usize::from(core.is_err());
-        if !row_matches(&core, status, out) {
+        if !row_matches(function, &core, status, out) {
             differences += 1;
             if failures.len() < 20 {
                 failures.push(format!(
@@ -508,7 +509,7 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
         let core = (f.core)(c, value);
         let status = apply_one(f.c, p, value, &mut out);
         errors += usize::from(core.is_err());
-        if !row_matches(&core, status, out) {
+        if !row_matches(function, &core, status, out) {
             differences += 1;
             if failures.len() < 20 {
                 failures.push(format!(
@@ -531,8 +532,9 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
 }
 
 fn reject<T: Abi>(id: &str, fun: &str, status: i32, out: T, want: &str, marker: T) {
-    assert_eq!(status, 1, "{id} {fun} status {status}");
-    assert_eq!(record_name(&last_error()), want, "{id} {fun}");
+    let error = Error::InvalidInput { name: "", reason: "" };
+    let code = match want { "z" | "z1" | "value" => 513, "z2" => 769, _ => expected_code(&error, fun) };
+    assert_eq!(status, code, "{id} {fun} status {status}");
     assert_eq!(out.bits(), marker.bits(), "{id} {fun} wrote out");
 }
 
