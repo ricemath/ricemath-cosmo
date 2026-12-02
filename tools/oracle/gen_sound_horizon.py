@@ -70,15 +70,15 @@ def main() -> None:
         with mp.workdps(60):
             body = rows(kind)
         header = [
-            f"# generator: tools/oracle/gen_sound_horizon.py 1; py {sys.version.split()[0]}; "
-            + f"date {args.date}; mpmath {gh.mpmath.__version__}, 60 digits; "
-            + f"numpy {np.__version__}; scipy {gh.scipy.__version__}; {kind} rounded inputs;",
+            (f"# generator: tools/oracle/gen_sound_horizon.py 1; py {sys.version.split()[0]}; "
+            f"date {args.date}; mpmath {gh.mpmath.__version__}, 60 digits; "
+            f"numpy {np.__version__}; scipy {gh.scipy.__version__}; {kind} rounded inputs;"),
             "O: D_H integral da/(sqrt(P(a)) sqrt(3(1+r0 a))), 0..1/(1+z); nearest binary64;",
             "X: scipy quad c_s/(c E) dz', z..infinity, scaled interval; drop if relerr > 1e-9;",
             "bound: |y-o| <= k eps |o|; X: |y-x| <= k eps |o| + |x-o|; eps = 2^-52 or 2^-23;",
             "k: least 2^n >= 4 mirror error/(eps |o|), >= 16; mirror.Mirror.integrate;",
-            "P: down with z/ob0; ob0=0: particle_horizon/sqrt(3) within 4 k eps |o|; "
-            + "ob0/z: InvalidInput; '-': NoValue",
+            ("P: down with z/ob0; ob0=0: particle_horizon/sqrt(3) within 4 k eps |o|; "
+            "ob0/z: InvalidInput; '-': NoValue"),
             "function\tmodel\tz\tob0\to\tscale\tk\tx\tmono",
         ]
         name = f"sound_horizon{'' if kind == 'f64' else '_f32'}.tsv"
