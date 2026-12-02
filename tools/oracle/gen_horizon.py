@@ -17,8 +17,14 @@ import sys
 import warnings
 from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
+
+if TYPE_CHECKING:
+    from mirror import Mirror
+    from models import Oracle
+    from mpmath import mpf as MPFloat
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -53,7 +59,7 @@ Z_F64 = [0.0, 1.0, 1100.0, 1e10]
 Z_F32 = [0.0, 1.0, 1100.0, 1e9]
 
 
-def oracle_horizon(orc: models.Oracle, z: float) -> mpf | None:
+def oracle_horizon(orc: Oracle, z: float) -> MPFloat | None:
     """D_H times the integral of a / sqrt(P(a)) over x = ln(1 + z) .. infinity."""
     if orc.or0 == orc.om0 == 0 and (orc.ode0 == 0 or 1 - 3 * orc.early_w() >= 2):
         return None
@@ -63,7 +69,7 @@ def oracle_horizon(orc: models.Oracle, z: float) -> mpf | None:
     return orc.dh * mp.quad(lambda x: mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x))), pts)
 
 
-def route_x(mir: mirror.Mirror, z: float) -> float | None:
+def route_x(mir: Mirror, z: float) -> float | None:
     """scipy.integrate.quad of 1 / E from z to infinity, float64; None when not kept."""
 
     def inv_e(t: float) -> float:
@@ -75,7 +81,7 @@ def route_x(mir: mirror.Mirror, z: float) -> float | None:
 
 
 def mirror_horizon(
-    mir: mirror.Mirror,
+    mir: Mirror,
     z: np.floating,
     T: type[np.float64 | np.float32],
 ) -> np.floating:
@@ -115,7 +121,11 @@ def model_rows(
     )
     if oracle_horizon(orc, zs[0]) is None:
         return [[mid, repr(zs[0]), "-", "-", "16", "-", "-"]], 0
-    vals = [(z, float(oracle_horizon(orc, z))) for z in zs]
+    vals = []
+    for z in zs:
+        o = oracle_horizon(orc, z)
+        assert o is not None
+        vals.append((z, float(o)))
     errs = [abs(float(mirror_horizon(mir, T(z), T)) - o) / (EPS[kind] * abs(o)) for z, o in vals]
     assert all(b < a for (_, a), (_, b) in pairwise(vals)), mid
     k = str(max(K_FLOOR, fixtures.pow2ceil(4 * max(errs))))
@@ -137,7 +147,7 @@ def rows_for(
 ) -> tuple[list[list[str]], dict[str, float]]:
     """Build target-type rows and record each model's largest mirror error."""
     T = DT[kind]
-    zs = [float(T(float(z))) for z in (Z_F64 if kind == "f64" else Z_F32)]
+    zs = [float(T(z)) for z in (Z_F64 if kind == "f64" else Z_F32)]
     out, worst = [], {}
     for mid in MODEL_IDS + NO_VALUE_IDS:
         rows, worst[mid] = model_rows(mid, kind, zs, consts, gl)
