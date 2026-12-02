@@ -1,14 +1,18 @@
 """Generate shell volumes: mpmath closed forms (O), scipy nested quadrature (X).
+
 Run with --date YYYY-MM-DD. Target-type Mirror.integrate measures the per-row bounds.
 """
 from __future__ import annotations
+
 import argparse
 import importlib
 import math
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
+
 import numpy as np
+
 if TYPE_CHECKING:
     from mirror import Mirror
     from models import Oracle
