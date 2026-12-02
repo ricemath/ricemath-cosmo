@@ -290,16 +290,14 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// The comoving photon-baryon sound horizon at `z`, in Mpc.
 /// # Usage
 /// Supply finite `0 <= ob0 <= c.om0()` and finite `z >= 0`; photons are required.
-/// Integrates from the big bang with sound speed `c/sqrt(3(1+R))`,
-/// `R = 3 ob0 a/(4 ogamma0)`. Does not estimate drag or recombination redshifts.
+/// Sound speed is `c/sqrt(3(1+R))`, `R = 3 ob0 a/(4 ogamma0)`. No drag/recombination fit.
 /// # Errors
 /// - [`Error::InvalidInput`]: invalid `ob0` (name `"ob0"`), then invalid `z` (name `"z"`).
 /// - [`Error::NoValue`]: no photons, nonpositive expansion rate squared, or nonfinite result.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 /// # Examples
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-/// use ricemath_cosmo::transverse::sound_horizon;
+/// use ricemath_cosmo::{transverse::sound_horizon, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda,
 ///     Radiation { t_cmb0: 2.725, n_eff: 3.046 }).unwrap();
 /// assert!(sound_horizon(&c, 0.049, 1100.0).unwrap() > 0.0);
