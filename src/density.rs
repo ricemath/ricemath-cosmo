@@ -342,8 +342,7 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// # Usage
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
 /// # Errors
-/// Returns `InvalidInput` for unsupported `c` (checked first) or invalid `z`;
-/// `NoValue` for nonpositive expansion or nonfinite results; `NoConvergence` for quadrature failure.
+/// Invalid `c` precedes invalid `z`; nonpositive expansion gives `NoValue`; quadrature may fail.
 /// # Examples
 /// For an Einstein-de Sitter model `c`, `growth_factor(&c, 0.0)` returns `Ok(1.0)`.
 /// # See also

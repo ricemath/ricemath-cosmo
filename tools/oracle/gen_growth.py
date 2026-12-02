@@ -42,7 +42,6 @@ def mirrored(m: object, b: object) -> object:
         return T(2)*s2*s2*s2*s/(p*np.sqrt(p))
     return m.integrate(f, T(0), np.sqrt(b))
 def main() -> None:
-    """Write both data files from rounded model inputs and independent validation routes."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     args = ap.parse_args()
@@ -77,8 +76,8 @@ def main() -> None:
         header = [
             (f"# gen_growth.py 1.0; {args.date}; O: integral in a, 60 digits; rounded inputs; "
              f"Python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
-             f"numpy {np.__version__}; scipy {scipy.__version__}"),
-            ("# Bound k eps |o|; eps=2^-52/2^-23; k=pow2ceil(4 mirror error/(eps |o|)), >=16. "
+             f"numpy {np.__version__}; scipy {scipy.__version__}; "
+             "Bound k eps |o|; eps=2^-52/2^-23; k=pow2ceil(4 mirror error/(eps |o|)), >=16. "
              "o='-': NoValue; c/z: InvalidInput name. EdS D=a,f=1 within 4k eps |o|; D(0)=1; "
              "down: strictly falling D. X: solve_ivp growth ODE, rtol=1e-12, D=a,D'=1 at 1e-5, "
              "normalized at 1; '-' if relative error>1e-8; |y-x|<=k eps |o|+|x-o|."),
