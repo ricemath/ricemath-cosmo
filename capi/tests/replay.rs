@@ -539,17 +539,16 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
     Ok(table.rows.len())
 }
 
-fn reject<T: Abi>(id: &str, fun: &str, status: i32, out: T, want: &str, marker: T) {
+fn reject<T: Abi>(id: &str, fun: &str, status: i32, out: T, want: &'static str, marker: T) {
     let error = Error::InvalidInput {
-        name: "",
+        name: want,
         reason: "",
     };
-    let code = match want {
-        "z" | "z1" | "value" => 513,
-        "z2" => 769,
-        _ => expected_code(&error, fun),
-    };
-    assert_eq!(status, code, "{id} {fun} status {status}");
+    assert_eq!(
+        status,
+        expected_code(&error, fun),
+        "{id} {fun} status {status}"
+    );
     assert_eq!(out.bits(), marker.bits(), "{id} {fun} wrote out");
 }
 
