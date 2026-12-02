@@ -11,3 +11,4 @@ C smoke (121 checks), static/shared examples, and WebAssembly replay (17,452 row
 All 17 Python tests passed, including the transferred-code exception test. The gate rerun uses only an environment cache override and makes no project configuration change.
 - 2026-12-02T08:00:45Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: capi/src/lib.rs, docs/c-api.md, docs/worker-notes/demand-9fa8aa2e29644a848da7d15fabab1685.md.
 The rerun again passed workspace tests, the validation report, no-default-features tests, docs, and the scalar checks. I am waiting for the remaining integration stages with the writable cache override.
+The writable cache resolved the environment failure: Go lint reports zero issues and race tests pass. C/WebAssembly integration passes again; Go cross-builds and final Python gate steps remain.
