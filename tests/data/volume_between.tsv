@@ -1,10 +1,10 @@
-# generator: tools/oracle/gen_volume_between.py 1.0; date 2026-12-01; precision 60 digits
+# generator: tools/oracle/gen_volume_between.py 1.0; date 2026-12-01; 60 digits
 # Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
 # O: closed-form volume difference, mpmath 60 digits; Mpc^3; '-' means NoValue.
-# Rounded target-type inputs; scale=|o|; |y-o| <= k eps scale; eps=2^-52 or 2^-23.
+# Rounded inputs; scale=|o|; |y-o| <= k eps scale; eps=2^-52 or 2^-23.
 # k: least power of two >= 4 times Mirror.integrate error/(eps |o|), at least 16.
-# X: nested scipy quad in z; retained within 1e-9 relative; |y-x| <= k eps scale + |x-o|.
-# P: origin identity, additive splitting within 4 k eps V(0,z2), and rising with z2.
+# X: nested scipy quad in z; kept within 1e-9; |y-x| <= k eps scale + |x-o|.
+# P: origin identity, addition within 4 k eps V(0,z2), and rising with z2.
 function	model	z1	z2	o	scale	k	x	mono
 comoving_volume_between	flat_lcdm	0.0	1.0	151057125320.61942	151057125320.61942	16	151057125320.61935	up
 comoving_volume_between	flat_lcdm	1.0	1.0	0.0	0.0	16	0.0	-
