@@ -3,10 +3,9 @@
 //! A C caller gives the model as a plain struct ([`RmCosmoParams`]). Each function builds a
 //! `Cosmology<T>` from it and calls the core function, so each result has the bits of the Rust
 //! result. A function returns a status code and writes its value through a pointer only when
-//! the status is [`RM_COSMO_OK`]. Each thread keeps the record of its last call.
+//! the status is [`RM_COSMO_OK`]. The returned code carries the error kind and argument position.
 
 #![expect(
-    clippy::cast_possible_wrap,
     clippy::indexing_slicing,
     clippy::must_use_candidate,
     clippy::std_instead_of_core,
@@ -17,7 +16,6 @@
     test,
     expect(
         clippy::borrow_as_ptr,
-        clippy::cast_sign_loss,
         trivial_casts,
         unused_qualifications,
         reason = "lint standard v1 baseline: refactory clears it"
@@ -25,7 +23,6 @@
 )]
 
 use core::ffi::{CStr, c_char};
-use std::cell::Cell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use ricemath_cosmo::{
@@ -106,18 +103,6 @@ pub struct RmCosmoModelValues<T> {
     pub flat: i32,
 }
 
-/// The record of a call. Each text ends with a 0 byte.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmCosmoError {
-    /// The status code.
-    pub status: i32,
-    /// The name of the input or argument, or empty.
-    pub name: [c_char; 28],
-    /// The reason, or empty.
-    pub reason: [c_char; 96],
-}
-
 /// Builds the core model from the parameters.
 ///
 /// # Errors
@@ -174,46 +159,19 @@ pub fn error_status(e: &Error) -> i32 {
     }
 }
 
-/// The record of a core error.
-pub fn error_record(e: &Error) -> RmCosmoError {
-    let (name, reason) = match *e {
-        Error::InvalidInput { name, reason } => (name, reason),
-        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", reason),
-        _ => ("", ""),
-    };
-    record(error_status(e), name, reason)
-}
-
-/// A record with the texts cut so that a 0 byte stays at the end.
-fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
-    fn text<const N: usize>(s: &str) -> [c_char; N] {
-        let mut out = [0; N];
-        for (to, from) in out.iter_mut().take(N - 1).zip(s.bytes()) {
-            *to = from as c_char;
+/// Encodes an error kind and the position of its C argument.
+fn error_code(kind: i32, name: &str, arguments: &[&str]) -> i32 {
+    let name = match name {
+        "kind" | "dark_energy" | "h0" | "om0" | "ode0" | "t_cmb0" | "n_eff" | "w" | "w0" | "wa" => {
+            "params"
         }
-        out
-    }
-    RmCosmoError {
-        status,
-        name: text(name),
-        reason: text(reason),
-    }
-}
-
-std::thread_local! {
-    static LAST: Cell<RmCosmoError> = const {
-        Cell::new(RmCosmoError {
-            status: RM_COSMO_OK,
-            name: [0; 28],
-            reason: [0; 96],
-        })
+        other => other,
     };
-}
-
-/// Writes the record of this call and returns its status.
-fn finish(r: RmCosmoError) -> i32 {
-    LAST.set(r);
-    r.status
+    let position = arguments.iter().position(|&argument| argument == name);
+    kind + position
+        .and_then(|p| i32::try_from(p + 1).ok())
+        .unwrap_or(0)
+        * 256
 }
 
 /// The shared body of each exported value function.
@@ -224,13 +182,14 @@ fn finish(r: RmCosmoError) -> i32 {
 unsafe fn call<P: Copy, O>(
     params: *const P,
     out: *mut O,
+    arguments: &[&str],
     f: impl FnOnce(&P) -> Result<O, Error>,
 ) -> i32 {
     if params.is_null() {
-        return finish(record(RM_COSMO_NULL_POINTER, "params", ""));
+        return error_code(RM_COSMO_NULL_POINTER, "params", arguments);
     }
     if out.is_null() {
-        return finish(record(RM_COSMO_NULL_POINTER, "out", ""));
+        return error_code(RM_COSMO_NULL_POINTER, "out", arguments);
     }
     // SAFETY: `params` is not null, and the caller gives a pointer that is valid for a read.
     let p = unsafe { params.read() };
@@ -238,10 +197,16 @@ unsafe fn call<P: Copy, O>(
         Ok(Ok(v)) => {
             // SAFETY: `out` is not null, and the caller gives a pointer valid for a write.
             unsafe { out.write(v) };
-            finish(record(RM_COSMO_OK, "", ""))
+            RM_COSMO_OK
         }
-        Ok(Err(e)) => finish(error_record(&e)),
-        Err(_) => finish(record(RM_COSMO_PANIC, "", "")),
+        Ok(Err(e)) => {
+            let name = match &e {
+                Error::InvalidInput { name, .. } => *name,
+                _ => "",
+            };
+            error_code(error_status(&e), name, arguments)
+        }
+        Err(_) => RM_COSMO_PANIC,
     }
 }
 
@@ -280,7 +245,7 @@ macro_rules! export {
             out: *mut $out<$t>,
         ) -> i32 {
             // SAFETY: the caller's contract for both pointers is that of `call`.
-            unsafe { call(params, out, |p| ($core)(&build(p)?, $($arg),*)) }
+            unsafe { call(params, out, &["params", $(stringify!($arg),)* "out"], |p| ($core)(&build(p)?, $($arg),*)) }
         }
     };
 }
@@ -319,19 +284,16 @@ export!(rm_cosmo_redshift_at_distance_modulus | rm_cosmo_redshift_at_distance_mo
 export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time(value); "Dimensionless redshift; input in Gyr.");
 export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
 
-/// Copies the record of the last model or value function of this thread, and does not change it.
-///
-/// # Safety
-///
-/// `out` is null or valid for a write.
+/// The kind carried by a return code.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_cosmo_last_error(out: *mut RmCosmoError) -> i32 {
-    if out.is_null() {
-        return RM_COSMO_NULL_POINTER;
-    }
-    // SAFETY: `out` is not null, and the caller gives a pointer that is valid for a write.
-    unsafe { out.write(LAST.get()) };
-    RM_COSMO_OK
+pub extern "C" fn rm_cosmo_error_kind(code: i32) -> i32 {
+    code & 255
+}
+
+/// The static name of the kind carried by a return code.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cosmo_error_kind_name(code: i32) -> *const c_char {
+    rm_cosmo_status_name(rm_cosmo_error_kind(code))
 }
 
 /// The name of a status code, as a static text.
@@ -371,22 +333,9 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
 
-    fn text(p: &[c_char]) -> String {
-        let end = p.iter().position(|&b| b == 0).expect("no 0 byte");
-        p[..end].iter().map(|&b| char::from(b as u8)).collect()
-    }
-
-    /// The status, name and reason of the record of this thread.
-    fn last() -> (i32, String, String) {
-        let mut r = record(99, "x", "x");
-        // SAFETY: `r` is a local value.
-        assert_eq!(unsafe { rm_cosmo_last_error(&mut r) }, RM_COSMO_OK);
-        (r.status, text(&r.name), text(&r.reason))
-    }
-
     macro_rules! precision_tests {
         ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
-         $da:ident) => {
+         $da:ident $age:ident) => {
             mod $module {
                 use super::*;
 
@@ -437,7 +386,6 @@ mod tests {
                             let (status, out) = run(export, P, z);
                             assert_eq!(status, RM_COSMO_OK);
                             assert_eq!(out.to_bits(), core(&core_model(), z).unwrap().to_bits());
-                            assert_eq!(last(), (0, String::new(), String::new()));
                         }
                     }
                 }
@@ -497,32 +445,45 @@ mod tests {
                         (P, -1.0, "z"),
                     ];
                     for (p, z, name) in bad {
-                        assert_eq!(run($e, p, z), (RM_COSMO_INVALID_INPUT, -123.0));
-                        let (status, got, reason) = last();
-                        assert_eq!((status, got.as_str()), (1, name));
-                        assert!(!reason.is_empty());
+                        assert_eq!(run($e, p, z), (if name == "z" { 513 } else { 257 }, -123.0));
                     }
                     let mut v = model_of(&core_model());
                     let marker = v;
                     // SAFETY: both pointers are to local values.
                     let status = unsafe { $model(&RmCosmoParams { h0: -70.0, ..P }, &mut v) };
-                    assert_eq!((status, v), (RM_COSMO_INVALID_INPUT, marker));
+                    assert_eq!((status, v), (257, marker));
                 }
 
                 #[test]
-                fn no_value_has_the_core_reason() {
+                fn no_value_has_no_position() {
                     let p = RmCosmoParams {
                         om0: 0.0,
                         ode0: 2.0,
                         kind: RM_COSMO_KIND_CURVED,
                         ..P
                     };
-                    let Err(Error::NoValue { reason }) = e_function(&build(&p).unwrap(), 1.0)
-                    else {
+                    let Err(Error::NoValue { .. }) = e_function(&build(&p).unwrap(), 1.0) else {
                         panic!("the core gives a value");
                     };
                     assert_eq!(run($e, p, 1.0), (RM_COSMO_NO_VALUE, -123.0));
-                    assert_eq!(last(), (2, String::new(), reason.to_string()));
+                }
+
+                #[test]
+                fn age_error_codes_preserve_output() {
+                    for (p, z, code) in [
+                        (RmCosmoParams { h0: -70.0, ..P }, 0.0, 257),
+                        (RmCosmoParams { kind: 9, ..P }, 0.0, 257),
+                        (P, -1.0, 513),
+                    ] {
+                        assert_eq!(run($age, p, z), (code, -123.0));
+                    }
+                    let mut out = -123.0;
+                    // SAFETY: each pointer is null or refers to a live local value.
+                    unsafe {
+                        assert_eq!($age(core::ptr::null(), 0.0, &mut out), 260);
+                        assert_eq!($age(&P, 0.0, core::ptr::null_mut()), 772);
+                    }
+                    assert_eq!(out, -123.0);
                 }
 
                 #[test]
@@ -530,15 +491,11 @@ mod tests {
                     let mut out = -123.0;
                     // SAFETY: each pointer is null or to a local value.
                     unsafe {
-                        assert_eq!($e(core::ptr::null(), 1.0, &mut out), 4);
-                        assert_eq!(last(), (4, "params".to_string(), String::new()));
-                        assert_eq!($e(&P, 1.0, core::ptr::null_mut()), 4);
-                        assert_eq!(last(), (4, "out".to_string(), String::new()));
-                        assert_eq!($model(&P, core::ptr::null_mut()), 4);
-                        assert_eq!(rm_cosmo_last_error(core::ptr::null_mut()), 4);
+                        assert_eq!($e(core::ptr::null(), 1.0, &mut out), 260);
+                        assert_eq!($e(&P, 1.0, core::ptr::null_mut()), 772);
+                        assert_eq!($model(&P, core::ptr::null_mut()), 516);
                     }
                     assert_eq!(out, -123.0);
-                    assert_eq!(last(), (4, "out".to_string(), String::new()));
                 }
             }
         };
@@ -546,10 +503,10 @@ mod tests {
 
     precision_tests!(double f64: rm_cosmo_model rm_cosmo_e_function rm_cosmo_inv_e_function
         rm_cosmo_hubble_parameter rm_cosmo_comoving_distance rm_cosmo_luminosity_distance
-        rm_cosmo_angular_diameter_distance);
+        rm_cosmo_angular_diameter_distance rm_cosmo_age);
     precision_tests!(single f32: rm_cosmo_model_f32 rm_cosmo_e_function_f32
         rm_cosmo_inv_e_function_f32 rm_cosmo_hubble_parameter_f32 rm_cosmo_comoving_distance_f32
-        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32);
+        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32 rm_cosmo_age_f32);
 
     macro_rules! remaining_tests {
         ($module:ident $t:ident;
@@ -600,12 +557,11 @@ mod tests {
                             assert_eq!(out.to_bits(), $inverse_core(&c, value).unwrap().to_bits(),
                                 stringify!($inverse));)*
                         }
-                        assert_eq!(last(), (0, String::new(), String::new()));
                     }
                 }
 
                 #[test]
-                fn errors_preserve_output_and_core_record() {
+                fn errors_preserve_output_and_code() {
                     let c = build(&P).unwrap();
                     let mut out: $t = -123.0;
                     let bad = RmCosmoParams { h0: 0.0, ..P };
@@ -616,18 +572,14 @@ mod tests {
                     ];
                     for (export, value, error) in cases {
                         // SAFETY: both pointers refer to local values.
-                        assert_eq!(unsafe { export(&P, value, &mut out) }, error_status(&error));
-                        let r = error_record(&error);
-                        assert_eq!(last(), (r.status, text(&r.name), text(&r.reason)));
+                        assert_eq!(unsafe { export(&P, value, &mut out) }, if matches!(error, Error::InvalidInput { .. }) { 513 } else { 2 });
                         assert_eq!(out, -123.0);
                     }
                     // SAFETY: both pointers refer to local values.
-                    assert_eq!(unsafe { $distance(&P, 2.0, 1.0, &mut out) }, 1);
-                    assert_eq!(last().1, "z2");
+                    assert_eq!(unsafe { $distance(&P, 2.0, 1.0, &mut out) }, 769);
                     assert_eq!(out, -123.0);
                     // SAFETY: both pointers refer to local values.
-                    assert_eq!(unsafe { $time(&bad, &mut out) }, 1);
-                    assert_eq!(last().1, "h0");
+                    assert_eq!(unsafe { $time(&bad, &mut out) }, 257);
                     assert_eq!(out, -123.0);
                 }
 
@@ -636,17 +588,16 @@ mod tests {
                     let mut out: $t = -123.0;
                     // SAFETY: each pointer is null or refers to a local value.
                     unsafe {
-                        assert_eq!($modulus(core::ptr::null(), 0.5, &mut out), 4);
-                        assert_eq!($modulus(&P, 0.5, core::ptr::null_mut()), 4);
-                        assert_eq!($time(core::ptr::null(), &mut out), 4);
-                        assert_eq!($time(&P, core::ptr::null_mut()), 4);
-                        assert_eq!($distance(core::ptr::null(), 0.5, 2.0, &mut out), 4);
-                        assert_eq!($distance(&P, 0.5, 2.0, core::ptr::null_mut()), 4);
-                        assert_eq!($age(core::ptr::null(), 1.0, &mut out), 4);
-                        assert_eq!($age(&P, 1.0, core::ptr::null_mut()), 4);
+                        assert_eq!($modulus(core::ptr::null(), 0.5, &mut out), 260);
+                        assert_eq!($modulus(&P, 0.5, core::ptr::null_mut()), 772);
+                        assert_eq!($time(core::ptr::null(), &mut out), 260);
+                        assert_eq!($time(&P, core::ptr::null_mut()), 516);
+                        assert_eq!($distance(core::ptr::null(), 0.5, 2.0, &mut out), 260);
+                        assert_eq!($distance(&P, 0.5, 2.0, core::ptr::null_mut()), 1028);
+                        assert_eq!($age(core::ptr::null(), 1.0, &mut out), 260);
+                        assert_eq!($age(&P, 1.0, core::ptr::null_mut()), 772);
                     }
                     assert_eq!(out, -123.0);
-                    assert_eq!(last(), (4, "out".to_string(), String::new()));
                 }
             }
         };
@@ -717,17 +668,28 @@ mod tests {
         errors: rm_cosmo_distance_modulus_f32, rm_cosmo_comoving_distance_between_f32, rm_cosmo_redshift_at_age_f32, rm_cosmo_hubble_time_f32);
 
     #[test]
-    fn records_and_panic() {
-        let r = error_record(&Error::NoConvergence { reason: "r" });
-        assert_eq!((r.status, text(&r.name).as_str()), (3, ""));
-        assert_eq!(text(&r.reason), "r");
-        let long = record(1, &"n".repeat(40), &"r".repeat(120));
-        assert_eq!((text(&long.name).len(), text(&long.reason).len()), (27, 95));
+    fn panic_preserves_output() {
         let (p, mut out) = (0_i32, 7_i32);
         // SAFETY: both pointers are to local values.
-        let status = unsafe { call(&p, &mut out, |_| panic!("expected by the test")) };
+        let status = unsafe {
+            call(&p, &mut out, &["params", "out"], |_| {
+                panic!("expected by the test")
+            })
+        };
         assert_eq!((status, out), (RM_COSMO_PANIC, 7));
-        assert_eq!(last(), (5, String::new(), String::new()));
+    }
+
+    #[test]
+    fn encoded_kinds() {
+        assert_eq!(rm_cosmo_error_kind(513), 1);
+        for kind in 0..=6 {
+            assert_eq!(rm_cosmo_error_kind_name(kind), rm_cosmo_status_name(kind));
+            assert_eq!(
+                rm_cosmo_error_kind_name(kind + 256),
+                rm_cosmo_status_name(kind)
+            );
+        }
+        assert_eq!(rm_cosmo_error_kind_name(99), rm_cosmo_status_name(99));
     }
 
     #[test]
@@ -763,8 +725,5 @@ mod tests {
         }
         check!(f64, 64, 56, 64, 56);
         check!(f32, 36, 28, 32, 28);
-        assert_eq!(size_of::<RmCosmoError>(), 128);
-        assert_eq!(offset_of!(RmCosmoError, name), 4);
-        assert_eq!(offset_of!(RmCosmoError, reason), 32);
     }
 }

@@ -19,16 +19,6 @@ static void expect(int cond, const char *tag, const char *name)
     }
 }
 
-static void expect_error(int32_t status, const char *name, const char *tag, const char *label)
-{
-    rm_cosmo_error err;
-    int32_t ls;
-
-    memset(&err, 0, sizeof err);
-    ls = rm_cosmo_last_error(&err);
-    expect(ls == 0 && err.status == status && strcmp(err.name, name) == 0, tag, label);
-}
-
 /* Keep each API call in a typed helper so macro expansion does not multiply
  * the control flow of the smoke-test driver. */
 #define DEFINE_CALLS(T, PS)                                                \
@@ -167,24 +157,29 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         bad = p; \
         bad.h0 = (T)-70; \
         out = (T)-123; \
-        st = rm_cosmo_e_function##SX(&bad, (T)1, &out); \
-        expect(st == 1 && out == (T)-123, TAG, "h0=-70 keeps marker"); \
-        expect_error(1, "h0", TAG, "last_error h0"); \
+        st = rm_cosmo_age##SX(&bad, (T)1, &out); \
+        expect(st == 257 && out == (T)-123, TAG, "h0=-70 keeps marker"); \
         out = (T)-123; \
         st = rm_cosmo_distance_modulus##SX(&p, (T)0, &out); \
         expect(st == 2 && out == (T)-123, TAG, "modulus z0"); \
         bad = p; \
-        bad.kind = 5; \
+        bad.kind = 9; \
         out = (T)-123; \
-        st = rm_cosmo_e_function##SX(&bad, (T)1, &out); \
-        expect(st == 1 && out == (T)-123, TAG, "kind 5"); \
-        expect_error(1, "kind", TAG, "last_error kind"); \
-        st = rm_cosmo_e_function##SX(&p, (T)1, (T *)0); \
-        expect(st == 4, TAG, "null out"); \
+        st = rm_cosmo_age##SX(&bad, (T)1, &out); \
+        expect(st == 257 && out == (T)-123, TAG, "kind 9"); \
+        st = rm_cosmo_age##SX(&p, (T)-1, &out); \
+        expect(st == 513 && out == (T)-123, TAG, "z position"); \
+        st = rm_cosmo_age##SX(NULL, (T)1, &out); \
+        expect(st == 260 && out == (T)-123, TAG, "null params"); \
+        st = rm_cosmo_comoving_distance_between##SX(&p, (T)2, (T)1, &out); \
+        expect(st == 769 && out == (T)-123, TAG, "z2 position"); \
+        st = rm_cosmo_model##SX(&p, NULL); \
+        expect(st == 516, TAG, "null model out"); \
+        st = rm_cosmo_age##SX(&p, (T)1, (T *)0); \
+        expect(st == 772, TAG, "null out"); \
         out = (T)-123; \
         st = rm_cosmo_e_function##SX(&p, (T)1, &out); \
         expect(st == 0, TAG, "status 0 call"); \
-        expect_error(0, "", TAG, "record after ok"); \
     } \
     static void check_type##SX(void) \
     { \
@@ -227,6 +222,8 @@ static void check_names(void)
     for (s = 0; s <= 6; s++) {
         const char *got = rm_cosmo_status_name(s);
         expect(got != NULL && strcmp(got, names[s]) == 0, "name", names[s]);
+        expect(strcmp(rm_cosmo_error_kind_name(s), names[s]) == 0, "code", names[s]);
+        expect(strcmp(rm_cosmo_error_kind_name(s + 256), names[s]) == 0, "code", names[s]);
     }
     {
         const char *unknown = rm_cosmo_status_name(99);
@@ -236,18 +233,11 @@ static void check_names(void)
     }
 }
 
-static void check_error_layout(void)
-{
-    expect(sizeof(rm_cosmo_error) == (size_t)128, "error", "sizeof");
-    expect(offsetof(rm_cosmo_error, status) == (size_t)0, "error", "offset status");
-    expect(offsetof(rm_cosmo_error, name) == (size_t)4, "error", "offset name");
-    expect(offsetof(rm_cosmo_error, reason) == (size_t)32, "error", "offset reason");
-}
-
 int main(void)
 {
     check_names();
-    check_error_layout();
+    expect(rm_cosmo_error_kind(513) == 1, "code", "kind");
+    expect(strcmp(rm_cosmo_error_kind_name(99), "unknown") == 0, "code", "unknown");
     check_type();
     check_type_f32();
     printf("%d checks\n", checks);

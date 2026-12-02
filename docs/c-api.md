@@ -73,8 +73,8 @@ int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out)
 | `RM_COSMO_DE_W0WA` | 2 | `w0` and `wa` |
 
 Each call builds the model again from `params`; the library keeps no model. An invalid model gives
-`RM_COSMO_INVALID_INPUT`: the `InvalidInput` of the Rust constructor, with the input name. An unknown code
-gives the same status with the name `kind` or `dark_energy`.
+code 257: kind `RM_COSMO_INVALID_INPUT` at argument `params`. An unknown model kind or dark energy
+code gives the same code. The returned code does not identify the invalid field within `params`.
 
 ## The model values: `rm_cosmo_model_values`
 
@@ -148,24 +148,35 @@ strings; do not free them.
 ## Output, null, panic and thread rules
 
 - Output: status 0 writes `*out`. Another status does not write it.
-- Null: a null `params` or `out` gives `RM_COSMO_NULL_POINTER`. A pointer that is not null must be valid
+- Null: a null `params` or `out` gives kind `RM_COSMO_NULL_POINTER` with its position. A pointer that is not null must be valid
   for the read or the write.
 - Panic: a panic in the calculation is caught at the boundary and gives `RM_COSMO_PANIC`.
-- Thread: there is no shared state between threads. Each thread has its own error record.
+- Thread: there is no stored error state. Decode a code on any thread.
 
-## The error record
+## Error codes
 
-`int32_t rm_cosmo_last_error(rm_cosmo_error *out);` copies the record of the last model or value function
-that the calling thread called. It does not change the record. It returns 0, or 4 when `out` is null.
+A computing function returns 0 on success, otherwise `kind + 256 * (position + 1)`.
+The position is zero-based among all C arguments, including output pointers. With no applicable
+argument the position part is 0 and the code is the kind alone. The same rules apply to `_f32`.
 
-| Field | Type | Content |
-|---|---|---|
-| `status` | `int32_t` | the status of that call |
-| `name` | `char[28]` | the name of the input or of the null argument, or empty; cut at 27 bytes |
-| `reason` | `char[96]` | the reason, or empty; cut at 95 bytes |
+| Function shape | Argument positions |
+|---|---|
+| `model`, `hubble_time`, `hubble_distance` | `params` 0, `out` 1 |
+| One redshift | `params` 0, `z` 1, `out` 2 |
+| Five `redshift_at_*` functions | `params` 0, `value` 1, `out` 2 |
+| Two redshifts | `params` 0, `z1` 1, `z2` 2, `out` 3 |
 
-Each text ends with a 0 byte. A call that succeeds sets the status 0 and empty texts. Invalid input has a
-name and a reason; no value and no convergence have a reason only; a null pointer has a name only.
+The core names `kind`, `dark_energy`, `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w`, `w0`
+and `wa` all alias `params`. Any other name absent from the C argument list has no position.
+The code does not identify which field of `*params` is wrong and carries no reason text.
+Null checks keep their order: `params` before `out`. A null pointer gives kind 4 and its position;
+a panic gives 5 and an unknown core error gives 6, both without a position.
+
+Use `rm_cosmo_error_kind(code)` (`code & 255`) and `rm_cosmo_error_kind_name(code)` to decode
+the kind and its static name. If `code >> 8` is nonzero, `(code >> 8) - 1` is the argument position.
+For example, 513 means invalid input at argument 1. The library stores no error state, so another
+call cannot change this information and a code can be passed to another thread for decoding.
+`rm_cosmo_status_name` continues to accept a kind, rather than an encoded code.
 
 ## Example
 
@@ -181,5 +192,5 @@ age at z 0: 13.4616971036152 Gyr
 distance modulus at z 0.1: 38.3151855031058 mag
 redshift at that luminosity distance: 1
 f32 luminosity distance at z 1: 6607.05 Mpc
-distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
+distance modulus at z 0: status 2 (no_value)
 ```
