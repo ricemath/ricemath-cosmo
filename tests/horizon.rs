@@ -1,6 +1,6 @@
 //! Replay `particle_horizon` against `tests/data/horizon{,_f32}.tsv` (routes O and X), and
 //! check its identities (route P).
-mod common;
+pub mod common;
 
 use ricemath_cosmo::distance::comoving_distance;
 use ricemath_cosmo::transverse::{hubble_distance, particle_horizon};
