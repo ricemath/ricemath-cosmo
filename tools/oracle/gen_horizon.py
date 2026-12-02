@@ -24,7 +24,6 @@ import numpy as np
 if TYPE_CHECKING:
     from mirror import Mirror
     from models import Oracle
-    from mpmath import mpf as MPFloat
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -59,14 +58,16 @@ Z_F64 = [0.0, 1.0, 1100.0, 1e10]
 Z_F32 = [0.0, 1.0, 1100.0, 1e9]
 
 
-def oracle_horizon(orc: Oracle, z: float) -> MPFloat | None:
+def oracle_horizon(orc: Oracle, z: float) -> float | None:
     """D_H times the integral of a / sqrt(P(a)) over x = ln(1 + z) .. infinity."""
-    if orc.or0 == orc.om0 == 0 and (orc.ode0 == 0 or 1 - 3 * orc.early_w() >= 2):
+    w = orc.early_w()
+    assert w is not None
+    if orc.or0 == orc.om0 == 0 and (orc.ode0 == 0 or 1 - 3 * w >= 2):
         return None
     x0 = mp.log1p(mpf(z))
     pts = [x0 + 3 * i for i in range(30)] + [mp.inf]
 
-    return orc.dh * mp.quad(lambda x: mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x))), pts)
+    return float(orc.dh * mp.quad(lambda x: mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x))), pts))
 
 
 def route_x(mir: Mirror, z: float) -> float | None:
@@ -125,7 +126,7 @@ def model_rows(
     for z in zs:
         o = oracle_horizon(orc, z)
         assert o is not None
-        vals.append((z, float(o)))
+        vals.append((z, o))
     errs = [abs(float(mirror_horizon(mir, T(z), T)) - o) / (EPS[kind] * abs(o)) for z, o in vals]
     assert all(b < a for (_, a), (_, b) in pairwise(vals)), mid
     k = str(max(K_FLOOR, fixtures.pow2ceil(4 * max(errs))))
