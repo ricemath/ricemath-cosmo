@@ -22,7 +22,7 @@
     )
 )]
 use core::ffi::{CStr, c_char};
-use ricemath_cosmo::Float;
+use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo_capi::{
     RmCosmoParams, build, error_status, model_of,
 };
@@ -202,7 +202,7 @@ fn run<T: Float>(function: u32) -> i32 {
                 let mut r = CLEAR;
                 r.status = RM_COSMO_WASM_BAD_CALL;
                 for (to, from) in r.reason.iter_mut().take(95).zip(reason.bytes()) {
-                    *to = from as core::ffi::c_char;
+                    *to = c_char::from_ne_bytes([from]);
                 }
                 r
             }

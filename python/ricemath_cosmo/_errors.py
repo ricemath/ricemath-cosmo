@@ -1,20 +1,17 @@
-"""Translate native status and thread-local error details."""
+"""Translate self-contained native error codes."""
 
-import ctypes as ct
-
-from ._native import LIB, ErrorRecord
+from ._native import LIB
 
 
 class CosmoError(Exception):
-    """A native failure with its original status and reason."""
+    """A native failure with its kind and C argument name."""
 
-    def __init__(self, status: int, reason: str, name: str = "") -> None:
-        """Keep the C error record and its static status name."""
+    def __init__(self, status: int, name: str = "") -> None:
+        """Keep the error kind and its static name."""
         self.status = status
-        self.status_name: str = LIB.rm_cosmo_status_name(status).decode()
-        self.reason = reason
+        self.status_name: str = LIB.rm_cosmo_error_kind_name(status).decode()
         self.name = name
-        super().__init__(f"{self.status_name}: {name}: {reason}")
+        super().__init__(f"{self.status_name}: {name}")
 
 
 class InvalidInputError(CosmoError):
@@ -29,12 +26,13 @@ class NoConvergenceError(CosmoError):
     """The native iteration did not converge."""
 
 
-def check(status: int) -> None:
-    """Raise the corresponding exception immediately after a failed call."""
-    if status:
-        record = ErrorRecord()
-        LIB.rm_cosmo_last_error(ct.byref(record))
+def check(code: int, argument_names: tuple[str, ...]) -> None:
+    """Raise from the code alone, independently of the calling thread."""
+    if code:
+        status = LIB.rm_cosmo_error_kind(code)
+        position = (code >> 8) - 1
+        name = argument_names[position] if 0 <= position < len(argument_names) else ""
         error = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError}.get(
             status, CosmoError
         )
-        raise error(status, record.reason.decode(), record.name.decode())
+        raise error(status, name)
