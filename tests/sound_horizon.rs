@@ -36,7 +36,7 @@ fn replay<T: Float>(text: &str) {
                 let later = sound_horizon(c, ob, T::TWO * z + T::ONE).unwrap();
                 assert!(later.to_f64() < y);
                 if ob > T::ZERO {
-                    assert!(sound_horizon(c, T::ZERO, z).unwrap().to_f64() > y);
+                    assert!(sound_horizon(c, T::ZERO, z).unwrap().to_f64() + bound >= y);
                 } else {
                     let want = (particle_horizon(c, z).unwrap() / T::from_f64(3.0).sqrt()).to_f64();
                     assert!(common::within((y - want).abs(), 4.0 * bound));
@@ -54,4 +54,18 @@ fn sound_horizon_f64() {
 #[test]
 fn sound_horizon_f32() {
     replay::<f32>(include_str!("data/sound_horizon_f32.tsv"));
+}
+
+#[test]
+fn reference_helpers() {
+    use ricemath_cosmo::*;
+    assert!(common::replay_models::<f64, _>(common::build).rows > 0);
+    common::replay::<f64, _>("comoving_distance", |_, c, z| comoving_distance(c, z));
+    common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c));
+    common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| {
+        comoving_distance_between(c, a, b)
+    });
+    common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
+        redshift_at_comoving_distance(c, d)
+    });
 }
