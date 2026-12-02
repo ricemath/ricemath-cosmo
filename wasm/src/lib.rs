@@ -326,6 +326,11 @@ mod tests {
         let version = unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_cosmo::VERSION);
         assert_eq!(rm_cosmo_wasm_version(), version.as_ptr() as usize as u32);
+        let long = record(1, &"n".repeat(40), &"r".repeat(120));
+        assert_eq!(long.name.iter().take_while(|&&b| b != 0).count(), 27);
+        assert_eq!(long.reason.iter().take_while(|&&b| b != 0).count(), 95);
+        let convergence = error_record(&Error::NoConvergence { reason: "r" });
+        assert_eq!(convergence, record(3, "", "r"));
         assert_eq!(core::mem::size_of::<RmCosmoError>(), 128);
         assert_eq!(core::mem::offset_of!(RmCosmoError, status), 0);
         assert_eq!(core::mem::offset_of!(RmCosmoError, name), 4);
