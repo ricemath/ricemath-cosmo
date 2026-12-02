@@ -164,12 +164,16 @@ pub fn error_status(e: &Error) -> i32 {
 /// Encodes an error kind and the position of its C argument.
 fn error_code(kind: i32, name: &str, arguments: &[&str]) -> i32 {
     let name = match name {
-        "kind" | "dark_energy" | "h0" | "om0" | "ode0" | "t_cmb0" | "n_eff"
-        | "w" | "w0" | "wa" => "params",
+        "kind" | "dark_energy" | "h0" | "om0" | "ode0" | "t_cmb0" | "n_eff" | "w" | "w0" | "wa" => {
+            "params"
+        }
         other => other,
     };
     let position = arguments.iter().position(|&argument| argument == name);
-    kind + position.and_then(|p| i32::try_from(p + 1).ok()).unwrap_or(0) * 256
+    kind + position
+        .and_then(|p| i32::try_from(p + 1).ok())
+        .unwrap_or(0)
+        * 256
 }
 
 /// The shared body of each exported value function.
@@ -198,9 +202,12 @@ unsafe fn call<P: Copy, O>(
             RM_COSMO_OK
         }
         Ok(Err(e)) => {
-            let name = match &e { Error::InvalidInput { name, .. } => *name, _ => "" };
+            let name = match &e {
+                Error::InvalidInput { name, .. } => *name,
+                _ => "",
+            };
             error_code(error_status(&e), name, arguments)
-        },
+        }
         Err(_) => RM_COSMO_PANIC,
     }
 }
@@ -330,7 +337,7 @@ mod tests {
 
     macro_rules! precision_tests {
         ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
-         $da:ident) => {
+         $da:ident $age:ident) => {
             mod $module {
                 use super::*;
 
@@ -381,7 +388,6 @@ mod tests {
                             let (status, out) = run(export, P, z);
                             assert_eq!(status, RM_COSMO_OK);
                             assert_eq!(out.to_bits(), core(&core_model(), z).unwrap().to_bits());
-
                         }
                     }
                 }
@@ -458,11 +464,28 @@ mod tests {
                         kind: RM_COSMO_KIND_CURVED,
                         ..P
                     };
-                    let Err(Error::NoValue { .. }) = e_function(&build(&p).unwrap(), 1.0)
-                    else {
+                    let Err(Error::NoValue { .. }) = e_function(&build(&p).unwrap(), 1.0) else {
                         panic!("the core gives a value");
                     };
                     assert_eq!(run($e, p, 1.0), (RM_COSMO_NO_VALUE, -123.0));
+                }
+
+                #[test]
+                fn age_error_codes_preserve_output() {
+                    for (p, z, code) in [
+                        (RmCosmoParams { h0: -70.0, ..P }, 0.0, 257),
+                        (RmCosmoParams { kind: 9, ..P }, 0.0, 257),
+                        (P, -1.0, 513),
+                    ] {
+                        assert_eq!(run($age, p, z), (code, -123.0));
+                    }
+                    let mut out = -123.0;
+                    // SAFETY: each pointer is null or refers to a live local value.
+                    unsafe {
+                        assert_eq!($age(core::ptr::null(), 0.0, &mut out), 260);
+                        assert_eq!($age(&P, 0.0, core::ptr::null_mut()), 772);
+                    }
+                    assert_eq!(out, -123.0);
                 }
 
                 #[test]
@@ -477,7 +500,6 @@ mod tests {
                         assert_eq!($model(&P, core::ptr::null_mut()), 516);
                     }
                     assert_eq!(out, -123.0);
-
                 }
             }
         };
@@ -485,10 +507,10 @@ mod tests {
 
     precision_tests!(double f64: rm_cosmo_model rm_cosmo_e_function rm_cosmo_inv_e_function
         rm_cosmo_hubble_parameter rm_cosmo_comoving_distance rm_cosmo_luminosity_distance
-        rm_cosmo_angular_diameter_distance);
+        rm_cosmo_angular_diameter_distance rm_cosmo_age);
     precision_tests!(single f32: rm_cosmo_model_f32 rm_cosmo_e_function_f32
         rm_cosmo_inv_e_function_f32 rm_cosmo_hubble_parameter_f32 rm_cosmo_comoving_distance_f32
-        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32);
+        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32 rm_cosmo_age_f32);
 
     macro_rules! remaining_tests {
         ($module:ident $t:ident;
@@ -658,7 +680,11 @@ mod tests {
     fn panic_preserves_output() {
         let (p, mut out) = (0_i32, 7_i32);
         // SAFETY: both pointers are to local values.
-        let status = unsafe { call(&p, &mut out, &["params", "out"], |_| panic!("expected by the test")) };
+        let status = unsafe {
+            call(&p, &mut out, &["params", "out"], |_| {
+                panic!("expected by the test")
+            })
+        };
         assert_eq!((status, out), (RM_COSMO_PANIC, 7));
     }
 
@@ -666,7 +692,10 @@ mod tests {
     fn encoded_kinds() {
         assert_eq!(rm_cosmo_error_kind(513), 1);
         for kind in 0..=6 {
-            assert_eq!(rm_cosmo_error_kind_name(kind + 256), rm_cosmo_status_name(kind));
+            assert_eq!(
+                rm_cosmo_error_kind_name(kind + 256),
+                rm_cosmo_status_name(kind)
+            );
         }
         assert_eq!(rm_cosmo_error_kind_name(99), rm_cosmo_status_name(99));
     }
