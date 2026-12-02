@@ -74,3 +74,30 @@ fn shell_volume_f64_routes_o_x_p() {
 fn shell_volume_f32_routes_o_x_p() {
     replay::<f32>(F32);
 }
+
+/// Replay the shared reference helpers that supply the cosmologies and radial distances.
+#[test]
+fn shell_reference_helpers() {
+    use ricemath_cosmo::{
+        comoving_distance_between, hubble_distance, redshift_at_comoving_distance,
+    };
+    assert!(common::replay_models::<f64, _>(common::build).rows > 0);
+    assert!(common::replay::<f64, _>("comoving_volume", |_, c, z| comoving_volume(c, z)).rows > 0);
+    assert!(
+        common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c)).rows > 0
+    );
+    assert!(
+        common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| {
+            comoving_distance_between(c, a, b)
+        })
+        .rows
+            > 0
+    );
+    assert!(
+        common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
+            redshift_at_comoving_distance(c, d)
+        })
+        .rows
+            > 0
+    );
+}
