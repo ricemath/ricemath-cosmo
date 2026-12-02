@@ -21,12 +21,50 @@
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
-use core::ffi::CStr;
+use core::ffi::{CStr, c_char};
 use ricemath_cosmo::Float;
 use ricemath_cosmo_capi::{
-    RmCosmoError, RmCosmoParams, build, error_record, error_status, model_of,
+    RmCosmoParams, build, error_status, model_of,
 };
 use std::cell::RefCell;
+/// The record of a call. Each text ends with a 0 byte.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCosmoError {
+    /// The status code.
+    pub status: i32,
+    /// The name of the input or argument, or empty.
+    pub name: [c_char; 28],
+    /// The reason, or empty.
+    pub reason: [c_char; 96],
+}
+
+/// The record of a core error.
+pub fn error_record(e: &Error) -> RmCosmoError {
+    let (name, reason) = match *e {
+        Error::InvalidInput { name, reason } => (name, reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", reason),
+        _ => ("", ""),
+    };
+    record(error_status(e), name, reason)
+}
+
+/// A record with the texts cut so that a 0 byte stays at the end.
+fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
+    fn text<const N: usize>(s: &str) -> [c_char; N] {
+        let mut out = [0; N];
+        for (to, from) in out.iter_mut().take(N - 1).zip(s.bytes()) {
+            *to = c_char::from_ne_bytes([from]);
+        }
+        out
+    }
+    RmCosmoError {
+        status,
+        name: text(name),
+        reason: text(reason),
+    }
+}
+
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 32] = [
@@ -291,6 +329,7 @@ mod tests {
         assert_eq!(version.to_str().unwrap(), ricemath_cosmo::VERSION);
         assert_eq!(rm_cosmo_wasm_version(), version.as_ptr() as usize as u32);
         assert_eq!(core::mem::size_of::<RmCosmoError>(), 128);
+        assert_eq!(core::mem::offset_of!(RmCosmoError, status), 0);
         assert_eq!(core::mem::offset_of!(RmCosmoError, name), 4);
         assert_eq!(core::mem::offset_of!(RmCosmoError, reason), 32);
     }
