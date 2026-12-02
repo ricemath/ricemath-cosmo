@@ -7,3 +7,4 @@ The compiled C example produced the required no-value line; its output was copie
 The workspace test run has passed the C/WebAssembly-focused checks and is progressing through core regression tests; no failure has appeared. Formatting and the reduced lint baseline also pass.
 The full workspace tests and validation-report comparison passed. The gate is now building and testing the core without default features before the C, WebAssembly, Go, and Python integration stages.
 The no-default-features tests, documentation build, microcontroller build, and forced-scalar tests passed. The final C unit-test change also passes clippy with warnings denied; cross-target and language-binding checks remain in progress.
+C smoke (121 checks), static/shared examples, and WebAssembly replay (17,452 rows and 28 wrapper checks) passed. The gate stopped at staticcheck because its default cache is read-only; I will rerun with XDG_CACHE_HOME in writable temporary storage.
