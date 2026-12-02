@@ -1,7 +1,9 @@
-//! Oracle replay and photon-baryon sound-speed properties for both float types.
 mod common;
 use ricemath_cosmo::transverse::{particle_horizon, sound_horizon};
 use ricemath_cosmo::*;
+use ricemath_cosmo::{
+    comoving_distance_between as between, redshift_at_comoving_distance as inverse,
+};
 
 fn replay<T: Float>(text: &str) {
     let models = common::models::<T>();
@@ -52,10 +54,6 @@ fn sound_horizon_both_types() {
     assert!(common::replay_models::<f64, _>(common::build).rows > 0);
     common::replay::<f64, _>("comoving_distance", |_, c, z| comoving_distance(c, z));
     common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c));
-    common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| {
-        comoving_distance_between(c, a, b)
-    });
-    common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
-        redshift_at_comoving_distance(c, d)
-    });
+    common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| between(c, a, b));
+    common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| inverse(c, d));
 }
