@@ -29,8 +29,9 @@ fn replay<T: Float>(text: &str) {
             let o = common::num(o);
             let bound = common::num(k) * common::eps::<T>() * common::num(scale);
             assert!((y - o).abs() <= bound, "{line}: got {y}, bound {bound}");
-            let x = common::num(x);
-            assert!((y - x).abs() <= bound + (x - o).abs());
+            if let Some(x) = common::opt(x) {
+                assert!((y - x).abs() <= bound + (x - o).abs());
+            }
             if *function == "growth_factor" && z == 0.0 {
                 assert_eq!(y.to_bits(), 1.0_f64.to_bits());
             }
