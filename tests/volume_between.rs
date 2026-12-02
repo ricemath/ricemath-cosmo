@@ -61,7 +61,7 @@ fn replay<T: Float>(text: &str) {
             assert!(y > smaller && smaller >= 0.0, "P rises {line}");
         }
     }
-    assert!(counts[0] >= 30 && counts[1] >= 1 && counts[2] == 3);
+    assert_eq!(counts, [35, 1, 3]);
 }
 #[test]
 fn shell_volume_f64_routes_o_x_p() {
