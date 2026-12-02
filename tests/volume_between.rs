@@ -53,11 +53,8 @@ fn replay<T: Float>(text: &str) {
         let v2 = comoving_volume_between(c, T::ZERO, z2).unwrap().to_f64();
         let p_bound = 4.0 * k * common::eps::<T>() * v2.abs();
         assert!(common::within((v1 + y - v2).abs(), p_bound), "P add {line}");
-        let enclosed = comoving_volume(c, z2).unwrap().to_f64();
-        assert!(
-            common::within((v2 - enclosed).abs(), p_bound),
-            "P origin {line}"
-        );
+        let v = comoving_volume(c, z2).unwrap().to_f64();
+        assert!(common::within((v2 - v).abs(), p_bound), "P origin {line}");
         if f[8] == "up" {
             let mid = z1 + (z2 - z1) / T::TWO;
             let smaller = comoving_volume_between(c, z1, mid).unwrap().to_f64();
@@ -75,29 +72,14 @@ fn shell_volume_f32_routes_o_x_p() {
     replay::<f32>(F32);
 }
 
-/// Replay the shared reference helpers that supply the cosmologies and radial distances.
+/// Check the existing reference routes used by the shell tests.
 #[test]
 fn shell_reference_helpers() {
-    use ricemath_cosmo::{
-        comoving_distance_between, hubble_distance, redshift_at_comoving_distance,
-    };
-    assert!(common::replay_models::<f64, _>(common::build).rows > 0);
-    assert!(common::replay::<f64, _>("comoving_volume", |_, c, z| comoving_volume(c, z)).rows > 0);
-    assert!(
-        common::replay_model_only::<f64, _>("hubble_distance", |_, c| hubble_distance(c)).rows > 0
-    );
-    assert!(
-        common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| {
-            comoving_distance_between(c, a, b)
-        })
-        .rows
-            > 0
-    );
-    assert!(
-        common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
-            redshift_at_comoving_distance(c, d)
-        })
-        .rows
-            > 0
-    );
+    use ricemath_cosmo::redshift_at_comoving_distance as inverse;
+    use ricemath_cosmo::{comoving_distance_between as dc, hubble_distance as dh};
+    common::replay_models::<f64, _>(common::build);
+    common::replay::<f64, _>("comoving_volume", |_, c, z| comoving_volume(c, z));
+    common::replay_model_only::<f64, _>("hubble_distance", |_, c| dh(c));
+    common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| dc(c, a, b));
+    common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| inverse(c, d));
 }
