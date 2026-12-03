@@ -296,7 +296,7 @@ mod tests {
         );
     }
 
-    // Given exact polynomial roots, refinement must return those bits with bounded work.
+    // Given exact polynomial roots, refinement must meet its bound with the specified work.
     #[test]
     fn mutation_exact_roots_and_work() {
         use core::cell::Cell;
