@@ -9,3 +9,4 @@ Reviewed the final diff: only the assigned module, removed Python baseline row, 
 No_std compilation completed and its fixture tests are passing. No further source changes are needed; waiting for the remaining gate stages.
 No_std fixture tests, documentation, microcontroller build, scalar SIMD tests, and aarch64 lint/build all passed. Gate is compiling QEMU aarch64 tests before binding checks.
 QEMU aarch64 tests and C smoke/example checks passed. Node replay verified 17,452 WebAssembly fixture rows with equal bits plus 28 wrapper checks; gate is running Go checks.
+Gate stopped at Go staticcheck because its default cache is outside the writable filesystem. Re-running the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE directed under target/.
