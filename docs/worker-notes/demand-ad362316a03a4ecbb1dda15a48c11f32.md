@@ -6,3 +6,4 @@ Added exact stack-capacity, translated endpoint, nonfinite-rule, early-equation-
 Focused tests pass. Added exact zero-expansion density and private distance-integrand boundaries; replacing the slow full-suite mutation invocation with focused test targets.
 Mutation copy failed because the shared /tmp filesystem is full; use a temporary directory under this checkout target for subsequent runs.
 Added controlled samples at exact absolute-tolerance equality and both adjacent-float midpoint directions; checking radiation-sum overflow separately.
+Boundary tests pass, including exact tolerance equality. Added a bounded oscillation test for the 2000-interval cap and checked the public volume domain error.

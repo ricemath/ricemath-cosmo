@@ -37,3 +37,15 @@ fn zero_expansion_density_reports_the_domain_error() {
         })
     );
 }
+
+#[test]
+fn zero_expansion_volume_reports_the_domain_error() {
+    // Given zero expansion at z = 1, when the shell is queried, then reject before integration.
+    let c = Cosmology::new(70.0_f64, 0.5, 2.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    assert_eq!(
+        ricemath_cosmo::differential_comoving_volume(&c, 1.0),
+        Err(Error::NoValue {
+            reason: "E(z)^2 is not greater than 0",
+        })
+    );
+}

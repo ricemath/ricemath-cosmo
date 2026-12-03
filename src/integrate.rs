@@ -352,4 +352,24 @@ mod tests {
             assert_eq!(calls.get(), 24);
         }
     }
+
+    #[test]
+    fn oscillations_stop_at_the_interval_limit() {
+        // Given unresolved oscillations, when 2000 intervals are examined, then stop exactly there.
+        let calls = core::cell::Cell::new(0_u32);
+        let result = integrate(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                if calls.get() > 8 + 16 * MAX_INTERVALS {
+                    f64::NAN
+                } else {
+                    libm::sin(1e6 * x)
+                }
+            },
+            0.0,
+            1.0,
+        );
+        assert!(matches!(result, Err(Error::NoConvergence { .. })));
+        assert_eq!(calls.get(), 8 + 16 * MAX_INTERVALS);
+    }
 }
