@@ -62,21 +62,22 @@ def outcome(
         return (type(error).__name__, error.name, error.status)
 
 
-def test_transcript_equals_ctypes() -> None:
+def test_transcript_equals_ctypes(*, remaining: bool = False) -> None:
     """Given the transcript, when run through both packages, then the results match."""
     path = Path(os.environ["RICEMATH_COSMO_TRANSCRIPT"])
-    count = 0
+    seen = set()
     for line in path.read_text(encoding="ascii").splitlines():
         fields = line.split("\t")
-        if fields[0] != "R" or fields[2] not in FUNCTIONS:
+        if fields[0] != "R" or (fields[2] in FUNCTIONS) == remaining:
             continue
         arguments = fields[4].split(",")
-        name = fields[2] + ("_f32" if fields[1] == "f32" else "")
-        z = from_bits(arguments[9])
+        name = "model_values" if fields[2] == "model" else fields[2]
+        name += "_f32" if fields[1] == "f32" else ""
+        args = tuple(map(from_bits, arguments[9:]))
         inputs = tuple(arguments[:9])
-        assert outcome(rc, inputs, name, z) == outcome(rp, inputs, name, z), line
-        count += 1
-    assert count
+        assert outcome(rc, inputs, name, *args) == outcome(rp, inputs, name, *args), line
+        seen.add((fields[1], fields[2]))
+    assert len(seen) == (52 if remaining else 12)
 
 
 @pytest.mark.parametrize(

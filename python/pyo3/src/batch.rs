@@ -1,15 +1,11 @@
 //! Safe Python buffers around core batch kernels and scalar integral lanes.
-
+use crate::errors::{length_error, status};
+use crate::model::Cosmology;
 use pyo3::buffer::{Element, PyBuffer, PyUntypedBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
 use ricemath_cosmo::{Cosmology as Core, Error, Float};
-
-use crate::errors::{length_error, status};
-use crate::model::Cosmology;
-
 type Object<'py> = Bound<'py, PyAny>;
-
 fn buffer<T: Element>(object: &Object<'_>, writable: bool) -> PyResult<Option<PyBuffer<T>>> {
     // Empty exporters may use an unaligned sentinel pointer; validate their
     // metadata without constructing a typed pointer for zero elements.
@@ -31,10 +27,8 @@ fn buffer<T: Element>(object: &Object<'_>, writable: bool) -> PyResult<Option<Py
         .map(Some)
         .map_err(|error| PyBufferError::new_err(error.to_string()))
 }
-
 type Kernel<T> =
     fn(&Core<T>, &[T], &mut [Result<T, Error>]) -> Result<(), ricemath_cosmo::batch::BatchError>;
-
 fn run<T: Float + Element + Send + Sync>(
     model: &Core<T>,
     z: &Object<'_>,
@@ -85,7 +79,6 @@ fn run<T: Float + Element + Send + Sync>(
     }
     Ok(())
 }
-
 macro_rules! binding {
     ($name:ident, $model:ident, $built:expr, $kernel:expr) => {
         #[doc = concat!("Compute `", stringify!($name), "` into writable buffers.")]
@@ -123,7 +116,6 @@ macro_rules! scalar {
         }
     };
 }
-
 batches! {
     e_function_batch, e_function_batch_f32, ricemath_cosmo::batch::e_function_batch;
     inv_e_function_batch, inv_e_function_batch_f32, ricemath_cosmo::batch::inv_e_function_batch;
@@ -135,7 +127,6 @@ batches! {
     age_batch, age_batch_f32, scalar!(age);
     distance_modulus_batch, distance_modulus_batch_f32, scalar!(distance_modulus);
 }
-
 /// Identify the selected core SIMD kernel.
 #[pyfunction]
 fn batch_kernel() -> &'static str {
