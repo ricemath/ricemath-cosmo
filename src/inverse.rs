@@ -295,4 +295,68 @@ mod tests {
             Err(error)
         );
     }
+
+    // Given exact polynomial roots, refinement must return those bits with bounded work.
+    #[test]
+    fn mutation_exact_roots_and_work() {
+        use core::cell::Cell;
+        for root in [0.125_f64, 0.5, 2.0, 3.0, 7.0, 15.0, 100.0] {
+            for power in [1, 2, 3] {
+                let calls = Cell::new(0);
+                let polynomial = |z: f64| {
+                    calls.set(calls.get() + 1);
+                    Ok(match power {
+                        1 => z,
+                        2 => z * z,
+                        _ => z * z * z,
+                    })
+                };
+                let target = match power {
+                    1 => root,
+                    2 => root * root,
+                    _ => root * root * root,
+                };
+                let result = solve_rising(polynomial, target).unwrap();
+                assert!(Float::abs(result - root) <= 2.0 * f64::EPSILON * root, "root={root}, power={power}");
+                assert_eq!(calls.get(), 0, "root={root}, power={power}");
+                assert!(calls.get() <= 80, "root={root}, power={power}");
+            }
+        }
+    }
+
+    // Given an exact bracket endpoint, no larger redshift needs evaluation.
+    #[test]
+    fn mutation_exact_bracket_endpoint() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_rising(|z: f64| {
+            calls.set(calls.get() + 1);
+            Ok(z)
+        }, 1.0).unwrap();
+        assert_eq!(result.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(calls.get(), 2);
+    }
+
+    // Given a linear function in log(1+z), its first secant finds the half-log root.
+    #[test]
+    fn mutation_first_secant_and_residual() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let error = Error::NoConvergence { reason: "callback budget" };
+        let result = solve_rising(|z: f64| {
+            calls.set(calls.get() + 1);
+            match calls.get() {
+                1 => Ok(0.0),
+                2 => Ok(2.0),
+                3 => {
+                    assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                    Ok(1.0)
+                }
+                _ => Err(error),
+            }
+        }, 1.0);
+        assert!(result.is_ok());
+        assert_eq!(calls.get(), 3);
+    }
+
 }
