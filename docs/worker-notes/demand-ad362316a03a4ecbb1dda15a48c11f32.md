@@ -8,3 +8,4 @@ Mutation copy failed because the shared /tmp filesystem is full; use a temporary
 Added controlled samples at exact absolute-tolerance equality and both adjacent-float midpoint directions; checking radiation-sum overflow separately.
 Boundary tests pass, including exact tolerance equality. Added a bounded oscillation test for the 2000-interval cap and checked the public volume domain error.
 - 2026-12-03T11:39:13Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: docs/worker-notes/demand-ad362316a03a4ecbb1dda15a48c11f32.md, src/distance.rs, src/integrate.rs, src/model.rs, tests/mutants_2_integrate_time.rs.
+Documented 19 targeted kills, four equivalent mutations, and the unbounded /= stack-pop mutant; full mutation rerun is underway.
