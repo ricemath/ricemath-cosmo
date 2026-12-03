@@ -18,32 +18,43 @@
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
 
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #![cfg_attr(
     not(test),
     expect(
         dead_code,
-        clippy::indexing_slicing,
-        clippy::panic,
-        clippy::print_stderr,
         reason = "lint standard v1 baseline: refactory clears it"
     )
 )]
 
+use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Float, Radiation};
 
+/// Stops the test with `message`. A test file that expects a panic sees the same text as
+/// from `panic!`.
+pub(crate) fn fail(message: &str) -> ! {
+    std::panic::panic_any(message.to_string())
+}
+
+/// The field `i` of a row, or a stop with a message when the row is too short.
+pub(crate) fn fld(r: &[String], i: usize) -> &str {
+    r.get(i)
+        .map_or_else(|| fail(&format!("row {r:?} has no field {i}")), String::as_str)
+}
+
+/// `a == b` for `f64`, with the semantics of `==` (so `0.0` equals `-0.0`, NaN equals nothing).
+fn exact(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(Ordering::Equal)
+}
+
 /// One fixture file: the column names and the data rows (the header lines `#` are skipped).
 pub(crate) struct Table {
-    pub name: String,
-    pub columns: Vec<String>,
-    pub rows: Vec<Vec<String>>,
+    pub(crate) name: String,
+    pub(crate) columns: Vec<String>,
+    pub(crate) rows: Vec<Vec<String>>,
 }
 
 impl Table {
@@ -61,11 +72,12 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        let text = fs::read_to_string(&path)
+            .unwrap_or_else(|e| fail(&format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
-            .unwrap_or_else(|| panic!("{name}: no column line"))
+            .unwrap_or_else(|| fail(&format!("{name}: no column line")))
             .split('\t')
             .map(str::to_string)
             .collect();
