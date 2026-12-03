@@ -5,8 +5,9 @@ use std::collections::BTreeMap;
 
 use ricemath_cosmo_capi::{
     RM_COSMO_DE_CONSTANT_W, RM_COSMO_DE_LAMBDA, RM_COSMO_DE_W0WA, RM_COSMO_INVALID_INPUT,
-    RM_COSMO_KIND_CURVED, RM_COSMO_KIND_FLAT, RM_COSMO_NO_VALUE, RmCosmoParams, rm_cosmo_age,
-    rm_cosmo_error_kind, rm_cosmo_error_kind_name, rm_cosmo_luminosity_distance,
+    RM_COSMO_KIND_CURVED, RM_COSMO_KIND_FLAT, RM_COSMO_NO_VALUE, RmCosmoErrorDetail, RmCosmoParams,
+    rm_cosmo_age, rm_cosmo_comoving_distance_between, rm_cosmo_error_kind,
+    rm_cosmo_error_kind_name, rm_cosmo_luminosity_distance,
     rm_cosmo_redshift_at_luminosity_distance,
 };
 
@@ -92,41 +93,43 @@ struct Job {
 struct Seen {
     status: i32,
     bits: u64,
+    detail: RmCosmoErrorDetail,
 }
 
 fn once(job: &Job) -> Seen {
     let mut out = -12345.5_f64;
+    let mut detail = empty_detail();
     let status = match job.kind {
         Kind::Luminosity => {
-            // SAFETY: params and out refer to live local values.
+            // SAFETY: params, out and detail refer to live, disjoint local values.
             unsafe {
                 rm_cosmo_luminosity_distance(
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                    ptr::null_mut(),
+                    &raw mut detail,
                 )
             }
         }
         Kind::Age => {
-            // SAFETY: params and out refer to live local values.
+            // SAFETY: params, out and detail refer to live, disjoint local values.
             unsafe {
                 rm_cosmo_age(
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                    ptr::null_mut(),
+                    &raw mut detail,
                 )
             }
         }
         Kind::RedshiftAtLuminosity => {
-            // SAFETY: params and out refer to live local values.
+            // SAFETY: params, out and detail refer to live, disjoint local values.
             unsafe {
                 rm_cosmo_redshift_at_luminosity_distance(
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                    ptr::null_mut(),
+                    &raw mut detail,
                 )
             }
         }
@@ -134,6 +137,7 @@ fn once(job: &Job) -> Seen {
     Seen {
         status,
         bits: out.to_bits(),
+        detail,
     }
 }
 
@@ -312,4 +316,77 @@ fn code_decodes_after_origin_thread_ends() -> Result<(), String> {
     .join()
     .map_err(|_| "thread panicked".to_string())?;
     Ok(())
+}
+
+fn empty_detail() -> RmCosmoErrorDetail {
+    RmCosmoErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
+}
+
+#[test]
+fn concurrent_failures_keep_their_own_details() {
+    let barrier = std::sync::Barrier::new(4);
+    std::thread::scope(|scope| {
+        for (case, code, field) in [
+            (0, 257, "h0"),
+            (1, 257, "kind"),
+            (2, 513, "z"),
+            (3, 769, "z2"),
+        ] {
+            let barrier = &barrier;
+            scope.spawn(move || {
+                let mut p = RmCosmoParams {
+                    h0: 70.0,
+                    om0: 0.3,
+                    ode0: 0.0,
+                    t_cmb0: 0.0,
+                    n_eff: 0.0,
+                    w0: 0.0,
+                    wa: 0.0,
+                    kind: 0,
+                    dark_energy: 0,
+                };
+                if case == 0 {
+                    p.h0 = -70.0;
+                }
+                if case == 1 {
+                    p.kind = 9;
+                }
+                let mut out = -123.0;
+                let mut detail = empty_detail();
+                barrier.wait();
+                let status = if case == 3 {
+                    // SAFETY: params, out and detail are live and disjoint.
+                    unsafe {
+                        rm_cosmo_comoving_distance_between(
+                            &raw const p,
+                            2.0,
+                            1.0,
+                            &raw mut out,
+                            &raw mut detail,
+                        )
+                    }
+                } else {
+                    let z = if case == 2 { -1.0 } else { 1.0 };
+                    // SAFETY: params, out and detail are live and disjoint.
+                    unsafe { rm_cosmo_age(&raw const p, z, &raw mut out, &raw mut detail) }
+                };
+                assert_eq!((status, detail.code), (code, code));
+                let mut expected = [0; 32];
+                for (dst, byte) in expected.iter_mut().zip(field.bytes()) {
+                    *dst = core::ffi::c_char::from_ne_bytes([byte]);
+                }
+                assert_eq!(detail.field, expected);
+            });
+        }
+    });
 }
