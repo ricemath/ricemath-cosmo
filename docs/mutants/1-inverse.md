@@ -45,6 +45,7 @@ returns that endpoint for a target at the cap, and reports `NoValue` above it.
 These unbounded paths belong to mutated growth expressions, not the original growth
 rule; no production-code defect or production change is claimed by this row.
 
-Validation with cargo-mutants 27.1.0 and the requested filter tests 86 mutants: 78 caught, seven unviable, one missed, zero timeouts.
+Both cargo-mutants 27.1.0 runs with the requested filter test 86 mutants: 78 caught, seven unviable, one missed, zero timeouts.
 The sole missed mutation is the equivalent `113:21` comparison above; all 32 targeted non-equivalent survivors and all three former timeout mutations are caught.
 The nine private solver regressions and two public regressions pass in default and no-default-features modes, each suite in less than one second; the private regressions also pass under ARM64 emulation.
+`tools/gate.sh` exits 0 with final line `GATE GREEN`; tool caches use writable paths under `target/`.
