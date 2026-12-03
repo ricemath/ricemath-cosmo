@@ -13,3 +13,4 @@ No_std fixture tests, doctests, documentation, the microcontroller build, forced
 Aarch64 QEMU unit, batch, and kernel tests passed; its complete batch suite took 36.32 seconds. C smoke/examples and WebAssembly type checks/examples passed, with 17,452 WebAssembly fixture rows bit-equal to native. Go and Perl gate checks remain in progress.
 The gate stopped at staticcheck because its default cache directory is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in the writable target directory and preserving the existing Go build cache.
 The full-gate retry with writable cache settings is progressing through the already-passing Rust workspace tests; no source edits were needed for the cache failure.
+The cache-adjusted gate retry has passed workspace/no_std tests and is repeating the QEMU batch regressions. The sole code correction remains accepting any nonempty model/function fixture group instead of exactly 15 lanes.
