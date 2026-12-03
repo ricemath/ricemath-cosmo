@@ -835,8 +835,8 @@ def model_rows(kind: str, notes: list[str], density: int = 1) -> tuple[Rows, Row
          f"{mpmath.nstr(sheet.os_max, 3)}"),
         "largest error of the float mirror per function (units of eps * scale; model): "
         + ", ".join(f"{n} {e:.1f} ({m})" for n, (e, m) in sorted(sheet.worst.items())),
-        f"rows not written because the value is outside the range of the file: {sheet.dropped}; "
-        f"x values dropped (more than {X_DROP} from o): {sheet.x_dropped}",
+        (f"rows not written because the value is outside the range of the file: {sheet.dropped}; "
+         f"x values dropped (more than {X_DROP} from o): {sheet.x_dropped}"),
     ]
     return mrows, vrows, irows
 
