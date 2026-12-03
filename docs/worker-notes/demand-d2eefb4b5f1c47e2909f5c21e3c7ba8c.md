@@ -8,3 +8,4 @@ Generated all 100 expected results from direct Rust f64/f32 calls, plus the over
 Focused Python tests pass (146 cases in 0.23 seconds), including stub parameter matching. The full gate is running; implementation and tests total 363 added lines under python, within the 400-line limit.
 Expanded inverse round trips to the curved W0Wa model; focused tests now pass 176 cases in 0.53 seconds. Ruff and whitespace checks pass. Waiting for the full gate, then will verify its visible final output.
 The first full gate exited 1; rerunning with visible output to identify the failed check. Rust host/no_std suites and lint pass so far; cross-architecture gate checks are underway.
+Full gate failure is environmental: staticcheck cannot write its default cache on the read-only filesystem. Rust, C (344 smoke checks), and WebAssembly (17452 replay rows) passed. Rerunning with XDG and golangci caches under target, without repository configuration edits.
