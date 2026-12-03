@@ -5,15 +5,6 @@ use pyo3::prelude::*;
 use crate::errors::to_py;
 use crate::model::Cosmology;
 
-/// Round to f32 as the ctypes package rounds to `c_float`.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 twins round their inputs"
-)]
-fn narrow(x: f64) -> f32 {
-    x as f32
-}
-
 macro_rules! pair {
     ($f64:ident, $f32:ident) => {
         #[doc = concat!("Return `", stringify!($f64), "` in f64.")]
@@ -22,11 +13,11 @@ macro_rules! pair {
             ricemath_cosmo::$f64(model.f64(), z).map_err(to_py)
         }
 
-        #[doc = concat!("Return `", stringify!($f64), "` in f32, widened exactly.")]
+        #[doc = concat!("Return `", stringify!($f64), "` in f32 (z rounded by pyo3), widened exactly.")]
         #[pyfunction]
-        pub(crate) fn $f32(model: &Cosmology, z: f64) -> PyResult<f64> {
+        pub(crate) fn $f32(model: &Cosmology, z: f32) -> PyResult<f64> {
             let built = model.build_f32()?;
-            ricemath_cosmo::$f64(&built, narrow(z))
+            ricemath_cosmo::$f64(&built, z)
                 .map(f64::from)
                 .map_err(to_py)
         }

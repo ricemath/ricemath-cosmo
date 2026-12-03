@@ -50,13 +50,13 @@ impl W0Wa {
     }
 }
 
-/// Round to f32 as the ctypes package rounds to `c_float`.
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the f32 twins round their inputs"
-)]
-fn narrow(x: f64) -> f32 {
-    x as f32
+/// Round to f32 as the ctypes package rounds to `c_float`: pyo3 narrows a Python float.
+fn narrow(x: f64) -> PyResult<f32> {
+    Python::attach(|py| x.into_pyobject(py)?.extract::<f32>())
+}
+
+fn exact(x: f64) -> PyResult<f64> {
+    Ok(x)
 }
 
 /// A checked model: it keeps its inputs and the f64 build.
@@ -74,21 +74,21 @@ pub(crate) struct Cosmology {
 macro_rules! builder {
     ($name:ident, $t:ty, $conv:expr) => {
         pub(crate) fn $name(&self) -> PyResult<Core<$t>> {
-            let conv: fn(f64) -> $t = $conv;
+            let conv: fn(f64) -> PyResult<$t> = $conv;
             let (kind, w0, wa) = self.energy;
             let energy = match kind {
                 0 => DarkEnergy::Lambda,
-                1 => DarkEnergy::ConstantW { w: conv(w0) },
+                1 => DarkEnergy::ConstantW { w: conv(w0)? },
                 _ => DarkEnergy::W0Wa {
-                    w0: conv(w0),
-                    wa: conv(wa),
+                    w0: conv(w0)?,
+                    wa: conv(wa)?,
                 },
             };
-            let radiation = Radiation::new(conv(self.radiation.0), conv(self.radiation.1));
+            let radiation = Radiation::new(conv(self.radiation.0)?, conv(self.radiation.1)?);
             match self.ode0 {
-                None => Core::flat(conv(self.h0), conv(self.om0), energy, radiation),
+                None => Core::flat(conv(self.h0)?, conv(self.om0)?, energy, radiation),
                 Some(ode0) => {
-                    Core::new(conv(self.h0), conv(self.om0), conv(ode0), energy, radiation)
+                    Core::new(conv(self.h0)?, conv(self.om0)?, conv(ode0)?, energy, radiation)
                 }
             }
             .map_err(to_py)
@@ -97,7 +97,7 @@ macro_rules! builder {
 }
 
 impl Cosmology {
-    builder!(build_f64, f64, |x| x);
+    builder!(build_f64, f64, exact);
     builder!(build_f32, f32, narrow);
 
     pub(crate) fn f64(&self) -> &Core<f64> {
