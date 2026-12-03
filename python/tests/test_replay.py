@@ -10,7 +10,6 @@ from dataclasses import astuple
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
-from unittest import TestCase
 from unittest.mock import patch
 
 import ricemath_cosmo as rc
@@ -134,21 +133,28 @@ def test_fixture_replay() -> None:
     assert elapsed < 60, f"Python replay took {elapsed:.3f} s (limit 60 s)"
 
 
+def replay_failure() -> str:
+    """Return a replay assertion for the missing-transcript contract checks."""
+    try:
+        test_fixture_replay()
+    except AssertionError as error:
+        return str(error)
+    message = "replay accepted a missing transcript"
+    raise AssertionError(message)
+
+
 def test_transcript_required() -> None:
     """Given an unset variable, when replay starts, then it fails and names the variable."""
-    with patch.dict(os.environ, {}, clear=True), TestCase().assertRaises(AssertionError) as caught:
-        test_fixture_replay()
-    assert TRANSCRIPT_VARIABLE in str(caught.exception)
+    with patch.dict(os.environ, {}, clear=True):
+        message = replay_failure()
+    assert TRANSCRIPT_VARIABLE in message
 
 
 def test_transcript_missing() -> None:
     """Given a missing file, when replay starts, then it fails and names the variable."""
     with TemporaryDirectory() as directory:
         missing = str(Path(directory) / "missing.tsv")
-        with (
-            patch.dict(os.environ, {TRANSCRIPT_VARIABLE: missing}),
-            TestCase().assertRaises(AssertionError) as caught,
-        ):
-            test_fixture_replay()
-    assert TRANSCRIPT_VARIABLE in str(caught.exception)
-    assert missing in str(caught.exception)
+        with patch.dict(os.environ, {TRANSCRIPT_VARIABLE: missing}):
+            message = replay_failure()
+    assert TRANSCRIPT_VARIABLE in message
+    assert missing in message
