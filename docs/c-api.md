@@ -79,7 +79,7 @@ code gives the same code. The detail struct identifies the invalid field within 
 ## The model values: `rm_cosmo_model_values`
 
 `rm_cosmo_model(params, out, detail)` and `rm_cosmo_model_f32` write the values of the built model. They are not
-among the 31 functions of the table below. The f32 struct is `rm_cosmo_model_values_f32`.
+among the 33 functions of the table below. The f32 struct is `rm_cosmo_model_values_f32`.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -129,6 +129,11 @@ Each name in the table stands for `rm_cosmo_<name>` and `rm_cosmo_<name>_f32`.
 | `inverse` | `redshift_at_distance_modulus` | `value` (magnitudes) | redshift, dimensionless |
 | `inverse_time` | `redshift_at_lookback_time` | `value` (Gyr) | redshift, dimensionless |
 | `inverse_time` | `redshift_at_age` | `value` (Gyr) | redshift, dimensionless |
+
+| `density` | `growth_factor` | `z` | dimensionless, normalized to 1 at z=0 |
+| `density` | `growth_rate` | `z` | dimensionless logarithmic growth rate |
+
+Growth requires Lambda dark energy, no radiation and positive matter.
 
 ## Status codes
 
@@ -180,7 +185,7 @@ call cannot change this information and a code can be passed to another thread f
 
 ## Error details
 
-All 64 computing functions take `rm_cosmo_error_detail *detail` as their last argument.
+All 68 computing functions take `rm_cosmo_error_detail *detail` as their last argument.
 `NULL` is allowed and never changes the returned code. The four functions without this
 argument are `rm_cosmo_version`, `rm_cosmo_status_name`, `rm_cosmo_error_kind` and
 `rm_cosmo_error_kind_name`.

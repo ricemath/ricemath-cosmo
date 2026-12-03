@@ -214,6 +214,12 @@ const char *rm_cosmo_error_kind_name(int32_t code);
 const char *rm_cosmo_status_name(int32_t status);
 const char *rm_cosmo_version(void);
 
+/* Dimensionless growth; Lambda, no radiation and positive matter. */
+int32_t rm_cosmo_growth_factor(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_factor_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_rate(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_rate_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif
