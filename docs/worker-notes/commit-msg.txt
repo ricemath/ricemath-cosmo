@@ -1,3 +1,0 @@
-COSMO-REFACTORY-4-GEN-FIXTURES: fix pyright and refurb findings in gen_fixtures.py
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
