@@ -15,12 +15,14 @@ the interval. Both use mpmath.quad at the working precision.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import SupportsFloat, TypeAlias
+from typing import TYPE_CHECKING, SupportsFloat, TypeAlias
 
 import mpmath
 from mpmath import mp, mpf
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 Number: TypeAlias = str | SupportsFloat
 Value: TypeAlias = mpf | None
@@ -224,7 +226,7 @@ class Oracle:
 
     # --- positivity of P -----------------------------------------------------------------
     def first_bad_a(self, a_lo: mpf, a_hi: mpf, n: int = 400) -> Value:
-        """Return the largest sample a in [a_lo, a_hi] with P(a) <= 0, or None (geometric samples)."""
+        """Return the largest geometric sample a with P(a) <= 0, or None."""
         if a_lo <= 0:
             a_lo = mpf(10) ** -30
         r = (a_hi / a_lo) ** (mpf(1) / n)
@@ -315,7 +317,8 @@ class Oracle:
 
     # --- closed forms (a third route for some models) ----------------------------------------
     def closed_forms(self, z: mpf) -> tuple[mpf, mpf, Value] | None:
-        """(chi, lookback / t_H, age / t_H) from closed forms, or None for a model without one.
+        """Return (chi, lookback / t_H, age / t_H) from closed forms, or None.
+
         Flat LCDM with no radiation: the hypergeometric function 2F1 and asinh.
         """
         y = 1 + z
@@ -343,7 +346,8 @@ class Oracle:
     def curvature(self, chi: mpf) -> Segment | None:
         """Return (S(u), C(u)) with u = ok0 chi^2.
 
-        These are the transverse distance factor and its cosine partner; None at or beyond the antipode of a closed model.
+        These are the transverse distance factor and its cosine partner;
+        return None at or beyond the antipode of a closed model.
         """
         u = self.ok0 * chi * chi
         if u > 0:
@@ -434,7 +438,8 @@ class Oracle:
     def derivatives(self, z: mpf, chi: mpf) -> dict[str, Value]:
         """Return d/dz of the functions that the inverse functions solve.
 
-        The inverse fixtures use derivatives of comoving distance, luminosity distance, distance modulus,
+        The inverse fixtures use derivatives of comoving distance, luminosity
+        distance, distance modulus,
         lookback time, age.
         """
         y = 1 + z
