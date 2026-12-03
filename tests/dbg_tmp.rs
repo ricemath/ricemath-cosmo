@@ -1,0 +1,21 @@
+//! tmp
+use ricemath_cosmo::*;
+#[test]
+fn dbg() {
+    let de = DarkEnergy::W0Wa { w0: f64::from_bits(0xbff1_6d44_af26_34a8), wa: f64::from_bits(0xbfd0_ed2a_63c2_5bc6) };
+    let c = Cosmology::flat(f64::from_bits(0x4057_4637_605c_a875), f64::from_bits(0x3fe0_8387_1ccc_21ea), de, Radiation::new(2.7255, 3.046)).unwrap();
+    let z = f64::from_bits(0x401d_a74c_e282_abb8);
+    let z1 = f64::from_bits(0x3ff7_151c_477f_4227);
+    let whole = comoving_distance(&c, z).unwrap();
+    let a = comoving_distance(&c, z1).unwrap();
+    let b = comoving_distance_between(&c, z1, z).unwrap();
+    let mut s = 0.0;
+    let n = 256;
+    let (x0, x1) = (0.0f64, z.ln_1p());
+    for i in 0..n {
+        let lo = (x0 + (x1 - x0) * i as f64 / n as f64).exp_m1();
+        let hi = (x0 + (x1 - x0) * (i + 1) as f64 / n as f64).exp_m1();
+        s += comoving_distance_between(&c, lo, hi).unwrap();
+    }
+    println!("whole={whole:e} a+b={:e} fine={s:e} a={a:e} b={b:e}", a + b);
+}
