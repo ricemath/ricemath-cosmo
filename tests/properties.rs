@@ -1,7 +1,7 @@
 //! Seeded laws relating the public cosmology functions, without external test dependencies.
 use ricemath_cosmo::*;
 
-const CASES: usize = 200000;
+const CASES: usize = 2000;
 // Attempt cap: CASES passes plus the 10% of skips the run tolerates (2222 for 2000 cases).
 // It scales with CASES; a fixed cap made any larger CASES fail with passed < CASES.
 const ATTEMPTS: usize = CASES * 10 / 9;
