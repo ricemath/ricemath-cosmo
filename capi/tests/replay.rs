@@ -140,31 +140,47 @@ fn expected_code(error: &Error, function: &str) -> i32 {
 }
 
 fn arguments(function: &str) -> &[&str] {
-    
-        if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
-            &["params", "out"]
-        } else if function.ends_with("_between") {
-            &["params", "z1", "z2", "out"]
-        } else if function.starts_with("redshift_at_") {
-            &["params", "value", "out"]
-        } else {
-            &["params", "z", "out"]
-        }
+    if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
+        &["params", "out"]
+    } else if function.ends_with("_between") {
+        &["params", "z1", "z2", "out"]
+    } else if function.starts_with("redshift_at_") {
+        &["params", "value", "out"]
+    } else {
+        &["params", "z", "out"]
+    }
 }
 
 fn detail_marker() -> RmCosmoErrorDetail {
     RmCosmoErrorDetail {
-        code: -99, set: 31, expected: 1, found: 2, index: 3,
-        expected_value: -4.0, found_value: -5.0, field: [85; 32], reason: [85; 128],
+        code: -99,
+        set: 31,
+        expected: 1,
+        found: 2,
+        index: 3,
+        expected_value: -4.0,
+        found_value: -5.0,
+        field: [85; 32],
+        reason: [85; 128],
     }
 }
 
 fn check_detail<T>(result: &Result<T, Error>, function: &str, detail: RmCosmoErrorDetail) {
     let zero = RmCosmoErrorDetail {
-        code: 0, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
     };
-    let expected = result.as_ref().err().map_or(zero, |e| fault_of(e, arguments(function)).detail());
+    let expected = result
+        .as_ref()
+        .err()
+        .map_or(zero, |e| fault_of(e, arguments(function)).detail());
     assert_eq!(detail, expected, "{function}");
 }
 
@@ -477,7 +493,13 @@ fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> (i32, RmC
     (status, detail)
 }
 
-fn apply_two<T>(f: Two<T>, p: &RmCosmoParams<T>, z1: T, z2: T, out: &mut T) -> (i32, RmCosmoErrorDetail) {
+fn apply_two<T>(
+    f: Two<T>,
+    p: &RmCosmoParams<T>,
+    z1: T,
+    z2: T,
+    out: &mut T,
+) -> (i32, RmCosmoErrorDetail) {
     let mut detail = detail_marker();
     // SAFETY: params, out and detail are live, correctly typed and disjoint.
     let status = unsafe { f(p, z1, z2, out, &raw mut detail) };
@@ -603,7 +625,11 @@ fn reject_between<T: Abi>(id: &str, p: &RmCosmoParams<T>, between: Two<T>, marke
     for (z1, z2, want) in cases {
         let mut out = marker;
         let (status, detail) = apply_two(between, p, z1, z2, &mut out);
-        check_detail(&ricemath_cosmo::comoving_distance_between(&build(p).expect("valid model"), z1, z2), "comoving_distance_between", detail);
+        check_detail(
+            &ricemath_cosmo::comoving_distance_between(&build(p).expect("valid model"), z1, z2),
+            "comoving_distance_between",
+            detail,
+        );
         reject(
             id,
             "rm_cosmo_comoving_distance_between",
