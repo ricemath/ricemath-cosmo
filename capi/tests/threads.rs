@@ -98,11 +98,25 @@ fn once(job: &Job) -> Seen {
     let status = match job.kind {
         Kind::Luminosity => {
             // SAFETY: params and out refer to live local values.
-            unsafe { rm_cosmo_luminosity_distance(&raw const job.params, job.value, &raw mut out, core::ptr::null_mut()) }
+            unsafe {
+                rm_cosmo_luminosity_distance(
+                    &raw const job.params,
+                    job.value,
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            }
         }
         Kind::Age => {
             // SAFETY: params and out refer to live local values.
-            unsafe { rm_cosmo_age(&raw const job.params, job.value, &raw mut out, core::ptr::null_mut()) }
+            unsafe {
+                rm_cosmo_age(
+                    &raw const job.params,
+                    job.value,
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
+            }
         }
         Kind::RedshiftAtLuminosity => {
             // SAFETY: params and out refer to live local values.
@@ -111,7 +125,8 @@ fn once(job: &Job) -> Seen {
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                core::ptr::null_mut(),)
+                    core::ptr::null_mut(),
+                )
             }
         }
     };
@@ -284,7 +299,14 @@ fn code_decodes_after_origin_thread_ends() -> Result<(), String> {
         };
         assert_eq!(
             // SAFETY: params is live and a null output pointer is supported.
-            unsafe { rm_cosmo_age(&raw const p, 0.0, core::ptr::null_mut(), core::ptr::null_mut()) },
+            unsafe {
+                rm_cosmo_age(
+                    &raw const p,
+                    0.0,
+                    core::ptr::null_mut(),
+                    core::ptr::null_mut(),
+                )
+            },
             772
         );
         assert_eq!(rm_cosmo_error_kind(code), 4);

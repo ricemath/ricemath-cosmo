@@ -81,8 +81,17 @@ pub struct RmCosmoErrorDetail {
 }
 
 impl RmCosmoErrorDetail {
-    const ZERO: Self = Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
+    const ZERO: Self = Self {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
 }
 
 /// A small error record used before writing caller-owned details.
@@ -97,13 +106,20 @@ impl Fault {
     /// Makes a fully initialized detail, truncating text at UTF-8 boundaries.
     pub fn detail(&self) -> RmCosmoErrorDetail {
         fn copy(text: &str, target: &mut [c_char]) {
-            let length = text.char_indices().map(|(i, c)| i + c.len_utf8())
-                .take_while(|&end| end < target.len()).last().unwrap_or(0);
+            let length = text
+                .char_indices()
+                .map(|(i, c)| i + c.len_utf8())
+                .take_while(|&end| end < target.len())
+                .last()
+                .unwrap_or(0);
             for (dst, byte) in target.iter_mut().zip(text.bytes().take(length)) {
                 *dst = c_char::from_ne_bytes([byte]);
             }
         }
-        let mut d = RmCosmoErrorDetail { code: self.code, ..RmCosmoErrorDetail::ZERO };
+        let mut d = RmCosmoErrorDetail {
+            code: self.code,
+            ..RmCosmoErrorDetail::ZERO
+        };
         copy(self.field, &mut d.field);
         copy(self.reason, &mut d.reason);
         d
@@ -117,7 +133,11 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
         _ => ("", ""),
     };
-    Fault { code: error_code(error_status(e), field, inputs), field, reason }
+    Fault {
+        code: error_code(error_status(e), field, inputs),
+        field,
+        reason,
+    }
 }
 
 /// Model kind: flat.
@@ -261,10 +281,18 @@ unsafe fn call<P: Copy, O>(
     f: impl FnOnce(&P) -> Result<O, Error>,
 ) -> Result<(), Fault> {
     if params.is_null() {
-        return Err(Fault { code: error_code(RM_COSMO_NULL_POINTER, "params", arguments), field: "params", reason: "the pointer is null" });
+        return Err(Fault {
+            code: error_code(RM_COSMO_NULL_POINTER, "params", arguments),
+            field: "params",
+            reason: "the pointer is null",
+        });
     }
     if out.is_null() {
-        return Err(Fault { code: error_code(RM_COSMO_NULL_POINTER, "out", arguments), field: "out", reason: "the pointer is null" });
+        return Err(Fault {
+            code: error_code(RM_COSMO_NULL_POINTER, "out", arguments),
+            field: "out",
+            reason: "the pointer is null",
+        });
     }
     // SAFETY: `params` is not null, and the caller gives a pointer that is valid for a read.
     let p = unsafe { params.read() };
@@ -275,7 +303,11 @@ unsafe fn call<P: Copy, O>(
             Ok(())
         }
         Ok(Err(e)) => Err(fault_of(&e, arguments)),
-        Err(_) => Err(Fault { code: RM_COSMO_PANIC, field: "", reason: "the library had an internal error" }),
+        Err(_) => Err(Fault {
+            code: RM_COSMO_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        }),
     }
 }
 
@@ -425,17 +457,35 @@ mod tests {
     use core::mem::{offset_of, size_of};
 
     fn dirty_detail() -> RmCosmoErrorDetail {
-        RmCosmoErrorDetail { code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
-            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+        RmCosmoErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
     }
 
     fn check_text(bytes: &[c_char], text: &str) {
-        assert!(bytes.iter().take(text.len()).copied().eq(text.bytes().map(|b| c_char::from_ne_bytes([b]))));
+        assert!(
+            bytes
+                .iter()
+                .take(text.len())
+                .copied()
+                .eq(text.bytes().map(|b| c_char::from_ne_bytes([b])))
+        );
         assert!(bytes.iter().skip(text.len()).all(|&b| b == 0));
     }
 
     fn check_detail(d: &RmCosmoErrorDetail, code: i32, field: &str, reason: &str) {
-        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+        assert_eq!(
+            (d.code, d.set, d.expected, d.found, d.index),
+            (code, 0, 0, 0, 0)
+        );
         assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
         check_text(&d.field, field);
         check_text(&d.reason, reason);
@@ -444,14 +494,45 @@ mod tests {
     #[test]
     fn convergence_and_text_boundaries() {
         let reason = "the inverse solver reached 200 refinement steps";
-        check_detail(&fault_of(&Error::NoConvergence { reason }, &["params", "value", "out"]).detail(), 3, "", reason);
+        check_detail(
+            &fault_of(
+                &Error::NoConvergence { reason },
+                &["params", "value", "out"],
+            )
+            .detail(),
+            3,
+            "",
+            reason,
+        );
         for (text, want) in [
-            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
-            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
-            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
-            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
         ] {
-            check_detail(&Fault { code: 1, field: text, reason: text }.detail(), 1, want, text);
+            check_detail(
+                &Fault {
+                    code: 1,
+                    field: text,
+                    reason: text,
+                }
+                .detail(),
+                1,
+                want,
+                text,
+            );
         }
     }
 

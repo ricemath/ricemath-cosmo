@@ -425,8 +425,10 @@ fn replay_f32() -> Checked<()> {
     )
 }
 
-type One<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, *mut T, *mut RmCosmoErrorDetail) -> i32;
-type Two<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, T, *mut T, *mut RmCosmoErrorDetail) -> i32;
+type One<T> =
+    unsafe extern "C" fn(*const RmCosmoParams<T>, T, *mut T, *mut RmCosmoErrorDetail) -> i32;
+type Two<T> =
+    unsafe extern "C" fn(*const RmCosmoParams<T>, T, T, *mut T, *mut RmCosmoErrorDetail) -> i32;
 
 struct Inv<T> {
     name: &'static str,
