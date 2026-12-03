@@ -4,3 +4,4 @@ Update only the generator source hash after source edits; keep every fixture byt
 Run focused lint/type checks and the declared gate, investigating the retained Perl failure if it recurs.
 Reproduced Pyright optional-value failures; strict Ruff already passes. No new function is needed; preserve existing model and integration invariants with type casts.
 Applied identity casts and local segment narrowing, preserving arithmetic order and all definitions. Refreshed only models.py MANIFEST digest using sha256sum. Reproduced missing FFI::Platypus through Replay; extended the existing gate dependency detection to cover this indirect import.
+Strict Ruff and fixture hash checker pass; Pyright now reports only the two missing-mpmath import errors, with all optional-value errors removed. Full gate is running and Rust tests pass so far. AST comparison retried via git cat-file because git show output is truncated by the environment.
