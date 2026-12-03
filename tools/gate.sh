@@ -262,6 +262,10 @@ for f in $perl_files; do
       fi
       ;;
   esac
+  if grep -qE 'FFI::Platypus|Math::RiceMath::Cosmo( |;|::FFI)' "$f" && ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: FFI::Platypus is not installed; Perl syntax ($f)"
+    continue
+  fi
   perl -Iperl/lib -c "$f"
 done
 if have podchecker; then
@@ -293,6 +297,32 @@ else
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
+step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
+PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 2>/dev/null || true)
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "SKIPPED: python3 is not installed; pyo3 package"
+elif [ ! -f "$PY_INC/Python.h" ]; then
+  echo "SKIPPED: Python.h is missing; pyo3 package"
+elif ! command -v maturin >/dev/null 2>&1; then
+  echo "SKIPPED: maturin is not installed; pyo3 package"
+else
+  pyo3_started=$SECONDS
+  export CARGO_TARGET_DIR="$PWD/target/pyo3"
+  cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+  cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+  cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
+  rm -rf target/pyo3/wheels target/pyo3/site
+  maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
+  python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
+  if python3 -c 'import pytest' >/dev/null 2>&1; then
+    PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+  else
+    echo "SKIPPED: pytest is not installed; pyo3 package tests"
+  fi
+  unset CARGO_TARGET_DIR
+  echo "pyo3 step seconds: $((SECONDS - pyo3_started))"
 fi
 
 printf '\nGATE GREEN\n'
