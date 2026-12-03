@@ -243,7 +243,7 @@ step "Python: native reference results and pytest"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/python/fixture_results.tsv
 if python3 -c 'import pytest' >/dev/null 2>&1; then
-  PYTHONPATH=python python3 -m pytest -q python/tests
+  RICEMATH_COSMO_TRANSCRIPT=target/python/fixture_results.tsv PYTHONPATH=python python3 -m pytest -q python/tests
 else
   echo "SKIPPED: pytest is not installed; Python tests"
 fi
