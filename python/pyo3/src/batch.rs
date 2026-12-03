@@ -25,14 +25,9 @@ fn buffer<T: Element>(object: &Bound<'_, PyAny>, writable: bool) -> PyResult<Opt
     if raw.item_count() == 0 {
         return Ok(None);
     }
-    let buffer =
-        PyBuffer::<T>::get(object).map_err(|error| PyBufferError::new_err(error.to_string()))?;
-    if !buffer.is_c_contiguous() || (writable && buffer.readonly()) {
-        return Err(PyBufferError::new_err(
-            "expected a C-contiguous buffer with the required access",
-        ));
-    }
-    Ok(Some(buffer))
+    PyBuffer::<T>::get(object)
+        .map(Some)
+        .map_err(|error| PyBufferError::new_err(error.to_string()))
 }
 
 type Kernel<T> =
@@ -47,10 +42,13 @@ fn run<T: Float + Element + Send + Sync>(
     nan: T,
 ) -> PyResult<()> {
     let py = z.py();
-    let input = buffer::<T>(z, false)?;
+    let redshifts = match buffer::<T>(z, false)? {
+        Some(input) => input.to_vec(py)?,
+        None => Vec::new(),
+    };
     let values = buffer::<T>(out_value, true)?;
     let codes = buffer::<i32>(out_code, true)?;
-    let count_z = input.as_ref().map_or(0, |buffer| buffer.item_count());
+    let count_z = redshifts.len();
     for count in [
         values.as_ref().map_or(0, |buffer| buffer.item_count()),
         codes.as_ref().map_or(0, |buffer| buffer.item_count()),
@@ -59,11 +57,6 @@ fn run<T: Float + Element + Send + Sync>(
             return Err(length_error(py, count_z, count));
         }
     }
-    let redshifts = input
-        .as_ref()
-        .map(|buffer| buffer.to_vec(py))
-        .transpose()?
-        .unwrap_or_default();
     let lanes = py
         .detach(|| {
             let mut lanes = vec![Ok(nan); redshifts.len()];
@@ -75,14 +68,13 @@ fn run<T: Float + Element + Send + Sync>(
             }
             _ => PyBufferError::new_err("unknown batch error"),
         })?;
-    let results: Vec<T> = lanes
-        .iter()
-        .map(|lane| lane.as_ref().copied().unwrap_or(nan))
-        .collect();
-    let statuses: Vec<i32> = lanes
+    let (results, statuses): (Vec<T>, Vec<i32>) = lanes
         .into_iter()
-        .map(|lane| lane.err().map_or(0, status))
-        .collect();
+        .map(|lane| match lane {
+            Ok(value) => (value, 0),
+            Err(error) => (nan, status(error)),
+        })
+        .unzip();
     if let Some(values) = values {
         values.copy_from_slice(py, &results)?;
     }
@@ -92,8 +84,8 @@ fn run<T: Float + Element + Send + Sync>(
     Ok(())
 }
 
-macro_rules! batches {
-    ($( $name:ident, $twin:ident, $kernel:expr; )*) => { $(
+macro_rules! binding {
+    ($name:ident, $precision:ident, $build:ident, $kernel:expr) => {
         #[doc = concat!("Compute `", stringify!($name), "` into writable buffers.")]
         #[pyfunction]
         fn $name(
@@ -102,26 +94,21 @@ macro_rules! batches {
             out_value: &Bound<'_, PyAny>,
             out_code: &Bound<'_, PyAny>,
         ) -> PyResult<()> {
-            run(model.f64(), z, out_value, out_code, $kernel, f64::NAN)
-        }
-        #[doc = concat!("Compute `", stringify!($name), "` with f32 buffers.")]
-        #[pyfunction]
-        fn $twin(
-            model: &Cosmology,
-            z: &Bound<'_, PyAny>,
-            out_value: &Bound<'_, PyAny>,
-            out_code: &Bound<'_, PyAny>,
-        ) -> PyResult<()> {
             run(
-                &model.build_f32()?,
+                &model.$build()?,
                 z,
                 out_value,
                 out_code,
                 $kernel,
-                f32::NAN,
+                $precision::NAN,
             )
         }
-    )*
+    };
+}
+macro_rules! batches {
+    ($( $name:ident, $twin:ident, $kernel:expr; )*) => {
+        $(binding!($name, f64, build_f64, $kernel);
+          binding!($twin, f32, build_f32, $kernel);)*
         pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             m.add_function(wrap_pyfunction!(batch_kernel, m)?)?;
             $(m.add_function(wrap_pyfunction!($name, m)?)?;
@@ -130,7 +117,6 @@ macro_rules! batches {
         }
     };
 }
-
 // Scalar-only operations use the same detached lane loop and status mapping.
 macro_rules! scalar {
     ($function:ident) => {
