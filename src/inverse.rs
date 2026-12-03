@@ -296,6 +296,47 @@ mod tests {
         );
     }
 
+    // Given a target at or above the cap, when bracketing, then stop within 22 calls.
+    #[test]
+    fn mutation_bracket_limit_and_work() {
+        use core::cell::Cell;
+
+        fn check<T: Float>() {
+            let limit = T::from_f64(1e12);
+            for target in [limit, T::TWO * limit] {
+                let calls = Cell::new(0);
+                let last = Cell::new(T::ZERO);
+                let result = solve_rising(
+                    |z: T| {
+                        calls.set(calls.get() + 1);
+                        assert!(calls.get() <= 22, "bracketing must reach its cap");
+                        if calls.get() > 1 {
+                            assert!(z > last.get(), "bracket endpoints must advance");
+                        }
+                        last.set(z);
+                        Ok(z)
+                    },
+                    target,
+                );
+                if target == limit {
+                    assert_eq!(result, Ok(limit));
+                } else {
+                    assert_eq!(
+                        result,
+                        Err(Error::NoValue {
+                            reason: "target is above the value at the search limit",
+                        })
+                    );
+                }
+                assert_eq!(last.get(), limit);
+                assert_eq!(calls.get(), 22);
+            }
+        }
+
+        check::<f32>();
+        check::<f64>();
+    }
+
     // Given exact polynomial roots, refinement must meet its bound with the specified work.
     #[test]
     fn mutation_exact_roots_and_work() {
