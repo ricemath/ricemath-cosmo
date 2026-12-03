@@ -624,4 +624,15 @@ mod tests {
         assert_eq!(matter.unwrap().scaled_e2(0.0), 0.0);
         assert_eq!(lcdm.hubble_distance_mpc(), 299_792.458 / 67.5);
     }
+
+    #[test]
+    fn radiation_validation_accepts_large_finite_components() {
+        // Given finite photon and neutrino densities whose product overflows,
+        // when checked independently of flatness, then both components remain valid.
+        let (photons, neutrinos) =
+            super::checked_radiation(1.0_f64, 0.0, DarkEnergy::Lambda, Radiation::new(1e50, 1.0))
+                .unwrap();
+        assert!(photons.is_finite() && neutrinos.is_finite());
+        assert!(photons > 0.0 && neutrinos > 0.0);
+    }
 }

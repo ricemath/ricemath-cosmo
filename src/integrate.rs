@@ -248,4 +248,57 @@ mod tests {
             assert!(Float::abs(v - 2.0 / 3.0) < 1e-12, "{v}");
         }
     }
+
+    #[test]
+    fn singular_endpoint_stops_at_the_exact_stack_capacity() {
+        // Given a divergent endpoint, when refinement fills the stack, then stop at C6's limit.
+        let calls = core::cell::Cell::new(0_u32);
+        let result = integrate(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                1.0 / (x * x)
+            },
+            0.0,
+            1.0,
+        );
+        assert!(matches!(result, Err(Error::NoConvergence { .. })));
+        assert_eq!(calls.get(), 8 + 16 * 31);
+    }
+
+    #[test]
+    fn translated_fractional_endpoint_preserves_the_absolute_budget() {
+        // Given an integrable endpoint at 1, when refined, then its exact integral is 2/5.
+        let calls = core::cell::Cell::new(0_u32);
+        let y = integrate(
+            |x: f64| {
+                calls.set(calls.get() + 1);
+                let t = x - 1.0;
+                t * libm::sqrt(t)
+            },
+            1.0,
+            2.0,
+        )
+        .unwrap();
+        assert!(Float::abs(y - 0.4) <= 8.0 * f64::EPSILON);
+        assert!(calls.get() < 1000, "{}", calls.get());
+    }
+
+    #[test]
+    fn nonfinite_whole_or_halves_is_rejected_before_refinement() {
+        // Given a nonfinite sample in either rule, when integrated, then reject after 24 calls.
+        for bad in [0_u32, 8] {
+            let calls = core::cell::Cell::new(0_u32);
+            let result = integrate(
+                |_: f64| {
+                    let i = calls.get();
+                    calls.set(i + 1);
+                    if i == bad { f64::INFINITY } else { 1.0 }
+                },
+                0.0,
+                1.0,
+            );
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+            assert_eq!(calls.get(), 24);
+        }
+    }
 }
