@@ -11,7 +11,7 @@ use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
 
-my $make      = $Config::Config{make} || 'make';
+my $make      = 'make';
 my @path      = File::Spec->path;
 my $available = grep { -x File::Spec->catfile( $_, $make ) } @path;
 plan skip_all => 'make is not installed; distribution checks require make' if !$available;
@@ -27,7 +27,7 @@ File::Find::find(
             my $relative = File::Spec->abs2rel( $File::Find::name, $source );
             my $target   = File::Spec->catfile( $temp, $relative );
             if ( -d $File::Find::name ) {
-                mkdir $target or croak "mkdir $target: $!" if !-d $target;
+                if ( !-d $target ) { mkdir $target or croak "mkdir $target: $!" }
             }
             else { copy( $File::Find::name, $target ) or croak "copy $relative: $!" }
         },
