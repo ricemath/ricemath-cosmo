@@ -232,6 +232,7 @@ pub fn model_of<T: Float>(c: &Cosmology<T>) -> RmCosmoModelValues<T> {
 }
 
 /// The status code of a core error.
+#[must_use]
 pub fn error_status(e: &Error) -> i32 {
     match e {
         Error::InvalidInput { .. } => RM_COSMO_INVALID_INPUT,
@@ -318,11 +319,6 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmCosmoErrorDetail) -> 
 /// The output type of a function that gives one number.
 type Value<T> = T;
 
-/// [`model_of`] in the form of a core function.
-fn model_values<T: Float>(c: &Cosmology<T>) -> Result<RmCosmoModelValues<T>, Error> {
-    Ok(model_of(c))
-}
-
 /// Makes the `f64` and the `_f32` export of one function.
 macro_rules! export {
     ($name:ident | $name32:ident => $core:ident $args:tt -> $out:ident) => {
@@ -360,7 +356,8 @@ macro_rules! export {
     };
 }
 
-export!(rm_cosmo_model | rm_cosmo_model_f32 => model_values() -> RmCosmoModelValues);
+export!(@one rm_cosmo_model, f64, [|c| Ok(model_of(c))] () -> RmCosmoModelValues; "");
+export!(@one rm_cosmo_model_f32, f32, [|c| Ok(model_of(c))] () -> RmCosmoModelValues; "");
 export!(rm_cosmo_e_function | rm_cosmo_e_function_f32 => e_function(z) -> Value);
 export!(rm_cosmo_inv_e_function | rm_cosmo_inv_e_function_f32 => inv_e_function(z) -> Value);
 export!(rm_cosmo_hubble_parameter | rm_cosmo_hubble_parameter_f32 => hubble_parameter(z) -> Value);
@@ -424,10 +421,13 @@ pub extern "C" fn rm_cosmo_status_name(status: i32) -> *const c_char {
 
 static VERSION_TEXT: [u8; VERSION.len() + 1] = const {
     let mut text = [0; VERSION.len() + 1];
-    let mut i = 0;
-    while i < VERSION.len() {
-        text[i] = VERSION.as_bytes()[i];
-        i += 1;
+    let mut input = VERSION.as_bytes();
+    let mut output: &mut [u8] = &mut text;
+    // Slice patterns copy each byte; the last byte of `text` stays 0.
+    while let ([byte, input_rest @ ..], [slot, output_rest @ ..]) = (input, output) {
+        *slot = *byte;
+        input = input_rest;
+        output = output_rest;
     }
     text
 };
@@ -775,8 +775,9 @@ mod tests {
                     let c = build(&P).unwrap();
                     let mut out: $t = -123.0;
                     let bad = RmCosmoParams { h0: 0.0, ..P };
+                    let modulus: unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t, *mut RmCosmoErrorDetail) -> i32 = $modulus;
                     let cases = [
-                        ($modulus as unsafe extern "C" fn(_, $t, _, _) -> i32, 0.0,
+                        (modulus, 0.0,
                             scale::distance_modulus(&c, 0.0).unwrap_err()),
                         ($age, <$t>::NAN, inverse_time::redshift_at_age(&c, <$t>::NAN).unwrap_err()),
                     ];
