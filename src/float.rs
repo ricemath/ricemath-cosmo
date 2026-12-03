@@ -4,12 +4,6 @@
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
 //! a function gives the same bits on every platform.
 
-#![expect(
-    clippy::cast_lossless,
-    clippy::cast_possible_truncation,
-    trivial_numeric_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -136,7 +130,7 @@ pub trait Float:
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $pi:expr, $sqrt:path, $cbrt:path, $exp:path, $expm1:path, $ln:path,
+    ($t:ty, $bits:ty, $from_f64:expr, $pi:expr, $sqrt:path, $cbrt:path, $exp:path, $expm1:path, $ln:path,
      $ln1p:path, $log10:path, $pow:path, $sin:path, $cos:path, $sinh:path, $cosh:path,
      $asin:path, $asinh:path) => {
         impl Float for $t {
@@ -151,11 +145,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                $from_f64(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -237,9 +231,19 @@ macro_rules! impl_float {
     };
 }
 
+/// Rounds to the nearest f32 value for the `Float::from_f64` conversion contract.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "intentional f64 to f32 rounding"
+)]
+fn narrow_f64(v: f64) -> f32 {
+    v as f32
+}
+
 impl_float!(
     f32,
     u32,
+    narrow_f64,
     core::f32::consts::PI,
     libm::sqrtf,
     libm::cbrtf,
@@ -259,6 +263,7 @@ impl_float!(
 impl_float!(
     f64,
     u64,
+    core::convert::identity,
     core::f64::consts::PI,
     libm::sqrt,
     libm::cbrt,
@@ -276,10 +281,6 @@ impl_float!(
     libm::asinh
 );
 
-#[expect(
-    clippy::float_cmp_const,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[cfg(test)]
 mod tests {
     use super::Float;
@@ -312,8 +313,14 @@ mod tests {
         assert!(Float::is_nan(<f32 as Float>::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }

@@ -100,16 +100,12 @@ pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
     }
 }
 
-#[expect(
-    clippy::cognitive_complexity,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[cfg(test)]
 mod tests {
     use super::{Error, check_finite, check_non_negative, check_positive, check_z, value};
 
     #[test]
-    fn checks() {
+    fn positive_checks() {
         assert_eq!(check_positive("h0", 70.0_f64), Ok(()));
         assert!(matches!(
             check_positive("h0", 0.0_f64),
@@ -117,13 +113,25 @@ mod tests {
         ));
         assert!(check_positive("h0", f32::NAN).is_err());
         assert!(check_positive("h0", f64::INFINITY).is_err());
+    }
+
+    #[test]
+    fn non_negative_checks() {
         assert_eq!(check_non_negative("om0", 0.0_f32), Ok(()));
         assert!(matches!(
             check_non_negative("om0", -1e-9_f64),
             Err(Error::InvalidInput { name: "om0", .. })
         ));
+    }
+
+    #[test]
+    fn finite_checks() {
         assert_eq!(check_finite("w", -1.5_f64), Ok(()));
         assert!(check_finite("w", f64::NEG_INFINITY).is_err());
+    }
+
+    #[test]
+    fn redshift_checks() {
         assert_eq!(check_z(0.0_f64), Ok(()));
         assert_eq!(check_z(-0.0_f64), Ok(()));
         assert!(matches!(
@@ -131,6 +139,10 @@ mod tests {
             Err(Error::InvalidInput { name: "z", .. })
         ));
         assert!(check_z(f32::INFINITY).is_err());
+    }
+
+    #[test]
+    fn value_checks() {
         assert_eq!(value(0.5_f64), Ok(0.5));
         assert_eq!(value(0.0_f64), Ok(0.0));
         assert!(matches!(value(f64::INFINITY), Err(Error::NoValue { .. })));
@@ -140,7 +152,6 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        use std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "z",
