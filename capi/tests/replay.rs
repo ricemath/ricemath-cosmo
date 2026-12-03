@@ -180,7 +180,7 @@ macro_rules! impl_dispatch {
             fn bits(self) -> u64 { widen(self.to_bits()) }
             fn model(p: &RmCosmoParams<Self>, out: &mut RmCosmoModelValues<Self>) -> i32 {
                 // SAFETY: both pointers refer to live local values of the correct types.
-                unsafe { $model(p, out) }
+                unsafe { $model(p, out, core::ptr::null_mut()) }
             }
             fn dispatch(name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
                 z: Option<Self>, z2: Option<Self>, out: &mut Self) -> Checked<(Result<Self, Error>, i32)> {
@@ -190,7 +190,7 @@ macro_rules! impl_dispatch {
                         $(let $arg = impl_dispatch!(@arg $arg, z, z2).ok_or("required redshift")?;)*
                         let core = core_result!($mode, ricemath_cosmo::$module::$function(c, $($arg),*));
                         // SAFETY: params and out refer to live values of the correct types.
-                        let status = unsafe { $c(p, $($arg,)* out) };
+                        let status = unsafe { $c(p, $($arg,)* out, core::ptr::null_mut()) };
                         Ok((core, status))
                     },)*
                     _ => Err(format!("unknown function {name}")),
@@ -425,8 +425,8 @@ fn replay_f32() -> Checked<()> {
     )
 }
 
-type One<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, *mut T) -> i32;
-type Two<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, T, *mut T) -> i32;
+type One<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, *mut T, *mut RmCosmoErrorDetail) -> i32;
+type Two<T> = unsafe extern "C" fn(*const RmCosmoParams<T>, T, T, *mut T, *mut RmCosmoErrorDetail) -> i32;
 
 struct Inv<T> {
     name: &'static str,
@@ -436,12 +436,12 @@ struct Inv<T> {
 
 fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> i32 {
     // SAFETY: both pointers refer to live values of the correct types.
-    unsafe { f(p, x, out) }
+    unsafe { f(p, x, out, core::ptr::null_mut()) }
 }
 
 fn apply_two<T>(f: Two<T>, p: &RmCosmoParams<T>, z1: T, z2: T, out: &mut T) -> i32 {
     // SAFETY: both pointers refer to live values of the correct types.
-    unsafe { f(p, z1, z2, out) }
+    unsafe { f(p, z1, z2, out, core::ptr::null_mut()) }
 }
 
 macro_rules! inverses {

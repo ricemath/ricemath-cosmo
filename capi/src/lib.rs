@@ -473,7 +473,7 @@ mod tests {
             mod $module {
                 use super::*;
 
-                type Export = unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t) -> i32;
+                type Export = unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t, *mut RmCosmoErrorDetail) -> i32;
                 type Core = fn(&Cosmology<$t>, $t) -> Result<$t, Error>;
 
                 const P: RmCosmoParams<$t> = RmCosmoParams {
@@ -501,7 +501,7 @@ mod tests {
                 fn run(f: Export, p: RmCosmoParams<$t>, z: $t) -> (i32, $t) {
                     let mut out = -123.0;
                     // SAFETY: both pointers are to local values.
-                    let status = unsafe { f(&p, z, &mut out) };
+                    let status = unsafe { f(&p, z, &mut out, core::ptr::null_mut()) };
                     (status, out)
                 }
 
@@ -519,8 +519,9 @@ mod tests {
 
                 #[test]
                 fn details_preserve_output_and_clear_on_success() {
+                    let age: Export = $age;
                     for (export, p, z, code, field, reason) in [
-                        ($age, RmCosmoParams { h0: -70.0, ..P }, 1.0, 257, "h0", "must be finite and greater than 0"),
+                        (age, RmCosmoParams { h0: -70.0, ..P }, 1.0, 257, "h0", "must be finite and greater than 0"),
                         ($age, RmCosmoParams { kind: 9, ..P }, 1.0, 257, "kind", "must be 0 (flat) or 1 (curved)"),
                         ($age, P, -1.0, 513, "z", "must be finite and at least 0"),
                         ($modulus, P, 0.0, 2, "", "the luminosity distance is not greater than 0"),
@@ -591,7 +592,7 @@ mod tests {
                     for (p, c, flat) in [(P, core_model(), 1), (curved, open, 0)] {
                         let mut v = model_of(&core_model());
                         // SAFETY: both pointers are to local values.
-                        assert_eq!(unsafe { $model(&p, &mut v) }, RM_COSMO_OK);
+                        assert_eq!(unsafe { $model(&p, &mut v, core::ptr::null_mut()) }, RM_COSMO_OK);
                         let got = [v.h0, v.om0, v.ode0, v.ogamma0, v.onu0, v.or0, v.ok0];
                         let want = [
                             c.h0(),
@@ -639,7 +640,7 @@ mod tests {
                     let mut v = model_of(&core_model());
                     let marker = v;
                     // SAFETY: both pointers are to local values.
-                    let status = unsafe { $model(&RmCosmoParams { h0: -70.0, ..P }, &mut v) };
+                    let status = unsafe { $model(&RmCosmoParams { h0: -70.0, ..P }, &mut v, core::ptr::null_mut()) };
                     assert_eq!((status, v), (257, marker));
                 }
 
@@ -669,8 +670,8 @@ mod tests {
                     let mut out = -123.0;
                     // SAFETY: each pointer is null or refers to a live local value.
                     unsafe {
-                        assert_eq!($age(core::ptr::null(), 0.0, &mut out), 260);
-                        assert_eq!($age(&P, 0.0, core::ptr::null_mut()), 772);
+                        assert_eq!($age(core::ptr::null(), 0.0, &mut out, core::ptr::null_mut()), 260);
+                        assert_eq!($age(&P, 0.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
                     }
                     assert_eq!(out, -123.0);
                 }
@@ -680,9 +681,9 @@ mod tests {
                     let mut out = -123.0;
                     // SAFETY: each pointer is null or to a local value.
                     unsafe {
-                        assert_eq!($e(core::ptr::null(), 1.0, &mut out), 260);
-                        assert_eq!($e(&P, 1.0, core::ptr::null_mut()), 772);
-                        assert_eq!($model(&P, core::ptr::null_mut()), 516);
+                        assert_eq!($e(core::ptr::null(), 1.0, &mut out, core::ptr::null_mut()), 260);
+                        assert_eq!($e(&P, 1.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
+                        assert_eq!($model(&P, core::ptr::null_mut(), core::ptr::null_mut()), 516);
                     }
                     assert_eq!(out, -123.0);
                 }
@@ -733,17 +734,17 @@ mod tests {
                         // SAFETY: all pointers refer to local values of the declared types.
                         unsafe {
                             for z in [0.5, 3.0] {
-                                $(assert_eq!($one(&p, z, &mut out), RM_COSMO_OK);
+                                $(assert_eq!($one(&p, z, &mut out, core::ptr::null_mut()), RM_COSMO_OK);
                                 assert_eq!(out.to_bits(), $one_core(&c, z).unwrap().to_bits(),
                                     stringify!($one));)*
                             }
-                            $(assert_eq!($model(&p, &mut out), RM_COSMO_OK);
+                            $(assert_eq!($model(&p, &mut out, core::ptr::null_mut()), RM_COSMO_OK);
                             assert_eq!(out.to_bits(), $model_core(&c).to_bits(), stringify!($model));)*
-                            $(assert_eq!($between(&p, 0.5, 2.0, &mut out), RM_COSMO_OK);
+                            $(assert_eq!($between(&p, 0.5, 2.0, &mut out, core::ptr::null_mut()), RM_COSMO_OK);
                             assert_eq!(out.to_bits(), $between_core(&c, 0.5, 2.0).unwrap().to_bits(),
                                 stringify!($between));)*
                             $(let value = $forward(&c, 1.0).unwrap();
-                            assert_eq!($inverse(&p, value, &mut out), RM_COSMO_OK);
+                            assert_eq!($inverse(&p, value, &mut out, core::ptr::null_mut()), RM_COSMO_OK);
                             assert_eq!(out.to_bits(), $inverse_core(&c, value).unwrap().to_bits(),
                                 stringify!($inverse));)*
                         }
@@ -756,20 +757,20 @@ mod tests {
                     let mut out: $t = -123.0;
                     let bad = RmCosmoParams { h0: 0.0, ..P };
                     let cases = [
-                        ($modulus as unsafe extern "C" fn(_, $t, _) -> i32, 0.0,
+                        ($modulus as unsafe extern "C" fn(_, $t, _, _) -> i32, 0.0,
                             scale::distance_modulus(&c, 0.0).unwrap_err()),
                         ($age, <$t>::NAN, inverse_time::redshift_at_age(&c, <$t>::NAN).unwrap_err()),
                     ];
                     for (export, value, error) in cases {
                         // SAFETY: both pointers refer to local values.
-                        assert_eq!(unsafe { export(&P, value, &mut out) }, if matches!(error, Error::InvalidInput { .. }) { 513 } else { 2 });
+                        assert_eq!(unsafe { export(&P, value, &mut out, core::ptr::null_mut()) }, if matches!(error, Error::InvalidInput { .. }) { 513 } else { 2 });
                         assert_eq!(out, -123.0);
                     }
                     // SAFETY: both pointers refer to local values.
-                    assert_eq!(unsafe { $distance(&P, 2.0, 1.0, &mut out) }, 769);
+                    assert_eq!(unsafe { $distance(&P, 2.0, 1.0, &mut out, core::ptr::null_mut()) }, 769);
                     assert_eq!(out, -123.0);
                     // SAFETY: both pointers refer to local values.
-                    assert_eq!(unsafe { $time(&bad, &mut out) }, 257);
+                    assert_eq!(unsafe { $time(&bad, &mut out, core::ptr::null_mut()) }, 257);
                     assert_eq!(out, -123.0);
                 }
 
@@ -778,14 +779,14 @@ mod tests {
                     let mut out: $t = -123.0;
                     // SAFETY: each pointer is null or refers to a local value.
                     unsafe {
-                        assert_eq!($modulus(core::ptr::null(), 0.5, &mut out), 260);
-                        assert_eq!($modulus(&P, 0.5, core::ptr::null_mut()), 772);
-                        assert_eq!($time(core::ptr::null(), &mut out), 260);
-                        assert_eq!($time(&P, core::ptr::null_mut()), 516);
-                        assert_eq!($distance(core::ptr::null(), 0.5, 2.0, &mut out), 260);
-                        assert_eq!($distance(&P, 0.5, 2.0, core::ptr::null_mut()), 1028);
-                        assert_eq!($age(core::ptr::null(), 1.0, &mut out), 260);
-                        assert_eq!($age(&P, 1.0, core::ptr::null_mut()), 772);
+                        assert_eq!($modulus(core::ptr::null(), 0.5, &mut out, core::ptr::null_mut()), 260);
+                        assert_eq!($modulus(&P, 0.5, core::ptr::null_mut(), core::ptr::null_mut()), 772);
+                        assert_eq!($time(core::ptr::null(), &mut out, core::ptr::null_mut()), 260);
+                        assert_eq!($time(&P, core::ptr::null_mut(), core::ptr::null_mut()), 516);
+                        assert_eq!($distance(core::ptr::null(), 0.5, 2.0, &mut out, core::ptr::null_mut()), 260);
+                        assert_eq!($distance(&P, 0.5, 2.0, core::ptr::null_mut(), core::ptr::null_mut()), 1028);
+                        assert_eq!($age(core::ptr::null(), 1.0, &mut out, core::ptr::null_mut()), 260);
+                        assert_eq!($age(&P, 1.0, core::ptr::null_mut(), core::ptr::null_mut()), 772);
                     }
                     assert_eq!(out, -123.0);
                 }
@@ -866,7 +867,9 @@ mod tests {
                 panic!("expected by the test")
             })
         };
-        assert_eq!((status, out), (RM_COSMO_PANIC, 7));
+        // SAFETY: a null detail pointer is supported.
+        let code = unsafe { finish(status, core::ptr::null_mut()) };
+        assert_eq!((code, out), (RM_COSMO_PANIC, 7));
     }
 
     #[test]

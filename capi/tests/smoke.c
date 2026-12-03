@@ -23,26 +23,26 @@ static void expect(int cond, const char *tag, const char *name)
  * the control flow of the smoke-test driver. */
 #define DEFINE_CALLS(T, PS)                                                \
     typedef T scalar_##T;                                                  \
-    static void call_z_##T(int32_t (*fn)(const PS *p, T z, scalar_##T *out),               \
+    static void call_z_##T(int32_t (*fn)(const PS *p, T z, scalar_##T *out, rm_cosmo_error_detail *),               \
                           const PS *p, const char *tag, const char *label)  \
     {                                                                      \
         T out = (T)-123;                                                    \
-        int32_t st = fn(p, (T)1, &out);                                     \
+        int32_t st = fn(p, (T)1, &out, NULL);                                     \
         expect(st == 0 && isfinite(out), tag, label);                        \
     }                                                                      \
-    static void call_bare_##T(int32_t (*fn)(const PS *p, scalar_##T *out),               \
+    static void call_bare_##T(int32_t (*fn)(const PS *p, scalar_##T *out, rm_cosmo_error_detail *),               \
                              const PS *p, const char *tag, const char *label) \
     {                                                                      \
         T out = (T)-123;                                                    \
-        int32_t st = fn(p, &out);                                           \
+        int32_t st = fn(p, &out, NULL);                                           \
         expect(st == 0 && isfinite(out), tag, label);                        \
     }                                                                      \
-    static void call_pair_##T(int32_t (*fn)(const PS *p, T a, T b, scalar_##T *out),         \
+    static void call_pair_##T(int32_t (*fn)(const PS *p, T a, T b, scalar_##T *out, rm_cosmo_error_detail *),         \
                              const PS *p, T a, T b,                        \
                              const char *tag, const char *label)            \
     {                                                                      \
         T out = (T)-123;                                                    \
-        int32_t st = fn(p, a, b, &out);                                     \
+        int32_t st = fn(p, a, b, &out, NULL);                                     \
         expect(st == 0 && isfinite(out), tag, label);                        \
     }                                                                      \
     static void call_inv_##T(int32_t (*fwd)(const PS *p, T z, scalar_##T *out),            \
@@ -89,17 +89,17 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         memset(&mv, 0, sizeof mv); \
         mv.flat = -1; \
         mv.ok0 = (T)1; \
-        st = rm_cosmo_model##SX(&p, &mv); \
+        st = rm_cosmo_model##SX(&p, &mv, NULL); \
         expect(st == 0 && mv.flat == 1 && mv.ok0 == (T)0, TAG, \
             "model flat ok0"); \
         out = (T)-123; \
-        st = rm_cosmo_lookback_time##SX(&p, (T)0, &out); \
+        st = rm_cosmo_lookback_time##SX(&p, (T)0, &out, NULL); \
         expect(st == 0 && out == (T)0, TAG, "lookback z0"); \
         out = (T)-123; \
-        st = rm_cosmo_comoving_distance_between##SX(&p, (T)1, (T)1, &out); \
+        st = rm_cosmo_comoving_distance_between##SX(&p, (T)1, (T)1, &out, NULL); \
         expect(st == 0 && out == (T)0, TAG, "between 1,1"); \
         out = (T)-123; \
-        st = rm_cosmo_hubble_time##SX(&p, &out); \
+        st = rm_cosmo_hubble_time##SX(&p, &out, NULL); \
         ref = 977.7922216807892 / 70.0; \
         rel = fabs((double)out - ref) / fabs(ref); \
         expect(st == 0 && rel < (double)(REL), TAG, "hubble_time"); \
@@ -157,28 +157,28 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         bad = p; \
         bad.h0 = (T)-70; \
         out = (T)-123; \
-        st = rm_cosmo_age##SX(&bad, (T)1, &out); \
+        st = rm_cosmo_age##SX(&bad, (T)1, &out, NULL); \
         expect(st == 257 && out == (T)-123, TAG, "h0=-70 keeps marker"); \
         out = (T)-123; \
-        st = rm_cosmo_distance_modulus##SX(&p, (T)0, &out); \
+        st = rm_cosmo_distance_modulus##SX(&p, (T)0, &out, NULL); \
         expect(st == 2 && out == (T)-123, TAG, "modulus z0"); \
         bad = p; \
         bad.kind = 9; \
         out = (T)-123; \
-        st = rm_cosmo_age##SX(&bad, (T)1, &out); \
+        st = rm_cosmo_age##SX(&bad, (T)1, &out, NULL); \
         expect(st == 257 && out == (T)-123, TAG, "kind 9"); \
-        st = rm_cosmo_age##SX(&p, (T)-1, &out); \
+        st = rm_cosmo_age##SX(&p, (T)-1, &out, NULL); \
         expect(st == 513 && out == (T)-123, TAG, "z position"); \
-        st = rm_cosmo_age##SX(NULL, (T)1, &out); \
+        st = rm_cosmo_age##SX(NULL, (T)1, &out, NULL); \
         expect(st == 260 && out == (T)-123, TAG, "null params"); \
-        st = rm_cosmo_comoving_distance_between##SX(&p, (T)2, (T)1, &out); \
+        st = rm_cosmo_comoving_distance_between##SX(&p, (T)2, (T)1, &out, NULL); \
         expect(st == 769 && out == (T)-123, TAG, "z2 position"); \
-        st = rm_cosmo_model##SX(&p, NULL); \
+        st = rm_cosmo_model##SX(&p, NULL, NULL); \
         expect(st == 516, TAG, "null model out"); \
-        st = rm_cosmo_age##SX(&p, (T)1, (T *)0); \
+        st = rm_cosmo_age##SX(&p, (T)1, (T *)0, NULL); \
         expect(st == 772, TAG, "null out"); \
         out = (T)-123; \
-        st = rm_cosmo_e_function##SX(&p, (T)1, &out); \
+        st = rm_cosmo_e_function##SX(&p, (T)1, &out, NULL); \
         expect(st == 0, TAG, "status 0 call"); \
     } \
     static void check_type##SX(void) \
