@@ -641,9 +641,14 @@ mod tests {
         // Given two finite positive components with an overflowing sum, then reject the input.
         let temperature = 4e77_f64;
         let radiation = Radiation::new(temperature, 4.0);
-        let r = temperature * temperature;
-        let photons = crate::constants::PHOTON_DENSITY_H2_PER_K4 * r * r;
-        let neutrinos = 4.0 * crate::constants::NEUTRINO_DENSITY_PER_PHOTON_DENSITY * photons;
+        let (photons, one_species) = super::checked_radiation(
+            1.0,
+            0.0,
+            DarkEnergy::Lambda,
+            Radiation::new(temperature, 1.0),
+        )
+        .unwrap();
+        let neutrinos = 4.0 * one_species;
         assert!(photons.is_finite() && neutrinos.is_finite());
         assert!(!(photons + neutrinos).is_finite());
         assert!(matches!(

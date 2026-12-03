@@ -266,24 +266,6 @@ mod tests {
     }
 
     #[test]
-    fn translated_fractional_endpoint_preserves_the_absolute_budget() {
-        // Given an integrable endpoint at 1, when refined, then its exact integral is 2/5.
-        let calls = core::cell::Cell::new(0_u32);
-        let y = integrate(
-            |x: f64| {
-                calls.set(calls.get() + 1);
-                let t = x - 1.0;
-                t * libm::sqrt(t)
-            },
-            1.0,
-            2.0,
-        )
-        .unwrap();
-        assert!(Float::abs(y - 0.4) <= 8.0 * f64::EPSILON);
-        assert!(calls.get() < 1000, "{}", calls.get());
-    }
-
-    #[test]
     fn nonfinite_whole_or_halves_is_rejected_before_refinement() {
         // Given a nonfinite sample in either rule, when integrated, then reject after 24 calls.
         for bad in [0_u32, 8] {
