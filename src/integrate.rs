@@ -45,9 +45,9 @@ fn gl8<T: Float, F: Fn(T) -> T>(f: &F, a: T, b: T) -> T {
     let center = T::HALF * (a + b);
     let half = T::HALF * (b - a);
     let mut sum = T::ZERO;
-    for i in 0..4 {
-        let d = half * T::from_f64(GL8_X[i]);
-        sum = sum + T::from_f64(GL8_W[i]) * (f(center - d) + f(center + d));
+    for (x, w) in GL8_X.iter().zip(GL8_W.iter()) {
+        let d = half * T::from_f64(*x);
+        sum = sum + T::from_f64(*w) * (f(center - d) + f(center + d));
     }
     sum * half
 }
@@ -74,7 +74,9 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
     let mut total = T::ZERO;
     while len > 0 {
         len -= 1;
-        let (a, b, whole) = stack[len];
+        let &(a, b, whole) = stack.get(len).ok_or(Error::NoConvergence {
+            reason: "the integration rule reached its bisection or interval limit",
+        })?;
         let m = T::HALF * (a + b);
         let left = gl8(&f, a, m);
         let right = gl8(&f, m, b);
@@ -100,8 +102,12 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
                 reason: "the integration rule reached its bisection or interval limit",
             });
         }
-        stack[len] = (m, b, right);
-        stack[len + 1] = (a, m, left);
+        *stack.get_mut(len).ok_or(Error::NoConvergence {
+            reason: "the integration rule reached its bisection or interval limit",
+        })? = (m, b, right);
+        *stack.get_mut(len + 1).ok_or(Error::NoConvergence {
+            reason: "the integration rule reached its bisection or interval limit",
+        })? = (a, m, left);
         len += 2;
     }
     Ok(total)
