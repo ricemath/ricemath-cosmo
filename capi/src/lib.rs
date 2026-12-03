@@ -390,6 +390,8 @@ export!(rm_cosmo_redshift_at_luminosity_distance | rm_cosmo_redshift_at_luminosi
 export!(rm_cosmo_redshift_at_distance_modulus | rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus(value); "Dimensionless redshift; input in magnitudes.");
 export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time(value); "Dimensionless redshift; input in Gyr.");
 export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
+export!(rm_cosmo_growth_factor | rm_cosmo_growth_factor_f32 => density::growth_factor(z); "Dimensionless; Lambda without radiation and positive matter.");
+export!(rm_cosmo_growth_rate | rm_cosmo_growth_rate_f32 => density::growth_rate(z); "Dimensionless; Lambda without radiation and positive matter.");
 
 /// The kind carried by a return code.
 #[must_use]
