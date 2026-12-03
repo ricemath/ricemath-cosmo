@@ -250,9 +250,8 @@ class Mirror:
             raise NoValue
         return y, p
 
-    def _density_function(self, name: str) -> Callable[[Scalar], Scalar]:
+    def _density_function(self, name: str, one: Scalar) -> Callable[[Scalar], Scalar]:
         T = self.T
-        one = T(1)
 
         def f(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
@@ -271,9 +270,9 @@ class Mirror:
 
     def _energy_functions(
         self,
+        one: Scalar,
     ) -> tuple[Callable[[Scalar], Scalar], Callable[[Scalar], Scalar], Callable[[Scalar], Scalar]]:
         T, K = self.T, self.K
-        one = T(1)
 
         def critical(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
@@ -316,7 +315,7 @@ class Mirror:
             x = self.chi(z)
             return x * self.curvature_factor(self.ok0 * x * x)
 
-        critical, de_scale, de_w = self._energy_functions()
+        critical, de_scale, de_w = self._energy_functions(one)
 
         def volume(z: Scalar) -> Scalar:
             x = self.chi(z)
@@ -360,11 +359,11 @@ class Mirror:
             "distance_modulus": modulus,
             "proper_kpc_per_arcmin": lambda z: self.finite(self.dh * dm_ratio(z) / (one + z) * kpc),
             "comoving_kpc_per_arcmin": lambda z: self.finite(self.dh * dm_ratio(z) * kpc),
-            "omega_matter": self._density_function("omega_matter"),
-            "omega_dark_energy": self._density_function("omega_dark_energy"),
-            "omega_photon": self._density_function("omega_photon"),
-            "omega_neutrino": self._density_function("omega_neutrino"),
-            "omega_curvature": self._density_function("omega_curvature"),
+            "omega_matter": self._density_function("omega_matter", one),
+            "omega_dark_energy": self._density_function("omega_dark_energy", one),
+            "omega_photon": self._density_function("omega_photon", one),
+            "omega_neutrino": self._density_function("omega_neutrino", one),
+            "omega_curvature": self._density_function("omega_curvature", one),
             "critical_density": critical,
             "dark_energy_density_scale": de_scale,
             "dark_energy_w": de_w,
