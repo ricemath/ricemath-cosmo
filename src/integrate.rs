@@ -53,19 +53,7 @@ fn gl8<T: Float, F: Fn(T) -> T>(f: &F, a: T, b: T) -> T {
 }
 
 /// Whether the rule on the four quarters of `[a, b]` agrees with `halves` to `tol`.
-/// The quarters of `[a, m]` and `[m, b]` are the halves of `left` and `right`.
-#[allow(clippy::too_many_arguments)]
-fn confirmed<T: Float, F: Fn(T) -> T>(
-    f: &F,
-    a: T,
-    m: T,
-    b: T,
-    left: T,
-    right: T,
-    halves: T,
-    tol: T,
-) -> bool {
-    let _ = (left, right);
+fn confirmed<T: Float, F: Fn(T) -> T>(f: &F, a: T, m: T, b: T, halves: T, tol: T) -> bool {
     let (ql, qr) = (T::HALF * (a + m), T::HALF * (m + b));
     let quarters = gl8(f, a, ql) + gl8(f, ql, m) + gl8(f, m, qr) + gl8(f, qr, b);
     (quarters - halves).abs() <= tol * halves.abs()
@@ -116,7 +104,7 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
         // `whole` and `halves` can carry nearly the same error, so `err` is small by
         // coincidence. For the full interval, the rule on its four quarters must agree
         // with `halves` to the same tolerance; the value stays `halves` when it does.
-        if small && (intervals > 1 || confirmed(&f, a, m, b, left, right, halves, tol)) {
+        if small && (intervals > 1 || confirmed(&f, a, m, b, halves, tol)) {
             total = total + halves;
             continue;
         }
