@@ -2,3 +2,4 @@ I will inspect the retained models refactor and reproduce the gate failure.
 I will preserve numerical operations, public signatures, and fixture contents.
 I will resolve the review finding within the authorized scope and run focused checks plus the project gate.
 Strict Ruff on models.py, fixture hashes, and the lint baseline checker pass; Replay.pm compiles with the gate's Perl library path. The full gate is running to verify the retained environment failure no longer occurs.
+The gate has passed clippy and lint stages and is compiling workspace tests. The models.py SHA matches MANIFEST; protected API, fixture data, generated nodes, and Rust baseline paths match the merged source. An optional AST comparison could not parse the source returned by git show; review of the retained diff remains the arithmetic check.
