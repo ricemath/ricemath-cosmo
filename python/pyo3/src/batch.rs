@@ -8,7 +8,9 @@ use ricemath_cosmo::{Cosmology as Core, Error, Float};
 use crate::errors::{length_error, status};
 use crate::model::Cosmology;
 
-fn buffer<T: Element>(object: &Bound<'_, PyAny>, writable: bool) -> PyResult<Option<PyBuffer<T>>> {
+type Object<'py> = Bound<'py, PyAny>;
+
+fn buffer<T: Element>(object: &Object<'_>, writable: bool) -> PyResult<Option<PyBuffer<T>>> {
     // Empty exporters may use an unaligned sentinel pointer; validate their
     // metadata without constructing a typed pointer for zero elements.
     let raw =
@@ -35,13 +37,13 @@ type Kernel<T> =
 
 fn run<T: Float + Element + Send + Sync>(
     model: &Core<T>,
-    z: &Bound<'_, PyAny>,
-    out_value: &Bound<'_, PyAny>,
-    out_code: &Bound<'_, PyAny>,
+    z: &Object<'_>,
+    out_value: &Object<'_>,
+    out_code: &Object<'_>,
     kernel: Kernel<T>,
-    nan: T,
 ) -> PyResult<()> {
     let py = z.py();
+    let nan = T::from_f64(f64::NAN);
     let redshifts = match buffer::<T>(z, false)? {
         Some(input) => input.to_vec(py)?,
         None => Vec::new(),
@@ -85,30 +87,23 @@ fn run<T: Float + Element + Send + Sync>(
 }
 
 macro_rules! binding {
-    ($name:ident, $precision:ident, $build:ident, $kernel:expr) => {
+    ($name:ident, $model:ident, $built:expr, $kernel:expr) => {
         #[doc = concat!("Compute `", stringify!($name), "` into writable buffers.")]
         #[pyfunction]
         fn $name(
-            model: &Cosmology,
-            z: &Bound<'_, PyAny>,
-            out_value: &Bound<'_, PyAny>,
-            out_code: &Bound<'_, PyAny>,
+            $model: &Cosmology,
+            z: &Object<'_>,
+            out_value: &Object<'_>,
+            out_code: &Object<'_>,
         ) -> PyResult<()> {
-            run(
-                &model.$build()?,
-                z,
-                out_value,
-                out_code,
-                $kernel,
-                $precision::NAN,
-            )
+            run($built, z, out_value, out_code, $kernel)
         }
     };
 }
 macro_rules! batches {
     ($( $name:ident, $twin:ident, $kernel:expr; )*) => {
-        $(binding!($name, f64, build_f64, $kernel);
-          binding!($twin, f32, build_f32, $kernel);)*
+        $(binding!($name, model, model.f64(), $kernel);
+          binding!($twin, model, &model.build_f32()?, $kernel);)*
         pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             m.add_function(wrap_pyfunction!(batch_kernel, m)?)?;
             $(m.add_function(wrap_pyfunction!($name, m)?)?;

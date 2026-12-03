@@ -20,13 +20,23 @@ def test_stub_parameters() -> None:
         assert isinstance(node, ast.FunctionDef)
         return [a.arg for a in node.args.args]
 
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.annotation, ast.Name):
+            protocol = stub.get(node.annotation.id)
+            if isinstance(protocol, ast.ClassDef):
+                call = next(n for n in protocol.body if isinstance(n, ast.FunctionDef))
+                assert isinstance(node.target, ast.Name)
+                stub[node.target.id] = call
+
     public = [n for n in dir(rp) if not n.startswith("_") and n != "ricemath_cosmo_pyo3"]
     assert public
     for name in public:
         assert name in stub, name
         item = getattr(rp, name)
         if callable(item) and not inspect.isclass(item):
-            assert list(inspect.signature(item).parameters) == names(stub[name])
+            assert list(inspect.signature(item).parameters) == [
+                n for n in names(stub[name]) if n != "self"
+            ]
     for method in ("flat", "curved"):
         node = next(n for n in stub["Cosmology"].body if getattr(n, "name", "") == method)
         assert list(inspect.signature(getattr(rp.Cosmology, method)).parameters) == names(node)
