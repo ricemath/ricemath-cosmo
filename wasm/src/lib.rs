@@ -1,29 +1,30 @@
 //! Numbered C ABI calls for WebAssembly, without host callbacks or imports.
 //! One instance is for one thread. A Rust panic is a trap; the module allocates its lists.
-#![expect(
-    clippy::borrow_as_ptr,
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    clippy::float_cmp,
-    clippy::indexing_slicing,
-    clippy::items_after_statements,
-    clippy::std_instead_of_core,
-    clippy::unreachable,
-    trivial_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#![cfg_attr(
-    test,
-    expect(
-        clippy::assert_is_empty,
-        unused_qualifications,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
+use core::cell::RefCell;
+use core::cmp::Ordering;
 use core::ffi::{CStr, c_char};
 use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
-use std::cell::RefCell;
+
+/// The low 32 bits of an address or a count; exact in a 32-bit WebAssembly instance.
+fn low32(value: usize) -> u32 {
+    u32::try_from(value & 0xFFFF_FFFF).unwrap_or(0)
+}
+
+/// The address of a value in this instance's linear memory.
+fn address<T>(pointer: *const T) -> u32 {
+    low32(pointer.addr())
+}
+
+/// A whole number from 0 to 255, as the code of a model kind or dark energy.
+fn code(value: f64) -> Result<i32, Fault> {
+    (0..=255_u8)
+        .find(|&byte| f64::from(byte).partial_cmp(&value) == Some(Ordering::Equal))
+        .map(i32::from)
+        .ok_or(Fault::BadCall(
+            "kind and dark_energy must be whole numbers from 0 to 255",
+        ))
+}
 /// The record of a call. Each text ends with a 0 byte.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -83,6 +84,38 @@ pub enum Fault {
     /// The model or core function failed.
     Core(Error),
 }
+/// Decodes the model prefix and retains the function arguments.
+fn model_args<T: Float>(args: &[f64]) -> Result<(ricemath_cosmo::Cosmology<T>, &[f64]), Fault> {
+    let [
+        kind,
+        dark_energy,
+        h0,
+        om0,
+        ode0,
+        t_cmb0,
+        n_eff,
+        w0,
+        wa,
+        rest @ ..,
+    ] = args
+    else {
+        return Err(Fault::BadCall("wrong argument count"));
+    };
+    let t = T::from_f64;
+    let model = build(&RmCosmoParams {
+        kind: code(*kind)?,
+        dark_energy: code(*dark_energy)?,
+        h0: t(*h0),
+        om0: t(*om0),
+        ode0: t(*ode0),
+        t_cmb0: t(*t_cmb0),
+        n_eff: t(*n_eff),
+        w0: t(*w0),
+        wa: t(*wa),
+    })
+    .map_err(Fault::Core)?;
+    Ok((model, rest))
+}
 /// Calls a numbered function with nine model values followed by its arguments.
 /// The output is replaced, and remains empty on error.
 ///
@@ -99,40 +132,22 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if args.len() != count {
         return Err(Fault::BadCall("wrong argument count"));
     }
-    fn code(value: f64) -> Result<i32, Fault> {
-        if !(0.0..=255.0).contains(&value) || value != f64::from(value as u8) {
-            return Err(Fault::BadCall(
-                "kind and dark_energy must be whole numbers from 0 to 255",
-            ));
-        }
-        Ok(value as i32)
-    }
+    let (c, rest) = model_args::<T>(args)?;
     let t = T::from_f64;
-    let c = build(&RmCosmoParams {
-        kind: code(args[0])?,
-        dark_energy: code(args[1])?,
-        h0: t(args[2]),
-        om0: t(args[3]),
-        ode0: t(args[4]),
-        t_cmb0: t(args[5]),
-        n_eff: t(args[6]),
-        w0: t(args[7]),
-        wa: t(args[8]),
-    })
-    .map_err(Fault::Core)?;
     if function == 0 {
         let m = model_of(&c);
         out.extend([m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0].map(Float::to_f64));
         out.push(f64::from(m.flat));
         return Ok(());
     }
-    let z = t(*args.get(9).unwrap_or(&0.0));
+    let z = t(rest.first().copied().unwrap_or(0.0));
+    let z2 = t(rest.get(1).copied().unwrap_or(0.0));
     let value = match function {
         1 => ricemath_cosmo::time::age(&c, z),
         2 => ricemath_cosmo::distance::angular_diameter_distance(&c, z),
-        3 => ricemath_cosmo::transverse::angular_diameter_distance_between(&c, z, t(args[10])),
+        3 => ricemath_cosmo::transverse::angular_diameter_distance_between(&c, z, z2),
         4 => ricemath_cosmo::distance::comoving_distance(&c, z),
-        5 => ricemath_cosmo::transverse::comoving_distance_between(&c, z, t(args[10])),
+        5 => ricemath_cosmo::transverse::comoving_distance_between(&c, z, z2),
         6 => ricemath_cosmo::scale::comoving_kpc_per_arcmin(&c, z),
         7 => ricemath_cosmo::volume::comoving_volume(&c, z),
         8 => ricemath_cosmo::density::critical_density(&c, z),
@@ -159,7 +174,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         29 => ricemath_cosmo::inverse::redshift_at_distance_modulus(&c, z),
         30 => ricemath_cosmo::inverse_time::redshift_at_lookback_time(&c, z),
         31 => ricemath_cosmo::inverse::redshift_at_luminosity_distance(&c, z),
-        _ => unreachable!(),
+        _ => return Err(Fault::BadCall("unknown function number")),
     }
     .map_err(Fault::Core)?;
     out.push(value.to_f64());
@@ -183,7 +198,8 @@ std::thread_local! {
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with_borrow_mut(|s| {
         s.args.clear();
-        s.args.resize(count as usize, 0.0);
+        s.args
+            .resize(usize::try_from(count).unwrap_or(usize::MAX), 0.0);
         s.args.as_mut_ptr()
     })
 }
@@ -217,16 +233,16 @@ macro_rules! export {
         pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
     };
 }
-export!(rm_cosmo_wasm_args(count: u32) -> u32 => "Allocates and zeros the argument list; returns its address."; args_ptr(count) as usize as u32);
+export!(rm_cosmo_wasm_args(count: u32) -> u32 => "Allocates and zeros the argument list; returns its address."; address(args_ptr(count)));
 export!(rm_cosmo_wasm_call(function: u32) -> i32 => "Runs a function in f64 precision."; run::<f64>(function));
 export!(rm_cosmo_wasm_call_f32(function: u32) -> i32 => "Runs a function in f32 precision, with f64 input and output lists."; run::<f32>(function));
-export!(rm_cosmo_wasm_result_ptr() -> u32 => "Returns the result list address."; STATE.with_borrow(|s| s.out.as_ptr() as usize as u32));
-export!(rm_cosmo_wasm_result_len() -> u32 => "Returns the result count."; STATE.with_borrow(|s| s.out.len() as u32));
-export!(rm_cosmo_wasm_error_ptr() -> u32 => "Returns the last error record address."; STATE.with_borrow(|s| &s.error as *const RmCosmoError as usize as u32));
+export!(rm_cosmo_wasm_result_ptr() -> u32 => "Returns the result list address."; STATE.with_borrow(|s| address(s.out.as_ptr())));
+export!(rm_cosmo_wasm_result_len() -> u32 => "Returns the result count."; STATE.with_borrow(|s| low32(s.out.len())));
+export!(rm_cosmo_wasm_error_ptr() -> u32 => "Returns the last error record address."; STATE.with_borrow(|s| address(core::ptr::from_ref(&s.error))));
 export!(rm_cosmo_wasm_function_count() -> u32 => "Returns the function count."; 32);
-export!(rm_cosmo_wasm_function_name(function: u32) -> u32 => "Returns a zero-terminated name, or zero for an unknown number."; FUNCTION_NAMES.get(function as usize).map_or(0, |s| s.as_ptr() as usize as u32));
-export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { c"bad_call".as_ptr() as usize as u32 } else { ricemath_cosmo_capi::rm_cosmo_status_name(status) as usize as u32 });
-export!(rm_cosmo_wasm_version() -> u32 => "Returns the zero-terminated core version."; ricemath_cosmo_capi::rm_cosmo_version() as usize as u32);
+export!(rm_cosmo_wasm_function_name(function: u32) -> u32 => "Returns a zero-terminated name, or zero for an unknown number."; usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())));
+export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(ricemath_cosmo_capi::rm_cosmo_status_name(status)) });
+export!(rm_cosmo_wasm_version() -> u32 => "Returns the zero-terminated core version."; address(ricemath_cosmo_capi::rm_cosmo_version()));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -266,7 +282,7 @@ mod tests {
             match number { 0 | 14 | 16 => (), 3 | 5 => args.extend([0.25, 1.0]), _ => args.push(1.0) }
             let mut out = vec![99.0];
             call::<T>(number, &args, &mut out).unwrap();
-            let want: Vec<f64> = if number == 0 { model.map(Float::to_f64).into_iter().chain([f64::from(!curved)]).collect() } else { vec![expected[number as usize - 1]] };
+            let want: Vec<f64> = if number == 0 { model.map(Float::to_f64).into_iter().chain([f64::from(!curved)]).collect() } else { vec![expected[usize::try_from(number).unwrap() - 1]] };
             assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), "{number}");
             STATE.with_borrow_mut(|s| s.args = args);
             assert_eq!(run::<T>(number), 0);
@@ -289,14 +305,14 @@ mod tests {
         for (number, args, status) in cases {
             let mut out = vec![123.0];
             let fault = call::<f64>(number, &args, &mut out).unwrap_err();
-            assert!(out.is_empty());
+            assert_eq!(out, Vec::<f64>::new());
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![123.0]; });
             assert_eq!(run::<f64>(number), status);
             STATE.with_borrow(|s| {
-                assert!(s.out.is_empty()); assert_eq!(s.error.status, status);
+                assert_eq!(s.out, Vec::<f64>::new()); assert_eq!(s.error.status, status);
                 match fault {
                     Fault::Core(e) => { assert_eq!(s.error, error_record(&e)); if status == 1 { assert_eq!(&s.error.name[..3], &[104, 48, 0]); } }
-                    Fault::BadCall(reason) => assert_eq!(s.error.reason.iter().take_while(|&&b| b != 0).map(|&b| b as u8).collect::<Vec<_>>(), reason.as_bytes()),
+                    Fault::BadCall(reason) => assert_eq!(s.error.reason.iter().take_while(|&&b| b != 0).map(|&b| u8::from_ne_bytes(b.to_ne_bytes())).collect::<Vec<_>>(), reason.as_bytes()),
                 }
             });
         }
@@ -318,20 +334,20 @@ mod tests {
         }
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
         assert_eq!(rm_cosmo_wasm_function_count(), 32);
-        for (i, name) in FUNCTION_NAMES.iter().enumerate() { assert_eq!(rm_cosmo_wasm_function_name(i as u32), name.as_ptr() as usize as u32); }
+        for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
         assert_eq!(rm_cosmo_wasm_function_name(32), 0);
-        assert_eq!(rm_cosmo_wasm_status_name(100), c"bad_call".as_ptr() as usize as u32);
-        for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), ricemath_cosmo_capi::rm_cosmo_status_name(status) as usize as u32); }
+        assert_eq!(rm_cosmo_wasm_status_name(100), address(c"bad_call".as_ptr()));
+        for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), address(ricemath_cosmo_capi::rm_cosmo_status_name(status))); }
         // SAFETY: the C boundary returns a static, zero-terminated version text.
         let version = unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_cosmo::VERSION);
-        assert_eq!(rm_cosmo_wasm_version(), version.as_ptr() as usize as u32);
+        assert_eq!(rm_cosmo_wasm_version(), address(version.as_ptr()));
         let long = record(1, &"n".repeat(40), &"r".repeat(120));
         assert_eq!(long.name.iter().take_while(|&&b| b != 0).count(), 27);
         assert_eq!(long.reason.iter().take_while(|&&b| b != 0).count(), 95);
         let convergence = error_record(&Error::NoConvergence { reason: "r" });
         assert_eq!(convergence, record(3, "", "r"));
-        assert_eq!(core::mem::size_of::<RmCosmoError>(), 128);
+        assert_eq!(size_of::<RmCosmoError>(), 128);
         assert_eq!(core::mem::offset_of!(RmCosmoError, status), 0);
         assert_eq!(core::mem::offset_of!(RmCosmoError, name), 4);
         assert_eq!(core::mem::offset_of!(RmCosmoError, reason), 32);
