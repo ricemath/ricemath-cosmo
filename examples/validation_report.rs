@@ -24,18 +24,24 @@ fn entry(name: &str, kind: &str, report: common::Report) -> String {
 }
 
 fn measured_entry<T: ricemath_cosmo::Float>(name: &str, report: common::Report) -> String {
-    let (kind, base) = match name {
-        name if name.starts_with("redshift_at_") => ("inverse", "inverse"),
-        _ => ("values", "values"),
+    let base = if name.starts_with("redshift_at_") {
+        "inverse"
+    } else {
+        "values"
     };
     let table = common::Table::read::<T>(base);
     let function_col = table.col("function");
     let k_col = table.col("k");
     let mut bounds = table.rows.iter().filter_map(|row| {
-        (common::fld(row, function_col) == name)
-            .then(|| common::fld(row, k_col).parse::<u64>().expect(kind))
+        (common::fld(row, function_col) == name).then(|| {
+            common::fld(row, k_col)
+                .parse::<u64>()
+                .unwrap_or_else(|_| common::fail("invalid fixture tolerance"))
+        })
     });
-    let first = bounds.next().expect("function has fixture rows");
+    let first = bounds
+        .next()
+        .unwrap_or_else(|| common::fail("function has no fixture rows"));
     let (low, high) = bounds.fold((first, first), |(low, high), k| (low.min(k), high.max(k)));
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
