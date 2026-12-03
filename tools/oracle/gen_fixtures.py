@@ -27,6 +27,7 @@ import sys
 import time
 import warnings
 from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
@@ -641,7 +642,7 @@ def _build_models(sheet: _Sheet) -> None:
         xm = XMirror(np.float64, sheet.consts, sheet.gl, *p)
         base_o = orc.base_o(sheet.zs)
         base_s = orc.base_s(sheet.zs)
-        chi, look, age, segs = base_o
+        chi, look, age, _segs = base_o
         _check_os(sheet, mid, base_o, base_s)
         _check_closed(sheet, mid, orc, base_o)
         add = _adder(sheet, mir.functions(), xm.functions(), mid)
@@ -842,18 +843,23 @@ def model_rows(kind: str, notes: list[str], density: int = 1) -> tuple[Rows, Row
     return mrows, vrows, irows
 
 
+@dataclass
+class _Table:
+    """Group a fixture table with its headings and validation metadata."""
+
+    title: str
+    columns: Sequence[str]
+    rows: Rows
+    rules: list[str]
+    notes: list[str]
+
+
 def write(
-    path: str | Path,
-    versions: str,
-    title: str,
-    columns: Sequence[str],
-    rows: Rows,
-    *,
-    rules: list[str],
-    notes: list[str],
-    density: int = 1,
+    path: str | Path, versions: str, table: _Table, density: int = 1
 ) -> tuple[str | Path, int]:
-    "Write one fixture table with its provenance and validation rules."
+    """Write one fixture table with its provenance and validation rules."""
+    title, columns, rows = table.title, table.columns, table.rows
+    rules, notes = table.rules, table.notes
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         # Density 1 stays byte for byte the fixtures of today, so the density line is not written then.
@@ -876,7 +882,8 @@ COMMON = (
 MODEL_RULES = [
     COMMON,
     (
-        "one row per model: kind flat (ode0 is '-': derived) or curved; de lambda, w (w0 is w) or w0wa; h0 in "
+        ("one row per model: kind flat (ode0 is '-': derived) or curved; de "
+            "lambda, w (w0 is w) or w0wa; h0 in ")
         "km/s/Mpc, t_cmb0 in K"
     ),
     (
@@ -886,51 +893,68 @@ MODEL_RULES = [
     ),
     (
         "twin, twin_band (route P): the model that gives nearly the same values, and the bound: "
-        "|y - y_twin| <= twin_band * scale + 2 k eps scale for each row of values (k, scale of that row); "
-        "twin_band is 0 for a model that is the same model in another form (w = -1; wa = 0), else 1.5 times "
+        ("|y - y_twin| <= twin_band * scale + 2 k eps scale for each row of "
+            "values (k, scale of that row); ")
+        ("twin_band is 0 for a model that is the same model in another form "
+            "(w = -1; wa = 0), else 1.5 times ")
         "the largest oracle difference over the rows"
     ),
-    "error: '-' or the name of the bad input: the constructor must return InvalidInput with that name",
+    ("error: '-' or the name of the bad input: the constructor must "
+        "return InvalidInput with that name"),
 ]
 VALUE_RULES = [
     COMMON,
     (
-        "function model z z2: z2 only for a function of two redshifts; z is '-' for a function of the model only; "
+        ("function model z z2: z2 only for a function of two redshifts; z "
+            "is '-' for a function of the model only; ")
         "o: the oracle value ('-': the function must return the error NoValue); o_dec: 30 digits"
     ),
     (
-        "units: distances Mpc, times Gyr, critical_density kg/m^3, hubble_parameter km/s/Mpc, comoving_volume "
-        "Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z per steradian, kpc per arcmin"
+        ("units: distances Mpc, times Gyr, critical_density kg/m^3, "
+            "hubble_parameter km/s/Mpc, comoving_volume ")
+        ("Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z "
+            "per steradian, kpc per arcmin")
     ),
     (
-        "route O check: |y - o| <= k * eps * scale. scale is |o|, except: distance_modulus max(|o|, 1); "
-        "the functions of E and the omega functions |o| * max(1, (sum of the sizes of the terms of P(a)) / P(a)) "
-        "(cancellation in a closed model); omega_curvature of a curved model at least a^2 / P(a) and "
-        "omega_dark_energy of a flat model |o| * max(1, 1 / ode0) (the rounding of the derived parameter); "
-        "the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = ln(1 + z) (the rounding of the limits)"
+        ("route O check: |y - o| <= k * eps * scale. scale is |o|, except: "
+            "distance_modulus max(|o|, 1); ")
+        ("the functions of E and the omega functions |o| * max(1, (sum of "
+            "the sizes of the terms of P(a)) / P(a)) ")
+        ("(cancellation in a closed model); omega_curvature of a curved "
+            "model at least a^2 / P(a) and ")
+        ("omega_dark_energy of a flat model |o| * max(1, 1 / ode0) (the "
+            "rounding of the derived parameter); ")
+        ("the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = "
+            "ln(1 + z) (the rounding of the limits)")
     ),
     (
-        "k (per function and model): the smallest power of two >= 4 * (largest error of the float mirror of the "
+        ("k (per function and model): the smallest power of two >= 4 * "
+            "(largest error of the float mirror of the ")
         f"stable method in this type, tools/oracle/mirror.py, in units of eps * scale), at least {K_FLOOR}"
     ),
     (
-        "x (route X): scipy.integrate.quad (float64) of the integral over z, and the formula in numpy float64 "
+        ("x (route X): scipy.integrate.quad (float64) of the integral over "
+            "z, and the formula in numpy float64 ")
         "('-': none, or dropped); check |y - x| <= k * eps * scale + |x - o|"
     ),
     (
-        "mono (route P): up or down when the oracle rises or falls strictly with z over the rows of the model; "
+        ("mono (route P): up or down when the oracle rises or falls "
+            "strictly with z over the rows of the model; ")
         "check: no step against it larger than 2 * k * eps * scale"
     ),
 ]
 INVERSE_RULES = [
     COMMON,
     (
-        "function model value: the function must return the redshift z at which the forward function has this "
+        ("function model value: the function must return the redshift z at "
+            "which the forward function has this ")
         "value (z '-': no redshift at or above 0 has it: NoValue)"
     ),
     (
-        "z: the oracle (the forward oracle at a grid redshift, the value rounded to the type, one Newton "
-        "correction with the exact derivative); scale = |z| + |value / (d value / d z)|: a relative rounding of "
+        ("z: the oracle (the forward oracle at a grid redshift, the value "
+            "rounded to the type, one Newton ")
+        ("correction with the exact derivative); scale = |z| + |value / (d "
+            "value / d z)|: a relative rounding of ")
         f"the value moves z by that much; check |y - z| <= k * eps * scale, k = {K_INVERSE} for every row "
         "(not measured by a float mirror)"
     ),
@@ -1017,27 +1041,14 @@ def main() -> None:
         f"scipy {scipy.__version__}; date {args.date}"
     )
     files = [
-        write(
-            Path(args.out) / "constants.tsv",
-            versions,
-            "the constants of src/constants.rs",
-            ["name", "value", "value_dec"],
-            [[n, fmt(v), dec(v)] for n, v in models.constants().items()],
-            rules=CONSTANT_RULES,
-            notes=[],
-            density=args.density,
-        )
+        write(Path(args.out) / "constants.tsv", versions, _Table("the constants of src/constants.rs", ["name", "value", "value_dec"], [[n, fmt(v), dec(v)] for n, v in models.constants().items()], CONSTANT_RULES, []), density=args.density)
     ]
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
         notes = []
         mrows, vrows, irows = model_rows(kind, notes, args.density)
         files.append(
-            write(
-                Path(args.out) / f"models{suf}.tsv",
-                versions,
-                f"{kind} models",
-                [
+            write(Path(args.out) / f"models{suf}.tsv", versions, _Table(f"{kind} models", [
                     "id",
                     "kind",
                     "h0",
@@ -1056,36 +1067,13 @@ def main() -> None:
                     "twin",
                     "twin_band",
                     "error",
-                ],
-                mrows,
-                rules=MODEL_RULES,
-                notes=[],
-                density=args.density,
-            )
+                ], mrows, MODEL_RULES, []), density=args.density)
         )
         files.append(
-            write(
-                Path(args.out) / f"values{suf}.tsv",
-                versions,
-                f"{kind} function values",
-                ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
-                vrows,
-                rules=VALUE_RULES,
-                notes=notes,
-                density=args.density,
-            )
+            write(Path(args.out) / f"values{suf}.tsv", versions, _Table(f"{kind} function values", ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"], vrows, VALUE_RULES, notes), density=args.density)
         )
         files.append(
-            write(
-                Path(args.out) / f"inverse{suf}.tsv",
-                versions,
-                f"{kind} redshift from a value",
-                ["function", "model", "value", "z", "z_dec", "scale", "k"],
-                irows,
-                rules=INVERSE_RULES,
-                notes=[],
-                density=args.density,
-            )
+            write(Path(args.out) / f"inverse{suf}.tsv", versions, _Table(f"{kind} redshift from a value", ["function", "model", "value", "z", "z_dec", "scale", "k"], irows, INVERSE_RULES, []), density=args.density)
         )
         print(f"{kind}: {time.time() - t0:.1f} s; " + "; ".join(notes[1:]), flush=True)
     # The node table does not depend on the redshift grid. A dense run must not rewrite src/.
@@ -1095,8 +1083,10 @@ def main() -> None:
         tracked += [(Path(here) / n, 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
     with (Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
-            "# sha256 of each fixture file, of the generated node table and of the generator sources; "
-            "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked "
+            ("# sha256 of each fixture file, of the generated node table and of "
+                "the generator sources; ")
+            ("rows = data rows (0 for a source file). Written by "
+                "tools/oracle/gen_fixtures.py; checked ")
             "by tools/check_fixtures.py.\n"
         )
         if args.density != 1:
