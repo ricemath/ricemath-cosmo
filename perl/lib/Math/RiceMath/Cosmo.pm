@@ -89,9 +89,12 @@ Each C<_f32> twin rounds inputs and results to single precision.
 =head1 FUNCTIONS
 
 Distances are Mpc, Hubble parameter is km/s/Mpc, critical density is kg/m^3.
+Times are Gyr, volumes are Mpc^3 (differential volume: per steradian),
+angular scales are kpc/arcmin and distance modulus is magnitudes.
 Other results are dimensionless. Growth requires Lambda, no radiation and positive matter.
 Inverse functions return redshift from Mpc (distance modulus: magnitudes).
 C<model> and C<model_f32> return hash references of C model values.
+C<sound_horizon> requires photons and takes the baryon density parameter C<ob0>.
 
 C<model($c)> and C<model_f32($c)>
 C<omega_matter($c, $z)> and C<omega_matter_f32($c, $z)>
