@@ -133,7 +133,14 @@ first numeric column is a pyo3 scalar Python loop over 10 000 redshifts, the sec
 pyo3 batch over those redshifts, and both are per redshift. The ratio is the first timing divided
 by the second. `--quick` runs a shorter smoke check.
 
-Measurements will be recorded after the release wheel has been built.
+| function | ctypes ns/call | pyo3 ns/call | ratio |
+| --- | ---: | ---: | ---: |
+| e_function | 11768.39 | 149.80 | 78.56 |
+| luminosity_distance | 13497.95 | 3478.51 | 3.88 |
+| redshift_at_age | 21670.45 | 6912.09 | 3.14 |
+| inv_e_function_batch (10 000) | 177.98 | 23.78 | 7.48 |
+
+Machine: x86_64, Python 3.12.3, x86-64-v3 avx2
 
 The numbers vary per machine and the gate does not compare them.
 
