@@ -124,6 +124,14 @@ def normalized(text: str) -> list[str]:
     ]
 
 
+def lints_ok(relative: str, lints: object) -> bool:
+    """Tell whether a manifest has the lint tables its place requires."""
+    if relative == "python/pyo3/Cargo.toml":
+        # An excluded package cannot inherit the workspace tables: it copies them.
+        return lints == {"rust": {**RUST, "unsafe_code": "forbid"}, "clippy": CLIPPY}
+    return lints == {"workspace": True}
+
+
 def check(root: Path, quiet: bool = False) -> bool:
     """Report every detected standard violation; return whether the tree passes."""
     faults = []
@@ -156,13 +164,8 @@ def check(root: Path, quiet: bool = False) -> bool:
     for path in files(root):
         if path.name == "Cargo.toml":
             relative = path.relative_to(root).as_posix()
-            lints = toml(relative).get("lints")
-            if relative == "python/pyo3/Cargo.toml":
-                # An excluded package cannot inherit the workspace tables: it copies them.
-                if lints != {"rust": {**RUST, "unsafe_code": "forbid"}, "clippy": CLIPPY}:
-                    fault(relative, "expected the standard v1 tables and unsafe_code = forbid")
-            elif lints != {"workspace": True}:
-                fault(relative, "expected only [lints] workspace = true")
+            if not lints_ok(relative, toml(relative).get("lints")):
+                fault(relative, "expected the standard v1 lint tables")
     core_source = re.sub(
         r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', " ", read("src/lib.rs"), flags=re.DOTALL
     )
