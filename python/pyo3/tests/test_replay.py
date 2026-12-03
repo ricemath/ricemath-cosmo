@@ -22,7 +22,8 @@ def rows() -> list[list[str]]:
     filename = os.environ.get(VARIABLE)
     assert filename, f"{VARIABLE} must name the Rust-core transcript"
     lines = Path(filename).read_text(encoding="ascii").splitlines()
-    assert lines and lines[-1].startswith("END "), "missing END line"
+    assert lines, "empty transcript"
+    assert lines[-1].startswith("END "), "missing END line"
     records = [line.split("\t") for line in lines[:-1]]
     assert len(records) == int(lines[-1][4:]), "R count differs from END"
     assert all(len(row) == 8 and row[0] == "R" for row in records)
@@ -33,7 +34,8 @@ def rows() -> list[list[str]]:
 def model_for(encoded: tuple[str, ...]) -> rp.Cosmology:
     """Construct a public model from the transcript's model and energy codes."""
     kind, dark, h0, om0, ode0, temperature, neutrinos, w0, wa = map(from_bits, encoded)
-    assert kind in (0, 1) and dark in (0, 1, 2)
+    assert kind in (0, 1)
+    assert dark in (0, 1, 2)
     energy = (rp.Lambda(), rp.ConstantW(w0), rp.W0Wa(w0, wa))[int(dark)]
     if kind == 0:
         return rp.Cosmology.flat(h0, om0, energy, temperature, neutrinos)
@@ -43,6 +45,15 @@ def model_for(encoded: tuple[str, ...]) -> rp.Cosmology:
 def bits(value: float, precision: str) -> bytes:
     """Encode the actual precision, preserving signed zero."""
     return struct.pack("<f" if precision == "f32" else "<d", float(value))
+
+
+def check_error(error: rp.CosmoError, status: int, name: str) -> None:
+    """Require the exact exception class, status and original input field."""
+    expected = {1: rp.InvalidInputError, 2: rp.NoValueError, 3: rp.NoConvergenceError}
+    assert type(error) is expected.get(status), type(error).__name__
+    assert error.status == status
+    if name != "-":
+        assert error.name == name, (error.name, name)
 
 
 def replay(row: list[str], models: dict[tuple[str, ...], rp.Cosmology]) -> None:
@@ -57,11 +68,7 @@ def replay(row: list[str], models: dict[tuple[str, ...], rp.Cosmology]) -> None:
             models[key] = model_for(key)
         value = getattr(rp, public)(models[key], *map(from_bits, inputs[9:]))
     except rp.CosmoError as error:
-        expected = {1: rp.InvalidInputError, 2: rp.NoValueError, 3: rp.NoConvergenceError}
-        assert type(error) is expected.get(int(status)), type(error).__name__
-        assert error.status == int(status)
-        if name != "-":
-            assert error.name == name, (error.name, name)
+        check_error(error, int(status), name)
     else:
         assert status == "0", f"expected status {status}, call succeeded"
         values = (

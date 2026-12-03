@@ -28,4 +28,5 @@ def test_wheel() -> None:
         assert metadata["Name"] == "ricemath-cosmo-pyo3"
         (wheel_name,) = (name for name in names if name.endswith(".dist-info/WHEEL"))
         tags = Parser().parsestr(wheel.read(wheel_name).decode()).get_all("Tag")
-        assert tags and all(tag.startswith("cp311-abi3-") for tag in tags)
+        assert tags
+        assert all(tag.startswith("cp311-abi3-") for tag in tags)
