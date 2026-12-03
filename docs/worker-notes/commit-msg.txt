@@ -1,0 +1,7 @@
+COSMO-REFACTORY-2-TESTS-MOD: clear lint findings in tests/common/mod.rs
+
+Indexing goes through checked helpers (fld, pick), panics through fail,
+stderr output through note, float equality through exact (same semantics
+as ==), and pub items become pub(crate). Baseline for the file 5 -> 1.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
