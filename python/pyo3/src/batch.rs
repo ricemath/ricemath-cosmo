@@ -1,6 +1,6 @@
 //! Safe Python buffers around core batch kernels and scalar integral lanes.
 
-use pyo3::buffer::{Element, PyBuffer};
+use pyo3::buffer::{Element, PyBuffer, PyUntypedBuffer};
 use pyo3::exceptions::PyBufferError;
 use pyo3::prelude::*;
 use ricemath_cosmo::{Cosmology as Core, Error, Float};
@@ -9,25 +9,20 @@ use crate::errors::{length_error, status};
 use crate::model::Cosmology;
 
 fn buffer<T: Element>(object: &Bound<'_, PyAny>, writable: bool) -> PyResult<Option<PyBuffer<T>>> {
-    // Empty array exporters may use an unaligned sentinel pointer. Validate their
-    // metadata through memoryview; no typed pointer is needed for zero elements.
-    let view = object
-        .py()
-        .import("builtins")?
-        .getattr("memoryview")?
-        .call1((object,))
-        .map_err(|error| PyBufferError::new_err(error.to_string()))?;
-    if view.getattr("nbytes")?.extract::<usize>()? == 0 {
-        let format = view.getattr("format")?.extract::<String>()?;
-        let format =
-            std::ffi::CString::new(format).map_err(|_| PyBufferError::new_err("invalid format"))?;
-        if !T::is_compatible_format(&format)
-            || view.getattr("itemsize")?.extract::<usize>()? != core::mem::size_of::<T>()
-            || !view.getattr("c_contiguous")?.extract::<bool>()?
-            || (writable && view.getattr("readonly")?.extract::<bool>()?)
-        {
-            return Err(PyBufferError::new_err("invalid empty buffer"));
-        }
+    // Empty exporters may use an unaligned sentinel pointer; validate their
+    // metadata without constructing a typed pointer for zero elements.
+    let raw =
+        PyUntypedBuffer::get(object).map_err(|error| PyBufferError::new_err(error.to_string()))?;
+    if !T::is_compatible_format(raw.format())
+        || raw.item_size() != size_of::<T>()
+        || !raw.is_c_contiguous()
+        || (writable && raw.readonly())
+    {
+        return Err(PyBufferError::new_err(
+            "invalid buffer format, layout or access",
+        ));
+    }
+    if raw.item_count() == 0 {
         return Ok(None);
     }
     let buffer =
@@ -55,10 +50,10 @@ fn run<T: Float + Element + Send + Sync>(
     let input = buffer::<T>(z, false)?;
     let values = buffer::<T>(out_value, true)?;
     let codes = buffer::<i32>(out_code, true)?;
-    let count_z = input.as_ref().map_or(0, PyBuffer::item_count);
+    let count_z = input.as_ref().map_or(0, |buffer| buffer.item_count());
     for count in [
-        values.as_ref().map_or(0, PyBuffer::item_count),
-        codes.as_ref().map_or(0, PyBuffer::item_count),
+        values.as_ref().map_or(0, |buffer| buffer.item_count()),
+        codes.as_ref().map_or(0, |buffer| buffer.item_count()),
     ] {
         if count_z != count {
             return Err(length_error(py, count_z, count));
