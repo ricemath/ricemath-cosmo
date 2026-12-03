@@ -98,9 +98,4 @@ __END__
 
 Math::RiceMath::Cosmo::FFI - Internal FFI loader and C records
 
-=head1 DESCRIPTION
-
-Uses C<RICEMATH_COSMO_LIB>, otherwise the repository release shared library.
-Records follow the public C header; each call owns its error detail.
-
 =cut

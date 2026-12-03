@@ -56,11 +56,10 @@ Math::RiceMath::Cosmo::Error - Typed C library errors
 
 =head1 DESCRIPTION
 
-Errors stringify to their message. Accessors return C<status> (encoded code),
-C<kind>, C<kind_name>, C<field>, C<reason>, and C<position> (undef if absent).
-C<expected>, C<found>, C<index>, C<expected_value>, and C<found_value> return
-undef unless their C detail set bit is present. C<throw> throws the object.
-Subclasses are C<InvalidInput>, C<NoValue>, C<NoConvergence>, C<NullPointer>,
-C<Panic>, C<UnknownError>, and C<LibraryNotFound> under this namespace.
+Accessors expose the C status, kind, kind_name, field, reason and argument position.
+Numeric payload accessors return undef unless their C detail bit is set.
+Errors stringify to their message; C<throw> throws the typed object.
+Subclasses: InvalidInput, NoValue, NoConvergence, NullPointer, Panic, UnknownError,
+and LibraryNotFound, all under this namespace.
 
 =cut
