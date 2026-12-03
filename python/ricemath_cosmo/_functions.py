@@ -5,21 +5,23 @@ from collections.abc import Callable
 
 from ._errors import check
 from ._model import Cosmology, params
-from ._native import FUNCTIONS, LIB
+from ._native import FUNCTIONS, LIB, ErrorDetail
 
 
 def _bind(name: str, suffix: str) -> Callable[[Cosmology, float], float]:
     def evaluate(model: Cosmology, z: float) -> float:
         scalar = ct.c_float if suffix else ct.c_double
         output = scalar()
+        detail = ErrorDetail()
         check(
             getattr(LIB, "rm_cosmo_" + name + suffix)(
                 ct.byref(params(model, suffix)),
                 scalar(z),
                 ct.byref(output),
-                None,
+                ct.byref(detail),
             ),
             dict(FUNCTIONS)[name],
+            detail,
         )
         return output.value
 

@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import ricemath_cosmo as rc
 from ricemath_cosmo._errors import check
-from ricemath_cosmo._native import LIB, PARAMS
+from ricemath_cosmo._native import LIB, PARAMS, ErrorDetail
 
 
 def test_public_stub() -> None:
@@ -69,10 +69,11 @@ def test_models_and_errors() -> None:
         with pytest.raises(FrozenInstanceError):
             model.h0 = 1
     assert not rc.model_values(rc.Cosmology.curved(70, 0.3, 0.6, rc.ConstantW(-0.9))).flat
-    with pytest.raises(rc.InvalidInputError, match="params") as error:
+    with pytest.raises(rc.InvalidInputError, match="h0") as error:
         rc.Cosmology.flat(-70, 0.3)
-    assert error.value.name == "params"
-    assert not hasattr(error.value, "reason")
+    assert error.value.status == 1
+    assert error.value.name == "h0"
+    assert error.value.reason == "must be finite and greater than 0"
     for status, expected in (
         (1, rc.InvalidInputError),
         (2, rc.NoValueError),
@@ -88,12 +89,12 @@ def test_models_and_errors() -> None:
 
 @pytest.mark.parametrize("name", ["h0", "om0", "t_cmb0", "n_eff"])
 def test_constructor_validation(name: str) -> None:
-    """Given an invalid constructor input, when built, then its C argument name is preserved."""
+    """Given an invalid constructor input, when built, then its core field name is preserved."""
     inputs = {"h0": 70.0, "om0": 0.3, "t_cmb0": 0.0, "n_eff": 0.0, name: -1.0}
     with pytest.raises(rc.InvalidInputError) as error:
         rc.Cosmology.flat(**inputs)
-    assert error.value.name == "params"
-    assert not hasattr(error.value, "reason")
+    assert error.value.name == name
+    assert error.value.reason
 
 
 def test_radiation_arguments() -> None:
@@ -130,3 +131,19 @@ def test_code_crosses_threads() -> None:
 
     with ThreadPoolExecutor(max_workers=1) as pool:
         pool.submit(decode).result()
+
+
+def test_error_detail_layout_and_fallback() -> None:
+    """Given optional details, when decoded, then layout and name fallback hold."""
+    assert ct.sizeof(ErrorDetail) == 208
+    assert ErrorDetail.reason.offset == 80
+    for detail in (None, ErrorDetail()):
+        with pytest.raises(rc.InvalidInputError) as error:
+            check(257, ("params", "out"), detail)
+        assert error.value.name == "params"
+        assert error.value.reason == ""
+    detail = ErrorDetail(field="Ω".encode(), reason="échec".encode())
+    with pytest.raises(rc.InvalidInputError) as error:
+        check(257, ("params", "out"), detail)
+    assert error.value.name == "Ω"
+    assert error.value.reason == "échec"

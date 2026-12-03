@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from inspect import Parameter, signature
 
 from ._errors import check
-from ._native import LIB, PARAMS, VALUE_NAMES, VALUES
+from ._native import LIB, PARAMS, VALUE_NAMES, VALUES, ErrorDetail
 
 
 @dataclass(frozen=True)
@@ -119,11 +119,13 @@ def params(model: Cosmology, suffix: str) -> ct.Structure:
 
 def _values(model: Cosmology, suffix: str) -> ModelValues:
     output = VALUES[suffix]()
+    detail = ErrorDetail()
     check(
         getattr(LIB, "rm_cosmo_model" + suffix)(
-            ct.byref(params(model, suffix)), ct.byref(output), None
+            ct.byref(params(model, suffix)), ct.byref(output), ct.byref(detail)
         ),
         ("params", "out"),
+        detail,
     )
     return ModelValues(*(getattr(output, n) for n in VALUE_NAMES), flat=bool(output.flat))
 

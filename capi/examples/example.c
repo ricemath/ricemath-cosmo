@@ -23,6 +23,7 @@ int main(void)
     double x = 0.0;
     float y = 0.0F;
     int32_t status;
+    rm_cosmo_error_detail d;
 
     check(rm_cosmo_model(&p, &m, NULL));
     printf("model: ode0 %.15g, or0 %.15g, ok0 %.15g\n", m.ode0, m.or0, m.ok0);
@@ -38,11 +39,11 @@ int main(void)
     printf("f32 luminosity distance at z 1: %.6g Mpc\n", (double)y);
 
     /* The distance modulus has no value at z 0: x is not written. */
-    status = rm_cosmo_distance_modulus(&p, 0.0, &x, NULL);
+    status = rm_cosmo_distance_modulus(&p, 0.0, &x, &d);
     printf("distance modulus at z 0: status %d (%s)", (int)rm_cosmo_error_kind(status), rm_cosmo_error_kind_name(status));
     if ((status >> 8) != 0) {
         printf(" argument %d", (int)((status >> 8) - 1));
     }
-    printf("\n");
+    printf(": %s\n", d.reason);
     return 0;
 }
