@@ -100,4 +100,4 @@ def test_rejected_buffers(name: str, code: str) -> None:
 
 def test_kernel() -> None:
     """Given the native build, when queried, then a known core kernel is selected."""
-    assert rp.batch_kernel() in ("scalar", "sse2", "avx2", "neon")
+    assert rp.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon")
