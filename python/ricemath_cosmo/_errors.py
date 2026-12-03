@@ -27,9 +27,7 @@ class NoConvergenceError(CosmoError):
     """The native iteration did not converge."""
 
 
-def check(
-    code: int, argument_names: tuple[str, ...], detail: ErrorDetail | None = None
-) -> None:
+def check(code: int, argument_names: tuple[str, ...], detail: ErrorDetail | None = None) -> None:
     """Raise from a code and optional caller-owned details."""
     if code:
         status = LIB.rm_cosmo_error_kind(code)
