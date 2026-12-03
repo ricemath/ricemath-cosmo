@@ -39,14 +39,14 @@ my @table = (
     [ redshift_at_age                 => 'rm_cosmo_redshift_at_age',                 ['value'] ],
     [ hubble_distance                 => 'rm_cosmo_hubble_distance',                 [] ],
     [ transverse_comoving_distance    => 'rm_cosmo_transverse_comoving_distance',    ['z'] ],
-    [ comoving_distance_between       => 'rm_cosmo_comoving_distance_between',       [ 'z1', 'z2' ] ],
-    [   angular_diameter_distance_between =>
-            'rm_cosmo_angular_diameter_distance_between', [ 'z1', 'z2' ]
+    [ comoving_distance_between       => 'rm_cosmo_comoving_distance_between', [ 'z1', 'z2' ] ],
+    [   angular_diameter_distance_between => 'rm_cosmo_angular_diameter_distance_between',
+        [ 'z1', 'z2' ]
     ],
-    [ particle_horizon          => 'rm_cosmo_particle_horizon',          ['z'] ],
-    [ sound_horizon             => 'rm_cosmo_sound_horizon',             [ 'ob0', 'z' ] ],
-    [ comoving_volume           => 'rm_cosmo_comoving_volume',           ['z'] ],
-    [ comoving_volume_between   => 'rm_cosmo_comoving_volume_between',   [ 'z1', 'z2' ] ],
+    [ particle_horizon             => 'rm_cosmo_particle_horizon',             ['z'] ],
+    [ sound_horizon                => 'rm_cosmo_sound_horizon',                [ 'ob0', 'z' ] ],
+    [ comoving_volume              => 'rm_cosmo_comoving_volume',              ['z'] ],
+    [ comoving_volume_between      => 'rm_cosmo_comoving_volume_between',      [ 'z1', 'z2' ] ],
     [ differential_comoving_volume => 'rm_cosmo_differential_comoving_volume', ['z'] ],
 );
 
