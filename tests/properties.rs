@@ -2,6 +2,9 @@
 use ricemath_cosmo::*;
 
 const CASES: usize = 2000;
+// Attempt cap: CASES passes plus the 10% of skips the run tolerates (2222 for 2000 cases).
+// It scales with CASES; a fixed cap made any larger CASES fail with passed < CASES.
+const ATTEMPTS: usize = CASES * 10 / 9;
 // Largest fixture k is 256; each law combines up to four independently rounded results.
 const K: f64 = 1024.0;
 const DUALITY: u64 = 0x71d4_41b2_a632_509f;
@@ -93,7 +96,7 @@ fn run<T: Float>(
     let mut rng = Rng(seed);
     let (mut passed, mut skipped) = (0, 0);
     // The fixed attempt cap prevents rejection sampling from hiding excessive skips.
-    for index in 0..2222 {
+    for index in 0..ATTEMPTS {
         let c = rng.model(flat, no_radiation);
         // Include zero, the upper endpoint, and a small positive redshift explicitly.
         let z = T::from_f64(match index {
@@ -366,6 +369,18 @@ macro_rules! precision_tests {
             }
         }
     };
+}
+
+// Regression: with CASES=200000 every law failed "seed=..., passed=2222" because the attempt
+// cap was the literal 2222. The cap must allow CASES passes and stay within the skip limit.
+#[test]
+fn attempt_cap_scales_with_cases() {
+    for cases in [2000_usize, 200_000] {
+        let attempts = cases * 10 / 9;
+        let skips = attempts - cases;
+        assert!(skips * 10 < attempts, "{cases}");
+    }
+    assert_eq!(ATTEMPTS, CASES * 10 / 9);
 }
 
 precision_tests!(double, f64);

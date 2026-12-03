@@ -52,6 +52,13 @@ fn gl8<T: Float, F: Fn(T) -> T>(f: &F, a: T, b: T) -> T {
     sum * half
 }
 
+/// Whether the rule on the four quarters of `[a, b]` agrees with `halves` to `tol`.
+fn confirmed<T: Float, F: Fn(T) -> T>(f: &F, a: T, m: T, b: T, halves: T, tol: T) -> bool {
+    let (ql, qr) = (T::HALF * (a + m), T::HALF * (m + b));
+    let quarters = gl8(f, a, ql) + gl8(f, ql, m) + gl8(f, m, qr) + gl8(f, qr, b);
+    (quarters - halves).abs() <= tol * halves.abs()
+}
+
 /// The integral of `f` over `[lo, hi]` (`lo <= hi`, both finite) by the rule of this module.
 ///
 /// `lo == hi` gives exactly 0 with no call of `f`.
@@ -93,7 +100,11 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
         let err = (halves - whole).abs();
         // The absolute budget cannot assume the high-order error reduction of a smooth
         // integrand: fractional-power endpoints can have much slower convergence.
-        if err <= tol * halves.abs() || err <= T::EPSILON * first * ((b - a) / width) {
+        let small = err <= tol * halves.abs() || err <= T::EPSILON * first * ((b - a) / width);
+        // `whole` and `halves` can carry nearly the same error, so `err` is small by
+        // coincidence. For the full interval, the rule on its four quarters must agree
+        // with `halves` to the same tolerance; the value stays `halves` when it does.
+        if small && (intervals > 1 || confirmed(&f, a, m, b, halves, tol)) {
             total = total + halves;
             continue;
         }
