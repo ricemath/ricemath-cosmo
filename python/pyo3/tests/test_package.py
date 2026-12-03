@@ -1,0 +1,46 @@
+"""Given the compiled package, its stub and version match the code."""
+
+import ast
+import inspect
+import re
+from pathlib import Path
+
+import ricemath_cosmo_pyo3 as rp
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_stub_parameters() -> None:
+    """Given each public name, when compared with the stub, then parameter names agree."""
+    tree = ast.parse((ROOT / "ricemath_cosmo_pyo3.pyi").read_text())
+    stub = {node.name: node for node in tree.body if hasattr(node, "name")}
+    public = [n for n in dir(rp) if not n.startswith("_")]
+    assert public
+    for name in public:
+        assert name in stub, name
+        item = getattr(rp, name)
+        if callable(item) and not inspect.isclass(item):
+            assert list(inspect.signature(item).parameters) == [a.arg for a in stub[name].args.args]
+    for method in ("flat", "curved"):
+        node = next(n for n in stub["Cosmology"].body if getattr(n, "name", "") == method)
+        assert list(inspect.signature(getattr(rp.Cosmology, method)).parameters) == [
+            a.arg for a in node.args.args
+        ]
+
+
+def test_version() -> None:
+    """Given the manifest, when read, then the version equals the module version."""
+    text = (ROOT / "Cargo.toml").read_text()
+    assert rp.__version__ == re.search(r'(?m)^version = "([^"]+)"', text)[1]
+
+
+def test_error_classes() -> None:
+    """Given a bad model, when built, then the typed error carries its fields."""
+    try:
+        rp.Cosmology.flat(-1, 0.3)
+    except rp.InvalidInputError as error:
+        assert isinstance(error, rp.CosmoError)
+        assert (error.status, error.status_name, error.name) == (1, "invalid_input", "h0")
+        assert error.reason
+    else:
+        raise AssertionError
