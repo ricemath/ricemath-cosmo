@@ -128,47 +128,8 @@ func TestFixtureAgreement(t *testing.T) {
 	counts := make(map[string]int)
 	equal, values, errorRows := 0, 0, 0
 	for _, name := range []string{"values", "inverse"} {
-		table := read(t, name)
-		for i, row := range table.Rows {
-			field := func(key string) string { return row[table.Col(key)] }
-			n := func(key string) float64 { return number(t, field(key)) }
-			id := field("function")
-			f, ok := fs[id]
-			if !ok {
-				t.Fatalf("missing wrapper %s", id)
-			}
-			c, ok := ms[field("model")]
-			if !ok {
-				t.Fatalf("missing model %s", field("model"))
-			}
-			z, z2, oracle := arguments(t, table, row, name)
-			g, ge := f.goCall(&c, z, z2)
-			r, re := f.cgoCall(&c, z, z2)
-			counts[id]++
-			at := fmt.Sprintf("%s row %d %s %s", name, i, id, field("model"))
-			if errorKind(ge) != errorKind(re) {
-				t.Errorf("%s: Go %v, cgo %v", at, ge, re)
-			}
-			if field(oracle) == "-" {
-				errorRows++
-				if !errors.Is(ge, cosmo.ErrNoValue) || !errors.Is(re, cosmo.ErrNoValue) {
-					t.Errorf("%s: want NoValue: %v / %v", at, ge, re)
-				}
-				continue
-			}
-			if ge != nil || re != nil {
-				t.Errorf("%s: unexpected errors: %v / %v", at, ge, re)
-				continue
-			}
-			o, bound := n(oracle), n("k")*0x1p-52*n("scale")
-			if !(math.Abs(g-o) <= bound && math.Abs(r-o) <= bound && math.Abs(g-r) <= 2*bound) {
-				t.Errorf("%s: Go %g cgo %g oracle %g bound %g", at, g, r, o, bound)
-			}
-			values++
-			if math.Float64bits(g) == math.Float64bits(r) {
-				equal++
-			}
-		}
+		e, v, r := agreementTable(t, name, fs, ms, counts)
+		equal, values, errorRows = equal+e, values+v, errorRows+r
 	}
 	if len(fs) != 31 || len(counts) != 31 {
 		t.Fatalf("coverage: %d functions, %d exercised", len(fs), len(counts))
@@ -177,6 +138,52 @@ func TestFixtureAgreement(t *testing.T) {
 		t.Errorf("replayed %d rows, want 8687", values+errorRows)
 	}
 	t.Logf("equal bits: %d/%d value rows; %d error rows", equal, values, errorRows)
+}
+
+func agreementTable(t *testing.T, name string, fs map[string]pair, ms map[string]model, counts map[string]int) (equal, values, errorRows int) {
+	t.Helper()
+	table := read(t, name)
+	for i, row := range table.Rows {
+		field := func(key string) string { return row[table.Col(key)] }
+		n := func(key string) float64 { return number(t, field(key)) }
+		id := field("function")
+		f, ok := fs[id]
+		if !ok {
+			t.Fatalf("missing wrapper %s", id)
+		}
+		c, ok := ms[field("model")]
+		if !ok {
+			t.Fatalf("missing model %s", field("model"))
+		}
+		z, z2, oracle := arguments(t, table, row, name)
+		g, ge := f.goCall(&c, z, z2)
+		r, re := f.cgoCall(&c, z, z2)
+		counts[id]++
+		at := fmt.Sprintf("%s row %d %s %s", name, i, id, field("model"))
+		if errorKind(ge) != errorKind(re) {
+			t.Errorf("%s: Go %v, cgo %v", at, ge, re)
+		}
+		if field(oracle) == "-" {
+			errorRows++
+			if !errors.Is(ge, cosmo.ErrNoValue) || !errors.Is(re, cosmo.ErrNoValue) {
+				t.Errorf("%s: want NoValue: %v / %v", at, ge, re)
+			}
+			continue
+		}
+		if ge != nil || re != nil {
+			t.Errorf("%s: unexpected errors: %v / %v", at, ge, re)
+			continue
+		}
+		o, bound := n(oracle), n("k")*0x1p-52*n("scale")
+		if !(math.Abs(g-o) <= bound && math.Abs(r-o) <= bound && math.Abs(g-r) <= 2*bound) {
+			t.Errorf("%s: Go %g cgo %g oracle %g bound %g", at, g, r, o, bound)
+		}
+		values++
+		if math.Float64bits(g) == math.Float64bits(r) {
+			equal++
+		}
+	}
+	return equal, values, errorRows
 }
 
 func arguments(t *testing.T, table *fixture.Table, row []string, name string) (z, z2 float64, oracle string) {
