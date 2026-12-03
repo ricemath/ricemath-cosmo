@@ -55,10 +55,6 @@ fn narrow(x: f64) -> PyResult<f32> {
     Python::attach(|py| x.into_pyobject(py)?.extract::<f32>())
 }
 
-fn exact(x: f64) -> PyResult<f64> {
-    Ok(x)
-}
-
 /// A checked model: it keeps its inputs and the f64 build.
 #[pyclass(frozen, module = "ricemath_cosmo_pyo3")]
 #[derive(Debug)]
@@ -101,7 +97,7 @@ macro_rules! builder {
 }
 
 impl Cosmology {
-    builder!(build_f64, f64, exact);
+    builder!(build_f64, f64, Ok);
     builder!(build_f32, f32, narrow);
 
     pub(crate) fn f64(&self) -> &Core<f64> {
