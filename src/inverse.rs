@@ -262,9 +262,18 @@ mod tests {
     use super::solve_rising;
     use crate::{Error, Float};
 
+    fn bounded<T: Float, F: Fn(T) -> T>(f: F) -> impl Fn(T) -> Result<T, Error> {
+        let calls = core::cell::Cell::new(0);
+        move |z| {
+            calls.set(calls.get() + 1);
+            assert!(calls.get() <= 220, "solver must make progress");
+            Ok(f(z))
+        }
+    }
+
     #[test]
     fn rising_solver_roots_and_zero_boundary() {
-        let z = solve_rising(|z: f64| Ok(z * z + z), 6.0).unwrap();
+        let z = solve_rising(bounded(|z: f64| z * z + z), 6.0).unwrap();
         assert!(Float::abs(z - 2.0) <= 8.0 * f64::EPSILON);
         assert_eq!(solve_rising(|z: f64| Ok(z + 3.0), 3.0), Ok(0.0));
         assert!(matches!(
@@ -275,14 +284,14 @@ mod tests {
 
     #[test]
     fn rising_solver_search_limit() {
-        let z = solve_rising(|z: f64| Ok(z), 9e11).unwrap();
+        let z = solve_rising(bounded(|z: f64| z), 9e11).unwrap();
         assert!(Float::abs(z - 9e11) <= 4e-4);
         assert!(matches!(
-            solve_rising(|z: f64| Ok(z), 2e12),
+            solve_rising(bounded(|z: f64| z), 2e12),
             Err(Error::NoValue { .. })
         ));
         assert!(matches!(
-            solve_rising(|z: f64| Ok(z / (1.0 + z)), 2.0),
+            solve_rising(bounded(|z: f64| z / (1.0 + z)), 2.0),
             Err(Error::NoValue { .. })
         ));
     }
