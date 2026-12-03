@@ -4,3 +4,4 @@ I will make the smallest justified source change, preserve scalar result bits, a
 
 Inspection found the reported 150 versus 15 values are fixture row counts, not numerical errors; the retained tests remove that assumption. I am checking the batching loop for a justified source-level improvement that preserves all scalar operations.
 The retained batch and kernel suites pass (11 tests). The runtime already chunks arbitrary lengths correctly; I am documenting that product contract and adding a 150-lane executable API example rather than changing correct arithmetic.
+The 150-lane API doctest passes. Fixture integrity, specs, formatting, and clippy pass in the gate; arithmetic and fixture files remain unchanged, so scalar replay bits are preserved.
