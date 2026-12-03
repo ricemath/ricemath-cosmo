@@ -71,86 +71,48 @@ Each C<_f32> twin rounds inputs and results to single precision.
 
 Distances are Mpc, Hubble parameter is km/s/Mpc, critical density is kg/m^3.
 Other results are dimensionless. Growth requires Lambda, no radiation and positive matter.
+Inverse functions return redshift from Mpc (distance modulus: magnitudes).
+C<model> and C<model_f32> return hash references of C model values.
 
-=head2 model($c), model_f32($c)
+C<model($c)> and C<model_f32($c)>
 
-Returns a hash reference of C model values.
+C<omega_matter($c> and C<$z), omega_matter_f32($c, $z)>
 
-=head2 omega_matter($c, $z), omega_matter_f32($c, $z)
+C<omega_dark_energy($c> and C<$z), omega_dark_energy_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<omega_photon($c> and C<$z), omega_photon_f32($c, $z)>
 
-=head2 omega_dark_energy($c, $z), omega_dark_energy_f32($c, $z)
+C<omega_neutrino($c> and C<$z), omega_neutrino_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<omega_curvature($c> and C<$z), omega_curvature_f32($c, $z)>
 
-=head2 omega_photon($c, $z), omega_photon_f32($c, $z)
+C<critical_density($c> and C<$z), critical_density_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<dark_energy_density_scale($c> and C<$z), dark_energy_density_scale_f32($c, $z)>
 
-=head2 omega_neutrino($c, $z), omega_neutrino_f32($c, $z)
+C<dark_energy_w($c> and C<$z), dark_energy_w_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<growth_factor($c> and C<$z), growth_factor_f32($c, $z)>
 
-=head2 omega_curvature($c, $z), omega_curvature_f32($c, $z)
+C<growth_rate($c> and C<$z), growth_rate_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<comoving_distance($c> and C<$z), comoving_distance_f32($c, $z)>
 
-=head2 critical_density($c, $z), critical_density_f32($c, $z)
+C<luminosity_distance($c> and C<$z), luminosity_distance_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<angular_diameter_distance($c> and C<$z), angular_diameter_distance_f32($c, $z)>
 
-=head2 dark_energy_density_scale($c, $z), dark_energy_density_scale_f32($c, $z)
+C<e_function($c> and C<$z), e_function_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<inv_e_function($c> and C<$z), inv_e_function_f32($c, $z)>
 
-=head2 dark_energy_w($c, $z), dark_energy_w_f32($c, $z)
+C<hubble_parameter($c> and C<$z), hubble_parameter_f32($c, $z)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
+C<redshift_at_comoving_distance($c> and C<$value), redshift_at_comoving_distance_f32($c, $value)>
 
-=head2 growth_factor($c, $z), growth_factor_f32($c, $z)
+C<redshift_at_luminosity_distance($c> and C<$value), redshift_at_luminosity_distance_f32($c, $value)>
 
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 growth_rate($c, $z), growth_rate_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 comoving_distance($c, $z), comoving_distance_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 luminosity_distance($c, $z), luminosity_distance_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 angular_diameter_distance($c, $z), angular_diameter_distance_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 e_function($c, $z), e_function_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 inv_e_function($c, $z), inv_e_function_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 hubble_parameter($c, $z), hubble_parameter_f32($c, $z)
-
-Returns the corresponding Rust quantity at redshift C<z>.
-
-=head2 redshift_at_comoving_distance($c, $value), redshift_at_comoving_distance_f32($c, $value)
-
-Returns redshift from Mpc (distance modulus: magnitudes).
-
-=head2 redshift_at_luminosity_distance($c, $value), redshift_at_luminosity_distance_f32($c, $value)
-
-Returns redshift from Mpc (distance modulus: magnitudes).
-
-=head2 redshift_at_distance_modulus($c, $value), redshift_at_distance_modulus_f32($c, $value)
-
-Returns redshift from Mpc (distance modulus: magnitudes).
+C<redshift_at_distance_modulus($c> and C<$value), redshift_at_distance_modulus_f32($c, $value)>
 
 =head1 ERRORS
 
