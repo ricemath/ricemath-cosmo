@@ -44,7 +44,7 @@ def model_for(encoded: tuple[str, ...]) -> rp.Cosmology:
 
 def bits(value: float, precision: str) -> bytes:
     """Encode the actual precision, preserving signed zero."""
-    return struct.pack("<f" if precision == "f32" else "<d", float(value))
+    return struct.pack("<f" if precision == "f32" else "<d", value)
 
 
 def check_error(error: rp.CosmoError, status: int, name: str) -> None:
