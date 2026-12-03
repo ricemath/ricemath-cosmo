@@ -100,15 +100,21 @@ impl Table {
         self.columns
             .iter()
             .position(|c| c == column)
-            .unwrap_or_else(|| panic!("{}: no column {column}", self.name))
+            .unwrap_or_else(|| fail(&format!("{}: no column {column}", self.name)))
     }
+}
+
+/// Writes one line of a replay report to stderr.
+fn note(line: &str) {
+    use std::io::Write as _;
+    writeln!(std::io::stderr(), "{line}").ok();
 }
 
 /// A number field (`nan`, `inf`, `-inf` and shortest round-trip decimal text).
 pub(crate) fn num(field: &str) -> f64 {
     field
         .parse()
-        .unwrap_or_else(|e| panic!("bad number {field:?}: {e}"))
+        .unwrap_or_else(|e| fail(&format!("bad number {field:?}: {e}")))
 }
 
 /// An optional number field (`-` is none).
@@ -139,30 +145,30 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
 /// The model of one row of `models.tsv`, made by the constructor that the row names
 /// (`flat`: [`Cosmology::flat`]; `curved`: [`Cosmology::new`]).
 pub(crate) fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, Error> {
-    let g = |column: &str| T::from_f64(num(&r[t.col(column)]));
-    let dark_energy = match r[t.col("de")].as_str() {
+    let g = |column: &str| T::from_f64(num(fld(r, t.col(column))));
+    let dark_energy = match fld(r, t.col("de")) {
         "lambda" => DarkEnergy::Lambda,
         "w" => DarkEnergy::ConstantW { w: g("w0") },
         "w0wa" => DarkEnergy::W0Wa {
             w0: g("w0"),
             wa: g("wa"),
         },
-        other => panic!("{}: unknown dark energy {other}", t.name),
+        other => fail(&format!("{}: unknown dark energy {other}", t.name)),
     };
     let radiation = Radiation::new(g("t_cmb0"), g("n_eff"));
-    match r[t.col("kind")].as_str() {
+    match fld(r, t.col("kind")) {
         "flat" => Cosmology::flat(g("h0"), g("om0"), dark_energy, radiation),
         "curved" => Cosmology::new(g("h0"), g("om0"), g("ode0"), dark_energy, radiation),
-        other => panic!("{}: unknown kind {other}", t.name),
+        other => fail(&format!("{}: unknown kind {other}", t.name)),
     }
 }
 
 /// One good model of `models.tsv`.
 pub(crate) struct Model<T> {
-    pub id: String,
-    pub cosmology: Cosmology<T>,
+    pub(crate) id: String,
+    pub(crate) cosmology: Cosmology<T>,
     /// The id of the model that gives nearly the same values, and the band of the fixture.
-    pub twin: Option<(String, f64)>,
+    pub(crate) twin: Option<(String, f64)>,
 }
 
 /// The good models of `models.tsv` (the rows with no error), in the order of the file.
@@ -176,11 +182,12 @@ pub(crate) fn models<T: Float>() -> Vec<Model<T>> {
     );
     t.rows
         .iter()
-        .filter(|r| r[error] == "-")
+        .filter(|r| fld(r, error) == "-")
         .map(|r| Model {
-            id: r[id].clone(),
-            cosmology: build(&t, r).unwrap_or_else(|e| panic!("{}: model {}: {e}", t.name, r[id])),
-            twin: (r[twin] != "-").then(|| (r[twin].clone(), num(&r[band]))),
+            id: fld(r, id).to_string(),
+            cosmology: build(&t, r)
+                .unwrap_or_else(|e| fail(&format!("{}: model {}: {e}", t.name, fld(r, id)))),
+            twin: (fld(r, twin) != "-").then(|| (fld(r, twin).to_string(), num(fld(r, band)))),
         })
         .collect()
 }
@@ -189,17 +196,17 @@ pub(crate) fn models<T: Float>() -> Vec<Model<T>> {
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(crate) struct Report {
     /// The rows of the function.
-    pub rows: usize,
+    pub(crate) rows: usize,
     /// The rows that must give an error (`NoValue`, or the named `InvalidInput` of `models.tsv`).
-    pub error_rows: usize,
+    pub(crate) error_rows: usize,
     /// The rows with a route X value.
-    pub x_rows: usize,
+    pub(crate) x_rows: usize,
     /// The steps of the monotonic check.
-    pub mono_steps: usize,
+    pub(crate) mono_steps: usize,
     /// The rows compared with the twin model.
-    pub twin_rows: usize,
+    pub(crate) twin_rows: usize,
     /// The largest error of route O, in units of `eps * scale` of its row (the bound is `k`).
-    pub worst: f64,
+    pub(crate) worst: f64,
 }
 
 /// Replays `models.tsv` through `make` (a test gives [`build`]).
@@ -218,10 +225,10 @@ pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmolo
     let mut report = Report::default();
     let mut failures = Vec::new();
     for r in &t.rows {
-        let at = format!("{} {}", t.name, r[col("id")]);
+        let at = format!("{} {}", t.name, fld(r, col("id")));
         report.rows += 1;
         let got = make(&t, r);
-        let error = r[col("error")].as_str();
+        let error = fld(r, col("error"));
         if error != "-" {
             report.error_rows += 1;
             if !matches!(got, Err(Error::InvalidInput { name, .. }) if name == error) {
@@ -236,8 +243,8 @@ pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmolo
                 continue;
             }
         };
-        let k = num(&r[col("k")]);
-        let n = |c: &str| num(&r[col(c)]);
+        let k = num(fld(r, col("k")));
+        let n = |c: &str| num(fld(r, col(c)));
         let (om0, or0) = (n("om0"), n("ogamma0") + n("onu0"));
         let checks = [
             ("ogamma0", c.ogamma0(), n("ogamma0"), n("ogamma0")),
@@ -251,16 +258,16 @@ pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmolo
                 failures.push(format!("{at}: route O: {name} = {y:e}, oracle {o:e}"));
             }
         }
-        let flat = r[col("kind")] == "flat";
-        let same = |y: T, c: &str| y.to_f64() == T::from_f64(n(c)).to_f64();
+        let flat = fld(r, col("kind")) == "flat";
+        let same = |y: T, c: &str| exact(y.to_f64(), T::from_f64(n(c)).to_f64());
         let mut p = c.is_flat() == flat
             && same(c.h0(), "h0")
             && same(c.om0(), "om0")
             && same(c.radiation().t_cmb0, "t_cmb0")
             && same(c.radiation().n_eff, "n_eff")
-            && c.or0().to_f64() == (c.ogamma0() + c.onu0()).to_f64();
+            && exact(c.or0().to_f64(), (c.ogamma0() + c.onu0()).to_f64());
         p &= if flat {
-            c.ok0().to_f64() == 0.0
+            exact(c.ok0().to_f64(), 0.0)
         } else {
             same(c.ode0(), "ode0")
         };
@@ -271,7 +278,7 @@ pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmolo
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{}: {report:?}", t.name);
+    note(&format!("{}: {report:?}", t.name));
     report
 }
 
@@ -315,7 +322,7 @@ fn check_row<T: Float>(
     failures: &mut Vec<String>,
 ) -> Option<(f64, f64)> {
     report.rows += 1;
-    let Some(o) = opt(&r[c.o]) else {
+    let Some(o) = opt(fld(r, c.o)) else {
         report.error_rows += 1;
         if !matches!(got, Err(Error::NoValue { .. })) {
             failures.push(format!("{at}: expected NoValue, got {got:?}"));
@@ -329,8 +336,8 @@ fn check_row<T: Float>(
             return None;
         }
     };
-    let unit = eps::<T>() * num(&r[c.scale]);
-    let bound = num(&r[c.k]) * unit;
+    let unit = eps::<T>() * num(fld(r, c.scale));
+    let bound = num(fld(r, c.k)) * unit;
     if unit > 0.0 {
         report.worst = report.worst.max((y - o).abs() / unit);
     }
@@ -340,7 +347,7 @@ fn check_row<T: Float>(
             (y - o).abs()
         ));
     }
-    if let Some(x) = opt(&r[c.x]) {
+    if let Some(x) = opt(fld(r, c.x)) {
         report.x_rows += 1;
         if !within((y - x).abs(), bound + (x - o).abs()) {
             failures.push(format!("{at}: route X: got {y:e}, scipy {x:e}"));
@@ -392,7 +399,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut last: HashMap<&str, (f64, f64)> = HashMap::new();
-    for r in t.rows.iter().filter(|r| r[c.function] == function) {
+    for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
         assert!(
             r[c.z] != "-" && r[c.z2] == "-",
             "{function} is not a function of one redshift"
@@ -435,7 +442,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    note(&format!("{} {function}: {report:?}", t.name));
     report
 }
 
@@ -451,7 +458,7 @@ pub(crate) fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
     let by_id: HashMap<&str, &Model<T>> = models.iter().map(|m| (m.id.as_str(), m)).collect();
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| r[c.function] == function) {
+    for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
         assert!(
             r[c.z] == "-" && r[c.z2] == "-",
             "{function} is not a function of the model only"
@@ -463,7 +470,7 @@ pub(crate) fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
     }
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    note(&format!("{} {function}: {report:?}", t.name));
     report
 }
 
@@ -484,7 +491,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
     let by_id: HashMap<&str, &Model<T>> = models.iter().map(|m| (m.id.as_str(), m)).collect();
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for r in t.rows.iter().filter(|r| r[c.function] == function) {
+    for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
         assert!(
             r[c.z] != "-" && r[c.z2] != "-",
             "{function} is not a function of two redshifts"
@@ -526,7 +533,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    note(&format!("{} {function}: {report:?}", t.name));
     report
 }
 
@@ -592,6 +599,6 @@ pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T
         }
     }
     finish(&t.name, &failures);
-    eprintln!("{} {function}: {report:?}", t.name);
+    note(&format!("{} {function}: {report:?}", t.name));
     report
 }
