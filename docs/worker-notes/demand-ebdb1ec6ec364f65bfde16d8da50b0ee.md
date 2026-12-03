@@ -10,3 +10,4 @@ The full gate remains in progress. The launcher captured the one-line gate fix i
 The full gate is still active; no further code changes are needed after the focused suite passed. Waiting for its final exit status before handing off.
 The gate stopped at Go staticcheck because its default cache is outside writable roots (read-only filesystem). Rerunning the same gate with XDG_CACHE_HOME under /tmp; no repository change is required for this environment issue.
 - 2026-12-03T06:16:17Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ebdb1ec6ec364f65bfde16d8da50b0ee.md, go/cgo/cosmocgo.go, go/cgo/cosmocgo_test.go, go/cgo/doc.go, tools/gate.sh.
+The gate rerun passed Rust tests, no_std host tests, docs, and C checks; it reached Go static analysis using the writable temporary cache. Optional cross targets are skipped by the existing gate when unavailable.
