@@ -620,7 +620,13 @@ fn reject<T: Abi>(id: &str, fun: &str, status: i32, out: T, want: &'static str, 
     assert_eq!(out.bits(), marker.bits(), "{id} {fun} wrote out");
 }
 
-fn reject_between<T: Abi>(id: &str, p: &RmCosmoParams<T>, between: Two<T>, marker: T) {
+fn reject_between<T: Abi>(
+    id: &str,
+    p: &RmCosmoParams<T>,
+    c: &Cosmology<T>,
+    between: Two<T>,
+    marker: T,
+) {
     let cases = [
         (T::from_f64(-1.0), T::ONE, "z1"),
         (T::from_f64(2.0), T::ONE, "z2"),
@@ -629,7 +635,7 @@ fn reject_between<T: Abi>(id: &str, p: &RmCosmoParams<T>, between: Two<T>, marke
         let mut out = marker;
         let (status, detail) = apply_two(between, p, z1, z2, &mut out);
         check_detail(
-            &ricemath_cosmo::comoving_distance_between(&build(p).expect("valid model"), z1, z2),
+            &ricemath_cosmo::comoving_distance_between(c, z1, z2),
             "comoving_distance_between",
             detail,
         );
@@ -662,7 +668,7 @@ fn check_names<T: Abi>(
                 reject(id, name, status, out, "z", marker);
             }
         }
-        reject_between(id, p, between, marker);
+        reject_between(id, p, c, between, marker);
         for value in values {
             for f in inv {
                 let mut out = marker;
