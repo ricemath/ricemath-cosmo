@@ -2,3 +2,5 @@ Add focused tests for the listed integration, time, volume, model and density mu
 Keep production code unchanged; classify equivalent mutations from code facts.
 Run focused tests, mutation checks if available, and the declared project gate.
 CodeGraph has no indexed Rust symbols; read the named source files directly. Mutation baseline started with two workers to obey the CPU limit.
+Added exact stack-capacity, translated endpoint, nonfinite-rule, early-equation-of-state and radiation tests; focused tests are running.
+Focused tests pass. Added exact zero-expansion density and private distance-integrand boundaries; replacing the slow full-suite mutation invocation with focused test targets.
