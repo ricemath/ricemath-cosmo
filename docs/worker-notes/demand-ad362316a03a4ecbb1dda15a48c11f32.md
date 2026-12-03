@@ -19,3 +19,4 @@ Broad reduced-coverage run confirmed the listed /= timeout before cancellation; 
 Final focused run passes: 39 library tests and three integration tests in 0.21 seconds. Gate passed no_std and docs and is checking cross-target builds.
 Gate passed cross-target Rust and C smoke tests; waiting for WebAssembly and other binding checks. The final patch remains below 400 added lines.
 Gate failed only because staticcheck tried to write its read-only home cache; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside ignored target.
+Started a final filter containing exactly the 23 packet mutations, including the finite-rule OR mutation; gate retry uses writable tool caches.
