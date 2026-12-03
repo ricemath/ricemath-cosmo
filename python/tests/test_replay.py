@@ -124,7 +124,7 @@ def test_fixture_replay() -> None:
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
-    required = {name for name in rc.__all__ if inspect.isfunction(getattr(rc, name))}
+    required = {name for name in vars(rc)["__all__"] if inspect.isfunction(getattr(rc, name))}
     assert required <= seen, f"missing C-backed public functions: {sorted(required - seen)}"
     print(
         f"Python replay: {end} rows with equal bits "
