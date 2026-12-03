@@ -282,7 +282,7 @@ fn code_decodes_after_origin_thread_ends() -> Result<(), String> {
     let code = std::thread::spawn(|| {
         let mut out = -1.0;
         // SAFETY: a null params pointer is supported and out is live.
-        unsafe { rm_cosmo_age(core::ptr::null(), 0.0, &raw mut out, ptr::null_mut()) }
+        unsafe { rm_cosmo_age(ptr::null(), 0.0, &raw mut out, ptr::null_mut()) }
     })
     .join()
     .map_err(|_| "thread panicked".to_string())?;
