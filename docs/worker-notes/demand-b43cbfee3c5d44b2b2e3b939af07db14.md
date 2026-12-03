@@ -8,3 +8,4 @@ The 150-lane API doctest passes. Fixture integrity, specs, formatting, and clipp
 The gate is running workspace tests after passing the C, JavaScript, Python, and shell lint stages. No numerical input failed, so there is no oracle problem row or tolerance to change.
 Workspace fixture replay and batch tests pass so far. The source change is limited to the documented batch-length contract and its executable example; the gate continues through the remaining bindings and no_std checks.
 - 2026-12-03T15:50:13Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-b43cbfee3c5d44b2b2e3b939af07db14.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t, src/batch.rs.
+Native and no_std suites pass; the validation report matches exactly. Forced-scalar batch tests pass, ARM64 lint/build passes, and ARM64 emulated tests are running.
