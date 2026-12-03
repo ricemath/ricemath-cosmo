@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"reflect"
 	"testing"
 
 	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
@@ -17,40 +18,38 @@ type (
 	pair     struct{ goCall, cgoCall function }
 )
 
-func functions() map[string]pair {
-	return map[string]pair{
-		"e_function":                        {func(c *model, z, _ float64) (float64, error) { return cosmo.EFunction(c, z) }, func(c *model, z, _ float64) (float64, error) { return EFunction(c, z) }},
-		"inv_e_function":                    {func(c *model, z, _ float64) (float64, error) { return cosmo.InvEFunction(c, z) }, func(c *model, z, _ float64) (float64, error) { return InvEFunction(c, z) }},
-		"hubble_parameter":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.HubbleParameter(c, z) }, func(c *model, z, _ float64) (float64, error) { return HubbleParameter(c, z) }},
-		"critical_density":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.CriticalDensity(c, z) }, func(c *model, z, _ float64) (float64, error) { return CriticalDensity(c, z) }},
-		"dark_energy_density_scale":         {func(c *model, z, _ float64) (float64, error) { return cosmo.DarkEnergyDensityScale(c, z) }, func(c *model, z, _ float64) (float64, error) { return DarkEnergyDensityScale(c, z) }},
-		"dark_energy_w":                     {func(c *model, z, _ float64) (float64, error) { return cosmo.DarkEnergyW(c, z) }, func(c *model, z, _ float64) (float64, error) { return DarkEnergyW(c, z) }},
-		"omega_curvature":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaCurvature(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaCurvature(c, z) }},
-		"omega_dark_energy":                 {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaDarkEnergy(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaDarkEnergy(c, z) }},
-		"omega_matter":                      {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaMatter(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaMatter(c, z) }},
-		"omega_neutrino":                    {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaNeutrino(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaNeutrino(c, z) }},
-		"omega_photon":                      {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaPhoton(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaPhoton(c, z) }},
-		"angular_diameter_distance":         {func(c *model, z, _ float64) (float64, error) { return cosmo.AngularDiameterDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return AngularDiameterDistance(c, z) }},
-		"comoving_distance":                 {func(c *model, z, _ float64) (float64, error) { return cosmo.ComovingDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return ComovingDistance(c, z) }},
-		"luminosity_distance":               {func(c *model, z, _ float64) (float64, error) { return cosmo.LuminosityDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return LuminosityDistance(c, z) }},
-		"angular_diameter_distance_between": {cosmo.AngularDiameterDistanceBetween[float64], AngularDiameterDistanceBetween},
-		"comoving_distance_between":         {cosmo.ComovingDistanceBetween[float64], ComovingDistanceBetween},
-		"hubble_distance":                   {func(c *model, _, _ float64) (float64, error) { return cosmo.HubbleDistance(c), nil }, func(c *model, _, _ float64) (float64, error) { return HubbleDistance(c) }},
-		"transverse_comoving_distance":      {func(c *model, z, _ float64) (float64, error) { return cosmo.TransverseComovingDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return TransverseComovingDistance(c, z) }},
-		"age":                               {func(c *model, z, _ float64) (float64, error) { return cosmo.Age(c, z) }, func(c *model, z, _ float64) (float64, error) { return Age(c, z) }},
-		"hubble_time":                       {func(c *model, _, _ float64) (float64, error) { return cosmo.HubbleTime(c), nil }, func(c *model, _, _ float64) (float64, error) { return HubbleTime(c) }},
-		"lookback_time":                     {func(c *model, z, _ float64) (float64, error) { return cosmo.LookbackTime(c, z) }, func(c *model, z, _ float64) (float64, error) { return LookbackTime(c, z) }},
-		"comoving_kpc_per_arcmin":           {func(c *model, z, _ float64) (float64, error) { return cosmo.ComovingKpcPerArcmin(c, z) }, func(c *model, z, _ float64) (float64, error) { return ComovingKpcPerArcmin(c, z) }},
-		"distance_modulus":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.DistanceModulus(c, z) }, func(c *model, z, _ float64) (float64, error) { return DistanceModulus(c, z) }},
-		"proper_kpc_per_arcmin":             {func(c *model, z, _ float64) (float64, error) { return cosmo.ProperKpcPerArcmin(c, z) }, func(c *model, z, _ float64) (float64, error) { return ProperKpcPerArcmin(c, z) }},
-		"comoving_volume":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.ComovingVolume(c, z) }, func(c *model, z, _ float64) (float64, error) { return ComovingVolume(c, z) }},
-		"differential_comoving_volume":      {func(c *model, z, _ float64) (float64, error) { return cosmo.DifferentialComovingVolume(c, z) }, func(c *model, z, _ float64) (float64, error) { return DifferentialComovingVolume(c, z) }},
-		"redshift_at_comoving_distance":     {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtComovingDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtComovingDistance(c, z) }},
-		"redshift_at_luminosity_distance":   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtLuminosityDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtLuminosityDistance(c, z) }},
-		"redshift_at_distance_modulus":      {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtDistanceModulus(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtDistanceModulus(c, z) }},
-		"redshift_at_lookback_time":         {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtLookbackTime(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtLookbackTime(c, z) }},
-		"redshift_at_age":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtAge(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtAge(c, z) }},
-	}
+var functions = map[string]pair{
+	"e_function":                        {func(c *model, z, _ float64) (float64, error) { return cosmo.EFunction(c, z) }, func(c *model, z, _ float64) (float64, error) { return EFunction(c, z) }},
+	"inv_e_function":                    {func(c *model, z, _ float64) (float64, error) { return cosmo.InvEFunction(c, z) }, func(c *model, z, _ float64) (float64, error) { return InvEFunction(c, z) }},
+	"hubble_parameter":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.HubbleParameter(c, z) }, func(c *model, z, _ float64) (float64, error) { return HubbleParameter(c, z) }},
+	"critical_density":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.CriticalDensity(c, z) }, func(c *model, z, _ float64) (float64, error) { return CriticalDensity(c, z) }},
+	"dark_energy_density_scale":         {func(c *model, z, _ float64) (float64, error) { return cosmo.DarkEnergyDensityScale(c, z) }, func(c *model, z, _ float64) (float64, error) { return DarkEnergyDensityScale(c, z) }},
+	"dark_energy_w":                     {func(c *model, z, _ float64) (float64, error) { return cosmo.DarkEnergyW(c, z) }, func(c *model, z, _ float64) (float64, error) { return DarkEnergyW(c, z) }},
+	"omega_curvature":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaCurvature(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaCurvature(c, z) }},
+	"omega_dark_energy":                 {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaDarkEnergy(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaDarkEnergy(c, z) }},
+	"omega_matter":                      {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaMatter(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaMatter(c, z) }},
+	"omega_neutrino":                    {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaNeutrino(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaNeutrino(c, z) }},
+	"omega_photon":                      {func(c *model, z, _ float64) (float64, error) { return cosmo.OmegaPhoton(c, z) }, func(c *model, z, _ float64) (float64, error) { return OmegaPhoton(c, z) }},
+	"angular_diameter_distance":         {func(c *model, z, _ float64) (float64, error) { return cosmo.AngularDiameterDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return AngularDiameterDistance(c, z) }},
+	"comoving_distance":                 {func(c *model, z, _ float64) (float64, error) { return cosmo.ComovingDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return ComovingDistance(c, z) }},
+	"luminosity_distance":               {func(c *model, z, _ float64) (float64, error) { return cosmo.LuminosityDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return LuminosityDistance(c, z) }},
+	"angular_diameter_distance_between": {cosmo.AngularDiameterDistanceBetween[float64], AngularDiameterDistanceBetween},
+	"comoving_distance_between":         {cosmo.ComovingDistanceBetween[float64], ComovingDistanceBetween},
+	"hubble_distance":                   {func(c *model, _, _ float64) (float64, error) { return cosmo.HubbleDistance(c), nil }, func(c *model, _, _ float64) (float64, error) { return HubbleDistance(c) }},
+	"transverse_comoving_distance":      {func(c *model, z, _ float64) (float64, error) { return cosmo.TransverseComovingDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return TransverseComovingDistance(c, z) }},
+	"age":                               {func(c *model, z, _ float64) (float64, error) { return cosmo.Age(c, z) }, func(c *model, z, _ float64) (float64, error) { return Age(c, z) }},
+	"hubble_time":                       {func(c *model, _, _ float64) (float64, error) { return cosmo.HubbleTime(c), nil }, func(c *model, _, _ float64) (float64, error) { return HubbleTime(c) }},
+	"lookback_time":                     {func(c *model, z, _ float64) (float64, error) { return cosmo.LookbackTime(c, z) }, func(c *model, z, _ float64) (float64, error) { return LookbackTime(c, z) }},
+	"comoving_kpc_per_arcmin":           {func(c *model, z, _ float64) (float64, error) { return cosmo.ComovingKpcPerArcmin(c, z) }, func(c *model, z, _ float64) (float64, error) { return ComovingKpcPerArcmin(c, z) }},
+	"distance_modulus":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.DistanceModulus(c, z) }, func(c *model, z, _ float64) (float64, error) { return DistanceModulus(c, z) }},
+	"proper_kpc_per_arcmin":             {func(c *model, z, _ float64) (float64, error) { return cosmo.ProperKpcPerArcmin(c, z) }, func(c *model, z, _ float64) (float64, error) { return ProperKpcPerArcmin(c, z) }},
+	"comoving_volume":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.ComovingVolume(c, z) }, func(c *model, z, _ float64) (float64, error) { return ComovingVolume(c, z) }},
+	"differential_comoving_volume":      {func(c *model, z, _ float64) (float64, error) { return cosmo.DifferentialComovingVolume(c, z) }, func(c *model, z, _ float64) (float64, error) { return DifferentialComovingVolume(c, z) }},
+	"redshift_at_comoving_distance":     {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtComovingDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtComovingDistance(c, z) }},
+	"redshift_at_luminosity_distance":   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtLuminosityDistance(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtLuminosityDistance(c, z) }},
+	"redshift_at_distance_modulus":      {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtDistanceModulus(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtDistanceModulus(c, z) }},
+	"redshift_at_lookback_time":         {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtLookbackTime(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtLookbackTime(c, z) }},
+	"redshift_at_age":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtAge(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtAge(c, z) }},
 }
 
 // rows centralizes fixture parsing for model construction and both replay tables.
@@ -106,20 +105,13 @@ func models(t *testing.T) map[string]model {
 // Given all fixture rows, when both packages run, then all 31 functions meet
 // their oracle bounds, agree on error kinds, and differ by at most twice the bound.
 func TestFixtureAgreement(t *testing.T) {
-	fs, ms := functions(), models(t)
+	fs, ms := functions, models(t)
 	counts := make(map[string]int)
 	equal, values, errorRows := 0, 0, 0
 	for _, name := range []string{"values", "inverse"} {
 		rows(t, name, func(field func(string) string, n func(string) float64) {
 			id := field("function")
-			f, ok := fs[id]
-			if !ok {
-				t.Fatalf("missing wrapper %s", id)
-			}
-			c, ok := ms[field("model")]
-			if !ok {
-				t.Fatalf("missing model %s", field("model"))
-			}
+			f, c := fs[id], ms[field("model")]
 			z, z2, oracle := n("z"), float64(0), "o"
 			if name == "inverse" {
 				z, oracle = n("value"), "z"
@@ -173,19 +165,13 @@ func TestConcurrentDetails(t *testing.T) {
 			}
 			for j := 0; j < 100; j++ {
 				got, err := age(p, z)
-				var bad, wantBad *cosmo.InvalidInputError
-				switch {
-				case errors.As(expected, &wantBad):
-					if !errors.As(err, &bad) || *bad != *wantBad {
-						t.Fatalf("got %v; want %v", err, expected)
-					}
-				case expected != nil:
-					if !errors.Is(err, cosmo.ErrNoValue) {
-						t.Fatalf("got %v; want %v", err, expected)
-					}
-				default:
-					if err != nil || !(math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)) {
-						t.Fatalf("got %g %v; want %g", got, err, want)
+				if !reflect.DeepEqual(err, expected) || (err == nil && !(math.Abs(got-want) <= 128*0x1p-52*math.Abs(want))) {
+					t.Fatalf("got %g %v; want %g %v", got, err, want, expected)
+				}
+				if i%4 == 1 {
+					var bad *cosmo.InvalidInputError
+					if !errors.As(err, &bad) || bad.Name != "h0" {
+						t.Fatalf("invalid model: %v", err)
 					}
 				}
 			}
