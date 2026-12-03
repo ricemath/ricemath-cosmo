@@ -8,3 +8,4 @@ Added equal-endpoint and sound-horizon edge checks; 175 part-3 assertions pass. 
 Final part-3 test has 175 passing assertions; perlcritic, perltidy, POD and diff whitespace checks pass. Gate passed workspace tests and is checking no_std.
 Gate passed no_std tests, rustdoc, microcontroller build and scalar SIMD tests; checking aarch64 and binding suites next.
 Gate passed aarch64, 354 C smoke checks and 17452 WASM fixture rows; staticcheck failed on read-only home cache. Rerunning with checkout-local caches.
+Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
