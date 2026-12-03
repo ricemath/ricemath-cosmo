@@ -391,7 +391,7 @@ mod tests {
                 calls.set(calls.get() + 1);
                 if z == 0.0 {
                     Ok(0.0)
-                } else if z == 1.0 {
+                } else if z.to_bits() == 1.0_f64.to_bits() {
                     Ok(2.0)
                 } else {
                     assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
@@ -433,7 +433,7 @@ mod tests {
                 calls.set(calls.get() + 1);
                 if z == 0.0 {
                     Ok(-9_007_199_254_740_992.0)
-                } else if z == 1.0 {
+                } else if z.to_bits() == 1.0_f64.to_bits() {
                     Ok(1.0)
                 } else {
                     assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
