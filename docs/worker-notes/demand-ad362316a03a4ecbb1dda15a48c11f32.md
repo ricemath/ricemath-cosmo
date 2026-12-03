@@ -17,3 +17,5 @@ Gate passed the workspace tests and validation report; no_std tests are running.
 Stopped the broad run with reduced test coverage: it would not establish full-suite mutation status. The 23 packet cases remain covered by the completed targeted run; full-suite mutation attempts are recorded as incomplete.
 Broad reduced-coverage run confirmed the listed /= timeout before cancellation; it reported no extra MISSED cases. All production differences remain inside existing test modules.
 Final focused run passes: 39 library tests and three integration tests in 0.21 seconds. Gate passed no_std and docs and is checking cross-target builds.
+Gate passed cross-target Rust and C smoke tests; waiting for WebAssembly and other binding checks. The final patch remains below 400 added lines.
+Gate failed only because staticcheck tried to write its read-only home cache; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside ignored target.
