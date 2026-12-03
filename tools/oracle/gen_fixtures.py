@@ -60,10 +60,15 @@ def refresh_source_hashes() -> None:
     print("fixture source hashes refreshed; fixture and node bytes unchanged")
 
 
+def _absolute_path(path: str | Path) -> Path:
+    # Match abspath's lexical normalization without resolving symbolic links.
+    return Path(os.path.normpath(Path(path).absolute()))
+
+
 def refuse_fixture_dir(root: str | Path, out: str | Path) -> None:
     """Reject a dense output directory within the checked-in fixtures."""
-    fix = str(Path(str(Path(root).absolute())) / "tests" / "fixtures")
-    dest = str(Path(str(Path(out).absolute())))
+    fix = str(_absolute_path(root) / "tests" / "fixtures")
+    dest = str(_absolute_path(out))
     if dest == fix or dest.startswith(fix + os.sep):
         msg = "refusing to write a dense grid over tests/fixtures/"
         raise SystemExit(msg)
@@ -105,7 +110,7 @@ def early_density_guard(argv: Sequence[str]) -> None:
     if out is None:
         msg = "--out is required when --density is greater than 1"
         raise SystemExit(msg)
-    root = str(Path(__file__).absolute().parents[2])
+    root = str(_absolute_path(__file__).parents[2])
     refuse_fixture_dir(root, out)
 
 
@@ -116,7 +121,7 @@ if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
 if __name__ == "__main__":
     early_density_guard(sys.argv)
 
-sys.path.insert(0, str(Path(__file__).absolute().parent))
+sys.path.insert(0, str(_absolute_path(__file__).parent))
 
 mirror = importlib.import_module("mirror")
 models = importlib.import_module("models")
@@ -1033,7 +1038,7 @@ def main() -> None:
     if args.density < 1:
         msg = "--density must be an integer >= 1"
         raise SystemExit(msg)
-    here = str(Path(__file__).absolute().parent)
+    here = str(_absolute_path(__file__).parent)
     root = str(Path(here).parent.parent)
     if args.density > 1:
         if args.out is None:
@@ -1147,7 +1152,7 @@ def main() -> None:
         if args.density != 1:
             fh.write(f"# density: {args.density}\n")
         fh.writelines(
-            f"{sha256(path)}  {n}  {os.path.relpath(str(Path(path).absolute()), root)}\n"
+            f"{sha256(path)}  {n}  {os.path.relpath(str(_absolute_path(path)), root)}\n"
             for path, n in tracked
         )
 
