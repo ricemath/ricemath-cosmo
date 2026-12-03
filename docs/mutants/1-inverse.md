@@ -17,7 +17,7 @@ including the documented choice of the lower endpoint when residual magnitudes t
 | 72:21 | `-` to `+`, `/` (2) | `mutation_exact_roots_and_work` detects changed initial residuals through root bounds and callback counts. |
 | 74:14 | `<` to `<=` (1) | `mutation_exact_bracket_endpoint` requires exactly two evaluations for target 1. |
 | 82:37 | `+` to `*` (1) | `mutation_exact_roots_and_work` requires the specified bracket endpoint 7 with three evaluations. |
-| 92:15 | `-` to `+`, `/` (2) | `mutation_exact_roots_and_work` detects the changed logarithmic bracket width. |
+| 92:15 | `-` to `+`, `/` (2) | `mutation_exact_roots_and_work` detects the changed bracket-width stopping condition through roots and callback counts. |
 | 93:35 | `<=` to `>` (1) | `mutation_narrow_bracket_residual_tie` requires the lower endpoint bits for equal residual magnitudes. |
 | 98:28,31,41 | `*` to `+`, `/`; delete unary `-`; denominator `-` to `+`, `/` (5) | `mutation_first_secant_and_residual` checks the half-log root and exactly three evaluations. |
 | 100:26,30 | `%` to `+`, `/`; `!=` to `==` (3) | `mutation_exact_roots_and_work` checks evaluation counts across periodic bisection steps. |
@@ -31,7 +31,10 @@ including the documented choice of the lower endpoint when residual magnitudes t
 
 Timeout audit: the refinement loop has a 200-step limit; the preceding bracketing
 `while` loop has **no iteration limit**. Its only internal exit is `hi == limit`.
-The callback budget in `mutation_exact_roots_and_work` catches stalled growth quickly.
+The callback budgets in `mutation_bracket_limit_and_work` and
+`mutation_exact_roots_and_work` catch stalled growth quickly. The former checks both
+`f32` and `f64`: an identity callback reaches the exact cap in 22 evaluations,
+returns that endpoint for a target at the cap, and reports `NoValue` above it.
 
 | Location | Timeout mutation | Does an iteration limit stop it? |
 | --- | --- | --- |
