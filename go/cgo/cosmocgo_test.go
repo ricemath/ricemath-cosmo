@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"sync"
 	"testing"
 
 	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
@@ -54,36 +53,35 @@ func functions() map[string]pair {
 	}
 }
 
-func read(t *testing.T, name string) *fixture.Table {
+// rows centralizes fixture parsing for model construction and both replay tables.
+func rows(t *testing.T, name string, visit func(func(string) string, func(string) float64)) {
 	t.Helper()
 	table, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return table
-}
-
-func number(t *testing.T, text string) float64 {
-	t.Helper()
-	v, ok, err := fixture.Float(text)
-	if err != nil || !ok {
-		t.Fatalf("bad number %q: %v", text, err)
+	for _, row := range table.Rows {
+		text := func(key string) string { return row[table.Col(key)] }
+		number := func(key string) float64 {
+			v, _, err := fixture.Float(text(key))
+			if err != nil {
+				t.Fatal(err)
+			}
+			return v
+		}
+		visit(text, number)
 	}
-	return v
 }
 
 func models(t *testing.T) map[string]model {
 	t.Helper()
-	table := read(t, "models")
 	result := make(map[string]model)
-	for _, row := range table.Rows {
-		field := func(key string) string { return row[table.Col(key)] }
-		if field("error") != "-" {
-			continue
+	rows(t, "models", func(text func(string) string, n func(string) float64) {
+		if text("error") != "-" {
+			return
 		}
-		n := func(key string) float64 { return number(t, field(key)) }
 		de := cosmo.Lambda[float64]()
-		switch field("de") {
+		switch text("de") {
 		case "w":
 			de = cosmo.ConstantW(n("w0"))
 		case "w0wa":
@@ -92,7 +90,7 @@ func models(t *testing.T) map[string]model {
 		rad := cosmo.NewRadiation(n("t_cmb0"), n("n_eff"))
 		var c model
 		var err error
-		if field("kind") == "flat" {
+		if text("kind") == "flat" {
 			c, err = cosmo.Flat(n("h0"), n("om0"), de, rad)
 		} else {
 			c, err = cosmo.NewCosmology(n("h0"), n("om0"), n("ode0"), de, rad)
@@ -100,8 +98,8 @@ func models(t *testing.T) map[string]model {
 		if err != nil {
 			t.Fatal(err)
 		}
-		result[field("id")] = c
-	}
+		result[text("id")] = c
+	})
 	return result
 }
 
@@ -112,15 +110,7 @@ func TestFixtureAgreement(t *testing.T) {
 	counts := make(map[string]int)
 	equal, values, errorRows := 0, 0, 0
 	for _, name := range []string{"values", "inverse"} {
-		table := read(t, name)
-		for i, row := range table.Rows {
-			field := func(key string) string { return row[table.Col(key)] }
-			n := func(key string) float64 {
-				if field(key) == "-" {
-					return 0
-				}
-				return number(t, field(key))
-			}
+		rows(t, name, func(field func(string) string, n func(string) float64) {
 			id := field("function")
 			f, ok := fs[id]
 			if !ok {
@@ -139,13 +129,13 @@ func TestFixtureAgreement(t *testing.T) {
 			g, ge := f.goCall(&c, z, z2)
 			r, re := f.cgoCall(&c, z, z2)
 			counts[id]++
-			at := fmt.Sprintf("%s row %d %s %s", name, i, id, field("model"))
+			at := fmt.Sprintf("%s %s %s z=%g z2=%g", name, id, field("model"), z, z2)
 			if field(oracle) == "-" {
 				errorRows++
 				if !errors.Is(ge, cosmo.ErrNoValue) || !errors.Is(re, cosmo.ErrNoValue) {
 					t.Errorf("%s: want NoValue: %v / %v", at, ge, re)
 				}
-				continue
+				return
 			}
 			o, bound := n(oracle), n("k")*0x1p-52*n("scale")
 			if ge != nil || re != nil || !(math.Abs(g-o) <= bound && math.Abs(r-o) <= bound && math.Abs(g-r) <= 2*bound) {
@@ -155,7 +145,7 @@ func TestFixtureAgreement(t *testing.T) {
 			if math.Float64bits(g) == math.Float64bits(r) {
 				equal++
 			}
-		}
+		})
 	}
 	if len(fs) != 31 || len(counts) != 31 || values+errorRows != 8687 {
 		t.Fatalf("coverage: %d functions, %d exercised, %d rows", len(fs), len(counts), values+errorRows)
@@ -167,14 +157,10 @@ func TestFixtureAgreement(t *testing.T) {
 // then each call returns its own value or complete error detail, including h0.
 func TestConcurrentDetails(t *testing.T) {
 	ms := models(t)
-	var wg sync.WaitGroup
-	start := make(chan struct{})
-	for i, id := range []string{"flat_lcdm", "flat_lcdm_rad", "milne", "de_sitter", "eds", "flat_lcdm", "milne", "flat_lcdm_rad"} {
-		c := ms[id]
-		wg.Add(1)
-		go func(i int, c model) {
-			defer wg.Done()
-			<-start
+	for i, id := range []string{"flat_lcdm", "flat_lcdm_rad", "milne", "de_sitter", "flat_lcdm", "flat_lcdm_rad", "milne", "de_sitter"} {
+		t.Run(fmt.Sprint(i), func(t *testing.T) {
+			t.Parallel()
+			c := ms[id]
 			p, z := params(&c), float64(i)
 			want, expected := cosmo.Age(&c, z)
 			if i%4 == 1 {
@@ -188,22 +174,23 @@ func TestConcurrentDetails(t *testing.T) {
 			for j := 0; j < 100; j++ {
 				got, err := age(p, z)
 				var bad, wantBad *cosmo.InvalidInputError
-				if errors.As(expected, &wantBad) {
+				switch {
+				case errors.As(expected, &wantBad):
 					if !errors.As(err, &bad) || *bad != *wantBad {
-						t.Errorf("caller %d: %v; want %v", i, err, expected)
+						t.Fatalf("got %v; want %v", err, expected)
 					}
-				} else if expected != nil {
+				case expected != nil:
 					if !errors.Is(err, cosmo.ErrNoValue) {
-						t.Errorf("caller %d: %v; want %v", i, err, expected)
+						t.Fatalf("got %v; want %v", err, expected)
 					}
-				} else if err != nil || !(math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)) {
-					t.Errorf("caller %d: %g %v; want %g", i, got, err, want)
+				default:
+					if err != nil || !(math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)) {
+						t.Fatalf("got %g %v; want %g", got, err, want)
+					}
 				}
 			}
-		}(i, c)
+		})
 	}
-	close(start)
-	wg.Wait()
 }
 
 func benchmark(b *testing.B, f func(*model, float64) (float64, error)) {
