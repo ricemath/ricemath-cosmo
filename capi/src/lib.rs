@@ -5,25 +5,9 @@
 //! result. A function returns a status code and writes its value through a pointer only when
 //! the status is [`RM_COSMO_OK`]. The returned code carries the error kind and argument position.
 
-#![expect(
-    clippy::indexing_slicing,
-    clippy::must_use_candidate,
-    clippy::std_instead_of_core,
-    clippy::unnecessary_wraps,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-#![cfg_attr(
-    test,
-    expect(
-        clippy::borrow_as_ptr,
-        trivial_casts,
-        unused_qualifications,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
-)]
-
 use core::ffi::{CStr, c_char};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 
 use ricemath_cosmo::{
     Cosmology, DarkEnergy, Error, Float, Radiation, VERSION, angular_diameter_distance,
@@ -104,6 +88,7 @@ pub struct Fault {
 
 impl Fault {
     /// Makes a fully initialized detail, truncating text at UTF-8 boundaries.
+    #[must_use]
     pub fn detail(&self) -> RmCosmoErrorDetail {
         fn copy(text: &str, target: &mut [c_char]) {
             let length = text
@@ -127,6 +112,7 @@ impl Fault {
 }
 
 /// Preserves the core field and reason alongside its C argument status code.
+#[must_use]
 pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
     let (field, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
@@ -231,6 +217,7 @@ pub fn build<T: Float>(p: &RmCosmoParams<T>) -> Result<Cosmology<T>, Error> {
 }
 
 /// The values of a model.
+#[must_use]
 pub fn model_of<T: Float>(c: &Cosmology<T>) -> RmCosmoModelValues<T> {
     RmCosmoModelValues {
         h0: c.h0(),
@@ -245,6 +232,7 @@ pub fn model_of<T: Float>(c: &Cosmology<T>) -> RmCosmoModelValues<T> {
 }
 
 /// The status code of a core error.
+#[must_use]
 pub fn error_status(e: &Error) -> i32 {
     match e {
         Error::InvalidInput { .. } => RM_COSMO_INVALID_INPUT,
@@ -331,11 +319,6 @@ unsafe fn finish(result: Result<(), Fault>, detail: *mut RmCosmoErrorDetail) -> 
 /// The output type of a function that gives one number.
 type Value<T> = T;
 
-/// [`model_of`] in the form of a core function.
-fn model_values<T: Float>(c: &Cosmology<T>) -> Result<RmCosmoModelValues<T>, Error> {
-    Ok(model_of(c))
-}
-
 /// Makes the `f64` and the `_f32` export of one function.
 macro_rules! export {
     ($name:ident | $name32:ident => $core:ident $args:tt -> $out:ident) => {
@@ -373,7 +356,8 @@ macro_rules! export {
     };
 }
 
-export!(rm_cosmo_model | rm_cosmo_model_f32 => model_values() -> RmCosmoModelValues);
+export!(@one rm_cosmo_model, f64, [|c| Ok(model_of(c))] () -> RmCosmoModelValues; "");
+export!(@one rm_cosmo_model_f32, f32, [|c| Ok(model_of(c))] () -> RmCosmoModelValues; "");
 export!(rm_cosmo_e_function | rm_cosmo_e_function_f32 => e_function(z) -> Value);
 export!(rm_cosmo_inv_e_function | rm_cosmo_inv_e_function_f32 => inv_e_function(z) -> Value);
 export!(rm_cosmo_hubble_parameter | rm_cosmo_hubble_parameter_f32 => hubble_parameter(z) -> Value);
@@ -408,18 +392,21 @@ export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_
 export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
 
 /// The kind carried by a return code.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_error_kind(code: i32) -> i32 {
     code & 255
 }
 
 /// The static name of the kind carried by a return code.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_error_kind_name(code: i32) -> *const c_char {
     rm_cosmo_status_name(rm_cosmo_error_kind(code))
 }
 
 /// The name of a status code, as a static text.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_status_name(status: i32) -> *const c_char {
     let name: &'static CStr = match status {
@@ -437,15 +424,19 @@ pub extern "C" fn rm_cosmo_status_name(status: i32) -> *const c_char {
 
 static VERSION_TEXT: [u8; VERSION.len() + 1] = const {
     let mut text = [0; VERSION.len() + 1];
-    let mut i = 0;
-    while i < VERSION.len() {
-        text[i] = VERSION.as_bytes()[i];
-        i += 1;
+    let mut input = VERSION.as_bytes();
+    let mut output: &mut [u8] = &mut text;
+    // Slice patterns copy each byte; the last byte of `text` stays 0.
+    while let ([byte, input_rest @ ..], [slot, output_rest @ ..]) = (input, output) {
+        *slot = *byte;
+        input = input_rest;
+        output = output_rest;
     }
     text
 };
 
 /// The version of the core crate, as a static text.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_version() -> *const c_char {
     VERSION_TEXT.as_ptr().cast()
@@ -530,9 +521,9 @@ mod tests {
                     let mut out: $t = -123.0;
                     let mut d = dirty_detail();
                     // SAFETY: params and out refer to separate live values.
-                    let result = unsafe { call(&P, &mut out, &["params", "out"], |_| panic!("test panic")) };
+                    let result = unsafe { call(core::ptr::from_ref(&P), core::ptr::from_mut(&mut out), &["params", "out"], |_| panic!("test panic")) };
                     // SAFETY: detail refers to a live local value.
-                    assert_eq!(unsafe { finish(result, &mut d) }, 5);
+                    assert_eq!(unsafe { finish(result, core::ptr::from_mut(&mut d)) }, 5);
                     check_detail(&d, 5, "", "the library had an internal error");
                     assert_eq!(out, -123.0);
                 }
@@ -788,8 +779,9 @@ mod tests {
                     let c = build(&P).unwrap();
                     let mut out: $t = -123.0;
                     let bad = RmCosmoParams { h0: 0.0, ..P };
+                    let modulus: unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t, *mut RmCosmoErrorDetail) -> i32 = $modulus;
                     let cases = [
-                        ($modulus as unsafe extern "C" fn(_, $t, _, _) -> i32, 0.0,
+                        (modulus, 0.0,
                             scale::distance_modulus(&c, 0.0).unwrap_err()),
                         ($age, <$t>::NAN, inverse_time::redshift_at_age(&c, <$t>::NAN).unwrap_err()),
                     ];
@@ -851,11 +843,11 @@ mod tests {
             rm_cosmo_comoving_distance_between => transverse::comoving_distance_between,
             rm_cosmo_angular_diameter_distance_between => transverse::angular_diameter_distance_between];
         inverse: [
-            rm_cosmo_redshift_at_comoving_distance => inverse::redshift_at_comoving_distance, ricemath_cosmo::distance::comoving_distance,
-            rm_cosmo_redshift_at_luminosity_distance => inverse::redshift_at_luminosity_distance, ricemath_cosmo::distance::luminosity_distance,
-            rm_cosmo_redshift_at_distance_modulus => inverse::redshift_at_distance_modulus, ricemath_cosmo::scale::distance_modulus,
-            rm_cosmo_redshift_at_lookback_time => inverse_time::redshift_at_lookback_time, ricemath_cosmo::time::lookback_time,
-            rm_cosmo_redshift_at_age => inverse_time::redshift_at_age, ricemath_cosmo::time::age];
+            rm_cosmo_redshift_at_comoving_distance => inverse::redshift_at_comoving_distance, comoving_distance,
+            rm_cosmo_redshift_at_luminosity_distance => inverse::redshift_at_luminosity_distance, luminosity_distance,
+            rm_cosmo_redshift_at_distance_modulus => inverse::redshift_at_distance_modulus, scale::distance_modulus,
+            rm_cosmo_redshift_at_lookback_time => inverse_time::redshift_at_lookback_time, time::lookback_time,
+            rm_cosmo_redshift_at_age => inverse_time::redshift_at_age, time::age];
         errors: rm_cosmo_distance_modulus, rm_cosmo_comoving_distance_between, rm_cosmo_redshift_at_age, rm_cosmo_hubble_time);
 
     remaining_tests!(remaining_f32 f32;
@@ -883,11 +875,11 @@ mod tests {
             rm_cosmo_comoving_distance_between_f32 => transverse::comoving_distance_between,
             rm_cosmo_angular_diameter_distance_between_f32 => transverse::angular_diameter_distance_between];
         inverse: [
-            rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance, ricemath_cosmo::distance::comoving_distance,
-            rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance, ricemath_cosmo::distance::luminosity_distance,
-            rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus, ricemath_cosmo::scale::distance_modulus,
-            rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time, ricemath_cosmo::time::lookback_time,
-            rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age, ricemath_cosmo::time::age];
+            rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance, comoving_distance,
+            rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance, luminosity_distance,
+            rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus, scale::distance_modulus,
+            rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time, time::lookback_time,
+            rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age, time::age];
         errors: rm_cosmo_distance_modulus_f32, rm_cosmo_comoving_distance_between_f32, rm_cosmo_redshift_at_age_f32, rm_cosmo_hubble_time_f32);
 
     #[test]
@@ -895,9 +887,12 @@ mod tests {
         let (p, mut out) = (0_i32, 7_i32);
         // SAFETY: both pointers are to local values.
         let status = unsafe {
-            call(&p, &mut out, &["params", "out"], |_| {
-                panic!("expected by the test")
-            })
+            call(
+                core::ptr::from_ref(&p),
+                core::ptr::from_mut(&mut out),
+                &["params", "out"],
+                |_| panic!("expected by the test"),
+            )
         };
         // SAFETY: a null detail pointer is supported.
         let code = unsafe { finish(status, core::ptr::null_mut()) };
