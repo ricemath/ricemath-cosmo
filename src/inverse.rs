@@ -447,4 +447,52 @@ mod tests {
         assert!(result > 0.0 && result < 1.0);
         assert_eq!(calls.get(), 3);
     }
+
+    // Given equal residuals across a narrow bracket, the documented tie selects its low end.
+    #[test]
+    fn mutation_narrow_bracket_residual_tie() {
+        use core::cell::Cell;
+        for jump in [0.25_f32, 0.3, 0.5, 0.9] {
+            let low = Cell::new(0.0_f32);
+            let calls = Cell::new(0);
+            let result = solve_rising(
+                |z: f32| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 202);
+                    if z < jump {
+                        low.set(z);
+                        Ok(0.0)
+                    } else {
+                        Ok(2.0)
+                    }
+                },
+                1.0,
+            )
+            .unwrap();
+            assert_eq!(result.to_bits(), low.get().to_bits());
+            assert!(result < jump);
+        }
+    }
+
+    // Given a saturating rising function, repeated high-side steps need Illinois weighting.
+    #[test]
+    fn mutation_repeated_high_side_work() {
+        use core::cell::Cell;
+        let mut work = [0; 5];
+        for (slot, root) in work.iter_mut().zip([0.5_f64, 1.0, 2.0, 3.0, 15.0]) {
+            let calls = Cell::new(0);
+            let result = solve_rising(
+                |z: f64| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 220);
+                    Ok(z / (1.0 + z))
+                },
+                root / (1.0 + root),
+            )
+            .unwrap();
+            assert!(Float::abs(result - root) <= 16.0 * f64::EPSILON * root);
+            *slot = calls.get();
+        }
+        assert_eq!(work, [0; 5]);
+    }
 }
