@@ -2,7 +2,7 @@
 
 ## Status
 
-The Go port has nine parts. Parts 1 to 8 are done. Part 9 is planned.
+The Go port has nine parts. All nine parts are done.
 
 | Part | Content | State |
 |---|---|---|
@@ -14,7 +14,7 @@ The Go port has nine parts. Parts 1 to 8 are done. Part 9 is planned.
 | 6 | fixture replay tests | done |
 | 7 | the five inverse redshift functions and the check of the function list | done |
 | 8 | this document, a checked example, the README line | done |
-| 9 | a cgo package over the C library | planned |
+| 9 | a cgo package over the C library | done |
 
 ## Use
 
@@ -153,3 +153,20 @@ input "h0": must be finite and greater than 0
 invalid input h0: must be finite and greater than 0
 true no value: the luminosity distance is not greater than 0
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-cosmo-rust/go/cgo` as `cosmocgo`; first run `cargo build --release -p ricemath-cosmo-capi` at the repository root;
+cgo and a C compiler link `target/release/libricemath_cosmo_capi.a` for exact Rust `float64` bits.
+Models and errors come from `cosmo`; all wrappers return `(float64, error)` and own their C error detail.
+With `CGO_ENABLED=0` only the package doc builds. Use pure Go by default and for `float32` or cross compilation; choose cgo when exact Rust `float64` bits justify the C build requirements.
+
+Fixture replay covers 8,687 rows: 7,825/8,405 values have equal bits, plus 282 errors; both packages meet every bound.
+One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run from `go/` on an 11th Gen Intel Core i7-11850H, at z=1 for flat Lambda with radiation (illustrative single-iteration timings):
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkLuminosityDistanceGo` | 3,813 |
+| `BenchmarkLuminosityDistanceCgo` | 21,846 |
+| `BenchmarkAgeGo` | 4,701 |
+| `BenchmarkAgeCgo` | 14,792 |
