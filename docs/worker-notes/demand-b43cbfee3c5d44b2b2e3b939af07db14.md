@@ -16,3 +16,4 @@ The gate rerun passes the native and no_std suites again with writable lint cach
 The cache override needs an absolute path: staticcheck rejected the relative target path. I am verifying the Go lint step with absolute paths under /tmp before one final gate run.
 Go staticcheck and golangci-lint now pass with absolute writable cache paths (0 issues). The final declared gate run is in progress with those same process-only overrides.
 The final gate run passes native tests and the exact validation-report comparison; no source changes were needed for the environment-only cache failures.
+The final gate run passes ARM64 emulation, C smoke/example checks, WebAssembly bit replay, and Go lint (0 issues). Go race tests and the remaining bindings are running.
