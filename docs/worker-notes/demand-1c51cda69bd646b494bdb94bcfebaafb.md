@@ -12,3 +12,4 @@ Gate retry continues with writable lint caches; no source or fixture changes sin
 Retry has passed lint, host fixture tests and no_std tests again. Diff whitespace validation passes; remaining work is completion of the gate with writable caches.
 Gate verification remains in progress; all completed checks pass. The scoped source changes, generator digest and Perl dependency guard are final.
 Second gate run passed aarch64 emulation, C smoke/header/examples and all Wasm equal-bit checks. Go lint is now using the writable cache; awaiting remaining language gates.
+Writable cache retry clears Go lint (0 issues), race tests and cross builds; all 190 Python tests pass. Perl syntax and critic checks pass, including 10-replay.t; remaining binding checks continue.
