@@ -2,3 +2,4 @@
 - Cause: src/integrate.rs `integrate`: the full interval was accepted when `whole` and `halves` had nearly the same error (3.5e-11 relative).
 - Fix: the full interval must also agree with the rule on its four quarters (`confirmed`); the value stays `halves`, so normal results keep their bits.
 - Regression test tests/regressions.rs now uses the property bound. tests/dbg_tmp.rs is an empty scratch file (no rm allowed): the launcher may delete it.
+- 2026-12-03T14:39:34Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: Cargo.toml, capi/include/ricemath_cosmo.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-cfcb20b31ac14414ace9b49fe3ef514e.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cosmo.pm, perl/t/03-part3.t, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/py.typed.
