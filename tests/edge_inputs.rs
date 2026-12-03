@@ -51,6 +51,27 @@ fn typed<T: Float>(result: Result<T, Error>) {
         other => panic!("unexpected result: {other:?}"),
     }
 }
+
+#[test]
+fn extreme_matter_age_is_bounded() {
+    // Given the reported maximum matter density, when age inversion runs,
+    // then it returns the forward integration error within the existing deadline.
+    let c = Cosmology::new(
+        70.0_f64,
+        f64::MAX,
+        0.7,
+        DarkEnergy::Lambda,
+        Radiation::new(2.725, 3.046),
+    )
+    .unwrap();
+    let present = checked("age", (f64::MAX, 0.0), move || age(&c, 0.0));
+    assert!(matches!(present, Err(Error::NoConvergence { .. })));
+    let result = checked("redshift_at_age", (f64::MAX, 0.5), move || {
+        redshift_at_age(&c, 0.5)
+    });
+    assert_eq!(result, present);
+}
+
 macro_rules! edge_suite {
     ($module:ident, $t:ident) => {
         mod $module {
