@@ -13,3 +13,4 @@ Gate stopped at Go staticcheck because its default cache is outside the writable
 Gate rerun with writable tool caches is passing its repeated Rust/C validation stages; no code changes followed the first gate attempt.
 - 2026-12-03T14:21:53Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-bb6e36ff14e14e39a957c7091cef79ed.md, tests/fixtures/MANIFEST, tools/lint/ruff-baseline.toml, tools/oracle/mirror.py.
 Rerun passed QEMU, C, and WebAssembly replay again and reached Go static analysis using the redirected caches. Still awaiting the gate result; source and fixture data remain unchanged.
+Go static analysis reported zero issues; race tests and benchmark smoke runs passed. Gate is running the required Go cross-build matrix.
