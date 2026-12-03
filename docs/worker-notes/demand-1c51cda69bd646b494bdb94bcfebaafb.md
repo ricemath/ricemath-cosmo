@@ -8,3 +8,4 @@ Workspace and report checks passed; no_std tests now pass through the replay sui
 The no_std suite, documentation, microcontroller build, scalar SIMD, and aarch64 unit tests pass. The gate is running aarch64 batch replays before the C, WebAssembly, Go, Python, and Perl stages.
 All aarch64 checks and C checks passed. WebAssembly replay passed 17,452 rows with native-equal bits; Go checks are running before the retained Perl review stage.
 The gate stopped at staticcheck because its default cache is outside writable roots. I will rerun unchanged tools/gate.sh with XDG_CACHE_HOME under target/ so the tool can cache without modifying repository sources.
+- 2026-12-03T17:05:35Z launcher: no commit for 60 s; 426 s elapsed. Files changed so far: docs/worker-notes/demand-1c51cda69bd646b494bdb94bcfebaafb.md, src/integrate.rs, tests/dbg_tmp.rs, tests/edge_inputs.rs.
