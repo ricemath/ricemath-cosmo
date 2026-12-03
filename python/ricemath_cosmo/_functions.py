@@ -10,7 +10,7 @@ from ._native import FUNCTIONS, LIB, ErrorDetail
 
 def _unit(name: str) -> str:
     """Describe the result unit from the C header."""
-    unit = "dimensionless"
+    unit = "km/s/Mpc" if name == "hubble_parameter" else "dimensionless"
     if "distance" in name or name == "hubble_distance":
         unit = "Mpc"
     if name in ("age", "lookback_time", "hubble_time"):

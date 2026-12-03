@@ -106,13 +106,16 @@ def test_core_bits(name: str, suffix: str, *, curved: bool) -> None:
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize("curved", [False, True])
 @pytest.mark.parametrize("z", [0.001, 1.0, 10.0])
 @pytest.mark.parametrize(
     "name", ["comoving_distance", "luminosity_distance", "distance_modulus", "lookback_time", "age"]
 )
-def test_inverse_roundtrip(name: str, suffix: str, z: float) -> None:
+def test_inverse_roundtrip(name: str, suffix: str, z: float, *, curved: bool) -> None:
     """Given inverse results, when evaluated forwards, then core tolerances hold."""
     model = rc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+    if curved:
+        model = rc.Cosmology.curved(70, 0.3, 0.6, rc.W0Wa(-0.9, 0.2), 2.725, 3.046)
     forward = getattr(rc, name + suffix)
     value = forward(model, z)
     redshift = getattr(rc, "redshift_at_" + name + suffix)(model, value)
