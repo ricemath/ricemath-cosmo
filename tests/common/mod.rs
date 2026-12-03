@@ -20,10 +20,7 @@
 
 #![cfg_attr(
     not(test),
-    expect(
-        dead_code,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )
+    expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
 )]
 
 use core::cmp::Ordering;
@@ -42,8 +39,10 @@ pub(crate) fn fail(message: &str) -> ! {
 
 /// The field `i` of a row, or a stop with a message when the row is too short.
 pub(crate) fn fld(r: &[String], i: usize) -> &str {
-    r.get(i)
-        .map_or_else(|| fail(&format!("row {r:?} has no field {i}")), String::as_str)
+    r.get(i).map_or_else(
+        || fail(&format!("row {r:?} has no field {i}")),
+        String::as_str,
+    )
 }
 
 /// `a == b` for `f64`, with the semantics of `==` (so `0.0` equals `-0.0`, NaN equals nothing).
@@ -73,8 +72,8 @@ impl Table {
         let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
             .iter()
             .collect();
-        let text = fs::read_to_string(&path)
-            .unwrap_or_else(|e| fail(&format!("{}: {e}", path.display())));
+        let text =
+            fs::read_to_string(&path).unwrap_or_else(|e| fail(&format!("{}: {e}", path.display())));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
             .next()
