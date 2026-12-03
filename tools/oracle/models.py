@@ -12,10 +12,20 @@ Route S integrates the same quantities over the scale factor a with a different 
 the interval. Both use mpmath.quad at the working precision.
 """
 
+from __future__ import annotations
+
 import math
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import SupportsFloat, TypeAlias
 
 import mpmath
 from mpmath import mp, mpf
+
+Number: TypeAlias = str | SupportsFloat
+Value: TypeAlias = mpf | None
+Segment: TypeAlias = tuple[mpf, mpf]
+BaseValues: TypeAlias = tuple[list[Value], list[Value], list[Value], list[Segment | None]]
 
 # The constants of src/constants.rs, exact or at the working precision (see constants()).
 C_M_S = 299792458
@@ -26,7 +36,7 @@ K_B = "1.380649e-23"
 H_PLANCK = "6.62607015e-34"
 
 
-def constants():
+def constants() -> dict[str, mpf]:
     """Name -> mpf value of each item of src/constants.rs (same names)."""
     pi = mp.pi
     c = mpf(C_M_S)
@@ -123,12 +133,29 @@ INVERSE_MODELS = ["flat_lcdm", "flat_lcdm_rad", "einstein_de_sitter", "open_lcdm
 INVERSE_Z = [2, 3, 5, 6, 8, 10, 12]  # indices of Z_GRID
 
 
+@dataclass(eq=False, repr=False)
 class Oracle:
-    """One model at the working precision. The inputs are floats (already rounded to the
-    type of the fixture file); every derived value is exact arithmetic on them.
+    """Represent one model at the working precision.
+
+    The inputs are floats (already rounded to the type of the fixture file);
+    every derived value is exact arithmetic on them. The generated initializer
+    preserves the positional and keyword inputs before deriving model parameters.
     """
 
-    def __init__(self, kind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa):
+    kind: str
+    h0: Number
+    om0: Number
+    ode0: Number | None
+    t_cmb0: Number
+    n_eff: Number
+    de: str
+    w0: Number | None
+    wa: Number | None
+
+    def __post_init__(self) -> None:
+        """Convert inputs and derive radiation, curvature, distance and time scales."""
+        kind, h0, om0, ode0 = self.kind, self.h0, self.om0, self.ode0
+        t_cmb0, n_eff, de, w0, wa = self.t_cmb0, self.n_eff, self.de, self.w0, self.wa
         k = constants()
         self.k = k
         self.kind, self.de = kind, de
@@ -149,18 +176,21 @@ class Oracle:
         self.th = k["HUBBLE_TIME_GYR_KM_S_MPC"] / self.h0
 
     # --- the model functions -------------------------------------------------------------
-    def de_term(self, a):
+    def de_term(self, a: mpf) -> mpf:
+        """Return the dark energy term in the scaled expansion polynomial."""
         if self.de == "lambda":
             return a**4
         if self.de == "w":
             return a ** (1 - 3 * self.w0)
         return a ** (1 - 3 * (self.w0 + self.wa)) * mp.exp(-3 * self.wa * (1 - a))
 
-    def p(self, a):
+    def p(self, a: mpf) -> mpf:
+        """Return P(a) = a^4 E(z)^2 at scale factor a."""
         v = self.or0 + self.om0 * a + self.ok0 * a * a
         return v + self.ode0 * self.de_term(a) if self.ode0 != 0 else v
 
-    def de_scale(self, z):
+    def de_scale(self, z: mpf) -> mpf:
+        """Return the dark energy density relative to its present value."""
         y = 1 + z
         if self.de == "lambda":
             return mpf(1)
@@ -168,29 +198,33 @@ class Oracle:
             return y ** (3 * (1 + self.w0))
         return y ** (3 * (1 + self.w0 + self.wa)) * mp.exp(-3 * self.wa * z / y)
 
-    def w_of_z(self, z):
+    def w_of_z(self, z: mpf) -> mpf:
+        """Return the dark energy equation of state at redshift z."""
         if self.de == "lambda":
             return mpf(-1)
         if self.de == "w":
             return self.w0
         return self.w0 + self.wa * z / (1 + z)
 
-    def early_w(self):
+    def early_w(self) -> mpf:
+        """Return the limiting dark energy equation of state at early times."""
         if self.de == "lambda":
             return mpf(-1)
         return self.w0 if self.de == "w" else self.w0 + self.wa
 
-    def age_is_finite(self):
-        """False when the time integral does not converge at a = 0 (no matter, no radiation,
-        no positive curvature, and dark energy with w <= -1 at early times, or nothing).
+    def age_is_finite(self) -> bool:
+        """Return whether the age integral converges at a = 0.
+
+        It diverges with no matter, no radiation, no positive curvature, and dark
+        energy with w <= -1 at early times, or with no components.
         """
         if self.or0 > 0 or self.om0 > 0 or self.ok0 > 0:
             return True
         return self.ode0 > 0 and self.early_w() > -1
 
     # --- positivity of P -----------------------------------------------------------------
-    def first_bad_a(self, a_lo, a_hi, n=400):
-        """The largest sample a in [a_lo, a_hi] with P(a) <= 0, or None (geometric samples)."""
+    def first_bad_a(self, a_lo: mpf, a_hi: mpf, n: int = 400) -> Value:
+        """Return the largest sample a in [a_lo, a_hi] with P(a) <= 0, or None (geometric samples)."""
         if a_lo <= 0:
             a_lo = mpf(10) ** -30
         r = (a_hi / a_lo) ** (mpf(1) / n)
@@ -202,33 +236,35 @@ class Oracle:
         return None
 
     # --- route O: x = ln(1 + z), tail in s = sqrt(a) ---------------------------------------
-    def _fx(self, power):
-        def f(x):
+    def _fx(self, power: int) -> Callable[[mpf], mpf]:
+        def f(x: mpf) -> mpf:
             a = mp.exp(-x)
             return a**power / mp.sqrt(self.p(a))
         return f
 
-    def base_o(self, zs):
-        """chi(z_i), lookback(z_i) / t_H and age(z_i) / t_H on the rising grid zs (zs[0] = 0).
+    def base_o(self, zs: Sequence[mpf]) -> BaseValues:
+        """Return chi, lookback / t_H and age / t_H on the rising grid zs (zs[0] = 0).
+
         An entry is None from the first z whose interval holds a point with P <= 0.
         """
         return self._base(zs, self._seg_o, self._tail_o)
 
-    def _seg_o(self, z1, z2):
+    def _seg_o(self, z1: mpf, z2: mpf) -> Segment:
         x1, x2 = mp.log1p(z1), mp.log1p(z2)
         n = max(1, int(mp.ceil((x2 - x1) / 3)))
         pts = [x1 + (x2 - x1) * i / n for i in range(n + 1)]
         return mp.quad(self._fx(1), pts), mp.quad(self._fx(2), pts)
 
-    def _tail_o(self, zmax):
+    def _tail_o(self, zmax: mpf) -> mpf:
         s = 1 / mp.sqrt(1 + zmax)
         return mp.quad(lambda t: 2 * t**3 / mp.sqrt(self.p(t * t)), [0, s])
 
     # --- route S: the scale factor a, geometric split --------------------------------------
-    def base_s(self, zs):
+    def base_s(self, zs: Sequence[mpf]) -> BaseValues:
+        """Return chi, lookback, age and segment integrals using route S."""
         return self._base(zs, self._seg_s, self._tail_s)
 
-    def _seg_s(self, z1, z2):
+    def _seg_s(self, z1: mpf, z2: mpf) -> Segment:
         a1, a2 = 1 / (1 + z1), 1 / (1 + z2)
         n = max(1, int(mp.ceil(mp.log(a1 / a2) / mp.log(4))))
         r = (a1 / a2) ** (mpf(1) / n)
@@ -236,15 +272,22 @@ class Oracle:
         return (mp.quad(lambda a: 1 / mp.sqrt(self.p(a)), pts),
                 mp.quad(lambda a: a / mp.sqrt(self.p(a)), pts))
 
-    def _tail_s(self, zmax):
+    def _tail_s(self, zmax: mpf) -> mpf:
         return mp.quad(lambda a: a / mp.sqrt(self.p(a)), [0, 1 / (1 + zmax)])
 
-    def chi_infinity_s(self, zmax, chi_max):
+    def chi_infinity_s(self, zmax: mpf, chi_max: mpf) -> mpf:
         """Chi at infinite redshift: chi(zmax) plus the integral of da / sqrt(P) to a = 0."""
         return chi_max + mp.quad(lambda a: 1 / mp.sqrt(self.p(a)), [0, 1 / (1 + zmax)])
 
-    def _base(self, zs, seg, tail):
-        """(chi, look, age, segs): segs[i] is the pair of integrals over [zs[i-1], zs[i]], or
+    def _base(
+        self,
+        zs: Sequence[mpf],
+        seg: Callable[[mpf, mpf], Segment],
+        tail: Callable[[mpf], mpf],
+    ) -> BaseValues:
+        """Return (chi, look, age, segs) for the redshift grid.
+
+        segs[i] is the pair of integrals over [zs[i-1], zs[i]], or
         None when that interval holds a point with P <= 0. chi and look have a value up to
         the first such interval (from z = 0); age has a value down to the last one (from
         infinite z), when the integral to a = 0 exists.
@@ -271,7 +314,7 @@ class Oracle:
         return chi, look, age, segs
 
     # --- closed forms (a third route for some models) ----------------------------------------
-    def closed_forms(self, z):
+    def closed_forms(self, z: mpf) -> tuple[mpf, mpf, Value] | None:
         """(chi, lookback / t_H, age / t_H) from closed forms, or None for a model without one.
         Flat LCDM with no radiation: the hypergeometric function 2F1 and asinh.
         """
@@ -281,7 +324,7 @@ class Oracle:
         if self.ok0 == 0 and self.om0 > 0 and self.ode0 > 0:
             q = self.om0 / self.ode0
 
-            def f(t):
+            def f(t: mpf) -> mpf:
                 return t / mp.sqrt(self.ode0) * mp.hyp2f1(mpf(1) / 3, mpf(1) / 2, mpf(4) / 3,
                                                           -q * t**3)
             c = 2 / (3 * mp.sqrt(self.ode0))
@@ -297,9 +340,10 @@ class Oracle:
         return None
 
     # --- the functions of the crate ------------------------------------------------------------
-    def curvature(self, chi):
-        """(S(u), C(u)) with u = ok0 chi^2: the factor of the transverse distance and its
-        cosine partner; None at or beyond the antipode of a closed model.
+    def curvature(self, chi: mpf) -> Segment | None:
+        """Return (S(u), C(u)) with u = ok0 chi^2.
+
+        These are the transverse distance factor and its cosine partner; None at or beyond the antipode of a closed model.
         """
         u = self.ok0 * chi * chi
         if u > 0:
@@ -312,8 +356,8 @@ class Oracle:
             return mp.sin(t) / t, mp.cos(t)
         return mpf(1), mpf(1)
 
-    def volume_integral(self, chi):
-        """The integral from 0 to chi of (x S(ok0 x^2))^2 dx."""
+    def volume_integral(self, chi: mpf) -> mpf:
+        """Return the integral from 0 to chi of (x S(ok0 x^2))^2 dx."""
         if self.ok0 > 0:
             r = mp.sqrt(self.ok0)
             return (mp.sinh(2 * r * chi) / (2 * r) - chi) / (2 * self.ok0)
@@ -322,8 +366,8 @@ class Oracle:
             return (chi - mp.sin(2 * r * chi) / (2 * r)) / (-2 * self.ok0)
         return chi**3 / 3
 
-    def point_values(self, z):
-        """The functions of z that need no integral. None: the function has no value."""
+    def point_values(self, z: mpf) -> dict[str, Value]:
+        """Return the functions of z that need no integral. None: the function has no value."""
         k = self.k
         y = 1 + z
         a = 1 / y
@@ -346,8 +390,10 @@ class Oracle:
         })
         return out
 
-    def integral_values(self, z, chi, look, age):
-        """The functions of z that need chi, the lookback integral or the age integral."""
+    def integral_values(
+        self, z: mpf, chi: Value, look: Value, age: Value,
+    ) -> dict[str, Value]:
+        """Return the functions of z that need chi, the lookback integral or the age integral."""
         names = ["comoving_distance", "transverse_comoving_distance", "luminosity_distance",
                  "angular_diameter_distance", "comoving_volume", "differential_comoving_volume",
                  "distance_modulus", "proper_kpc_per_arcmin", "comoving_kpc_per_arcmin"]
@@ -376,7 +422,7 @@ class Oracle:
         })
         return out
 
-    def between_values(self, z2, chi12):
+    def between_values(self, z2: mpf, chi12: Value) -> dict[str, Value]:
         """comoving_distance_between and angular_diameter_distance_between."""
         if chi12 is None:
             return {"comoving_distance_between": None, "angular_diameter_distance_between": None}
@@ -385,9 +431,10 @@ class Oracle:
                 "angular_diameter_distance_between":
                     None if sc is None else self.dh * chi12 * sc[0] / (1 + z2)}
 
-    def derivatives(self, z, chi):
-        """d/dz of the functions that the inverse functions solve (for the fixture of the
-        inverse functions): comoving distance, luminosity distance, distance modulus,
+    def derivatives(self, z: mpf, chi: mpf) -> dict[str, Value]:
+        """Return d/dz of the functions that the inverse functions solve.
+
+        The inverse fixtures use derivatives of comoving distance, luminosity distance, distance modulus,
         lookback time, age.
         """
         y = 1 + z
@@ -405,9 +452,10 @@ class Oracle:
         }
 
 
-def gauss_legendre_8():
-    """The 4 positive nodes (rising) and their weights of the 8-point Gauss-Legendre rule on
-    [-1, 1]: zeros of the Legendre polynomial P_8 by Newton iteration at the working
+def gauss_legendre_8() -> tuple[list[mpf], list[mpf]]:
+    """Return the four positive nodes (rising) and weights of the 8-point rule.
+
+    On [-1, 1], use zeros of the Legendre polynomial P_8 by Newton iteration at the working
     precision, weights 2 / ((1 - x^2) P_8'(x)^2). Checked: exact for x^0, x^2, ..., x^14.
     """
     n = 8
@@ -425,7 +473,7 @@ def gauss_legendre_8():
         ws.append(2 / ((1 - x * x) * dp * dp))
     xs, ws = xs[::-1], ws[::-1]
     for j in range(0, 16, 2):
-        got = 2 * sum(w * x**j for x, w in zip(xs, ws))
+        got = 2 * sum(w * x**j for x, w in zip(xs, ws, strict=True))
         assert abs(got - mpf(2) / (j + 1)) < mpf(10) ** (-mp.dps + 10), j
     return xs, ws
 
