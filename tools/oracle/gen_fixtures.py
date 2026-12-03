@@ -30,7 +30,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeAlias
 
 
 def refresh_source_hashes() -> None:
@@ -135,8 +135,8 @@ si = importlib.import_module("scipy.integrate")
 
 
 # Numeric values cross the arbitrary-precision oracle and the two float mirrors.
-Mp = Any  # an mpmath.mpf value (mpmath is imported at run time)
-Number = int | float | Mp | np.float32 | np.float64
+Mp: TypeAlias = Any  # an mpmath.mpf value (mpmath is imported at run time)
+Number: TypeAlias = int | float | Any | np.float32 | np.float64
 FloatType = type[np.float32] | type[np.float64]
 Rounder = Callable[[Number], float]
 Pair = tuple[int, int]
@@ -1099,32 +1099,32 @@ def main() -> None:
                 density=args.density,
             )
         ]
-        files.append(
-            write(
-                Path(args.out) / f"values{suf}.tsv",
-                versions,
-                _Table(
-                    f"{kind} function values",
-                    ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
-                    vrows,
-                    VALUE_RULES,
-                    notes,
+        files.extend(
+            (
+                write(
+                    Path(args.out) / f"values{suf}.tsv",
+                    versions,
+                    _Table(
+                        f"{kind} function values",
+                        ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
+                        vrows,
+                        VALUE_RULES,
+                        notes,
+                    ),
+                    density=args.density,
                 ),
-                density=args.density,
-            )
-        )
-        files.append(
-            write(
-                Path(args.out) / f"inverse{suf}.tsv",
-                versions,
-                _Table(
-                    f"{kind} redshift from a value",
-                    ["function", "model", "value", "z", "z_dec", "scale", "k"],
-                    irows,
-                    INVERSE_RULES,
-                    [],
+                write(
+                    Path(args.out) / f"inverse{suf}.tsv",
+                    versions,
+                    _Table(
+                        f"{kind} redshift from a value",
+                        ["function", "model", "value", "z", "z_dec", "scale", "k"],
+                        irows,
+                        INVERSE_RULES,
+                        [],
+                    ),
+                    density=args.density,
                 ),
-                density=args.density,
             )
         )
         print(f"{kind}: {time.time() - t0:.1f} s; " + "; ".join(notes[1:]), flush=True)
