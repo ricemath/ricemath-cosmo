@@ -4,6 +4,7 @@ import ast
 import inspect
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_cosmo_pyo3 as rp
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_stub_parameters() -> None:
     """Given each public name, when compared with the stub, then parameter names agree."""
     tree = ast.parse((ROOT / "ricemath_cosmo_pyo3.pyi").read_text())
-    stub = {node.name: node for node in tree.body if hasattr(node, "name")}
+    stub: dict[str, Any] = {getattr(n, "name"): n for n in tree.body if hasattr(n, "name")}
     public = [n for n in dir(rp) if not n.startswith("_") and n != "ricemath_cosmo_pyo3"]
     assert public
     for name in public:
@@ -32,7 +33,9 @@ def test_stub_parameters() -> None:
 def test_version() -> None:
     """Given the manifest, when read, then the version equals the module version."""
     text = (ROOT / "Cargo.toml").read_text()
-    assert rp.__version__ == re.search(r'(?m)^version = "([^"]+)"', text)[1]
+    found = re.search(r'(?m)^version = "([^"]+)"', text)
+    assert found
+    assert rp.__version__ == found[1]
 
 
 def test_error_classes() -> None:

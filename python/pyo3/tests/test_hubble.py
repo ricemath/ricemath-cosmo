@@ -3,6 +3,7 @@
 import os
 import struct
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_cosmo as rc
@@ -18,13 +19,13 @@ FUNCTIONS = (
 )
 
 
-def test_exact_hubble() -> None:
-    """Given analytic models, when evaluated, then exact values hold."""
-    eds = rp.Cosmology.flat(70, 1)
-    assert rp.e_function(eds, 3) == 8
-    assert rp.inv_e_function(eds, 3) == 0.125
-    assert rp.hubble_parameter(eds, 0) == 70
-    assert rp.e_function_f32(rp.Cosmology.curved(70, 0, 0), 4) == 5
+def test_exact_values_match_ctypes() -> None:
+    """Given analytic models, when evaluated, then both packages return the same values."""
+    for package in (rc, rp):
+        eds = package.Cosmology.flat(70, 1)
+        assert (package.e_function(eds, 3), package.inv_e_function(eds, 3)) == (8, 0.125)
+        assert package.hubble_parameter(eds, 0) == 70
+        assert package.e_function_f32(package.Cosmology.curved(70, 0, 0), 4) == 5
 
 
 def from_bits(encoded: str) -> float:
@@ -32,7 +33,7 @@ def from_bits(encoded: str) -> float:
     return struct.unpack("<d", int(encoded, 16).to_bytes(8, "little"))[0]
 
 
-def build(package: object, fields: tuple[str, ...]) -> object:
+def build(package: Any, fields: tuple[str, ...]) -> Any:
     """Build a model of one package from the nine transcript inputs."""
     kind, dark, h0, om0, ode0, t_cmb0, n_eff, w0, wa = map(from_bits, fields)
     energy = (package.Lambda(), package.ConstantW(w0), package.W0Wa(w0, wa))[int(dark)]
@@ -41,7 +42,7 @@ def build(package: object, fields: tuple[str, ...]) -> object:
     return package.Cosmology.curved(h0, om0, ode0, energy, t_cmb0, n_eff)
 
 
-def run(package: object, model: object, name: str, z: float) -> tuple[object, ...]:
+def run(package: Any, model: Any, name: str, z: float) -> tuple[object, ...]:
     """Return the result bits, or the error class name and input name."""
     try:
         value = getattr(package, name)(model, z)
@@ -50,7 +51,7 @@ def run(package: object, model: object, name: str, z: float) -> tuple[object, ..
     return (struct.pack("<d", value),)
 
 
-def attempt(package: object, fields: tuple[str, ...]) -> object:
+def attempt(package: Any, fields: tuple[str, ...]) -> Any:
     """Build a model, returning the error when it is invalid."""
     try:
         return build(package, fields)
@@ -86,7 +87,7 @@ def test_transcript_equals_ctypes() -> None:
 @pytest.mark.parametrize(
     "make", [lambda p: p.Cosmology.flat(70, 2), lambda p: p.Cosmology.curved(-1, 0.3, 0.7)]
 )
-def test_bad_model_same_name(make: object) -> None:
+def test_bad_model_same_name(make: Any) -> None:
     """Given an invalid model, when built, then both packages name the same input."""
     errors = []
     for package in (rc, rp):
