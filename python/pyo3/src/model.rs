@@ -112,6 +112,10 @@ pub(crate) struct Cosmology {
 }
 
 impl Cosmology {
+    pub(crate) fn build_f64(&self) -> PyResult<Core<f64>> {
+        Ok(self.built)
+    }
+
     pub(crate) fn build_f32(&self) -> PyResult<Core<f32>> {
         self.spec.build_f32()
     }
