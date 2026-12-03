@@ -1,4 +1,7 @@
 //! Batch Hubble functions with scalar-equivalent lanes and bounded stack storage.
+//!
+//! Batch length is independent of the oracle fixture grid. Calls may contain any
+//! number of lanes, including more than [`BATCH_CHUNK`]; the final chunk may be short.
 
 use crate::error::{check_z, value};
 use crate::{Cosmology, DarkEnergy, Error, Float};
@@ -7,6 +10,8 @@ use core::fmt;
 pub(crate) mod kernel;
 
 /// Maximum number of lanes processed together on the stack.
+///
+/// This bounds temporary storage, not the length accepted by a batch call.
 pub const BATCH_CHUNK: usize = 64;
 
 /// A batch call could not start. Individual lane errors are written to the output.
@@ -82,6 +87,10 @@ pub fn batch_kernel() -> &'static str {
 /// let mut out = [Ok(0.0); 2];
 /// e_function_batch(&c, &[0.0, 3.0], &mut out)?;
 /// assert_eq!(out, [Ok(1.0), Ok(8.0)]);
+/// // A larger batch spans two full chunks and a short final chunk.
+/// let mut out = [Ok(0.0); 150];
+/// e_function_batch(&c, &[3.0; 150], &mut out)?;
+/// assert_eq!(out, [Ok(8.0); 150]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
