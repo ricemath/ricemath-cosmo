@@ -30,6 +30,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 
 def refresh_source_hashes() -> None:
@@ -134,15 +135,16 @@ si = importlib.import_module("scipy.integrate")
 
 
 # Numeric values cross the arbitrary-precision oracle and the two float mirrors.
-Number = int | float | mpf | np.float32 | np.float64
+Mp = Any  # an mpmath.mpf value (mpmath is imported at run time)
+Number = int | float | Mp | np.float32 | np.float64
 FloatType = type[np.float32] | type[np.float64]
 Rounder = Callable[[Number], float]
 Pair = tuple[int, int]
 PairAdder = Callable[[int, int], bool]
-Series = list[mpf | None]
-Segments = list[tuple[mpf, mpf] | None]
+Series = list[Mp | None]
+Segments = list[tuple[Mp, Mp] | None]
 BaseIntegrals = tuple[Series, Series, Series, Segments]
-ValueAdder = Callable[[str, int | None, int | None, mpf | None, mpf | None], bool]
+ValueAdder = Callable[[str, int | None, int | None, Mp | None, Mp | None], bool]
 Rows = list[list[str]]
 
 GENERATOR_VERSION = "1.0"
@@ -216,7 +218,8 @@ def _pick(lo: int, hi: int, count: int, must: Iterable[int]) -> list[int]:
     for m in required:
         if m in chosen:
             continue
-        best, best_d = None, None
+        best: int | None = None
+        best_d = math.inf
         for i, v in enumerate(chosen):
             if v in required:
                 continue
@@ -401,7 +404,7 @@ def round_up_2(v: float) -> float:
     return float(f"{math.ceil(v / 10**e) * 10**e:.1e}")
 
 
-def rel(a: mpf, b: mpf) -> mpf:
+def rel(a: Mp, b: Mp) -> Mp:
     """Return the relative difference, or the absolute difference at zero."""
     return abs(a - b) / abs(a) if a != 0 else abs(b)
 
@@ -454,7 +457,7 @@ def call(f: Callable[..., Number | None], *args: Number) -> float | None:
     return None if v is None or not np.isfinite(v) else float(v)
 
 
-def scale_of(name: str, o: mpf, orc: models.Oracle, z: mpf) -> mpf:
+def scale_of(name: str, o: Mp, orc: models.Oracle, z: Mp) -> Mp:
     """Return the bound scale of one row (the RULES text explains each)."""
     a = abs(o)
     if name == "distance_modulus":
@@ -505,20 +508,13 @@ class _Sheet:
         self.eps = EPS[kind]
         self.lo, self.hi = RANGE[kind]
         self.params, self.oracles, self.values = {}, {}, {}
-        self.order, self.kmax, self.worst, self.mono, self.bands, self.bases = (
-            {},
-            {},
-            {},
-            {},
-            {},
-            {},
-        )
+        self.kmax, self.worst, self.mono, self.bands, self.bases = {}, {}, {}, {}, {}
         self.order = []
         self.dropped, self.x_dropped, self.os_max = 0, 0, mpf(0)
         self.consts = {k: float(v) for k, v in models.constants().items()}
         self.gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
         self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(
-            kind, density, lambda v: _round_value(self.T, v)
+            kind, density, lambda v: float(self.T(float(v)))
         )
         self.zs = [mpf(z) for z in self.zs_f]
 
@@ -577,7 +573,7 @@ def _adder(
     xf: dict[str, Callable[..., Number]],
     mid: str,
 ) -> ValueAdder:
-    def _add(name: str, zi: int | None, z2i: int | None, o: mpf | None, sc: mpf | None) -> bool:
+    def _add(name: str, zi: int | None, z2i: int | None, o: Mp | None, sc: Mp | None) -> bool:
         if o is not None and o != 0 and not sheet.lo < abs(o) < sheet.hi:
             return False
         args = [sheet.T(sheet.zs_f[j]) for j in (zi, z2i) if j is not None]
@@ -594,7 +590,7 @@ def _adder(
     return _add
 
 
-def _chi_between(segs: Segments, i: int, j: int) -> mpf | None:
+def _chi_between(segs: Segments, i: int, j: int) -> Mp | None:
     total = mpf(0)
     for n in range(i + 1, j + 1):
         seg = segs[n]
@@ -834,18 +830,14 @@ def model_rows(kind: str, notes: list[str], density: int = 1) -> tuple[Rows, Row
     _score_mono(sheet)
     _score_twins(sheet)
     mrows, vrows, irows = _model_table(sheet), _value_table(sheet), _inverse_table(sheet)
-    notes.append(
-        "largest relative difference of routes O and S (base integrals): "
-        f"{mpmath.nstr(sheet.os_max, 3)}"
-    )
-    notes.append(
+    notes += [
+        ("largest relative difference of routes O and S (base integrals): "
+         f"{mpmath.nstr(sheet.os_max, 3)}"),
         "largest error of the float mirror per function (units of eps * scale; model): "
-        + ", ".join(f"{n} {e:.1f} ({m})" for n, (e, m) in sorted(sheet.worst.items()))
-    )
-    notes.append(
+        + ", ".join(f"{n} {e:.1f} ({m})" for n, (e, m) in sorted(sheet.worst.items())),
         f"rows not written because the value is outside the range of the file: {sheet.dropped}; "
-        f"x values dropped (more than {X_DROP} from o): {sheet.x_dropped}"
-    )
+        f"x values dropped (more than {X_DROP} from o): {sheet.x_dropped}",
+    ]
     return mrows, vrows, irows
 
 
@@ -1074,7 +1066,7 @@ def main() -> None:
         suf = "" if kind == "f64" else "_f32"
         notes = []
         mrows, vrows, irows = model_rows(kind, notes, args.density)
-        files.append(
+        files += [
             write(
                 Path(args.out) / f"models{suf}.tsv",
                 versions,
@@ -1106,7 +1098,7 @@ def main() -> None:
                 ),
                 density=args.density,
             )
-        )
+        ]
         files.append(
             write(
                 Path(args.out) / f"values{suf}.tsv",
@@ -1137,7 +1129,7 @@ def main() -> None:
         )
         print(f"{kind}: {time.time() - t0:.1f} s; " + "; ".join(notes[1:]), flush=True)
     # The node table does not depend on the redshift grid. A dense run must not rewrite src/.
-    tracked = list(files)
+    tracked = files.copy()
     if args.density == 1:
         tracked.append(write_gauss(args.gauss, versions))
         tracked += [(Path(here) / n, 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
