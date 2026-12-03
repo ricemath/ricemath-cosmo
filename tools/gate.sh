@@ -253,7 +253,17 @@ perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o
 perl_pms=$(find perl -type f -name '*.pm' | sort)
 
 step "Perl: perl -c and podchecker (perl/)"
-for f in $perl_files; do perl -Iperl/lib -c "$f"; done
+for f in $perl_files; do
+  case "$f" in
+    *.t)
+      if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+        echo "SKIPPED: Test2::V0 is not installed; Perl test syntax ($f)"
+        continue
+      fi
+      ;;
+  esac
+  perl -Iperl/lib -c "$f"
+done
 if have podchecker; then
   for f in $perl_pms; do
     out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
