@@ -2,7 +2,7 @@ package Replay;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp                  qw(croak);
 use Math::RiceMath::Cosmo ();
 
 # The 32 dispatcher function names; each maps to the public sub of the same name.
@@ -85,9 +85,11 @@ sub replay_row {
     $c{kind}        = $c{kind} != 0 ? 1 : 0;
     $c{dark_energy} = ( $c{dark_energy} > 0 ? 1 : 0 ) + ( $c{dark_energy} > 1 ? 1 : 0 );
     my $value = eval { $sub->( \%c, @args ) };
+
     if ( my $error = $@ ) {
         croak "unexpected failure of $row->{name}: $error" if !ref $error;
         my $field = $error->kind_name eq 'invalid_input' ? $error->field : q{-};
+
         # The transcript records the core kind; C status also encodes the argument position.
         return { status => $error->kind, results => q{-}, input => $field };
     }
