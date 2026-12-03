@@ -11,3 +11,4 @@ Gate passed aarch64, 354 C smoke checks and 17452 WASM fixture rows; staticcheck
 Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
 Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
 Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
+Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
