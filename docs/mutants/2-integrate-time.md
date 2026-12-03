@@ -74,3 +74,9 @@ rustdoc during the unmutated baseline; the project gate runs those checks separa
 The final focused test command is `cargo test --offline --locked -j 2 -p
 ricemath-cosmo --lib --test mutants_2_integrate_time`: 39 library tests and three
 integration tests pass, with the library suite finishing in 0.21 seconds.
+
+`tools/gate.sh` exits zero and ends with `GATE GREEN`. Its successful invocation uses
+`XDG_CACHE_HOME="$PWD/target/tool-cache"` and
+`GOLANGCI_LINT_CACHE="$PWD/target/tool-cache/golangci-lint"` because the default
+staticcheck cache is read-only. This includes std/no_std Rust tests, cross-target
+checks, C and WebAssembly fixture replay, and Go, Python and Perl checks.
