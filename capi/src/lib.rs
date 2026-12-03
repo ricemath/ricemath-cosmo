@@ -491,63 +491,6 @@ mod tests {
         check_text(&d.reason, reason);
     }
 
-    #[test]
-    fn convergence_and_text_boundaries() {
-        let reason = "the inverse solver reached 200 refinement steps";
-        check_detail(
-            &fault_of(
-                &Error::NoConvergence { reason },
-                &["params", "value", "out"],
-            )
-            .detail(),
-            3,
-            "",
-            reason,
-        );
-        for (text, want) in [
-            (
-                "1234567890123456789012345678901",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "12345678901234567890123456789012",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "1234567890123456789012345678901234567890",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "123456789012345678901234567890é",
-                "123456789012345678901234567890",
-            ),
-        ] {
-            check_detail(
-                &Fault {
-                    code: 1,
-                    field: text,
-                    reason: text,
-                }
-                .detail(),
-                1,
-                want,
-                text,
-            );
-        }
-    }
-
-    #[test]
-    fn panic_detail() {
-        let mut out = -123.0;
-        let mut d = dirty_detail();
-        // SAFETY: params and out refer to separate live values.
-        let result = unsafe { call(&0, &mut out, &["params", "out"], |_| panic!("test panic")) };
-        // SAFETY: detail refers to a live local value.
-        assert_eq!(unsafe { finish(result, &mut d) }, 5);
-        check_detail(&d, 5, "", "the library had an internal error");
-        assert_eq!(out, -123.0);
-    }
-
     macro_rules! precision_tests {
         ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
          $da:ident $age:ident $between:ident $modulus:ident) => {
@@ -584,6 +527,32 @@ mod tests {
                     // SAFETY: both pointers are to local values.
                     let status = unsafe { f(&p, z, &mut out, core::ptr::null_mut()) };
                     (status, out)
+                }
+
+                #[test]
+                fn convergence_and_text_boundaries() {
+                    let reason = "the inverse solver reached 200 refinement steps";
+                    check_detail(&fault_of(&Error::NoConvergence { reason }, &["params", "value", "out"]).detail(), 3, "", reason);
+                    for (text, want) in [
+                        ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+                        ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+                        ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+                        ("123456789012345678901234567890é", "123456789012345678901234567890"),
+                    ] {
+                        check_detail(&Fault { code: 1, field: text, reason: text }.detail(), 1, want, text);
+                    }
+                }
+
+                #[test]
+                fn panic_detail() {
+                    let mut out: $t = -123.0;
+                    let mut d = dirty_detail();
+                    // SAFETY: params and out refer to separate live values.
+                    let result = unsafe { call(&P, &mut out, &["params", "out"], |_| panic!("test panic")) };
+                    // SAFETY: detail refers to a live local value.
+                    assert_eq!(unsafe { finish(result, &mut d) }, 5);
+                    check_detail(&d, 5, "", "the library had an internal error");
+                    assert_eq!(out, -123.0);
                 }
 
                 #[test]
