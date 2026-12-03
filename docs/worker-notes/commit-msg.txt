@@ -1,0 +1,6 @@
+COSMO-FUZZ-1-PROPERTIES: confirm the full-interval acceptance of the integration rule
+
+The full interval was accepted when the rule on it and on its halves carried nearly the same
+error. It now also needs the rule on its four quarters to agree. The value stays `halves`.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
