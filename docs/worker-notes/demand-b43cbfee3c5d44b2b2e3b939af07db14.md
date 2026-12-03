@@ -11,3 +11,4 @@ Workspace fixture replay and batch tests pass so far. The source change is limit
 Native and no_std suites pass; the validation report matches exactly. Forced-scalar batch tests pass, ARM64 lint/build passes, and ARM64 emulated tests are running.
 ARM64 emulated tests, C checks, and WebAssembly checks pass. The gate stopped at Go lint; I will inspect that diagnostic before deciding whether it is related to this change.
 Go lint failed because its default cache directory is read-only. I will rerun the declared gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE pointing inside target; this changes no project configuration.
+- 2026-12-03T15:52:44Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: README.md, docs/perl.md, docs/worker-notes/demand-b43cbfee3c5d44b2b2e3b939af07db14.md, perl/MANIFEST, perl/examples/example.pl, perl/t/20-docs.t, perl/t/21-dist.t, src/batch.rs.
