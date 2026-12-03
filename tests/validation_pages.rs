@@ -404,13 +404,29 @@ fn refresh_measured_tolerance_range() {
     let line = report_line(entry, &counts);
     let page = read_at("docs/validation/density_parameters.md");
     assert!(!page.contains(&line));
-    let refreshed = validation_pages::refresh_page(&page, &[line.clone()]);
+    let refreshed = validation_pages::refresh_page(&page, core::slice::from_ref(&line));
     require_contains("refreshed density_parameters", &refreshed, &line);
     assert_eq!(refreshed.lines().count(), page.lines().count());
     assert_eq!(
         validation_pages::refresh_page(&refreshed, &[line]),
         refreshed
     );
+}
+
+#[test]
+fn refresh_preserves_prose_other_functions_and_precisions() {
+    let old = "| omega_matter | f64 | 360 | 5 | 1.667e0 | 16..16 |";
+    let new = old.replace("16..16", "16..32");
+    let untouched = "| omega_matter | f32 | 360 | 5 | 1.444e0 | 16..16 |";
+    let other = "| omega_matter_extra | f64 | 1 | 0 | 0 | 16..16 |";
+    let page = format!(
+        "# density_parameters\n{old}\n## Measured\n{old}\n{untouched}\n{other}\n## Notes\n{old}\n"
+    );
+    let expected = format!(
+        "# density_parameters\n{old}\n## Measured\n{new}\n{untouched}\n{other}\n## Notes\n{old}\n"
+    );
+    assert_eq!(validation_pages::refresh_page(&page, &[new]), expected);
+    assert_eq!(validation_pages::refresh_page(&page, &[]), page);
 }
 #[test]
 fn row_counts_match_the_fixtures() {
