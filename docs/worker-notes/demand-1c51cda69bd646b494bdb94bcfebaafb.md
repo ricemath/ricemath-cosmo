@@ -10,3 +10,4 @@ Focused Perl gate regression passes: previous syntax block fails on 10-replay.t 
 Full gate reached Go lint after passing C checks and 17,452 equal-bit Wasm fixture rows, then Staticcheck could not write its read-only home cache. Retry the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable target/.
 Gate retry continues with writable lint caches; no source or fixture changes since the successful focused checks.
 Retry has passed lint, host fixture tests and no_std tests again. Diff whitespace validation passes; remaining work is completion of the gate with writable caches.
+Gate verification remains in progress; all completed checks pass. The scoped source changes, generator digest and Perl dependency guard are final.
