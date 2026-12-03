@@ -9,34 +9,35 @@ use Exporter 'import';
 use Math::RiceMath::Cosmo::FFI ();
 our @EXPORT_OK;
 my @table = (
-    [ model => 'rm_cosmo_model', [] ],
-    [ omega_matter => 'rm_cosmo_omega_matter', ['z'] ],
-    [ omega_dark_energy => 'rm_cosmo_omega_dark_energy', ['z'] ],
-    [ omega_photon => 'rm_cosmo_omega_photon', ['z'] ],
-    [ omega_neutrino => 'rm_cosmo_omega_neutrino', ['z'] ],
-    [ omega_curvature => 'rm_cosmo_omega_curvature', ['z'] ],
-    [ critical_density => 'rm_cosmo_critical_density', ['z'] ],
-    [ dark_energy_density_scale => 'rm_cosmo_dark_energy_density_scale', ['z'] ],
-    [ dark_energy_w => 'rm_cosmo_dark_energy_w', ['z'] ],
-    [ growth_factor => 'rm_cosmo_growth_factor', ['z'] ],
-    [ growth_rate => 'rm_cosmo_growth_rate', ['z'] ],
-    [ comoving_distance => 'rm_cosmo_comoving_distance', ['z'] ],
-    [ luminosity_distance => 'rm_cosmo_luminosity_distance', ['z'] ],
-    [ angular_diameter_distance => 'rm_cosmo_angular_diameter_distance', ['z'] ],
-    [ e_function => 'rm_cosmo_e_function', ['z'] ],
-    [ inv_e_function => 'rm_cosmo_inv_e_function', ['z'] ],
-    [ hubble_parameter => 'rm_cosmo_hubble_parameter', ['z'] ],
-    [ redshift_at_comoving_distance => 'rm_cosmo_redshift_at_comoving_distance', ['value'] ],
+    [ model                           => 'rm_cosmo_model',                           [] ],
+    [ omega_matter                    => 'rm_cosmo_omega_matter',                    ['z'] ],
+    [ omega_dark_energy               => 'rm_cosmo_omega_dark_energy',               ['z'] ],
+    [ omega_photon                    => 'rm_cosmo_omega_photon',                    ['z'] ],
+    [ omega_neutrino                  => 'rm_cosmo_omega_neutrino',                  ['z'] ],
+    [ omega_curvature                 => 'rm_cosmo_omega_curvature',                 ['z'] ],
+    [ critical_density                => 'rm_cosmo_critical_density',                ['z'] ],
+    [ dark_energy_density_scale       => 'rm_cosmo_dark_energy_density_scale',       ['z'] ],
+    [ dark_energy_w                   => 'rm_cosmo_dark_energy_w',                   ['z'] ],
+    [ growth_factor                   => 'rm_cosmo_growth_factor',                   ['z'] ],
+    [ growth_rate                     => 'rm_cosmo_growth_rate',                     ['z'] ],
+    [ comoving_distance               => 'rm_cosmo_comoving_distance',               ['z'] ],
+    [ luminosity_distance             => 'rm_cosmo_luminosity_distance',             ['z'] ],
+    [ angular_diameter_distance       => 'rm_cosmo_angular_diameter_distance',       ['z'] ],
+    [ e_function                      => 'rm_cosmo_e_function',                      ['z'] ],
+    [ inv_e_function                  => 'rm_cosmo_inv_e_function',                  ['z'] ],
+    [ hubble_parameter                => 'rm_cosmo_hubble_parameter',                ['z'] ],
+    [ redshift_at_comoving_distance   => 'rm_cosmo_redshift_at_comoving_distance',   ['value'] ],
     [ redshift_at_luminosity_distance => 'rm_cosmo_redshift_at_luminosity_distance', ['value'] ],
-    [ redshift_at_distance_modulus => 'rm_cosmo_redshift_at_distance_modulus', ['value'] ],
+    [ redshift_at_distance_modulus    => 'rm_cosmo_redshift_at_distance_modulus',    ['value'] ],
 );
+
 for my $row (@table) {
     my ( $name, $c_name, $args ) = @{$row};
     for my $single ( 0, 1 ) {
         my $suffix = $single ? '_f32' : q{};
         my $public = $name . $suffix;
         my $call;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
         *{$public} = sub {
             $call //= Math::RiceMath::Cosmo::FFI::binding( $c_name . $suffix, $args, $single );
             return $call->(@_);
