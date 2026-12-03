@@ -1,0 +1,118 @@
+# Python package
+
+## Status
+
+Parts 1 to 4 of the Python binding are done: the package, every function, the replay of the fixtures
+and the thread test, this document and its example. The package is not published and has no wheel.
+The pyo3 package of the PYO3 rows comes later.
+
+## Why ctypes
+
+Owner decision 2026-12-01: there are two Python packages. This one is pure Python: it uses only the
+standard library (`ctypes`), needs no compiler for the users and changes no Cargo file. It binds the
+C library of [c-api.md](c-api.md).
+
+## Setup
+
+Build the C library, then tell Python where the package or the library is:
+
+```sh
+cargo build --release -p ricemath-cosmo-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package loads `target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS, `.dll` on Windows) of
+the repository. To use another file, set `RICEMATH_COSMO_LIB=<path>`. If the library cannot be
+loaded, `LibraryNotFoundError` is raised.
+
+## API
+
+Every function takes a `Cosmology` and floats and returns a float. The C function has the prefix
+`rm_cosmo_`. Each function has an `_f32` twin that calls the `rm_cosmo_<name>_f32` function with
+single-precision arguments and returns the single-precision result as a Python float.
+
+| Python names | C function | Unit |
+| --- | --- | --- |
+| `model_values`, `model_values_f32` | `rm_cosmo_model`, `rm_cosmo_model_f32` | `ModelValues` |
+| `e_function`, `e_function_f32` | `rm_cosmo_e_function` | dimensionless |
+| `inv_e_function`, `inv_e_function_f32` | `rm_cosmo_inv_e_function` | dimensionless |
+| `hubble_parameter`, `hubble_parameter_f32` | `rm_cosmo_hubble_parameter` | km/s/Mpc |
+| `hubble_time`, `hubble_time_f32` | `rm_cosmo_hubble_time` | Gyr |
+| `hubble_distance`, `hubble_distance_f32` | `rm_cosmo_hubble_distance` | Mpc |
+| `comoving_distance`, `comoving_distance_f32` | `rm_cosmo_comoving_distance` | Mpc |
+| `comoving_distance_between`, `comoving_distance_between_f32` | `rm_cosmo_comoving_distance_between` | Mpc |
+| `luminosity_distance`, `luminosity_distance_f32` | `rm_cosmo_luminosity_distance` | Mpc |
+| `angular_diameter_distance`, `angular_diameter_distance_f32` | `rm_cosmo_angular_diameter_distance` | Mpc |
+| `angular_diameter_distance_between`, `angular_diameter_distance_between_f32` | `rm_cosmo_angular_diameter_distance_between` | Mpc |
+| `transverse_comoving_distance`, `transverse_comoving_distance_f32` | `rm_cosmo_transverse_comoving_distance` | Mpc |
+| `comoving_volume`, `comoving_volume_f32` | `rm_cosmo_comoving_volume` | Mpc^3 |
+| `differential_comoving_volume`, `differential_comoving_volume_f32` | `rm_cosmo_differential_comoving_volume` | Mpc^3 per unit redshift per steradian |
+| `omega_matter`, `omega_matter_f32` | `rm_cosmo_omega_matter` | dimensionless |
+| `omega_dark_energy`, `omega_dark_energy_f32` | `rm_cosmo_omega_dark_energy` | dimensionless |
+| `omega_photon`, `omega_photon_f32` | `rm_cosmo_omega_photon` | dimensionless |
+| `omega_neutrino`, `omega_neutrino_f32` | `rm_cosmo_omega_neutrino` | dimensionless |
+| `omega_curvature`, `omega_curvature_f32` | `rm_cosmo_omega_curvature` | dimensionless |
+| `dark_energy_density_scale`, `dark_energy_density_scale_f32` | `rm_cosmo_dark_energy_density_scale` | dimensionless |
+| `dark_energy_w`, `dark_energy_w_f32` | `rm_cosmo_dark_energy_w` | dimensionless |
+| `critical_density`, `critical_density_f32` | `rm_cosmo_critical_density` | kg/m^3 |
+| `lookback_time`, `lookback_time_f32` | `rm_cosmo_lookback_time` | Gyr |
+| `age`, `age_f32` | `rm_cosmo_age` | Gyr |
+| `distance_modulus`, `distance_modulus_f32` | `rm_cosmo_distance_modulus` | magnitudes |
+| `proper_kpc_per_arcmin`, `proper_kpc_per_arcmin_f32` | `rm_cosmo_proper_kpc_per_arcmin` | kpc per arcminute |
+| `comoving_kpc_per_arcmin`, `comoving_kpc_per_arcmin_f32` | `rm_cosmo_comoving_kpc_per_arcmin` | kpc per arcminute |
+| `redshift_at_comoving_distance`, `redshift_at_comoving_distance_f32` | `rm_cosmo_redshift_at_comoving_distance` | dimensionless redshift |
+| `redshift_at_luminosity_distance`, `redshift_at_luminosity_distance_f32` | `rm_cosmo_redshift_at_luminosity_distance` | dimensionless redshift |
+| `redshift_at_distance_modulus`, `redshift_at_distance_modulus_f32` | `rm_cosmo_redshift_at_distance_modulus` | dimensionless redshift |
+| `redshift_at_lookback_time`, `redshift_at_lookback_time_f32` | `rm_cosmo_redshift_at_lookback_time` | dimensionless redshift |
+| `redshift_at_age`, `redshift_at_age_f32` | `rm_cosmo_redshift_at_age` | dimensionless redshift |
+
+Models and values:
+
+- `Cosmology.flat(h0, om0, dark_energy=Lambda(), t_cmb0=0.0, n_eff=0.0)` derives the dark energy
+  density so that the curvature is exactly zero.
+- `Cosmology.curved(h0, om0, ode0, dark_energy=Lambda(), t_cmb0=0.0, n_eff=0.0)` takes the dark energy
+  density and derives the curvature. A `Cosmology` is checked by the C library when it is made.
+- `Lambda()` is a cosmological constant, `ConstantW(w)` has a constant equation of state and
+  `W0Wa(w0, wa)` has `w(a) = w0 + wa (1 - a)`.
+- `ModelValues` holds `h0`, `om0`, `ode0`, `ogamma0`, `onu0`, `or0`, `ok0` and `flat`.
+- `__version__` is the version of the C library and `LibraryNotFoundError` is described in Setup.
+
+Error classes: `CosmoError` is the base class. `InvalidInputError` (status 1), `NoValueError`
+(status 2) and `NoConvergenceError` (status 3) are its subclasses. Each has the fields `status`
+(the kind), `status_name` (for example `invalid_input`), `name` (the core input name, for example
+`h0`, `om0`, `z`, `z1`, `z2` or `value`) and `reason` (the text of the detail struct of the call).
+
+## Errors and threads
+
+The C library keeps no state. A failing call returns a code, `kind + 256 * (position + 1)` or the
+kind alone, and the code can be decoded on any thread. No call uses stored error data. Each call of
+the package makes a new `ErrorDetail`, passes it as the last argument, and the C library writes it
+during that call only. `name` is the field of the model or the argument of the call that failed.
+
+ctypes releases the Python lock during each C call, so calls from several threads run at the same
+time. `python/tests/test_threads.py` runs 500 transcript lines, error lines included, from 8 threads
+4 times and compares each result with the serial result bit for bit. Each exception has the class,
+`status`, `name` and `reason` of its own call.
+
+## Equal bits
+
+`python/tests/test_replay.py` replays every row of the transcript that the Rust core writes
+(`RICEMATH_COSMO_TRANSCRIPT`): models, values and inverse functions, in f64 and in f32. Each result
+has the same bits as the Rust core, and each error has the same kind and input name.
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) uses the flat model `h0 = 67.5`,
+`om0 = 0.31`, lambda, `t_cmb0 = 2.725`, `n_eff = 3.046`. `python/tests/test_example.py` compares its
+output with the block below.
+
+<!-- expected output of python/examples/example.py -->
+```text
+luminosity distance at z 1: 6811.53851050551 Mpc
+age at z 1: 5.87363861204068 Gyr
+f32 luminosity distance at z 1: 6811.53857 Mpc
+f32 age at z 1: 5.87364244 Gyr
+redshift at age 5 Gyr: 1.243730763118
+bad model: status 1 (invalid_input) name h0: must be finite and greater than 0
+distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
+```
