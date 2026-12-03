@@ -103,6 +103,15 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
         ref = 977.7922216807892 / 70.0; \
         rel = fabs((double)out - ref) / fabs(ref); \
         expect(st == 0 && rel < (double)(REL), TAG, "hubble_time"); \
+        out = (T)-123; \
+        st = rm_cosmo_comoving_volume_between##SX(&p, (T)1, (T)1, &out, NULL); \
+        expect(st == 0 && out == (T)0, TAG, "volume between 1,1"); \
+        out = (T)-123; \
+        st = rm_cosmo_particle_horizon##SX(&p, (T)1, &out, NULL); \
+        expect(st == 0 && out > (T)0, TAG, "particle_horizon"); \
+        out = (T)-123; \
+        st = rm_cosmo_sound_horizon##SX(&p, (T)0.049, (T)1100, &out, NULL); \
+        expect(st == 0 && out > (T)0, TAG, "sound_horizon"); \
     } \
     static void check_expansion##SX(PS p) \
     { \
