@@ -538,7 +538,7 @@ mod tests {
         )
         .unwrap();
         assert!(c.ogamma0() > 5.3e-5 && c.ogamma0() < 5.5e-5);
-        assert!(Float::abs(c.onu0() / c.ogamma0() - 3.046 * 0.22710731766023895) < 1e-15);
+        assert!(Float::abs(c.onu0() / c.ogamma0() - 3.046 * 0.227_107_317_660_238_95) < 1e-15);
         assert!(Float::abs(c.om0() + c.ode0() + c.or0() - 1.0) < 1e-15);
         assert_eq!(c.radiation().n_eff, 3.046);
         assert_eq!(c.h0(), 67.5);
@@ -622,6 +622,6 @@ mod tests {
             Radiation::NONE,
         );
         assert_eq!(matter.unwrap().scaled_e2(0.0), 0.0);
-        assert_eq!(lcdm.hubble_distance_mpc(), 299792.458 / 67.5);
+        assert_eq!(lcdm.hubble_distance_mpc(), 299_792.458 / 67.5);
     }
 }

@@ -1,10 +1,7 @@
 # Only shrinks; a new exception adds its line in the same change.
 capi/src/lib.rs 7
-src/error.rs 1
-src/float.rs 4
-src/integrate.rs 1
+src/float.rs 1
 src/lib.rs 3
-src/model.rs 1
 tests/batch.rs 1
 tests/batch_kernels.rs 1
 tests/common/mod.rs 5

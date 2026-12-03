@@ -130,7 +130,7 @@ pub trait Float:
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $pi:expr, $sqrt:path, $cbrt:path, $exp:path, $expm1:path, $ln:path,
+    ($t:ty, $bits:ty, $from_f64:expr, $pi:expr, $sqrt:path, $cbrt:path, $exp:path, $expm1:path, $ln:path,
      $ln1p:path, $log10:path, $pow:path, $sin:path, $cos:path, $sinh:path, $cosh:path,
      $asin:path, $asinh:path) => {
         impl Float for $t {
@@ -145,7 +145,7 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as Self
+                $from_f64(v)
             }
             #[inline]
             fn to_f64(self) -> f64 {
@@ -231,9 +231,19 @@ macro_rules! impl_float {
     };
 }
 
+// This conversion implements the documented nearest-value contract for f32.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "Float::from_f64 intentionally rounds f64 to the nearest f32"
+)]
+fn narrow_f64(v: f64) -> f32 {
+    v as f32
+}
+
 impl_float!(
     f32,
     u32,
+    narrow_f64,
     core::f32::consts::PI,
     libm::sqrtf,
     libm::cbrtf,
@@ -253,6 +263,7 @@ impl_float!(
 impl_float!(
     f64,
     u64,
+    core::convert::identity,
     core::f64::consts::PI,
     libm::sqrt,
     libm::cbrt,
@@ -302,8 +313,14 @@ mod tests {
         assert!(Float::is_nan(<f32 as Float>::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI.to_bits(), core::f64::consts::PI.to_bits());
+        assert_eq!(
+            (<f64 as Float>::TWO * <f64 as Float>::HALF).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            <f64 as Float>::PI.to_bits(),
+            core::f64::consts::PI.to_bits()
+        );
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }
