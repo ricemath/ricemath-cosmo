@@ -113,6 +113,23 @@ C<hubble_parameter($c, $z)> and C<hubble_parameter_f32($c, $z)>
 C<redshift_at_comoving_distance($c, $value)> and C<redshift_at_comoving_distance_f32($c, $value)>
 C<redshift_at_luminosity_distance($c, $value)> and C<redshift_at_luminosity_distance_f32($c, $value)>
 C<redshift_at_distance_modulus($c, $value)> and C<redshift_at_distance_modulus_f32($c, $value)>
+C<distance_modulus($c, $z)> and C<distance_modulus_f32($c, $z)>
+C<proper_kpc_per_arcmin($c, $z)> and C<proper_kpc_per_arcmin_f32($c, $z)>
+C<comoving_kpc_per_arcmin($c, $z)> and C<comoving_kpc_per_arcmin_f32($c, $z)>
+C<hubble_time($c)> and C<hubble_time_f32($c)>
+C<lookback_time($c, $z)> and C<lookback_time_f32($c, $z)>
+C<age($c, $z)> and C<age_f32($c, $z)>
+C<redshift_at_lookback_time($c, $value)> and C<redshift_at_lookback_time_f32($c, $value)>
+C<redshift_at_age($c, $value)> and C<redshift_at_age_f32($c, $value)>
+C<hubble_distance($c)> and C<hubble_distance_f32($c)>
+C<transverse_comoving_distance($c, $z)> and C<transverse_comoving_distance_f32($c, $z)>
+C<comoving_distance_between($c, $z1, $z2)> and C<comoving_distance_between_f32($c, $z1, $z2)>
+C<angular_diameter_distance_between($c, $z1, $z2)> and C<angular_diameter_distance_between_f32($c, $z1, $z2)>
+C<particle_horizon($c, $z)> and C<particle_horizon_f32($c, $z)>
+C<sound_horizon($c, $ob0, $z)> and C<sound_horizon_f32($c, $ob0, $z)>
+C<comoving_volume($c, $z)> and C<comoving_volume_f32($c, $z)>
+C<comoving_volume_between($c, $z1, $z2)> and C<comoving_volume_between_f32($c, $z1, $z2)>
+C<differential_comoving_volume($c, $z)> and C<differential_comoving_volume_f32($c, $z)>
 
 =head1 ERRORS
 
