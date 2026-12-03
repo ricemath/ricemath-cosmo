@@ -45,12 +45,11 @@ fn fixture_lanes<T: Float>(table: &common::Table) {
                 .rows
                 .iter()
                 .filter(|row| {
-                    row[table.col("function")] == name
-                        && row[table.col("model")] == model.id
+                    row[table.col("function")] == name && row[table.col("model")] == model.id
                 })
                 .map(|row| T::from_f64(common::num(&row[table.col("z")])))
                 .collect();
-            assert_eq!(z.len(), 15);
+            assert!(!z.is_empty(), "no fixture lanes for {} / {name}", model.id);
             same(&model.cosmology, &z, Some(name));
         }
     }

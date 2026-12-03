@@ -3,3 +3,4 @@ I will reproduce the reported row-count mismatch with a focused regression test.
 I will make the smallest test or code correction justified by the failure, preserving scalar results.
 I will run the focused tests and tools/gate.sh, and record the outcomes here.
 The failures occur at the fixed 15-row assertion before numerical evaluation; no failing redshift or ULP error is reported. Added tenfold generated-input replays to reproduce 150 versus 15 without changing fixtures or tolerances; focused regression build is running.
+Both regression tests reproduced the exact 150-versus-15 panic after correcting a test-only Vec cloning compile error. Replaced the fixed count with a nonempty check for each model/function group; numerical comparisons remain unchanged. No oracle input or tolerance change is warranted because the reported failure precedes evaluation.
