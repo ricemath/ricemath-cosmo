@@ -124,16 +124,7 @@ fn expected_code(error: &Error, function: &str) -> i32 {
         Error::NoConvergence { .. } => (3, ""),
         _ => (6, ""),
     };
-    let arguments: &[&str] =
-        if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
-            &["params", "out"]
-        } else if function.ends_with("_between") {
-            &["params", "z1", "z2", "out"]
-        } else if function.starts_with("redshift_at_") {
-            &["params", "value", "out"]
-        } else {
-            &["params", "z", "out"]
-        };
+    let arguments = arguments(function);
     let name = match name {
         "kind" | "dark_energy" | "h0" | "om0" | "ode0" | "t_cmb0" | "n_eff" | "w" | "w0" | "wa" => {
             "params"
@@ -146,6 +137,35 @@ fn expected_code(error: &Error, function: &str) -> i32 {
             .position(|&a| a == name)
             .and_then(|i| i32::try_from(i + 1).ok())
             .unwrap_or(0)
+}
+
+fn arguments(function: &str) -> &[&str] {
+    
+        if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
+            &["params", "out"]
+        } else if function.ends_with("_between") {
+            &["params", "z1", "z2", "out"]
+        } else if function.starts_with("redshift_at_") {
+            &["params", "value", "out"]
+        } else {
+            &["params", "z", "out"]
+        }
+}
+
+fn detail_marker() -> RmCosmoErrorDetail {
+    RmCosmoErrorDetail {
+        code: -99, set: 31, expected: 1, found: 2, index: 3,
+        expected_value: -4.0, found_value: -5.0, field: [85; 32], reason: [85; 128],
+    }
+}
+
+fn check_detail<T>(result: &Result<T, Error>, function: &str, detail: RmCosmoErrorDetail) {
+    let zero = RmCosmoErrorDetail {
+        code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128],
+    };
+    let expected = result.as_ref().err().map_or(zero, |e| fault_of(e, arguments(function)).detail());
+    assert_eq!(detail, expected, "{function}");
 }
 
 trait Abi: Float {
@@ -181,7 +201,13 @@ macro_rules! impl_dispatch {
             fn bits(self) -> u64 { widen(self.to_bits()) }
             fn model(p: &RmCosmoParams<Self>, out: &mut RmCosmoModelValues<Self>) -> i32 {
                 // SAFETY: both pointers refer to live local values of the correct types.
-                unsafe { $model(p, out, ptr::null_mut()) }
+                let mut detail = detail_marker();
+                // SAFETY: params, out and detail are live, correctly typed and disjoint.
+                let status = unsafe { $model(p, out, &raw mut detail) };
+                check_detail(&build(p), "model", detail);
+                // SAFETY: params and out refer to live values; null detail is supported.
+                assert_eq!(status, unsafe { $model(p, out, ptr::null_mut()) });
+                status
             }
             fn dispatch(name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
                 z: Option<Self>, z2: Option<Self>, out: &mut Self) -> Checked<(Result<Self, Error>, i32)> {
@@ -191,7 +217,12 @@ macro_rules! impl_dispatch {
                         $(let $arg = impl_dispatch!(@arg $arg, z, z2).ok_or("required redshift")?;)*
                         let core = core_result!($mode, ricemath_cosmo::$module::$function(c, $($arg),*));
                         // SAFETY: params and out refer to live values of the correct types.
-                        let status = unsafe { $c(p, $($arg,)* out, ptr::null_mut()) };
+                        let mut detail = detail_marker();
+                        // SAFETY: params, out and detail are live, correctly typed and disjoint.
+                        let status = unsafe { $c(p, $($arg,)* out, &raw mut detail) };
+                        check_detail(&core, name, detail);
+                        // SAFETY: params and out are live; null detail is supported.
+                        assert_eq!(status, unsafe { $c(p, $($arg,)* out, ptr::null_mut()) });
                         Ok((core, status))
                     },)*
                     _ => Err(format!("unknown function {name}")),
@@ -437,14 +468,22 @@ struct Inv<T> {
     c: One<T>,
 }
 
-fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> i32 {
-    // SAFETY: both pointers refer to live values of the correct types.
-    unsafe { f(p, x, out, ptr::null_mut()) }
+fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> (i32, RmCosmoErrorDetail) {
+    let mut detail = detail_marker();
+    // SAFETY: params, out and detail are live, correctly typed and disjoint.
+    let status = unsafe { f(p, x, out, &raw mut detail) };
+    // SAFETY: params and out are live; null detail is supported.
+    assert_eq!(status, unsafe { f(p, x, out, ptr::null_mut()) });
+    (status, detail)
 }
 
-fn apply_two<T>(f: Two<T>, p: &RmCosmoParams<T>, z1: T, z2: T, out: &mut T) -> i32 {
-    // SAFETY: both pointers refer to live values of the correct types.
-    unsafe { f(p, z1, z2, out, ptr::null_mut()) }
+fn apply_two<T>(f: Two<T>, p: &RmCosmoParams<T>, z1: T, z2: T, out: &mut T) -> (i32, RmCosmoErrorDetail) {
+    let mut detail = detail_marker();
+    // SAFETY: params, out and detail are live, correctly typed and disjoint.
+    let status = unsafe { f(p, z1, z2, out, &raw mut detail) };
+    // SAFETY: params and out are live; null detail is supported.
+    assert_eq!(status, unsafe { f(p, z1, z2, out, ptr::null_mut()) });
+    (status, detail)
 }
 
 macro_rules! inverses {
@@ -518,7 +557,8 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
         let (p, c) = by_id.get(id).ok_or_else(|| format!("unknown model {id}"))?;
         let mut out = T::from_f64(-12345.5);
         let core = (f.core)(c, value);
-        let status = apply_one(f.c, p, value, &mut out);
+        let (status, detail) = apply_one(f.c, p, value, &mut out);
+        check_detail(&(f.core)(c, value), f.name, detail);
         errors += usize::from(core.is_err());
         if !row_matches(function, &core, status, out) {
             differences += 1;
@@ -562,7 +602,8 @@ fn reject_between<T: Abi>(id: &str, p: &RmCosmoParams<T>, between: Two<T>, marke
     ];
     for (z1, z2, want) in cases {
         let mut out = marker;
-        let status = apply_two(between, p, z1, z2, &mut out);
+        let (status, detail) = apply_two(between, p, z1, z2, &mut out);
+        check_detail(&ricemath_cosmo::comoving_distance_between(&build(p).expect("valid model"), z1, z2), "comoving_distance_between", detail);
         reject(
             id,
             "rm_cosmo_comoving_distance_between",
@@ -583,11 +624,12 @@ fn check_names<T: Abi>(
     let marker = T::from_f64(-12345.5);
     let zs = [-0.001_f64, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64);
     let values = [f64::NAN, f64::INFINITY, f64::NEG_INFINITY].map(T::from_f64);
-    for (id, (p, _)) in by_id {
+    for (id, (p, c)) in by_id {
         for z in zs {
             for &(name, f) in ones {
                 let mut out = marker;
-                let status = apply_one(f, p, z, &mut out);
+                let (status, detail) = apply_one(f, p, z, &mut out);
+                check_detail(&ricemath_cosmo::e_function(c, z), name, detail);
                 reject(id, name, status, out, "z", marker);
             }
         }
@@ -595,7 +637,8 @@ fn check_names<T: Abi>(
         for value in values {
             for f in inv {
                 let mut out = marker;
-                let status = apply_one(f.c, p, value, &mut out);
+                let (status, detail) = apply_one(f.c, p, value, &mut out);
+                check_detail(&(f.core)(c, value), f.name, detail);
                 reject(id, f.name, status, out, "value", marker);
             }
         }
