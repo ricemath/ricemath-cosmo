@@ -60,9 +60,7 @@ pyo3::create_exception!(
 
 /// Preserve the core batch error's length field names.
 pub(crate) fn length_error(py: Python<'_>, z: usize, out: usize) -> PyErr {
-    let error = LengthMismatchError::new_err(format!(
-        "batch length mismatch: z has {z} lanes, out has {out}"
-    ));
+    let error = LengthMismatchError::new_err(format!("batch length mismatch: z={z}, out={out}"));
     let value = error.value(py);
     let set = || -> PyResult<()> {
         value.setattr("z", z)?;
