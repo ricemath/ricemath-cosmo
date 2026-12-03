@@ -315,20 +315,20 @@ mod tests {
         }
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
         assert_eq!(rm_cosmo_wasm_function_count(), 32);
-        for (i, name) in FUNCTION_NAMES.iter().enumerate() { assert_eq!(rm_cosmo_wasm_function_name(i as u32), name.as_ptr() as usize as u32); }
+        for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
         assert_eq!(rm_cosmo_wasm_function_name(32), 0);
-        assert_eq!(rm_cosmo_wasm_status_name(100), c"bad_call".as_ptr() as usize as u32);
-        for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), ricemath_cosmo_capi::rm_cosmo_status_name(status) as usize as u32); }
+        assert_eq!(rm_cosmo_wasm_status_name(100), address(c"bad_call".as_ptr()));
+        for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), address(ricemath_cosmo_capi::rm_cosmo_status_name(status))); }
         // SAFETY: the C boundary returns a static, zero-terminated version text.
         let version = unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_cosmo::VERSION);
-        assert_eq!(rm_cosmo_wasm_version(), version.as_ptr() as usize as u32);
+        assert_eq!(rm_cosmo_wasm_version(), address(version.as_ptr()));
         let long = record(1, &"n".repeat(40), &"r".repeat(120));
         assert_eq!(long.name.iter().take_while(|&&b| b != 0).count(), 27);
         assert_eq!(long.reason.iter().take_while(|&&b| b != 0).count(), 95);
         let convergence = error_record(&Error::NoConvergence { reason: "r" });
         assert_eq!(convergence, record(3, "", "r"));
-        assert_eq!(core::mem::size_of::<RmCosmoError>(), 128);
+        assert_eq!(size_of::<RmCosmoError>(), 128);
         assert_eq!(core::mem::offset_of!(RmCosmoError, status), 0);
         assert_eq!(core::mem::offset_of!(RmCosmoError, name), 4);
         assert_eq!(core::mem::offset_of!(RmCosmoError, reason), 32);
