@@ -7,8 +7,9 @@ import struct
 import pytest
 import ricemath_cosmo_pyo3 as rp
 
-FUNCTIONS = """e_function inv_e_function hubble_parameter comoving_distance luminosity_distance
-angular_diameter_distance lookback_time age distance_modulus""".split()
+from test_hubble import FUNCTIONS as HUBBLE_FUNCTIONS
+
+FUNCTIONS = (*HUBBLE_FUNCTIONS, "lookback_time", "age", "distance_modulus")
 
 
 @pytest.mark.parametrize("count", [0, 1, 63, 64, 65, 204])
