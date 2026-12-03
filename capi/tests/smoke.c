@@ -115,6 +115,10 @@ DEFINE_CALLS(float, rm_cosmo_params_f32)
     } \
     static void check_density##SX(PS p) \
     { \
+        PS growth = p; \
+        growth.t_cmb0 = (T)0; \
+        CALL_Z(T, rm_cosmo_growth_factor##SX, growth, TAG, "growth_factor"); \
+        CALL_Z(T, rm_cosmo_growth_rate##SX, growth, TAG, "growth_rate"); \
         CALL_Z(T, rm_cosmo_omega_matter##SX, p, TAG, "omega_matter"); \
         CALL_Z(T, rm_cosmo_omega_dark_energy##SX, p, TAG, "omega_dark_energy"); \
         CALL_Z(T, rm_cosmo_omega_photon##SX, p, TAG, "omega_photon"); \
