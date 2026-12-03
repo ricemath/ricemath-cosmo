@@ -180,7 +180,7 @@ std::thread_local! {
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with_borrow_mut(|s| {
         s.args.clear();
-        s.args.resize(count as usize, 0.0);
+        s.args.resize(usize::try_from(count).unwrap_or(usize::MAX), 0.0);
         s.args.as_mut_ptr()
     })
 }
@@ -214,16 +214,16 @@ macro_rules! export {
         pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
     };
 }
-export!(rm_cosmo_wasm_args(count: u32) -> u32 => "Allocates and zeros the argument list; returns its address."; args_ptr(count) as usize as u32);
+export!(rm_cosmo_wasm_args(count: u32) -> u32 => "Allocates and zeros the argument list; returns its address."; address(args_ptr(count)));
 export!(rm_cosmo_wasm_call(function: u32) -> i32 => "Runs a function in f64 precision."; run::<f64>(function));
 export!(rm_cosmo_wasm_call_f32(function: u32) -> i32 => "Runs a function in f32 precision, with f64 input and output lists."; run::<f32>(function));
-export!(rm_cosmo_wasm_result_ptr() -> u32 => "Returns the result list address."; STATE.with_borrow(|s| s.out.as_ptr() as usize as u32));
-export!(rm_cosmo_wasm_result_len() -> u32 => "Returns the result count."; STATE.with_borrow(|s| s.out.len() as u32));
-export!(rm_cosmo_wasm_error_ptr() -> u32 => "Returns the last error record address."; STATE.with_borrow(|s| &s.error as *const RmCosmoError as usize as u32));
+export!(rm_cosmo_wasm_result_ptr() -> u32 => "Returns the result list address."; STATE.with_borrow(|s| address(s.out.as_ptr())));
+export!(rm_cosmo_wasm_result_len() -> u32 => "Returns the result count."; STATE.with_borrow(|s| low32(s.out.len())));
+export!(rm_cosmo_wasm_error_ptr() -> u32 => "Returns the last error record address."; STATE.with_borrow(|s| address(core::ptr::from_ref(&s.error))));
 export!(rm_cosmo_wasm_function_count() -> u32 => "Returns the function count."; 32);
-export!(rm_cosmo_wasm_function_name(function: u32) -> u32 => "Returns a zero-terminated name, or zero for an unknown number."; FUNCTION_NAMES.get(function as usize).map_or(0, |s| s.as_ptr() as usize as u32));
-export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { c"bad_call".as_ptr() as usize as u32 } else { ricemath_cosmo_capi::rm_cosmo_status_name(status) as usize as u32 });
-export!(rm_cosmo_wasm_version() -> u32 => "Returns the zero-terminated core version."; ricemath_cosmo_capi::rm_cosmo_version() as usize as u32);
+export!(rm_cosmo_wasm_function_name(function: u32) -> u32 => "Returns a zero-terminated name, or zero for an unknown number."; usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())));
+export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(ricemath_cosmo_capi::rm_cosmo_status_name(status)) });
+export!(rm_cosmo_wasm_version() -> u32 => "Returns the zero-terminated core version."; address(ricemath_cosmo_capi::rm_cosmo_version()));
 #[cfg(test)]
 #[rustfmt::skip]
 mod tests {
@@ -263,7 +263,7 @@ mod tests {
             match number { 0 | 14 | 16 => (), 3 | 5 => args.extend([0.25, 1.0]), _ => args.push(1.0) }
             let mut out = vec![99.0];
             call::<T>(number, &args, &mut out).unwrap();
-            let want: Vec<f64> = if number == 0 { model.map(Float::to_f64).into_iter().chain([f64::from(!curved)]).collect() } else { vec![expected[number as usize - 1]] };
+            let want: Vec<f64> = if number == 0 { model.map(Float::to_f64).into_iter().chain([f64::from(!curved)]).collect() } else { vec![expected[usize::try_from(number).unwrap() - 1]] };
             assert_eq!(out.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), want.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), "{number}");
             STATE.with_borrow_mut(|s| s.args = args);
             assert_eq!(run::<T>(number), 0);
@@ -286,14 +286,14 @@ mod tests {
         for (number, args, status) in cases {
             let mut out = vec![123.0];
             let fault = call::<f64>(number, &args, &mut out).unwrap_err();
-            assert!(out.is_empty());
+            assert_eq!(out, Vec::<f64>::new());
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![123.0]; });
             assert_eq!(run::<f64>(number), status);
             STATE.with_borrow(|s| {
-                assert!(s.out.is_empty()); assert_eq!(s.error.status, status);
+                assert_eq!(s.out, Vec::<f64>::new()); assert_eq!(s.error.status, status);
                 match fault {
                     Fault::Core(e) => { assert_eq!(s.error, error_record(&e)); if status == 1 { assert_eq!(&s.error.name[..3], &[104, 48, 0]); } }
-                    Fault::BadCall(reason) => assert_eq!(s.error.reason.iter().take_while(|&&b| b != 0).map(|&b| b as u8).collect::<Vec<_>>(), reason.as_bytes()),
+                    Fault::BadCall(reason) => assert_eq!(s.error.reason.iter().take_while(|&&b| b != 0).map(|&b| u8::from_ne_bytes(b.to_ne_bytes())).collect::<Vec<_>>(), reason.as_bytes()),
                 }
             });
         }
