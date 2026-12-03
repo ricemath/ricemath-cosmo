@@ -3,7 +3,6 @@
 import array
 import math
 import struct
-from collections.abc import Callable
 
 import pytest
 import ricemath_cosmo_pyo3 as rp
@@ -43,10 +42,11 @@ def test_scalar_lanes(code: str, *, view: bool, curved: bool) -> None:
                 expected = scalar(model, redshift)
             except rp.CosmoError as error:
                 assert math.isnan(value)
-                assert status == error.status
+                expected_status = error.status
             else:
                 assert struct.pack(code, value) == struct.pack(code, expected)
-                assert status == 0
+                expected_status = 0
+            assert status == expected_status
 
 
 @pytest.mark.parametrize("count", [0, 1, 63, 64, 65])
