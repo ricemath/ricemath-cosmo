@@ -6,7 +6,6 @@ import struct
 
 import pytest
 import ricemath_cosmo_pyo3 as rp
-
 from test_hubble import FUNCTIONS as HUBBLE_FUNCTIONS
 
 FUNCTIONS = (*HUBBLE_FUNCTIONS, "lookback_time", "age", "distance_modulus")
@@ -18,6 +17,7 @@ FUNCTIONS = (*HUBBLE_FUNCTIONS, "lookback_time", "age", "distance_modulus")
 @pytest.mark.parametrize("curved", [False, True])
 def test_scalar_lanes(count: int, code: str, *, view: bool, curved: bool) -> None:
     """Given both models and edge lanes, when batched, then bits and codes match scalar."""
+    assert rp.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon")
     model = (
         rp.Cosmology.curved(70, 0.3, 0.6, rp.W0Wa(-0.9, 0.2))
         if curved
@@ -69,8 +69,3 @@ def test_rejected_buffers(name: str, code: str) -> None:
         with pytest.raises(BufferError):
             batch(model, *buffers)
         assert tuple(bytes(b) for b in buffers) == before
-
-
-def test_kernel() -> None:
-    """Given the native build, when queried, then a known core kernel is selected."""
-    assert rp.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon")
