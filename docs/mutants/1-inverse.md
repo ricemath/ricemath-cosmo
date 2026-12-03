@@ -46,6 +46,9 @@ These unbounded paths belong to mutated growth expressions, not the original gro
 rule; no production-code defect or production change is claimed by this row.
 
 Validation uses cargo-mutants 27.1.0 with the requested package and file filter.
+The full run tests 86 mutants: 78 caught, seven unviable, one missed, zero timeouts.
+The sole missed mutation is the equivalent `113:21` comparison listed above; all
+32 targeted non-equivalent survivors and all three former timeout mutations are caught.
 The nine private solver regressions and two public regressions pass in both default
 and no-default-features modes; each regression suite completes in less than one second.
 The gate also runs the private regressions under ARM64 emulation, where they pass.
