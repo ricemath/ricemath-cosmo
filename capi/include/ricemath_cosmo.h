@@ -56,6 +56,24 @@ extern "C" {
 #define RM_COSMO_DE_CONSTANT_W 1
 #define RM_COSMO_DE_W0WA 2
 
+#define RM_COSMO_DETAIL_EXPECTED 1
+#define RM_COSMO_DETAIL_FOUND 2
+#define RM_COSMO_DETAIL_INDEX 4
+#define RM_COSMO_DETAIL_EXPECTED_VALUE 8
+#define RM_COSMO_DETAIL_FOUND_VALUE 16
+
+typedef struct rm_cosmo_error_detail {
+    int32_t code;
+    uint32_t set;
+    uint64_t expected;
+    uint64_t found;
+    uint64_t index;
+    double expected_value;
+    double found_value;
+    char field[32];
+    char reason[128];
+} rm_cosmo_error_detail;
+
 typedef struct rm_cosmo_params {
     double h0;
     double om0;
@@ -103,92 +121,92 @@ typedef struct rm_cosmo_model_values_f32 {
 } rm_cosmo_model_values_f32;
 
 /* Model values. h0 is in km/s/Mpc. Density parameters are dimensionless. */
-int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out);
-int32_t rm_cosmo_model_f32(const rm_cosmo_params_f32 *params, rm_cosmo_model_values_f32 *out);
+int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_model_f32(const rm_cosmo_params_f32 *params, rm_cosmo_model_values_f32 *out, rm_cosmo_error_detail *detail);
 
 /* Hubble function. E(z) and 1/E(z) are dimensionless. H(z) is in km/s/Mpc. */
-int32_t rm_cosmo_e_function(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_inv_e_function(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_inv_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_hubble_parameter(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_hubble_parameter_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_inv_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_inv_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_parameter(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_parameter_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Distances in Mpc. */
-int32_t rm_cosmo_comoving_distance(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_luminosity_distance(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_angular_diameter_distance(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_angular_diameter_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_comoving_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Density parameters are dimensionless. The critical density is in kg/m^3. */
-int32_t rm_cosmo_omega_matter(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_omega_matter_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_omega_dark_energy(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_omega_dark_energy_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_omega_photon(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_omega_photon_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_omega_neutrino(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_omega_neutrino_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_omega_curvature(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_omega_curvature_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_dark_energy_density_scale(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_dark_energy_density_scale_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_dark_energy_w(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_dark_energy_w_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_critical_density(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_critical_density_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_omega_matter(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_matter_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_dark_energy(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_dark_energy_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_photon(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_photon_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_neutrino(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_neutrino_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_curvature(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_curvature_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_density_scale(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_density_scale_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_w(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_w_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_critical_density(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_critical_density_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Times in Gyr. */
-int32_t rm_cosmo_lookback_time(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_lookback_time_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_age(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_lookback_time(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_age(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Transverse distances in Mpc. */
-int32_t rm_cosmo_transverse_comoving_distance(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_transverse_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_transverse_comoving_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transverse_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Volumes in Mpc^3. The differential volume is per unit redshift per steradian. */
-int32_t rm_cosmo_comoving_volume(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_differential_comoving_volume(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_differential_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_comoving_volume(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_differential_comoving_volume(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_differential_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Angular scales: the distance modulus in magnitudes, lengths in kpc per arcminute. */
-int32_t rm_cosmo_distance_modulus(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_distance_modulus_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_proper_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_proper_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out);
-int32_t rm_cosmo_comoving_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_comoving_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_distance_modulus(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_distance_modulus_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
 /* Times in Gyr. */
-int32_t rm_cosmo_hubble_time(const rm_cosmo_params *params, double *out);
-int32_t rm_cosmo_hubble_time_f32(const rm_cosmo_params_f32 *params, float *out);
+int32_t rm_cosmo_hubble_time(const rm_cosmo_params *params, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_f32(const rm_cosmo_params_f32 *params, float *out, rm_cosmo_error_detail *detail);
 
 /* The Hubble distance in Mpc. */
-int32_t rm_cosmo_hubble_distance(const rm_cosmo_params *params, double *out);
-int32_t rm_cosmo_hubble_distance_f32(const rm_cosmo_params_f32 *params, float *out);
+int32_t rm_cosmo_hubble_distance(const rm_cosmo_params *params, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_f32(const rm_cosmo_params_f32 *params, float *out, rm_cosmo_error_detail *detail);
 
 /* Transverse distances in Mpc. */
-int32_t rm_cosmo_comoving_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out);
-int32_t rm_cosmo_comoving_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out);
-int32_t rm_cosmo_angular_diameter_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out);
-int32_t rm_cosmo_angular_diameter_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out);
+int32_t rm_cosmo_comoving_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
 
 /* Inverse functions. The result is a dimensionless redshift. */
-int32_t rm_cosmo_redshift_at_comoving_distance(const rm_cosmo_params *params, double value, double *out);
-int32_t rm_cosmo_redshift_at_comoving_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out);
-int32_t rm_cosmo_redshift_at_luminosity_distance(const rm_cosmo_params *params, double value, double *out);
-int32_t rm_cosmo_redshift_at_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out);
-int32_t rm_cosmo_redshift_at_distance_modulus(const rm_cosmo_params *params, double value, double *out);
-int32_t rm_cosmo_redshift_at_distance_modulus_f32(const rm_cosmo_params_f32 *params, float value, float *out);
-int32_t rm_cosmo_redshift_at_lookback_time(const rm_cosmo_params *params, double value, double *out);
-int32_t rm_cosmo_redshift_at_lookback_time_f32(const rm_cosmo_params_f32 *params, float value, float *out);
-int32_t rm_cosmo_redshift_at_age(const rm_cosmo_params *params, double value, double *out);
-int32_t rm_cosmo_redshift_at_age_f32(const rm_cosmo_params_f32 *params, float value, float *out);
+int32_t rm_cosmo_redshift_at_comoving_distance(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_comoving_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_luminosity_distance(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_distance_modulus(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_distance_modulus_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_lookback_time(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_lookback_time_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_age(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_age_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
 
 /* Decode a code on any thread. Static strings must not be freed. */
 int32_t rm_cosmo_error_kind(int32_t code);

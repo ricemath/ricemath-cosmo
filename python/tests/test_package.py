@@ -112,7 +112,7 @@ def test_code_crosses_threads() -> None:
     def fail() -> int:
         output = ct.c_double(-123)
         model = PARAMS[""](70, 0.3, 0, 0, 0, 0, 0, 0, 0)
-        code = LIB.rm_cosmo_e_function(ct.byref(model), -1e-9, ct.byref(output))
+        code = LIB.rm_cosmo_e_function(ct.byref(model), -1e-9, ct.byref(output), None)
         assert output.value == -123
         return code
 
