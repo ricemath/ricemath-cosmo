@@ -5,3 +5,5 @@ I will make the smallest justified source change, preserve scalar result bits, a
 Inspection found the reported 150 versus 15 values are fixture row counts, not numerical errors; the retained tests remove that assumption. I am checking the batching loop for a justified source-level improvement that preserves all scalar operations.
 The retained batch and kernel suites pass (11 tests). The runtime already chunks arbitrary lengths correctly; I am documenting that product contract and adding a 150-lane executable API example rather than changing correct arithmetic.
 The 150-lane API doctest passes. Fixture integrity, specs, formatting, and clippy pass in the gate; arithmetic and fixture files remain unchanged, so scalar replay bits are preserved.
+The gate is running workspace tests after passing the C, JavaScript, Python, and shell lint stages. No numerical input failed, so there is no oracle problem row or tolerance to change.
+Workspace fixture replay and batch tests pass so far. The source change is limited to the documented batch-length contract and its executable example; the gate continues through the remaining bindings and no_std checks.
