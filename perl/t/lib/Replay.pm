@@ -49,17 +49,23 @@ sub read_results {
     my ( @rows, $end );
     while ( my $line = <$in> ) {
         chomp $line;
+        croak "row after END at line $." if defined $end;
+        if ( $line =~ /\AEND\ ([0-9]+)\z/x ) {
+            $end = $1;
+            next;
+        }
         my @f = split /\t/x, $line, -1;
         if ( $f[0] eq 'R' ) {
             croak "bad R line $.: $line" if @f != 8;
+            croak "unknown precision at line $.: $f[1]" if $f[1] ne 'f64' && $f[1] ne 'f32';
             my %row;
             @row{qw(tag precision name source args status results input)} = @f;
             push @rows, \%row;
         }
-        elsif ( $f[0] eq 'END' ) { $end = $f[1] }
-        else                     { croak "unknown line $.: $line" }
+        else { croak "unknown line $.: $line" }
     }
     close $in or croak "cannot close $path: $!";
+    croak 'missing END line' if !defined $end;
     return { rows => \@rows, end => $end };
 }
 
