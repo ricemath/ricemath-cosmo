@@ -15,3 +15,4 @@ Gate rerun with writable tool caches is passing its repeated Rust/C validation s
 Rerun passed QEMU, C, and WebAssembly replay again and reached Go static analysis using the redirected caches. Still awaiting the gate result; source and fixture data remain unchanged.
 Go static analysis reported zero issues; race tests and benchmark smoke runs passed. Gate is running the required Go cross-build matrix.
 Go cross-builds, 190 Python binding tests, Perl lint/format checks, and all 378 Perl tests passed. Gate continues through the PyO3 package build and tests.
+COMPLETE: unchanged project gate finished with GATE GREEN using writable tool-cache environment overrides; PyO3 wheel tests also passed (7 tests). All 99 assigned Ruff findings are cleared, all 11 mirror baseline pairs removed, arithmetic/9,408 bitwise comparisons passed, and only the permitted source hash changed in MANIFEST.
