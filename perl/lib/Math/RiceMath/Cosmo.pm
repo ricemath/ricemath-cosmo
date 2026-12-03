@@ -76,43 +76,43 @@ C<model> and C<model_f32> return hash references of C model values.
 
 C<model($c)> and C<model_f32($c)>
 
-C<omega_matter($c> and C<$z), omega_matter_f32($c, $z)>
+C<omega_matter($c, $z)> and C<omega_matter_f32($c, $z)>
 
-C<omega_dark_energy($c> and C<$z), omega_dark_energy_f32($c, $z)>
+C<omega_dark_energy($c, $z)> and C<omega_dark_energy_f32($c, $z)>
 
-C<omega_photon($c> and C<$z), omega_photon_f32($c, $z)>
+C<omega_photon($c, $z)> and C<omega_photon_f32($c, $z)>
 
-C<omega_neutrino($c> and C<$z), omega_neutrino_f32($c, $z)>
+C<omega_neutrino($c, $z)> and C<omega_neutrino_f32($c, $z)>
 
-C<omega_curvature($c> and C<$z), omega_curvature_f32($c, $z)>
+C<omega_curvature($c, $z)> and C<omega_curvature_f32($c, $z)>
 
-C<critical_density($c> and C<$z), critical_density_f32($c, $z)>
+C<critical_density($c, $z)> and C<critical_density_f32($c, $z)>
 
-C<dark_energy_density_scale($c> and C<$z), dark_energy_density_scale_f32($c, $z)>
+C<dark_energy_density_scale($c, $z)> and C<dark_energy_density_scale_f32($c, $z)>
 
-C<dark_energy_w($c> and C<$z), dark_energy_w_f32($c, $z)>
+C<dark_energy_w($c, $z)> and C<dark_energy_w_f32($c, $z)>
 
-C<growth_factor($c> and C<$z), growth_factor_f32($c, $z)>
+C<growth_factor($c, $z)> and C<growth_factor_f32($c, $z)>
 
-C<growth_rate($c> and C<$z), growth_rate_f32($c, $z)>
+C<growth_rate($c, $z)> and C<growth_rate_f32($c, $z)>
 
-C<comoving_distance($c> and C<$z), comoving_distance_f32($c, $z)>
+C<comoving_distance($c, $z)> and C<comoving_distance_f32($c, $z)>
 
-C<luminosity_distance($c> and C<$z), luminosity_distance_f32($c, $z)>
+C<luminosity_distance($c, $z)> and C<luminosity_distance_f32($c, $z)>
 
-C<angular_diameter_distance($c> and C<$z), angular_diameter_distance_f32($c, $z)>
+C<angular_diameter_distance($c, $z)> and C<angular_diameter_distance_f32($c, $z)>
 
-C<e_function($c> and C<$z), e_function_f32($c, $z)>
+C<e_function($c, $z)> and C<e_function_f32($c, $z)>
 
-C<inv_e_function($c> and C<$z), inv_e_function_f32($c, $z)>
+C<inv_e_function($c, $z)> and C<inv_e_function_f32($c, $z)>
 
-C<hubble_parameter($c> and C<$z), hubble_parameter_f32($c, $z)>
+C<hubble_parameter($c, $z)> and C<hubble_parameter_f32($c, $z)>
 
-C<redshift_at_comoving_distance($c> and C<$value), redshift_at_comoving_distance_f32($c, $value)>
+C<redshift_at_comoving_distance($c, $value)> and C<redshift_at_comoving_distance_f32($c, $value)>
 
-C<redshift_at_luminosity_distance($c> and C<$value), redshift_at_luminosity_distance_f32($c, $value)>
+C<redshift_at_luminosity_distance($c, $value)> and C<redshift_at_luminosity_distance_f32($c, $value)>
 
-C<redshift_at_distance_modulus($c> and C<$value), redshift_at_distance_modulus_f32($c, $value)>
+C<redshift_at_distance_modulus($c, $value)> and C<redshift_at_distance_modulus_f32($c, $value)>
 
 =head1 ERRORS
 
