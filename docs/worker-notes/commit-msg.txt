@@ -1,0 +1,5 @@
+refactory 3: clear lint standard v1 sites in wasm and capi
+
+Remove the crate-level expect blocks, fix the sites, and drop both files from tools/lint/baseline.txt.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
