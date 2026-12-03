@@ -14,3 +14,4 @@ Aarch64 QEMU unit, batch, and kernel tests passed; its complete batch suite took
 The gate stopped at staticcheck because its default cache directory is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in the writable target directory and preserving the existing Go build cache.
 The full-gate retry with writable cache settings is progressing through the already-passing Rust workspace tests; no source edits were needed for the cache failure.
 The cache-adjusted gate retry has passed workspace/no_std tests and is repeating the QEMU batch regressions. The sole code correction remains accepting any nonempty model/function fixture group instead of exactly 15 lanes.
+- 2026-12-03T15:39:18Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-aecb8d8b8c4c49f1b9f3248d2a72fbb5.md, tests/batch.rs.
