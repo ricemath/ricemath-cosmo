@@ -4,25 +4,22 @@ use pyo3::exceptions::PyException;
 use pyo3::prelude::*;
 use ricemath_cosmo::Error;
 
-pyo3::create_exception!(
-    ricemath_cosmo_pyo3,
-    CosmoError,
-    PyException,
-    "A native failure."
-);
-pyo3::create_exception!(
-    ricemath_cosmo_pyo3,
-    InvalidInputError,
-    CosmoError,
-    "Input failed."
-);
-pyo3::create_exception!(ricemath_cosmo_pyo3, NoValueError, CosmoError, "No value.");
-pyo3::create_exception!(
-    ricemath_cosmo_pyo3,
-    NoConvergenceError,
-    CosmoError,
-    "No convergence."
-);
+macro_rules! exceptions {
+    ($( $name:ident, $base:ty, $doc:literal; )*) => {
+        $(pyo3::create_exception!(ricemath_cosmo_pyo3, $name, $base, $doc);)*
+        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(m.add(stringify!($name), m.py().get_type::<$name>())?;)*
+            Ok(())
+        }
+    };
+}
+exceptions! {
+    CosmoError, PyException, "A native failure.";
+    InvalidInputError, CosmoError, "Input failed.";
+    NoValueError, CosmoError, "No value.";
+    NoConvergenceError, CosmoError, "No convergence.";
+    LengthMismatchError, pyo3::exceptions::PyValueError, "Buffer lengths differ.";
+}
 
 /// Map a core error to the exception class with `status`, `status_name`, `name` and `reason`.
 pub(crate) fn to_py(error: Error) -> PyErr {
@@ -50,13 +47,6 @@ pub(crate) fn to_py(error: Error) -> PyErr {
         set().err().unwrap_or(err)
     })
 }
-
-pyo3::create_exception!(
-    ricemath_cosmo_pyo3,
-    LengthMismatchError,
-    pyo3::exceptions::PyValueError,
-    "Buffer lengths differ."
-);
 
 /// Preserve the core batch error's length field names.
 pub(crate) fn length_error(py: Python<'_>, z: usize, out: usize) -> PyErr {
