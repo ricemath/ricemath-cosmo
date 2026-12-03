@@ -1,0 +1,71 @@
+"""Given typed buffers, batch lanes preserve scalar bits and validate before writing."""
+
+import array
+import math
+import struct
+
+import pytest
+import ricemath_cosmo_pyo3 as rp
+from test_hubble import FUNCTIONS as HUBBLE_FUNCTIONS
+
+FUNCTIONS = (*HUBBLE_FUNCTIONS, "lookback_time", "age", "distance_modulus")
+
+
+@pytest.mark.parametrize("count", [0, 1, 63, 64, 65, 204])
+@pytest.mark.parametrize("code", ["d", "f"])
+@pytest.mark.parametrize("view", [False, True])
+@pytest.mark.parametrize("curved", [False, True])
+def test_scalar_lanes(count: int, code: str, *, view: bool, curved: bool) -> None:
+    """Given both models and edge lanes, when batched, then bits and codes match scalar."""
+    assert rp.batch_kernel() in ("scalar", "x86-64-v3 avx2", "aarch64 neon")
+    model = (
+        rp.Cosmology.curved(70, 0.3, 0.6, rp.W0Wa(-0.9, 0.2))
+        if curved
+        else rp.Cosmology.flat(67.66, 0.3111, t_cmb0=2.7255, n_eff=3.046)
+    )
+    redshifts = [10 * k / 200 for k in range(200)] + [-1e-9, math.nan, math.inf, 1e300]
+    z = array.array(code, redshifts[:count])
+    for name in FUNCTIONS:
+        scalar = getattr(rp, name + ("_f32" if code == "f" else ""))
+        batch = getattr(rp, name + "_batch" + ("_f32" if code == "f" else ""))
+        values, codes = array.array(code, [7] * len(z)), array.array("i", [9] * len(z))
+        batch(model, *(memoryview(b) if view else b for b in (z, values, codes)))
+        for redshift, value, status in zip(z, values, codes, strict=True):
+            try:
+                expected = scalar(model, redshift)
+            except rp.CosmoError as error:
+                assert math.isnan(value)
+                expected_status = error.status
+            else:
+                assert struct.pack(code, value) == struct.pack(code, expected)
+                expected_status = 0
+            assert status == expected_status
+
+
+@pytest.mark.parametrize("name", FUNCTIONS)
+@pytest.mark.parametrize("code", ["d", "f"])
+def test_rejected_buffers(name: str, code: str) -> None:
+    """Given invalid buffers, when validated, then neither output changes."""
+    model = rp.Cosmology.flat(70, 0.3)
+    batch = getattr(rp, name + "_batch" + ("_f32" if code == "f" else ""))
+    z, values = (array.array(code, data) for data in ([1, 2], [7, 8]))
+    codes = array.array("i", [9, 10])
+    for out_value, out_code in ((values[:1], codes), (values, codes[:1])):
+        before = (bytes(out_value), bytes(out_code))
+        with pytest.raises(rp.LengthMismatchError) as caught:
+            batch(model, z, out_value, out_code)
+        assert (caught.value.z, caught.value.out) == (2, 1)
+        assert (bytes(out_value), bytes(out_code)) == before
+    invalid = (
+        (z, bytes(values), codes),
+        (z, values, memoryview(codes).toreadonly()),
+        (memoryview(z)[::-1], values, codes),
+        (array.array("i", [1, 2]), values, codes),
+        (z, array.array("b", [7, 8]), codes),
+        (z, values, array.array("q", [9, 10])),
+    )
+    for buffers in invalid:
+        before = tuple(bytes(b) for b in buffers)
+        with pytest.raises(BufferError):
+            batch(model, *buffers)
+        assert tuple(bytes(b) for b in buffers) == before
