@@ -38,33 +38,50 @@ fn same<T: Float>(c: &Cosmology<T>, z: &[T], function: Option<&str>) {
     }
 }
 
+fn fixture_lanes<T: Float>(table: &common::Table) {
+    for model in common::models::<T>() {
+        for name in ["e_function", "inv_e_function", "hubble_parameter"] {
+            let z: Vec<T> = table
+                .rows
+                .iter()
+                .filter(|row| {
+                    row[table.col("function")] == name && row[table.col("model")] == model.id
+                })
+                .map(|row| T::from_f64(common::num(&row[table.col("z")])))
+                .collect();
+            assert!(!z.is_empty(), "no fixture lanes for {} / {name}", model.id);
+            same(&model.cosmology, &z, Some(name));
+        }
+    }
+}
+
 macro_rules! fixture_lanes {
-    ($name:ident, $float:ty) => {
+    ($name:ident, $expanded:ident, $float:ty) => {
         #[test]
         fn $name() {
-            type T = $float;
-            let table = common::Table::read::<T>("values");
-            for model in common::models::<T>() {
-                for name in ["e_function", "inv_e_function", "hubble_parameter"] {
-                    let z: Vec<T> = table
-                        .rows
-                        .iter()
-                        .filter(|row| {
-                            row[table.col("function")] == name
-                                && row[table.col("model")] == model.id
-                        })
-                        .map(|row| T::from_f64(common::num(&row[table.col("z")])))
-                        .collect();
-                    assert_eq!(z.len(), 15);
-                    same(&model.cosmology, &z, Some(name));
-                }
-            }
+            fixture_lanes::<$float>(&common::Table::read::<$float>("values"));
+        }
+
+        #[test]
+        fn $expanded() {
+            let mut table = common::Table::read::<$float>("values");
+            // Reproduce the 150-lane failure using generated inputs, across chunk boundaries.
+            table.rows = (0..10).flat_map(|_| table.rows.iter().cloned()).collect();
+            fixture_lanes::<$float>(&table);
         }
     };
 }
 
-fixture_lanes!(fixture_lanes_equal_scalar_f64, f64);
-fixture_lanes!(fixture_lanes_equal_scalar_f32, f32);
+fixture_lanes!(
+    fixture_lanes_equal_scalar_f64,
+    tenfold_fixture_lanes_equal_scalar_f64,
+    f64
+);
+fixture_lanes!(
+    fixture_lanes_equal_scalar_f32,
+    tenfold_fixture_lanes_equal_scalar_f32,
+    f32
+);
 
 #[test]
 fn chunk_edges() {
