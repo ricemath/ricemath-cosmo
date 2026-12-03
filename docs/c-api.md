@@ -37,12 +37,12 @@ LD_LIBRARY_PATH=target/release ./prog
 The f64 function is `rm_cosmo_<function>`, where `<function>` is the name of the Rust function. The f32
 function has the suffix `_f32`; it takes `rm_cosmo_params_f32` and `float`. The arguments are, in this
 order: `params`; then the redshift `z`, the two redshifts `z1` and `z2`, or the `value` of the Rust
-function (none for `hubble_time` and `hubble_distance`); then `out`. Each function returns an `int32_t`
+function (none for `hubble_time` and `hubble_distance`); then `out`; then the optional `detail` pointer. Each function returns an `int32_t`
 status.
 
 ```text
-int32_t rm_cosmo_age(const rm_cosmo_params *params, double z, double *out);
-int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out);
+int32_t rm_cosmo_age(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 ```
 
 ## The model: `rm_cosmo_params`
@@ -74,11 +74,11 @@ int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out)
 
 Each call builds the model again from `params`; the library keeps no model. An invalid model gives
 code 257: kind `RM_COSMO_INVALID_INPUT` at argument `params`. An unknown model kind or dark energy
-code gives the same code. The returned code does not identify the invalid field within `params`.
+code gives the same code. The detail struct identifies the invalid field within `params`.
 
 ## The model values: `rm_cosmo_model_values`
 
-`rm_cosmo_model(params, out)` and `rm_cosmo_model_f32` write the values of the built model. They are not
+`rm_cosmo_model(params, out, detail)` and `rm_cosmo_model_f32` write the values of the built model. They are not
 among the 31 functions of the table below. The f32 struct is `rm_cosmo_model_values_f32`.
 
 | Field | Type | Meaning |
@@ -168,7 +168,7 @@ argument the position part is 0 and the code is the kind alone. The same rules a
 
 The core names `kind`, `dark_energy`, `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w`, `w0`
 and `wa` all alias `params`. Any other name absent from the C argument list has no position.
-The code does not identify which field of `*params` is wrong and carries no reason text.
+The optional detail struct gives the original field name and reason text.
 Null checks keep their order: `params` before `out`. A null pointer gives kind 4 and its position;
 a panic gives 5 and an unknown core error gives 6, both without a position.
 
@@ -177,6 +177,42 @@ the kind and its static name. If `code >> 8` is nonzero, `(code >> 8) - 1` is th
 For example, 513 means invalid input at argument 1. The library stores no error state, so another
 call cannot change this information and a code can be passed to another thread for decoding.
 `rm_cosmo_status_name` continues to accept a kind, rather than an encoded code.
+
+## Error details
+
+All 64 computing functions take `rm_cosmo_error_detail *detail` as their last argument.
+`NULL` is allowed and never changes the returned code. The four functions without this
+argument are `rm_cosmo_version`, `rm_cosmo_status_name`, `rm_cosmo_error_kind` and
+`rm_cosmo_error_kind_name`.
+
+The struct is shared by both precisions and has size 208 bytes:
+
+| Field | Type | Byte offset |
+|---|---|---:|
+| `code` | `int32_t` | 0 |
+| `set` | `uint32_t` | 4 |
+| `expected` | `uint64_t` | 8 |
+| `found` | `uint64_t` | 16 |
+| `index` | `uint64_t` | 24 |
+| `expected_value` | `double` | 32 |
+| `found_value` | `double` | 40 |
+| `field` | `char[32]` | 48 |
+| `reason` | `char[128]` | 80 |
+
+`code` equals the returned code. Each numeric payload is valid only when its bit in
+`set` is set: `RM_COSMO_DETAIL_EXPECTED = 1`, `RM_COSMO_DETAIL_FOUND = 2`,
+`RM_COSMO_DETAIL_INDEX = 4`, `RM_COSMO_DETAIL_EXPECTED_VALUE = 8` and
+`RM_COSMO_DETAIL_FOUND_VALUE = 16`. No cosmology error currently sets any of these bits.
+
+`field` is the core name before the alias rule: a bad model field gives the position of
+`params` in the code, and `h0`, `om0` or the other field name in `field`.
+`field` and `reason` are UTF-8 texts terminated by a zero byte; long texts are truncated
+at a UTF-8 boundary. A successful call clears every byte of the struct.
+
+The library writes the entire struct after the protected call and after writing `out`
+on success, then returns the code. It never reads the struct, so no initialization is
+needed. Supply one aligned, writable struct per call in progress; it must not overlap
+another argument. The library stores no error state.
 
 ## Example
 
@@ -192,5 +228,5 @@ age at z 0: 13.4616971036152 Gyr
 distance modulus at z 0.1: 38.3151855031058 mag
 redshift at that luminosity distance: 1
 f32 luminosity distance at z 1: 6607.05 Mpc
-distance modulus at z 0: status 2 (no_value)
+distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
 ```

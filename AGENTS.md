@@ -89,3 +89,11 @@
 | `tools/oracle/` | The models and oracle formulas (mpmath), the float mirror (numpy) and the fixture generator |
 | `spec/` | One spec per function group |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+Computing functions take a last `rm_cosmo_error_detail *detail`; NULL is allowed.
+Only `rm_cosmo_version`, `rm_cosmo_status_name`, `rm_cosmo_error_kind` and `rm_cosmo_error_kind_name` omit it.
+Use `Fault` for failures, `fault_of` for core errors and `finish` to write the complete detail.
+Write `out` on success, then the detail after the protected call, then return the code.
+Keep the original core field in the detail; apply aliases only to the code's argument position.
+Store no error state; bindings make one detail struct per call in progress.

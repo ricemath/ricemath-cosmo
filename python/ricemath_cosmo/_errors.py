@@ -1,16 +1,17 @@
 """Translate self-contained native error codes."""
 
-from ._native import LIB
+from ._native import LIB, ErrorDetail
 
 
 class CosmoError(Exception):
-    """A native failure with its kind and C argument name."""
+    """A native failure with its kind, input name and optional reason."""
 
-    def __init__(self, status: int, name: str = "") -> None:
-        """Keep the error kind and its static name."""
+    def __init__(self, status: int, name: str = "", reason: str = "") -> None:
+        """Keep the error kind, input name and reason."""
         self.status = status
         self.status_name: str = LIB.rm_cosmo_error_kind_name(status).decode()
         self.name = name
+        self.reason = reason
         super().__init__(f"{self.status_name}: {name}")
 
 
@@ -26,8 +27,8 @@ class NoConvergenceError(CosmoError):
     """The native iteration did not converge."""
 
 
-def check(code: int, argument_names: tuple[str, ...]) -> None:
-    """Raise from the code alone, independently of the calling thread."""
+def check(code: int, argument_names: tuple[str, ...], detail: ErrorDetail | None = None) -> None:
+    """Raise from a code and optional caller-owned details."""
     if code:
         status = LIB.rm_cosmo_error_kind(code)
         position = (code >> 8) - 1
@@ -35,4 +36,7 @@ def check(code: int, argument_names: tuple[str, ...]) -> None:
         error = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError}.get(
             status, CosmoError
         )
-        raise error(status, name)
+        if status == 1 and detail is not None and detail.field:
+            name = detail.field.decode("utf-8")
+        reason = detail.reason.decode("utf-8") if detail is not None else ""
+        raise error(status, name, reason)
