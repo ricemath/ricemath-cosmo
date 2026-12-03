@@ -4,6 +4,14 @@ Each public function has a page. The page says what the function computes, where
 
 The measured rows are copied from `docs/validation-report.json`. The gate regenerates that file and compares it. A fixture row passes when its error is at most `k` in units of `eps * scale`.
 
+After regenerating oracle fixtures, refresh both the report and these measured tables:
+
+```sh
+nice -n 10 cargo run --offline --locked -j 2 --example validation_report -- docs/validation-report.json --pages
+```
+
+This replays the fixtures before writing the report, takes each tolerance range from the same fixtures, and preserves page prose. A denser oracle grid can change the measured errors and tolerance ranges; regenerate these artifacts together before running the gate.
+
 - [age](age.md)
 - [angular_scale](angular_scale.md)
 - [comoving_distance](comoving_distance.md)
