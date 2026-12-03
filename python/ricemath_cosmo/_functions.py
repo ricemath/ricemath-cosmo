@@ -8,6 +8,28 @@ from ._model import Cosmology, params
 from ._native import FUNCTIONS, LIB, ErrorDetail
 
 
+def _unit(name: str) -> str:
+    """Describe the result unit from the C header."""
+    unit = "dimensionless"
+    if "distance" in name or name == "hubble_distance":
+        unit = "Mpc"
+    if name in ("age", "lookback_time", "hubble_time"):
+        unit = "Gyr"
+    if "volume" in name:
+        unit = "Mpc^3"
+    if name == "differential_comoving_volume":
+        unit += " per unit redshift per steradian"
+    if name == "critical_density":
+        unit = "kg/m^3"
+    if name == "distance_modulus":
+        unit = "magnitudes"
+    if "kpc_per_arcmin" in name:
+        unit = "kpc per arcminute"
+    if name.startswith("redshift_at_"):
+        unit = "dimensionless redshift"
+    return unit
+
+
 def _bind(name: str, suffix: str) -> Callable[..., float]:
     def call(model: Cosmology, *values: float) -> float:
         scalar = ct.c_float if suffix else ct.c_double
@@ -42,23 +64,7 @@ def _bind(name: str, suffix: str) -> Callable[..., float]:
         arguments
     ]
     evaluate.__name__ = name + suffix
-    unit = "dimensionless"
-    if "distance" in name or name == "hubble_distance":
-        unit = "Mpc"
-    if name in ("age", "lookback_time", "hubble_time"):
-        unit = "Gyr"
-    if "volume" in name:
-        unit = "Mpc^3"
-    if name == "differential_comoving_volume":
-        unit += " per unit redshift per steradian"
-    if name == "critical_density":
-        unit = "kg/m^3"
-    if name == "distance_modulus":
-        unit = "magnitudes"
-    if "kpc_per_arcmin" in name:
-        unit = "kpc per arcminute"
-    if name.startswith("redshift_at_"):
-        unit = "dimensionless redshift"
+    unit = _unit(name)
     evaluate.__doc__ = "Return " + name + " in " + unit + "."
     return evaluate
 
