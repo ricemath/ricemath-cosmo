@@ -23,7 +23,10 @@ def test_bench() -> None:
     assert lines[0] == "| function | ctypes ns/call | pyo3 ns/call | ratio |"
     rows = [line.split("|")[1:-1] for line in lines[2:] if line.startswith("|")]
     assert [row[0].strip() for row in rows] == [
-        "e_function", "luminosity_distance", "redshift_at_age", "inv_e_function_batch (10 000)"
+        "e_function",
+        "luminosity_distance",
+        "redshift_at_age",
+        "inv_e_function_batch (10 000)",
     ]
     assert all(math.isfinite(float(x)) and float(x) > 0 for row in rows for x in row[1:])
     assert any(line.startswith("Machine:") for line in lines)
