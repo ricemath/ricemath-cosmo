@@ -7,17 +7,8 @@ import struct
 import pytest
 import ricemath_cosmo_pyo3 as rp
 
-FUNCTIONS = (
-    "e_function",
-    "inv_e_function",
-    "hubble_parameter",
-    "comoving_distance",
-    "luminosity_distance",
-    "angular_diameter_distance",
-    "lookback_time",
-    "age",
-    "distance_modulus",
-)
+FUNCTIONS = """e_function inv_e_function hubble_parameter comoving_distance luminosity_distance
+angular_diameter_distance lookback_time age distance_modulus""".split()
 
 
 @pytest.mark.parametrize("count", [0, 1, 63, 64, 65, 204])
@@ -56,11 +47,8 @@ def test_rejected_buffers(name: str, code: str) -> None:
     """Given invalid buffers, when validated, then neither output changes."""
     model = rp.Cosmology.flat(70, 0.3)
     batch = getattr(rp, name + "_batch" + ("_f32" if code == "f" else ""))
-    z, values, codes = (
-        array.array(code, [1, 2]),
-        array.array(code, [7, 8]),
-        array.array("i", [9, 10]),
-    )
+    z, values = (array.array(code, data) for data in ([1, 2], [7, 8]))
+    codes = array.array("i", [9, 10])
     for out_value, out_code in ((values[:1], codes), (values, codes[:1])):
         before = (bytes(out_value), bytes(out_code))
         with pytest.raises(rp.LengthMismatchError) as caught:

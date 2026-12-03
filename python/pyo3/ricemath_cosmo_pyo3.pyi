@@ -1,4 +1,5 @@
 from collections.abc import Buffer
+from typing import Protocol
 
 __version__: str
 
@@ -124,51 +125,27 @@ class LengthMismatchError(ValueError):
     out: int
 
 def batch_kernel() -> str: ...
-def e_function_batch(model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer) -> None: ...
-def e_function_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def inv_e_function_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def inv_e_function_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def hubble_parameter_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def hubble_parameter_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def comoving_distance_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def comoving_distance_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def luminosity_distance_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def luminosity_distance_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def angular_diameter_distance_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def angular_diameter_distance_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def lookback_time_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def lookback_time_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def age_batch(model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer) -> None: ...
-def age_batch_f32(model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer) -> None: ...
-def distance_modulus_batch(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
-def distance_modulus_batch_f32(
-    model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
-) -> None: ...
+
+class _Batch(Protocol):
+    def __call__(
+        self, model: Cosmology, z: Buffer, out_value: Buffer, out_code: Buffer
+    ) -> None: ...
+
+e_function_batch: _Batch
+e_function_batch_f32: _Batch
+inv_e_function_batch: _Batch
+inv_e_function_batch_f32: _Batch
+hubble_parameter_batch: _Batch
+hubble_parameter_batch_f32: _Batch
+comoving_distance_batch: _Batch
+comoving_distance_batch_f32: _Batch
+luminosity_distance_batch: _Batch
+luminosity_distance_batch_f32: _Batch
+angular_diameter_distance_batch: _Batch
+angular_diameter_distance_batch_f32: _Batch
+lookback_time_batch: _Batch
+lookback_time_batch_f32: _Batch
+age_batch: _Batch
+age_batch_f32: _Batch
+distance_modulus_batch: _Batch
+distance_modulus_batch_f32: _Batch
