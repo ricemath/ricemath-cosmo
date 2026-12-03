@@ -44,3 +44,8 @@ returns that endpoint for a target at the cap, and reports `NoValue` above it.
 
 These unbounded paths belong to mutated growth expressions, not the original growth
 rule; no production-code defect or production change is claimed by this row.
+
+Validation uses cargo-mutants 27.1.0 with the requested package and file filter.
+The nine private solver regressions and two public regressions pass in both default
+and no-default-features modes; each regression suite completes in less than one second.
+The gate also runs the private regressions under ARM64 emulation, where they pass.
