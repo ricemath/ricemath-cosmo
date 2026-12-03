@@ -12,6 +12,7 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import astuple
 from time import perf_counter
+from typing import Any
 
 import ricemath_cosmo as rc
 from ricemath_cosmo._errors import check
@@ -72,7 +73,7 @@ def test_threads_equal_serial() -> None:
 
 def test_code_decodes_on_another_thread() -> None:
     """Given a code from a worker thread, when another thread decodes it, then it is the same."""
-    model = rc.Cosmology.flat(70.0, 0.3)
+    model: Any = rc.Cosmology.flat(70.0, 0.3)
     output = ct.c_double()
 
     def failing_call() -> int:
