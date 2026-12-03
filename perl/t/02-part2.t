@@ -16,8 +16,9 @@ use Math::RiceMath::Cosmo ();
 
 # Given two models, when each precision runs, then match bits captured from one
 # Rust core run (Cosmology plus the corresponding free functions, without C/Perl).
-while ( my $line = <DATA> ) {
-    my ( $name, @bits ) = split /\s+/x, $line;
+my @reference = split /\s+/x, do { local $/ = undef; <DATA> };
+while (@reference) {
+    my ( $name, @bits ) = splice @reference, 0, 5;
     for my $single ( 0, 1 ) {
         my $public = $name . ( $single ? '_f32' : q{} );
         for my $i ( 0, 1 ) {
@@ -107,22 +108,13 @@ done_testing;
 1;
 
 __DATA__
-omega_matter 3fe2eb71fc434524 3feb69cf26a7cde3 3f175b90 3f5b4e78
-omega_dark_energy 3fda291c077975b9 3fb24b0db82ef326 3ed148e1 3d92586e
-omega_photon 0000000000000000 3f353c3aaa3dfd92 00000000 39a9e1d2
-omega_neutrino 0000000000000000 3f2d613a79b2338a 00000000 396b09d0
-omega_curvature 0000000000000000 3fb2428c3aab86b0 00000000 3d921464
-critical_density 3a93830facbf6a4e 3ac1f48de5197cfb 149c187f 160fa470
-dark_energy_density_scale 3ff0000000000000 3ffcd3e9e9942a22 3f800000 3fe69f50
-dark_energy_w bff0000000000000 bfe8888888888889 bf800000 bf444444
-growth_factor 3fe8bde6653dc5df 3fdaf8f75f10de5c 3f45ef34 3ed7c7b9
-growth_rate 3fe7f99daebc00b2 3fee957b472cb3bc 3f3fcce8 3f74abe4
-comoving_distance 409d828067caa41e 40b1e00ab4f4f87a 44ec1403 458f0055
-luminosity_distance 40a621e04dd7fb16 40cb534dd60c4a00 45310f02 465a9a6e
-angular_diameter_distance 4093ac559a871814 40984a0c4c7cb38f 449d62ad 44c25061
-e_function 3ff4f021031b9eca 400c67b380d2a897 3fa78109 40633d9d
-inv_e_function 3fe874012e9b95f1 3fd20662ab91da97 3f43a008 3e903315
-hubble_parameter 4056e6a41b6635ad 406f116c54e66865 42b73522 43788b64
-redshift_at_comoving_distance 3f980996fc3185fd 3fd080ca9d18e1c6 3cc04cb8 3e840655
-redshift_at_luminosity_distance 3f977ed63e8bda5e 3fcac752d27d7eff 3cbbf6b2 3e563a96
+omega_matter 3fe2eb71fc434524 3feb69cf26a7cde3 3f175b90 3f5b4e78 omega_dark_energy 3fda291c077975b9 3fb24b0db82ef326 3ed148e1 3d92586e
+omega_photon 0000000000000000 3f353c3aaa3dfd92 00000000 39a9e1d2 omega_neutrino 0000000000000000 3f2d613a79b2338a 00000000 396b09d0
+omega_curvature 0000000000000000 3fb2428c3aab86b0 00000000 3d921464 critical_density 3a93830facbf6a4e 3ac1f48de5197cfb 149c187f 160fa470
+dark_energy_density_scale 3ff0000000000000 3ffcd3e9e9942a22 3f800000 3fe69f50 dark_energy_w bff0000000000000 bfe8888888888889 bf800000 bf444444
+growth_factor 3fe8bde6653dc5df 3fdaf8f75f10de5c 3f45ef34 3ed7c7b9 growth_rate 3fe7f99daebc00b2 3fee957b472cb3bc 3f3fcce8 3f74abe4
+comoving_distance 409d828067caa41e 40b1e00ab4f4f87a 44ec1403 458f0055 luminosity_distance 40a621e04dd7fb16 40cb534dd60c4a00 45310f02 465a9a6e
+angular_diameter_distance 4093ac559a871814 40984a0c4c7cb38f 449d62ad 44c25061 e_function 3ff4f021031b9eca 400c67b380d2a897 3fa78109 40633d9d
+inv_e_function 3fe874012e9b95f1 3fd20662ab91da97 3f43a008 3e903315 hubble_parameter 4056e6a41b6635ad 406f116c54e66865 42b73522 43788b64
+redshift_at_comoving_distance 3f980996fc3185fd 3fd080ca9d18e1c6 3cc04cb8 3e840655 redshift_at_luminosity_distance 3f977ed63e8bda5e 3fcac752d27d7eff 3cbbf6b2 3e563a96
 redshift_at_distance_modulus 3f977ed63e8bda5e 3fcac752d27d7eff 3cbbf6b2 3e563a96
