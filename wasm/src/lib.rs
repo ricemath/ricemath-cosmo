@@ -1,9 +1,30 @@
 //! Numbered C ABI calls for WebAssembly, without host callbacks or imports.
 //! One instance is for one thread. A Rust panic is a trap; the module allocates its lists.
+use core::cell::RefCell;
+use core::cmp::Ordering;
 use core::ffi::{CStr, c_char};
 use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
-use std::cell::RefCell;
+
+/// The low 32 bits of an address or a count; exact in a 32-bit WebAssembly instance.
+fn low32(value: usize) -> u32 {
+    u32::try_from(value & 0xFFFF_FFFF).unwrap_or(0)
+}
+
+/// The address of a value in this instance's linear memory.
+fn address<T>(pointer: *const T) -> u32 {
+    low32(pointer.addr())
+}
+
+/// A whole number from 0 to 255, as the code of a model kind or dark energy.
+fn code(value: f64) -> Result<i32, Fault> {
+    (0..=255_u8)
+        .find(|&byte| f64::from(byte).partial_cmp(&value) == Some(Ordering::Equal))
+        .map(i32::from)
+        .ok_or(Fault::BadCall(
+            "kind and dark_energy must be whole numbers from 0 to 255",
+        ))
+}
 /// The record of a call. Each text ends with a 0 byte.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -79,25 +100,20 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if args.len() != count {
         return Err(Fault::BadCall("wrong argument count"));
     }
-    fn code(value: f64) -> Result<i32, Fault> {
-        if !(0.0..=255.0).contains(&value) || value != f64::from(value as u8) {
-            return Err(Fault::BadCall(
-                "kind and dark_energy must be whole numbers from 0 to 255",
-            ));
-        }
-        Ok(value as i32)
-    }
+    let [kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w0, wa, rest @ ..] = args else {
+        return Err(Fault::BadCall("wrong argument count"));
+    };
     let t = T::from_f64;
     let c = build(&RmCosmoParams {
-        kind: code(args[0])?,
-        dark_energy: code(args[1])?,
-        h0: t(args[2]),
-        om0: t(args[3]),
-        ode0: t(args[4]),
-        t_cmb0: t(args[5]),
-        n_eff: t(args[6]),
-        w0: t(args[7]),
-        wa: t(args[8]),
+        kind: code(*kind)?,
+        dark_energy: code(*dark_energy)?,
+        h0: t(*h0),
+        om0: t(*om0),
+        ode0: t(*ode0),
+        t_cmb0: t(*t_cmb0),
+        n_eff: t(*n_eff),
+        w0: t(*w0),
+        wa: t(*wa),
     })
     .map_err(Fault::Core)?;
     if function == 0 {
@@ -106,13 +122,14 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         out.push(f64::from(m.flat));
         return Ok(());
     }
-    let z = t(*args.get(9).unwrap_or(&0.0));
+    let z = t(rest.first().copied().unwrap_or(0.0));
+    let z2 = t(rest.get(1).copied().unwrap_or(0.0));
     let value = match function {
         1 => ricemath_cosmo::time::age(&c, z),
         2 => ricemath_cosmo::distance::angular_diameter_distance(&c, z),
-        3 => ricemath_cosmo::transverse::angular_diameter_distance_between(&c, z, t(args[10])),
+        3 => ricemath_cosmo::transverse::angular_diameter_distance_between(&c, z, z2),
         4 => ricemath_cosmo::distance::comoving_distance(&c, z),
-        5 => ricemath_cosmo::transverse::comoving_distance_between(&c, z, t(args[10])),
+        5 => ricemath_cosmo::transverse::comoving_distance_between(&c, z, z2),
         6 => ricemath_cosmo::scale::comoving_kpc_per_arcmin(&c, z),
         7 => ricemath_cosmo::volume::comoving_volume(&c, z),
         8 => ricemath_cosmo::density::critical_density(&c, z),
@@ -139,7 +156,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         29 => ricemath_cosmo::inverse::redshift_at_distance_modulus(&c, z),
         30 => ricemath_cosmo::inverse_time::redshift_at_lookback_time(&c, z),
         31 => ricemath_cosmo::inverse::redshift_at_luminosity_distance(&c, z),
-        _ => unreachable!(),
+        _ => return Err(Fault::BadCall("unknown function number")),
     }
     .map_err(Fault::Core)?;
     out.push(value.to_f64());

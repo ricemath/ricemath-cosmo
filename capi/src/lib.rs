@@ -406,6 +406,7 @@ pub extern "C" fn rm_cosmo_error_kind_name(code: i32) -> *const c_char {
 }
 
 /// The name of a status code, as a static text.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_status_name(status: i32) -> *const c_char {
     let name: &'static CStr = match status {
@@ -435,6 +436,7 @@ static VERSION_TEXT: [u8; VERSION.len() + 1] = const {
 };
 
 /// The version of the core crate, as a static text.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_version() -> *const c_char {
     VERSION_TEXT.as_ptr().cast()
