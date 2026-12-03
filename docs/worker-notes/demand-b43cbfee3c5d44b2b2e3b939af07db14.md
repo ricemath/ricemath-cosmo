@@ -19,3 +19,4 @@ The final gate run passes native tests and the exact validation-report compariso
 The final gate run passes ARM64 emulation, C smoke/example checks, WebAssembly bit replay, and Go lint (0 issues). Go race tests and the remaining bindings are running.
 Go race tests and benchmarks pass. The gate is performing Go cross-builds before the final Python and Perl checks.
 Go cross-builds pass; Python reports 190 passing tests and Perl reports 544 passing tests. The gate is checking the Python extension package.
+Complete: the declared tools/gate.sh exits 0 and ends GATE GREEN with writable process-only cache overrides. The retained tests cover 150 lanes for f32/f64; src/batch.rs documents arbitrary batch lengths and e_function_batch has a passing 150-lane doctest. Arithmetic, fixtures, and tolerances remain unchanged.
