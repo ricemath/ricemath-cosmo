@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_stub_parameters() -> None:
     """Given each public name, when compared with the stub, then parameter names agree."""
     tree = ast.parse((ROOT / "ricemath_cosmo_pyo3.pyi").read_text())
-    stub: dict[str, Any] = {getattr(n, "name"): n for n in tree.body if hasattr(n, "name")}
+    body: list[Any] = tree.body
+    stub = {n.name: n for n in body if hasattr(n, "name")}
     public = [n for n in dir(rp) if not n.startswith("_") and n != "ricemath_cosmo_pyo3"]
     assert public
     for name in public:
