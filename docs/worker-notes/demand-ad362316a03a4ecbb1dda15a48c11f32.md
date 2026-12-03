@@ -23,3 +23,4 @@ Started a final filter containing exactly the 23 packet mutations, including the
 Final 23-case mutation run is reaching only the expected equivalent survivors; gate retry passes lint and workspace tests.
 Final exact packet mutation run: 23 examined in 27 seconds, 19 caught, four equivalent survivors; waiting for the gate retry to finish.
 Gate retry passed Rust, no_std, C, WebAssembly, Go lint and race tests; cross builds and remaining bindings are finishing.
+Go cross builds are still running; no failures reported. Mutation accounting is final: 19 killed, four equivalent, one separate unbounded-loop timeout.
