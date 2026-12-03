@@ -29,7 +29,7 @@ pub(crate) const MAX_DEPTH: usize = 30;
 
 /// The largest number of intervals that one call examines (each one costs 16 integrand
 /// values).
-pub(crate) const MAX_INTERVALS: u32 = 2000;
+pub(crate) const MAX_INTERVALS: u32 = 250;
 
 /// The tolerance `tol` of the rule: `2^-39` (`f64`) or `2^-17` (`f32`).
 pub(crate) fn tolerance<T: Float>() -> T {
@@ -80,6 +80,11 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
     let mut first = T::ZERO;
     let mut total = T::ZERO;
     while len > 0 {
+        if intervals >= MAX_INTERVALS {
+            return Err(Error::NoConvergence {
+                reason: "the integration rule reached its bisection or interval limit",
+            });
+        }
         len -= 1;
         let &(a, b, whole) = stack.get(len).ok_or(Error::NoConvergence {
             reason: "the integration rule reached its bisection or interval limit",
@@ -348,7 +353,8 @@ mod tests {
 
     #[test]
     fn oscillations_stop_at_the_interval_limit() {
-        // Given unresolved oscillations, when 2000 intervals are examined, then stop exactly there.
+        // Given unresolved oscillations, when the interval limit is reached,
+        // then stop even if the final interval was accepted with work still pending.
         let calls = core::cell::Cell::new(0_u32);
         let result = integrate(
             |x: f64| {
