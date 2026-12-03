@@ -6,26 +6,47 @@ use ricemath_cosmo::{Cosmology as Core, DarkEnergy, Radiation};
 use crate::errors::to_py;
 
 /// A cosmological constant.
-#[pyclass(frozen, eq, module = "ricemath_cosmo_pyo3")]
-#[pyo3(constructor = ())]
+#[pyclass(frozen, eq, from_py_object, module = "ricemath_cosmo_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Lambda;
 
 /// Dark energy with a constant equation of state.
-#[pyclass(frozen, eq, get_all, module = "ricemath_cosmo_pyo3")]
-#[pyo3(constructor = (w))]
+#[pyclass(frozen, eq, get_all, from_py_object, module = "ricemath_cosmo_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct ConstantW {
     w: f64,
 }
 
 /// Dark energy with `w(a) = w0 + wa (1 - a)`.
-#[pyclass(frozen, eq, get_all, module = "ricemath_cosmo_pyo3")]
-#[pyo3(constructor = (w0, wa))]
+#[pyclass(frozen, eq, get_all, from_py_object, module = "ricemath_cosmo_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct W0Wa {
     w0: f64,
     wa: f64,
+}
+
+#[pymethods]
+impl Lambda {
+    #[new]
+    fn new() -> Self {
+        Self
+    }
+}
+
+#[pymethods]
+impl ConstantW {
+    #[new]
+    fn new(w: f64) -> Self {
+        Self { w }
+    }
+}
+
+#[pymethods]
+impl W0Wa {
+    #[new]
+    fn new(w0: f64, wa: f64) -> Self {
+        Self { w0, wa }
+    }
 }
 
 /// Any dark energy model of the package.
