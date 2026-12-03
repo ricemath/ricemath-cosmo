@@ -319,13 +319,21 @@ mod tests {
                     _ => root * root * root,
                 };
                 let result = solve_rising(polynomial, target).unwrap();
-                assert!(Float::abs(result - root) <= 2.0 * f64::EPSILON * root, "root={root}, power={power}");
+                assert!(
+                    Float::abs(result - root) <= 2.0 * f64::EPSILON * root,
+                    "root={root}, power={power}"
+                );
                 work[index] = calls.get();
                 index += 1;
                 assert!(calls.get() <= 80, "root={root}, power={power}");
             }
         }
-        assert_eq!(work, [0; 21]);
+        assert_eq!(
+            work,
+            [
+                12, 20, 23, 11, 15, 17, 13, 17, 20, 14, 17, 19, 3, 3, 3, 15, 17, 19, 15, 18, 18
+            ]
+        );
     }
 
     // Given an exact bracket endpoint, no larger redshift needs evaluation.
@@ -333,10 +341,14 @@ mod tests {
     fn mutation_exact_bracket_endpoint() {
         use core::cell::Cell;
         let calls = Cell::new(0);
-        let result = solve_rising(|z: f64| {
-            calls.set(calls.get() + 1);
-            Ok(z)
-        }, 1.0).unwrap();
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                Ok(z)
+            },
+            1.0,
+        )
+        .unwrap();
         assert_eq!(result.to_bits(), 1.0_f64.to_bits());
         assert_eq!(calls.get(), 2);
     }
@@ -346,21 +358,68 @@ mod tests {
     fn mutation_first_secant_and_residual() {
         use core::cell::Cell;
         let calls = Cell::new(0);
-        let error = Error::NoConvergence { reason: "callback budget" };
-        let result = solve_rising(|z: f64| {
-            calls.set(calls.get() + 1);
-            match calls.get() {
-                1 => Ok(0.0),
-                2 => Ok(2.0),
-                3 => {
-                    assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
-                    Ok(1.0)
+        let error = Error::NoConvergence {
+            reason: "callback budget",
+        };
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                match calls.get() {
+                    1 => Ok(0.0),
+                    2 => Ok(2.0),
+                    3 => {
+                        assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                        Ok(1.0)
+                    }
+                    _ => Err(error),
                 }
-                _ => Err(error),
-            }
-        }, 1.0);
+            },
+            1.0,
+        );
         assert!(result.is_ok());
         assert_eq!(calls.get(), 3);
     }
 
+    // Given an underflowed secant offset, bisection must still evaluate an interior point.
+    #[test]
+    fn mutation_zero_secant_uses_bisection() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let target = f64::from_bits(1);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                if z == 0.0 {
+                    Ok(0.0)
+                } else if z == 1.0 {
+                    Ok(2.0)
+                } else {
+                    assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                    Ok(target)
+                }
+            },
+            target,
+        )
+        .unwrap();
+        assert!(result > 0.0 && result < 1.0);
+        assert_eq!(calls.get(), 3);
+    }
+
+    // Given rounded zero offsets, endpoint selection prefers the smaller residual.
+    #[test]
+    fn mutation_rounding_returns_nearest_endpoint() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let target = f64::from_bits(1);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                if z == 0.0 { Ok(0.0) } else { Ok(1.0) }
+            },
+            target,
+        )
+        .unwrap();
+        assert_eq!(result.to_bits(), 0);
+        assert_eq!(calls.get(), 2);
+    }
 }
