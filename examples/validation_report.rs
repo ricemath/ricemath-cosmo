@@ -32,13 +32,15 @@ fn measured_entry<T: ricemath_cosmo::Float>(name: &str, report: common::Report) 
     let table = common::Table::read::<T>(base);
     let function_col = table.col("function");
     let k_col = table.col("k");
-    let mut bounds = table.rows.iter().filter_map(|row| {
-        (common::fld(row, function_col) == name).then(|| {
+    let mut bounds = table
+        .rows
+        .iter()
+        .filter(|row| common::fld(row, function_col) == name)
+        .map(|row| {
             common::fld(row, k_col)
                 .parse::<u64>()
                 .unwrap_or_else(|_| common::fail("invalid fixture tolerance"))
-        })
-    });
+        });
     let first = bounds
         .next()
         .unwrap_or_else(|| common::fail("function has no fixture rows"));
@@ -69,6 +71,22 @@ fn refresh_pages(measured: &[String]) -> std::io::Result<()> {
     Ok(())
 }
 
+fn record(
+    name: &str,
+    reports: [common::Report; 2],
+    update_pages: bool,
+    entries: &mut Vec<String>,
+    measured: &mut Vec<String>,
+) {
+    let [report64, report32] = reports;
+    entries.push(entry(name, "f64", report64));
+    entries.push(entry(name, "f32", report32));
+    if update_pages {
+        measured.push(measured_entry::<f64>(name, report64));
+        measured.push(measured_entry::<f32>(name, report32));
+    }
+}
+
 fn main() -> std::io::Result<()> {
     let path = std::env::args_os().nth(1).ok_or_else(|| {
         std::io::Error::new(std::io::ErrorKind::InvalidInput, "expected an output path")
@@ -84,12 +102,7 @@ fn main() -> std::io::Result<()> {
             let name = stringify!($function);
             let report64 = common::$helper::<f64, _>(name, |_, $($arg),+| $function($($arg),+));
             let report32 = common::$helper::<f32, _>(name, |_, $($arg),+| $function($($arg),+));
-            entries.push(entry(name, "f64", report64));
-            entries.push(entry(name, "f32", report32));
-            if update_pages {
-                measured.push(measured_entry::<f64>(name, report64));
-                measured.push(measured_entry::<f32>(name, report32));
-            }
+            record(name, [report64, report32], update_pages, &mut entries, &mut measured);
         };
     }
 
