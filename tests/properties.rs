@@ -375,10 +375,12 @@ macro_rules! precision_tests {
 // cap was the literal 2222. The cap must allow CASES passes and stay within the skip limit.
 #[test]
 fn attempt_cap_scales_with_cases() {
-    assert!(ATTEMPTS >= CASES);
-    let skips = ATTEMPTS - CASES;
-    assert!(skips * 10 < ATTEMPTS);
-    assert!((skips + 1) * 10 >= ATTEMPTS - 9);
+    for cases in [2000_usize, 200_000] {
+        let attempts = cases * 10 / 9;
+        let skips = attempts - cases;
+        assert!(skips * 10 < attempts, "{cases}");
+    }
+    assert_eq!(ATTEMPTS, CASES * 10 / 9);
 }
 
 precision_tests!(double, f64);
