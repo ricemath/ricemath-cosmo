@@ -84,22 +84,8 @@ pub enum Fault {
     /// The model or core function failed.
     Core(Error),
 }
-/// Calls a numbered function with nine model values followed by its arguments.
-/// The output is replaced, and remains empty on error.
-///
-/// # Errors
-/// Returns [`Fault::BadCall`] for malformed calls and [`Fault::Core`] for core errors.
-pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-    out.clear();
-    let count = match function {
-        0 | 14 | 16 => 9,
-        3 | 5 => 11,
-        1..=31 => 10,
-        _ => return Err(Fault::BadCall("unknown function number")),
-    };
-    if args.len() != count {
-        return Err(Fault::BadCall("wrong argument count"));
-    }
+/// Decodes the model prefix and retains the function arguments.
+fn model_args<T: Float>(args: &[f64]) -> Result<(ricemath_cosmo::Cosmology<T>, &[f64]), Fault> {
     let [
         kind,
         dark_energy,
@@ -116,7 +102,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Err(Fault::BadCall("wrong argument count"));
     };
     let t = T::from_f64;
-    let c = build(&RmCosmoParams {
+    let model = build(&RmCosmoParams {
         kind: code(*kind)?,
         dark_energy: code(*dark_energy)?,
         h0: t(*h0),
@@ -128,6 +114,26 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         wa: t(*wa),
     })
     .map_err(Fault::Core)?;
+    Ok((model, rest))
+}
+/// Calls a numbered function with nine model values followed by its arguments.
+/// The output is replaced, and remains empty on error.
+///
+/// # Errors
+/// Returns [`Fault::BadCall`] for malformed calls and [`Fault::Core`] for core errors.
+pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    let count = match function {
+        0 | 14 | 16 => 9,
+        3 | 5 => 11,
+        1..=31 => 10,
+        _ => return Err(Fault::BadCall("unknown function number")),
+    };
+    if args.len() != count {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
+    let (c, rest) = model_args::<T>(args)?;
+    let t = T::from_f64;
     if function == 0 {
         let m = model_of(&c);
         out.extend([m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0].map(Float::to_f64));
