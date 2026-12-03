@@ -456,46 +456,28 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
 
-    fn dirty_detail() -> RmCosmoErrorDetail {
-        RmCosmoErrorDetail {
-            code: -1,
-            set: u32::MAX,
-            expected: 1,
-            found: 2,
-            index: 3,
-            expected_value: 4.0,
-            found_value: 5.0,
-            field: [1; 32],
-            reason: [1; 128],
-        }
-    }
-
-    fn check_text(bytes: &[c_char], text: &str) {
-        assert!(
-            bytes
-                .iter()
-                .take(text.len())
-                .copied()
-                .eq(text.bytes().map(|b| c_char::from_ne_bytes([b])))
-        );
-        assert!(bytes.iter().skip(text.len()).all(|&b| b == 0));
-    }
-
-    fn check_detail(d: &RmCosmoErrorDetail, code: i32, field: &str, reason: &str) {
-        assert_eq!(
-            (d.code, d.set, d.expected, d.found, d.index),
-            (code, 0, 0, 0, 0)
-        );
-        assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
-        check_text(&d.field, field);
-        check_text(&d.reason, reason);
-    }
-
     macro_rules! precision_tests {
         ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
          $da:ident $age:ident $between:ident $modulus:ident) => {
             mod $module {
                 use super::*;
+
+                fn dirty_detail() -> RmCosmoErrorDetail {
+                    RmCosmoErrorDetail { code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
+                        expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+                }
+
+                fn check_text(bytes: &[c_char], text: &str) {
+                    assert!(bytes.iter().take(text.len()).copied().eq(text.bytes().map(|b| c_char::from_ne_bytes([b]))));
+                    assert!(bytes.iter().skip(text.len()).all(|&b| b == 0));
+                }
+
+                fn check_detail(d: &RmCosmoErrorDetail, code: i32, field: &str, reason: &str) {
+                    assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+                    assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
+                    check_text(&d.field, field);
+                    check_text(&d.reason, reason);
+                }
 
                 type Export = unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t, *mut RmCosmoErrorDetail) -> i32;
                 type Core = fn(&Cosmology<$t>, $t) -> Result<$t, Error>;
