@@ -7,3 +7,4 @@ Both regression tests reproduced the exact 150-versus-15 panic after correcting 
 Focused validation passed: all 8 batch tests and all 3 batch-kernel tests; the batch suite took 2.09 seconds. check_fixtures confirms all 11 manifest files unchanged. Full gate has passed Rust clippy and lint checks and is continuing through binding and test checks.
 - 2026-12-03T15:32:13Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-aecb8d8b8c4c49f1b9f3248d2a72fbb5.md, tests/batch.rs.
 The gate has passed formatting, workspace clippy, fixture/spec/doc checks, all lint stages, and all 48 core unit tests. Workspace fixture replay is in progress; the production library and all oracle sources remain untouched.
+Workspace tests and the unchanged validation-report comparison passed. The no_std unit tests also passed; the gate continues through no_std fixture replay and the remaining platform/binding checks.
