@@ -1,4 +1,0 @@
-COSMO-PERL-4: replay fixture result lines through the Perl dist
-
-Adds perl/t/10-replay.t and perl/t/lib/Replay.pm and lists both in perl/MANIFEST.
-Not run: no cargo on this machine, so the replayed line count and prove seconds are unknown.
