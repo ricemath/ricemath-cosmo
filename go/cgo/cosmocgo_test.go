@@ -49,20 +49,23 @@ var functions = map[string]struct {
 	"redshift_at_age":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtAge(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtAge(c, z) }},
 }
 
+func check(t testing.TB, ok bool, context ...any) {
+	t.Helper()
+	if !ok {
+		t.Fatal(context...)
+	}
+}
+
 // rows centralizes fixture parsing for model construction and both replay tables.
 func rows(t testing.TB, name string, visit func(func(string) string, func(string) float64)) {
 	t.Helper()
 	table, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	check(t, err == nil, err)
 	for _, row := range table.Rows {
 		text := func(key string) string { return row[table.Col(key)] }
 		number := func(key string) float64 {
 			v, _, err := fixture.Float(text(key))
-			if err != nil {
-				t.Fatal(err)
-			}
+			check(t, err == nil, key, err)
 			return v
 		}
 		visit(text, number)
@@ -86,9 +89,7 @@ func models(t testing.TB) map[string]model {
 		} else {
 			c, err = cosmo.NewCosmology(n("h0"), n("om0"), n("ode0"), de, rad)
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
+		check(t, err == nil, text("id"), err)
 		result[text("id")] = c
 	})
 	return result
@@ -116,24 +117,18 @@ func TestFixtureAgreement(t *testing.T) {
 			at := fmt.Sprintf("%s %s %s z=%g z2=%g", name, id, field("model"), z, z2)
 			if field(oracle) == "-" {
 				errorRows++
-				if !errors.Is(ge, cosmo.ErrNoValue) || !errors.Is(re, cosmo.ErrNoValue) {
-					t.Errorf("%s: want NoValue: %v / %v", at, ge, re)
-				}
+				check(t, errors.Is(ge, cosmo.ErrNoValue) && errors.Is(re, cosmo.ErrNoValue), at, "want NoValue:", ge, re)
 				return
 			}
 			o, bound := n(oracle), n("k")*0x1p-52*n("scale")
-			if ge != nil || re != nil || !(math.Abs(g-o) <= bound && math.Abs(r-o) <= bound && math.Abs(g-r) <= 2*bound) {
-				t.Errorf("%s: Go %g (%v), cgo %g (%v), oracle %g bound %g", at, g, ge, r, re, o, bound)
-			}
+			check(t, ge == nil && re == nil && math.Abs(g-o) <= bound && math.Abs(r-o) <= bound && math.Abs(g-r) <= 2*bound, at, "Go/cgo/oracle/bound:", g, ge, r, re, o, bound)
 			values++
 			if math.Float64bits(g) == math.Float64bits(r) {
 				equal++
 			}
 		})
 	}
-	if len(fs) != 31 || len(counts) != 31 || values+errorRows != 8687 {
-		t.Fatalf("coverage: %d functions, %d exercised, %d rows", len(fs), len(counts), values+errorRows)
-	}
+	check(t, len(fs) == 31 && len(counts) == 31 && values == 8405 && errorRows == 282, "coverage:", len(fs), len(counts), values, errorRows)
 	t.Logf("equal bits: %d/%d value rows; %d error rows", equal, values, errorRows)
 }
 
@@ -157,14 +152,10 @@ func TestConcurrentDetails(t *testing.T) {
 			}
 			for j := 0; j < 100; j++ {
 				got, err := age(p, z)
-				if !reflect.DeepEqual(err, expected) || (err == nil && !(math.Abs(got-want) <= 128*0x1p-52*math.Abs(want))) {
-					t.Fatalf("got %g %v; want %g %v", got, err, want, expected)
-				}
+				check(t, reflect.DeepEqual(err, expected) && (err != nil || math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)), "got/want:", got, err, want, expected)
 				if i%4 == 1 {
 					var bad *cosmo.InvalidInputError
-					if !errors.As(err, &bad) || bad.Name != "h0" {
-						t.Fatalf("invalid model: %v", err)
-					}
+					check(t, errors.As(err, &bad) && bad.Name == "h0", "invalid model:", err)
 				}
 			}
 		})
@@ -175,9 +166,8 @@ func benchmark(b *testing.B, f func(*model, float64) (float64, error)) {
 	c := models(b)["flat_lcdm_rad"]
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := f(&c, 1); err != nil {
-			b.Fatal(err)
-		}
+		_, err := f(&c, 1)
+		check(b, err == nil, err)
 	}
 }
 
