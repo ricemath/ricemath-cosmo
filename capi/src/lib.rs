@@ -392,12 +392,14 @@ export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_
 export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
 
 /// The kind carried by a return code.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_error_kind(code: i32) -> i32 {
     code & 255
 }
 
 /// The static name of the kind carried by a return code.
+#[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_error_kind_name(code: i32) -> *const c_char {
     rm_cosmo_status_name(rm_cosmo_error_kind(code))
@@ -517,9 +519,9 @@ mod tests {
                     let mut out: $t = -123.0;
                     let mut d = dirty_detail();
                     // SAFETY: params and out refer to separate live values.
-                    let result = unsafe { call(&P, &mut out, &["params", "out"], |_| panic!("test panic")) };
+                    let result = unsafe { call(core::ptr::from_ref(&P), core::ptr::from_mut(&mut out), &["params", "out"], |_| panic!("test panic")) };
                     // SAFETY: detail refers to a live local value.
-                    assert_eq!(unsafe { finish(result, &mut d) }, 5);
+                    assert_eq!(unsafe { finish(result, core::ptr::from_mut(&mut d)) }, 5);
                     check_detail(&d, 5, "", "the library had an internal error");
                     assert_eq!(out, -123.0);
                 }
@@ -839,11 +841,11 @@ mod tests {
             rm_cosmo_comoving_distance_between => transverse::comoving_distance_between,
             rm_cosmo_angular_diameter_distance_between => transverse::angular_diameter_distance_between];
         inverse: [
-            rm_cosmo_redshift_at_comoving_distance => inverse::redshift_at_comoving_distance, ricemath_cosmo::distance::comoving_distance,
-            rm_cosmo_redshift_at_luminosity_distance => inverse::redshift_at_luminosity_distance, ricemath_cosmo::distance::luminosity_distance,
-            rm_cosmo_redshift_at_distance_modulus => inverse::redshift_at_distance_modulus, ricemath_cosmo::scale::distance_modulus,
-            rm_cosmo_redshift_at_lookback_time => inverse_time::redshift_at_lookback_time, ricemath_cosmo::time::lookback_time,
-            rm_cosmo_redshift_at_age => inverse_time::redshift_at_age, ricemath_cosmo::time::age];
+            rm_cosmo_redshift_at_comoving_distance => inverse::redshift_at_comoving_distance, comoving_distance,
+            rm_cosmo_redshift_at_luminosity_distance => inverse::redshift_at_luminosity_distance, luminosity_distance,
+            rm_cosmo_redshift_at_distance_modulus => inverse::redshift_at_distance_modulus, scale::distance_modulus,
+            rm_cosmo_redshift_at_lookback_time => inverse_time::redshift_at_lookback_time, time::lookback_time,
+            rm_cosmo_redshift_at_age => inverse_time::redshift_at_age, time::age];
         errors: rm_cosmo_distance_modulus, rm_cosmo_comoving_distance_between, rm_cosmo_redshift_at_age, rm_cosmo_hubble_time);
 
     remaining_tests!(remaining_f32 f32;
@@ -871,11 +873,11 @@ mod tests {
             rm_cosmo_comoving_distance_between_f32 => transverse::comoving_distance_between,
             rm_cosmo_angular_diameter_distance_between_f32 => transverse::angular_diameter_distance_between];
         inverse: [
-            rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance, ricemath_cosmo::distance::comoving_distance,
-            rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance, ricemath_cosmo::distance::luminosity_distance,
-            rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus, ricemath_cosmo::scale::distance_modulus,
-            rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time, ricemath_cosmo::time::lookback_time,
-            rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age, ricemath_cosmo::time::age];
+            rm_cosmo_redshift_at_comoving_distance_f32 => inverse::redshift_at_comoving_distance, comoving_distance,
+            rm_cosmo_redshift_at_luminosity_distance_f32 => inverse::redshift_at_luminosity_distance, luminosity_distance,
+            rm_cosmo_redshift_at_distance_modulus_f32 => inverse::redshift_at_distance_modulus, scale::distance_modulus,
+            rm_cosmo_redshift_at_lookback_time_f32 => inverse_time::redshift_at_lookback_time, time::lookback_time,
+            rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age, time::age];
         errors: rm_cosmo_distance_modulus_f32, rm_cosmo_comoving_distance_between_f32, rm_cosmo_redshift_at_age_f32, rm_cosmo_hubble_time_f32);
 
     #[test]
@@ -883,7 +885,7 @@ mod tests {
         let (p, mut out) = (0_i32, 7_i32);
         // SAFETY: both pointers are to local values.
         let status = unsafe {
-            call(&p, &mut out, &["params", "out"], |_| {
+            call(core::ptr::from_ref(&p), core::ptr::from_mut(&mut out), &["params", "out"], |_| {
                 panic!("expected by the test")
             })
         };
