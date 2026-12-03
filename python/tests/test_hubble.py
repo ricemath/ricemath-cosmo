@@ -23,7 +23,7 @@ def test_invalid_redshift(z: float) -> None:
     assert error.value.name == "z"
     assert error.value.status == 1
     assert error.value.status_name == "invalid_input"
-    assert not hasattr(error.value, "reason")
+    assert error.value.reason == "must be finite and at least 0"
 
 
 # Bit patterns copied from one direct Rust core run (f32 results widened to f64).
@@ -93,4 +93,4 @@ def test_no_value() -> None:
             rc.e_function(model, z)
         assert error.value.status == 2
         assert error.value.status_name == "no_value"
-        assert not hasattr(error.value, "reason")
+        assert error.value.reason
