@@ -420,6 +420,30 @@ mod tests {
         )
         .unwrap();
         assert_eq!(result.to_bits(), 0);
-        assert_eq!(calls.get(), 2);
+        assert_eq!(calls.get(), 3);
+    }
+
+    // Given a secant rounded to the upper endpoint, use an interior bisection instead.
+    #[test]
+    fn mutation_full_width_secant_uses_bisection() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                if z == 0.0 {
+                    Ok(-9_007_199_254_740_992.0)
+                } else if z == 1.0 {
+                    Ok(1.0)
+                } else {
+                    assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                    Ok(0.0)
+                }
+            },
+            0.0,
+        )
+        .unwrap();
+        assert!(result > 0.0 && result < 1.0);
+        assert_eq!(calls.get(), 3);
     }
 }
