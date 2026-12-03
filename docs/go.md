@@ -156,16 +156,13 @@ true no value: the luminosity distance is not greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-cosmo-rust/go/cgo` as `cosmocgo`.
-First run `cargo build --release -p ricemath-cosmo-capi` at the repository root;
+Import `github.com/ricemath/ricemath-cosmo-rust/go/cgo` as `cosmocgo`; first run `cargo build --release -p ricemath-cosmo-capi` at the repository root;
 cgo and a C compiler link `target/release/libricemath_cosmo_capi.a` for exact Rust `float64` bits.
 Models and errors come from `cosmo`; all wrappers return `(float64, error)` and own their C error detail.
-With `CGO_ENABLED=0` only the package doc builds. Use pure Go by default and for `float32` or cross compilation;
-choose cgo when exact Rust `float64` bits justify the C build requirements.
+With `CGO_ENABLED=0` only the package doc builds. Use pure Go by default and for `float32` or cross compilation; choose cgo when exact Rust `float64` bits justify the C build requirements.
 
 Fixture replay covers 8,687 rows: 7,825/8,405 values have equal bits, plus 282 errors; both packages meet every bound.
-One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run from `go/`, at z=1 for flat Lambda with radiation,
-on an 11th Gen Intel Core i7-11850H measured the following (single-iteration timings are illustrative):
+One `go test -run '^$' -bench . -benchtime 1x ./cgo/` run from `go/` on an 11th Gen Intel Core i7-11850H, at z=1 for flat Lambda with radiation (illustrative single-iteration timings):
 
 | Benchmark | ns/op |
 |---|---:|
