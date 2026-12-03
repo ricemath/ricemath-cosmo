@@ -7,7 +7,6 @@ from types import ModuleType
 
 import ricemath_cosmo as rc
 import ricemath_cosmo_pyo3 as rp
-
 from test_hubble import FUNCTIONS, from_bits
 
 

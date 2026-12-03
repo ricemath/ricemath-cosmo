@@ -51,12 +51,18 @@ pub(crate) fn to_py(error: Error) -> PyErr {
     })
 }
 
-
-pyo3::create_exception!(ricemath_cosmo_pyo3, LengthMismatchError, pyo3::exceptions::PyValueError, "Buffer lengths differ.");
+pyo3::create_exception!(
+    ricemath_cosmo_pyo3,
+    LengthMismatchError,
+    pyo3::exceptions::PyValueError,
+    "Buffer lengths differ."
+);
 
 /// Preserve the core batch error's length field names.
 pub(crate) fn length_error(py: Python<'_>, z: usize, out: usize) -> PyErr {
-    let error = LengthMismatchError::new_err(format!("batch length mismatch: z has {z} lanes, out has {out}"));
+    let error = LengthMismatchError::new_err(format!(
+        "batch length mismatch: z has {z} lanes, out has {out}"
+    ));
     let value = error.value(py);
     let set = || -> PyResult<()> {
         value.setattr("z", z)?;
@@ -66,11 +72,11 @@ pub(crate) fn length_error(py: Python<'_>, z: usize, out: usize) -> PyErr {
 }
 
 /// C ABI status for one core lane error.
-pub(crate) fn status(error: ricemath_cosmo::Error) -> i32 {
+pub(crate) fn status(error: Error) -> i32 {
     match error {
-        ricemath_cosmo::Error::InvalidInput { .. } => 1,
-        ricemath_cosmo::Error::NoValue { .. } => 2,
-        ricemath_cosmo::Error::NoConvergence { .. } => 3,
+        Error::InvalidInput { .. } => 1,
+        Error::NoValue { .. } => 2,
+        Error::NoConvergence { .. } => 3,
         _ => 6,
     }
 }
