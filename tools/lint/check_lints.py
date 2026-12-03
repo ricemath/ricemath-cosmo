@@ -156,7 +156,12 @@ def check(root: Path, quiet: bool = False) -> bool:
     for path in files(root):
         if path.name == "Cargo.toml":
             relative = path.relative_to(root).as_posix()
-            if toml(relative).get("lints") != {"workspace": True}:
+            lints = toml(relative).get("lints")
+            if relative == "python/pyo3/Cargo.toml":
+                # An excluded package cannot inherit the workspace tables: it copies them.
+                if lints != {"rust": {**RUST, "unsafe_code": "forbid"}, "clippy": CLIPPY}:
+                    fault(relative, "expected the standard v1 tables and unsafe_code = forbid")
+            elif lints != {"workspace": True}:
                 fault(relative, "expected only [lints] workspace = true")
     core_source = re.sub(
         r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', " ", read("src/lib.rs"), flags=re.DOTALL
@@ -366,6 +371,10 @@ def self_test() -> bool:
                 (
                     "capi/Cargo.toml",
                     lambda text: text.replace("workspace = true", "workspace = false"),
+                ),
+                (
+                    "python/pyo3/Cargo.toml",
+                    lambda text: text.replace('unsafe_code = "forbid"', 'unsafe_code = "warn"'),
                 ),
                 ("tools/lint/clippy.toml", lambda text: text.replace("= 20", "= 21")),
                 (
