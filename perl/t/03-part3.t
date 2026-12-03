@@ -22,16 +22,18 @@ my @models = (
 
 # The inputs after the model: two valid sets for each function.
 my %inputs = (
-    ( map { ( $_ => [ [0.5], [2] ] ) } qw(distance_modulus proper_kpc_per_arcmin
+    (   map { ( $_ => [ [0.5], [2] ] ) }
+            qw(distance_modulus proper_kpc_per_arcmin
             comoving_kpc_per_arcmin lookback_time age transverse_comoving_distance
-            particle_horizon comoving_volume differential_comoving_volume) ),
+            particle_horizon comoving_volume differential_comoving_volume)
+    ),
     ( map { ( $_ => [ [], [] ] ) } qw(hubble_time hubble_distance) ),
-    redshift_at_lookback_time          => [ [3], [8] ],
-    redshift_at_age                    => [ [5], [10] ],
-    comoving_distance_between          => [ [ 0.1, 0.5 ], [ 0.5, 2 ] ],
-    angular_diameter_distance_between  => [ [ 0.1, 0.5 ], [ 0.5, 2 ] ],
-    comoving_volume_between            => [ [ 0.1, 0.5 ], [ 0.5, 2 ] ],
-    sound_horizon                      => [ [ 0.049, 1100 ], [ 0.049, 1060 ] ],
+    redshift_at_lookback_time         => [ [3],             [8] ],
+    redshift_at_age                   => [ [5],             [10] ],
+    comoving_distance_between         => [ [ 0.1, 0.5 ],    [ 0.5, 2 ] ],
+    angular_diameter_distance_between => [ [ 0.1, 0.5 ],    [ 0.5, 2 ] ],
+    comoving_volume_between           => [ [ 0.1, 0.5 ],    [ 0.5, 2 ] ],
+    sound_horizon                     => [ [ 0.049, 1100 ], [ 0.049, 1060 ] ],
 );
 
 # Given two models, when each precision runs, then match the bits of the Rust core.
@@ -45,7 +47,7 @@ while (@reference) {
     for my $single ( 0, 1 ) {
         my $public = $name . ( $single ? '_f32' : q{} );
         for my $i ( 0, 1 ) {
-            my $v        = Math::RiceMath::Cosmo->can($public)->( $models[$i], @{ $inputs{$name}[$i] } );
+            my $v = Math::RiceMath::Cosmo->can($public)->( $models[$i], @{ $inputs{$name}[$i] } );
             my $expected = pack 'H*', $bits[ 2 * $single + $i ];
             is( pack( $single ? 'f>' : 'd>', $v ), $expected, "$public input $i Rust bits" );
         }
@@ -55,11 +57,11 @@ is( [ sort keys %seen ], [ sort keys %inputs ], 'every function of part 3 has a 
 
 # Given an invalid input in each module, when called, then preserve the C detail.
 my %bad = (
-    distance_modulus    => [ -1 ],
-    lookback_time       => [ -1 ],
-    redshift_at_age     => [ -1 ],
-    particle_horizon    => [ -1 ],
-    comoving_volume     => [ -1 ],
+    distance_modulus => [-1],
+    lookback_time    => [-1],
+    redshift_at_age  => [-1],
+    particle_horizon => [-1],
+    comoving_volume  => [-1],
 );
 for my $name ( sort keys %bad ) {
     for my $single ( 0, 1 ) {
@@ -86,8 +88,11 @@ for my $name ( sort keys %bad ) {
 # Given equal endpoints, when a between function runs, then its interval is zero.
 for my $single ( 0, 1 ) {
     my $suffix = $single ? '_f32' : q{};
-    for my $name (qw(comoving_distance_between angular_diameter_distance_between
-            comoving_volume_between)) {
+    for my $name (
+        qw(comoving_distance_between angular_diameter_distance_between
+        comoving_volume_between)
+        )
+    {
         is( Math::RiceMath::Cosmo->can( $name . $suffix )->( $models[0], 0.5, 0.5 ),
             0, "$name$suffix equal endpoints" );
     }
