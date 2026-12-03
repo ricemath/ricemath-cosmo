@@ -8,7 +8,28 @@ use ricemath_cosmo::{Cosmology as Core, Error, Float};
 use crate::errors::{length_error, status};
 use crate::model::Cosmology;
 
-fn buffer<T: Element>(object: &Bound<'_, PyAny>, writable: bool) -> PyResult<PyBuffer<T>> {
+fn buffer<T: Element>(object: &Bound<'_, PyAny>, writable: bool) -> PyResult<Option<PyBuffer<T>>> {
+    // Empty array exporters may use an unaligned sentinel pointer. Validate their
+    // metadata through memoryview; no typed pointer is needed for zero elements.
+    let view = object
+        .py()
+        .import("builtins")?
+        .getattr("memoryview")?
+        .call1((object,))
+        .map_err(|error| PyBufferError::new_err(error.to_string()))?;
+    if view.getattr("nbytes")?.extract::<usize>()? == 0 {
+        let format = view.getattr("format")?.extract::<String>()?;
+        let format =
+            std::ffi::CString::new(format).map_err(|_| PyBufferError::new_err("invalid format"))?;
+        if !T::is_compatible_format(&format)
+            || view.getattr("itemsize")?.extract::<usize>()? != core::mem::size_of::<T>()
+            || !view.getattr("c_contiguous")?.extract::<bool>()?
+            || (writable && view.getattr("readonly")?.extract::<bool>()?)
+        {
+            return Err(PyBufferError::new_err("invalid empty buffer"));
+        }
+        return Ok(None);
+    }
     let buffer =
         PyBuffer::<T>::get(object).map_err(|error| PyBufferError::new_err(error.to_string()))?;
     if !buffer.is_c_contiguous() || (writable && buffer.readonly()) {
@@ -16,7 +37,7 @@ fn buffer<T: Element>(object: &Bound<'_, PyAny>, writable: bool) -> PyResult<PyB
             "expected a C-contiguous buffer with the required access",
         ));
     }
-    Ok(buffer)
+    Ok(Some(buffer))
 }
 
 type Kernel<T> =
@@ -34,12 +55,20 @@ fn run<T: Float + Element + Send + Sync>(
     let input = buffer::<T>(z, false)?;
     let values = buffer::<T>(out_value, true)?;
     let codes = buffer::<i32>(out_code, true)?;
-    for count in [values.item_count(), codes.item_count()] {
-        if input.item_count() != count {
-            return Err(length_error(py, input.item_count(), count));
+    let count_z = input.as_ref().map_or(0, PyBuffer::item_count);
+    for count in [
+        values.as_ref().map_or(0, PyBuffer::item_count),
+        codes.as_ref().map_or(0, PyBuffer::item_count),
+    ] {
+        if count_z != count {
+            return Err(length_error(py, count_z, count));
         }
     }
-    let redshifts = input.to_vec(py)?;
+    let redshifts = input
+        .as_ref()
+        .map(|buffer| buffer.to_vec(py))
+        .transpose()?
+        .unwrap_or_default();
     let lanes = py
         .detach(|| {
             let mut lanes = vec![Ok(nan); redshifts.len()];
@@ -59,8 +88,13 @@ fn run<T: Float + Element + Send + Sync>(
         .into_iter()
         .map(|lane| lane.err().map_or(0, status))
         .collect();
-    values.copy_from_slice(py, &results)?;
-    codes.copy_from_slice(py, &statuses)
+    if let Some(values) = values {
+        values.copy_from_slice(py, &results)?;
+    }
+    if let Some(codes) = codes {
+        codes.copy_from_slice(py, &statuses)?;
+    }
+    Ok(())
 }
 
 macro_rules! pair {

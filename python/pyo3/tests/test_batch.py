@@ -86,7 +86,7 @@ def test_rejected_buffers(name: str, code: str) -> None:
     invalid = (
         (z, bytes(values), codes),
         (z, values, memoryview(codes).toreadonly()),
-        (memoryview(z)[::2], values, codes),
+        (memoryview(z)[::-1], values, codes),
         (array.array("i", [1, 2]), values, codes),
         (z, array.array("b", [7, 8]), codes),
         (z, values, array.array("q", [9, 10])),
