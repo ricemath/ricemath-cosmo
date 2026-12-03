@@ -38,7 +38,7 @@ def from_bits(encoded: str) -> float:
 
 
 def outcome(
-    package: ModuleType, fields: tuple[str, ...], name: str, z: float
+    package: ModuleType, fields: tuple[str, ...], name: str, *args: float
 ) -> tuple[object, ...]:
     """Build the model and run one function: result bits, or error class and input name."""
     kind, dark, h0, om0, ode0, t_cmb0, n_eff, w0, wa = map(from_bits, fields)
@@ -48,26 +48,41 @@ def outcome(
             model = package.Cosmology.flat(h0, om0, energy, t_cmb0, n_eff)
         else:
             model = package.Cosmology.curved(h0, om0, ode0, energy, t_cmb0, n_eff)
-        return (struct.pack("<d", getattr(package, name)(model, z)),)
+        value = getattr(package, name)(model, *args)
+        values = (
+            (
+                getattr(value, key)
+                for key in ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat")
+            )
+            if name.startswith("model_values")
+            else (value,)
+        )
+        return tuple(struct.pack("<d", float(item)) for item in values)
     except package.CosmoError as error:
-        return (type(error).__name__, error.name)
+        return (type(error).__name__, error.name, error.status)
+
+
+def replay_transcript(*, remaining: bool) -> None:
+    """Given the transcript, when run through both packages, then the results match."""
+    path = Path(os.environ["RICEMATH_COSMO_TRANSCRIPT"])
+    seen = set()
+    for line in path.read_text(encoding="ascii").splitlines():
+        fields = line.split("\t")
+        if fields[0] != "R" or (fields[2] in FUNCTIONS) == remaining:
+            continue
+        arguments = fields[4].split(",")
+        name = "model_values" if fields[2] == "model" else fields[2]
+        name += "_f32" if fields[1] == "f32" else ""
+        args = tuple(map(from_bits, arguments[9:]))
+        inputs = tuple(arguments[:9])
+        assert outcome(rc, inputs, name, *args) == outcome(rp, inputs, name, *args), line
+        seen.add((fields[1], fields[2]))
+    assert len(seen) == (52 if remaining else 12)
 
 
 def test_transcript_equals_ctypes() -> None:
-    """Given the transcript, when run through both packages, then the results match."""
-    path = Path(os.environ["RICEMATH_COSMO_TRANSCRIPT"])
-    count = 0
-    for line in path.read_text(encoding="ascii").splitlines():
-        fields = line.split("\t")
-        if fields[0] != "R" or fields[2] not in FUNCTIONS:
-            continue
-        arguments = fields[4].split(",")
-        name = fields[2] + ("_f32" if fields[1] == "f32" else "")
-        z = from_bits(arguments[9])
-        inputs = tuple(arguments[:9])
-        assert outcome(rc, inputs, name, z) == outcome(rp, inputs, name, z), line
-        count += 1
-    assert count
+    """Given the Hubble transcript, then both packages agree."""
+    replay_transcript(remaining=False)
 
 
 @pytest.mark.parametrize(
