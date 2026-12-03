@@ -6,6 +6,7 @@ import platform
 import sys
 import timeit
 from collections.abc import Callable
+from functools import partial
 from statistics import median
 
 import ricemath_cosmo as rc
@@ -32,7 +33,7 @@ def main() -> None:
         timings = []
         for package, model in zip((rc, rp), models, strict=True):
             function = getattr(package, name)
-            timings.append(nanoseconds(lambda: function(model, argument), 2 if quick else 2000))
+            timings.append(nanoseconds(partial(function, model, argument), 2 if quick else 2000))
         left, right = timings
         print(f"| {name} | {left:.2f} | {right:.2f} | {left / right:.2f} |")
     z = array.array("d", (index / 1000 for index in range(10_000)))

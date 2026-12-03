@@ -10,9 +10,9 @@ from time import perf_counter
 def test_bench() -> None:
     """Given quick mode, when executed, then four positive rows finish within ten seconds."""
     started = perf_counter()
-    script = Path(__file__).resolve().parents[1] / "bench/overhead.py"
     result = subprocess.run(  # Trusted repository script, using the current interpreter.
-        [sys.executable, str(script), "--quick"],
+        [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
+        cwd=Path(__file__).resolve().parents[3],
         capture_output=True,
         text=True,
         check=True,
