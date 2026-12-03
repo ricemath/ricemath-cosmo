@@ -887,9 +887,12 @@ mod tests {
         let (p, mut out) = (0_i32, 7_i32);
         // SAFETY: both pointers are to local values.
         let status = unsafe {
-            call(core::ptr::from_ref(&p), core::ptr::from_mut(&mut out), &["params", "out"], |_| {
-                panic!("expected by the test")
-            })
+            call(
+                core::ptr::from_ref(&p),
+                core::ptr::from_mut(&mut out),
+                &["params", "out"],
+                |_| panic!("expected by the test"),
+            )
         };
         // SAFETY: a null detail pointer is supported.
         let code = unsafe { finish(status, core::ptr::null_mut()) };

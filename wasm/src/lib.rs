@@ -100,7 +100,19 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if args.len() != count {
         return Err(Fault::BadCall("wrong argument count"));
     }
-    let [kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w0, wa, rest @ ..] = args else {
+    let [
+        kind,
+        dark_energy,
+        h0,
+        om0,
+        ode0,
+        t_cmb0,
+        n_eff,
+        w0,
+        wa,
+        rest @ ..,
+    ] = args
+    else {
         return Err(Fault::BadCall("wrong argument count"));
     };
     let t = T::from_f64;
@@ -180,7 +192,8 @@ std::thread_local! {
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with_borrow_mut(|s| {
         s.args.clear();
-        s.args.resize(usize::try_from(count).unwrap_or(usize::MAX), 0.0);
+        s.args
+            .resize(usize::try_from(count).unwrap_or(usize::MAX), 0.0);
         s.args.as_mut_ptr()
     })
 }
