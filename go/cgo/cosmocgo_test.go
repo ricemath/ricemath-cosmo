@@ -13,12 +13,9 @@ import (
 	"github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture"
 )
 
-type (
-	function func(*model, float64, float64) (float64, error)
-	pair     struct{ goCall, cgoCall function }
-)
-
-var functions = map[string]pair{
+var functions = map[string]struct {
+	goCall, cgoCall func(*model, float64, float64) (float64, error)
+}{
 	"e_function":                        {func(c *model, z, _ float64) (float64, error) { return cosmo.EFunction(c, z) }, func(c *model, z, _ float64) (float64, error) { return EFunction(c, z) }},
 	"inv_e_function":                    {func(c *model, z, _ float64) (float64, error) { return cosmo.InvEFunction(c, z) }, func(c *model, z, _ float64) (float64, error) { return InvEFunction(c, z) }},
 	"hubble_parameter":                  {func(c *model, z, _ float64) (float64, error) { return cosmo.HubbleParameter(c, z) }, func(c *model, z, _ float64) (float64, error) { return HubbleParameter(c, z) }},
@@ -53,7 +50,7 @@ var functions = map[string]pair{
 }
 
 // rows centralizes fixture parsing for model construction and both replay tables.
-func rows(t *testing.T, name string, visit func(func(string) string, func(string) float64)) {
+func rows(t testing.TB, name string, visit func(func(string) string, func(string) float64)) {
 	t.Helper()
 	table, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
 	if err != nil {
@@ -72,20 +69,15 @@ func rows(t *testing.T, name string, visit func(func(string) string, func(string
 	}
 }
 
-func models(t *testing.T) map[string]model {
+func models(t testing.TB) map[string]model {
 	t.Helper()
 	result := make(map[string]model)
 	rows(t, "models", func(text func(string) string, n func(string) float64) {
 		if text("error") != "-" {
 			return
 		}
-		de := cosmo.Lambda[float64]()
-		switch text("de") {
-		case "w":
-			de = cosmo.ConstantW(n("w0"))
-		case "w0wa":
-			de = cosmo.W0Wa(n("w0"), n("wa"))
-		}
+		kind := map[string]cosmo.DarkEnergyKind{"lambda": cosmo.DarkEnergyLambda, "w": cosmo.DarkEnergyConstantW, "w0wa": cosmo.DarkEnergyW0Wa}[text("de")]
+		de := cosmo.DarkEnergy[float64]{Kind: kind, W: n("w0"), W0: n("w0"), Wa: n("wa")}
 		rad := cosmo.NewRadiation(n("t_cmb0"), n("n_eff"))
 		var c model
 		var err error
@@ -180,10 +172,7 @@ func TestConcurrentDetails(t *testing.T) {
 }
 
 func benchmark(b *testing.B, f func(*model, float64) (float64, error)) {
-	c, err := cosmo.Flat(70., .3, cosmo.Lambda[float64](), cosmo.NewRadiation(2.725, 3.046))
-	if err != nil {
-		b.Fatal(err)
-	}
+	c := models(b)["flat_lcdm_rad"]
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		if _, err := f(&c, 1); err != nil {
