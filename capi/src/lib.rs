@@ -392,6 +392,9 @@ export!(rm_cosmo_redshift_at_lookback_time | rm_cosmo_redshift_at_lookback_time_
 export!(rm_cosmo_redshift_at_age | rm_cosmo_redshift_at_age_f32 => inverse_time::redshift_at_age(value); "Dimensionless redshift; input in Gyr.");
 export!(rm_cosmo_growth_factor | rm_cosmo_growth_factor_f32 => density::growth_factor(z); "Dimensionless; Lambda without radiation and positive matter.");
 export!(rm_cosmo_growth_rate | rm_cosmo_growth_rate_f32 => density::growth_rate(z); "Dimensionless; Lambda without radiation and positive matter.");
+export!(rm_cosmo_particle_horizon | rm_cosmo_particle_horizon_f32 => transverse::particle_horizon(z); "Result in Mpc.");
+export!(rm_cosmo_sound_horizon | rm_cosmo_sound_horizon_f32 => transverse::sound_horizon(ob0, z); "Result in Mpc.");
+export!(rm_cosmo_comoving_volume_between | rm_cosmo_comoving_volume_between_f32 => volume::comoving_volume_between(z1, z2); "Result in Mpc^3.");
 
 /// The kind carried by a return code.
 #[must_use]
