@@ -9,22 +9,66 @@ sin and sinh; the crate uses libm, so the two can differ by a rounding. The fact
 k rule covers this.
 """
 
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import SupportsFloat, TypeAlias
+
 import numpy as np
+from numpy.typing import NDArray
+
+Scalar: TypeAlias = np.float32 | np.float64
+FloatType: TypeAlias = type[np.float32] | type[np.float64]
+Number: TypeAlias = str | SupportsFloat
+Array: TypeAlias = NDArray[np.float32] | NDArray[np.float64]
+Value: TypeAlias = Scalar | Array
+Integrand: TypeAlias = Callable[[Array], Array]
+Function: TypeAlias = Callable[[], Scalar] | Callable[[Scalar], Scalar] | Callable[[Scalar, Scalar], Scalar]
 
 TOL = {np.float64: 2.0**-39, np.float32: 2.0**-17}
 MAX_DEPTH, MAX_INTERVALS = 30, 2000
 
 
-class NoValue(Exception):
-    pass
+class NoValueError(Exception):
+    """The mirror has no finite value in the requested domain."""
 
 
-class NoConvergence(Exception):
-    pass
+class NoConvergenceError(Exception):
+    """The mirror exhausted its integration budget before convergence."""
 
 
+# Keep the names used by the fixture generators and their exception handlers.
+NoValue = NoValueError
+NoConvergence = NoConvergenceError
+
+
+@dataclass(eq=False, repr=False)
 class Mirror:
-    def __init__(self, T, consts, gl, kind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa):
+    """Mirror a model with the original positional or keyword constructor arguments.
+
+    The generated initializer stores the inputs; post-initialization rounds them
+    and derives parameters in the same order as the crate's model constructor.
+    """
+
+    T: FloatType
+    consts: Mapping[str, Number]
+    gl: Sequence[Sequence[Number]]
+    kind: str
+    h0: Number
+    om0: Number
+    ode0: Number | None
+    t_cmb0: Number
+    n_eff: Number
+    de: str
+    w0: Number | None
+    wa: Number | None
+
+    def __post_init__(self) -> None:
+        """Round inputs and derive radiation, curvature, distance and time scales."""
+        T, consts, gl = self.T, self.consts, self.gl
+        kind, h0, om0, ode0 = self.kind, self.h0, self.om0, self.ode0
+        t_cmb0, n_eff, de, w0, wa = self.t_cmb0, self.n_eff, self.de, self.w0, self.wa
         self.T, self.K = T, {k: T(v) for k, v in consts.items()}
         self.gx = [T(v) for v in gl[0]]
         self.gw = [T(v) for v in gl[1]]
@@ -47,7 +91,8 @@ class Mirror:
         self.th = self.K["HUBBLE_TIME_GYR_KM_S_MPC"] / self.h0
 
     # src/model.rs
-    def de_term(self, a):
+    def de_term(self, a: Value) -> Value:
+        """Return the scaled dark energy term for scalar or array scale factors."""
         T = self.T
         if self.de == "lambda":
             a2 = a * a
@@ -56,14 +101,16 @@ class Mirror:
             return np.power(a, T(1) - T(3) * self.w0)
         return np.power(a, T(1) - T(3) * (self.w0 + self.wa)) * np.exp(-T(3) * self.wa * (T(1) - a))
 
-    def p(self, a):
+    def p(self, a: Value) -> Value:
+        """Return the scaled expansion polynomial at the given scale factors."""
         v = self.or0 + a * (self.om0 + a * self.ok0)
         if self.ode0 == 0:
             return v
         return v + self.ode0 * self.de_term(a)
 
     # src/integrate.rs (f takes and returns arrays of the type)
-    def gl8(self, f, a, b):
+    def gl8(self, f: Integrand, a: Scalar, b: Scalar) -> Scalar:
+        """Apply the eight-point Gauss-Legendre rule to one interval."""
         T = self.T
         center = T(0.5) * (a + b)
         half = T(0.5) * (b - a)
@@ -74,7 +121,8 @@ class Mirror:
             s = s + self.gw[i] * (lo[i] + hi[i])
         return s * half
 
-    def integrate(self, f, lo, hi):
+    def integrate(self, f: Integrand, lo: Scalar, hi: Scalar) -> Scalar:
+        """Integrate with adaptive bisection and the target-type error bounds."""
         T = self.T
         if lo == hi:
             return T(0)
@@ -102,10 +150,10 @@ class Mirror:
             stack.append((a, m, left))
         return total
 
-    def _integrand(self, power_of_a):
+    def _integrand(self, power_of_a: int) -> Integrand:
         T = self.T
 
-        def f(x):
+        def f(x: Array) -> Array:
             a = np.exp(-x)
             p = self.p(a)
             with np.errstate(all="ignore"):
@@ -113,16 +161,20 @@ class Mirror:
             return np.where(p > 0, v, T(np.nan)).astype(T)
         return f
 
-    def chi(self, z):
+    def chi(self, z: Scalar) -> Scalar:
+        """Return the dimensionless radial distance from zero to z."""
         return self.integrate(self._integrand(1), self.T(0), np.log1p(z))
 
-    def chi_between(self, z1, z2):
+    def chi_between(self, z1: Scalar, z2: Scalar) -> Scalar:
+        """Return the dimensionless radial distance between two redshifts."""
         return self.integrate(self._integrand(1), np.log1p(z1), np.log1p(z2))
 
-    def lookback_ratio(self, z):
+    def lookback_ratio(self, z: Scalar) -> Scalar:
+        """Return the lookback time divided by the Hubble time."""
         return self.integrate(self._integrand(2), self.T(0), np.log1p(z))
 
-    def age_is_finite(self):
+    def age_is_finite(self) -> bool | np.bool_:
+        """Test whether the early-time model has a finite age."""
         if self.or0 > 0 or self.om0 > 0 or self.ok0 > 0:
             return True
         if not self.ode0 > 0:
@@ -132,12 +184,13 @@ class Mirror:
             early = self.w0 + self.wa
         return early > -1
 
-    def age_ratio(self, z):
+    def age_ratio(self, z: Scalar) -> Scalar:
+        """Return the age divided by the Hubble time, or raise NoValue."""
         T = self.T
         if not self.age_is_finite():
             raise NoValue
 
-        def f(s):
+        def f(s: Array) -> Array:
             a = s * s
             p = self.p(a)
             with np.errstate(all="ignore"):
@@ -146,7 +199,8 @@ class Mirror:
         return self.integrate(f, T(0), T(1) / np.sqrt(T(1) + z))
 
     # src/distance.rs
-    def curvature_factor(self, u):
+    def curvature_factor(self, u: Scalar) -> Scalar:
+        """Return the transverse distance curvature factor before the antipode."""
         T = self.T
         if u > 0:
             t = np.sqrt(u)
@@ -158,7 +212,7 @@ class Mirror:
             return np.sin(t) / t
         return T(1)
 
-    def volume_factor(self, v):
+    def volume_factor(self, v: Scalar) -> Scalar:
         """G(v) of src/volume.rs: 6 (sinh(sqrt(v)) / sqrt(v) - 1) / v and its closed twin."""
         T = self.T
         if abs(v) <= T(4):
@@ -178,56 +232,60 @@ class Mirror:
             raise NoValue
         return T(6) * (np.sin(t) / t - T(1)) / v
 
-    def finite(self, v):
+    def finite(self, v: Scalar) -> Scalar:
+        """Return a finite scalar, or raise NoValue."""
         if not np.isfinite(v):
             raise NoValue
         return v
 
-    def scaled(self, z):
+    def scaled(self, z: Scalar) -> tuple[Scalar, Scalar]:
+        """Return one plus redshift and its positive expansion polynomial."""
         y = self.T(1) + z
         p = self.p(self.T(1) / y)
         if not p > 0:
             raise NoValue
         return y, p
 
-    def functions(self):
+    def _density_function(self, name: str) -> Callable[[Scalar], Scalar]:
+        T = self.T
+        one = T(1)
+        def f(z: Scalar) -> Scalar:
+            y, p = self.scaled(z)
+            a = one / y
+            if name == "omega_matter":
+                return self.om0 * a / p
+            if name == "omega_photon":
+                return self.ogamma0 / p
+            if name == "omega_neutrino":
+                return self.onu0 / p
+            if name == "omega_curvature":
+                return self.ok0 * a * a / p
+            return T(0) if self.ode0 == 0 else self.ode0 * self.de_term(a) / p
+        return f
+
+    def functions(self) -> dict[str, Function]:
         """Name -> function of z (or of no argument, or of z1 and z2) of the mirror."""
         T, K = self.T, self.K
         one = T(1)
 
-        def e(z):
+        def e(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
             return self.finite(y * y * np.sqrt(p))
 
-        def inv_e(z):
+        def inv_e(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
             return one / (y * y * np.sqrt(p))
 
-        def dm_ratio(z):
+        def dm_ratio(z: Scalar) -> Scalar:
             x = self.chi(z)
             return x * self.curvature_factor(self.ok0 * x * x)
 
-        def om(name):
-            def f(z):
-                y, p = self.scaled(z)
-                a = one / y
-                if name == "omega_matter":
-                    return self.om0 * a / p
-                if name == "omega_photon":
-                    return self.ogamma0 / p
-                if name == "omega_neutrino":
-                    return self.onu0 / p
-                if name == "omega_curvature":
-                    return self.ok0 * a * a / p
-                return T(0) if self.ode0 == 0 else self.ode0 * self.de_term(a) / p
-            return f
-
-        def critical(z):
+        def critical(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
             ez = y * y * np.sqrt(p)
             return self.finite((K["CRITICAL_DENSITY_KG_M3_PER_H2"] * self.h0 * ez) * (self.h0 * ez))
 
-        def de_scale(z):
+        def de_scale(z: Scalar) -> Scalar:
             y = one + z
             if self.de == "lambda":
                 return one
@@ -236,34 +294,34 @@ class Mirror:
             return self.finite(np.power(y, T(3) * (one + self.w0 + self.wa))
                                * np.exp(-T(3) * self.wa * (z / y)))
 
-        def de_w(z):
+        def de_w(z: Scalar) -> Scalar:
             if self.de == "lambda":
                 return -one
             if self.de == "w":
                 return self.w0
             return self.w0 + self.wa * (z / (one + z))
 
-        def volume(z):
+        def volume(z: Scalar) -> Scalar:
             x = self.chi(z)
             g = self.volume_factor(T(4) * self.ok0 * x * x)
             d = self.dh * x
             return self.finite(T(4) * T(np.pi) / T(3) * d * d * d * g)
 
-        def dvolume(z):
+        def dvolume(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
             m = self.dh * dm_ratio(z)
             return self.finite(self.dh * m * m * (one / (y * y * np.sqrt(p))))
 
-        def modulus(z):
+        def modulus(z: Scalar) -> Scalar:
             d = self.dh * dm_ratio(z) * (one + z)
             if not d > 0:
                 raise NoValue
             return T(5) * np.log10(d) + T(25)
 
-        def between(z1, z2):
+        def between(z1: Scalar, z2: Scalar) -> Scalar:
             return self.finite(self.dh * self.chi_between(z1, z2))
 
-        def da_between(z1, z2):
+        def da_between(z1: Scalar, z2: Scalar) -> Scalar:
             x = self.chi_between(z1, z2)
             return self.finite(self.dh * x * self.curvature_factor(self.ok0 * x * x) / (one + z2))
 
@@ -285,11 +343,11 @@ class Mirror:
             "distance_modulus": modulus,
             "proper_kpc_per_arcmin": lambda z: self.finite(self.dh * dm_ratio(z) / (one + z) * kpc),
             "comoving_kpc_per_arcmin": lambda z: self.finite(self.dh * dm_ratio(z) * kpc),
-            "omega_matter": om("omega_matter"),
-            "omega_dark_energy": om("omega_dark_energy"),
-            "omega_photon": om("omega_photon"),
-            "omega_neutrino": om("omega_neutrino"),
-            "omega_curvature": om("omega_curvature"),
+            "omega_matter": self._density_function("omega_matter"),
+            "omega_dark_energy": self._density_function("omega_dark_energy"),
+            "omega_photon": self._density_function("omega_photon"),
+            "omega_neutrino": self._density_function("omega_neutrino"),
+            "omega_curvature": self._density_function("omega_curvature"),
             "critical_density": critical,
             "dark_energy_density_scale": de_scale,
             "dark_energy_w": de_w,
