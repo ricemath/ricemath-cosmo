@@ -11,3 +11,4 @@ No_std fixture tests, documentation, microcontroller build, scalar SIMD tests, a
 QEMU aarch64 tests and C smoke/example checks passed. Node replay verified 17,452 WebAssembly fixture rows with equal bits plus 28 wrapper checks; gate is running Go checks.
 Gate stopped at Go staticcheck because its default cache is outside the writable filesystem. Re-running the unchanged gate with XDG_CACHE_HOME, STATICCHECK_CACHE and GOLANGCI_LINT_CACHE directed under target/.
 Gate rerun with writable tool caches is passing its repeated Rust/C validation stages; no code changes followed the first gate attempt.
+- 2026-12-03T14:21:53Z launcher: no commit for 60 s; 608 s elapsed. Files changed so far: docs/worker-notes/demand-bb6e36ff14e14e39a957c7091cef79ed.md, tests/fixtures/MANIFEST, tools/lint/ruff-baseline.toml, tools/oracle/mirror.py.
