@@ -25,3 +25,15 @@ fn pure_dark_energy_age_checks_the_early_equation_of_state() {
     let want = 2.0 * hubble_time(&c) / 3.0;
     assert!((age(&c, 0.0).unwrap() - want).abs() <= 8.0 * f64::EPSILON * want);
 }
+
+#[test]
+fn zero_expansion_density_reports_the_domain_error() {
+    // Given P(1/2) = 1/4 - 3/8 + 1/8 = 0, when queried, then reject its domain.
+    let c = Cosmology::new(70.0_f64, 0.5, 2.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    assert_eq!(
+        ricemath_cosmo::omega_matter(&c, 1.0),
+        Err(Error::NoValue {
+            reason: "P(a) is not greater than 0 at this redshift",
+        })
+    );
+}

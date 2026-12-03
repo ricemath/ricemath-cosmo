@@ -245,4 +245,11 @@ mod tests {
             Err(Error::NoValue { .. })
         ));
     }
+
+    #[test]
+    fn zero_expansion_integrand_is_nan() {
+        // Given a = 2 and P(a) = 2a - a^2 = 0, when sampled, then reject with NaN.
+        let c = Cosmology::new(70.0_f64, 2.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert!(super::comoving_integrand(&c, -libm::log(2.0)).is_nan());
+    }
 }
