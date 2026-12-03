@@ -18,3 +18,4 @@ Go staticcheck and golangci-lint now pass with absolute writable cache paths (0 
 The final gate run passes native tests and the exact validation-report comparison; no source changes were needed for the environment-only cache failures.
 The final gate run passes ARM64 emulation, C smoke/example checks, WebAssembly bit replay, and Go lint (0 issues). Go race tests and the remaining bindings are running.
 Go race tests and benchmarks pass. The gate is performing Go cross-builds before the final Python and Perl checks.
+Go cross-builds pass; Python reports 190 passing tests and Perl reports 544 passing tests. The gate is checking the Python extension package.
