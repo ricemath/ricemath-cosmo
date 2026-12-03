@@ -47,3 +47,27 @@ fn density_above_one_requires_a_folder_other_than_the_fixtures() {
     assert!(!over.status.success(), "{over_err}");
     assert!(over_err.contains("tests/fixtures"), "{over_err}");
 }
+
+/// Given aliased fixture paths, when density is greater than one, then reject before imports.
+#[test]
+fn density_guard_normalizes_parent_components_before_imports() {
+    for destination in [
+        "tests/fixtures/../fixtures",
+        "tests/fixtures/../fixtures/nested",
+        "tests/fixtures/nested/..",
+    ] {
+        let out = format!("--out={destination}");
+        let result = python(&[
+            "tools/oracle/gen_fixtures.py",
+            "--density=10",
+            &out,
+            "--date=2026-12-01",
+        ]);
+        let error = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success(), "{error}");
+        assert!(
+            error.contains("refusing to write a dense grid over tests/fixtures/"),
+            "{destination}: {error}"
+        );
+    }
+}
