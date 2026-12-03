@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TypeAlias, cast
+from typing import TYPE_CHECKING, TypeAlias
 
 import mpmath
 from mpmath import mp, mpf
@@ -182,10 +182,8 @@ class Oracle:
         if self.de == "lambda":
             return a**4
         if self.de == "w":
-            return a ** (1 - 3 * cast("mpf", self.w0))
-        return a ** (1 - 3 * (cast("mpf", self.w0) + cast("mpf", self.wa))) * mp.exp(
-            -3 * cast("mpf", self.wa) * (1 - a),
-        )
+            return a ** (1 - 3 * self.w0)
+        return a ** (1 - 3 * (self.w0 + self.wa)) * mp.exp(-3 * self.wa * (1 - a))
 
     def p(self, a: mpf) -> mpf:
         """Return P(a) = a^4 E(z)^2 at scale factor a."""
@@ -198,27 +196,22 @@ class Oracle:
         if self.de == "lambda":
             return mpf(1)
         if self.de == "w":
-            return y ** (3 * (1 + cast("mpf", self.w0)))
-        return y ** (3 * (1 + cast("mpf", self.w0) + cast("mpf", self.wa))) * mp.exp(
-            -3 * cast("mpf", self.wa) * z / y,
-        )
+            return y ** (3 * (1 + self.w0))
+        return y ** (3 * (1 + self.w0 + self.wa)) * mp.exp(-3 * self.wa * z / y)
 
     def w_of_z(self, z: mpf) -> mpf:
         """Return the dark energy equation of state at redshift z."""
         if self.de == "lambda":
             return mpf(-1)
         if self.de == "w":
-            return cast("mpf", self.w0)
-        return cast("mpf", self.w0) + cast("mpf", self.wa) * z / (1 + z)
+            return self.w0
+        return self.w0 + self.wa * z / (1 + z)
 
     def early_w(self) -> mpf:
         """Return the limiting dark energy equation of state at early times."""
         if self.de == "lambda":
             return mpf(-1)
-        return (
-            cast("mpf", self.w0) if self.de == "w"
-            else cast("mpf", self.w0) + cast("mpf", self.wa)
-        )
+        return self.w0 if self.de == "w" else self.w0 + self.wa
 
     def age_is_finite(self) -> bool:
         """Return whether the age integral converges at a = 0.
@@ -308,22 +301,17 @@ class Oracle:
         chi: list[Value] = [mpf(0)] + [None] * (n - 1)
         look: list[Value] = [mpf(0)] + [None] * (n - 1)
         for i in range(1, n):
-            segment = segs[i]
-            if segment is None:
+            if segs[i] is None:
                 break
-            chi[i], look[i] = (
-                cast("mpf", chi[i - 1]) + segment[0],
-                cast("mpf", look[i - 1]) + segment[1],
-            )
+            chi[i], look[i] = chi[i - 1] + segs[i][0], look[i - 1] + segs[i][1]
         age: list[Value] = [None] * n
         if self.age_is_finite() and self.first_bad_a(0, 1 / (1 + zs[-1])) is None:
             acc = tail(zs[-1])
             age[n - 1] = acc
             for i in range(n - 1, 0, -1):
-                segment = segs[i]
-                if segment is None:
+                if segs[i] is None:
                     break
-                acc = acc + segment[1]
+                acc = acc + segs[i][1]
                 age[i - 1] = acc
         return chi, look, age, segs
 
@@ -458,7 +446,7 @@ class Oracle:
         """
         y = 1 + z
         e = y * y * mp.sqrt(self.p(1 / y))
-        s, c = cast("Segment", self.curvature(chi))
+        s, c = self.curvature(chi)
         dm = chi * s
         d_dl = self.dh * (dm + y * c / e)
         return {
