@@ -132,6 +132,9 @@ Each name in the table stands for `rm_cosmo_<name>` and `rm_cosmo_<name>_f32`.
 
 | `density` | `growth_factor` | `z` | dimensionless, normalized to 1 at z=0 |
 | `density` | `growth_rate` | `z` | dimensionless logarithmic growth rate |
+| `transverse` | `particle_horizon` | `z` | Mpc |
+| `transverse` | `sound_horizon` | `ob0`, `z` | Mpc |
+| `volume` | `comoving_volume_between` | `z1`, `z2` | Mpc^3 |
 
 Growth requires Lambda dark energy, no radiation and positive matter.
 
