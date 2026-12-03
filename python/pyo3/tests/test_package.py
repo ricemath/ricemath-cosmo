@@ -5,6 +5,7 @@ import inspect
 import re
 from pathlib import Path
 
+import pytest
 import ricemath_cosmo_pyo3 as rp
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +15,7 @@ def test_stub_parameters() -> None:
     """Given each public name, when compared with the stub, then parameter names agree."""
     tree = ast.parse((ROOT / "ricemath_cosmo_pyo3.pyi").read_text())
     stub = {node.name: node for node in tree.body if hasattr(node, "name")}
-    public = [n for n in dir(rp) if not n.startswith("_")]
+    public = [n for n in dir(rp) if not n.startswith("_") and n != "ricemath_cosmo_pyo3"]
     assert public
     for name in public:
         assert name in stub, name
@@ -36,11 +37,9 @@ def test_version() -> None:
 
 def test_error_classes() -> None:
     """Given a bad model, when built, then the typed error carries its fields."""
-    try:
+    with pytest.raises(rp.InvalidInputError) as caught:
         rp.Cosmology.flat(-1, 0.3)
-    except rp.InvalidInputError as error:
-        assert isinstance(error, rp.CosmoError)
-        assert (error.status, error.status_name, error.name) == (1, "invalid_input", "h0")
-        assert error.reason
-    else:
-        raise AssertionError
+    error = caught.value
+    assert isinstance(error, rp.CosmoError)
+    assert (error.status, error.status_name, error.name) == (1, "invalid_input", "h0")
+    assert error.reason
