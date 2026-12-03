@@ -61,7 +61,7 @@ def refresh_source_hashes() -> None:
 
 
 def refuse_fixture_dir(root: str | Path, out: str | Path) -> None:
-    "Reject a dense output directory within the checked-in fixtures."
+    """Reject a dense output directory within the checked-in fixtures."""
     fix = str(Path(str(Path(root).absolute())) / "tests" / "fixtures")
     dest = str(Path(str(Path(out).absolute())))
     if dest == fix or dest.startswith(fix + os.sep):
@@ -89,7 +89,7 @@ def _flag(argv: Sequence[str], name: str) -> str | None:
 
 
 def early_density_guard(argv: Sequence[str]) -> None:
-    "Reject unsafe dense output before importing numerical packages."
+    """Reject unsafe dense output before importing numerical packages."""
     if "--help" in argv or "-h" in argv:
         return
     density = _flag(argv, "density")
@@ -253,7 +253,7 @@ def _mids(z0: float, z1: float, m: int, rnd: Rounder, T: FloatType) -> list[floa
 
 
 def dense_redshift_grid(kind: str, density: int, rnd: Rounder) -> tuple[list[float], list[int]]:
-    "Build a denser redshift grid while retaining the original anchors."
+    """Build a denser redshift grid while retaining the original anchors."""
     raw = list(models.Z_GRID) if kind == "f64" else [*list(models.Z_GRID[:-1]), models.Z_TOP_F32]
     anchors = [rnd(z) for z in raw]
     n = len(anchors)
@@ -328,7 +328,7 @@ def _pad_pairs(out: list[Pair], need: int, last: int, add: PairAdder, density: i
 def dense_pairs(
     pairs: Sequence[Pair], index_of: Sequence[int], density: int, last: int
 ) -> list[Pair]:
-    "Expand the original pairs to the requested density."
+    """Expand the original pairs to the requested density."""
     out, add = _pair_adder(last)
     mapped = []
     for i, j in pairs:
@@ -349,7 +349,7 @@ def dense_pairs(
 def dense_index_sample(
     indices: Sequence[int], index_of: Sequence[int], density: int, last: int
 ) -> list[int]:
-    "Choose inverse samples while retaining every original index."
+    """Choose inverse samples while retaining every original index."""
     mapped = [index_of[i] for i in indices]
     need = density * len(indices)
     lo, hi = min(mapped), max(mapped)
@@ -367,7 +367,7 @@ def dense_index_sample(
 
 
 def fmt(v: Number | None) -> str:
-    "Format a float value or the missing-value marker."
+    """Format a float value or the missing-value marker."""
     if v is None:
         return "-"
     v = float(v)
@@ -379,12 +379,12 @@ def fmt(v: Number | None) -> str:
 
 
 def dec(v: Number | None) -> str:
-    "Format an oracle value to 30 digits or the missing-value marker."
+    """Format an oracle value to 30 digits or the missing-value marker."""
     return "-" if v is None else mpmath.nstr(v, 30)
 
 
 def pow2ceil(v: float) -> int:
-    "Round up to a power of two, with a minimum of one."
+    """Round up to a power of two, with a minimum of one."""
     return 1 if v <= 1 else 2 ** math.ceil(math.log2(v))
 
 
@@ -397,7 +397,7 @@ def round_up_2(v: float) -> float:
 
 
 def rel(a: mpf, b: mpf) -> mpf:
-    "Return the relative difference, or the absolute difference at zero."
+    """Return the relative difference, or the absolute difference at zero."""
     return abs(a - b) / abs(a) if a != 0 else abs(b)
 
 
@@ -421,19 +421,19 @@ class XMirror(mirror.Mirror):
         return np.float64(v)
 
     def chi(self, z: Number) -> np.float64:
-        "Integrate the comoving ratio over redshift with route X."
+        """Integrate the comoving ratio over redshift with route X."""
         return self._quad(lambda t: 1.0 / self._e(t), 0.0, z)
 
     def chi_between(self, z1: Number, z2: Number) -> np.float64:
-        "Integrate the comoving ratio between two redshifts with route X."
+        """Integrate the comoving ratio between two redshifts with route X."""
         return self._quad(lambda t: 1.0 / self._e(t), z1, z2)
 
     def lookback_ratio(self, z: Number) -> np.float64:
-        "Integrate the lookback ratio over redshift with route X."
+        """Integrate the lookback ratio over redshift with route X."""
         return self._quad(lambda t: 1.0 / ((1.0 + t) * self._e(t)), 0.0, z)
 
     def age_ratio(self, z: Number) -> np.float64:
-        "Integrate the age ratio to infinite redshift with route X."
+        """Integrate the age ratio to infinite redshift with route X."""
         if not self.age_is_finite():
             raise mirror.NoValue
         return self._quad(lambda t: 1.0 / ((1.0 + t) * self._e(t)), z, math.inf)
@@ -882,8 +882,8 @@ COMMON = (
 MODEL_RULES = [
     COMMON,
     (
-        ("one row per model: kind flat (ode0 is '-': derived) or curved; de "
-            "lambda, w (w0 is w) or w0wa; h0 in ")
+        "one row per model: kind flat (ode0 is '-': derived) or curved; de "
+        "lambda, w (w0 is w) or w0wa; h0 in "
         "km/s/Mpc, t_cmb0 in K"
     ),
     (
@@ -893,68 +893,70 @@ MODEL_RULES = [
     ),
     (
         "twin, twin_band (route P): the model that gives nearly the same values, and the bound: "
-        ("|y - y_twin| <= twin_band * scale + 2 k eps scale for each row of "
-            "values (k, scale of that row); ")
-        ("twin_band is 0 for a model that is the same model in another form "
-            "(w = -1; wa = 0), else 1.5 times ")
+        "|y - y_twin| <= twin_band * scale + 2 k eps scale for each row of "
+        "values (k, scale of that row); "
+        "twin_band is 0 for a model that is the same model in another form "
+        "(w = -1; wa = 0), else 1.5 times "
         "the largest oracle difference over the rows"
     ),
-    ("error: '-' or the name of the bad input: the constructor must "
-        "return InvalidInput with that name"),
+    (
+        "error: '-' or the name of the bad input: the constructor must "
+        "return InvalidInput with that name"
+    ),
 ]
 VALUE_RULES = [
     COMMON,
     (
-        ("function model z z2: z2 only for a function of two redshifts; z "
-            "is '-' for a function of the model only; ")
+        "function model z z2: z2 only for a function of two redshifts; z "
+        "is '-' for a function of the model only; "
         "o: the oracle value ('-': the function must return the error NoValue); o_dec: 30 digits"
     ),
     (
-        ("units: distances Mpc, times Gyr, critical_density kg/m^3, "
-            "hubble_parameter km/s/Mpc, comoving_volume ")
-        ("Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z "
-            "per steradian, kpc per arcmin")
+        "units: distances Mpc, times Gyr, critical_density kg/m^3, "
+        "hubble_parameter km/s/Mpc, comoving_volume "
+        "Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z "
+        "per steradian, kpc per arcmin"
     ),
     (
-        ("route O check: |y - o| <= k * eps * scale. scale is |o|, except: "
-            "distance_modulus max(|o|, 1); ")
-        ("the functions of E and the omega functions |o| * max(1, (sum of "
-            "the sizes of the terms of P(a)) / P(a)) ")
-        ("(cancellation in a closed model); omega_curvature of a curved "
-            "model at least a^2 / P(a) and ")
-        ("omega_dark_energy of a flat model |o| * max(1, 1 / ode0) (the "
-            "rounding of the derived parameter); ")
-        ("the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = "
-            "ln(1 + z) (the rounding of the limits)")
+        "route O check: |y - o| <= k * eps * scale. scale is |o|, except: "
+        "distance_modulus max(|o|, 1); "
+        "the functions of E and the omega functions |o| * max(1, (sum of "
+        "the sizes of the terms of P(a)) / P(a)) "
+        "(cancellation in a closed model); omega_curvature of a curved "
+        "model at least a^2 / P(a) and "
+        "omega_dark_energy of a flat model |o| * max(1, 1 / ode0) (the "
+        "rounding of the derived parameter); "
+        "the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = "
+        "ln(1 + z) (the rounding of the limits)"
     ),
     (
-        ("k (per function and model): the smallest power of two >= 4 * "
-            "(largest error of the float mirror of the ")
+        "k (per function and model): the smallest power of two >= 4 * "
+        "(largest error of the float mirror of the "
         f"stable method in this type, tools/oracle/mirror.py, in units of eps * scale), at least {K_FLOOR}"
     ),
     (
-        ("x (route X): scipy.integrate.quad (float64) of the integral over "
-            "z, and the formula in numpy float64 ")
+        "x (route X): scipy.integrate.quad (float64) of the integral over "
+        "z, and the formula in numpy float64 "
         "('-': none, or dropped); check |y - x| <= k * eps * scale + |x - o|"
     ),
     (
-        ("mono (route P): up or down when the oracle rises or falls "
-            "strictly with z over the rows of the model; ")
+        "mono (route P): up or down when the oracle rises or falls "
+        "strictly with z over the rows of the model; "
         "check: no step against it larger than 2 * k * eps * scale"
     ),
 ]
 INVERSE_RULES = [
     COMMON,
     (
-        ("function model value: the function must return the redshift z at "
-            "which the forward function has this ")
+        "function model value: the function must return the redshift z at "
+        "which the forward function has this "
         "value (z '-': no redshift at or above 0 has it: NoValue)"
     ),
     (
-        ("z: the oracle (the forward oracle at a grid redshift, the value "
-            "rounded to the type, one Newton ")
-        ("correction with the exact derivative); scale = |z| + |value / (d "
-            "value / d z)|: a relative rounding of ")
+        "z: the oracle (the forward oracle at a grid redshift, the value "
+        "rounded to the type, one Newton "
+        "correction with the exact derivative); scale = |z| + |value / (d "
+        "value / d z)|: a relative rounding of "
         f"the value moves z by that much; check |y - z| <= k * eps * scale, k = {K_INVERSE} for every row "
         "(not measured by a float mirror)"
     ),
@@ -968,7 +970,7 @@ CONSTANT_RULES = [
 
 
 def write_gauss(path: str | Path, versions: str) -> tuple[str | Path, int]:
-    "Write the oracle nodes and weights as Rust constants."
+    """Write the oracle nodes and weights as Rust constants."""
     xs, ws = models.gauss_legendre_8()
     with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("//! The nodes and weights of the 8-point Gauss-Legendre rule.\n//!\n")
@@ -1006,13 +1008,13 @@ def check_constants(root: str | Path) -> None:
 
 
 def sha256(path: str | Path) -> str:
-    "Return the SHA-256 digest of a file."
+    """Return the SHA-256 digest of a file."""
     with Path(path).open("rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
 def main() -> None:
-    "Generate fixture tables and record their hashes."
+    """Generate fixture tables and record their hashes."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--out", default=None)
@@ -1041,39 +1043,83 @@ def main() -> None:
         f"scipy {scipy.__version__}; date {args.date}"
     )
     files = [
-        write(Path(args.out) / "constants.tsv", versions, _Table("the constants of src/constants.rs", ["name", "value", "value_dec"], [[n, fmt(v), dec(v)] for n, v in models.constants().items()], CONSTANT_RULES, []), density=args.density)
+        write(
+            Path(args.out) / "constants.tsv",
+            versions,
+            _Table(
+                "the constants of src/constants.rs",
+                ["name", "value", "value_dec"],
+                [[n, fmt(v), dec(v)] for n, v in models.constants().items()],
+                CONSTANT_RULES,
+                [],
+            ),
+            density=args.density,
+        )
     ]
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
         notes = []
         mrows, vrows, irows = model_rows(kind, notes, args.density)
         files.append(
-            write(Path(args.out) / f"models{suf}.tsv", versions, _Table(f"{kind} models", [
-                    "id",
-                    "kind",
-                    "h0",
-                    "om0",
-                    "ode0",
-                    "t_cmb0",
-                    "n_eff",
-                    "de",
-                    "w0",
-                    "wa",
-                    "ogamma0",
-                    "onu0",
-                    "ode0_o",
-                    "ok0_o",
-                    "k",
-                    "twin",
-                    "twin_band",
-                    "error",
-                ], mrows, MODEL_RULES, []), density=args.density)
+            write(
+                Path(args.out) / f"models{suf}.tsv",
+                versions,
+                _Table(
+                    f"{kind} models",
+                    [
+                        "id",
+                        "kind",
+                        "h0",
+                        "om0",
+                        "ode0",
+                        "t_cmb0",
+                        "n_eff",
+                        "de",
+                        "w0",
+                        "wa",
+                        "ogamma0",
+                        "onu0",
+                        "ode0_o",
+                        "ok0_o",
+                        "k",
+                        "twin",
+                        "twin_band",
+                        "error",
+                    ],
+                    mrows,
+                    MODEL_RULES,
+                    [],
+                ),
+                density=args.density,
+            )
         )
         files.append(
-            write(Path(args.out) / f"values{suf}.tsv", versions, _Table(f"{kind} function values", ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"], vrows, VALUE_RULES, notes), density=args.density)
+            write(
+                Path(args.out) / f"values{suf}.tsv",
+                versions,
+                _Table(
+                    f"{kind} function values",
+                    ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
+                    vrows,
+                    VALUE_RULES,
+                    notes,
+                ),
+                density=args.density,
+            )
         )
         files.append(
-            write(Path(args.out) / f"inverse{suf}.tsv", versions, _Table(f"{kind} redshift from a value", ["function", "model", "value", "z", "z_dec", "scale", "k"], irows, INVERSE_RULES, []), density=args.density)
+            write(
+                Path(args.out) / f"inverse{suf}.tsv",
+                versions,
+                _Table(
+                    f"{kind} redshift from a value",
+                    ["function", "model", "value", "z", "z_dec", "scale", "k"],
+                    irows,
+                    INVERSE_RULES,
+                    [],
+                ),
+                density=args.density,
+            )
         )
         print(f"{kind}: {time.time() - t0:.1f} s; " + "; ".join(notes[1:]), flush=True)
     # The node table does not depend on the redshift grid. A dense run must not rewrite src/.
@@ -1083,10 +1129,10 @@ def main() -> None:
         tracked += [(Path(here) / n, 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
     with (Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(
-            ("# sha256 of each fixture file, of the generated node table and of "
-                "the generator sources; ")
-            ("rows = data rows (0 for a source file). Written by "
-                "tools/oracle/gen_fixtures.py; checked ")
+            "# sha256 of each fixture file, of the generated node table and of "
+            "the generator sources; "
+            "rows = data rows (0 for a source file). Written by "
+            "tools/oracle/gen_fixtures.py; checked "
             "by tools/check_fixtures.py.\n"
         )
         if args.density != 1:
