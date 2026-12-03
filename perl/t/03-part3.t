@@ -7,7 +7,7 @@ use Test2::V0;
 use Math::RiceMath::Cosmo ();
 
 my @models = (
-    { h0 => 70, om0 => 0.3 },
+    { h0 => 70, om0 => 0.3, t_cmb0 => 2.725, n_eff => 3.046 },
     {   h0          => 70,
         om0         => 0.4,
         ode0        => 0.5,
@@ -35,8 +35,8 @@ my %inputs = (
 );
 
 # Given two models, when each precision runs, then match the bits of the Rust core.
-# The bits come from one run of the Rust core functions over the C library, which
-# adds no arithmetic (the replay tests of the C crate prove it); f32 is packed with 'f'.
+# The bits come from one run of the Rust core functions directly (not the binding);
+# f32 results are packed with 'f'.
 my @reference = split /\s+/x, do { local $/ = undef; <DATA> };
 my %seen;
 while (@reference) {
