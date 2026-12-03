@@ -82,7 +82,7 @@ func between(c *model, z1, z2 float64, f unsafe.Pointer) (float64, error) {
 	})
 }
 func one(c *model, z float64, f unsafe.Pointer) (float64, error) { return unary(params(c), z, f) }
-func age(p C.rm_cosmo_params, z float64) (float64, error) { return unary(p, z, C.rm_cosmo_age) }
+func age(p C.rm_cosmo_params, z float64) (float64, error)        { return unary(p, z, C.rm_cosmo_age) }
 
 // EFunction returns the Rust float64 result of cosmo.EFunction.
 func EFunction(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_e_function) }
