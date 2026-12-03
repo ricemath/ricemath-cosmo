@@ -24,3 +24,4 @@ Final 23-case mutation run is reaching only the expected equivalent survivors; g
 Final exact packet mutation run: 23 examined in 27 seconds, 19 caught, four equivalent survivors; waiting for the gate retry to finish.
 Gate retry passed Rust, no_std, C, WebAssembly, Go lint and race tests; cross builds and remaining bindings are finishing.
 Go cross builds are still running; no failures reported. Mutation accounting is final: 19 killed, four equivalent, one separate unbounded-loop timeout.
+Finished: gate exits zero with GATE GREEN, including Go cross builds and Python/Perl checks; exact packet mutation run confirms 19 kills and four equivalents. Full-suite mutation attempts did not finish; no production code changed.
