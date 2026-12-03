@@ -52,8 +52,8 @@ fn density_above_one_requires_a_folder_other_than_the_fixtures() {
 #[test]
 fn density_guard_normalizes_parent_components_before_imports() {
     for destination in [
-        "tests/fixtures/../fixtures",
-        "tests/fixtures/../fixtures/nested",
+        "tests/../tests/fixtures",
+        "tests/../tests/fixtures/nested",
         "tests/fixtures/nested/..",
     ] {
         let out = format!("--out={destination}");
