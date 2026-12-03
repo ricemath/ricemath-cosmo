@@ -14,3 +14,4 @@ Full mutation baseline exceeded a 30-second timeout during rustdoc; rerunning al
 Removed a redundant endpoint test to keep the complete patch below 400 lines; radiation overflow preconditions now use a one-species check rather than duplicate its density formula.
 Full mutation baseline timeout came from the existing lint-standard test; focused mutation tests remain green. The gate continues through the repository checks.
 Gate passed the workspace tests and validation report; no_std tests are running. Broad mutation run now uses only the library and targeted integration test to avoid repeated lint builds.
+Stopped the broad run with reduced test coverage: it would not establish full-suite mutation status. The 23 packet cases remain covered by the completed targeted run; full-suite mutation attempts are recorded as incomplete.

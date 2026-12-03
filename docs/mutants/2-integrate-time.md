@@ -65,3 +65,8 @@ to honor the repository CPU limit. The shared `/tmp` filesystem ran out of space
 an initial attempt; subsequent runs use `TMPDIR` beneath ignored `target/` and disable
 debug information for smaller build artifacts. The listed timeout is kept separate
 from the 23 previously missed mutants.
+
+The targeted run examined 28 mutations: 24 caught and exactly the four equivalent
+mutations above missed; all 19 non-equivalent mutations from the packet were caught.
+Full-suite mutation attempts timed out in the existing lint-standard self-test or
+rustdoc during the unmutated baseline; the project gate runs those checks separately.
