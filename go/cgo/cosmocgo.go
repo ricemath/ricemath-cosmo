@@ -25,10 +25,7 @@ import (
 	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
 )
 
-type (
-	model = cosmo.Cosmology[float64]
-	f64   = float64
-)
+type model = cosmo.Cosmology[float64]
 
 func params(c *model) C.rm_cosmo_params {
 	de, rad := c.DarkEnergy(), c.Radiation()
@@ -78,124 +75,140 @@ func age(p C.rm_cosmo_params, z float64) (float64, error) {
 }
 
 // EFunction returns the Rust float64 result of cosmo.EFunction.
-func EFunction(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_e_function) }
+func EFunction(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_e_function) }
 
 // InvEFunction returns the Rust float64 result of cosmo.InvEFunction.
-func InvEFunction(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_inv_e_function) }
+func InvEFunction(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_inv_e_function) }
 
 // HubbleParameter returns the Rust float64 result of cosmo.HubbleParameter.
-func HubbleParameter(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_hubble_parameter) }
+func HubbleParameter(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_hubble_parameter)
+}
 
 // CriticalDensity returns the Rust float64 result of cosmo.CriticalDensity.
-func CriticalDensity(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_critical_density) }
+func CriticalDensity(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_critical_density)
+}
 
 // DarkEnergyDensityScale returns the Rust float64 result of cosmo.DarkEnergyDensityScale.
-func DarkEnergyDensityScale(c *model, z f64) (f64, error) {
+func DarkEnergyDensityScale(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_dark_energy_density_scale)
 }
 
 // DarkEnergyW returns the Rust float64 result of cosmo.DarkEnergyW.
-func DarkEnergyW(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_dark_energy_w) }
+func DarkEnergyW(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_dark_energy_w) }
 
 // OmegaCurvature returns the Rust float64 result of cosmo.OmegaCurvature.
-func OmegaCurvature(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_omega_curvature) }
+func OmegaCurvature(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_omega_curvature)
+}
 
 // OmegaDarkEnergy returns the Rust float64 result of cosmo.OmegaDarkEnergy.
-func OmegaDarkEnergy(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_omega_dark_energy) }
+func OmegaDarkEnergy(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_omega_dark_energy)
+}
 
 // OmegaMatter returns the Rust float64 result of cosmo.OmegaMatter.
-func OmegaMatter(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_omega_matter) }
+func OmegaMatter(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_omega_matter) }
 
 // OmegaNeutrino returns the Rust float64 result of cosmo.OmegaNeutrino.
-func OmegaNeutrino(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_omega_neutrino) }
+func OmegaNeutrino(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_omega_neutrino) }
 
 // OmegaPhoton returns the Rust float64 result of cosmo.OmegaPhoton.
-func OmegaPhoton(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_omega_photon) }
+func OmegaPhoton(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_omega_photon) }
 
 // AngularDiameterDistance returns the Rust float64 result of cosmo.AngularDiameterDistance.
-func AngularDiameterDistance(c *model, z f64) (f64, error) {
+func AngularDiameterDistance(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_angular_diameter_distance)
 }
 
 // ComovingDistance returns the Rust float64 result of cosmo.ComovingDistance.
-func ComovingDistance(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_comoving_distance) }
+func ComovingDistance(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_comoving_distance)
+}
 
 // LuminosityDistance returns the Rust float64 result of cosmo.LuminosityDistance.
-func LuminosityDistance(c *model, z f64) (f64, error) {
+func LuminosityDistance(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_luminosity_distance)
 }
 
 // AngularDiameterDistanceBetween returns the Rust float64 result of cosmo.AngularDiameterDistanceBetween.
-func AngularDiameterDistanceBetween(c *model, z1, z2 f64) (f64, error) {
+func AngularDiameterDistanceBetween(c *model, z1, z2 float64) (float64, error) {
 	return evaluate(params(c), z1, z2, 2, C.rm_cosmo_angular_diameter_distance_between)
 }
 
 // ComovingDistanceBetween returns the Rust float64 result of cosmo.ComovingDistanceBetween.
-func ComovingDistanceBetween(c *model, z1, z2 f64) (f64, error) {
+func ComovingDistanceBetween(c *model, z1, z2 float64) (float64, error) {
 	return evaluate(params(c), z1, z2, 2, C.rm_cosmo_comoving_distance_between)
 }
 
 // HubbleDistance returns the Rust float64 result of cosmo.HubbleDistance.
-func HubbleDistance(c *model) (f64, error) {
+func HubbleDistance(c *model) (float64, error) {
 	return evaluate(params(c), 0, 0, 0, C.rm_cosmo_hubble_distance)
 }
 
 // TransverseComovingDistance returns the Rust float64 result of cosmo.TransverseComovingDistance.
-func TransverseComovingDistance(c *model, z f64) (f64, error) {
+func TransverseComovingDistance(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_transverse_comoving_distance)
 }
 
 // Age returns the Rust float64 result of cosmo.Age.
-func Age(c *model, z f64) (f64, error) { return age(params(c), z) }
+func Age(c *model, z float64) (float64, error) { return age(params(c), z) }
 
 // HubbleTime returns the Rust float64 result of cosmo.HubbleTime.
-func HubbleTime(c *model) (f64, error) { return evaluate(params(c), 0, 0, 0, C.rm_cosmo_hubble_time) }
+func HubbleTime(c *model) (float64, error) {
+	return evaluate(params(c), 0, 0, 0, C.rm_cosmo_hubble_time)
+}
 
 // LookbackTime returns the Rust float64 result of cosmo.LookbackTime.
-func LookbackTime(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_lookback_time) }
+func LookbackTime(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_lookback_time) }
 
 // ComovingKpcPerArcmin returns the Rust float64 result of cosmo.ComovingKpcPerArcmin.
-func ComovingKpcPerArcmin(c *model, z f64) (f64, error) {
+func ComovingKpcPerArcmin(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_comoving_kpc_per_arcmin)
 }
 
 // DistanceModulus returns the Rust float64 result of cosmo.DistanceModulus.
-func DistanceModulus(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_distance_modulus) }
+func DistanceModulus(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_distance_modulus)
+}
 
 // ProperKpcPerArcmin returns the Rust float64 result of cosmo.ProperKpcPerArcmin.
-func ProperKpcPerArcmin(c *model, z f64) (f64, error) {
+func ProperKpcPerArcmin(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_proper_kpc_per_arcmin)
 }
 
 // ComovingVolume returns the Rust float64 result of cosmo.ComovingVolume.
-func ComovingVolume(c *model, z f64) (f64, error) { return one(c, z, C.rm_cosmo_comoving_volume) }
+func ComovingVolume(c *model, z float64) (float64, error) {
+	return one(c, z, C.rm_cosmo_comoving_volume)
+}
 
 // DifferentialComovingVolume returns the Rust float64 result of cosmo.DifferentialComovingVolume.
-func DifferentialComovingVolume(c *model, z f64) (f64, error) {
+func DifferentialComovingVolume(c *model, z float64) (float64, error) {
 	return one(c, z, C.rm_cosmo_differential_comoving_volume)
 }
 
 // RedshiftAtComovingDistance returns the Rust float64 result of cosmo.RedshiftAtComovingDistance.
-func RedshiftAtComovingDistance(c *model, value f64) (f64, error) {
+func RedshiftAtComovingDistance(c *model, value float64) (float64, error) {
 	return one(c, value, C.rm_cosmo_redshift_at_comoving_distance)
 }
 
 // RedshiftAtLuminosityDistance returns the Rust float64 result of cosmo.RedshiftAtLuminosityDistance.
-func RedshiftAtLuminosityDistance(c *model, value f64) (f64, error) {
+func RedshiftAtLuminosityDistance(c *model, value float64) (float64, error) {
 	return one(c, value, C.rm_cosmo_redshift_at_luminosity_distance)
 }
 
 // RedshiftAtDistanceModulus returns the Rust float64 result of cosmo.RedshiftAtDistanceModulus.
-func RedshiftAtDistanceModulus(c *model, value f64) (f64, error) {
+func RedshiftAtDistanceModulus(c *model, value float64) (float64, error) {
 	return one(c, value, C.rm_cosmo_redshift_at_distance_modulus)
 }
 
 // RedshiftAtLookbackTime returns the Rust float64 result of cosmo.RedshiftAtLookbackTime.
-func RedshiftAtLookbackTime(c *model, value f64) (f64, error) {
+func RedshiftAtLookbackTime(c *model, value float64) (float64, error) {
 	return one(c, value, C.rm_cosmo_redshift_at_lookback_time)
 }
 
 // RedshiftAtAge returns the Rust float64 result of cosmo.RedshiftAtAge.
-func RedshiftAtAge(c *model, value f64) (f64, error) {
+func RedshiftAtAge(c *model, value float64) (float64, error) {
 	return one(c, value, C.rm_cosmo_redshift_at_age)
 }
