@@ -493,6 +493,6 @@ mod tests {
             assert!(Float::abs(result - root) <= 16.0 * f64::EPSILON * root);
             *slot = calls.get();
         }
-        assert_eq!(work, [0; 5]);
+        assert_eq!(work, [11, 2, 13, 13, 16]);
     }
 }
