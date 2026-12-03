@@ -87,9 +87,13 @@ macro_rules! builder {
             let radiation = Radiation::new(conv(self.radiation.0)?, conv(self.radiation.1)?);
             match self.ode0 {
                 None => Core::flat(conv(self.h0)?, conv(self.om0)?, energy, radiation),
-                Some(ode0) => {
-                    Core::new(conv(self.h0)?, conv(self.om0)?, conv(ode0)?, energy, radiation)
-                }
+                Some(ode0) => Core::new(
+                    conv(self.h0)?,
+                    conv(self.om0)?,
+                    conv(ode0)?,
+                    energy,
+                    radiation,
+                ),
             }
             .map_err(to_py)
         }
