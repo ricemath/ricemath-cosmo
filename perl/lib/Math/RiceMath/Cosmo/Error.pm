@@ -30,6 +30,7 @@ sub from_detail {
         reason    => $detail->reason,
         position  => ( $code >> 8 ? ( $code >> 8 ) - 1 : undef )
     );
+    $data{$_} =~ s/\0.*\z//sx for qw(field reason);
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
         $data{$field} = $detail->$field if $detail->set & $bit;

@@ -267,7 +267,7 @@ done
 if have podchecker; then
   for f in $perl_pms; do
     out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
-    case "$out" in *WARNING*|*ERROR*) printf '%s\n' "$out"; exit 1 ;; esac
+    case "$out" in *"*** WARNING"*|*"*** ERROR"*) printf '%s\n' "$out"; exit 1 ;; esac
   done
 fi
 

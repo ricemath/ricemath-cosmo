@@ -48,24 +48,24 @@ while ( my $line = <DATA> ) {
 # Given invalid inputs in all four modules, when called, then preserve the C detail.
 for my $name (qw(omega_matter comoving_distance e_function redshift_at_comoving_distance)) {
     for my $single ( 0, 1 ) {
-        my $suffix = $single ? '_f32' : q{};
-        my $record = 'Math::RiceMath::Cosmo::FFI::Params' . ( $single ? '32' : q{} );
-        my $detail = 'Math::RiceMath::Cosmo::FFI::Detail';
-        my $number = $single ? 'float' : 'double';
-        my $c      = { h0 => 70, om0 => 0.3 };
-        my $d      = $detail->new;
-        my $out    = 0;
-        my $fn     = Math::RiceMath::Cosmo::FFI::library()->function( 'rm_cosmo_' . $name . $suffix,
-            [ "record($record)*", $number, "$number*", "record($detail)*" ], 'sint32' );
-        my $code = $fn->call( $record->new( %{$c} ), -1, \$out, $d );
+        my $suffix       = $single ? '_f32' : q{};
+        my $params_class = 'Math::RiceMath::Cosmo::FFI::Params' . ( $single ? '32' : q{} );
+        my $detail       = 'Math::RiceMath::Cosmo::FFI::Detail';
+        my $number       = $single ? 'float' : 'double';
+        my $c            = { h0 => 70, om0 => 0.3 };
+        my $d            = $detail->new;
+        my $out          = 0;
+        my $fn = Math::RiceMath::Cosmo::FFI::library()->function( 'rm_cosmo_' . $name . $suffix,
+            [ "record($params_class)*", $number, "$number*", "record($detail)*" ], 'sint32' );
+        my $code = $fn->call( $params_class->new( %{$c} ), -1, \$out, $d );
         my $e    = dies { Math::RiceMath::Cosmo->can( $name . $suffix )->( $c, -1 ) };
         isa_ok( $e, ['Math::RiceMath::Cosmo::Error::InvalidInput'] );
         is( [ $e->status, $e->kind, $e->kind_name,   $e->position, $e->field, $e->reason ],
-            [ $code,      1,        'invalid_input', 1,            $d->field, $d->reason ],
+            [ $code,      1,        'invalid_input', 1,            $field,    $reason ],
             "$name$suffix detail"
         );
         is( $e->expected, undef, 'unset payload absent' );
-        like( "$e", qr/\Q@{[$d->reason]}\E/x, 'message contains reason' );
+        like( "$e", qr/\Q$reason\E/x, 'message contains reason' );
     }
 }
 my $model = Math::RiceMath::Cosmo::model( { h0 => 70, om0 => 0.3 } );
