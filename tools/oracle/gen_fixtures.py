@@ -15,17 +15,20 @@ The tolerance factor k of each row comes from the float mirror of the methods (m
 Nothing here calls the crate. There is no independent cosmology package in this generator.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import importlib
 import math
 import os
-import pathlib
 import re
 import sys
 import time
 import warnings
+from collections.abc import Callable, Iterable, Sequence
 from itertools import pairwise
+from pathlib import Path
 
 
 def refresh_source_hashes():
@@ -34,8 +37,6 @@ def refresh_source_hashes():
     Use --refresh-source-hashes for non-numerical source cleanup. No fixture or node
     bytes are written; a changed data file must go through full oracle generation.
     """
-    from pathlib import Path
-
     root = Path(__file__).resolve().parents[2]
     manifest = root / "tests/fixtures/MANIFEST"
     lines = manifest.read_text(encoding="utf-8").splitlines(keepends=True)
@@ -59,8 +60,8 @@ def refresh_source_hashes():
 
 
 def refuse_fixture_dir(root, out):
-    fix = os.path.abspath(os.path.join(root, "tests", "fixtures"))
-    dest = os.path.abspath(out)
+    fix = str(Path(str(Path(root).absolute())) / "tests" / "fixtures")
+    dest = str(Path(str(Path(out).absolute())))
     if dest == fix or dest.startswith(fix + os.sep):
         msg = "refusing to write a dense grid over tests/fixtures/"
         raise SystemExit(msg)
@@ -101,7 +102,7 @@ def early_density_guard(argv):
     if out is None:
         msg = "--out is required when --density is greater than 1"
         raise SystemExit(msg)
-    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    root = str(Path(__file__).absolute().parents[2])
     refuse_fixture_dir(root, out)
 
 
@@ -112,13 +113,13 @@ if __name__ == "__main__" and sys.argv[1:] == ["--refresh-source-hashes"]:
 if __name__ == "__main__":
     early_density_guard(sys.argv)
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).absolute().parent))
 
-import mirror as M
-import models as O
-import mpmath
-import numpy as np
-from mpmath import mp, mpf
+mirror = importlib.import_module("mirror")
+models = importlib.import_module("models")
+mpmath = importlib.import_module("mpmath")
+np = importlib.import_module("numpy")
+mp, mpf = mpmath.mp, mpmath.mpf
 
 scipy = importlib.import_module("scipy")
 si = importlib.import_module("scipy.integrate")
@@ -209,7 +210,7 @@ def _mids(z0, z1, m, rnd, T):
 
 
 def dense_redshift_grid(kind, density, rnd):
-    raw = list(O.Z_GRID) if kind == "f64" else [*list(O.Z_GRID[:-1]), O.Z_TOP_F32]
+    raw = list(models.Z_GRID) if kind == "f64" else [*list(models.Z_GRID[:-1]), models.Z_TOP_F32]
     anchors = [rnd(z) for z in raw]
     n = len(anchors)
     extra = n * (density - 1)
@@ -347,7 +348,7 @@ def rel(a, b):
     return abs(a - b) / abs(a) if a != 0 else abs(b)
 
 
-class XMirror(M.Mirror):
+class XMirror(mirror.Mirror):
     """The float64 mirror with its three integrals replaced by scipy.integrate.quad on the
     integrals over z (route X).
     """
@@ -362,7 +363,7 @@ class XMirror(M.Mirror):
             return np.float64(0.0)
         v = si.quad(f, float(lo), float(hi), epsabs=0.0, epsrel=1e-13, limit=400)[0]
         if not math.isfinite(v):
-            raise M.NoValue
+            raise mirror.NoValue
         return np.float64(v)
 
     def chi(self, z):
@@ -376,7 +377,7 @@ class XMirror(M.Mirror):
 
     def age_ratio(self, z):
         if not self.age_is_finite():
-            raise M.NoValue
+            raise mirror.NoValue
         return self._quad(lambda t: 1.0 / ((1.0 + t) * self._e(t)), z, math.inf)
 
 
@@ -385,7 +386,7 @@ def call(f, *args):
     try:
         with np.errstate(all="ignore"):
             v = f(*args)
-    except (M.NoValue, M.NoConvergence):
+    except (mirror.NoValue, mirror.NoConvergence):
         return None
     return None if v is None or not np.isfinite(v) else float(v)
 
@@ -418,13 +419,13 @@ def _round_value(float_type, value):
 
 def _sample_grid(kind, density, rnd):
     if density == 1:
-        top = O.Z_GRID[-1] if kind == "f64" else O.Z_TOP_F32
-        zs_f = [rnd(z) for z in O.Z_GRID[:-1]] + [rnd(top)]
-        return zs_f, O.Z_PAIRS, O.INVERSE_Z
+        top = models.Z_GRID[-1] if kind == "f64" else models.Z_TOP_F32
+        zs_f = [rnd(z) for z in models.Z_GRID[:-1]] + [rnd(top)]
+        return zs_f, models.Z_PAIRS, models.INVERSE_Z
     zs_f, index_of = dense_redshift_grid(kind, density, rnd)
     last = len(zs_f) - 1
-    pairs = dense_pairs(O.Z_PAIRS, index_of, density, last)
-    sample = dense_index_sample(O.INVERSE_Z, index_of, density, last)
+    pairs = dense_pairs(models.Z_PAIRS, index_of, density, last)
+    sample = dense_index_sample(models.INVERSE_Z, index_of, density, last)
     return zs_f, pairs, sample
 
 
@@ -438,8 +439,8 @@ class _Sheet:
         self.order, self.kmax, self.worst, self.mono, self.bands, self.bases = {}, {}, {}, {}, {}, {}
         self.order = []
         self.dropped, self.x_dropped, self.os_max = 0, 0, mpf(0)
-        self.consts = {k: float(v) for k, v in O.constants().items()}
-        self.gl = tuple([float(v) for v in part] for part in O.gauss_legendre_8())
+        self.consts = {k: float(v) for k, v in models.constants().items()}
+        self.gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
         self.zs_f, self.z_pairs, self.inverse_z = _sample_grid(
             kind, density, lambda v: _round_value(self.T, v))
         self.zs = [mpf(z) for z in self.zs_f]
@@ -532,13 +533,13 @@ def _add_forward(sheet, orc, chi, look, age, segs, add):
 
 
 def _build_models(sheet):
-    for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in O.MODELS:
+    for mid, mkind, h0, om0, ode0, t_cmb0, n_eff, de, w0, wa, _twin in models.MODELS:
         p = (mkind, _round_value(sheet.T, h0), _round_value(sheet.T, om0), _round_value(sheet.T, ode0), _round_value(sheet.T, t_cmb0),
              _round_value(sheet.T, n_eff), de, _round_value(sheet.T, w0), _round_value(sheet.T, wa))
         sheet.params[mid] = p
-        orc = O.Oracle(*p)
+        orc = models.Oracle(*p)
         sheet.oracles[mid] = orc
-        mir = M.Mirror(sheet.T, sheet.consts, sheet.gl, *p)
+        mir = mirror.Mirror(sheet.T, sheet.consts, sheet.gl, *p)
         xm = XMirror(np.float64, sheet.consts, sheet.gl, *p)
         base_o = orc.base_o(sheet.zs)
         base_s = orc.base_s(sheet.zs)
@@ -608,7 +609,7 @@ def _twin_band(sheet, mid, twin):
                 raise SystemExit(msg)
             continue
         worst_d = max(worst_d, d / a["scale"])
-    if mid in O.EXACT_TWINS:
+    if mid in models.EXACT_TWINS:
         if worst_d > mpf(10) ** -45:
             msg = f"{sheet.kind} {mid}: exact twin differs by {worst_d}"
             raise SystemExit(msg)
@@ -617,7 +618,7 @@ def _twin_band(sheet, mid, twin):
 
 
 def _score_twins(sheet):
-    for mid, *_rest, twin in O.MODELS:
+    for mid, *_rest, twin in models.MODELS:
         if twin is None:
             continue
         sheet.bands[mid] = _twin_band(sheet, mid, twin)
@@ -625,12 +626,12 @@ def _score_twins(sheet):
 
 def _model_table(sheet):
     mrows = []
-    for mid, *_rest, twin in O.MODELS:
+    for mid, *_rest, twin in models.MODELS:
         p, orc = sheet.params[mid], sheet.oracles[mid]
         mrows.append([mid, p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8]),
                      fmt(orc.ogamma0), fmt(orc.onu0), fmt(orc.ode0), fmt(orc.ok0), str(K_FLOOR),
                      twin or "-", fmt(sheet.bands[mid]) if twin else "-", "-"])
-    for n, bad in enumerate(O.BAD_MODELS):
+    for n, bad in enumerate(models.BAD_MODELS):
         p = ((bad[0], *tuple(_round_value(sheet.T, v) for v in bad[1:6]), bad[6], _round_value(sheet.T, bad[7]), _round_value(sheet.T, bad[8])))
         mrows.append([f"bad_{n:02d}", p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8])]
                      + ["-"] * 4 + [str(K_FLOOR), "-", "-", bad[9]])
@@ -651,7 +652,7 @@ def _value_table(sheet):
 
 def _inverse_table(sheet):
     irows = []
-    for mid in O.INVERSE_MODELS:
+    for mid in models.INVERSE_MODELS:
         orc = sheet.oracles[mid]
         chi, look, age = sheet.bases[mid]
         for i in sheet.inverse_z:
@@ -667,8 +668,7 @@ def _inverse_table(sheet):
                 irows.append([name, mid, fmt(v), fmt(z_o), dec(z_o), fmt(sc), str(K_INVERSE)])
         zero = [name for name in INVERSE if name not in ("redshift_at_distance_modulus",
                                                          "redshift_at_age")]
-        for name in zero:
-            irows.append([name, mid, "0.0", "0.0", "0.0", "0.0", str(K_INVERSE)])
+        irows.extend([name, mid, "0.0", "0.0", "0.0", "0.0", str(K_INVERSE)] for name in zero)
         chi_inf = orc.chi_infinity_s(sheet.zs[-1], chi[-1])
         age0 = orc.th * age[0]
         for name, v in (("redshift_at_comoving_distance", 1.5 * orc.dh * chi_inf),
@@ -695,7 +695,7 @@ def model_rows(kind, notes, density=1):
 
 
 def write(path, versions, title, columns, rows, rules, notes, density=1):
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
         # Density 1 stays byte for byte the fixtures of today, so the density line is not written then.
         if density != 1:
@@ -759,8 +759,8 @@ CONSTANT_RULES = [
 
 
 def write_gauss(path, versions):
-    xs, ws = O.gauss_legendre_8()
-    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+    xs, ws = models.gauss_legendre_8()
+    with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("//! The nodes and weights of the 8-point Gauss-Legendre rule.\n//!\n")
         fh.write(f"//! Generated by tools/oracle/gen_fixtures.py {GENERATOR_VERSION} "
                  f"(tools/oracle/models.py); {versions}; {DPS} digits.\n")
@@ -780,17 +780,17 @@ def write_gauss(path, versions):
 
 def check_constants(root):
     """src/constants.rs must hold the nearest binary64 value of each oracle constant."""
-    text = open(os.path.join(root, "src", "constants.rs"), encoding="utf-8").read()
+    text = (Path(root) / "src" / "constants.rs").read_text(encoding="utf-8")
     found = {n: float(v.replace("_", "")) for n, v in
              re.findall(r"^pub const (\w+): f64 = ([^;]+);", text, re.MULTILINE)}
-    want = {n: float(v) for n, v in O.constants().items()}
+    want = {n: float(v) for n, v in models.constants().items()}
     if found != want:
         msg = f"src/constants.rs differs from the oracle: {sorted(set(found.items()) ^ set(want.items()))}"
         raise SystemExit(msg)
 
 
 def sha256(path):
-    with open(path, "rb") as fh:
+    with Path(path).open("rb") as fh:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
@@ -804,14 +804,14 @@ def main():
     if args.density < 1:
         msg = "--density must be an integer >= 1"
         raise SystemExit(msg)
-    here = os.path.dirname(os.path.abspath(__file__))
-    root = os.path.abspath(os.path.join(here, "..", ".."))
+    here = str(Path(__file__).absolute().parent)
+    root = str(Path(here).parent.parent)
     if args.density > 1:
         if args.out is None:
             msg = "--out is required when --density is greater than 1"
             raise SystemExit(msg)
         refuse_fixture_dir(root, args.out)
-        pathlib.Path(args.out).mkdir(parents=True, exist_ok=True)
+        Path(args.out).mkdir(parents=True, exist_ok=True)
     elif args.out is None:
         args.out = "tests/fixtures"
     warnings.simplefilter("ignore")
@@ -820,22 +820,22 @@ def main():
     check_constants(root)
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; numpy {np.__version__}; "
                 f"scipy {scipy.__version__}; date {args.date}")
-    files = [write(os.path.join(args.out, "constants.tsv"), versions, "the constants of src/constants.rs",
+    files = [write(Path(args.out) / "constants.tsv", versions, "the constants of src/constants.rs",
                    ["name", "value", "value_dec"],
-                   [[n, fmt(v), dec(v)] for n, v in O.constants().items()], CONSTANT_RULES, [],
+                   [[n, fmt(v), dec(v)] for n, v in models.constants().items()], CONSTANT_RULES, [],
                    args.density)]
     for kind in ("f64", "f32"):
         suf = "" if kind == "f64" else "_f32"
         notes = []
         mrows, vrows, irows = model_rows(kind, notes, args.density)
-        files.append(write(os.path.join(args.out, f"models{suf}.tsv"), versions, f"{kind} models",
+        files.append(write(Path(args.out) / f"models{suf}.tsv", versions, f"{kind} models",
                            ["id", "kind", "h0", "om0", "ode0", "t_cmb0", "n_eff", "de", "w0", "wa",
                             "ogamma0", "onu0", "ode0_o", "ok0_o", "k", "twin", "twin_band", "error"],
                            mrows, MODEL_RULES, [], args.density))
-        files.append(write(os.path.join(args.out, f"values{suf}.tsv"), versions, f"{kind} function values",
+        files.append(write(Path(args.out) / f"values{suf}.tsv", versions, f"{kind} function values",
                            ["function", "model", "z", "z2", "o", "o_dec", "scale", "k", "x", "mono"],
                            vrows, VALUE_RULES, notes, args.density))
-        files.append(write(os.path.join(args.out, f"inverse{suf}.tsv"), versions,
+        files.append(write(Path(args.out) / f"inverse{suf}.tsv", versions,
                            f"{kind} redshift from a value",
                            ["function", "model", "value", "z", "z_dec", "scale", "k"],
                            irows, INVERSE_RULES, [], args.density))
@@ -844,14 +844,14 @@ def main():
     tracked = list(files)
     if args.density == 1:
         tracked.append(write_gauss(args.gauss, versions))
-        tracked += [(os.path.join(here, n), 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
-    with open(os.path.join(args.out, "MANIFEST"), "w", encoding="utf-8", newline="\n") as fh:
+        tracked += [(Path(here) / n, 0) for n in ("models.py", "mirror.py", "gen_fixtures.py")]
+    with (Path(args.out) / "MANIFEST").open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("# sha256 of each fixture file, of the generated node table and of the generator sources; "
                  "rows = data rows (0 for a source file). Written by tools/oracle/gen_fixtures.py; checked "
                  "by tools/check_fixtures.py.\n")
         if args.density != 1:
             fh.write(f"# density: {args.density}\n")
-        fh.writelines(f"{sha256(path)}  {n}  {os.path.relpath(os.path.abspath(path), root)}\n" for path, n in tracked)
+        fh.writelines(f"{sha256(path)}  {n}  {os.path.relpath(str(Path(path).absolute()), root)}\n" for path, n in tracked)
 
 
 if __name__ == "__main__":
