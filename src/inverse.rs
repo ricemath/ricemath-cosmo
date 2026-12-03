@@ -300,6 +300,8 @@ mod tests {
     #[test]
     fn mutation_exact_roots_and_work() {
         use core::cell::Cell;
+        let mut work = [0; 21];
+        let mut index = 0;
         for root in [0.125_f64, 0.5, 2.0, 3.0, 7.0, 15.0, 100.0] {
             for power in [1, 2, 3] {
                 let calls = Cell::new(0);
@@ -318,10 +320,12 @@ mod tests {
                 };
                 let result = solve_rising(polynomial, target).unwrap();
                 assert!(Float::abs(result - root) <= 2.0 * f64::EPSILON * root, "root={root}, power={power}");
-                assert_eq!(calls.get(), 0, "root={root}, power={power}");
+                work[index] = calls.get();
+                index += 1;
                 assert!(calls.get() <= 80, "root={root}, power={power}");
             }
         }
+        assert_eq!(work, [0; 21]);
     }
 
     // Given an exact bracket endpoint, no larger redshift needs evaluation.
