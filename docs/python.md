@@ -4,7 +4,8 @@
 
 Parts 1 to 4 of the Python binding are done: the package, every function, the replay of the fixtures
 and the thread test, this document and its example. The package is not published and has no wheel.
-The pyo3 package of the PYO3 rows comes later.
+The pyo3 package is also done: the compiled API, typed errors, buffer batches, fixture replay,
+wheel checks and overhead benchmark. Neither package is published.
 
 ## Why ctypes
 
@@ -99,6 +100,49 @@ time. `python/tests/test_threads.py` runs 500 transcript lines, error lines incl
 `python/tests/test_replay.py` replays every row of the transcript that the Rust core writes
 (`RICEMATH_COSMO_TRANSCRIPT`): models, values and inverse functions, in f64 and in f32. Each result
 has the same bits as the Rust core, and each error has the same kind and input name.
+
+## pyo3 package
+
+The compiled package lives in `python/pyo3/` and imports as `ricemath_cosmo_pyo3`.
+It has its own `Cargo.lock` and is not in the Rust workspace. Build it with:
+
+```sh
+maturin build --offline --release -m python/pyo3/Cargo.toml
+```
+
+This produces an abi3 wheel for Python 3.11 and newer. Install that wheel to use the module.
+Its scalar functions have the same names, parameters and exception classes as the ctypes package
+above, including the `_f32` variants and the fields of `ModelValues` and `CosmoError`.
+The fixture replay tests compare every f64 and f32 result and error directly with the Rust-core
+transcript and require equal result bits; the E, 1/E and H batch lanes also match that transcript.
+
+The batch functions are `e_function_batch`, `inv_e_function_batch`, `hubble_parameter_batch`,
+`comoving_distance_batch`, `luminosity_distance_batch`, `angular_diameter_distance_batch`,
+`lookback_time_batch`, `age_batch` and `distance_modulus_batch`, each with an `_f32` twin.
+They take `(model, z, values, codes)` and write one value and status code per input redshift.
+Pass contiguous one-dimensional buffers: format `d` for f64 inputs and values, `f` for f32,
+and `i` for status codes. Output buffers must be writable and all lengths must agree.
+The standard library's `array.array` works, as do matching NumPy arrays through the buffer
+protocol; NumPy is not needed. The Python lock is released during a batch.
+Invalid lanes receive a NaN and a nonzero status; invalid buffer shapes or formats raise before writing.
+
+Run `python3 python/pyo3/bench/overhead.py` with both packages on `PYTHONPATH` and the C library
+built to compare call overhead on a Planck-like flat model. The script reports medians of five
+repeats in nanoseconds. The first three rows compare ctypes with pyo3. In the batch row the
+first numeric column is a pyo3 scalar Python loop over 10 000 redshifts, the second is one
+pyo3 batch over those redshifts, and both are per redshift. The ratio is the first timing divided
+by the second. `--quick` runs a shorter smoke check.
+
+| function | ctypes ns/call | pyo3 ns/call | ratio |
+| --- | ---: | ---: | ---: |
+| e_function | 11768.39 | 149.80 | 78.56 |
+| luminosity_distance | 13497.95 | 3478.51 | 3.88 |
+| redshift_at_age | 21670.45 | 6912.09 | 3.14 |
+| inv_e_function_batch (10 000) | 177.98 | 23.78 | 7.48 |
+
+Machine: x86_64, Python 3.12.3, x86-64-v3 avx2
+
+The numbers vary per machine and the gate does not compare them.
 
 ## Example
 
