@@ -29,6 +29,25 @@ my @table = (
     [ redshift_at_comoving_distance   => 'rm_cosmo_redshift_at_comoving_distance',   ['value'] ],
     [ redshift_at_luminosity_distance => 'rm_cosmo_redshift_at_luminosity_distance', ['value'] ],
     [ redshift_at_distance_modulus    => 'rm_cosmo_redshift_at_distance_modulus',    ['value'] ],
+    [ distance_modulus                => 'rm_cosmo_distance_modulus',                ['z'] ],
+    [ proper_kpc_per_arcmin           => 'rm_cosmo_proper_kpc_per_arcmin',           ['z'] ],
+    [ comoving_kpc_per_arcmin         => 'rm_cosmo_comoving_kpc_per_arcmin',         ['z'] ],
+    [ hubble_time                     => 'rm_cosmo_hubble_time',                     [] ],
+    [ lookback_time                   => 'rm_cosmo_lookback_time',                   ['z'] ],
+    [ age                             => 'rm_cosmo_age',                             ['z'] ],
+    [ redshift_at_lookback_time       => 'rm_cosmo_redshift_at_lookback_time',       ['value'] ],
+    [ redshift_at_age                 => 'rm_cosmo_redshift_at_age',                 ['value'] ],
+    [ hubble_distance                 => 'rm_cosmo_hubble_distance',                 [] ],
+    [ transverse_comoving_distance    => 'rm_cosmo_transverse_comoving_distance',    ['z'] ],
+    [ comoving_distance_between       => 'rm_cosmo_comoving_distance_between',       [ 'z1', 'z2' ] ],
+    [   angular_diameter_distance_between =>
+            'rm_cosmo_angular_diameter_distance_between', [ 'z1', 'z2' ]
+    ],
+    [ particle_horizon          => 'rm_cosmo_particle_horizon',          ['z'] ],
+    [ sound_horizon             => 'rm_cosmo_sound_horizon',             [ 'ob0', 'z' ] ],
+    [ comoving_volume           => 'rm_cosmo_comoving_volume',           ['z'] ],
+    [ comoving_volume_between   => 'rm_cosmo_comoving_volume_between',   [ 'z1', 'z2' ] ],
+    [ differential_comoving_volume => 'rm_cosmo_differential_comoving_volume', ['z'] ],
 );
 
 for my $row (@table) {
