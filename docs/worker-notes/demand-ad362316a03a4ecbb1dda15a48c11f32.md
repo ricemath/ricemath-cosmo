@@ -13,3 +13,4 @@ Targeted rerun: 28 examined, 24 caught, four missed; all four are documented equ
 Full mutation baseline exceeded a 30-second timeout during rustdoc; rerunning all ordinary Rust tests without repeated doctest compilation. Targeted mutation validation already passed.
 Removed a redundant endpoint test to keep the complete patch below 400 lines; radiation overflow preconditions now use a one-species check rather than duplicate its density formula.
 Full mutation baseline timeout came from the existing lint-standard test; focused mutation tests remain green. The gate continues through the repository checks.
+Gate passed the workspace tests and validation report; no_std tests are running. Broad mutation run now uses only the library and targeted integration test to avoid repeated lint builds.
