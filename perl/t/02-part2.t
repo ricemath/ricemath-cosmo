@@ -58,7 +58,8 @@ for my $name (qw(omega_matter comoving_distance e_function redshift_at_comoving_
         my $fn = Math::RiceMath::Cosmo::FFI::library()->function( 'rm_cosmo_' . $name . $suffix,
             [ "record($params_class)*", $number, "$number*", "record($detail)*" ], 'sint32' );
         my $code = $fn->call( $params_class->new( %{$c} ), -1, \$out, $d );
-        my $e    = dies { Math::RiceMath::Cosmo->can( $name . $suffix )->( $c, -1 ) };
+        my ( $field, $reason ) = map {s/\0.*\z//srx} ( $d->field, $d->reason );
+        my $e = dies { Math::RiceMath::Cosmo->can( $name . $suffix )->( $c, -1 ) };
         isa_ok( $e, ['Math::RiceMath::Cosmo::Error::InvalidInput'] );
         is( [ $e->status, $e->kind, $e->kind_name,   $e->position, $e->field, $e->reason ],
             [ $code,      1,        'invalid_input', 1,            $field,    $reason ],
@@ -67,6 +68,25 @@ for my $name (qw(omega_matter comoving_distance e_function redshift_at_comoving_
         is( $e->expected, undef, 'unset payload absent' );
         like( "$e", qr/\Q$reason\E/x, 'message contains reason' );
     }
+}
+for my $kind ( 1 .. 6 ) {
+    my $d = Math::RiceMath::Cosmo::FFI::Detail->new(
+        code           => $kind,
+        set            => 31,
+        expected       => 2,
+        found          => 3,
+        index          => 4,
+        expected_value => 0.5,
+        found_value    => 0.25
+    );
+    my $e = Math::RiceMath::Cosmo::Error->from_detail($d);
+    my $class
+        = (qw(InvalidInput NoValue NoConvergence NullPointer Panic UnknownError))[ $kind - 1 ];
+    isa_ok( $e, [ 'Math::RiceMath::Cosmo::Error::' . $class ] );
+    is( [ $e->position, $e->expected, $e->found, $e->index, $e->expected_value, $e->found_value ],
+        [ undef,        2,            3,         4,         0.5,                0.25 ],
+        'kind and set payload'
+    );
 }
 my $model = Math::RiceMath::Cosmo::model( { h0 => 70, om0 => 0.3 } );
 is( [ @{$model}{qw(h0 om0 flat)} ], [ 70, 0.3, 1 ],                       'model result hash' );
