@@ -220,6 +220,14 @@ int32_t rm_cosmo_growth_factor_f32(const rm_cosmo_params_f32 *params, float z, f
 int32_t rm_cosmo_growth_rate(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_growth_rate_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 
+/* Horizons in Mpc, and the comoving volume between two redshifts in Mpc^3. */
+int32_t rm_cosmo_particle_horizon(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_particle_horizon_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sound_horizon(const rm_cosmo_params *params, double ob0, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sound_horizon_f32(const rm_cosmo_params_f32 *params, float ob0, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif
