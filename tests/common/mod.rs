@@ -33,10 +33,11 @@ use std::path::PathBuf;
 
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Float, Radiation};
 
-/// Stops the test with `message`. A test file that expects a panic sees the same text as
-/// from `panic!`.
+/// Stops the test with `message`: writes it to stderr and unwinds with it as the payload, so
+/// a test that expects a panic with this text still matches.
 pub(crate) fn fail(message: &str) -> ! {
-    std::panic::panic_any(message.to_string())
+    note(message);
+    std::panic::resume_unwind(Box::new(message.to_string()))
 }
 
 /// The field `i` of a row, or a stop with a message when the row is too short.
@@ -169,6 +170,14 @@ pub(crate) struct Model<T> {
     pub(crate) cosmology: Cosmology<T>,
     /// The id of the model that gives nearly the same values, and the band of the fixture.
     pub(crate) twin: Option<(String, f64)>,
+}
+
+/// The model with `id` in the map, or a stop with a message when there is none.
+fn pick<'a, T>(by_id: &HashMap<&str, &'a Model<T>>, id: &str) -> &'a Model<T> {
+    by_id
+        .get(id)
+        .copied()
+        .unwrap_or_else(|| fail(&format!("no good model {id}")))
 }
 
 /// The good models of `models.tsv` (the rows with no error), in the order of the file.
@@ -404,7 +413,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
             fld(r, c.z) != "-" && fld(r, c.z2) == "-",
             "{function} is not a function of one redshift"
         );
-        let m = by_id[fld(r, c.model)];
+        let m = pick(&by_id, fld(r, c.model));
         let z = T::from_f64(num(fld(r, c.z)));
         let at = format!("{} {function} {} z={}", t.name, m.id, fld(r, c.z));
         let got = f(&m.id, &m.cosmology, z);
@@ -423,7 +432,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
             last.insert(m.id.as_str(), (y, bound));
         }
         if let Some((twin, band)) = &m.twin {
-            let tm = by_id[twin.as_str()];
+            let tm = pick(&by_id, twin);
             let yt = f(&tm.id, &tm.cosmology, z).map(Float::to_f64);
             let scale = band * num(fld(r, c.scale));
             check_twin(&at, y, yt, scale, bound, &mut report, &mut failures);
@@ -463,7 +472,7 @@ pub(crate) fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
             fld(r, c.z) == "-" && fld(r, c.z2) == "-",
             "{function} is not a function of the model only"
         );
-        let m = by_id[fld(r, c.model)];
+        let m = pick(&by_id, fld(r, c.model));
         let at = format!("{} {function} {}", t.name, m.id);
         let got = Ok(f(&m.id, &m.cosmology));
         check_row(&at, r, &c, got, &mut report, &mut failures);
@@ -496,7 +505,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
             fld(r, c.z) != "-" && fld(r, c.z2) != "-",
             "{function} is not a function of two redshifts"
         );
-        let m = by_id[fld(r, c.model)];
+        let m = pick(&by_id, fld(r, c.model));
         let (z1, z2) = (
             T::from_f64(num(fld(r, c.z))),
             T::from_f64(num(fld(r, c.z2))),
@@ -513,7 +522,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
             continue;
         };
         if let Some((twin, band)) = &m.twin {
-            let tm = by_id[twin.as_str()];
+            let tm = pick(&by_id, twin);
             let yt = f(&tm.id, &tm.cosmology, z1, z2).map(Float::to_f64);
             let scale = band * num(fld(r, c.scale));
             check_twin(&at, y, yt, scale, bound, &mut report, &mut failures);
@@ -562,7 +571,7 @@ pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T
     let mut failures = Vec::new();
     let mut used: Vec<&str> = Vec::new();
     for r in t.rows.iter().filter(|r| fld(r, cf) == function) {
-        let m = by_id[fld(r, cm)];
+        let m = pick(&by_id, fld(r, cm));
         if !used.contains(&m.id.as_str()) {
             used.push(m.id.as_str());
         }
@@ -596,7 +605,7 @@ pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T
     assert!(report.rows > 0, "{}: no rows of {function}", t.name);
     for id in used {
         for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-            let got = f(id, &by_id[id].cosmology, T::from_f64(bad));
+            let got = f(id, &pick(&by_id, id).cosmology, T::from_f64(bad));
             if !matches!(got, Err(Error::InvalidInput { name: "value", .. })) {
                 failures.push(format!(
                     "{function} {id} value={bad}: expected InvalidInput value, got {got:?}"
