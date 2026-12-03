@@ -262,9 +262,18 @@ mod tests {
     use super::solve_rising;
     use crate::{Error, Float};
 
+    fn bounded<T: Float, F: Fn(T) -> T>(f: F) -> impl Fn(T) -> Result<T, Error> {
+        let calls = core::cell::Cell::new(0);
+        move |z| {
+            calls.set(calls.get() + 1);
+            assert!(calls.get() <= 220, "solver must make progress");
+            Ok(f(z))
+        }
+    }
+
     #[test]
     fn rising_solver_roots_and_zero_boundary() {
-        let z = solve_rising(|z: f64| Ok(z * z + z), 6.0).unwrap();
+        let z = solve_rising(bounded(|z: f64| z * z + z), 6.0).unwrap();
         assert!(Float::abs(z - 2.0) <= 8.0 * f64::EPSILON);
         assert_eq!(solve_rising(|z: f64| Ok(z + 3.0), 3.0), Ok(0.0));
         assert!(matches!(
@@ -275,14 +284,14 @@ mod tests {
 
     #[test]
     fn rising_solver_search_limit() {
-        let z = solve_rising(|z: f64| Ok(z), 9e11).unwrap();
+        let z = solve_rising(bounded(|z: f64| z), 9e11).unwrap();
         assert!(Float::abs(z - 9e11) <= 4e-4);
         assert!(matches!(
-            solve_rising(|z: f64| Ok(z), 2e12),
+            solve_rising(bounded(|z: f64| z), 2e12),
             Err(Error::NoValue { .. })
         ));
         assert!(matches!(
-            solve_rising(|z: f64| Ok(z / (1.0 + z)), 2.0),
+            solve_rising(bounded(|z: f64| z / (1.0 + z)), 2.0),
             Err(Error::NoValue { .. })
         ));
     }
@@ -294,5 +303,246 @@ mod tests {
             solve_rising(|z: f64| if z > 0.5 { Err(error) } else { Ok(z) }, 10.0),
             Err(error)
         );
+    }
+
+    // Given a target at or above the cap, when bracketing, then stop within 22 calls.
+    #[test]
+    fn mutation_bracket_limit_and_work() {
+        use core::cell::Cell;
+
+        fn check<T: Float>() {
+            let limit = T::from_f64(1e12);
+            for target in [limit, T::TWO * limit] {
+                let calls = Cell::new(0);
+                let last = Cell::new(T::ZERO);
+                let result = solve_rising(
+                    |z: T| {
+                        calls.set(calls.get() + 1);
+                        assert!(calls.get() <= 22, "bracketing must reach its cap");
+                        if calls.get() > 1 {
+                            assert!(z > last.get(), "bracket endpoints must advance");
+                        }
+                        last.set(z);
+                        Ok(z)
+                    },
+                    target,
+                );
+                if target == limit {
+                    assert_eq!(result, Ok(limit));
+                } else {
+                    assert_eq!(
+                        result,
+                        Err(Error::NoValue {
+                            reason: "target is above the value at the search limit",
+                        })
+                    );
+                }
+                assert_eq!(last.get(), limit);
+                assert_eq!(calls.get(), 22);
+            }
+        }
+
+        check::<f32>();
+        check::<f64>();
+    }
+
+    // Given exact polynomial roots, refinement must meet its bound with the specified work.
+    #[test]
+    fn mutation_exact_roots_and_work() {
+        use core::cell::Cell;
+        let mut work = [0; 21];
+        let mut index = 0;
+        for root in [0.125_f64, 0.5, 2.0, 3.0, 7.0, 15.0, 100.0] {
+            for power in [1, 2, 3] {
+                let calls = Cell::new(0);
+                let polynomial = |z: f64| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 220, "bracketing must make progress");
+                    Ok(match power {
+                        1 => z,
+                        2 => z * z,
+                        _ => z * z * z,
+                    })
+                };
+                let target = match power {
+                    1 => root,
+                    2 => root * root,
+                    _ => root * root * root,
+                };
+                let result = solve_rising(polynomial, target).unwrap();
+                assert!(
+                    Float::abs(result - root) <= 2.0 * f64::EPSILON * root,
+                    "root={root}, power={power}"
+                );
+                work[index] = calls.get();
+                index += 1;
+                assert!(calls.get() <= 80, "root={root}, power={power}");
+            }
+        }
+        assert_eq!(
+            work,
+            [
+                12, 20, 23, 11, 15, 17, 13, 17, 20, 14, 17, 19, 3, 3, 3, 15, 17, 19, 15, 18, 18
+            ]
+        );
+    }
+
+    // Given an exact bracket endpoint, no larger redshift needs evaluation.
+    #[test]
+    fn mutation_exact_bracket_endpoint() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                Ok(z)
+            },
+            1.0,
+        )
+        .unwrap();
+        assert_eq!(result.to_bits(), 1.0_f64.to_bits());
+        assert_eq!(calls.get(), 2);
+    }
+
+    // Given a linear function in log(1+z), its first secant finds the half-log root.
+    #[test]
+    fn mutation_first_secant_and_residual() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let error = Error::NoConvergence {
+            reason: "callback budget",
+        };
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                match calls.get() {
+                    1 => Ok(0.0),
+                    2 => Ok(2.0),
+                    3 => {
+                        assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                        Ok(1.0)
+                    }
+                    _ => Err(error),
+                }
+            },
+            1.0,
+        );
+        assert!(result.is_ok());
+        assert_eq!(calls.get(), 3);
+    }
+
+    // Given an underflowed secant offset, bisection must still evaluate an interior point.
+    #[test]
+    fn mutation_zero_secant_uses_bisection() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let target = f64::from_bits(1);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                if z == 0.0 {
+                    Ok(0.0)
+                } else if z.to_bits() == 1.0_f64.to_bits() {
+                    Ok(2.0)
+                } else {
+                    assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                    Ok(target)
+                }
+            },
+            target,
+        )
+        .unwrap();
+        assert!(result > 0.0 && result < 1.0);
+        assert_eq!(calls.get(), 3);
+    }
+
+    // Given rounded zero offsets, endpoint selection prefers the smaller residual.
+    #[test]
+    fn mutation_rounding_returns_nearest_endpoint() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let target = f64::from_bits(1);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                if z == 0.0 { Ok(0.0) } else { Ok(1.0) }
+            },
+            target,
+        )
+        .unwrap();
+        assert_eq!(result.to_bits(), 0);
+        assert_eq!(calls.get(), 3);
+    }
+
+    // Given a secant rounded to the upper endpoint, use an interior bisection instead.
+    #[test]
+    fn mutation_full_width_secant_uses_bisection() {
+        use core::cell::Cell;
+        let calls = Cell::new(0);
+        let result = solve_rising(
+            |z: f64| {
+                calls.set(calls.get() + 1);
+                if z == 0.0 {
+                    Ok(-9_007_199_254_740_992.0)
+                } else if z.to_bits() == 1.0_f64.to_bits() {
+                    Ok(1.0)
+                } else {
+                    assert!(Float::abs(z - (libm::sqrt(2.0) - 1.0)) < f64::EPSILON);
+                    Ok(0.0)
+                }
+            },
+            0.0,
+        )
+        .unwrap();
+        assert!(result > 0.0 && result < 1.0);
+        assert_eq!(calls.get(), 3);
+    }
+
+    // Given equal residuals across a narrow bracket, the documented tie selects its low end.
+    #[test]
+    fn mutation_narrow_bracket_residual_tie() {
+        use core::cell::Cell;
+        for jump in [0.25_f32, 0.3, 0.5, 0.9] {
+            let low = Cell::new(0.0_f32);
+            let calls = Cell::new(0);
+            let result = solve_rising(
+                |z: f32| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 202);
+                    if z < jump {
+                        low.set(z);
+                        Ok(0.0)
+                    } else {
+                        Ok(2.0)
+                    }
+                },
+                1.0,
+            )
+            .unwrap();
+            assert_eq!(result.to_bits(), low.get().to_bits());
+            assert!(result < jump);
+        }
+    }
+
+    // Given a saturating rising function, repeated high-side steps need Illinois weighting.
+    #[test]
+    fn mutation_repeated_high_side_work() {
+        use core::cell::Cell;
+        let mut work = [0; 5];
+        for (slot, root) in work.iter_mut().zip([0.5_f64, 1.0, 2.0, 3.0, 15.0]) {
+            let calls = Cell::new(0);
+            let result = solve_rising(
+                |z: f64| {
+                    calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 220);
+                    Ok(z / (1.0 + z))
+                },
+                root / (1.0 + root),
+            )
+            .unwrap();
+            assert!(Float::abs(result - root) <= 16.0 * f64::EPSILON * root);
+            *slot = calls.get();
+        }
+        assert_eq!(work, [11, 2, 13, 13, 16]);
     }
 }
