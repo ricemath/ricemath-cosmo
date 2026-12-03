@@ -10,3 +10,4 @@ Gate passed no_std tests, rustdoc, microcontroller build and scalar SIMD tests; 
 Gate passed aarch64, 354 C smoke checks and 17452 WASM fixture rows; staticcheck failed on read-only home cache. Rerunning with checkout-local caches.
 Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
 Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
+Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
