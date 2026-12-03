@@ -233,8 +233,41 @@ static void check_names(void)
     }
 }
 
+static void check_detail(void)
+{
+    rm_cosmo_params p = {70, 0.3, 0, 0, 0, 0, 0, 0, 0};
+    rm_cosmo_error_detail d;
+    const unsigned char *bytes = (const unsigned char *)&d;
+    double out;
+    size_t i;
+    expect(sizeof d == 208, "detail", "size");
+#define OFFSET(field, offset) expect(offsetof(rm_cosmo_error_detail, field) == offset, "detail", #field)
+    OFFSET(code, 0);
+    OFFSET(set, 4);
+    OFFSET(expected, 8);
+    OFFSET(found, 16);
+    OFFSET(index, 24);
+    OFFSET(expected_value, 32);
+    OFFSET(found_value, 40);
+    OFFSET(field, 48);
+    OFFSET(reason, 80);
+#undef OFFSET
+    memset(&d, 0x55, sizeof d);
+    p.h0 = -70;
+    expect(rm_cosmo_age(&p, 1, &out, &d) == 257, "detail", "status");
+    expect(d.code == 257 && d.set == 0, "detail", "code and flags");
+    expect(strcmp(d.field, "h0") == 0, "detail", "field");
+    expect(strcmp(d.reason, "must be finite and greater than 0") == 0, "detail", "reason");
+    p.h0 = 70;
+    expect(rm_cosmo_age(&p, 1, &out, &d) == 0, "detail", "success");
+    for (i = 0; i < sizeof d; i++) {
+        expect(bytes[i] == 0, "detail", "cleared byte");
+    }
+}
+
 int main(void)
 {
+    check_detail();
     check_names();
     expect(rm_cosmo_error_kind(513) == 1, "code", "kind");
     expect(strcmp(rm_cosmo_error_kind_name(99), "unknown") == 0, "code", "unknown");
