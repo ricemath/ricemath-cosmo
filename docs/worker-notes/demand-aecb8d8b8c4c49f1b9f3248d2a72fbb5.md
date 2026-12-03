@@ -10,3 +10,4 @@ The gate has passed formatting, workspace clippy, fixture/spec/doc checks, all l
 Workspace tests and the unchanged validation-report comparison passed. The no_std unit tests also passed; the gate continues through no_std fixture replay and the remaining platform/binding checks.
 - 2026-12-03T15:34:45Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-aecb8d8b8c4c49f1b9f3248d2a72fbb5.md, tests/batch.rs.
 No_std fixture tests, doctests, documentation, the microcontroller build, forced-scalar batch tests, and aarch64 clippy/build all passed. The gate is running aarch64 tests under QEMU before the remaining binding checks.
+Aarch64 QEMU unit, batch, and kernel tests passed; its complete batch suite took 36.32 seconds. C smoke/examples and WebAssembly type checks/examples passed, with 17,452 WebAssembly fixture rows bit-equal to native. Go and Perl gate checks remain in progress.
