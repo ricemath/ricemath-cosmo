@@ -6,7 +6,8 @@
 //! the status is [`RM_COSMO_OK`]. The returned code carries the error kind and argument position.
 
 use core::ffi::{CStr, c_char};
-use std::panic::{AssertUnwindSafe, catch_unwind};
+use core::panic::AssertUnwindSafe;
+use std::panic::catch_unwind;
 
 use ricemath_cosmo::{
     Cosmology, DarkEnergy, Error, Float, Radiation, VERSION, angular_diameter_distance,
@@ -87,6 +88,7 @@ pub struct Fault {
 
 impl Fault {
     /// Makes a fully initialized detail, truncating text at UTF-8 boundaries.
+    #[must_use]
     pub fn detail(&self) -> RmCosmoErrorDetail {
         fn copy(text: &str, target: &mut [c_char]) {
             let length = text
@@ -110,6 +112,7 @@ impl Fault {
 }
 
 /// Preserves the core field and reason alongside its C argument status code.
+#[must_use]
 pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
     let (field, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
@@ -214,6 +217,7 @@ pub fn build<T: Float>(p: &RmCosmoParams<T>) -> Result<Cosmology<T>, Error> {
 }
 
 /// The values of a model.
+#[must_use]
 pub fn model_of<T: Float>(c: &Cosmology<T>) -> RmCosmoModelValues<T> {
     RmCosmoModelValues {
         h0: c.h0(),
