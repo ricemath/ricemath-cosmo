@@ -2,7 +2,7 @@
 
 ## Status
 
-The Go port has nine parts. Parts 1 to 8 are done. Part 9 is planned.
+The Go port has nine parts. All nine parts are done.
 
 | Part | Content | State |
 |---|---|---|
@@ -14,7 +14,7 @@ The Go port has nine parts. Parts 1 to 8 are done. Part 9 is planned.
 | 6 | fixture replay tests | done |
 | 7 | the five inverse redshift functions and the check of the function list | done |
 | 8 | this document, a checked example, the README line | done |
-| 9 | a cgo package over the C library | planned |
+| 9 | a cgo package over the C library | done |
 
 ## Use
 
@@ -153,3 +153,42 @@ input "h0": must be finite and greater than 0
 invalid input h0: must be finite and greater than 0
 true no value: the luminosity distance is not greater than 0
 ```
+
+## cgo package
+
+The optional package `cosmocgo` has import path
+`github.com/ricemath/ricemath-cosmo-rust/go/cgo`. Build the static C library from the
+repository root before building or testing the package:
+
+```sh
+cargo build --release -p ricemath-cosmo-capi
+```
+
+It needs cgo and a C compiler, and links `target/release/libricemath_cosmo_capi.a`.
+It wraps all 31 computing functions for `float64`, giving the exact Rust result bits.
+The models and error types come from `cosmo`. Each call supplies its own error detail
+struct, preserving the original field name and reason without thread-local state.
+All wrappers return `(float64, error)`, including `HubbleTime` and `HubbleDistance`.
+`float32` remains in the pure Go package. With `CGO_ENABLED=0`, only the package doc
+is built; the cgo functions are unavailable and the pure Go package still builds.
+
+The agreement test replays all 8,687 float64 fixture rows: 8,405 values and 282 errors.
+In this run, 7,825 value rows had equal bits. Both packages meet each oracle bound;
+the difference between packages is bounded by twice the row's bound.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`, on an
+11th Gen Intel Core i7-11850H CPU, measured the following at redshift 1 for a flat
+Lambda model with radiation:
+
+| Benchmark | ns/op |
+|---|---:|
+| `BenchmarkLuminosityDistanceGo` | 9,028 |
+| `BenchmarkLuminosityDistanceCgo` | 28,783 |
+| `BenchmarkAgeGo` | 6,907 |
+| `BenchmarkAgeCgo` | 8,226 |
+
+These single-iteration timings include call overhead and are illustrative; use a
+longer benchmark run for performance decisions. Choose the pure Go package by default
+for a standard-library-only build, cross compilation, and `float32`. Choose `cosmocgo`
+when exact agreement with the Rust bits for `float64` is required and the C build
+requirements are acceptable.

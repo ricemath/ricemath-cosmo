@@ -141,18 +141,7 @@ func TestFixtureAgreement(t *testing.T) {
 			if !ok {
 				t.Fatalf("missing model %s", field("model"))
 			}
-			var z, z2 float64
-			oracle := "o"
-			if name == "inverse" {
-				z, oracle = n("value"), "z"
-			} else {
-				if field("z") != "-" {
-					z = n("z")
-				}
-				if field("z2") != "-" {
-					z2 = n("z2")
-				}
-			}
+			z, z2, oracle := arguments(t, table, row, name)
 			g, ge := f.goCall(&c, z, z2)
 			r, re := f.cgoCall(&c, z, z2)
 			counts[id]++
@@ -188,6 +177,22 @@ func TestFixtureAgreement(t *testing.T) {
 		t.Errorf("replayed %d rows, want 8687", values+errorRows)
 	}
 	t.Logf("equal bits: %d/%d value rows; %d error rows", equal, values, errorRows)
+}
+
+func arguments(t *testing.T, table *fixture.Table, row []string, name string) (z, z2 float64, oracle string) {
+	t.Helper()
+	field := func(key string) string { return row[table.Col(key)] }
+	n := func(key string) float64 { return number(t, field(key)) }
+	if name == "inverse" {
+		return n("value"), 0, "z"
+	}
+	if field("z") != "-" {
+		z = n("z")
+	}
+	if field("z2") != "-" {
+		z2 = n("z2")
+	}
+	return z, z2, "o"
 }
 
 // Given an invalid C model, when Age runs, then its detail preserves h0.
