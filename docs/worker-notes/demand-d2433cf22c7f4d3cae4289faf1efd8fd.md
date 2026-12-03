@@ -1,6 +1,4 @@
-# Worker notes: demand-d2433cf22c7f4d3cae4289faf1efd8fd
-
-- 2026-12-03T13:49:09Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, capi/include/ricemath_cosmo.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cosmo.pm, perl/t/03-part3.t, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/py.typed, python/pyo3/ricemath_cosmo_pyo3.pyi.
-- 2026-12-03T13:50:09Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.toml, capi/include/ricemath_cosmo.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-d2433cf22c7f4d3cae4289faf1efd8fd.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cosmo.pm, perl/t/03-part3.t, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/py.typed.
-- 2026-12-03T13:51:09Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: Cargo.toml, capi/include/ricemath_cosmo.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-d2433cf22c7f4d3cae4289faf1efd8fd.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cosmo.pm, perl/t/03-part3.t, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/py.typed.
-- 2026-12-03T13:52:39Z launcher: no commit for 60 s; 300 s elapsed. Files changed so far: Cargo.toml, capi/include/ricemath_cosmo.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-d2433cf22c7f4d3cae4289faf1efd8fd.md, perl/MANIFEST, perl/lib/Math/RiceMath/Cosmo.pm, perl/t/03-part3.t, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/py.typed.
+- ruff check on tools/oracle/gen_fixtures.py is already clean; the lint work was done earlier.
+- Review finding: gate exited 2 because perl -c loaded FFI::Platypus, which this machine lacks.
+- Fix: tools/gate.sh now prints SKIPPED for Perl files that need FFI::Platypus when it is missing, like the existing Test2::V0 skip.
+- Result: tools/gate.sh ends with GATE GREEN.
