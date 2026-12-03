@@ -8,3 +8,4 @@ All 9,408 original/refactored comparisons pass by dtype and bytes or error, incl
 Reviewed the final diff: only the assigned module, removed Python baseline row, permitted manifest hash, and required notes changed; public Rust/C/TypeScript files are unchanged. Workspace fixture tests and validation-report comparison passed; gate is compiling no_std tests.
 No_std compilation completed and its fixture tests are passing. No further source changes are needed; waiting for the remaining gate stages.
 No_std fixture tests, documentation, microcontroller build, scalar SIMD tests, and aarch64 lint/build all passed. Gate is compiling QEMU aarch64 tests before binding checks.
+QEMU aarch64 tests and C smoke/example checks passed. Node replay verified 17,452 WebAssembly fixture rows with equal bits plus 28 wrapper checks; gate is running Go checks.
