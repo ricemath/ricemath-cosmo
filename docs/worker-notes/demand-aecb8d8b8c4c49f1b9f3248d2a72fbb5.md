@@ -12,3 +12,4 @@ Workspace tests and the unchanged validation-report comparison passed. The no_st
 No_std fixture tests, doctests, documentation, the microcontroller build, forced-scalar batch tests, and aarch64 clippy/build all passed. The gate is running aarch64 tests under QEMU before the remaining binding checks.
 Aarch64 QEMU unit, batch, and kernel tests passed; its complete batch suite took 36.32 seconds. C smoke/examples and WebAssembly type checks/examples passed, with 17,452 WebAssembly fixture rows bit-equal to native. Go and Perl gate checks remain in progress.
 The gate stopped at staticcheck because its default cache directory is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in the writable target directory and preserving the existing Go build cache.
+The full-gate retry with writable cache settings is progressing through the already-passing Rust workspace tests; no source edits were needed for the cache failure.
