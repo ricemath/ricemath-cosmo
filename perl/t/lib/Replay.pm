@@ -46,25 +46,29 @@ sub results_path {
 sub read_results {
     my ($path) = @_;
     open my $in, '<', $path or croak "cannot read $path: $!";
+    my @lines = <$in>;
+    close $in or croak "cannot close $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$in> ) {
+    my $line_number = 0;
+    for my $line (@lines) {
+        $line_number++;
         chomp $line;
-        croak "row after END at line $." if defined $end;
+        croak "row after END at line $line_number" if defined $end;
         if ( $line =~ /\AEND\ ([0-9]+)\z/x ) {
             $end = $1;
             next;
         }
         my @f = split /\t/x, $line, -1;
         if ( $f[0] eq 'R' ) {
-            croak "bad R line $.: $line" if @f != 8;
-            croak "unknown precision at line $.: $f[1]" if $f[1] ne 'f64' && $f[1] ne 'f32';
+            croak "bad R line $line_number: $line" if @f != 8;
+            croak "unknown precision at line $line_number: $f[1]"
+                if $f[1] ne 'f64' && $f[1] ne 'f32';
             my %row;
             @row{qw(tag precision name source args status results input)} = @f;
             push @rows, \%row;
         }
-        else { croak "unknown line $.: $line" }
+        else { croak "unknown line $line_number: $line" }
     }
-    close $in or croak "cannot close $path: $!";
     croak 'missing END line' if !defined $end;
     return { rows => \@rows, end => $end };
 }
@@ -84,7 +88,8 @@ sub replay_row {
     if ( my $error = $@ ) {
         croak "unexpected failure of $row->{name}: $error" if !ref $error;
         my $field = $error->kind_name eq 'invalid_input' ? $error->field : q{-};
-        return { status => $error->status, results => q{-}, input => $field };
+        # The transcript records the core kind; C status also encodes the argument position.
+        return { status => $error->kind, results => q{-}, input => $field };
     }
     my @out = ref $value ? map { $value->{$_} } @model_out : ($value);
     return { status => 0, results => ( join q{,}, map { bits($_) } @out ), input => q{-} };
