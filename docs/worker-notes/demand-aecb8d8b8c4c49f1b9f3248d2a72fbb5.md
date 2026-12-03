@@ -19,3 +19,5 @@ Writable cache settings resolved the environment failure: Go staticcheck and gol
 Go race tests and benchmark smoke runs passed; Go cross builds are still running. No further code changes are needed, and I am waiting for the required full gate result.
 - 2026-12-03T15:41:50Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: docs/worker-notes/demand-aecb8d8b8c4c49f1b9f3248d2a72fbb5.md, tests/batch.rs.
 Python binding lint/format and all 190 existing tests passed. Perl syntax, documentation, critic, and formatting checks passed; Perl fixture replay is the remaining gate step.
+Perl completed successfully (449 checks). The gate also includes the PyO3 package: its clippy check passed, and the release build for its wheel and tests is running.
+Complete: the full gate exited 0 with final line GATE GREEN using a writable XDG cache (all 74 PyO3 tests passed). Cause: the fixture replay required exactly 15 lanes before evaluating values; tests/batch.rs now uses fixture_lanes to require nonempty groups and adds tenfold f32/f64 regressions. Library code, fixtures, oracle sources, and tolerances are unchanged.
