@@ -57,7 +57,34 @@ FUNCTIONS = [("model", ("params", "out"))] + [
         "comoving_distance",
         "luminosity_distance",
         "angular_diameter_distance",
+        "omega_matter",
+        "omega_dark_energy",
+        "omega_photon",
+        "omega_neutrino",
+        "omega_curvature",
+        "dark_energy_density_scale",
+        "dark_energy_w",
+        "critical_density",
+        "lookback_time",
+        "age",
+        "transverse_comoving_distance",
+        "comoving_volume",
+        "differential_comoving_volume",
+        "distance_modulus",
+        "proper_kpc_per_arcmin",
+        "comoving_kpc_per_arcmin",
     )
+]
+FUNCTIONS += [
+    ("hubble_time", ("params", "out")),
+    ("hubble_distance", ("params", "out")),
+    ("comoving_distance_between", ("params", "z1", "z2", "out")),
+    ("angular_diameter_distance_between", ("params", "z1", "z2", "out")),
+    ("redshift_at_comoving_distance", ("params", "value", "out")),
+    ("redshift_at_luminosity_distance", ("params", "value", "out")),
+    ("redshift_at_distance_modulus", ("params", "value", "out")),
+    ("redshift_at_lookback_time", ("params", "value", "out")),
+    ("redshift_at_age", ("params", "value", "out")),
 ]
 
 
