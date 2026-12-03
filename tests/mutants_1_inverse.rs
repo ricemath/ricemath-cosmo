@@ -1,4 +1,4 @@
-//! Public inverse regressions using exact de Sitter distances in units with D_H = 1 Mpc.
+//! Public inverse regressions using exact de Sitter distances in units with `D_H` = 1 Mpc.
 use ricemath_cosmo::constants::SPEED_OF_LIGHT_KM_S;
 use ricemath_cosmo::{
     Cosmology, DarkEnergy, Error, Radiation, redshift_at_comoving_distance,

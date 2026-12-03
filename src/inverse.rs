@@ -307,6 +307,7 @@ mod tests {
                 let calls = Cell::new(0);
                 let polynomial = |z: f64| {
                     calls.set(calls.get() + 1);
+                    assert!(calls.get() <= 220, "bracketing must make progress");
                     Ok(match power {
                         1 => z,
                         2 => z * z,
