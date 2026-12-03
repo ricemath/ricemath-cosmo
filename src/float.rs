@@ -4,12 +4,6 @@
 //! Every function that is not exact in IEEE 754 arithmetic goes through the crate `libm`, so
 //! a function gives the same bits on every platform.
 
-#![expect(
-    clippy::cast_lossless,
-    clippy::cast_possible_truncation,
-    trivial_numeric_casts,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -151,11 +145,11 @@ macro_rules! impl_float {
 
             #[inline]
             fn from_f64(v: f64) -> Self {
-                v as $t
+                v as Self
             }
             #[inline]
             fn to_f64(self) -> f64 {
-                self as f64
+                f64::from(self)
             }
             #[inline]
             fn abs(self) -> Self {
@@ -276,10 +270,6 @@ impl_float!(
     libm::asinh
 );
 
-#[expect(
-    clippy::float_cmp_const,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 #[cfg(test)]
 mod tests {
     use super::Float;
@@ -313,7 +303,7 @@ mod tests {
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
         assert_eq!(<f64 as Float>::TWO * <f64 as Float>::HALF, 1.0);
-        assert_eq!(<f64 as Float>::PI, core::f64::consts::PI);
+        assert_eq!(<f64 as Float>::PI.to_bits(), core::f64::consts::PI.to_bits());
         assert_eq!(Float::min(1.0_f64, 2.0), 1.0);
         assert_eq!(Float::max(1.0_f32, 2.0), 2.0);
     }
