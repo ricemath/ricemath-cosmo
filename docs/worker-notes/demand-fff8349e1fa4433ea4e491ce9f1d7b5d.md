@@ -9,3 +9,4 @@ Final part-3 test has 175 passing assertions; perlcritic, perltidy, POD and diff
 Gate passed no_std tests, rustdoc, microcontroller build and scalar SIMD tests; checking aarch64 and binding suites next.
 Gate passed aarch64, 354 C smoke checks and 17452 WASM fixture rows; staticcheck failed on read-only home cache. Rerunning with checkout-local caches.
 Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
+Gate retry continues with writable caches; preserving current Perl implementation while validation runs.
