@@ -9,7 +9,7 @@ use Math::RiceMath::Cosmo::Error ();
 
 {
 
-    package Math::RiceMath::Cosmo::FFI::Params; ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
+    package Math::RiceMath::Cosmo::FFI::Params;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
     use FFI::Platypus::Record;
     record_layout_1(
         ( map { ( double => $_ ) } qw(h0 om0 ode0 t_cmb0 n_eff w0 wa) ),
@@ -19,7 +19,7 @@ use Math::RiceMath::Cosmo::Error ();
 }
 {
 
-    package Math::RiceMath::Cosmo::FFI::Params32; ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
+    package Math::RiceMath::Cosmo::FFI::Params32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
     use FFI::Platypus::Record;
     record_layout_1(
         ( map { ( float => $_ ) } qw(h0 om0 ode0 t_cmb0 n_eff w0 wa) ),
@@ -29,21 +29,21 @@ use Math::RiceMath::Cosmo::Error ();
 }
 {
 
-    package Math::RiceMath::Cosmo::FFI::Values; ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
+    package Math::RiceMath::Cosmo::FFI::Values;      ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
     use FFI::Platypus::Record;
     record_layout_1( ( map { ( double => $_ ) } qw(h0 om0 ode0 ogamma0 onu0 or0 ok0) ),
         sint32 => 'flat' );
 }
 {
 
-    package Math::RiceMath::Cosmo::FFI::Values32; ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
+    package Math::RiceMath::Cosmo::FFI::Values32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
     use FFI::Platypus::Record;
     record_layout_1( ( map { ( float => $_ ) } qw(h0 om0 ode0 ogamma0 onu0 or0 ok0) ),
         sint32 => 'flat' );
 }
 {
 
-    package Math::RiceMath::Cosmo::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
+    package Math::RiceMath::Cosmo::FFI::Detail;      ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
     use FFI::Platypus::Record;
     record_layout_1(
         sint32 => 'code',
