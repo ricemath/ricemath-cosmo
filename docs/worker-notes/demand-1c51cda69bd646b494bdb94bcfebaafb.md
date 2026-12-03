@@ -7,3 +7,4 @@ Verified current models.py has 28 function definitions; strict lint passes witho
 The base diff pairs each changed function definition with its existing definition (including __init__ to __post_init__); the owner annotation waiver applies. No function or API removal is warranted by the bloat counter.
 Base comparison confirms 28 removed and 28 added definition lines: the function count is unchanged. Only the models source hash changes under fixtures, the models Ruff baseline entry is removed, and Rust/C/TypeScript public API files are unchanged.
 The gate passed workspace tests and reached no_std doctests, where three batch examples failed; collecting the diagnostics before deciding whether a code correction is needed.
+Gate stopped at no_std doctests with rustc-LLVM No space left on device and linker bus errors, after 47 doctests passed; this is an environment failure. Checking available space to find a safe rerun route within this checkout.
