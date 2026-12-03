@@ -92,8 +92,8 @@ fn run<T: Float + Element + Send + Sync>(
     Ok(())
 }
 
-macro_rules! pair {
-    ($name:ident, $twin:ident, $kernel:path) => {
+macro_rules! batches {
+    ($( $name:ident, $twin:ident, $kernel:expr; )*) => { $(
         #[doc = concat!("Compute `", stringify!($name), "` into writable buffers.")]
         #[pyfunction]
         fn $name(
@@ -121,100 +121,42 @@ macro_rules! pair {
                 f32::NAN,
             )
         }
+    )*
+        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            m.add_function(wrap_pyfunction!(batch_kernel, m)?)?;
+            $(m.add_function(wrap_pyfunction!($name, m)?)?;
+              m.add_function(wrap_pyfunction!($twin, m)?)?;)*
+            Ok(())
+        }
     };
 }
 
+// Scalar-only operations use the same detached lane loop and status mapping.
 macro_rules! scalar {
-    ($kernel:ident, $name:ident, $twin:ident, $scalar:ident) => {
-        fn $kernel<T: Float>(
-            model: &Core<T>,
-            z: &[T],
-            out: &mut [Result<T, Error>],
-        ) -> Result<(), ricemath_cosmo::batch::BatchError> {
+    ($function:ident) => {
+        |model, z, out| {
             for (z, out) in z.iter().zip(out) {
-                *out = ricemath_cosmo::$scalar(model, *z);
+                *out = ricemath_cosmo::$function(model, *z);
             }
             Ok(())
         }
-        pair!($name, $twin, $kernel);
     };
 }
 
-pair!(
-    e_function_batch,
-    e_function_batch_f32,
-    ricemath_cosmo::batch::e_function_batch
-);
-pair!(
-    inv_e_function_batch,
-    inv_e_function_batch_f32,
-    ricemath_cosmo::batch::inv_e_function_batch
-);
-pair!(
-    hubble_parameter_batch,
-    hubble_parameter_batch_f32,
-    ricemath_cosmo::batch::hubble_parameter_batch
-);
-scalar!(
-    comoving,
-    comoving_distance_batch,
-    comoving_distance_batch_f32,
-    comoving_distance
-);
-scalar!(
-    luminosity,
-    luminosity_distance_batch,
-    luminosity_distance_batch_f32,
-    luminosity_distance
-);
-scalar!(
-    angular,
-    angular_diameter_distance_batch,
-    angular_diameter_distance_batch_f32,
-    angular_diameter_distance
-);
-scalar!(
-    lookback,
-    lookback_time_batch,
-    lookback_time_batch_f32,
-    lookback_time
-);
-scalar!(age, age_batch, age_batch_f32, age);
-scalar!(
-    modulus,
-    distance_modulus_batch,
-    distance_modulus_batch_f32,
-    distance_modulus
-);
+batches! {
+    e_function_batch, e_function_batch_f32, ricemath_cosmo::batch::e_function_batch;
+    inv_e_function_batch, inv_e_function_batch_f32, ricemath_cosmo::batch::inv_e_function_batch;
+    hubble_parameter_batch, hubble_parameter_batch_f32, ricemath_cosmo::batch::hubble_parameter_batch;
+    comoving_distance_batch, comoving_distance_batch_f32, scalar!(comoving_distance);
+    luminosity_distance_batch, luminosity_distance_batch_f32, scalar!(luminosity_distance);
+    angular_diameter_distance_batch, angular_diameter_distance_batch_f32, scalar!(angular_diameter_distance);
+    lookback_time_batch, lookback_time_batch_f32, scalar!(lookback_time);
+    age_batch, age_batch_f32, scalar!(age);
+    distance_modulus_batch, distance_modulus_batch_f32, scalar!(distance_modulus);
+}
 
 /// Identify the selected core SIMD kernel.
 #[pyfunction]
 fn batch_kernel() -> &'static str {
     ricemath_cosmo::batch::batch_kernel()
-}
-
-pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    macro_rules! add { ($($name:ident),*) => { $(m.add_function(wrap_pyfunction!($name, m)?)?;)* }; }
-    add!(
-        batch_kernel,
-        e_function_batch,
-        e_function_batch_f32,
-        inv_e_function_batch,
-        inv_e_function_batch_f32,
-        hubble_parameter_batch,
-        hubble_parameter_batch_f32,
-        comoving_distance_batch,
-        comoving_distance_batch_f32,
-        luminosity_distance_batch,
-        luminosity_distance_batch_f32,
-        angular_diameter_distance_batch,
-        angular_diameter_distance_batch_f32,
-        lookback_time_batch,
-        lookback_time_batch_f32,
-        age_batch,
-        age_batch_f32,
-        distance_modulus_batch,
-        distance_modulus_batch_f32
-    );
-    Ok(())
 }

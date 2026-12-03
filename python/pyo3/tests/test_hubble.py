@@ -50,8 +50,12 @@ def outcome(
             model = package.Cosmology.curved(h0, om0, ode0, energy, t_cmb0, n_eff)
         value = getattr(package, name)(model, *args)
         values = (
-            (getattr(value, key) for key in ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat"))
-            if name.startswith("model_values") else (value,)
+            (
+                getattr(value, key)
+                for key in ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat")
+            )
+            if name.startswith("model_values")
+            else (value,)
         )
         return tuple(struct.pack("<d", float(item)) for item in values)
     except package.CosmoError as error:

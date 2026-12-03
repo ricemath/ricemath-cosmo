@@ -16,7 +16,7 @@ def test_remaining_transcript() -> None:
         if fields[0] != "R" or fields[2] in FUNCTIONS:
             continue
         inputs = fields[4].split(",")
-        name = ("model_values" if fields[2] == "model" else fields[2])
+        name = "model_values" if fields[2] == "model" else fields[2]
         name += "_f32" if fields[1] == "f32" else ""
         arguments = tuple(map(from_bits, inputs[9:]))
         assert outcome(rc, tuple(inputs[:9]), name, *arguments) == outcome(
