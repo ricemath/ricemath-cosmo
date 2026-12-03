@@ -27,9 +27,12 @@ def outcome(package: ModuleType, fields: list[str]) -> tuple[object, ...]:
         )
         value = getattr(package, name)(model, *args)
         values = (
-            tuple(getattr(value, key) for key in
-                  ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat"))
-            if fields[2] == "model" else (value,)
+            tuple(
+                getattr(value, key)
+                for key in ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat")
+            )
+            if fields[2] == "model"
+            else (value,)
         )
         return tuple(struct.pack("<d", float(item)) for item in values)
     except package.CosmoError as error:
