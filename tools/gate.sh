@@ -248,4 +248,51 @@ else
   echo "SKIPPED: pytest is not installed; Python tests"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+perl_pms=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $perl_files; do
+  case "$f" in
+    *.t)
+      if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+        echo "SKIPPED: Test2::V0 is not installed; Perl test syntax ($f)"
+        continue
+      fi
+      ;;
+  esac
+  perl -Iperl/lib -c "$f"
+done
+if have podchecker; then
+  for f in $perl_pms; do
+    out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+    case "$out" in *WARNING*|*ERROR*) printf '%s\n' "$out"; exit 1 ;; esac
+  done
+fi
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perlcritic; then
+  for f in $perl_files; do perlcritic --profile perl/.perlcriticrc "$f"; done
+fi
+bad=$(grep -rn '## *no critic' perl | grep -Ev '## *no critic *\([A-Za-z0-9_:]+\) -- .+' || true)
+if [ -n "$bad" ]; then printf 'no critic without policy and reason:\n%s\n' "$bad"; exit 1; fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $perl_files; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus is not installed; Perl tests"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl tests"
+else
+  cargo build --offline --locked $J --release -p ricemath-cosmo-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
