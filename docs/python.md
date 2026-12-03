@@ -133,7 +133,7 @@ first numeric column is a pyo3 scalar Python loop over 10 000 redshifts, the sec
 pyo3 batch over those redshifts, and both are per redshift. The ratio is the first timing divided
 by the second. `--quick` runs a shorter smoke check.
 
-BENCHMARK_RESULTS
+Measurements will be recorded after the release wheel has been built.
 
 The numbers vary per machine and the gate does not compare them.
 
