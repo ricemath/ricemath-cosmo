@@ -11,16 +11,14 @@ package Math::RiceMath::Cosmo::FFI::Params;    ## no critic (Modules::ProhibitMu
 use FFI::Platypus::Record;
 record_layout_1(
     ( map { ( double => $_ ) } qw(h0 om0 ode0 t_cmb0 n_eff w0 wa) ),
-    sint32 => 'kind',
-    sint32 => 'dark_energy'
+    ( map { ( sint32 => $_ ) } qw(kind dark_energy) )
 );
 
 package Math::RiceMath::Cosmo::FFI::Params32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
 use FFI::Platypus::Record;
 record_layout_1(
-    ( map { ( float => $_ ) } qw(h0 om0 ode0 t_cmb0 n_eff w0 wa) ),
-    sint32 => 'kind',
-    sint32 => 'dark_energy'
+    ( map { ( float  => $_ ) } qw(h0 om0 ode0 t_cmb0 n_eff w0 wa) ),
+    ( map { ( sint32 => $_ ) } qw(kind dark_energy) )
 );
 
 package Math::RiceMath::Cosmo::FFI::Values;      ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay with the loader.
@@ -48,10 +46,10 @@ record_layout_1(
 package Math::RiceMath::Cosmo::FFI;              ## no critic (Modules::ProhibitMultiplePackages) -- Restore loader namespace.
 
 my $ffi;
+my $root = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
 
 sub library {
     return $ffi if $ffi;
-    my $root   = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
     my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
     my $default
         = File::Spec->catfile( $root, 'target', 'release', "libricemath_cosmo_capi.$suffix" );
