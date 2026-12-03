@@ -9,9 +9,14 @@ package cosmocgo
 typedef int32_t (*model_fn)(const rm_cosmo_params *, double *, rm_cosmo_error_detail *);
 typedef int32_t (*unary_fn)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *);
 typedef int32_t (*between_fn)(const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *);
-static int32_t call_model(model_fn f, const rm_cosmo_params *p, double *out, rm_cosmo_error_detail *d) { return f(p, out, d); }
-static int32_t call_unary(unary_fn f, const rm_cosmo_params *p, double z, double *out, rm_cosmo_error_detail *d) { return f(p, z, out, d); }
-static int32_t call_between(between_fn f, const rm_cosmo_params *p, double z1, double z2, double *out, rm_cosmo_error_detail *d) { return f(p, z1, z2, out, d); }
+typedef void (*callback)(void);
+static int32_t call(callback f, int n, const rm_cosmo_params *p, double z1, double z2, double *out, rm_cosmo_error_detail *d) {
+    switch (n) {
+    case 0: return ((model_fn)f)(p, out, d);
+    case 1: return ((unary_fn)f)(p, z1, out, d);
+    default: return ((between_fn)f)(p, z1, z2, out, d);
+    }
+}
 */
 import "C"
 
@@ -43,10 +48,11 @@ func params(c *model) C.rm_cosmo_params {
 }
 
 // Each call owns its detail; the C library keeps no thread-local error state.
-func evaluate(p C.rm_cosmo_params, f func(*C.rm_cosmo_params, *C.double, *C.rm_cosmo_error_detail) C.int32_t) (float64, error) {
+func evaluate(p C.rm_cosmo_params, z1, z2 float64, n C.int, f unsafe.Pointer) (float64, error) {
 	var out C.double
 	var detail C.rm_cosmo_error_detail
-	code := f(&p, &out, &detail)
+	// The callback is a C symbol; call casts it back to its original signature.
+	code := C.call(C.callback(f), n, &p, C.double(z1), C.double(z2), &out, &detail)
 	if code == C.RM_COSMO_OK {
 		return float64(out), nil
 	}
@@ -63,26 +69,13 @@ func evaluate(p C.rm_cosmo_params, f func(*C.rm_cosmo_params, *C.double, *C.rm_c
 	}
 }
 
-// The adapters keep function pointer conversions at the C boundary.
-func unary(p C.rm_cosmo_params, z float64, f unsafe.Pointer) (float64, error) {
-	return evaluate(p, func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.call_unary(C.unary_fn(f), p, C.double(z), out, detail)
-	})
+func one(c *model, z float64, f unsafe.Pointer) (float64, error) {
+	return evaluate(params(c), z, 0, 1, f)
 }
 
-func modelOnly(c *model, f unsafe.Pointer) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.call_model(C.model_fn(f), p, out, detail)
-	})
+func age(p C.rm_cosmo_params, z float64) (float64, error) {
+	return evaluate(p, z, 0, 1, C.rm_cosmo_age)
 }
-
-func between(c *model, z1, z2 float64, f unsafe.Pointer) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.call_between(C.between_fn(f), p, C.double(z1), C.double(z2), out, detail)
-	})
-}
-func one(c *model, z float64, f unsafe.Pointer) (float64, error) { return unary(params(c), z, f) }
-func age(p C.rm_cosmo_params, z float64) (float64, error)        { return unary(p, z, C.rm_cosmo_age) }
 
 // EFunction returns the Rust float64 result of cosmo.EFunction.
 func EFunction(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_e_function) }
@@ -144,16 +137,18 @@ func LuminosityDistance(c *model, z float64) (float64, error) {
 
 // AngularDiameterDistanceBetween returns the Rust float64 result of cosmo.AngularDiameterDistanceBetween.
 func AngularDiameterDistanceBetween(c *model, z1, z2 float64) (float64, error) {
-	return between(c, z1, z2, C.rm_cosmo_angular_diameter_distance_between)
+	return evaluate(params(c), z1, z2, 2, C.rm_cosmo_angular_diameter_distance_between)
 }
 
 // ComovingDistanceBetween returns the Rust float64 result of cosmo.ComovingDistanceBetween.
 func ComovingDistanceBetween(c *model, z1, z2 float64) (float64, error) {
-	return between(c, z1, z2, C.rm_cosmo_comoving_distance_between)
+	return evaluate(params(c), z1, z2, 2, C.rm_cosmo_comoving_distance_between)
 }
 
 // HubbleDistance returns the Rust float64 result of cosmo.HubbleDistance.
-func HubbleDistance(c *model) (float64, error) { return modelOnly(c, C.rm_cosmo_hubble_distance) }
+func HubbleDistance(c *model) (float64, error) {
+	return evaluate(params(c), 0, 0, 0, C.rm_cosmo_hubble_distance)
+}
 
 // TransverseComovingDistance returns the Rust float64 result of cosmo.TransverseComovingDistance.
 func TransverseComovingDistance(c *model, z float64) (float64, error) {
@@ -164,7 +159,9 @@ func TransverseComovingDistance(c *model, z float64) (float64, error) {
 func Age(c *model, z float64) (float64, error) { return age(params(c), z) }
 
 // HubbleTime returns the Rust float64 result of cosmo.HubbleTime.
-func HubbleTime(c *model) (float64, error) { return modelOnly(c, C.rm_cosmo_hubble_time) }
+func HubbleTime(c *model) (float64, error) {
+	return evaluate(params(c), 0, 0, 0, C.rm_cosmo_hubble_time)
+}
 
 // LookbackTime returns the Rust float64 result of cosmo.LookbackTime.
 func LookbackTime(c *model, z float64) (float64, error) { return one(c, z, C.rm_cosmo_lookback_time) }
