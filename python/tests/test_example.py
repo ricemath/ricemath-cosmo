@@ -29,7 +29,8 @@ def test_example_output_equals_document() -> None:
     assert expected, "the expected block is empty"
     environment = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
     result = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
+        cwd=ROOT,
         capture_output=True,
         check=False,
         env=environment,
