@@ -14,7 +14,6 @@ import (
 )
 
 type (
-	model    = cosmo.Cosmology[float64]
 	function func(*model, float64, float64) (float64, error)
 	pair     struct{ goCall, cgoCall function }
 )
