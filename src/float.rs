@@ -231,10 +231,10 @@ macro_rules! impl_float {
     };
 }
 
-// This conversion implements the documented nearest-value contract for f32.
+/// Rounds to the nearest f32 value for the `Float::from_f64` conversion contract.
 #[expect(
     clippy::cast_possible_truncation,
-    reason = "Float::from_f64 intentionally rounds f64 to the nearest f32"
+    reason = "intentional f64 to f32 rounding"
 )]
 fn narrow_f64(v: f64) -> f32 {
     v as f32
