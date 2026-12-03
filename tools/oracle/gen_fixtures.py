@@ -50,7 +50,8 @@ def refresh_source_hashes():
         if relative in sources:
             updated.append(f"{actual}  {rows}  {relative}\n")
         elif actual != digest:
-            raise SystemExit(f"refusing metadata refresh: {relative} differs from MANIFEST")
+            msg = f"refusing metadata refresh: {relative} differs from MANIFEST"
+            raise SystemExit(msg)
         else:
             updated.append(line)
     manifest.write_text("".join(updated), encoding="utf-8")
@@ -208,7 +209,7 @@ def _mids(z0, z1, m, rnd, T):
 
 
 def dense_redshift_grid(kind, density, rnd):
-    raw = list(O.Z_GRID) if kind == "f64" else list(O.Z_GRID[:-1]) + [O.Z_TOP_F32]
+    raw = list(O.Z_GRID) if kind == "f64" else [*list(O.Z_GRID[:-1]), O.Z_TOP_F32]
     anchors = [rnd(z) for z in raw]
     n = len(anchors)
     extra = n * (density - 1)
@@ -220,14 +221,16 @@ def dense_redshift_grid(kind, density, rnd):
             m = per + (1 if (i - 1) < rem else 0)
             mids = _mids(anchors[i - 1], z0, m, rnd, T)
             if len(mids) != m:
+                msg = f"{kind} density {density}: interval {i} holds {len(mids)} of {m} redshifts"
                 raise SystemExit(
-                    f"{kind} density {density}: interval {i} holds {len(mids)} of {m} redshifts")
+                    msg)
             dense.extend(mids)
         dense.append(z0)
         index_of.append(len(dense) - 1)
     need = n * density
     if len(dense) != need:
-        raise SystemExit(f"{kind} density {density}: {len(dense)} redshifts, need {need}")
+        msg = f"{kind} density {density}: {len(dense)} redshifts, need {need}"
+        raise SystemExit(msg)
     return dense, index_of
 
 
@@ -274,7 +277,8 @@ def _pad_pairs(out, need, last, add, density):
         add(t, t)
         t += 1
     if len(out) < need:
-        raise SystemExit(f"density {density} needs {need} redshift pairs, got {len(out)}")
+        msg = f"density {density} needs {need} redshift pairs, got {len(out)}"
+        raise SystemExit(msg)
 
 
 def dense_pairs(pairs, index_of, density, last):
@@ -307,7 +311,8 @@ def dense_index_sample(indices, index_of, density, last):
     chosen = _pick(lo, hi, min(need, hi - lo + 1), mapped)
     missing = [m for m in mapped if m not in chosen]
     if missing:
-        raise SystemExit(f"dense inverse sample dropped grid indices {missing}")
+        msg = f"dense inverse sample dropped grid indices {missing}"
+        raise SystemExit(msg)
     return chosen
 
 
@@ -444,19 +449,21 @@ def _check_os(sheet, mid, base_o, base_s):
     chi, look, age, segs = base_o
     chi_s, look_s, age_s, segs_s = base_s
     seg_pairs = [(None if u is None else u[n], None if v is None else v[n])
-                 for n in (0, 1) for u, v in zip(segs[1:], segs_s[1:])]
+                 for n in (0, 1) for u, v in zip(segs[1:], segs_s[1:], strict=False)]
     series = (("chi", chi, chi_s), ("lookback", look, look_s), ("age", age, age_s),
               ("segment", [u for u, _ in seg_pairs], [v for _, v in seg_pairs]))
     os_max = sheet.os_max
     for name, a, b in series:
-        for i, (u, v) in enumerate(zip(a, b)):
+        for i, (u, v) in enumerate(zip(a, b, strict=False)):
             if (u is None) != (v is None):
-                raise SystemExit(f"{sheet.kind} {mid} {name} {i}: O and S differ in validity")
+                msg = f"{sheet.kind} {mid} {name} {i}: O and S differ in validity"
+                raise SystemExit(msg)
             if u is not None:
                 d = rel(u, v)
                 os_max = max(os_max, d)
                 if d > OS_TOL:
-                    raise SystemExit(f"{sheet.kind} {mid} {name} {i}: O and S differ by {d}")
+                    msg = f"{sheet.kind} {mid} {name} {i}: O and S differ by {d}"
+                    raise SystemExit(msg)
     sheet.os_max = os_max
 
 
@@ -469,11 +476,13 @@ def _check_closed(sheet, mid, orc, chi, look, age):
         for name, u, v in triples:
             if v is None or u is None:
                 if (v is None) != (u is None):
-                    raise SystemExit(f"{sheet.kind} {mid} {name}: closed form validity differs")
+                    msg = f"{sheet.kind} {mid} {name}: closed form validity differs"
+                    raise SystemExit(msg)
                 continue
             d = abs(u - v) / max(abs(v), mpf(10) ** -30 * (1 + abs(z)))
             if d > mpf(10) ** -35:
-                raise SystemExit(f"{sheet.kind} {mid} {name} z={sheet.zs_f[i]}: closed form differs by {d}")
+                msg = f"{sheet.kind} {mid} {name} z={sheet.zs_f[i]}: closed form differs by {d}"
+                raise SystemExit(msg)
 
 
 def _adder(sheet, mf, xf, mid):
@@ -546,14 +555,16 @@ def _score_mirror(sheet):
         v = sheet.values[key]
         o, y = v["o"], v["y"]
         if (o is None) != (y is None):
-            raise SystemExit(f"{sheet.kind} {key}: oracle {o} but the float mirror gives {y}")
+            msg = f"{sheet.kind} {key}: oracle {o} but the float mirror gives {y}"
+            raise SystemExit(msg)
         if o is None:
             v["x"] = None
             continue
         sc = v["scale"]
         if sc == 0:
             if y != 0:
-                raise SystemExit(f"{sheet.kind} {key}: the oracle is 0 but the mirror gives {y}")
+                msg = f"{sheet.kind} {key}: the oracle is 0 but the mirror gives {y}"
+                raise SystemExit(msg)
             err = 0.0
         else:
             err = float(abs(mpf(y) - o) / (sheet.eps * sc))
@@ -587,18 +598,20 @@ def _twin_band(sheet, mid, twin):
         if key[1] != mid:
             continue
         a = sheet.values[key]
-        b = sheet.values.get((key[0], twin) + key[2:])
+        b = sheet.values.get((key[0], twin, *key[2:]))
         if b is None or a["o"] is None or b["o"] is None:
             continue
         d = abs(a["o"] - b["o"])
         if a["scale"] == 0:
             if d != 0:
-                raise SystemExit(f"{sheet.kind} {key}: twin differs at scale 0")
+                msg = f"{sheet.kind} {key}: twin differs at scale 0"
+                raise SystemExit(msg)
             continue
         worst_d = max(worst_d, d / a["scale"])
     if mid in O.EXACT_TWINS:
         if worst_d > mpf(10) ** -45:
-            raise SystemExit(f"{sheet.kind} {mid}: exact twin differs by {worst_d}")
+            msg = f"{sheet.kind} {mid}: exact twin differs by {worst_d}"
+            raise SystemExit(msg)
         return 0.0
     return round_up_2(float(worst_d) * 1.5)
 
@@ -618,8 +631,7 @@ def _model_table(sheet):
                      fmt(orc.ogamma0), fmt(orc.onu0), fmt(orc.ode0), fmt(orc.ok0), str(K_FLOOR),
                      twin or "-", fmt(sheet.bands[mid]) if twin else "-", "-"])
     for n, bad in enumerate(O.BAD_MODELS):
-        p = ((bad[0],) + tuple(_round_value(sheet.T, v) for v in bad[1:6])
-             + (bad[6], _round_value(sheet.T, bad[7]), _round_value(sheet.T, bad[8])))
+        p = ((bad[0], *tuple(_round_value(sheet.T, v) for v in bad[1:6]), bad[6], _round_value(sheet.T, bad[7]), _round_value(sheet.T, bad[8])))
         mrows.append([f"bad_{n:02d}", p[0]] + [fmt(v) for v in p[1:6]] + [p[6], fmt(p[7]), fmt(p[8])]
                      + ["-"] * 4 + [str(K_FLOOR), "-", "-", bad[9]])
     return mrows
@@ -702,47 +714,47 @@ COMMON = ("eps = 2^-52 (f64 file) or 2^-23 (f32 file); the inputs of the f32 fil
           f"route O: mpmath {mpmath.__version__} at {DPS} digits")
 MODEL_RULES = [
     COMMON,
-    "one row per model: kind flat (ode0 is '-': derived) or curved; de lambda, w (w0 is w) or w0wa; h0 in "
-    "km/s/Mpc, t_cmb0 in K",
-    "ogamma0, onu0, ode0_o, ok0_o: the oracle values of the derived parameters; checks: "
+    ("one row per model: kind flat (ode0 is '-': derived) or curved; de lambda, w (w0 is w) or w0wa; h0 in "
+    "km/s/Mpc, t_cmb0 in K"),
+    ("ogamma0, onu0, ode0_o, ok0_o: the oracle values of the derived parameters; checks: "
     "|y - ogamma0| <= k eps ogamma0, the same for onu0, |y - ode0_o| <= k eps (1 + om0 + or0), "
-    "|y - ok0_o| <= k eps (1 + om0 + ode0 + or0)",
-    "twin, twin_band (route P): the model that gives nearly the same values, and the bound: "
+    "|y - ok0_o| <= k eps (1 + om0 + ode0 + or0)"),
+    ("twin, twin_band (route P): the model that gives nearly the same values, and the bound: "
     "|y - y_twin| <= twin_band * scale + 2 k eps scale for each row of values (k, scale of that row); "
     "twin_band is 0 for a model that is the same model in another form (w = -1; wa = 0), else 1.5 times "
-    "the largest oracle difference over the rows",
+    "the largest oracle difference over the rows"),
     "error: '-' or the name of the bad input: the constructor must return InvalidInput with that name",
 ]
 VALUE_RULES = [
     COMMON,
-    "function model z z2: z2 only for a function of two redshifts; z is '-' for a function of the model only; "
-    "o: the oracle value ('-': the function must return the error NoValue); o_dec: 30 digits",
-    "units: distances Mpc, times Gyr, critical_density kg/m^3, hubble_parameter km/s/Mpc, comoving_volume "
-    "Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z per steradian, kpc per arcmin",
-    "route O check: |y - o| <= k * eps * scale. scale is |o|, except: distance_modulus max(|o|, 1); "
+    ("function model z z2: z2 only for a function of two redshifts; z is '-' for a function of the model only; "
+    "o: the oracle value ('-': the function must return the error NoValue); o_dec: 30 digits"),
+    ("units: distances Mpc, times Gyr, critical_density kg/m^3, hubble_parameter km/s/Mpc, comoving_volume "
+    "Mpc^3 (whole sky), differential_comoving_volume Mpc^3 per unit z per steradian, kpc per arcmin"),
+    ("route O check: |y - o| <= k * eps * scale. scale is |o|, except: distance_modulus max(|o|, 1); "
     "the functions of E and the omega functions |o| * max(1, (sum of the sizes of the terms of P(a)) / P(a)) "
     "(cancellation in a closed model); omega_curvature of a curved model at least a^2 / P(a) and "
     "omega_dark_energy of a flat model |o| * max(1, 1 / ode0) (the rounding of the derived parameter); "
-    "the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = ln(1 + z) (the rounding of the limits)",
-    "k (per function and model): the smallest power of two >= 4 * (largest error of the float mirror of the "
-    f"stable method in this type, tools/oracle/mirror.py, in units of eps * scale), at least {K_FLOOR}",
-    "x (route X): scipy.integrate.quad (float64) of the integral over z, and the formula in numpy float64 "
-    "('-': none, or dropped); check |y - x| <= k * eps * scale + |x - o|",
-    "mono (route P): up or down when the oracle rises or falls strictly with z over the rows of the model; "
-    "check: no step against it larger than 2 * k * eps * scale",
+    "the functions of two redshifts |o| * (x1 + x2) / (x2 - x1), x = ln(1 + z) (the rounding of the limits)"),
+    ("k (per function and model): the smallest power of two >= 4 * (largest error of the float mirror of the "
+    f"stable method in this type, tools/oracle/mirror.py, in units of eps * scale), at least {K_FLOOR}"),
+    ("x (route X): scipy.integrate.quad (float64) of the integral over z, and the formula in numpy float64 "
+    "('-': none, or dropped); check |y - x| <= k * eps * scale + |x - o|"),
+    ("mono (route P): up or down when the oracle rises or falls strictly with z over the rows of the model; "
+    "check: no step against it larger than 2 * k * eps * scale"),
 ]
 INVERSE_RULES = [
     COMMON,
-    "function model value: the function must return the redshift z at which the forward function has this "
-    "value (z '-': no redshift at or above 0 has it: NoValue)",
-    "z: the oracle (the forward oracle at a grid redshift, the value rounded to the type, one Newton "
+    ("function model value: the function must return the redshift z at which the forward function has this "
+    "value (z '-': no redshift at or above 0 has it: NoValue)"),
+    ("z: the oracle (the forward oracle at a grid redshift, the value rounded to the type, one Newton "
     "correction with the exact derivative); scale = |z| + |value / (d value / d z)|: a relative rounding of "
     f"the value moves z by that much; check |y - z| <= k * eps * scale, k = {K_INVERSE} for every row "
-    "(not measured by a float mirror)",
+    "(not measured by a float mirror)"),
 ]
 CONSTANT_RULES = [
-    f"route O: the definitions of tools/oracle/models.py in mpmath at {DPS} digits; value: the nearest "
-    "binary64 value; check: the constant of src/constants.rs has exactly these bits",
+    (f"route O: the definitions of tools/oracle/models.py in mpmath at {DPS} digits; value: the nearest "
+    "binary64 value; check: the constant of src/constants.rs has exactly these bits"),
 ]
 
 
@@ -773,7 +785,8 @@ def check_constants(root):
              re.findall(r"^pub const (\w+): f64 = ([^;]+);", text, re.MULTILINE)}
     want = {n: float(v) for n, v in O.constants().items()}
     if found != want:
-        raise SystemExit(f"src/constants.rs differs from the oracle: {sorted(set(found.items()) ^ set(want.items()))}")
+        msg = f"src/constants.rs differs from the oracle: {sorted(set(found.items()) ^ set(want.items()))}"
+        raise SystemExit(msg)
 
 
 def sha256(path):
