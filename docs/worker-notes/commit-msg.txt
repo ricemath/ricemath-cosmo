@@ -1,0 +1,8 @@
+COSMO-PERL-3: C exports for three horizon/volume functions, 17 Perl functions, test skeleton
+
+Adds particle_horizon, sound_horizon and comoving_volume_between to the C API
+(f64 and f32, header, docs, smoke checks) and all 17 functions of the row to the
+Perl sub table with POD. t/03-part3.t is written; its reference bits are not yet
+filled because perl could not run in this session.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
