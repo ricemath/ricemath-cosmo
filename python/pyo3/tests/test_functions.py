@@ -1,8 +1,8 @@
 """Given the remaining scalar transcript, both Python interfaces agree."""
 
-from test_hubble import test_transcript_equals_ctypes as replay
+from test_hubble import replay_transcript
 
 
 def test_remaining_transcript() -> None:
     """Given the other functions and model values, then bits and typed errors agree."""
-    replay(remaining=True)
+    replay_transcript(remaining=True)
