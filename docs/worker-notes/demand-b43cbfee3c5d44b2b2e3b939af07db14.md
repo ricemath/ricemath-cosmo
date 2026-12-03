@@ -17,3 +17,4 @@ The cache override needs an absolute path: staticcheck rejected the relative tar
 Go staticcheck and golangci-lint now pass with absolute writable cache paths (0 issues). The final declared gate run is in progress with those same process-only overrides.
 The final gate run passes native tests and the exact validation-report comparison; no source changes were needed for the environment-only cache failures.
 The final gate run passes ARM64 emulation, C smoke/example checks, WebAssembly bit replay, and Go lint (0 issues). Go race tests and the remaining bindings are running.
+Go race tests and benchmarks pass. The gate is performing Go cross-builds before the final Python and Perl checks.
