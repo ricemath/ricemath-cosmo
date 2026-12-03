@@ -624,4 +624,36 @@ mod tests {
         assert_eq!(matter.unwrap().scaled_e2(0.0), 0.0);
         assert_eq!(lcdm.hubble_distance_mpc(), 299_792.458 / 67.5);
     }
+
+    #[test]
+    fn radiation_validation_accepts_large_finite_components() {
+        // Given finite photon and neutrino densities whose product overflows,
+        // when checked independently of flatness, then both components remain valid.
+        let (photons, neutrinos) =
+            super::checked_radiation(1.0_f64, 0.0, DarkEnergy::Lambda, Radiation::new(1e50, 1.0))
+                .unwrap();
+        assert!(photons.is_finite() && neutrinos.is_finite());
+        assert!(photons > 0.0 && neutrinos > 0.0);
+    }
+
+    #[test]
+    fn radiation_validation_rejects_overflow_of_the_sum() {
+        // Given two finite positive components with an overflowing sum, then reject the input.
+        let temperature = 4e77_f64;
+        let radiation = Radiation::new(temperature, 4.0);
+        let (photons, one_species) = super::checked_radiation(
+            1.0,
+            0.0,
+            DarkEnergy::Lambda,
+            Radiation::new(temperature, 1.0),
+        )
+        .unwrap();
+        let neutrinos = 4.0 * one_species;
+        assert!(photons.is_finite() && neutrinos.is_finite());
+        assert!(!(photons + neutrinos).is_finite());
+        assert!(matches!(
+            super::checked_radiation(1.0, 0.0, DarkEnergy::Lambda, radiation),
+            Err(Error::InvalidInput { name: "t_cmb0", .. })
+        ));
+    }
 }
