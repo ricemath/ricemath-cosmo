@@ -14,14 +14,9 @@ pyo3::create_exception!(
     ricemath_cosmo_pyo3,
     InvalidInputError,
     CosmoError,
-    "An input failed validation."
+    "Input failed."
 );
-pyo3::create_exception!(
-    ricemath_cosmo_pyo3,
-    NoValueError,
-    CosmoError,
-    "The quantity has no value."
-);
+pyo3::create_exception!(ricemath_cosmo_pyo3, NoValueError, CosmoError, "No value.");
 pyo3::create_exception!(
     ricemath_cosmo_pyo3,
     NoConvergenceError,
@@ -46,13 +41,12 @@ pub(crate) fn to_py(error: Error) -> PyErr {
     };
     Python::attach(|py| {
         let value = err.value(py);
-        let set = |key: &str, item: Bound<'_, PyAny>| value.setattr(key, item);
-        let fields = (|| -> PyResult<()> {
-            set("status", status.into_pyobject(py)?.into_any())?;
-            set("status_name", status_name.into_pyobject(py)?.into_any())?;
-            set("name", name.into_pyobject(py)?.into_any())?;
-            set("reason", reason.into_pyobject(py)?.into_any())
-        })();
-        fields.err().unwrap_or(err)
+        let set = || -> PyResult<()> {
+            value.setattr("status", status)?;
+            value.setattr("status_name", status_name)?;
+            value.setattr("name", name)?;
+            value.setattr("reason", reason)
+        };
+        set().err().unwrap_or(err)
     })
 }

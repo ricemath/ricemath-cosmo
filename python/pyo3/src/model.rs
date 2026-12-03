@@ -73,7 +73,10 @@ macro_rules! builder {
             let energy = match kind {
                 0 => DarkEnergy::Lambda,
                 1 => DarkEnergy::ConstantW { w: c(w0)? },
-                _ => DarkEnergy::W0Wa { w0: c(w0)?, wa: c(wa)? },
+                _ => DarkEnergy::W0Wa {
+                    w0: c(w0)?,
+                    wa: c(wa)?,
+                },
             };
             let rad = Radiation::new(c(self.radiation.0)?, c(self.radiation.1)?);
             let (h0, om0) = (c(self.h0)?, c(self.om0)?);
@@ -118,13 +121,26 @@ impl Cosmology {
         let energy = match dark_energy {
             None => (0, -1.0, 0.0),
             Some(i) if i.extract::<PyRef<'_, Lambda>>().is_ok() => (0, -1.0, 0.0),
-            Some(i) => match (i.extract::<PyRef<'_, ConstantW>>(), i.extract::<PyRef<'_, W0Wa>>()) {
+            Some(i) => match (
+                i.extract::<PyRef<'_, ConstantW>>(),
+                i.extract::<PyRef<'_, W0Wa>>(),
+            ) {
                 (Ok(c), _) => (1, c.w, 0.0),
                 (_, Ok(c)) => (2, c.w0, c.wa),
-                _ => return Err(PyTypeError::new_err("dark_energy must be Lambda, ConstantW or W0Wa")),
+                _ => {
+                    return Err(PyTypeError::new_err(
+                        "dark_energy must be Lambda, ConstantW or W0Wa",
+                    ));
+                }
             },
         };
-        let spec = Spec { h0, om0, ode0, energy, radiation };
+        let spec = Spec {
+            h0,
+            om0,
+            ode0,
+            energy,
+            radiation,
+        };
         let built = spec.build_f64()?;
         Ok(Self { spec, built })
     }

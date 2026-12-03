@@ -9,28 +9,25 @@ class CosmoError(Exception):
 class InvalidInputError(CosmoError): ...
 class NoValueError(CosmoError): ...
 class NoConvergenceError(CosmoError): ...
-
-class Lambda:
-    def __init__(self) -> None: ...
-    def __eq__(self, other: object) -> bool: ...
+class Lambda: ...
 
 class ConstantW:
     w: float
     def __init__(self, w: float) -> None: ...
-    def __eq__(self, other: object) -> bool: ...
 
 class W0Wa:
     w0: float
     wa: float
     def __init__(self, w0: float, wa: float) -> None: ...
-    def __eq__(self, other: object) -> bool: ...
+
+type Energy = Lambda | ConstantW | W0Wa | None
 
 class Cosmology:
     @staticmethod
     def flat(
         h0: float,
         om0: float,
-        dark_energy: Lambda | ConstantW | W0Wa | None = None,
+        dark_energy: Energy = None,
         t_cmb0: float = 0.0,
         n_eff: float = 0.0,
     ) -> Cosmology: ...
@@ -39,7 +36,7 @@ class Cosmology:
         h0: float,
         om0: float,
         ode0: float,
-        dark_energy: Lambda | ConstantW | W0Wa | None = None,
+        dark_energy: Energy = None,
         t_cmb0: float = 0.0,
         n_eff: float = 0.0,
     ) -> Cosmology: ...
