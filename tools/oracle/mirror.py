@@ -24,7 +24,9 @@ Number: TypeAlias = str | SupportsFloat
 Array: TypeAlias = NDArray[np.float32] | NDArray[np.float64]
 Value: TypeAlias = Scalar | Array
 Integrand: TypeAlias = Callable[[Array], Array]
-Function: TypeAlias = Callable[[], Scalar] | Callable[[Scalar], Scalar] | Callable[[Scalar, Scalar], Scalar]
+Function: TypeAlias = (
+    Callable[[], Scalar] | Callable[[Scalar], Scalar] | Callable[[Scalar, Scalar], Scalar]
+)
 
 TOL = {np.float64: 2.0**-39, np.float32: 2.0**-17}
 MAX_DEPTH, MAX_INTERVALS = 30, 2000
@@ -159,6 +161,7 @@ class Mirror:
             with np.errstate(all="ignore"):
                 v = (a if power_of_a == 1 else a * a) / np.sqrt(p)
             return np.where(p > 0, v, T(np.nan)).astype(T)
+
         return f
 
     def chi(self, z: Scalar) -> Scalar:
@@ -196,6 +199,7 @@ class Mirror:
             with np.errstate(all="ignore"):
                 v = T(2) * s * a / np.sqrt(p)
             return np.where(p > 0, v, T(np.nan)).astype(T)
+
         return self.integrate(f, T(0), T(1) / np.sqrt(T(1) + z))
 
     # src/distance.rs
@@ -249,6 +253,7 @@ class Mirror:
     def _density_function(self, name: str) -> Callable[[Scalar], Scalar]:
         T = self.T
         one = T(1)
+
         def f(z: Scalar) -> Scalar:
             y, p = self.scaled(z)
             a = one / y
@@ -261,7 +266,38 @@ class Mirror:
             if name == "omega_curvature":
                 return self.ok0 * a * a / p
             return T(0) if self.ode0 == 0 else self.ode0 * self.de_term(a) / p
+
         return f
+
+    def _energy_functions(
+        self,
+    ) -> tuple[Callable[[Scalar], Scalar], Callable[[Scalar], Scalar], Callable[[Scalar], Scalar]]:
+        T, K = self.T, self.K
+        one = T(1)
+
+        def critical(z: Scalar) -> Scalar:
+            y, p = self.scaled(z)
+            ez = y * y * np.sqrt(p)
+            return self.finite((K["CRITICAL_DENSITY_KG_M3_PER_H2"] * self.h0 * ez) * (self.h0 * ez))
+
+        def de_scale(z: Scalar) -> Scalar:
+            y = one + z
+            if self.de == "lambda":
+                return one
+            if self.de == "w":
+                return self.finite(np.power(y, T(3) * (one + self.w0)))
+            return self.finite(
+                np.power(y, T(3) * (one + self.w0 + self.wa)) * np.exp(-T(3) * self.wa * (z / y))
+            )
+
+        def de_w(z: Scalar) -> Scalar:
+            if self.de == "lambda":
+                return -one
+            if self.de == "w":
+                return self.w0
+            return self.w0 + self.wa * (z / (one + z))
+
+        return critical, de_scale, de_w
 
     def functions(self) -> dict[str, Function]:
         """Name -> function of z (or of no argument, or of z1 and z2) of the mirror."""
@@ -280,26 +316,7 @@ class Mirror:
             x = self.chi(z)
             return x * self.curvature_factor(self.ok0 * x * x)
 
-        def critical(z: Scalar) -> Scalar:
-            y, p = self.scaled(z)
-            ez = y * y * np.sqrt(p)
-            return self.finite((K["CRITICAL_DENSITY_KG_M3_PER_H2"] * self.h0 * ez) * (self.h0 * ez))
-
-        def de_scale(z: Scalar) -> Scalar:
-            y = one + z
-            if self.de == "lambda":
-                return one
-            if self.de == "w":
-                return self.finite(np.power(y, T(3) * (one + self.w0)))
-            return self.finite(np.power(y, T(3) * (one + self.w0 + self.wa))
-                               * np.exp(-T(3) * self.wa * (z / y)))
-
-        def de_w(z: Scalar) -> Scalar:
-            if self.de == "lambda":
-                return -one
-            if self.de == "w":
-                return self.w0
-            return self.w0 + self.wa * (z / (one + z))
+        critical, de_scale, de_w = self._energy_functions()
 
         def volume(z: Scalar) -> Scalar:
             x = self.chi(z)
