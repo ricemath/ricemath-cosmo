@@ -6,3 +6,4 @@ Focused Perl test reproduced empty reference failure; local PERL5LIB resolves FF
 Generated all 68 reference results directly from Rust core; part 3 passes 163 assertions in 0.16 CPU seconds, perlcritic clean. Starting full gate.
 Added equal-endpoint and sound-horizon edge checks; 175 part-3 assertions pass. Applied configured perltidy formatting.
 Final part-3 test has 175 passing assertions; perlcritic, perltidy, POD and diff whitespace checks pass. Gate passed workspace tests and is checking no_std.
+Gate passed no_std tests, rustdoc, microcontroller build and scalar SIMD tests; checking aarch64 and binding suites next.
