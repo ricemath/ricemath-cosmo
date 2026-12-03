@@ -262,6 +262,10 @@ for f in $perl_files; do
       fi
       ;;
   esac
+  if grep -qE 'FFI::Platypus|Math::RiceMath::Cosmo( |;|::FFI)' "$f" && ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: FFI::Platypus is not installed; Perl syntax ($f)"
+    continue
+  fi
   perl -Iperl/lib -c "$f"
 done
 if have podchecker; then
