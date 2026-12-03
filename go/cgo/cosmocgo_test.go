@@ -153,10 +153,8 @@ func TestConcurrentDetails(t *testing.T) {
 			for j := 0; j < 100; j++ {
 				got, err := age(p, z)
 				check(t, reflect.DeepEqual(err, expected) && (err != nil || math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)), "got/want:", got, err, want, expected)
-				if i%4 == 1 {
-					var bad *cosmo.InvalidInputError
-					check(t, errors.As(err, &bad) && bad.Name == "h0", "invalid model:", err)
-				}
+				var bad *cosmo.InvalidInputError
+				check(t, i%4 != 1 || (errors.As(err, &bad) && bad.Name == "h0"), "invalid model:", err)
 			}
 		})
 	}

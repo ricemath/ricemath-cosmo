@@ -169,7 +169,7 @@ on an 11th Gen Intel Core i7-11850H measured the following (single-iteration tim
 
 | Benchmark | ns/op |
 |---|---:|
-| `BenchmarkLuminosityDistanceGo` | 9,028 |
-| `BenchmarkLuminosityDistanceCgo` | 28,783 |
-| `BenchmarkAgeGo` | 6,907 |
-| `BenchmarkAgeCgo` | 8,226 |
+| `BenchmarkLuminosityDistanceGo` | 3,813 |
+| `BenchmarkLuminosityDistanceCgo` | 21,846 |
+| `BenchmarkAgeGo` | 4,701 |
+| `BenchmarkAgeCgo` | 14,792 |

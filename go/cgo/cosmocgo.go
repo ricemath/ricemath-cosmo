@@ -25,10 +25,10 @@ import (
 	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
 )
 
-type model = cosmo.Cosmology[float64]
-
-// f64 fixes the precision of the C boundary; it is an alias for float64.
-type f64 = float64
+type (
+	model = cosmo.Cosmology[float64]
+	f64   = float64
+)
 
 func params(c *model) C.rm_cosmo_params {
 	de, rad := c.DarkEnergy(), c.Radiation()
@@ -40,7 +40,6 @@ func params(c *model) C.rm_cosmo_params {
 	if c.IsFlat() {
 		p.kind = C.RM_COSMO_KIND_FLAT
 	}
-	// Go and C use the same Lambda, constant-w, w0wa discriminants.
 	p.dark_energy, p.w0, p.wa = C.int32_t(de.Kind), C.double(de.W0), C.double(de.Wa)
 	if de.Kind == cosmo.DarkEnergyConstantW {
 		p.w0 = C.double(de.W)
