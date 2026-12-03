@@ -120,7 +120,7 @@ def params(model: Cosmology, suffix: str) -> ct.Structure:
 def _values(model: Cosmology, suffix: str) -> ModelValues:
     output = VALUES[suffix]()
     check(
-        getattr(LIB, "rm_cosmo_model" + suffix)(ct.byref(params(model, suffix)), ct.byref(output)),
+        getattr(LIB, "rm_cosmo_model" + suffix)(ct.byref(params(model, suffix)), ct.byref(output), None),
         ("params", "out"),
     )
     return ModelValues(*(getattr(output, n) for n in VALUE_NAMES), flat=bool(output.flat))

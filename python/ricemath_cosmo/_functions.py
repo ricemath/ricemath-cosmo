@@ -17,6 +17,7 @@ def _bind(name: str, suffix: str) -> Callable[[Cosmology, float], float]:
                 ct.byref(params(model, suffix)),
                 scalar(z),
                 ct.byref(output),
+                None,
             ),
             dict(FUNCTIONS)[name],
         )
