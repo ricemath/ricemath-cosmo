@@ -14,7 +14,7 @@ fn probe() {
             continue;
         };
         let t = std::time::Instant::now();
-        let a = age(&c, 0.5);
+        let a = age(&c, 0.0); println!("age0 {a:?}"); let a = age(&c, 0.5);
         println!("{flat} age {a:?} {:?}", t.elapsed());
         let t = std::time::Instant::now();
         let r = redshift_at_age(&c, 0.5);
