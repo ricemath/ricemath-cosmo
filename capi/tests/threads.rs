@@ -1,5 +1,6 @@
 //! Four threads replay calls and compare self-contained codes and value bits.
 
+use core::ptr;
 use std::collections::BTreeMap;
 
 use ricemath_cosmo_capi::{
@@ -103,7 +104,7 @@ fn once(job: &Job) -> Seen {
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                    core::ptr::null_mut(),
+                    ptr::null_mut(),
                 )
             }
         }
@@ -114,7 +115,7 @@ fn once(job: &Job) -> Seen {
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                    core::ptr::null_mut(),
+                    ptr::null_mut(),
                 )
             }
         }
@@ -125,7 +126,7 @@ fn once(job: &Job) -> Seen {
                     &raw const job.params,
                     job.value,
                     &raw mut out,
-                    core::ptr::null_mut(),
+                    ptr::null_mut(),
                 )
             }
         }
@@ -281,7 +282,7 @@ fn code_decodes_after_origin_thread_ends() -> Result<(), String> {
     let code = std::thread::spawn(|| {
         let mut out = -1.0;
         // SAFETY: a null params pointer is supported and out is live.
-        unsafe { rm_cosmo_age(core::ptr::null(), 0.0, &raw mut out, core::ptr::null_mut()) }
+        unsafe { rm_cosmo_age(core::ptr::null(), 0.0, &raw mut out, ptr::null_mut()) }
     })
     .join()
     .map_err(|_| "thread panicked".to_string())?;
@@ -299,14 +300,7 @@ fn code_decodes_after_origin_thread_ends() -> Result<(), String> {
         };
         assert_eq!(
             // SAFETY: params is live and a null output pointer is supported.
-            unsafe {
-                rm_cosmo_age(
-                    &raw const p,
-                    0.0,
-                    core::ptr::null_mut(),
-                    core::ptr::null_mut(),
-                )
-            },
+            unsafe { rm_cosmo_age(&raw const p, 0.0, ptr::null_mut(), ptr::null_mut(),) },
             772
         );
         assert_eq!(rm_cosmo_error_kind(code), 4);
