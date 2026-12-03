@@ -183,7 +183,9 @@ class Oracle:
             return a**4
         if self.de == "w":
             return a ** (1 - 3 * cast("mpf", self.w0))
-        return a ** (1 - 3 * (cast("mpf", self.w0) + cast("mpf", self.wa))) * mp.exp(-3 * cast("mpf", self.wa) * (1 - a))
+        return a ** (1 - 3 * (cast("mpf", self.w0) + cast("mpf", self.wa))) * mp.exp(
+            -3 * cast("mpf", self.wa) * (1 - a),
+        )
 
     def p(self, a: mpf) -> mpf:
         """Return P(a) = a^4 E(z)^2 at scale factor a."""
@@ -197,7 +199,9 @@ class Oracle:
             return mpf(1)
         if self.de == "w":
             return y ** (3 * (1 + cast("mpf", self.w0)))
-        return y ** (3 * (1 + cast("mpf", self.w0) + cast("mpf", self.wa))) * mp.exp(-3 * cast("mpf", self.wa) * z / y)
+        return y ** (3 * (1 + cast("mpf", self.w0) + cast("mpf", self.wa))) * mp.exp(
+            -3 * cast("mpf", self.wa) * z / y,
+        )
 
     def w_of_z(self, z: mpf) -> mpf:
         """Return the dark energy equation of state at redshift z."""
@@ -211,7 +215,10 @@ class Oracle:
         """Return the limiting dark energy equation of state at early times."""
         if self.de == "lambda":
             return mpf(-1)
-        return cast("mpf", self.w0) if self.de == "w" else cast("mpf", self.w0) + cast("mpf", self.wa)
+        return (
+            cast("mpf", self.w0) if self.de == "w"
+            else cast("mpf", self.w0) + cast("mpf", self.wa)
+        )
 
     def age_is_finite(self) -> bool:
         """Return whether the age integral converges at a = 0.
@@ -381,7 +388,9 @@ class Oracle:
         y = 1 + z
         a = 1 / y
         p = self.p(a)
-        out: dict[str, Value] = {"dark_energy_density_scale": self.de_scale(z), "dark_energy_w": self.w_of_z(z)}
+        out: dict[str, Value] = {
+            "dark_energy_density_scale": self.de_scale(z), "dark_energy_w": self.w_of_z(z),
+        }
         names = ["e_function", "inv_e_function", "hubble_parameter", "omega_matter",
                  "omega_dark_energy", "omega_photon", "omega_neutrino", "omega_curvature",
                  "critical_density"]
