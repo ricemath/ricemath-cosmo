@@ -83,6 +83,30 @@ for my $name ( sort keys %bad ) {
     }
 }
 
+# Given equal endpoints, when a between function runs, then its interval is zero.
+for my $single ( 0, 1 ) {
+    my $suffix = $single ? '_f32' : q{};
+    for my $name (qw(comoving_distance_between angular_diameter_distance_between
+            comoving_volume_between)) {
+        is( Math::RiceMath::Cosmo->can( $name . $suffix )->( $models[0], 0.5, 0.5 ),
+            0, "$name$suffix equal endpoints" );
+    }
+
+    # Given no photons, when sound horizon runs, then it has no value.
+    my $no_photons = dies {
+        Math::RiceMath::Cosmo->can( 'sound_horizon' . $suffix )
+            ->( { h0 => 70, om0 => 0.3 }, 0.049, 1100 );
+    };
+    isa_ok( $no_photons, ['Math::RiceMath::Cosmo::Error::NoValue'] );
+
+    # Given excess baryons, when sound horizon runs, then name argument one.
+    my $baryons = dies {
+        Math::RiceMath::Cosmo->can( 'sound_horizon' . $suffix )->( $models[0], 0.4, 1100 );
+    };
+    isa_ok( $baryons, ['Math::RiceMath::Cosmo::Error::InvalidInput'] );
+    is( [ $baryons->position, $baryons->field ], [ 1, 'ob0' ], 'baryon argument detail' );
+}
+
 open my $pod, '<', 'perl/lib/Math/RiceMath/Cosmo.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text =~ s/.*__END__//sx;
