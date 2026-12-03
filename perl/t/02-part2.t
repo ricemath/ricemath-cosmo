@@ -96,6 +96,7 @@ Math::RiceMath::Cosmo::omega_matter( { h0 => 70, om0 => 1 }, 0 );
 is( [ $held->position, $held->field ], [ 0, 'h0' ], 'model alias and per-call error lifetime' );
 open my $pod, '<', 'perl/lib/Math/RiceMath/Cosmo.pm' or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
+$text =~ s/.*__END__//sx;
 close $pod;
 
 for my $name (@Math::RiceMath::Cosmo::EXPORT_OK) {
