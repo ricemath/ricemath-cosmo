@@ -216,7 +216,6 @@ macro_rules! impl_dispatch {
         impl Abi for $t {
             fn bits(self) -> u64 { widen(self.to_bits()) }
             fn model(p: &RmCosmoParams<Self>, out: &mut RmCosmoModelValues<Self>) -> i32 {
-                // SAFETY: both pointers refer to live local values of the correct types.
                 let mut detail = detail_marker();
                 // SAFETY: params, out and detail are live, correctly typed and disjoint.
                 let status = unsafe { $model(p, out, &raw mut detail) };
@@ -232,7 +231,6 @@ macro_rules! impl_dispatch {
                         assert_eq!((z.is_some(), z2.is_some()), impl_dispatch!(@shape $($arg),*));
                         $(let $arg = impl_dispatch!(@arg $arg, z, z2).ok_or("required redshift")?;)*
                         let core = core_result!($mode, ricemath_cosmo::$module::$function(c, $($arg),*));
-                        // SAFETY: params and out refer to live values of the correct types.
                         let mut detail = detail_marker();
                         // SAFETY: params, out and detail are live, correctly typed and disjoint.
                         let status = unsafe { $c(p, $($arg,)* out, &raw mut detail) };
@@ -484,7 +482,12 @@ struct Inv<T> {
     c: One<T>,
 }
 
-fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> (i32, RmCosmoErrorDetail) {
+fn apply_one<T: Copy>(
+    f: One<T>,
+    p: &RmCosmoParams<T>,
+    x: T,
+    out: &mut T,
+) -> (i32, RmCosmoErrorDetail) {
     let mut detail = detail_marker();
     // SAFETY: params, out and detail are live, correctly typed and disjoint.
     let status = unsafe { f(p, x, out, &raw mut detail) };
@@ -493,7 +496,7 @@ fn apply_one<T>(f: One<T>, p: &RmCosmoParams<T>, x: T, out: &mut T) -> (i32, RmC
     (status, detail)
 }
 
-fn apply_two<T>(
+fn apply_two<T: Copy>(
     f: Two<T>,
     p: &RmCosmoParams<T>,
     z1: T,
@@ -580,7 +583,7 @@ fn check_inverse<T: Abi>(table: &Table, by_id: &Models<T>, inv: &[Inv<T>]) -> Ch
         let mut out = T::from_f64(-12345.5);
         let core = (f.core)(c, value);
         let (status, detail) = apply_one(f.c, p, value, &mut out);
-        check_detail(&(f.core)(c, value), f.name, detail);
+        check_detail(&core, f.name, detail);
         errors += usize::from(core.is_err());
         if !row_matches(function, &core, status, out) {
             differences += 1;
