@@ -2,6 +2,8 @@
 use std::collections::HashMap;
 use std::fs;
 use std::path::{Path, PathBuf};
+#[path = "../examples/support/validation_pages.rs"]
+mod validation_pages;
 const O_TEXT: &str =
     "high-precision oracle, mpmath at 60 digits, with the generator's route S agreement";
 const X_TEXT: &str = "cross-implementation, scipy and numpy float64";
@@ -381,6 +383,34 @@ fn report_lines_match() {
         let line = report_line(entry, counts_for(&world, spec, &entry.name, &entry.kind));
         require_contains(&label, &page, &line);
     }
+}
+
+#[test]
+fn refresh_measured_tolerance_range() {
+    // Given a page from the original grid and a regenerated tolerance range,
+    // when its measured rows are refreshed, then the reported failing row matches.
+    let world = load();
+    let entry = world
+        .entries
+        .iter()
+        .find(|entry| entry.name == "omega_matter" && entry.kind == "f64")
+        .unwrap();
+    let counts = Counts {
+        rows: 360,
+        error_rows: 5,
+        k_min: 16,
+        k_max: 32,
+    };
+    let line = report_line(entry, &counts);
+    let page = read_at("docs/validation/density_parameters.md");
+    assert!(!page.contains(&line));
+    let refreshed = validation_pages::refresh_page(&page, &[line.clone()]);
+    require_contains("refreshed density_parameters", &refreshed, &line);
+    assert_eq!(refreshed.lines().count(), page.lines().count());
+    assert_eq!(
+        validation_pages::refresh_page(&refreshed, &[line]),
+        refreshed
+    );
 }
 #[test]
 fn row_counts_match_the_fixtures() {
