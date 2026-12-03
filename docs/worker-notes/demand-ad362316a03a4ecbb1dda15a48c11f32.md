@@ -20,3 +20,5 @@ Final focused run passes: 39 library tests and three integration tests in 0.21 s
 Gate passed cross-target Rust and C smoke tests; waiting for WebAssembly and other binding checks. The final patch remains below 400 added lines.
 Gate failed only because staticcheck tried to write its read-only home cache; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE inside ignored target.
 Started a final filter containing exactly the 23 packet mutations, including the finite-rule OR mutation; gate retry uses writable tool caches.
+Final 23-case mutation run is reaching only the expected equivalent survivors; gate retry passes lint and workspace tests.
+Final exact packet mutation run: 23 examined in 27 seconds, 19 caught, four equivalent survivors; waiting for the gate retry to finish.
