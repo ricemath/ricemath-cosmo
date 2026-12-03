@@ -31,7 +31,7 @@ sub bits {
 # Given 16 hex digits, return the float with those bits.
 sub from_bits {
     my ($text) = @_;
-    return unpack 'd<', pack 'Q<', hex $text;
+    return unpack 'd<', scalar reverse pack 'H*', $text;
 }
 
 sub results_path {
