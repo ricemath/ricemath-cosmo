@@ -116,9 +116,9 @@ impl Cosmology {
             Some(item) => {
                 if item.extract::<PyRef<'_, Lambda>>().is_ok() {
                     (0, -1.0, 0.0)
-                } else if let Ok(c) = item.extract::<ConstantW>() {
+                } else if let Ok(c) = item.extract::<PyRef<'_, ConstantW>>() {
                     (1, c.w, 0.0)
-                } else if let Ok(c) = item.extract::<W0Wa>() {
+                } else if let Ok(c) = item.extract::<PyRef<'_, W0Wa>>() {
                     (2, c.w0, c.wa)
                 } else {
                     return Err(PyTypeError::new_err(
