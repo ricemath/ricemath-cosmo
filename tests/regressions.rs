@@ -3,23 +3,23 @@ use ricemath_cosmo::*;
 
 // Found with 100 times the cases (additivity, seed 0x41ac872e6b9503df, case 44238): the
 // one-interval comoving distance differs from the sum of two parts by 3.5e-11 relative, more
-// than the 2*(2^-39+eps) bound of the property. The values come from the property's own
-// generator; the bound here is the accuracy the rule shows today, not the target.
+// than the 2*(2^-39+eps) bound of the property. The bound here is the accuracy the rule
+// shows today, not the target.
 #[test]
 fn split_comoving_distance_case_44238() {
     let de = DarkEnergy::W0Wa {
-        w0: f64::from_bits((-1.0891768304602838_f64).to_bits()),
-        wa: f64::from_bits((-0.2644754385195792_f64).to_bits()),
+        w0: f64::from_bits(0xbff1_6d44_af26_34a8),
+        wa: f64::from_bits(0xbfd0_ed2a_63c2_5bc6),
     };
     let c = Cosmology::flat(
-        93.09712990807186,
-        0.5160556375931808,
+        f64::from_bits(0x4057_4637_605c_a875),
+        f64::from_bits(0x3fe0_8387_1ccc_21ea),
         de,
         Radiation::new(2.7255, 3.046),
     )
     .unwrap();
-    let z = 7.4133792297606576_f64;
-    let z1 = 1.4426539223533241_f64;
+    let z = f64::from_bits(0x401d_a74c_e282_abb8);
+    let z1 = f64::from_bits(0x3ff7_151c_477f_4227);
     let whole = comoving_distance(&c, z).unwrap();
     let parts = comoving_distance(&c, z1).unwrap() + comoving_distance_between(&c, z1, z).unwrap();
     assert!(
