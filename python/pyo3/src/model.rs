@@ -170,3 +170,30 @@ impl Cosmology {
         })
     }
 }
+
+macro_rules! values {
+    ($($name:ident),*) => {
+        /// Checked model values, with dimensionless densities and h0 in km/s/Mpc.
+        #[pyclass(frozen, eq, get_all, module = "ricemath_cosmo_pyo3")]
+        #[derive(Debug, PartialEq)]
+        pub(crate) struct ModelValues { $( $name: f64, )* flat: bool }
+        impl ModelValues {
+            fn from_core<T: ricemath_cosmo::Float + Into<f64>>(model: &Core<T>) -> Self {
+                Self { $( $name: model.$name().into(), )* flat: model.is_flat() }
+            }
+        }
+    };
+}
+values!(h0, om0, ode0, ogamma0, onu0, or0, ok0);
+
+/// Return the f64 model values.
+#[pyfunction]
+pub(crate) fn model_values(model: &Cosmology) -> ModelValues {
+    ModelValues::from_core(model.f64())
+}
+
+/// Return the model values built with f32 arithmetic.
+#[pyfunction]
+pub(crate) fn model_values_f32(model: &Cosmology) -> PyResult<ModelValues> {
+    Ok(ModelValues::from_core(&model.build_f32()?))
+}
