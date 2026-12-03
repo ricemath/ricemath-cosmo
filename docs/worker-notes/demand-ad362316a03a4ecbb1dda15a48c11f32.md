@@ -22,3 +22,4 @@ Gate failed only because staticcheck tried to write its read-only home cache; re
 Started a final filter containing exactly the 23 packet mutations, including the finite-rule OR mutation; gate retry uses writable tool caches.
 Final 23-case mutation run is reaching only the expected equivalent survivors; gate retry passes lint and workspace tests.
 Final exact packet mutation run: 23 examined in 27 seconds, 19 caught, four equivalent survivors; waiting for the gate retry to finish.
+Gate retry passed Rust, no_std, C, WebAssembly, Go lint and race tests; cross builds and remaining bindings are finishing.
