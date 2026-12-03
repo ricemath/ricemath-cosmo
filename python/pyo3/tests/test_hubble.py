@@ -62,7 +62,7 @@ def outcome(
         return (type(error).__name__, error.name, error.status)
 
 
-def test_transcript_equals_ctypes(*, remaining: bool = False) -> None:
+def replay_transcript(*, remaining: bool) -> None:
     """Given the transcript, when run through both packages, then the results match."""
     path = Path(os.environ["RICEMATH_COSMO_TRANSCRIPT"])
     seen = set()
@@ -78,6 +78,11 @@ def test_transcript_equals_ctypes(*, remaining: bool = False) -> None:
         assert outcome(rc, inputs, name, *args) == outcome(rp, inputs, name, *args), line
         seen.add((fields[1], fields[2]))
     assert len(seen) == (52 if remaining else 12)
+
+
+def test_transcript_equals_ctypes() -> None:
+    """Given the Hubble transcript, then both packages agree."""
+    replay_transcript(remaining=False)
 
 
 @pytest.mark.parametrize(
