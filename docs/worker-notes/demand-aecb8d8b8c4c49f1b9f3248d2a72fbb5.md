@@ -18,3 +18,4 @@ The cache-adjusted gate retry has passed workspace/no_std tests and is repeating
 Writable cache settings resolved the environment failure: Go staticcheck and golangci-lint passed with zero issues. The gate is now running Go race tests and remaining binding checks.
 Go race tests and benchmark smoke runs passed; Go cross builds are still running. No further code changes are needed, and I am waiting for the required full gate result.
 - 2026-12-03T15:41:50Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: docs/worker-notes/demand-aecb8d8b8c4c49f1b9f3248d2a72fbb5.md, tests/batch.rs.
+Python binding lint/format and all 190 existing tests passed. Perl syntax, documentation, critic, and formatting checks passed; Perl fixture replay is the remaining gate step.
