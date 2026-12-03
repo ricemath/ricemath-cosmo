@@ -3,8 +3,8 @@ use ricemath_cosmo::*;
 
 // Found with 100 times the cases (additivity, seed 0x41ac872e6b9503df, case 44238): the
 // one-interval comoving distance differs from the sum of two parts by 3.5e-11 relative, more
-// than the 2*(2^-39+eps) bound of the property. The bound here is the accuracy the rule
-// shows today, not the target.
+// than the 2*(2^-39+eps) bound of the property. The full interval was accepted because the
+// rule on it and the rule on its halves carried nearly the same error.
 #[test]
 fn split_comoving_distance_case_44238() {
     let de = DarkEnergy::W0Wa {
@@ -23,7 +23,7 @@ fn split_comoving_distance_case_44238() {
     let whole = comoving_distance(&c, z).unwrap();
     let parts = comoving_distance(&c, z1).unwrap() + comoving_distance_between(&c, z1, z).unwrap();
     assert!(
-        (whole - parts).abs() <= 1e-10 * whole,
+        (whole - parts).abs() <= 2.0 * (2.0_f64.powi(-39) + f64::EPSILON) * whole,
         "{whole:e} {parts:e}"
     );
 }
