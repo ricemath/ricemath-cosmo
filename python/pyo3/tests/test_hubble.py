@@ -37,30 +37,20 @@ def from_bits(encoded: str) -> float:
     return struct.unpack("<d", int(encoded, 16).to_bytes(8, "little"))[0]
 
 
-def build(package: ModuleType, fields: tuple[str, ...]) -> object:
-    """Build a model of one package from the nine transcript inputs."""
+def outcome(
+    package: ModuleType, fields: tuple[str, ...], name: str, z: float
+) -> tuple[object, ...]:
+    """Build the model and run one function: result bits, or error class and input name."""
     kind, dark, h0, om0, ode0, t_cmb0, n_eff, w0, wa = map(from_bits, fields)
     energy = (package.Lambda(), package.ConstantW(w0), package.W0Wa(w0, wa))[int(dark)]
-    if kind == 0:
-        return package.Cosmology.flat(h0, om0, energy, t_cmb0, n_eff)
-    return package.Cosmology.curved(h0, om0, ode0, energy, t_cmb0, n_eff)
-
-
-def run(package: ModuleType, model: object, name: str, z: float) -> tuple[object, ...]:
-    """Return the result bits, or the error class name and input name."""
     try:
-        value = getattr(package, name)(model, z)
+        if kind == 0:
+            model = package.Cosmology.flat(h0, om0, energy, t_cmb0, n_eff)
+        else:
+            model = package.Cosmology.curved(h0, om0, ode0, energy, t_cmb0, n_eff)
+        return (struct.pack("<d", getattr(package, name)(model, z)),)
     except package.CosmoError as error:
         return (type(error).__name__, error.name)
-    return (struct.pack("<d", value),)
-
-
-def attempt(package: ModuleType, fields: tuple[str, ...]) -> object:
-    """Build a model, returning the error when it is invalid."""
-    try:
-        return build(package, fields)
-    except package.CosmoError as error:
-        return error
 
 
 def test_transcript_equals_ctypes() -> None:
@@ -71,19 +61,11 @@ def test_transcript_equals_ctypes() -> None:
         fields = line.split("\t")
         if fields[0] != "R" or fields[2] not in FUNCTIONS:
             continue
-        precision, function, arguments = fields[1], fields[2], fields[4].split(",")
-        name = function + ("_f32" if precision == "f32" else "")
+        arguments = fields[4].split(",")
+        name = fields[2] + ("_f32" if fields[1] == "f32" else "")
+        z = from_bits(arguments[9])
         inputs = tuple(arguments[:9])
-        models = (attempt(rc, inputs), attempt(rp, inputs))
-        if isinstance(models[0], rc.CosmoError):
-            assert isinstance(models[1], rp.CosmoError)
-            assert (type(models[0]).__name__, models[0].name) == (
-                type(models[1]).__name__,
-                models[1].name,
-            )
-        else:
-            z = from_bits(arguments[9])
-            assert run(rc, models[0], name, z) == run(rp, models[1], name, z), line
+        assert outcome(rc, inputs, name, z) == outcome(rp, inputs, name, z), line
         count += 1
     assert count
 
