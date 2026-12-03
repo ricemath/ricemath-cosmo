@@ -10,6 +10,22 @@ class LibraryNotFoundError(OSError):
     """The configured and repository library locations could not be loaded."""
 
 
+class ErrorDetail(ct.Structure):
+    """Caller-owned error details shared by both native precisions."""
+
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
+
+
 PARAM_NAMES = ["h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"]
 VALUE_NAMES = ["h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0"]
 PARAMS = {}
@@ -70,6 +86,7 @@ def load() -> ct.CDLL:
                 ct.POINTER(PARAMS[suffix]),
                 *([scalar] * (len(arguments) - 2)),
                 ct.POINTER(output),
+                ct.POINTER(ErrorDetail),
             ]
             function.restype = ct.c_int32
     for name, arguments, result in (
