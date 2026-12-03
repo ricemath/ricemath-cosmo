@@ -333,9 +333,52 @@ mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
 
+    fn dirty_detail() -> RmCosmoErrorDetail {
+        RmCosmoErrorDetail { code: -1, set: u32::MAX, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+
+    fn check_text(bytes: &[c_char], text: &str) {
+        assert!(bytes.iter().take(text.len()).copied().eq(text.bytes().map(|b| c_char::from_ne_bytes([b]))));
+        assert!(bytes.iter().skip(text.len()).all(|&b| b == 0));
+    }
+
+    fn check_detail(d: &RmCosmoErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+        assert_eq!((d.expected_value, d.found_value), (0.0, 0.0));
+        check_text(&d.field, field);
+        check_text(&d.reason, reason);
+    }
+
+    #[test]
+    fn convergence_and_text_boundaries() {
+        let reason = "the inverse solver reached 200 refinement steps";
+        check_detail(&fault_of(&Error::NoConvergence { reason }, &["params", "value", "out"]).detail(), 3, "", reason);
+        for (text, want) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            check_detail(&Fault { code: 1, field: text, reason: text }.detail(), 1, want, text);
+        }
+    }
+
+    #[test]
+    fn panic_detail() {
+        let mut out = -123.0;
+        let mut d = dirty_detail();
+        // SAFETY: params and out refer to separate live values.
+        let result = unsafe { call(&0, &mut out, &["params", "out"], |_| panic!("test panic")) };
+        // SAFETY: detail refers to a live local value.
+        assert_eq!(unsafe { finish(result, &mut d) }, 5);
+        check_detail(&d, 5, "", "the library had an internal error");
+        assert_eq!(out, -123.0);
+    }
+
     macro_rules! precision_tests {
         ($module:ident $t:ident: $model:ident $e:ident $inv:ident $h:ident $dc:ident $dl:ident
-         $da:ident $age:ident) => {
+         $da:ident $age:ident $between:ident $modulus:ident) => {
             mod $module {
                 use super::*;
 
@@ -369,6 +412,61 @@ mod tests {
                     // SAFETY: both pointers are to local values.
                     let status = unsafe { f(&p, z, &mut out) };
                     (status, out)
+                }
+
+                #[test]
+                fn detail_layout() {
+                    assert_eq!(size_of::<RmCosmoErrorDetail>(), 208);
+                    assert_eq!([
+                        offset_of!(RmCosmoErrorDetail, code), offset_of!(RmCosmoErrorDetail, set),
+                        offset_of!(RmCosmoErrorDetail, expected), offset_of!(RmCosmoErrorDetail, found),
+                        offset_of!(RmCosmoErrorDetail, index), offset_of!(RmCosmoErrorDetail, expected_value),
+                        offset_of!(RmCosmoErrorDetail, found_value), offset_of!(RmCosmoErrorDetail, field),
+                        offset_of!(RmCosmoErrorDetail, reason),
+                    ], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+                }
+
+                #[test]
+                fn details_preserve_output_and_clear_on_success() {
+                    for (export, p, z, code, field, reason) in [
+                        ($age, RmCosmoParams { h0: -70.0, ..P }, 1.0, 257, "h0", "must be finite and greater than 0"),
+                        ($age, RmCosmoParams { kind: 9, ..P }, 1.0, 257, "kind", "must be 0 (flat) or 1 (curved)"),
+                        ($age, P, -1.0, 513, "z", "must be finite and at least 0"),
+                        ($modulus, P, 0.0, 2, "", "the luminosity distance is not greater than 0"),
+                    ] {
+                        let mut d = dirty_detail();
+                        let mut out = -123.0;
+                        // SAFETY: all pointers refer to separate local values.
+                        assert_eq!(unsafe { export(&p, z, &mut out, &mut d) }, code);
+                        check_detail(&d, code, field, reason);
+                        assert_eq!(out, -123.0);
+                        // SAFETY: params and out are live; a null detail is supported.
+                        assert_eq!(unsafe { export(&p, z, &mut out, core::ptr::null_mut()) }, code);
+                        assert_eq!(out, -123.0);
+                        // SAFETY: all pointers refer to separate local values.
+                        assert_eq!(unsafe { $age(&P, 1.0, &mut out, &mut d) }, 0);
+                        check_detail(&d, 0, "", "");
+                    }
+                }
+
+                #[test]
+                fn pointer_and_between_details() {
+                    let mut out = -123.0;
+                    let mut d = dirty_detail();
+                    // SAFETY: params and detail are live; a null output is supported.
+                    assert_eq!(unsafe { $age(&P, 1.0, core::ptr::null_mut(), &mut d) }, 772);
+                    check_detail(&d, 772, "out", "the pointer is null");
+                    d = dirty_detail();
+                    // SAFETY: out and detail are live; a null params is supported.
+                    assert_eq!(unsafe { $age(core::ptr::null(), 1.0, &mut out, &mut d) }, 260);
+                    check_detail(&d, 260, "params", "the pointer is null");
+                    d = dirty_detail();
+                    // SAFETY: all pointers refer to separate local values.
+                    assert_eq!(unsafe { $between(&P, 2.0, 1.0, &mut out, &mut d) }, 769);
+                    check_detail(&d, 769, "z2", "must be at least z1");
+                    // SAFETY: params and out are live; a null detail is supported.
+                    assert_eq!(unsafe { $between(&P, 2.0, 1.0, &mut out, core::ptr::null_mut()) }, 769);
+                    assert_eq!(out, -123.0);
                 }
 
                 #[test]
@@ -503,10 +601,11 @@ mod tests {
 
     precision_tests!(double f64: rm_cosmo_model rm_cosmo_e_function rm_cosmo_inv_e_function
         rm_cosmo_hubble_parameter rm_cosmo_comoving_distance rm_cosmo_luminosity_distance
-        rm_cosmo_angular_diameter_distance rm_cosmo_age);
+        rm_cosmo_angular_diameter_distance rm_cosmo_age rm_cosmo_comoving_distance_between rm_cosmo_distance_modulus);
     precision_tests!(single f32: rm_cosmo_model_f32 rm_cosmo_e_function_f32
         rm_cosmo_inv_e_function_f32 rm_cosmo_hubble_parameter_f32 rm_cosmo_comoving_distance_f32
-        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32 rm_cosmo_age_f32);
+        rm_cosmo_luminosity_distance_f32 rm_cosmo_angular_diameter_distance_f32 rm_cosmo_age_f32
+        rm_cosmo_comoving_distance_between_f32 rm_cosmo_distance_modulus_f32);
 
     macro_rules! remaining_tests {
         ($module:ident $t:ident;
