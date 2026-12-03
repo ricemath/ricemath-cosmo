@@ -9,3 +9,4 @@ AST verification passes using the system git read command: 28 definitions before
 Focused Perl gate regression passes: previous syntax block fails on 10-replay.t without FFI, revised block exits zero with the explicit missing-dependency skip. Public Rust/C/TypeScript API files remain unchanged; host no_std and Clippy checks passed in the gate.
 Full gate reached Go lint after passing C checks and 17,452 equal-bit Wasm fixture rows, then Staticcheck could not write its read-only home cache. Retry the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable target/.
 Gate retry continues with writable lint caches; no source or fixture changes since the successful focused checks.
+Retry has passed lint, host fixture tests and no_std tests again. Diff whitespace validation passes; remaining work is completion of the gate with writable caches.
