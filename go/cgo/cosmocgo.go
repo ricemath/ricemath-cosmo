@@ -6,6 +6,12 @@ package cosmocgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm
 #include "ricemath_cosmo.h"
+typedef int32_t (*model_fn)(const rm_cosmo_params *, double *, rm_cosmo_error_detail *);
+typedef int32_t (*unary_fn)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *);
+typedef int32_t (*between_fn)(const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *);
+static int32_t call_model(model_fn f, const rm_cosmo_params *p, double *out, rm_cosmo_error_detail *d) { return f(p, out, d); }
+static int32_t call_unary(unary_fn f, const rm_cosmo_params *p, double z, double *out, rm_cosmo_error_detail *d) { return f(p, z, out, d); }
+static int32_t call_between(between_fn f, const rm_cosmo_params *p, double z1, double z2, double *out, rm_cosmo_error_detail *d) { return f(p, z1, z2, out, d); }
 */
 import "C"
 
@@ -59,223 +65,178 @@ func evaluate(p C.rm_cosmo_params, f func(*C.rm_cosmo_params, *C.double, *C.rm_c
 	}
 }
 
-func age(p C.rm_cosmo_params, z float64) (float64, error) {
+// The adapters keep function pointer conversions at the C boundary.
+func unary(p C.rm_cosmo_params, z float64, f C.unary_fn) (float64, error) {
 	return evaluate(p, func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_age(p, C.double(z), out, detail)
+		return C.call_unary(f, p, C.double(z), out, detail)
 	})
 }
 
-// EFunction returns the float64 Rust result; units and domains match cosmo.EFunction.
+func modelOnly(c *cosmo.Cosmology[float64], f C.model_fn) (float64, error) {
+	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
+		return C.call_model(f, p, out, detail)
+	})
+}
+
+func between(c *cosmo.Cosmology[float64], z1, z2 float64, f C.between_fn) (float64, error) {
+	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
+		return C.call_between(f, p, C.double(z1), C.double(z2), out, detail)
+	})
+}
+
+func age(p C.rm_cosmo_params, z float64) (float64, error) {
+	return unary(p, z, C.unary_fn(C.rm_cosmo_age))
+}
+
+// EFunction returns the Rust float64 result; units and domains match cosmo.EFunction.
 func EFunction(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_e_function(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_e_function))
 }
 
-// InvEFunction returns the float64 Rust result; units and domains match cosmo.InvEFunction.
+// InvEFunction returns the Rust float64 result; units and domains match cosmo.InvEFunction.
 func InvEFunction(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_inv_e_function(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_inv_e_function))
 }
 
-// HubbleParameter returns the float64 Rust result; units and domains match cosmo.HubbleParameter.
+// HubbleParameter returns the Rust float64 result; units and domains match cosmo.HubbleParameter.
 func HubbleParameter(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_hubble_parameter(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_hubble_parameter))
 }
 
-// CriticalDensity returns the float64 Rust result; units and domains match cosmo.CriticalDensity.
+// CriticalDensity returns the Rust float64 result; units and domains match cosmo.CriticalDensity.
 func CriticalDensity(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_critical_density(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_critical_density))
 }
 
-// DarkEnergyDensityScale returns the float64 Rust result; units and domains match cosmo.DarkEnergyDensityScale.
+// DarkEnergyDensityScale returns the Rust float64 result; units and domains match cosmo.DarkEnergyDensityScale.
 func DarkEnergyDensityScale(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_dark_energy_density_scale(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_dark_energy_density_scale))
 }
 
-// DarkEnergyW returns the float64 Rust result; units and domains match cosmo.DarkEnergyW.
+// DarkEnergyW returns the Rust float64 result; units and domains match cosmo.DarkEnergyW.
 func DarkEnergyW(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_dark_energy_w(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_dark_energy_w))
 }
 
-// OmegaCurvature returns the float64 Rust result; units and domains match cosmo.OmegaCurvature.
+// OmegaCurvature returns the Rust float64 result; units and domains match cosmo.OmegaCurvature.
 func OmegaCurvature(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_omega_curvature(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_omega_curvature))
 }
 
-// OmegaDarkEnergy returns the float64 Rust result; units and domains match cosmo.OmegaDarkEnergy.
+// OmegaDarkEnergy returns the Rust float64 result; units and domains match cosmo.OmegaDarkEnergy.
 func OmegaDarkEnergy(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_omega_dark_energy(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_omega_dark_energy))
 }
 
-// OmegaMatter returns the float64 Rust result; units and domains match cosmo.OmegaMatter.
+// OmegaMatter returns the Rust float64 result; units and domains match cosmo.OmegaMatter.
 func OmegaMatter(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_omega_matter(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_omega_matter))
 }
 
-// OmegaNeutrino returns the float64 Rust result; units and domains match cosmo.OmegaNeutrino.
+// OmegaNeutrino returns the Rust float64 result; units and domains match cosmo.OmegaNeutrino.
 func OmegaNeutrino(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_omega_neutrino(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_omega_neutrino))
 }
 
-// OmegaPhoton returns the float64 Rust result; units and domains match cosmo.OmegaPhoton.
+// OmegaPhoton returns the Rust float64 result; units and domains match cosmo.OmegaPhoton.
 func OmegaPhoton(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_omega_photon(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_omega_photon))
 }
 
-// AngularDiameterDistance returns the float64 Rust result; units and domains match cosmo.AngularDiameterDistance.
+// AngularDiameterDistance returns the Rust float64 result; units and domains match cosmo.AngularDiameterDistance.
 func AngularDiameterDistance(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_angular_diameter_distance(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_angular_diameter_distance))
 }
 
-// ComovingDistance returns the float64 Rust result; units and domains match cosmo.ComovingDistance.
+// ComovingDistance returns the Rust float64 result; units and domains match cosmo.ComovingDistance.
 func ComovingDistance(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_comoving_distance(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_comoving_distance))
 }
 
-// LuminosityDistance returns the float64 Rust result; units and domains match cosmo.LuminosityDistance.
+// LuminosityDistance returns the Rust float64 result; units and domains match cosmo.LuminosityDistance.
 func LuminosityDistance(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_luminosity_distance(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_luminosity_distance))
 }
 
-// AngularDiameterDistanceBetween returns the float64 Rust result; units and domains match cosmo.AngularDiameterDistanceBetween.
+// AngularDiameterDistanceBetween returns the Rust float64 result; units and domains match cosmo.AngularDiameterDistanceBetween.
 func AngularDiameterDistanceBetween(c *cosmo.Cosmology[float64], z1, z2 float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_angular_diameter_distance_between(p, C.double(z1), C.double(z2), out, detail)
-	})
+	return between(c, z1, z2, C.between_fn(C.rm_cosmo_angular_diameter_distance_between))
 }
 
-// ComovingDistanceBetween returns the float64 Rust result; units and domains match cosmo.ComovingDistanceBetween.
+// ComovingDistanceBetween returns the Rust float64 result; units and domains match cosmo.ComovingDistanceBetween.
 func ComovingDistanceBetween(c *cosmo.Cosmology[float64], z1, z2 float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_comoving_distance_between(p, C.double(z1), C.double(z2), out, detail)
-	})
+	return between(c, z1, z2, C.between_fn(C.rm_cosmo_comoving_distance_between))
 }
 
-// HubbleDistance returns the float64 Rust result; units and domains match cosmo.HubbleDistance.
+// HubbleDistance returns the Rust float64 result; units and domains match cosmo.HubbleDistance.
 func HubbleDistance(c *cosmo.Cosmology[float64]) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_hubble_distance(p, out, detail)
-	})
+	return modelOnly(c, C.model_fn(C.rm_cosmo_hubble_distance))
 }
 
-// TransverseComovingDistance returns the float64 Rust result; units and domains match cosmo.TransverseComovingDistance.
+// TransverseComovingDistance returns the Rust float64 result; units and domains match cosmo.TransverseComovingDistance.
 func TransverseComovingDistance(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_transverse_comoving_distance(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_transverse_comoving_distance))
 }
 
-// Age returns the float64 Rust result; units and domains match cosmo.Age.
-func Age(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return age(params(c), z)
-}
+// Age returns the Rust float64 result; units and domains match cosmo.Age.
+func Age(c *cosmo.Cosmology[float64], z float64) (float64, error) { return age(params(c), z) }
 
-// HubbleTime returns the float64 Rust result; units and domains match cosmo.HubbleTime.
+// HubbleTime returns the Rust float64 result; units and domains match cosmo.HubbleTime.
 func HubbleTime(c *cosmo.Cosmology[float64]) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_hubble_time(p, out, detail)
-	})
+	return modelOnly(c, C.model_fn(C.rm_cosmo_hubble_time))
 }
 
-// LookbackTime returns the float64 Rust result; units and domains match cosmo.LookbackTime.
+// LookbackTime returns the Rust float64 result; units and domains match cosmo.LookbackTime.
 func LookbackTime(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_lookback_time(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_lookback_time))
 }
 
-// ComovingKpcPerArcmin returns the float64 Rust result; units and domains match cosmo.ComovingKpcPerArcmin.
+// ComovingKpcPerArcmin returns the Rust float64 result; units and domains match cosmo.ComovingKpcPerArcmin.
 func ComovingKpcPerArcmin(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_comoving_kpc_per_arcmin(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_comoving_kpc_per_arcmin))
 }
 
-// DistanceModulus returns the float64 Rust result; units and domains match cosmo.DistanceModulus.
+// DistanceModulus returns the Rust float64 result; units and domains match cosmo.DistanceModulus.
 func DistanceModulus(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_distance_modulus(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_distance_modulus))
 }
 
-// ProperKpcPerArcmin returns the float64 Rust result; units and domains match cosmo.ProperKpcPerArcmin.
+// ProperKpcPerArcmin returns the Rust float64 result; units and domains match cosmo.ProperKpcPerArcmin.
 func ProperKpcPerArcmin(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_proper_kpc_per_arcmin(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_proper_kpc_per_arcmin))
 }
 
-// ComovingVolume returns the float64 Rust result; units and domains match cosmo.ComovingVolume.
+// ComovingVolume returns the Rust float64 result; units and domains match cosmo.ComovingVolume.
 func ComovingVolume(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_comoving_volume(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_comoving_volume))
 }
 
-// DifferentialComovingVolume returns the float64 Rust result; units and domains match cosmo.DifferentialComovingVolume.
+// DifferentialComovingVolume returns the Rust float64 result; units and domains match cosmo.DifferentialComovingVolume.
 func DifferentialComovingVolume(c *cosmo.Cosmology[float64], z float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_differential_comoving_volume(p, C.double(z), out, detail)
-	})
+	return unary(params(c), z, C.unary_fn(C.rm_cosmo_differential_comoving_volume))
 }
 
-// RedshiftAtComovingDistance returns the float64 Rust result; units and domains match cosmo.RedshiftAtComovingDistance.
+// RedshiftAtComovingDistance returns the Rust float64 result; units and domains match cosmo.RedshiftAtComovingDistance.
 func RedshiftAtComovingDistance(c *cosmo.Cosmology[float64], value float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_redshift_at_comoving_distance(p, C.double(value), out, detail)
-	})
+	return unary(params(c), value, C.unary_fn(C.rm_cosmo_redshift_at_comoving_distance))
 }
 
-// RedshiftAtLuminosityDistance returns the float64 Rust result; units and domains match cosmo.RedshiftAtLuminosityDistance.
+// RedshiftAtLuminosityDistance returns the Rust float64 result; units and domains match cosmo.RedshiftAtLuminosityDistance.
 func RedshiftAtLuminosityDistance(c *cosmo.Cosmology[float64], value float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_redshift_at_luminosity_distance(p, C.double(value), out, detail)
-	})
+	return unary(params(c), value, C.unary_fn(C.rm_cosmo_redshift_at_luminosity_distance))
 }
 
-// RedshiftAtDistanceModulus returns the float64 Rust result; units and domains match cosmo.RedshiftAtDistanceModulus.
+// RedshiftAtDistanceModulus returns the Rust float64 result; units and domains match cosmo.RedshiftAtDistanceModulus.
 func RedshiftAtDistanceModulus(c *cosmo.Cosmology[float64], value float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_redshift_at_distance_modulus(p, C.double(value), out, detail)
-	})
+	return unary(params(c), value, C.unary_fn(C.rm_cosmo_redshift_at_distance_modulus))
 }
 
-// RedshiftAtLookbackTime returns the float64 Rust result; units and domains match cosmo.RedshiftAtLookbackTime.
+// RedshiftAtLookbackTime returns the Rust float64 result; units and domains match cosmo.RedshiftAtLookbackTime.
 func RedshiftAtLookbackTime(c *cosmo.Cosmology[float64], value float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_redshift_at_lookback_time(p, C.double(value), out, detail)
-	})
+	return unary(params(c), value, C.unary_fn(C.rm_cosmo_redshift_at_lookback_time))
 }
 
-// RedshiftAtAge returns the float64 Rust result; units and domains match cosmo.RedshiftAtAge.
+// RedshiftAtAge returns the Rust float64 result; units and domains match cosmo.RedshiftAtAge.
 func RedshiftAtAge(c *cosmo.Cosmology[float64], value float64) (float64, error) {
-	return evaluate(params(c), func(p *C.rm_cosmo_params, out *C.double, detail *C.rm_cosmo_error_detail) C.int32_t {
-		return C.rm_cosmo_redshift_at_age(p, C.double(value), out, detail)
-	})
+	return unary(params(c), value, C.unary_fn(C.rm_cosmo_redshift_at_age))
 }
