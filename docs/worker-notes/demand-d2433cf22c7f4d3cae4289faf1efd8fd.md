@@ -1,4 +1,0 @@
-- ruff check on tools/oracle/gen_fixtures.py is already clean; the lint work was done earlier.
-- Review finding: gate exited 2 because perl -c loaded FFI::Platypus, which this machine lacks.
-- Fix: tools/gate.sh now prints SKIPPED for Perl files that need FFI::Platypus when it is missing, like the existing Test2::V0 skip.
-- Result: tools/gate.sh ends with GATE GREEN.
