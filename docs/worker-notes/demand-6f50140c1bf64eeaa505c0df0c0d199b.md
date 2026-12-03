@@ -1,3 +1,4 @@
 - Plan: add python/pyo3 package (Cargo.toml, errors/model/functions/lib, stub, tests), root exclude line, one gate step.
 - All six functions already have C exports, so no capi edit is needed.
 - Next: write sources, generate the lock offline, build, then run the gate.
+- 2026-12-03T12:00:11Z launcher: no commit for 60 s; 282 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-6f50140c1bf64eeaa505c0df0c0d199b.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/py.typed, python/pyo3/ricemath_cosmo_pyo3.pyi, python/pyo3/src/errors.rs, python/pyo3/src/functions.rs, python/pyo3/src/lib.rs, python/pyo3/src/model.rs, python/pyo3/tests/test_hubble.py, python/pyo3/tests/test_package.py.
