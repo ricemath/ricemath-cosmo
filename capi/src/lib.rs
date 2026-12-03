@@ -45,6 +45,81 @@ pub const RM_COSMO_PANIC: i32 = 5;
 /// Status: an error variant that this version does not know.
 pub const RM_COSMO_UNKNOWN_ERROR: i32 = 6;
 
+/// Detail flag: the expected integer is present.
+pub const RM_COSMO_DETAIL_EXPECTED: u32 = 1;
+/// Detail flag: the found integer is present.
+pub const RM_COSMO_DETAIL_FOUND: u32 = 2;
+/// Detail flag: the index is present.
+pub const RM_COSMO_DETAIL_INDEX: u32 = 4;
+/// Detail flag: the expected floating value is present.
+pub const RM_COSMO_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Detail flag: the found floating value is present.
+pub const RM_COSMO_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error details, shared by both precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCosmoErrorDetail {
+    /// The complete status code, or zero on success.
+    pub code: i32,
+    /// Flags for numeric fields; currently always zero.
+    pub set: u32,
+    /// The expected integer, when its flag is set.
+    pub expected: u64,
+    /// The found integer, when its flag is set.
+    pub found: u64,
+    /// The affected index, when its flag is set.
+    pub index: u64,
+    /// The expected floating value, when its flag is set.
+    pub expected_value: f64,
+    /// The found floating value, when its flag is set.
+    pub found_value: f64,
+    /// The original core field name, as zero-terminated UTF-8.
+    pub field: [c_char; 32],
+    /// The reason, as zero-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+
+impl RmCosmoErrorDetail {
+    const ZERO: Self = Self { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
+}
+
+/// A small error record used before writing caller-owned details.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+impl Fault {
+    /// Makes a fully initialized detail, truncating text at UTF-8 boundaries.
+    pub fn detail(&self) -> RmCosmoErrorDetail {
+        fn copy(text: &str, target: &mut [c_char]) {
+            let length = text.char_indices().map(|(i, c)| i + c.len_utf8())
+                .take_while(|&end| end < target.len()).last().unwrap_or(0);
+            for (dst, byte) in target.iter_mut().zip(text.bytes().take(length)) {
+                *dst = c_char::from_ne_bytes([byte]);
+            }
+        }
+        let mut d = RmCosmoErrorDetail { code: self.code, ..RmCosmoErrorDetail::ZERO };
+        copy(self.field, &mut d.field);
+        copy(self.reason, &mut d.reason);
+        d
+    }
+}
+
+/// Preserves the core field and reason alongside its C argument status code.
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault { code: error_code(error_status(e), field, inputs), field, reason }
+}
+
 /// Model kind: flat.
 pub const RM_COSMO_KIND_FLAT: i32 = 0;
 /// Model kind: curved, with a given `ode0`.
@@ -184,12 +259,12 @@ unsafe fn call<P: Copy, O>(
     out: *mut O,
     arguments: &[&str],
     f: impl FnOnce(&P) -> Result<O, Error>,
-) -> i32 {
+) -> Result<(), Fault> {
     if params.is_null() {
-        return error_code(RM_COSMO_NULL_POINTER, "params", arguments);
+        return Err(Fault { code: error_code(RM_COSMO_NULL_POINTER, "params", arguments), field: "params", reason: "the pointer is null" });
     }
     if out.is_null() {
-        return error_code(RM_COSMO_NULL_POINTER, "out", arguments);
+        return Err(Fault { code: error_code(RM_COSMO_NULL_POINTER, "out", arguments), field: "out", reason: "the pointer is null" });
     }
     // SAFETY: `params` is not null, and the caller gives a pointer that is valid for a read.
     let p = unsafe { params.read() };
@@ -197,17 +272,28 @@ unsafe fn call<P: Copy, O>(
         Ok(Ok(v)) => {
             // SAFETY: `out` is not null, and the caller gives a pointer valid for a write.
             unsafe { out.write(v) };
-            RM_COSMO_OK
+            Ok(())
         }
-        Ok(Err(e)) => {
-            let name = match &e {
-                Error::InvalidInput { name, .. } => *name,
-                _ => "",
-            };
-            error_code(error_status(&e), name, arguments)
-        }
-        Err(_) => RM_COSMO_PANIC,
+        Ok(Err(e)) => Err(fault_of(&e, arguments)),
+        Err(_) => Err(Fault { code: RM_COSMO_PANIC, field: "", reason: "the library had an internal error" }),
     }
+}
+
+/// Writes the whole detail after the protected core call, then returns its code.
+///
+/// # Safety
+///
+/// `detail` is null or aligned and valid for one nonoverlapping struct write.
+unsafe fn finish(result: Result<(), Fault>, detail: *mut RmCosmoErrorDetail) -> i32 {
+    if !detail.is_null() {
+        let value = match &result {
+            Ok(()) => RmCosmoErrorDetail::ZERO,
+            Err(fault) => fault.detail(),
+        };
+        // SAFETY: the caller supplies a valid aligned detail pointer, checked non-null.
+        unsafe { detail.write(value) };
+    }
+    result.map_or_else(|fault| fault.code, |()| RM_COSMO_OK)
 }
 
 /// The output type of a function that gives one number.
@@ -238,14 +324,19 @@ macro_rules! export {
         /// # Safety
         ///
         /// `params` is null or valid for a read; `out` is null or valid for a write.
+        /// `detail` is null, or aligned and valid for a write of one struct, and does
+        /// not overlap another argument (not checked). Use one struct per call in progress.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
             params: *const RmCosmoParams<$t>,
             $($arg: $t,)*
             out: *mut $out<$t>,
+            detail: *mut RmCosmoErrorDetail,
         ) -> i32 {
             // SAFETY: the caller's contract for both pointers is that of `call`.
-            unsafe { call(params, out, &["params", $(stringify!($arg),)* "out"], |p| ($core)(&build(p)?, $($arg),*)) }
+            let result = unsafe { call(params, out, &["params", $(stringify!($arg),)* "out"], |p| ($core)(&build(p)?, $($arg),*)) };
+            // SAFETY: the caller supplies the detail pointer required by `finish`.
+            unsafe { finish(result, detail) }
         }
     };
 }
