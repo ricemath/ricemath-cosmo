@@ -26,7 +26,7 @@
     )
 )]
 
-use std::cmp::Ordering;
+use core::cmp::Ordering;
 use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
@@ -401,17 +401,17 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
     let mut last: HashMap<&str, (f64, f64)> = HashMap::new();
     for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
         assert!(
-            r[c.z] != "-" && r[c.z2] == "-",
+            fld(r, c.z) != "-" && fld(r, c.z2) == "-",
             "{function} is not a function of one redshift"
         );
-        let m = by_id[r[c.model].as_str()];
-        let z = T::from_f64(num(&r[c.z]));
-        let at = format!("{} {function} {} z={}", t.name, m.id, r[c.z]);
+        let m = by_id[fld(r, c.model)];
+        let z = T::from_f64(num(fld(r, c.z)));
+        let at = format!("{} {function} {} z={}", t.name, m.id, fld(r, c.z));
         let got = f(&m.id, &m.cosmology, z);
         let Some((y, bound)) = check_row(&at, r, &c, got, &mut report, &mut failures) else {
             continue;
         };
-        let direction = r[c.mono].as_str();
+        let direction = fld(r, c.mono);
         if direction != "-" {
             if let Some(&(py, pb)) = last.get(m.id.as_str()) {
                 report.mono_steps += 1;
@@ -425,7 +425,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
         if let Some((twin, band)) = &m.twin {
             let tm = by_id[twin.as_str()];
             let yt = f(&tm.id, &tm.cosmology, z).map(Float::to_f64);
-            let scale = band * num(&r[c.scale]);
+            let scale = band * num(fld(r, c.scale));
             check_twin(&at, y, yt, scale, bound, &mut report, &mut failures);
         }
     }
@@ -460,10 +460,10 @@ pub(crate) fn replay_model_only<T: Float, F: Fn(&str, &Cosmology<T>) -> T>(
     let mut failures = Vec::new();
     for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
         assert!(
-            r[c.z] == "-" && r[c.z2] == "-",
+            fld(r, c.z) == "-" && fld(r, c.z2) == "-",
             "{function} is not a function of the model only"
         );
-        let m = by_id[r[c.model].as_str()];
+        let m = by_id[fld(r, c.model)];
         let at = format!("{} {function} {}", t.name, m.id);
         let got = Ok(f(&m.id, &m.cosmology));
         check_row(&at, r, &c, got, &mut report, &mut failures);
@@ -493,14 +493,20 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
     let mut failures = Vec::new();
     for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
         assert!(
-            r[c.z] != "-" && r[c.z2] != "-",
+            fld(r, c.z) != "-" && fld(r, c.z2) != "-",
             "{function} is not a function of two redshifts"
         );
-        let m = by_id[r[c.model].as_str()];
-        let (z1, z2) = (T::from_f64(num(&r[c.z])), T::from_f64(num(&r[c.z2])));
+        let m = by_id[fld(r, c.model)];
+        let (z1, z2) = (
+            T::from_f64(num(fld(r, c.z))),
+            T::from_f64(num(fld(r, c.z2))),
+        );
         let at = format!(
             "{} {function} {} z1={} z2={}",
-            t.name, m.id, r[c.z], r[c.z2]
+            t.name,
+            m.id,
+            fld(r, c.z),
+            fld(r, c.z2)
         );
         let got = f(&m.id, &m.cosmology, z1, z2);
         let Some((y, bound)) = check_row(&at, r, &c, got, &mut report, &mut failures) else {
@@ -509,7 +515,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
         if let Some((twin, band)) = &m.twin {
             let tm = by_id[twin.as_str()];
             let yt = f(&tm.id, &tm.cosmology, z1, z2).map(Float::to_f64);
-            let scale = band * num(&r[c.scale]);
+            let scale = band * num(fld(r, c.scale));
             check_twin(&at, y, yt, scale, bound, &mut report, &mut failures);
         }
     }
@@ -555,15 +561,15 @@ pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut used: Vec<&str> = Vec::new();
-    for r in t.rows.iter().filter(|r| r[cf] == function) {
-        let m = by_id[r[cm].as_str()];
+    for r in t.rows.iter().filter(|r| fld(r, cf) == function) {
+        let m = by_id[fld(r, cm)];
         if !used.contains(&m.id.as_str()) {
             used.push(m.id.as_str());
         }
-        let at = format!("{} {function} {} value={}", t.name, m.id, r[cv]);
+        let at = format!("{} {function} {} value={}", t.name, m.id, fld(r, cv));
         report.rows += 1;
-        let got = f(&m.id, &m.cosmology, T::from_f64(num(&r[cv])));
-        let Some(z) = opt(&r[cz]) else {
+        let got = f(&m.id, &m.cosmology, T::from_f64(num(fld(r, cv))));
+        let Some(z) = opt(fld(r, cz)) else {
             report.error_rows += 1;
             if !matches!(got, Err(Error::NoValue { .. })) {
                 failures.push(format!("{at}: expected NoValue, got {got:?}"));
@@ -572,8 +578,8 @@ pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T
         };
         match got {
             Ok(y) => {
-                let unit = eps::<T>() * num(&r[cs]);
-                let (y, bound) = (y.to_f64(), num(&r[ck]) * unit);
+                let unit = eps::<T>() * num(fld(r, cs));
+                let (y, bound) = (y.to_f64(), num(fld(r, ck)) * unit);
                 if unit > 0.0 {
                     report.worst = report.worst.max((y - z).abs() / unit);
                 }
