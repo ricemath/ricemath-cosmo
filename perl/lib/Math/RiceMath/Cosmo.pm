@@ -29,6 +29,25 @@ my @table = (
     [ redshift_at_comoving_distance   => 'rm_cosmo_redshift_at_comoving_distance',   ['value'] ],
     [ redshift_at_luminosity_distance => 'rm_cosmo_redshift_at_luminosity_distance', ['value'] ],
     [ redshift_at_distance_modulus    => 'rm_cosmo_redshift_at_distance_modulus',    ['value'] ],
+    [ distance_modulus                => 'rm_cosmo_distance_modulus',                ['z'] ],
+    [ proper_kpc_per_arcmin           => 'rm_cosmo_proper_kpc_per_arcmin',           ['z'] ],
+    [ comoving_kpc_per_arcmin         => 'rm_cosmo_comoving_kpc_per_arcmin',         ['z'] ],
+    [ hubble_time                     => 'rm_cosmo_hubble_time',                     [] ],
+    [ lookback_time                   => 'rm_cosmo_lookback_time',                   ['z'] ],
+    [ age                             => 'rm_cosmo_age',                             ['z'] ],
+    [ redshift_at_lookback_time       => 'rm_cosmo_redshift_at_lookback_time',       ['value'] ],
+    [ redshift_at_age                 => 'rm_cosmo_redshift_at_age',                 ['value'] ],
+    [ hubble_distance                 => 'rm_cosmo_hubble_distance',                 [] ],
+    [ transverse_comoving_distance    => 'rm_cosmo_transverse_comoving_distance',    ['z'] ],
+    [ comoving_distance_between       => 'rm_cosmo_comoving_distance_between', [ 'z1', 'z2' ] ],
+    [   angular_diameter_distance_between => 'rm_cosmo_angular_diameter_distance_between',
+        [ 'z1', 'z2' ]
+    ],
+    [ particle_horizon             => 'rm_cosmo_particle_horizon',             ['z'] ],
+    [ sound_horizon                => 'rm_cosmo_sound_horizon',                [ 'ob0', 'z' ] ],
+    [ comoving_volume              => 'rm_cosmo_comoving_volume',              ['z'] ],
+    [ comoving_volume_between      => 'rm_cosmo_comoving_volume_between',      [ 'z1', 'z2' ] ],
+    [ differential_comoving_volume => 'rm_cosmo_differential_comoving_volume', ['z'] ],
 );
 
 for my $row (@table) {
@@ -70,9 +89,13 @@ Each C<_f32> twin rounds inputs and results to single precision.
 =head1 FUNCTIONS
 
 Distances are Mpc, Hubble parameter is km/s/Mpc, critical density is kg/m^3.
+Times are Gyr, volumes are Mpc^3 (differential volume: per steradian),
+angular scales are kpc/arcmin and distance modulus is magnitudes.
 Other results are dimensionless. Growth requires Lambda, no radiation and positive matter.
-Inverse functions return redshift from Mpc (distance modulus: magnitudes).
+Inverse distance functions return redshift from Mpc (distance modulus: magnitudes).
+Inverse time functions return redshift from Gyr.
 C<model> and C<model_f32> return hash references of C model values.
+C<sound_horizon> requires photons and takes the baryon density parameter C<ob0>.
 
 C<model($c)> and C<model_f32($c)>
 C<omega_matter($c, $z)> and C<omega_matter_f32($c, $z)>
@@ -94,6 +117,23 @@ C<hubble_parameter($c, $z)> and C<hubble_parameter_f32($c, $z)>
 C<redshift_at_comoving_distance($c, $value)> and C<redshift_at_comoving_distance_f32($c, $value)>
 C<redshift_at_luminosity_distance($c, $value)> and C<redshift_at_luminosity_distance_f32($c, $value)>
 C<redshift_at_distance_modulus($c, $value)> and C<redshift_at_distance_modulus_f32($c, $value)>
+C<distance_modulus($c, $z)> and C<distance_modulus_f32($c, $z)>
+C<proper_kpc_per_arcmin($c, $z)> and C<proper_kpc_per_arcmin_f32($c, $z)>
+C<comoving_kpc_per_arcmin($c, $z)> and C<comoving_kpc_per_arcmin_f32($c, $z)>
+C<hubble_time($c)> and C<hubble_time_f32($c)>
+C<lookback_time($c, $z)> and C<lookback_time_f32($c, $z)>
+C<age($c, $z)> and C<age_f32($c, $z)>
+C<redshift_at_lookback_time($c, $value)> and C<redshift_at_lookback_time_f32($c, $value)>
+C<redshift_at_age($c, $value)> and C<redshift_at_age_f32($c, $value)>
+C<hubble_distance($c)> and C<hubble_distance_f32($c)>
+C<transverse_comoving_distance($c, $z)> and C<transverse_comoving_distance_f32($c, $z)>
+C<comoving_distance_between($c, $z1, $z2)> and C<comoving_distance_between_f32($c, $z1, $z2)>
+C<angular_diameter_distance_between($c, $z1, $z2)> and C<angular_diameter_distance_between_f32($c, $z1, $z2)>
+C<particle_horizon($c, $z)> and C<particle_horizon_f32($c, $z)>
+C<sound_horizon($c, $ob0, $z)> and C<sound_horizon_f32($c, $ob0, $z)>
+C<comoving_volume($c, $z)> and C<comoving_volume_f32($c, $z)>
+C<comoving_volume_between($c, $z1, $z2)> and C<comoving_volume_between_f32($c, $z1, $z2)>
+C<differential_comoving_volume($c, $z)> and C<differential_comoving_volume_f32($c, $z)>
 
 =head1 ERRORS
 
