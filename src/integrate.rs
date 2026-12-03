@@ -29,7 +29,7 @@ pub(crate) const MAX_DEPTH: usize = 30;
 
 /// The largest number of intervals that one call examines (each one costs 16 integrand
 /// values).
-pub(crate) const MAX_INTERVALS: u32 = 2000;
+pub(crate) const MAX_INTERVALS: u32 = 250;
 
 /// The tolerance `tol` of the rule: `2^-39` (`f64`) or `2^-17` (`f32`).
 pub(crate) fn tolerance<T: Float>() -> T {
