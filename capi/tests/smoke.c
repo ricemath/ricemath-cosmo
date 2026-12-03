@@ -241,7 +241,7 @@ static void check_detail(void)
     double out;
     size_t i;
     expect(sizeof d == 208, "detail", "size");
-#define OFFSET(field, offset) expect(offsetof(rm_cosmo_error_detail, field) == offset, "detail", #field)
+#define OFFSET(field, offset) expect(offsetof(rm_cosmo_error_detail, field) == (offset), "detail", #field)
     OFFSET(code, 0);
     OFFSET(set, 4);
     OFFSET(expected, 8);
