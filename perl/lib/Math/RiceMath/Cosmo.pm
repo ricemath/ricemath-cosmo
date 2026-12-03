@@ -68,117 +68,88 @@ Each C<_f32> twin rounds inputs and results to single precision.
 
 =head1 FUNCTIONS
 
+Distances are Mpc, Hubble parameter is km/s/Mpc, critical density is kg/m^3.
+Other results are dimensionless. Growth requires Lambda, no radiation and positive matter.
+
 =head2 model($c), model_f32($c)
 
 Returns a hash reference of C model values.
 
 =head2 omega_matter($c, $z), omega_matter_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 omega_dark_energy($c, $z), omega_dark_energy_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 omega_photon($c, $z), omega_photon_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 omega_neutrino($c, $z), omega_neutrino_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 omega_curvature($c, $z), omega_curvature_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 critical_density($c, $z), critical_density_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 dark_energy_density_scale($c, $z), dark_energy_density_scale_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 dark_energy_w($c, $z), dark_energy_w_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 growth_factor($c, $z), growth_factor_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 growth_rate($c, $z), growth_rate_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 comoving_distance($c, $z), comoving_distance_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 luminosity_distance($c, $z), luminosity_distance_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 angular_diameter_distance($c, $z), angular_diameter_distance_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 e_function($c, $z), e_function_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 inv_e_function($c, $z), inv_e_function_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 hubble_parameter($c, $z), hubble_parameter_f32($c, $z)
 
-Returns the corresponding Rust quantity. Distances are Mpc, Hubble parameter is km/s/Mpc,
-critical density is kg/m^3; other results are dimensionless. Growth requires Lambda,
-no radiation and positive matter; growth factor is normalized to one today.
+Returns the corresponding Rust quantity at redshift C<z>.
 
 =head2 redshift_at_comoving_distance($c, $value), redshift_at_comoving_distance_f32($c, $value)
 
-Returns dimensionless redshift; C<value> is in Mpc, or magnitudes for distance modulus.
+Returns redshift from Mpc (distance modulus: magnitudes).
 
 =head2 redshift_at_luminosity_distance($c, $value), redshift_at_luminosity_distance_f32($c, $value)
 
-Returns dimensionless redshift; C<value> is in Mpc, or magnitudes for distance modulus.
+Returns redshift from Mpc (distance modulus: magnitudes).
 
 =head2 redshift_at_distance_modulus($c, $value), redshift_at_distance_modulus_f32($c, $value)
 
-Returns dimensionless redshift; C<value> is in Mpc, or magnitudes for distance modulus.
+Returns redshift from Mpc (distance modulus: magnitudes).
 
 =head1 ERRORS
 

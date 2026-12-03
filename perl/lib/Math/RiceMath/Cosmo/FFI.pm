@@ -58,7 +58,7 @@ sub binding {
     my $params = __PACKAGE__ . '::Params' . $suffix;
     my $values = __PACKAGE__ . '::Values' . $suffix;
     my $detail = __PACKAGE__ . '::Detail';
-    my $model = $name =~ /^model/x;
+    my $model = $name =~ /_model(?:_f32)?$/x;
     my $output = $model ? "record($values)" : "$number*";
     my $fn = library()->function( $name,
         [ "record($params)", ( map { $number } @{$args} ), $output, "record($detail)" ], 'sint32' );
