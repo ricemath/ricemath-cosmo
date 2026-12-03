@@ -301,4 +301,55 @@ mod tests {
             assert_eq!(calls.get(), 24);
         }
     }
+
+    #[test]
+    fn absolute_budget_accepts_equality_and_rejects_twice_the_budget() {
+        // Controlled rule samples isolate the absolute acceptance boundary after one split.
+        // Given a unit first estimate on [1, 2], when the last error equals epsilon/2,
+        // then accept; twice that error must request another rule evaluation.
+        for (delta, accepted) in [(0.5 * f64::EPSILON, true), (f64::EPSILON, false)] {
+            let calls = core::cell::Cell::new(0_u32);
+            let result = integrate(
+                |_: f64| {
+                    let group = calls.get() / 8;
+                    calls.set(calls.get() + 1);
+                    match group {
+                        0 | 2 => 0.0,
+                        1 | 3 | 4 => 2.0,
+                        5 | 6 => 2.0 * delta,
+                        _ => f64::NAN,
+                    }
+                },
+                1.0,
+                2.0,
+            );
+            if accepted {
+                assert!(result.is_ok());
+                assert_eq!(calls.get(), 56);
+            } else {
+                assert!(matches!(result, Err(Error::NoValue { .. })));
+                assert_eq!(calls.get(), 72);
+            }
+        }
+    }
+
+    #[test]
+    fn adjacent_endpoints_stop_before_another_bisection() {
+        // Given either midpoint rounding direction, when an interval cannot split,
+        // then report the limit after the first pair of half rules.
+        for bits in [1.0_f32.to_bits(), 1.0_f32.to_bits() + 1] {
+            let calls = core::cell::Cell::new(0_u32);
+            let result = integrate(
+                |_: f32| {
+                    let i = calls.get();
+                    calls.set(i + 1);
+                    if i < 8 { 0.0 } else { 1.0 }
+                },
+                f32::from_bits(bits),
+                f32::from_bits(bits + 1),
+            );
+            assert!(matches!(result, Err(Error::NoConvergence { .. })));
+            assert_eq!(calls.get(), 24);
+        }
+    }
 }

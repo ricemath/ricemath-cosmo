@@ -5,3 +5,4 @@ CodeGraph has no indexed Rust symbols; read the named source files directly. Mut
 Added exact stack-capacity, translated endpoint, nonfinite-rule, early-equation-of-state and radiation tests; focused tests are running.
 Focused tests pass. Added exact zero-expansion density and private distance-integrand boundaries; replacing the slow full-suite mutation invocation with focused test targets.
 Mutation copy failed because the shared /tmp filesystem is full; use a temporary directory under this checkout target for subsequent runs.
+Added controlled samples at exact absolute-tolerance equality and both adjacent-float midpoint directions; checking radiation-sum overflow separately.

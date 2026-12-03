@@ -635,4 +635,20 @@ mod tests {
         assert!(photons.is_finite() && neutrinos.is_finite());
         assert!(photons > 0.0 && neutrinos > 0.0);
     }
+
+    #[test]
+    fn radiation_validation_rejects_overflow_of_the_sum() {
+        // Given two finite positive components with an overflowing sum, then reject the input.
+        let temperature = 4e77_f64;
+        let radiation = Radiation::new(temperature, 4.0);
+        let r = temperature * temperature;
+        let photons = crate::constants::PHOTON_DENSITY_H2_PER_K4 * r * r;
+        let neutrinos = 4.0 * crate::constants::NEUTRINO_DENSITY_PER_PHOTON_DENSITY * photons;
+        assert!(photons.is_finite() && neutrinos.is_finite());
+        assert!(!(photons + neutrinos).is_finite());
+        assert!(matches!(
+            super::checked_radiation(1.0, 0.0, DarkEnergy::Lambda, radiation),
+            Err(Error::InvalidInput { name: "t_cmb0", .. })
+        ));
+    }
 }
