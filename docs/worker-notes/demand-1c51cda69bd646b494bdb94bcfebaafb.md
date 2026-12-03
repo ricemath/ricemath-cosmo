@@ -14,3 +14,6 @@ The gate stopped at staticcheck because its default cache is outside writable ro
 - 2026-12-03T17:08:37Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: docs/worker-notes/demand-1c51cda69bd646b494bdb94bcfebaafb.md, src/integrate.rs, tests/dbg_tmp.rs, tests/edge_inputs.rs.
 - 2026-12-03T17:09:37Z launcher: no commit for 60 s; 667 s elapsed. Files changed so far: docs/worker-notes/demand-1c51cda69bd646b494bdb94bcfebaafb.md, src/integrate.rs, tests/dbg_tmp.rs, tests/edge_inputs.rs.
 - 2026-12-03T17:10:38Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: docs/worker-notes/demand-1c51cda69bd646b494bdb94bcfebaafb.md, src/integrate.rs, tests/dbg_tmp.rs, tests/edge_inputs.rs.
+The rerun with target/cache is passing repeated workspace and binding replay checks. No persistent configuration or source changes were needed for the cache fix; awaiting the full gate outcome.
+COMPLETE: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN, including the Perl stages and 79 pyo3 tests. The retained failure does not reproduce; implementation, public APIs, arithmetic, and fixture data remain unchanged in this continuation.
+CRITERIA-PASS: 1 | XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh -> exit 0, GATE GREEN.
