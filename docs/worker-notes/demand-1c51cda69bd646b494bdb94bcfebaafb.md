@@ -6,3 +6,4 @@ The gate has passed clippy and lint stages and is compiling workspace tests. The
 Workspace tests are passing, including constructor replays and lint mutations. Review confirms the retained changes remove the models Ruff baseline entry and preserve formula expressions; no additional source edit is justified while the gate progresses.
 Workspace and report checks passed; no_std tests now pass through the replay suites. No source changes have been made in this continuation; remaining work is completing the declared gate and recording the review criterion evidence.
 The no_std suite, documentation, microcontroller build, scalar SIMD, and aarch64 unit tests pass. The gate is running aarch64 batch replays before the C, WebAssembly, Go, Python, and Perl stages.
+All aarch64 checks and C checks passed. WebAssembly replay passed 17,452 rows with native-equal bits; Go checks are running before the retained Perl review stage.
