@@ -333,8 +333,9 @@ mkdir -p target/xll
 NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-cosmo-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_cosmo_capi.a"
-$XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_cosmo.xll
-$XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+# Keep the compiler runtime in each artifact; no MinGW runtime DLL is shipped with them.
+$XLL_CC $XLL_FLAGS -static -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_cosmo.xll
+$XLL_CC $XLL_FLAGS -static excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 step "XLL: clang-tidy and cppcheck"
 XLL_INCLUDE=$($XLL_CC -print-sysroot)/include
 if [ ! -f "$XLL_INCLUDE/windows.h" ]; then XLL_INCLUDE=/usr/$($XLL_CC -dumpmachine)/include; fi
