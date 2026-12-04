@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { load } from "../../wasm/js/cosmo.js";
-import { engine, setEngine } from "../src/engine.ts";
+import { CosmoError, load, STATUS } from "../../wasm/js/cosmo.js";
+import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import { omega_dark_energy, omega_matter, omega_neutrino, omega_photon } from "../src/functions.ts";
 
 const path = process.env["RICEMATH_COSMO_WASM"];
@@ -27,5 +27,34 @@ await test("functions equal the wrapper bit for bit", async (): Promise<void> =>
 });
 
 await test("an invalid input throws #NUM! naming the input", (): void => {
-  assert.throws(() => omega_matter(range, -2), /^Error: #NUM! .*z/);
+  for (const z of [-2, -0.5, NaN, Infinity]) {
+    assert.throws(() => omega_matter(range, z), /^Error: #NUM! .*z/);
+  }
+});
+
+await test("error kinds reach the configured Excel error factory", (): void => {
+  const original = new Error("unrelated exception");
+  const mapped = new Error("Excel error");
+  setErrorFactory((code, message): Error => {
+    assert.equal(code, "#NUM!");
+    assert.match(message, /domain/);
+    return mapped;
+  });
+  const noValue = (): never => {
+    throw new CosmoError(STATUS.NO_VALUE, "NO_VALUE", "", "domain");
+  };
+  const unrelated = (): never => {
+    throw original;
+  };
+  const noConvergence = (): never => {
+    throw new CosmoError(STATUS.NO_CONVERGENCE, "NO_CONVERGENCE", "", "solver");
+  };
+  try {
+    assert.throws(() => call(noValue), (error: unknown): boolean => error === mapped);
+    assert.throws(() => call(unrelated), (error: unknown): boolean => error === original);
+    setErrorFactory((code, message): Error => new Error(`${code} ${message}`));
+    assert.throws(() => call(noConvergence), /^Error: #VALUE! solver/);
+  } finally {
+    setErrorFactory((code, message): Error => new Error(`${code} ${message}`));
+  }
 });

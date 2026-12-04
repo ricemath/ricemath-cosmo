@@ -11,7 +11,7 @@ function cosmology(c: number[][]): Params {
  * Matter fraction of the critical density at redshift z.
  * @customfunction OMEGA_MATTER
  * @param c Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).
- * @param z Redshift (dimensionless, above -1).
+ * @param z Redshift (dimensionless, finite and at least 0).
  * @returns Matter density fraction (dimensionless).
  */
 export function omega_matter(c: number[][], z: number): number {
@@ -22,7 +22,7 @@ export function omega_matter(c: number[][], z: number): number {
  * Dark energy fraction of the critical density at redshift z.
  * @customfunction OMEGA_DARK_ENERGY
  * @param c Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).
- * @param z Redshift (dimensionless, above -1).
+ * @param z Redshift (dimensionless, finite and at least 0).
  * @returns Dark energy density fraction (dimensionless).
  */
 export function omega_dark_energy(c: number[][], z: number): number {
@@ -33,7 +33,7 @@ export function omega_dark_energy(c: number[][], z: number): number {
  * Photon fraction of the critical density at redshift z.
  * @customfunction OMEGA_PHOTON
  * @param c Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).
- * @param z Redshift (dimensionless, above -1).
+ * @param z Redshift (dimensionless, finite and at least 0).
  * @returns Photon density fraction (dimensionless).
  */
 export function omega_photon(c: number[][], z: number): number {
@@ -44,7 +44,7 @@ export function omega_photon(c: number[][], z: number): number {
  * Massless-neutrino fraction of the critical density at redshift z.
  * @customfunction OMEGA_NEUTRINO
  * @param c Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).
- * @param z Redshift (dimensionless, above -1).
+ * @param z Redshift (dimensionless, finite and at least 0).
  * @returns Neutrino density fraction (dimensionless).
  */
 export function omega_neutrino(c: number[][], z: number): number {
