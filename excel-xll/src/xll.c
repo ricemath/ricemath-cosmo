@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static Excel12vFn excel;
 static _Thread_local XLOPER12 result;
@@ -11,10 +14,25 @@ static XLOPER12 *error_result(int error)
 }
 static XLOPER12 text(const char *s, XCHAR storage[256])
 {
-    size_t n = 0;
-    while (n < 255 && s[n] != '\0') { storage[n + 1] = (XCHAR)(unsigned char)s[n]; ++n; }
+    size_t n = strlen(s);
+    if (n > 255) { n = 255; }
+    for (size_t i = 0; i < n; ++i) { storage[i + 1] = (XCHAR)(unsigned char)s[i]; }
     storage[0] = (XCHAR)n;
     return (XLOPER12){.val.str = storage, .xltype = xltypeStr};
+}
+static int read_cells(const XLOPER12 *multi, double v[9])
+{
+    if ((multi->xltype & 0xfffU) != xltypeMulti || multi->val.array.lparray == NULL ||
+        multi->val.array.rows <= 0 || multi->val.array.columns <= 0) { return xlerrNum; }
+    const int64_t n = (int64_t)multi->val.array.rows * multi->val.array.columns;
+    if (n < 3 || n > 9) { return xlerrNum; }
+    for (size_t i = 0; i < (size_t)n; ++i) {
+        const XLOPER12 *cell = &multi->val.array.lparray[i];
+        if (i >= 3 && (cell->xltype == xltypeMissing || cell->xltype == xltypeNil)) { continue; }
+        if (cell->xltype != xltypeNum) { return xlerrValue; }
+        v[i] = cell->val.num;
+    }
+    return 0;
 }
 static int model(XLOPER12 *input, rm_cosmo_params *params)
 {
@@ -22,21 +40,8 @@ static int model(XLOPER12 *input, rm_cosmo_params *params)
     XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (excel == NULL || input == NULL || excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return xlerrValue; }
-    int error = xlerrNum;
     double v[9] = {0, 0, 0, 0, 0, 0, -1, 0, 1};
-    if (multi.xltype == xltypeMulti && multi.val.array.lparray != NULL &&
-        multi.val.array.rows > 0 && multi.val.array.columns > 0) {
-        const int64_t n = (int64_t)multi.val.array.rows * multi.val.array.columns;
-        if (n >= 3 && n <= 9) {
-            error = 0;
-            for (size_t i = 0; i < (size_t)n; ++i) {
-                const XLOPER12 *cell = &multi.val.array.lparray[i];
-                if (i >= 3 && (cell->xltype == xltypeMissing || cell->xltype == xltypeNil)) { continue; }
-                if (cell->xltype != xltypeNum) { error = xlerrValue; break; }
-                v[i] = cell->val.num;
-            }
-        }
-    }
+    const int error = read_cells(&multi, v);
     XLOPER12 *release[] = {&multi};
     (void)excel(xlFree, 1, release, NULL);
     if (error != 0) { return error; }
@@ -59,7 +64,8 @@ static XLOPER12 *call_cz(CoreCZ core, XLOPER12 *c, double z)
     result = (XLOPER12){.val.num = value, .xltype = xltypeNum};
     return &result;
 }
-#define UDF(fn, id, shape, help) XLOPER12 *WINAPI xll_##fn(XLOPER12 *c, double z) { return call_##shape(rm_cosmo_##fn, c, z); }
+typedef XLOPER12 *XllResult;
+#define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(XLOPER12 *c, double z) { return call_##shape(rm_cosmo_##fn, c, z); }
 #define call_CZ call_cz
 #include "udf_list.h"
 #undef call_CZ
@@ -86,7 +92,7 @@ static int register_row(XLOPER12 *module, size_t i)
 int WINAPI xlAutoOpen(void)
 {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    memcpy(&excel, &address, sizeof excel);
+    memcpy((void *)&excel, (const void *)&address, sizeof excel);
     if (excel == NULL) { return 0; }
     XLOPER12 module = {0};
     if (excel(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
@@ -99,7 +105,7 @@ int WINAPI xlAutoOpen(void)
     return ok;
 }
 int WINAPI xlAutoClose(void) { return 1; }
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action)
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action)
 {
     static _Thread_local XCHAR storage[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
