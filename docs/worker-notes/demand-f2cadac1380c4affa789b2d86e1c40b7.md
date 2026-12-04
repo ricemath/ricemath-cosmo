@@ -5,3 +5,4 @@ Intent: finish the Excel add-in metadata, manifest, shared runtime page, and bui
 Plan: read excel/ sources, gate steps, and existing tests first; then fix addin.mjs, register.ts, functions.html, manifest.xml, functions.json, and addin.test.ts only if they fail the criteria. Run the Node tests and tools/gate.sh.
 - 2026-12-04T14:36:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
 - 2026-12-04T14:37:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
+- 2026-12-04T14:38:13Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
