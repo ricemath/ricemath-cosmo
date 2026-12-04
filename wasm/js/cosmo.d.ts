@@ -39,6 +39,8 @@ export interface ModelValues {
 }
 
 export interface Functions {
+  growthFactor(params: Params, z: number): number;
+  growthRate(params: Params, z: number): number;
   call(name: string, params: Params, args: number[]): Float64Array;
   model(params: Params): ModelValues;
   age(params: Params, z: number): number;
