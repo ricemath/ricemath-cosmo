@@ -366,7 +366,39 @@ def self_test() -> bool:
                     ),
                 ),
                 ("src/lib.rs", lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n"),
-                ("src/lib.rs", lambda text: text.replace("#![deny(unsafe_code)]", "// removed")),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]', "// removed"
+                    ),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace(
+                        '#![cfg_attr(feature = "simd", deny(unsafe_code))]', "// removed"
+                    ),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('#[cfg(feature = "simd")]', "// removed"),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('not(feature = "simd")', 'not(feature = "std")'),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('feature = "simd", deny', 'feature = "std", deny'),
+                ),
+                (
+                    "src/lib.rs",
+                    lambda text: text.replace('#[cfg(feature = "simd")]', '#[cfg(feature = "std")]'),
+                ),
+                (
+                    "Cargo.toml",
+                    lambda text: text.replace('default = ["std"]', 'default = ["std", "simd"]'),
+                ),
+                ("Cargo.toml", lambda text: text.replace("simd = []", 'simd = ["std"]')),
                 (
                     "src/batch.rs",
                     lambda text: text + '\n#[expect(unsafe_code, reason = "p")]\nfn probe() {}\n',
