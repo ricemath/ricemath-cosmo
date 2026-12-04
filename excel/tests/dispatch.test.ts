@@ -50,8 +50,14 @@ await test("error kinds reach the configured Excel error factory", (): void => {
     throw new CosmoError(STATUS.NO_CONVERGENCE, "NO_CONVERGENCE", "", "solver");
   };
   try {
-    assert.throws(() => call(noValue), (error: unknown): boolean => error === mapped);
-    assert.throws(() => call(unrelated), (error: unknown): boolean => error === original);
+    assert.throws(
+      () => call(noValue),
+      (error: unknown): boolean => error === mapped,
+    );
+    assert.throws(
+      () => call(unrelated),
+      (error: unknown): boolean => error === original,
+    );
     setErrorFactory((code, message): Error => new Error(`${code} ${message}`));
     assert.throws(() => call(noConvergence), /^Error: #VALUE! solver/);
   } finally {
