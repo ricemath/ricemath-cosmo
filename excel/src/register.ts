@@ -4,7 +4,7 @@ import * as functions from "./functions.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: Function): void;
+  associate(id: string, fn: (c: number[][], ...args: number[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -51,7 +51,7 @@ export const registrations = {
 
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_cosmo_wasm.wasm", import.meta.url));
-  if (!response.ok) throw new Error(`wasm fetch failed: ${response.status}`);
+  if (!response.ok) throw new Error(`wasm fetch failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,

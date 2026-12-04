@@ -89,3 +89,23 @@ await test("Given a manifest, when checked, then valid passes and wrong namespac
     });
   }
 });
+await test("Given tsc, when built, then the repository layout and every browser resource exist", (): void => {
+  const out = mkdtempSync(join(root, "target/excel-build-"));
+  try {
+    const result = run(root, "build", out);
+    assert.equal(result.status, 0, String(result.stderr));
+    for (const path of [
+      "excel/src/register.js",
+      "excel/src/engine.js",
+      "excel/src/functions.js",
+      "wasm/js/cosmo.js",
+      "excel/src/functions.html",
+      "excel/generated/functions.json",
+      "excel/manifest.xml",
+    ]) {
+      assert.ok(readFileSync(join(out, path)).length, path);
+    }
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
