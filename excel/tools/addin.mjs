@@ -19,6 +19,7 @@ function metadata() {
       /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\(([^)]*)\): ([^{]+)\{/g,
     );
     for (const [, block, name, args, result] of blocks) {
+      if (block.includes("Reserved ABI member")) continue;
       const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
       if (!id) continue;

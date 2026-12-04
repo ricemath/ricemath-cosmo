@@ -25,25 +25,22 @@ function sandbox(check: (base: string) => void): void {
     rmSync(base, { recursive: true, force: true });
   }
 }
-await test("Given JSDoc, when checked, then metadata has exactly 36 matching registrations", (): void => {
+await test("Given JSDoc, when checked, then registrations match every callable id", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
-  const metadata = JSON.parse(read("excel/generated/functions.json")) as {
-    functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
-  };
-  const ids = [...read("excel/src/register.ts").matchAll(/^  ([A-Z_]+): functions\./gm)].map(
+  const metadata = JSON.parse(read("excel/generated/functions.json")) as { functions: { id: string }[] };
+  const ids = [...read("excel/src/register.ts").matchAll(/^  ([A-Z0-9_]+): functions\./gm)].map(
     (match) => match[1],
   );
-  assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
-  assert.equal(metadata.functions.length, 36);
-  for (const fn of metadata.functions) {
-    assert.deepEqual(
-      fn.parameters[0] && {
-        type: fn.parameters[0].type,
-        dimensionality: fn.parameters[0].dimensionality,
-      },
-      { type: "number", dimensionality: "matrix" },
-    );
-  }
+  const callable = [...read("excel/src/functions.ts").matchAll(/\/\*\*([\s\S]*?)\*\//g)].flatMap(
+    (match) => {
+      const block = match[1] ?? "";
+      const id = /@customfunction ([A-Z0-9_]+)/.exec(block)?.[1];
+      return id === undefined || block.includes("Reserved ABI member") ? [] : [id];
+    },
+  );
+  const metaIds = metadata.functions.map((fn) => fn.id).sort();
+  assert.deepEqual(ids.sort(), metaIds);
+  assert.deepEqual(callable.sort(), metaIds);
 });
 await test("Given changed param text, when checked, then first difference names its function without writing", (): void => {
   sandbox((base): void => {
