@@ -37,7 +37,8 @@ end
 %! [status, listed] = system('python3 tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(listed), '\n');
-%! assert(sort(names(:)), sort(ricemath.cosmo.functions()(:)));
+%! bound = ricemath.cosmo.functions();
+%! assert(sort(names(:)), sort(bound(:)));
 %! for k = 1:numel(names)
 %!   assert(!isempty(strfind(doc, ['`rm_cosmo_' names{k} '`'])), names{k});
 %!   assert(!isempty(strfind(doc, ['ricemath.cosmo.' names{k} '('])), names{k});
