@@ -41,6 +41,8 @@ export class CosmoError extends Error {
 // Member name, module function name, number of arguments after the model.
 const MEMBERS = [
   ["model", "model", 0],
+  ["growthFactor", "growth_factor", 1],
+  ["growthRate", "growth_rate", 1],
   ["age", "age", 1],
   ["angularDiameterDistance", "angular_diameter_distance", 1],
   ["angularDiameterDistanceBetween", "angular_diameter_distance_between", 2],

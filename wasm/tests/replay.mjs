@@ -56,9 +56,9 @@ try {
   for (const difference of differences.slice(0, 20)) console.error(difference);
   assert.equal(differences.length, 0, `${differences.length} fixture differences`);
   assert.equal(count, end, 'END count');
-  assert.equal(count, 17452, 'fixture count');
-  assert.deepEqual(counts, { f64: 8731, f32: 8721 }, 'precision counts');
-  assert.equal(m.functionNames.length, 32, 'function count');
+  assert.equal(count, 17604, 'fixture count');
+  assert.deepEqual(counts, { f64: 8807, f32: 8797 }, 'precision counts');
+  assert.equal(m.functionNames.length, 34, 'function count');
   for (const name of m.functionNames) assert(seen.has(name), `missing fixture function ${name}`);
   const flat = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 };
   const curved = { ...flat, flat: false, ode0: 0.6, darkEnergy: 'w0wa', w0: -0.9, wa: 0.1 };
