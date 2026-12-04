@@ -59,7 +59,14 @@ static int same_shape(const mxArray *a, const mxArray *b)
     if (n != mxGetNumberOfDimensions(b)) {
         return 0;
     }
-    return memcmp(mxGetDimensions(a), mxGetDimensions(b), n * sizeof(mwSize)) == 0;
+    const mwSize *da = mxGetDimensions(a);
+    const mwSize *db = mxGetDimensions(b);
+    for (mwSize i = 0; i < n; i++) {
+        if (da[i] != db[i]) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 /* The shape source is the first argument that is not a scalar, else the first. */
@@ -120,10 +127,7 @@ static void compute(const rmx_entry *e, const mxArray *prhs[], mxArray *outs[], 
 static void run(const rmx_entry *e, mxArray *plhs[], const mxArray *prhs[])
 {
     const mxArray *shape = shape_of(e, prhs);
-    size_t n = 1U;
-    for (size_t k = 0; shape != NULL && k < 1U; k++) {
-        n = mxGetNumberOfElements(shape);
-    }
+    const size_t n = shape == NULL ? 1U : mxGetNumberOfElements(shape);
     mxArray *outs[RMX_MAX_OUT];
     for (size_t j = 0; j < e->nout; j++) {
         outs[j] = make_array(shape);
@@ -133,7 +137,11 @@ static void run(const rmx_entry *e, mxArray *plhs[], const mxArray *prhs[])
         plhs[0] = outs[0];
         return;
     }
-    plhs[0] = mxCreateStructMatrix(1, 1, (int)e->nout, rmx_model_fields);
+    const char *fields[RMX_MAX_OUT];
+    for (size_t j = 0; j < e->nout; j++) {
+        fields[j] = rmx_model_fields[j];
+    }
+    plhs[0] = mxCreateStructMatrix(1, 1, (int)e->nout, fields);
     for (size_t j = 0; j < e->nout; j++) {
         mxSetFieldByNumber(plhs[0], 0, (int)j, outs[j]);
     }
@@ -147,7 +155,7 @@ static void command(const char *name, mxArray *plhs[])
     }
     plhs[0] = mxCreateCellMatrix(1, RMX_COUNT);
     for (size_t i = 0; i < RMX_COUNT; i++) {
-        mxSetCell(plhs[0], i, mxCreateString(rmx_table[i].name));
+        mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rmx_table[i].name));
     }
 }
 
@@ -156,6 +164,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     char name[96];
     if (nrhs < 1 || mxGetString(prhs[0], name, sizeof name) != 0) {
         invalid("the first argument must be a function name");
+        return;
     }
     if (nlhs > 1) {
         invalid("at most one output");
@@ -167,6 +176,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     const rmx_entry *e = lookup(name);
     if (e == NULL) {
         invalid("unknown function name");
+        return;
     }
     if (nrhs != (int)(RMX_FIRST_ARG + e->nargs)) {
         invalid("wrong number of arguments");
