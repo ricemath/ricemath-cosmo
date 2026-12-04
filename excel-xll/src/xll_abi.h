@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
 typedef wchar_t XCHAR;
@@ -26,14 +26,14 @@ _Static_assert(sizeof(void *) == 8 && sizeof(XCHAR) == 2, "Windows x64 ABI");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 tag offset");
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
-       xltypeMissing = 128, xltypeNil = 256, xltypeInt = 2048,
+       xlbitXLFree = 0x1000, xltypeMissing = 128, xltypeNil = 256, xltypeInt = 2048,
        xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0, xlSpecial = 0x4000,
        xlFree = xlSpecial, xlCoerce = xlSpecial | 2, xlGetName = xlSpecial | 9,
        xlfRegister = 149 };
 typedef int (WINAPI *Excel12vFn)(int, int, XLOPER12 **, XLOPER12 *);
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 __declspec(dllexport) int WINAPI xlAutoClose(void);
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
 #define UDF(fn, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *c, double z);
 #include "udf_list.h"
 #undef UDF

@@ -2,6 +2,10 @@
 #include "ricemath_cosmo.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <wchar.h>
+#include <windows.h>
 
 #define UDF(fn, id, shape, help) {"xll_" #fn, L"COSMO." L## #id, rm_cosmo_##fn},
 static const struct {
@@ -23,6 +27,15 @@ static int equal_text(const XLOPER12 *op, const XCHAR *s)
     return op->xltype == xltypeStr && op->val.str != NULL &&
            op->val.str[0] == n && wmemcmp(op->val.str + 1, s, n) == 0;
 }
+static void record_registration(XLOPER12 **args)
+{
+        int found = 0;
+        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+            if (equal_text(args[3], rows[i].name)) { ++seen[i]; found = 1; }
+        }
+        if (found == 0 || !equal_text(args[2], L"QQB$") ||
+            !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
+}
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
 {
@@ -33,15 +46,10 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
         ++frees;
     } else if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) {
         if (reject_coerce != 0) { return 1; }
-        *out = *args[0];
+        *out = *args[0]; out->xltype |= xlbitXLFree;
     } else if (fn == xlfRegister && count == 12) {
         if (reject_register != 0) { return 1; }
-        int found = 0;
-        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-            if (equal_text(args[3], rows[i].name)) { ++seen[i]; found = 1; }
-        }
-        if (found == 0 || !equal_text(args[2], L"QQB$") ||
-            !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
+        record_registration(args);
         *out = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
     } else { ++failures; return 1; }
     return xlretSuccess;
@@ -55,7 +63,7 @@ static void check_udf(HMODULE dll, size_t i)
     typedef XLOPER12 * (WINAPI *Udf)(XLOPER12 *, double);
     FARPROC address = GetProcAddress(dll, rows[i].symbol);
     Udf udf = NULL;
-    memcpy(&udf, &address, sizeof udf);
+    memcpy((void *)&udf, (const void *)&address, sizeof udf);
     check(udf != NULL);
     if (udf == NULL) { return; }
     const rm_cosmo_params params = {70, 0.3, 0.7, 2.725, 3.046, -1, 0, 1, 0};
@@ -66,7 +74,11 @@ static void check_udf(HMODULE dll, size_t i)
     double expected = 0;
     check(rows[i].core(&params, 1, &expected, NULL) == 0);
     XLOPER12 *result = udf(&range, 1);
-    check(result->xltype == xltypeNum && memcmp(&result->val.num, &expected, sizeof expected) == 0);
+    uint64_t actual_bits = 0;
+    uint64_t expected_bits = 0;
+    memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    check(result->xltype == xltypeNum && actual_bits == expected_bits);
     result = udf(&range, -1);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     cells[5].val.num = 0.5;
@@ -96,9 +108,9 @@ int main(int argc, char **argv)
     Auto open = NULL;
     Auto close = NULL;
     FARPROC address = GetProcAddress(dll, "xlAutoOpen");
-    memcpy(&open, &address, sizeof open);
+    memcpy((void *)&open, (const void *)&address, sizeof open);
     address = GetProcAddress(dll, "xlAutoClose");
-    memcpy(&close, &address, sizeof close);
+    memcpy((void *)&close, (const void *)&address, sizeof close);
     check(open != NULL && close != NULL);
     if (open != NULL && close != NULL) {
         check(open() == 1);
