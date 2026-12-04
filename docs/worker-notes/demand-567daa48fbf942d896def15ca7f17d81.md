@@ -15,3 +15,4 @@ Full gate stopped at Go staticcheck because its default cache is on a read-only 
 The gate rerun with a writable cache has passed release checks and lint again and is replaying the cached Rust builds. No code changes followed the first gate run.
 Rerun continues successfully through no_std and SIMD validations using cached builds. Awaiting the Go cache retry and subsequent binding checks.
 Cached rerun has returned to ARM64 emulation after passing host SIMD configurations; its 48 unit tests passed again, with batch fixture tests in progress.
+The writable cache resolved the environment failure: Go staticcheck and golangci-lint report zero issues. The gate is now running Go race tests and remaining bindings.
