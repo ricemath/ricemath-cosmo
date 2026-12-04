@@ -233,3 +233,34 @@ test('gate shell syntax is valid', () => {
   const r = spawnSync('/bin/bash', ['-n', gate], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });
+
+const releaseCheck = join(root, 'tools', 'check_release_files.py');
+
+function releaseRun(mutate) {
+  const base = mkdtempSync(join(tmpdir(), 'gate-release-'));
+  try {
+    for (const f of ['CITATION.cff', '.zenodo.json']) {
+      writeFileSync(join(base, f), mutate(f, readFileSync(join(root, f), 'utf8')));
+    }
+    return spawnSync('python3', ['-I', releaseCheck, base], { encoding: 'utf8', timeout: 10000 });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test('release files: the real files pass', () => {
+  const r = releaseRun((_f, text) => text);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('release files: a filled doi in CITATION.cff fails', () => {
+  const r = releaseRun((f, text) => (f === 'CITATION.cff' ? `${text}doi: "10.1234/x"\n` : text));
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /CITATION\.cff: doi/);
+});
+
+test('release files: a filled doi in .zenodo.json fails', () => {
+  const r = releaseRun((f, text) => (f === '.zenodo.json' ? text.replace('"doi": ""', '"doi": "10.1234/x"') : text));
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /\.zenodo\.json: doi/);
+});

@@ -52,6 +52,9 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 bash .github/workflows/check-pins.sh .github/workflows
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I tools/check_release_files.py
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
