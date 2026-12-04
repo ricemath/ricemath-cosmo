@@ -4,3 +4,4 @@ Add all requested optional XLL gate checks without changing existing steps.
 Validate with focused Windows checks where available and the complete project gate.
 Harness-first compilation failed on the absent ABI header as expected; added own ABI, registration and four UDFs. Rust Windows target is absent; next check C warnings and static analysis.
 Added all four gate steps; full gate is running. MinGW exposed an msvcrt printf format mismatch (fixed); cppcheck found string-bound and const issues to correct before final analysis.
+MinGW compilation passes; split range parsing and registration recording to meet complexity limits, added direct includes and explicit function-pointer copy casts. Coercion test now sets Excel ownership flags; full gate continues.
