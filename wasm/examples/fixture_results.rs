@@ -150,7 +150,7 @@ fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
         .map(|v| number(v?))
         .collect()
 }
-fn replay<T: Float>(files: [(&str, &str); 4], expected: usize) -> Result<usize, Failure> {
+fn replay<T: Float, const N: usize>(files: [(&str, &str); N], expected: usize) -> Result<usize, Failure> {
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
     } else {
@@ -223,25 +223,18 @@ fn replay<T: Float>(files: [(&str, &str); 4], expected: usize) -> Result<usize, 
 }
 fn main() -> Result<(), Failure> {
     macro_rules! fixtures {
-        ($($name:literal),+) => { [$(($name, include_str!(concat!("../../tests/", $name)))),+] };
+        ($($name:literal),+) => { [$(($name, include_str!(concat!("../../tests/fixtures/", $name)))),+] };
     }
-    let a = replay::<f64>(
-        fixtures!(
-            "fixtures/models.tsv",
-            "fixtures/values.tsv",
-            "fixtures/inverse.tsv",
-            "data/growth.tsv"
-        ),
-        8807,
-    )?;
-    let b = replay::<f32>(
-        fixtures!(
-            "fixtures/models_f32.tsv",
-            "fixtures/values_f32.tsv",
-            "fixtures/inverse_f32.tsv",
-            "data/growth_f32.tsv"
-        ),
-        8797,
+    if std::env::args().any(|arg| arg == "--growth") {
+        let a = replay::<f64, _>(fixtures!("models.tsv", "../data/growth.tsv"), 120)?;
+        let b = replay::<f32, _>(fixtures!("models_f32.tsv", "../data/growth_f32.tsv"), 120)?;
+        writeln!(io::stdout(), "END {}", a + b)?;
+        return Ok(());
+    }
+    let a = replay::<f64, _>(fixtures!("models.tsv", "values.tsv", "inverse.tsv"), 8731)?;
+    let b = replay::<f32, _>(
+        fixtures!("models_f32.tsv", "values_f32.tsv", "inverse_f32.tsv"),
+        8721,
     )?;
     writeln!(io::stdout(), "END {}", a + b)?;
     Ok(())

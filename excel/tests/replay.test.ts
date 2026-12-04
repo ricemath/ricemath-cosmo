@@ -1,10 +1,12 @@
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { load } from "../../wasm/js/cosmo.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
-import { bits, results, fixtures } from "./lib/fixtures.ts";
+import { bits, results, fixtures, parseResults } from "./lib/fixtures.ts";
 
 await test("Given native results, every bound function returns equal bits or an Excel error", async (): Promise<void> => {
   const path = process.env.RICEMATH_COSMO_RESULTS;
@@ -20,7 +22,11 @@ await test("Given native results, every bound function returns equal bits or an 
   const seen = new Set<string>();
   let replayed = 0;
   const unbound = new Map<string, number>();
-  for (const row of results(path)) {
+  const growth = parseResults(execFileSync(
+    fileURLToPath(new URL("../../target/debug/examples/fixture_results", import.meta.url)),
+    ["--growth"], { encoding: "utf8", timeout: 10000 },
+  )).filter((row) => row.name.startsWith("growth_"));
+  for (const row of [...results(path), ...growth]) {
     const fn = bound[row.name];
     if (fn === undefined) {
       unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1);
