@@ -31,15 +31,15 @@ static int equal_text(const XLOPER12 *op, const XCHAR *s)
 }
 static void record_registration(XLOPER12 **args)
 {
-        int found = 0;
-        for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-            if (equal_text(args[3], rows[i].name)) {
-                ++seen[i]; found = 1;
-                if (!equal_text(args[1], rows[i].proc) || !equal_text(args[9], rows[i].help)) { ++failures; }
-            }
+    int found = 0;
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        if (equal_text(args[3], rows[i].name)) {
+            ++seen[i]; found = 1;
+            if (!equal_text(args[1], rows[i].proc) || !equal_text(args[9], rows[i].help)) { ++failures; }
         }
-        if (found == 0 || !equal_text(args[2], L"QQB$") ||
-            !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
+    }
+    if (found == 0 || !equal_text(args[2], L"QQB$") ||
+        !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
@@ -89,10 +89,9 @@ static void check_udf(HMODULE dll, size_t i)
     cells[5].val.num = 0.5;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
-    // cppcheck-suppress unreadVariable ; The dynamically loaded UDF reads the cell through the range.
     cells[0].xltype = xltypeStr;
     result = udf(&range, 1);
-    check(result->xltype == xltypeErr && result->val.err == xlerrValue);
+    check(cells[0].xltype == xltypeStr && result->xltype == xltypeErr && result->val.err == xlerrValue);
     range.val.array.rows = 0;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr);
