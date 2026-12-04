@@ -2,3 +2,4 @@ Implement the four density XLL functions, own ABI declarations, registration and
 Read repository rules and C API first; write the harness before the implementation.
 Add all requested optional XLL gate checks without changing existing steps.
 Validate with focused Windows checks where available and the complete project gate.
+Harness-first compilation failed on the absent ABI header as expected; added own ABI, registration and four UDFs. Rust Windows target is absent; next check C warnings and static analysis.
