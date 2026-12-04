@@ -156,6 +156,7 @@ the command to rerun them.
 - [Go](go/): the API port uses the Go standard library.
 - Perl: `Math::RiceMath::Cosmo` binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
 - MATLAB/Octave: `ricemath.cosmo` calls the C library; see [docs/matlab.md](docs/matlab.md).
+- [Excel XLL](docs/excel-xll.md)
 
 A pure Go port of every function is in `go/` (package `cosmo`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
