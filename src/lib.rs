@@ -34,7 +34,8 @@
 //!     distance_modulus, redshift_at_luminosity_distance, redshift_at_age,
 //! };
 //! ```
-#![deny(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod error;
@@ -48,6 +49,7 @@ mod float;
 mod gauss_nodes;
 mod integrate;
 mod model;
+#[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
     expect(
