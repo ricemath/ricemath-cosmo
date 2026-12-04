@@ -15,3 +15,4 @@ The full workspace Rust tests and validation report passed. The gate is now chec
 The gate passed no_std, documentation, SIMD host checks and C smoke/example checks. Stable skips cross targets it lacks; wasm builds and both-precision replay were separately verified using the already-installed 1.99.1 target. The gate now continues through language bindings.
 Gate stopped because Go staticcheck's default cache is read-only in the sandbox. Rerun with XDG_CACHE_HOME in /tmp; this changes only the validation environment and no project files.
 Rerunning the complete gate with writable validation caches; all previously passed Rust and lint checks remain green. No source edits since the strict replay parser and enum edge tests.
+The gate reached Go lint again with the writable cache. Waiting for the remaining binding checks and final Excel step; no changes to core, fixtures, generators or gate configuration.
