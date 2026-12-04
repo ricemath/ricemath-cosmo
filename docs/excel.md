@@ -10,8 +10,7 @@ The native Excel XLL chain follows. The owner checks and publishes the add-in.
 The namespace is `COSMO`. Every computation uses double precision (`f64`) only.
 These functions return numbers, except `MODEL`, which spills one row.
 
-Every function takes `c`, a horizontal cosmology range, first. Cells are read in
-this order; all numeric inputs must be finite:
+Every function first takes a horizontal range `c` of finite numeric cells in this order:
 
 | Cell | Meaning | Unit and range | Default when omitted |
 | --- | --- | --- | --- |
@@ -116,9 +115,8 @@ See [the wasm document](wasm.md) for the ABI, wrapper and module build.
 
 ## Build and sideload
 
-These are owner steps, run from the repository root. They require an Excel host
-with custom functions and shared runtime support; the gate does not sideload
-or start a server.
+These are owner steps from the repository root, requiring Excel with custom functions
+and shared runtime support. The gate does not sideload or start a server.
 
 1. Install the wasm target if needed, then build and stage the module:
 
@@ -148,8 +146,7 @@ or start a server.
    from the example below. Menu availability depends on the host and policy.
 5. The online `office-addin-manifest validate` command, with
    `target/excel/dist/excel/manifest.xml` as its argument, is an owner check.
-   It is not run by the offline gate. Check actual loading, help, spill behavior,
-   and error hover messages in Excel before distributing the add-in.
+   The offline gate omits it. Check loading, help, spills and error messages in Excel.
 
 ## Lint and tests
 
