@@ -3,21 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-04 16:18:59 UTC
+Updated: 2026-12-04 22:28:48 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 81
-Commits to the 500 close: 419
+Commits main..dev-002: 88
+Commits to the 500 close: 412
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 89 | 2 | 0 | 2 |
+| 96 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `COSMO-EXCEL-4-FUNCTIONS-JSON-MANIFEST-RUNTIME-BUILD`
-- `COSMO-XLL-2-UDFS-DENSITY-DISTANCE-HUBBLE-AND-REPLAY`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
