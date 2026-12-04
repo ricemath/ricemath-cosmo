@@ -23,3 +23,4 @@ PyO3 validation passed. MATLAB generated-file checks, style/lint/metrics, and ME
 Excel add-in checks and build passed. Windows XLL static-library and cross-build checks passed; final XLL lint and runtime checks are in progress.
 The gate reached final XLL execution but Wine could not create its server directory under read-only /run/user/1000. Retrying with both XDG_CACHE_HOME and XDG_RUNTIME_DIR under target; all earlier checks passed.
 Final environment-adjusted rerun has passed release validation, all lint checks, and is completing workspace tests again. Cached builds keep the retry bounded; no repository workaround was added for filesystem restrictions.
+The final rerun passed workspace and no_std checks again and is in host SIMD validation. Continue to the final Wine harness with the writable runtime directory.
