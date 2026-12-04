@@ -13,11 +13,7 @@ end
 
 %!function d = hex_doubles(text)
 %! % One double per comma-separated 16-digit hex word (the bits of the Rust value).
-%!  words = strsplit(text, ',');
-%!  d = zeros(1, numel(words));
-%!  for k = 1:numel(words)
-%!    d(k) = typecast(uint8(flipud(sscanf(words{k}, '%2x'))), 'double');
-%!  end
+%!  d = hex2num(char(strsplit(text, ',')))';
 %!endfunction
 
 %!function b = bits(x)

@@ -17,7 +17,7 @@ end
 %!   error('no error');
 %! catch e
 %!   assert(e.identifier, 'ricemath:cosmo:invalid_input');
-%!   assert(strncmp(e.message, 'invalid input h0: ', 18));
+%!   assert(e.message, 'invalid input h0: must be finite and greater than 0');
 %! end
 
 %!test
@@ -29,7 +29,7 @@ end
 %! assert(err.status, 257);
 %! assert(err.kind_name, 'invalid_input');
 %! assert(err.field, 'h0');
-%! assert(!isempty(err.reason));
+%! assert(err.reason, 'must be finite and greater than 0');
 %! assert(err.message, ['invalid input h0: ' err.reason]);
 
 %!test
