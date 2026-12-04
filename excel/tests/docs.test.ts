@@ -50,9 +50,14 @@ await test("Given a changed output line, when compared, then the failure names t
   const start = text.slice(0, text.indexOf(output)).split("\n").length;
   for (const [index, line] of output.trimEnd().split("\n").entries()) {
     const changed = text.replace(output, output.replace(line, `${line} changed`));
-    assert.throws(() => compareOutput(changed, actual), {
-      message: new RegExp(`docs/excel\\.md line ${String(start + index)}\\b`, "u"),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(changed, actual);
+      },
+      {
+        message: new RegExp(`docs/excel\\.md line ${String(start + index)}\\b`, "u"),
+      },
+    );
   }
 });
 
@@ -81,4 +86,12 @@ await test("Given the document, when checked, then its source, sections and ever
   for (const { id } of metadata.functions) {
     assert.ok(text.includes(`| \`COSMO.${id}\` |`), `missing function ${id}`);
   }
+});
+
+await test("Given README, when read, then the language bindings contain exactly one Excel link", (): void => {
+  const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
+  const bullet = "- [Excel add-in](docs/excel.md)";
+  assert.equal(readme.split(bullet).length, 2);
+  const section = readme.split("## Use other languages\n")[1]?.split("\n## ")[0];
+  assert.ok(section?.includes(bullet), "Excel link is missing from the language bindings");
 });

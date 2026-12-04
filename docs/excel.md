@@ -75,7 +75,7 @@ has the unit and bounds stated in its row. All Rust names refer to functions in
 | `COSMO.PARTICLE_HORIZON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `horizon::particle_horizon` |
 | `COSMO.SOUND_HORIZON` | c; `ob0`: Baryon density fraction (dimensionless, finite, 0 through om0).; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `sound_horizon::sound_horizon` |
 | `COSMO.COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3. | `volume::comoving_volume` |
-| `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `volume_between::comoving_volume_between` |
+| `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `volume::comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `volume::differential_comoving_volume` |
 | `COSMO.MODEL` | c | One row: h0 (km/s/Mpc), om0, ode0, ogamma0, onu0, or0, ok0 (dimensionless), flat (TRUE/FALSE). | `Cosmology::flat` / `Cosmology::new`, getters |
 
