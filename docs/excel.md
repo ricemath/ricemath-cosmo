@@ -2,13 +2,13 @@
 
 ## Status
 
-The Office.js add-in is implemented. Nothing is published: no AppSource or npm release.
-The native Excel XLL chain follows. The owner checks and publishes the add-in.
+The Office.js add-in is implemented. Nothing is published: no AppSource or npm release. The native
+Excel XLL chain follows. The owner checks and publishes the add-in.
 
 ## Functions
 
-The namespace is `COSMO`. Every computation uses double precision (`f64`) only.
-These functions return numbers, except `MODEL`, which spills one row.
+The namespace is `COSMO`. Every computation uses double precision (`f64`) only. These functions
+return numbers, except `MODEL`, which spills one row.
 
 Every function first takes a horizontal range `c` of finite numeric cells in this order:
 
@@ -24,14 +24,14 @@ Every function first takes a horizontal range `c` of finite numeric cells in thi
 | 8 | `wa` | dimensionless equation of state evolution, for `dark=2` | 0 |
 | 9 | `kind` | 0: flat; 1: curved | 1 |
 
-For a flat model, `ode0` is derived from matter and radiation and must be
-nonnegative; its input cell is ignored. Curvature is derived for a curved model.
-Radiation uses photons and massless neutrinos; zero temperature means no radiation.
-`A1:C1 = 70, 0.3, 0.7` selects a curved Lambda model without radiation, with zero
-curvature. To explicitly select flat, supply all nine cells with `kind=0`.
+For a flat model, `ode0` is derived from matter and radiation and must be nonnegative; its input
+cell is ignored. Curvature is derived for a curved model. Radiation uses photons and massless
+neutrinos; zero temperature means no radiation. `A1:C1 = 70, 0.3, 0.7` selects a curved Lambda model
+without radiation, with zero curvature. To explicitly select flat, supply all nine cells with
+`kind=0`.
 
-In the table, `c` means the range above. Units and bounds are stated in each row.
-Rust functions are in `ricemath_cosmo`; `MODEL` calls its constructors and getters.
+In the table, `c` means the range above. Units and bounds are stated in each row. Rust functions are
+in `ricemath_cosmo`; `MODEL` calls its constructors and getters.
 
 | Excel name | Arguments (units and ranges beyond c) | Result | Rust function |
 | --- | --- | --- | --- |
@@ -73,14 +73,13 @@ Rust functions are in `ricemath_cosmo`; `MODEL` calls its constructors and gette
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `differential_comoving_volume` |
 | `COSMO.MODEL` | c | One row: h0 (km/s/Mpc), om0, ode0, ogamma0, onu0, or0, ok0 (dimensionless), flat (TRUE/FALSE). | `Cosmology::flat` / `Cosmology::new`, getters |
 
-`GROWTH_FACTOR` and `GROWTH_RATE` require Lambda dark energy, no radiation and
-positive matter density. `SOUND_HORIZON` requires photons (`tCmb0 > 0`) and
-`0 <= ob0 <= om0`. `DISTANCE_MODULUS` has no finite value at `z=0`.
-Inverse functions search through `z=1e12`; a target must lie in the attainable
-range. Inverse luminosity distance and distance modulus use the rising branch;
-closed models whose luminosity distance does not rise up to the answer are
-outside their contract. `MODEL` returns `h0, om0, ode0, ogamma0, onu0, or0, ok0,
-flat`, with a Boolean in the final cell. Keep the spill cells empty.
+`GROWTH_FACTOR` and `GROWTH_RATE` require Lambda dark energy, no radiation and positive matter
+density. `SOUND_HORIZON` requires photons (`tCmb0 > 0`) and `0 <= ob0 <= om0`. `DISTANCE_MODULUS`
+has no finite value at `z=0`. Inverse functions search through `z=1e12`; a target must lie in the
+attainable range. Inverse luminosity distance and distance modulus use the rising branch; closed
+models whose luminosity distance does not rise up to the answer are outside their contract. `MODEL`
+returns `h0, om0, ode0, ogamma0, onu0, or0, ok0, flat`, with a Boolean in the final cell. Keep the
+spill cells empty.
 
 ## Errors
 
@@ -91,32 +90,29 @@ flat`, with a Boolean in the final cell. Keep the spill cells empty.
 | Solver or integration failure (`NO_CONVERGENCE`) | `#VALUE!` | Core reason |
 | Other `CosmoError` statuses, including bad calls | `#VALUE!` | Error reason |
 
-Select or hover over an error cell to inspect its `CustomFunctions.Error` message.
-An invalid redshift names `z`; distance modulus at zero explains that the luminosity
-distance is not greater than zero. No current core status maps to `#N/A`.
-Exceptions other than `CosmoError`, including WebAssembly traps and an unloaded
-runtime, pass through without this mapping.
+Select or hover over an error cell to inspect its `CustomFunctions.Error` message. An invalid
+redshift names `z`; distance modulus at zero explains that the luminosity distance is not greater
+than zero. No current core status maps to `#N/A`. Exceptions other than `CosmoError`, including
+WebAssembly traps and an unloaded runtime, pass through without this mapping.
 
 ## How it works
 
 The manifest selects namespace `COSMO` and the long-lived shared runtime page
-`excel/src/functions.html`. That page loads Office.js and `register.js`.
-After `Office.onReady`, the runtime fetches the wasm module, calls `setEngine`,
-installs the Excel error factory, and associates every ID with its TypeScript
-function. `excel/generated/functions.json` is generated from the JSDoc in
-`excel/src/`; it supplies Excel's names, argument help and result shapes.
-The gate checks that it matches the source. Do not edit it by hand.
+`excel/src/functions.html`. That page loads Office.js and `register.js`. After `Office.onReady`, the
+runtime fetches the wasm module, calls `setEngine`, installs the Excel error factory, and associates
+every ID with its TypeScript function. `excel/generated/functions.json` is generated from the JSDoc
+in `excel/src/`; it supplies Excel's names, argument help and result shapes. The gate checks that it
+matches the source. Do not edit it by hand.
 
-Each function reads the cosmology range and calls the JavaScript wrapper's `f64`
-member. The Rust wasm dispatcher constructs and validates the model and calls
-the core calculation; TypeScript computes no cosmological values. The core
-transcendental operations use `libm`. There are no runtime npm dependencies.
-See [the wasm document](wasm.md) for the ABI, wrapper and module build.
+Each function reads the cosmology range and calls the JavaScript wrapper's `f64` member. The Rust
+wasm dispatcher constructs and validates the model and calls the core calculation; TypeScript
+computes no cosmological values. The core transcendental operations use `libm`. There are no runtime
+npm dependencies. See [the wasm document](wasm.md) for the ABI, wrapper and module build.
 
 ## Build and sideload
 
-These are owner steps from the repository root, requiring Excel with custom functions
-and shared runtime support. The gate does not sideload or start a server.
+These are owner steps from the repository root, requiring Excel with custom functions and shared
+runtime support. The gate does not sideload or start a server.
 
 1. Install the wasm target if needed, then build and stage the module:
 
@@ -157,9 +153,8 @@ npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescri
 export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 ```
 
-`RICEMATH_JS_TOOLS` can select another tool prefix. `tools/gate.sh` uses that
-prefix, defaulting to the path above. Run the gate with `nice -n 10 tools/gate.sh`.
-Its Excel steps check:
+`RICEMATH_JS_TOOLS` can select another tool prefix. `tools/gate.sh` uses that prefix, defaulting to
+the path above. Run the gate with `nice -n 10 tools/gate.sh`. Its Excel steps check:
 
 - `functions-json --check`: generated metadata agrees with JSDoc.
 - Strict TypeScript checking of the runtime and Node tests, including erasable syntax.
@@ -169,9 +164,9 @@ Its Excel steps check:
   native result replay with equal bits, errors, registration, build and this document.
 - The add-in build into `target/excel/dist`.
 
-Missing host tools or wasm artifacts produce `SKIPPED:` messages; they do not
-prove those checks passed. No Excel installation is needed for the Node tests.
-A lint exception uses only `// eslint-disable-next-line <rule> -- <reason>`.
+Missing host tools or wasm artifacts produce `SKIPPED:` messages; they do not prove those checks
+passed. No Excel installation is needed for the Node tests. A lint exception uses only `//
+eslint-disable-next-line <rule> -- <reason>`.
 
 To run just the documentation tests after staging the module:
 
@@ -179,15 +174,14 @@ To run just the documentation tests after staging the module:
 RICEMATH_COSMO_WASM="$PWD/target/wasm/ricemath_cosmo_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-`docs.test.ts` checks output and mismatch line numbers, source equality, function
-IDs and required sections. Child processes time out after 10 seconds; tests run
-in under a minute.
+`docs.test.ts` checks output and mismatch line numbers, source equality, function IDs and required
+sections. Child processes time out after 10 seconds; tests run in under a minute.
 
 ## Example
 
-Set `A1:C1` to `70, 0.3, 0.7`. Values use 12 significant digits and the units above;
-Excel may display fewer digits. Errors include their hover messages. The final
-formula uses the smallest positive double (`5E-324`) to exercise solver failure.
+Set `A1:C1` to `70, 0.3, 0.7`. Values use 12 significant digits and the units above; Excel may
+display fewer digits. Errors include their hover messages. The final formula uses the smallest
+positive double (`5E-324`) to exercise solver failure.
 
 Run the source with Node 22's TypeScript stripping:
 
