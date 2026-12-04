@@ -200,15 +200,31 @@ test('CI setup installs the Office.js packages required by the gate', () => {
   }
 });
 
-test('XLL cross builds link the compiler runtime statically', () => {
-  // A dynamic MinGW runtime is not shipped alongside the XLL or its Wine harness.
+test('XLL cross builds do not need MinGW runtime DLLs', () => {
+  // Exercise both link commands with thread-local storage, which pulls in the compiler runtime.
   const source = readFileSync(gate, 'utf8');
   const build = source.split('step "XLL: cross build with -Werror"')[1]
     .split('step "XLL: clang-tidy and cppcheck"')[0];
   const commands = build.split('\n').filter((line) => line.startsWith('$XLL_CC '));
   assert.equal(commands.length, 2);
-  for (const command of commands) {
-    assert.match(command, /(?:^|\s)-static(?:\s|$)/,
-      'the XLL and harness must not depend on an unshipped MinGW runtime DLL');
+  const base = mkdtempSync(join(tmpdir(), 'gate-xll-link-'));
+  try {
+    const input = join(base, 'runtime.c');
+    writeFileSync(input, '__thread int counter; int main(void) { return ++counter; }\n');
+    for (const [i, command] of commands.entries()) {
+      const output = join(base, i === 0 ? 'runtime.dll' : 'runtime.exe');
+      const prefix = command.slice(0, command.indexOf('excel-xll/'));
+      const r = spawnSync('/bin/bash', ['-c', `${prefix} "$1" -o "$2"`, 'link-test', input, output], {
+        env: { ...process.env, XLL_CC: 'x86_64-w64-mingw32-gcc', XLL_FLAGS: '-std=c11 -O2' },
+        encoding: 'utf8', timeout: 10000,
+      });
+      assert.equal(r.status, 0, r.stderr);
+      const binary = readFileSync(output).toString('latin1');
+      assert.match(binary, /KERNEL32\.dll/i, 'the linked PE contains its system DLL imports');
+      assert.doesNotMatch(binary, /(?:libgcc_s[^\0]*|libwinpthread[^\0]*)\.dll/i,
+        'the artifact must not import a MinGW runtime DLL that is not shipped with it');
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });
