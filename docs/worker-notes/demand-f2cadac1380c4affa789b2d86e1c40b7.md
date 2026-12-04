@@ -3,6 +3,7 @@
 Intent: finish the Excel add-in metadata, manifest, shared runtime page, and build so gate steps (a), (d), and (f) pass. Owner R6(i): register every @customfunction a user can call, including MODEL; leave out Reserved ABI members. Count follows that rule, not the packet's 36.
 
 Plan: read excel/ sources, gate steps, and existing tests first; then fix addin.mjs, register.ts, functions.html, manifest.xml, functions.json, and addin.test.ts only if they fail the criteria. Run the Node tests and tools/gate.sh.
+- Prior attempt left the add-in in place and stopped on 36 vs 37. R6(i) count is 37: every @customfunction in excel/src/functions.ts, including MODEL, and no Reserved ABI member block. Generator now skips those blocks. Next: focused add-in tests, then tools/gate.sh.
 - 2026-12-04T14:36:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
 - 2026-12-04T14:37:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
 - 2026-12-04T14:38:13Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
