@@ -180,7 +180,7 @@ def check(root: Path, quiet: bool = False) -> bool:
         for _ in re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8"))
     ]
     on_simd = re.search(
-        r'(?P<attributes>(?:#\[[^\]]*\]\s*)+)mod\s+simd\s*;', core_source
+        r"(?P<attributes>(?:#\[[^\]]*\]\s*)+)mod\s+simd\s*;", core_source
     )
     if not (
         '#![cfg_attr(not(feature="simd"),forbid(unsafe_code))]' in compact
@@ -193,7 +193,7 @@ def check(root: Path, quiet: bool = False) -> bool:
         fault("src/lib.rs", "expected conditional unsafe policy and opt-in SIMD module")
     features = manifest.get("features", {})
     if features.get("default") != ["std"] or features.get("simd") != []:
-        fault("Cargo.toml", "expected simd = [] and default = [\"std\"]")
+        fault("Cargo.toml", 'expected simd = [] and default = ["std"]')
     for path, expected in TEXTS.items():
         if normalized(read(path)) != normalized(expected):
             fault(path, "configuration differs from standard v1")
