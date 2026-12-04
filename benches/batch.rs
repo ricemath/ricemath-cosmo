@@ -190,6 +190,12 @@ fn introduction(doc: &mut Vec<u8>, quick: bool) -> BenchResult<()> {
         "# Benchmarks of the batch API\n\nRerun from the repository root:\n\n```sh\n{RERUN}\n```\n"
     )?;
     for line in [
+        "To measure the default scalar build instead:",
+        "",
+        "```sh",
+        "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"",
+        "```",
+        "",
         "SIMD timings require `--features simd`; without it, the benchmark reports `scalar` for both batch paths.",
         "",
         "Measures `inv_e_function`, the distance integrand, using `z_k = 10 * k / n` (multiply, then divide).",
