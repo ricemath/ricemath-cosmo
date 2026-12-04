@@ -11,10 +11,10 @@ await test("Given native results, every bound function returns equal bits or an 
   assert.ok(path, "RICEMATH_COSMO_RESULTS is not set");
   const wasm = process.env.RICEMATH_COSMO_WASM;
   assert.ok(wasm, "RICEMATH_COSMO_WASM is not set");
-  setEngine(await load(readFileSync(wasm)));
   for (const name of ["growth_factor", "growth_rate", "redshift_at_distance_modulus"]) {
     assert.ok(Object.hasOwn(functions, name), `missing custom function ${name}`);
   }
+  setEngine(await load(readFileSync(wasm)));
   const bound = functions as Record<string, (c: number[][], z: number) => number>;
   const tables = new Map<string, Map<number, Record<string, string>>>();
   const seen = new Set<string>();
