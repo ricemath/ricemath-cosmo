@@ -37,12 +37,15 @@ await test("Given native results, every bound function returns equal bits or an 
       assert.equal(bits(fn(c, z)), row.value, row.id);
     } else {
       const code = row.status === 1 || row.status === 2 ? "#NUM!" : "#VALUE!";
-      assert.throws(() => fn(c, z), (error: unknown): boolean => {
-        assert.ok(error instanceof Error);
-        assert.ok(error.message.startsWith(`${code} `), row.id);
-        if (row.input !== undefined) assert.ok(error.message.includes(`${row.input}:`), row.id);
-        return true;
-      });
+      assert.throws(
+        () => fn(c, z),
+        (error: unknown): boolean => {
+          assert.ok(error instanceof Error);
+          assert.ok(error.message.startsWith(`${code} `), row.id);
+          if (row.input !== undefined) assert.ok(error.message.includes(`${row.input}:`), row.id);
+          return true;
+        },
+      );
     }
     seen.add(row.name);
     replayed++;
