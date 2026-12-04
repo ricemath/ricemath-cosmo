@@ -37,6 +37,7 @@ fn same<T: Float>(c: &Cosmology<T>, z: &[T]) {
     }
 }
 
+#[cfg(feature = "simd")]
 fn expected_kernel() -> &'static str {
     if std::env::var("RICEMATH_COSMO_BATCH_KERNEL").is_ok_and(|v| v == "scalar") {
         "scalar"
@@ -47,7 +48,10 @@ fn expected_kernel() -> &'static str {
 
 fn dispatch<T: Float>() {
     println!("batch_kernel = {}", batch_kernel());
+    #[cfg(feature = "simd")]
     assert_eq!(batch_kernel(), expected_kernel());
+    #[cfg(not(feature = "simd"))]
+    assert_eq!(batch_kernel(), "scalar");
     let table = common::Table::read::<T>("values");
     for model in common::models::<T>() {
         let z: Vec<T> = table
@@ -110,5 +114,78 @@ fn special_values() {
     let z32: Vec<f32> = z.iter().map(|&v| f32::from_f64(v)).collect();
     for c in models::<f32>() {
         same(&c, &z32);
+    }
+}
+
+// Separate processes keep the cached dispatch and the scalar override independent.
+#[cfg(all(feature = "simd", feature = "std"))]
+#[test]
+fn batch_paths_bit_equal() {
+    const CHILD: &str = "RICEMATH_COSMO_BITS_CHILD";
+    if std::env::var_os(CHILD).is_some() {
+        assert_eq!(batch_kernel(), expected_kernel());
+        snapshot::<f64>();
+        snapshot::<f32>();
+        return;
+    }
+    let run = |scalar| {
+        let executable = std::env::current_exe().unwrap();
+        let mut command = std::process::Command::new(&executable);
+        // Reuse Cargo's runner so children also receive QEMU's sysroot arguments.
+        #[cfg(all(target_arch = "aarch64", target_os = "linux", target_env = "gnu"))]
+        if let Ok(runner) = std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER") {
+            let mut args = runner.split_whitespace();
+            command = std::process::Command::new(args.next().unwrap());
+            command.args(args).arg(&executable);
+        }
+        command.args(["--exact", "batch_paths_bit_equal", "--nocapture"]);
+        command.env(CHILD, "1");
+        if scalar {
+            command.env("RICEMATH_COSMO_BATCH_KERNEL", "scalar");
+        } else {
+            command.env_remove("RICEMATH_COSMO_BATCH_KERNEL");
+        }
+        let output = command.output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout)
+            .unwrap()
+            .lines()
+            .filter(|line| line.starts_with("bits:"))
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    let scalar = run(true);
+    assert_ne!(scalar, Vec::<String>::new());
+    assert_eq!(scalar, run(false));
+}
+
+#[cfg(all(feature = "simd", feature = "std"))]
+fn snapshot<T: Float>() {
+    let functions: [Batch<T>; 3] = [
+        e_function_batch,
+        inv_e_function_batch,
+        hubble_parameter_batch,
+    ];
+    // Cross chunk boundaries and include invalid lanes, zero, and extreme redshifts.
+    let mut z: Vec<T> = (0..131).map(|i| T::from_f64(f64::from(i) * 0.37)).collect();
+    z.extend([
+        T::ZERO,
+        T::from_f64(-0.0),
+        T::NAN,
+        T::from_f64(-1.0),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(1e-300),
+        T::from_f64(1e300),
+    ]);
+    for c in models::<T>() {
+        for batch in functions {
+            let mut out = vec![Ok(T::NAN); z.len()];
+            assert_eq!(batch(&c, &z, &mut out), Ok(()));
+            let bits: Vec<_> = out
+                .into_iter()
+                .map(|v| v.map(|x| x.to_f64().to_bits()))
+                .collect();
+            println!("bits:{bits:?}");
+        }
     }
 }
