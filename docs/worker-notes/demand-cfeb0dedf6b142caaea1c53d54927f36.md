@@ -18,3 +18,4 @@ Gate stopped at existing Go staticcheck because its home cache is read-only in t
 Gate rerun uses writable tool caches and is progressing. Implementation remains within the five new XLL files, gate insertion, one AGENTS item, approved provenance line and required worker notes; no protected code changed.
 Continuing the cache-adjusted full gate; no code edits since final clean C compilation and static analysis. Windows-linked execution remains an explicitly skipped prerequisite, rather than an unmeasured success claim.
 Cache-adjusted gate has reached Go again after Rust, SIMD, C API and optional wasm checks. Waiting for Go's first writable-cache build and the remaining optional language checks.
+Go lint reports zero issues and Go race tests pass with writable caches. Gate continues to remaining bindings and the appended XLL steps; no implementation changes are pending.
