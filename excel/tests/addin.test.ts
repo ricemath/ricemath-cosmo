@@ -27,7 +27,9 @@ function sandbox(check: (base: string) => void): void {
 }
 await test("Given JSDoc, when checked, then registrations match every callable id", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
-  const metadata = JSON.parse(read("excel/generated/functions.json")) as { functions: { id: string }[] };
+  const metadata = JSON.parse(read("excel/generated/functions.json")) as {
+    functions: { id: string }[];
+  };
   const ids = [...read("excel/src/register.ts").matchAll(/^  ([A-Z0-9_]+): functions\./gm)].map(
     (match) => match[1],
   );
