@@ -23,13 +23,8 @@ function metadata() {
       const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
       const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
       if (!id) continue;
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const firstTag = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, firstTag).join(" ").trim();
       requireThat(description, `${id}: missing description`);
       const parameters = args
         .split(",")
@@ -72,15 +67,9 @@ function xmlElements(xml) {
   const stack = [],
     elements = [];
   let roots = 0;
-  const tokens =
-    xml
-      .replace(/<!--[\s\S]*?-->/g, "")
-      .replace(/^<\?xml[^?]*\?>\s*/, "")
-      .match(/<[^>]*>|[^<]+/g) ?? [];
-  requireThat(
-    tokens.join("") === xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^<\?xml[^?]*\?>\s*/, ""),
-    "malformed XML",
-  );
+  xml = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^<\?xml[^?]*\?>\s*/, "");
+  const tokens = xml.match(/<[^>]*>|[^<]+/g) ?? [];
+  requireThat(tokens.join("") === xml, "malformed XML");
   for (const token of tokens) {
     requireThat(!/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(token), "bad XML entity");
     if (!token.startsWith("<")) {
@@ -160,20 +149,10 @@ function checkManifest(out) {
 function build(out) {
   requireThat(out, "build requires an output directory");
   checkManifest();
-  const result = spawnSync(
-    "tsc",
-    [
-      "-p",
-      join(root, "excel/tsconfig.json"),
-      "--noEmit",
-      "false",
-      "--rootDir",
-      root,
-      "--outDir",
-      out,
-    ],
-    { stdio: "inherit" },
-  );
+  const args = ["-p", join(root, "excel/tsconfig.json"), "--noEmit", "false"];
+  const result = spawnSync("tsc", [...args, "--rootDir", root, "--outDir", out], {
+    stdio: "inherit",
+  });
   requireThat(result.status === 0, "tsc failed");
   for (const path of [
     "wasm/js/cosmo.js",
