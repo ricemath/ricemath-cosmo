@@ -28,10 +28,14 @@ function compareOutput(text: string, actual: string): void {
 function runExample(): string {
   const path = process.env.RICEMATH_COSMO_WASM;
   assert.ok(path, "RICEMATH_COSMO_WASM is not set");
-  return execFileSync(process.execPath, ["--experimental-strip-types", fileURLToPath(example), path], {
-    encoding: "utf8",
-    timeout: 10_000,
-  });
+  return execFileSync(
+    process.execPath,
+    ["--experimental-strip-types", fileURLToPath(example), path],
+    {
+      encoding: "utf8",
+      timeout: 10_000,
+    },
+  );
 }
 
 await test("Given the head, when the example runs, then its output equals the document", (): void => {
@@ -56,12 +60,22 @@ await test("Given the document, when checked, then its source, sections and ever
   const text = readDocument();
   const source = /```ts\n([\s\S]*?)```/u.exec(text)?.[1];
   assert.equal(source, readFileSync(example, "utf8"), "example source differs");
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(text.includes(`## ${section}\n`), `missing section ${section}`);
   }
   assert.match(text, /owner steps/u);
   assert.ok(!text.includes("TODO"));
-  const metadata = JSON.parse(readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as {
     functions: { id: string }[];
   };
   for (const { id } of metadata.functions) {
