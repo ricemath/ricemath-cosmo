@@ -109,6 +109,6 @@ int main(int argc, char **argv)
         check(close() == 1); check(frees > 0);
     }
     check(FreeLibrary(dll) != 0);
-    printf("XLL: %zu UDFs, registration and edge cases: %d failures\n", sizeof rows / sizeof rows[0], failures);
+    printf("XLL: %u UDFs, registration and edge cases: %d failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures != 0;
 }
