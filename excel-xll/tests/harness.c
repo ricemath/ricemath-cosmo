@@ -1,5 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
+#include <stddef.h>
+#include <wchar.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -7,10 +9,12 @@
 #include <errhandlingapi.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
+<<<<<<< HEAD
 #include <wchar.h>
 #include <math.h>
+=======
+>>>>>>> origin/dev-002
 
 #define TYPES_C L"QQ$"
 #define TYPES_CZ L"QQB$"
