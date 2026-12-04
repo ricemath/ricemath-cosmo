@@ -5,7 +5,7 @@ import { CosmoError, load, STATUS } from "../../wasm/js/cosmo.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import { omega_dark_energy, omega_matter, omega_neutrino, omega_photon } from "../src/functions.ts";
 
-const path = process.env["RICEMATH_COSMO_WASM"];
+const path = process.env.RICEMATH_COSMO_WASM;
 const range = [[70, 0.3, 0.7, 2.725, 3.046]];
 const params = { flat: false, h0: 70, om0: 0.3, ode0: 0.7, tCmb0: 2.725, nEff: 3.046 };
 
