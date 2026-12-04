@@ -16,3 +16,4 @@ Full gate passed default/no_std tests and rustdoc; SIMD and binding checks are i
 Gate advanced through SIMD, C API and WebAssembly checks to Go tooling. C source checks remain clean; waiting for the remaining configured binding gates and appended XLL checks.
 Gate stopped at existing Go staticcheck because its home cache is read-only in this sandbox. Restarting unchanged gate with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE in target/; no repository rule or source change is needed.
 Gate rerun uses writable tool caches and is progressing. Implementation remains within the five new XLL files, gate insertion, one AGENTS item, approved provenance line and required worker notes; no protected code changed.
+Continuing the cache-adjusted full gate; no code edits since final clean C compilation and static analysis. Windows-linked execution remains an explicitly skipped prerequisite, rather than an unmeasured success claim.
