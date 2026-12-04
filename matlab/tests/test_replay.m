@@ -103,6 +103,9 @@ end
 %!      assert(numel(col) == 8, 'malformed R line %d', k);
 %!      why = compare_row(col);
 %!      stats.count += 1;
+%!      if mod(stats.count, 2000) == 0
+%!        printf('replayed %d R lines so far\n', stats.count);
+%!      end
 %!      stats.errors += str2double(col{6}) ~= 0;
 %!      stats.seen{end + 1} = col{3};
 %!      if ~isempty(why)
