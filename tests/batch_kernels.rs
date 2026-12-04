@@ -129,7 +129,15 @@ fn batch_paths_bit_equal() {
         return;
     }
     let run = |scalar| {
-        let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+        let executable = std::env::current_exe().unwrap();
+        let mut command = std::process::Command::new(&executable);
+        // Reuse Cargo's runner so children also receive QEMU's sysroot arguments.
+        #[cfg(all(target_arch = "aarch64", target_os = "linux", target_env = "gnu"))]
+        if let Ok(runner) = std::env::var("CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER") {
+            let mut args = runner.split_whitespace();
+            command = std::process::Command::new(args.next().unwrap());
+            command.args(args).arg(&executable);
+        }
         command.args(["--exact", "batch_paths_bit_equal", "--nocapture"]);
         command.env(CHILD, "1");
         if scalar {
