@@ -22,3 +22,4 @@ Go cross builds and Perl validation completed; PyO3 clippy passed and its releas
 PyO3 validation passed. MATLAB generated-file checks, style/lint/metrics, and MEX C lint passed; Octave tests are now running.
 Excel add-in checks and build passed. Windows XLL static-library and cross-build checks passed; final XLL lint and runtime checks are in progress.
 The gate reached final XLL execution but Wine could not create its server directory under read-only /run/user/1000. Retrying with both XDG_CACHE_HOME and XDG_RUNTIME_DIR under target; all earlier checks passed.
+Final environment-adjusted rerun has passed release validation, all lint checks, and is completing workspace tests again. Cached builds keep the retry bounded; no repository workaround was added for filesystem restrictions.
