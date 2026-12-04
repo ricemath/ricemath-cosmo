@@ -69,3 +69,18 @@ end
 %! catch e
 %!   assert(e.identifier, 'ricemath:cosmo:invalid_input');
 %! end
+
+%!test
+%! % The second redshift keeps its core field and its distinct C argument position.
+%! [r, err] = ricemath_cosmo_call('comoving_distance_between', good_model(), 1, 0);
+%! assert(isempty(r));
+%! assert(err.status, 769);
+%! assert(err.field, 'z2');
+%! assert(err.reason, 'must be at least z1');
+%! try
+%!   ricemath.cosmo.comoving_distance_between(good_model(), 1, 0);
+%!   error('no error');
+%! catch e
+%!   assert(e.identifier, 'ricemath:cosmo:invalid_input');
+%!   assert(e.message, err.message);
+%! end

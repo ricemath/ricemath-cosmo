@@ -80,6 +80,7 @@ end
 %!  [r, err] = ricemath_cosmo_call(col{3}, c, args{:});
 %!  if isempty(err) || ~isempty(r)
 %!    why = 'two-output form did not give an error';
+%!  % The producer reports a core kind; C additionally encodes the argument position.
 %!  elseif mod(err.status, 256) ~= want_status
 %!    why = sprintf('status %d, want %d', err.status, want_status);
 %!  elseif ~strcmp(caught.identifier, ['ricemath:cosmo:' err.kind_name])
@@ -141,7 +142,15 @@ end
 %! end
 
 %!test
-%! % A "-" field is none, not a hex number.
-%! col = {'R', 'f64', 'comoving_distance', 'x:1', '', '0', '', '-'};
-%! assert(strcmp(col{8}, '-'));
-%! assert(hex_doubles('3ff0000000000000'), 1);
+%! % A "-" detail field means none; a model error preserves the core field and kind.
+%! v = [0, 0, 70, 0.3, 0.7, 0, 0, 0, 0, 0];
+%! encoded = @(v) strjoin(cellstr(num2hex(v)), ',');
+%! col = {'R', 'f64', 'distance_modulus', 'synthetic', encoded(v), '2', '-', '-'};
+%! assert(compare_row(col), '');
+%! col{8} = 'h0';
+%! assert(!isempty(compare_row(col)));
+%! v(3) = -1;
+%! col = {'R', 'f64', 'comoving_distance', 'synthetic', encoded(v), '1', '-', 'h0'};
+%! assert(compare_row(col), '');
+%! col{6} = '2';
+%! assert(!isempty(compare_row(col)));
