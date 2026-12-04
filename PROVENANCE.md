@@ -11,6 +11,8 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Chevallier and Polarski (2001); Linder (2003) | as published | not code | text | the form `w(a) = w0 + wa (1 - a)`; not read for the seed (`read: none`) |
 | The SI, CODATA 2018, IAU 2012 Resolution B2, IAU 2015 Resolution B2 | as published | not code | text | the standards of the constants of `src/constants.rs`; no text was read (`read: none`), the values are the numbers as they are commonly given |
 
+Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
+
 The Rust code is written new from the mathematical definitions (the Friedmann equation and the distance and
 time integrals of a Friedmann-Lemaitre-Robertson-Walker model). No upstream code is ported.
 
