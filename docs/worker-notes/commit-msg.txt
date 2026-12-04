@@ -1,6 +1,0 @@
-COSMO-MATLAB-2: two-output error form and Octave fixture replay
-
-Add [r, err] = ricemath_cosmo_call(...), test_errors.m and test_replay.m.
-Octave and the gate were not run on this machine: replayed line count and Octave seconds are not measured.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
