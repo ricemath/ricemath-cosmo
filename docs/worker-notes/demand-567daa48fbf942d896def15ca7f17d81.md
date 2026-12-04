@@ -12,3 +12,4 @@ No_std tests, documentation, and thumbv7em cross-build passed. SIMD clippy passe
 The first SIMD test configuration and its 54 doctests passed. The next SIMD configuration is running; the gate has reported no failures.
 ARM64, C-library checks, and WebAssembly checks passed; WebAssembly replay matched all 17,452 fixture rows bit for bit. The gate has reached Go validation.
 Full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerunning with XDG_CACHE_HOME in target/gate-cache; this changes only the validation environment, not repository configuration.
+The gate rerun with a writable cache has passed release checks and lint again and is replaying the cached Rust builds. No code changes followed the first gate run.
