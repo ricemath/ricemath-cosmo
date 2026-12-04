@@ -414,4 +414,49 @@ else
 fi
 echo "Excel steps seconds: $((SECONDS - excel_started))"
 
+xll_started=$SECONDS
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+xll_ready() {
+  if ! command -v "$XLL_CC" >/dev/null 2>&1; then
+    echo "SKIPPED: $XLL_CC is missing; $1"; return 1
+  fi
+  if [ ! -d "$(rustc --print target-libdir --target "$XLL_TARGET")" ]; then
+    echo "SKIPPED: Rust target $XLL_TARGET is missing; $1"; return 1
+  fi
+}
+step "XLL: capi static library (windows-gnu)"
+if xll_ready "XLL static library"; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-cosmo-capi
+fi
+step "XLL: cross build with -Werror"
+if xll_ready "XLL cross build"; then
+  mkdir -p target/xll
+  NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-cosmo-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_cosmo_capi.a"
+  $XLL_CC $XLL_FLAGS -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_cosmo.xll
+  $XLL_CC $XLL_FLAGS excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+fi
+step "XLL: clang-tidy and cppcheck"
+if command -v "$XLL_CC" >/dev/null 2>&1; then
+  XLL_INCLUDE=$($XLL_CC -print-sysroot)/include
+  if [ ! -f "$XLL_INCLUDE/windows.h" ]; then XLL_INCLUDE=/usr/$($XLL_CC -dumpmachine)/include; fi
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+else
+  echo "SKIPPED: $XLL_CC is missing; XLL static analysis"
+fi
+step "XLL: UDF harness under wine"
+if xll_ready "XLL harness" && have wine; then
+  cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_cosmo.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+echo "XLL steps seconds: $((SECONDS - xll_started))"
+
 printf '\nGATE GREEN\n'
