@@ -11,17 +11,10 @@
 #include <stdint.h>
 #include <wchar.h>
 
-#define UDF(fn, id, shape, help) {"xll_" #fn, L"xll_" L## #fn, L"COSMO." L## #id, L##help, rm_cosmo_##fn},
-static const struct {
-    const char *symbol;
-    const XCHAR *proc;
-    const XCHAR *name;
-    const XCHAR *help;
-    int32_t (*core)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *);
-} rows[] = {
-#include "udf_list.h"
-};
-#undef UDF
+#define TYPES_C L"QQ$"
+#define TYPES_CZ L"QQB$"
+#define TYPES_CZZ L"QQBB$"
+#include "replay.c"
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures;
 static int frees;
@@ -39,10 +32,10 @@ static void record_registration(XLOPER12 **args)
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (equal_text(args[3], rows[i].name)) {
             ++seen[i]; found = 1;
-            if (!equal_text(args[1], rows[i].proc) || !equal_text(args[9], rows[i].help)) { ++failures; }
+            if (!equal_text(args[1], rows[i].proc) || !equal_text(args[9], rows[i].help) || !equal_text(args[2], rows[i].types)) { ++failures; }
         }
     }
-    if (found == 0 || !equal_text(args[2], L"QQB$") ||
+    if (found == 0 ||
         !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
@@ -69,39 +62,44 @@ static void check(int ok)
 }
 static void check_udf(HMODULE dll, size_t i)
 {
-    typedef XLOPER12 * (WINAPI *Udf)(XLOPER12 *, double);
     FARPROC address = GetProcAddress(dll, rows[i].symbol);
-    Udf udf = NULL;
-    memcpy((void *)&udf, (const void *)&address, sizeof udf);
-    check(udf != NULL);
-    if (udf == NULL) { return; }
-    const rm_cosmo_params params = {70, 0.3, 0.7, 2.725, 3.046, -1, 0, 1, 0};
-    const double values[] = {70, 0.3, 0.7, 2.725, 3.046, 0, -1, 0, 1};
+    check(address != NULL);
+    if (address == NULL) { return; }
+    const rm_cosmo_params params = {70, 0.3, 0.7, 0, 0, -1, 0, 1, 0};
+    const double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
     XLOPER12 cells[9];
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = values[j], .xltype = xltypeNum}; }
     XLOPER12 range = {.val.array = {cells, 3, 3}, .xltype = xltypeMulti};
     double expected = 0;
-    check(rows[i].core(&params, 1, &expected, NULL) == 0);
-    const XLOPER12 *result = udf(&range, 1);
+    int32_t status = 0;
+    switch (rows[i].shape) {
+    case C: status = rows[i].core.C(&params, &expected, NULL); break;
+    case CZ: status = rows[i].core.CZ(&params, 1, &expected, NULL); break;
+    case CZZ: status = rows[i].core.CZZ(&params, 0.05, 1, &expected, NULL); break;
+    }
+    check(status == 0);
+    const XLOPER12 *result = invoke(address, rows[i].shape, &range, rows[i].shape == CZZ ? 0.05 : 1, 1);
     uint64_t actual_bits = 0;
     uint64_t expected_bits = 0;
     memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
     memcpy(&expected_bits, &expected, sizeof expected_bits);
     check(result->xltype == xltypeNum && actual_bits == expected_bits);
-    result = udf(&range, -1);
-    check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+    if (rows[i].shape != C) {
+        result = invoke(address, rows[i].shape, &range, -1, -1);
+        check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+    }
     cells[5].val.num = 0.5;
-    result = udf(&range, 1);
+    result = invoke(address, rows[i].shape, &range, 1, 2);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     XLOPER12 bad_cells[3] = {{.xltype = xltypeStr}};
     XLOPER12 bad_range = {.val.array = {bad_cells, 1, 3}, .xltype = xltypeMulti};
-    result = udf(&bad_range, 1);
+    result = invoke(address, rows[i].shape, &bad_range, 1, 2);
     check(result->xltype == xltypeErr && result->val.err == xlerrValue);
     range.val.array.rows = 0;
-    result = udf(&range, 1);
+    result = invoke(address, rows[i].shape, &range, 1, 2);
     check(result->xltype == xltypeErr);
     reject_coerce = 1;
-    result = udf(&range, 1);
+    result = invoke(address, rows[i].shape, &range, 1, 2);
     check(result->xltype == xltypeErr && result->val.err == xlerrValue);
     reject_coerce = 0;
 }
@@ -119,7 +117,7 @@ static void check_manager(HMODULE dll)
 }
 int main(int argc, char **argv)
 {
-    if (argc < 2) { return 2; }
+    if (argc != 4) { return 2; }
     XCHAR path[32768];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 32768) == 0) { return 2; }
     HMODULE dll = LoadLibraryW(path);
@@ -137,6 +135,8 @@ int main(int argc, char **argv)
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             check(seen[i] == 1); check_udf(dll, i);
         }
+        check(check_coverage(argv[3]) == 0);
+        check(replay(dll, argv[2]) == 0);
         reject_register = 1; check(open() == 0);
         check(close() == 1); check(frees > 0);
     }
