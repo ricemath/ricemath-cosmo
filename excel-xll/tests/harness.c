@@ -10,6 +10,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
+#include <math.h>
 
 #define TYPES_C L"QQ$"
 #define TYPES_CZ L"QQB$"
@@ -65,8 +66,11 @@ static void check_udf(HMODULE dll, size_t i)
     FARPROC address = GetProcAddress(dll, rows[i].symbol);
     check(address != NULL);
     if (address == NULL) { return; }
-    const rm_cosmo_params params = {70, 0.3, 0.7, 0, 0, -1, 0, 1, 0};
-    const double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
+    rm_cosmo_params params = {70, 0.3, 0.7, 0, 0, -1, 0, 1, 0};
+    double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
+    if (strcmp(rows[i].symbol, "xll_sound_horizon") == 0) {
+        params.t_cmb0 = values[3] = 2.725; params.n_eff = values[4] = 3.046;
+    }
     XLOPER12 cells[9];
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = values[j], .xltype = xltypeNum}; }
     XLOPER12 range = {.val.array = {cells, 3, 3}, .xltype = xltypeMulti};
@@ -85,7 +89,7 @@ static void check_udf(HMODULE dll, size_t i)
     memcpy(&expected_bits, &expected, sizeof expected_bits);
     check(result->xltype == xltypeNum && actual_bits == expected_bits);
     if (rows[i].shape != C) {
-        result = invoke(address, rows[i].shape, &range, -1, -1);
+        result = invoke(address, rows[i].shape, &range, NAN, NAN);
         check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     }
     cells[5].val.num = 0.5;
