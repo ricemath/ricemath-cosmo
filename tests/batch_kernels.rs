@@ -160,13 +160,23 @@ fn snapshot<T: Float>() {
     ];
     // Cross chunk boundaries and include invalid lanes, zero, and extreme redshifts.
     let mut z: Vec<T> = (0..131).map(|i| T::from_f64(f64::from(i) * 0.37)).collect();
-    z.extend([T::ZERO, T::from_f64(-0.0), T::NAN, T::from_f64(-1.0),
-        T::from_f64(f64::INFINITY), T::from_f64(1e-300), T::from_f64(1e300)]);
+    z.extend([
+        T::ZERO,
+        T::from_f64(-0.0),
+        T::NAN,
+        T::from_f64(-1.0),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(1e-300),
+        T::from_f64(1e300),
+    ]);
     for c in models::<T>() {
         for batch in functions {
             let mut out = vec![Ok(T::NAN); z.len()];
             assert_eq!(batch(&c, &z, &mut out), Ok(()));
-            let bits: Vec<_> = out.into_iter().map(|v| v.map(|x| x.to_f64().to_bits())).collect();
+            let bits: Vec<_> = out
+                .into_iter()
+                .map(|v| v.map(|x| x.to_f64().to_bits()))
+                .collect();
             println!("bits:{bits:?}");
         }
     }
