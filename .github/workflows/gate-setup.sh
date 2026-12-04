@@ -10,9 +10,12 @@ sudo apt-get install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gn
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 
 sudo npm install --global typescript@5.9.3
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+npm install --prefix "$JS_TOOLS" --no-audit --no-fund \
+  @types/node@22.20.7 eslint@9.39.5 prettier@3.10.1 typescript@5.9.3 typescript-eslint@8.74.0
 
 python3 -m pip install --user --break-system-packages ruff==0.17.6 maturin==1.16.0 pytest==9.2.0
-# Version that mh_style --version prints on the build box.
+# Version used by the MATLAB lint checks.
 python3 -m pip install --user --break-system-packages miss_hit==0.9.44
 
 go install mvdan.cc/gofumpt@v0.8.0

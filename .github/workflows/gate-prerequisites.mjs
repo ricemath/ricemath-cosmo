@@ -170,3 +170,12 @@ test('pin check: the workflows of this repository pass', () => {
   const r = spawnSync('/bin/bash', [pins, join(root, '.github', 'workflows')], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
 });
+
+test('CI setup installs the Office.js packages required by the gate', () => {
+  const setup = readFileSync(join(root, '.github', 'workflows', 'gate-setup.sh'), 'utf8');
+  assert.ok(setup.includes('${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}'));
+  assert.match(setup, /npm install --prefix "\$JS_TOOLS"/);
+  for (const pkg of ['@types/node', 'eslint', 'prettier', 'typescript', 'typescript-eslint']) {
+    assert.ok(setup.includes(`${pkg}@`), `CI setup must install ${pkg}`);
+  }
+});
