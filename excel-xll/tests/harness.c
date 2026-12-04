@@ -93,7 +93,7 @@ static void check_udf(HMODULE dll, size_t i)
     cells[5].val.num = 0.5;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
-    XLOPER12 bad_cells[3] = {{.xltype = xltypeStr}, {0}, {0}};
+    XLOPER12 bad_cells[3] = {{.xltype = xltypeStr}};
     XLOPER12 bad_range = {.val.array = {bad_cells, 1, 3}, .xltype = xltypeMulti};
     result = udf(&bad_range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrValue);

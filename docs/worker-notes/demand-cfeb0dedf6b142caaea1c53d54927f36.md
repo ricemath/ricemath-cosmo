@@ -8,3 +8,4 @@ MinGW compilation passes; split range parsing and registration recording to meet
 Strengthened registration checks to include exported symbol and function help. Removed unnecessary cell resets that confused cppcheck's indirect-call analysis; no suppression needed. Full gate reached Rust tests.
 cppcheck passes after one documented indirect-call suppression. clang-tidy needs Windows umbrella includes before the own ABI header; checking that fix. Windows execution/timing remains unavailable because Rust windows-gnu std is absent.
 Full gate caught the lint-baseline prohibition on new suppressions. Removed the suppression and asserted that UDF calls preserve input cell types; cppcheck and the lint self-test now pass. Restarting the full gate.
+Replaced mutation-based malformed-input setup with a separate malformed range; cppcheck is now silent without exceptions. Lint standard self-test passes all 23 mutations. Checking specific MinGW header includes for clang-tidy.
