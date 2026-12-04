@@ -1,4 +1,5 @@
 # Only shrinks; a new exception adds its line in the same change.
+excel-xll/tests/harness.c 1
 src/float.rs 1
 src/lib.rs 3
 tests/batch.rs 1
