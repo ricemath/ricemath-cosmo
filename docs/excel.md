@@ -2,10 +2,8 @@
 
 ## Status
 
-The Office.js add-in, generated metadata, shared runtime, build, and Node checks
-are implemented. Nothing is published: no AppSource listing or npm release.
-The native Excel XLL chain follows this Office.js chain and is a separate binding.
-The owner performs publication and checks the add-in in Excel.
+The Office.js add-in is implemented. Nothing is published: no AppSource or npm release.
+The native Excel XLL chain follows. The owner checks and publishes the add-in.
 
 ## Functions
 
@@ -30,14 +28,11 @@ this order; all numeric inputs must be finite:
 For a flat model, `ode0` is derived from matter and radiation and must be
 nonnegative; its input cell is ignored. Curvature is derived for a curved model.
 Radiation uses photons and massless neutrinos; zero temperature means no radiation.
-For example, `A1:C1 = 70, 0.3, 0.7` selects a curved Lambda model without radiation,
-whose curvature is zero for these parameters. To explicitly select flat, supply
-all nine cells with `kind=0`.
+`A1:C1 = 70, 0.3, 0.7` selects a curved Lambda model without radiation, with zero
+curvature. To explicitly select flat, supply all nine cells with `kind=0`.
 
-In the table, `c` means the range above, `z` is dimensionless, finite and at least
-0, and `z1,z2` are finite redshifts with `0 <= z1 <= z2`. A `value` is finite and
-has the unit and bounds stated in its row. All Rust names refer to functions in
-`ricemath_cosmo`, except `MODEL`, which calls the model constructors and getters.
+In the table, `c` means the range above. Units and bounds are stated in each row.
+Rust functions are in `ricemath_cosmo`; `MODEL` calls its constructors and getters.
 
 | Excel name | Arguments (units and ranges beyond c) | Result | Rust function |
 | --- | --- | --- | --- |
@@ -97,13 +92,11 @@ flat`, with a Boolean in the final cell. Keep the spill cells empty.
 | Solver or integration failure (`NO_CONVERGENCE`) | `#VALUE!` | Core reason |
 | Other `CosmoError` statuses, including bad calls | `#VALUE!` | Error reason |
 
-Select or hover over an error cell to inspect its message. For example, an
-invalid redshift names `z`, and a distance modulus at zero explains that the
-luminosity distance is not greater than zero. The runtime creates a
-`CustomFunctions.Error` with that code and message. `#N/A` is available to the
-error factory but no current core status maps to it. Exceptions other than
-`CosmoError`, including WebAssembly traps or a runtime that has not loaded,
-pass through; they do not receive this mapping.
+Select or hover over an error cell to inspect its `CustomFunctions.Error` message.
+An invalid redshift names `z`; distance modulus at zero explains that the luminosity
+distance is not greater than zero. No current core status maps to `#N/A`.
+Exceptions other than `CosmoError`, including WebAssembly traps and an unloaded
+runtime, pass through without this mapping.
 
 ## How it works
 
@@ -142,9 +135,8 @@ or start a server.
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-   The build preserves repository-relative paths, compiles the runtime, and
-   copies the wrapper, page, metadata and manifest. It copies the staged wasm
-   beside `register.js`; ensure the staged module exists before sideloading.
+   The build compiles the runtime and copies the wrapper, page, metadata, manifest
+   and staged wasm, preserving repository-relative paths.
 
 3. Serve `target/excel/dist` over HTTPS on `localhost:3000` using an owner-managed
    server and a locally trusted certificate. The manifest URLs are placeholders
@@ -190,20 +182,15 @@ To run just the documentation tests after staging the module:
 RICEMATH_COSMO_WASM="$PWD/target/wasm/ricemath_cosmo_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-`docs.test.ts` checks the example output line by line, reports the document line
-on a mismatch, checks its own changed-output cases, compares the source block
-verbatim, and checks every generated function ID and the required sections.
-Each new documentation test has a 10-second child-process timeout and runs in
-under a minute.
+`docs.test.ts` checks output and mismatch line numbers, source equality, function
+IDs and required sections. Child processes time out after 10 seconds; tests run
+in under a minute.
 
 ## Example
 
-Set `A1:C1` to `70, 0.3, 0.7`. Numeric cells below use 12 significant digits;
-Excel's display format may show fewer. The columns combine the cell's error code
-with its hover message. The final formula uses the smallest positive double
-(`5E-324`) to exercise the inverse solver's convergence error; it is an edge case,
-not a practical distance measurement. The other results have the units listed
-in the function table.
+Set `A1:C1` to `70, 0.3, 0.7`. Values use 12 significant digits and the units above;
+Excel may display fewer digits. Errors include their hover messages. The final
+formula uses the smallest positive double (`5E-324`) to exercise solver failure.
 
 Run the source with Node 22's TypeScript stripping:
 
