@@ -39,6 +39,9 @@ export interface ModelValues {
 }
 
 export interface Functions {
+  particleHorizon(params: Params, z: number): number;
+  soundHorizon(params: Params, ob0: number, z: number): number;
+  comovingVolumeBetween(params: Params, z1: number, z2: number): number;
   growthFactor(params: Params, z: number): number;
   growthRate(params: Params, z: number): number;
   call(name: string, params: Params, args: number[]): Float64Array;

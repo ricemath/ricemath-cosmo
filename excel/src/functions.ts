@@ -195,3 +195,160 @@ export function redshift_at_distance_modulus(c: number[][], value: number): numb
 export function distance_modulus(c: number[][], z: number): number {
   return call(() => engine().f64.distanceModulus(cosmology(c), z));
 }
+/** Proper length spanned by one arcminute.
+ * @customfunction PROPER_KPC_PER_ARCMIN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns kpc per arcminute.
+ */
+export function proper_kpc_per_arcmin(c: number[][], z: number): number {
+  return call(() => engine().f64.properKpcPerArcmin(cosmology(c), z));
+}
+/** Comoving length spanned by one arcminute.
+ * @customfunction COMOVING_KPC_PER_ARCMIN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns kpc per arcminute.
+ */
+export function comoving_kpc_per_arcmin(c: number[][], z: number): number {
+  return call(() => engine().f64.comovingKpcPerArcmin(cosmology(c), z));
+}
+/** Expansion time scale, 1/H0.
+ * @customfunction HUBBLE_TIME
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @returns Gyr.
+ */
+export function hubble_time(c: number[][]): number {
+  return call(() => engine().f64.hubbleTime(cosmology(c)));
+}
+/** Elapsed time since emission.
+ * @customfunction LOOKBACK_TIME
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Gyr.
+ */
+export function lookback_time(c: number[][], z: number): number {
+  return call(() => engine().f64.lookbackTime(cosmology(c), z));
+}
+/** Age of the universe at emission.
+ * @customfunction AGE
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Gyr.
+ */
+export function age(c: number[][], z: number): number {
+  return call(() => engine().f64.age(cosmology(c), z));
+}
+/** Redshift at an elapsed time, searched through z = 1e12.
+ * @customfunction REDSHIFT_AT_LOOKBACK_TIME
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param value Lookback time (Gyr, finite, at least 0 and below the age today).
+ * @returns Dimensionless.
+ */
+export function redshift_at_lookback_time(c: number[][], value: number): number {
+  return call(() => engine().f64.redshiftAtLookbackTime(cosmology(c), value));
+}
+/** Redshift at an age, searched through z = 1e12.
+ * @customfunction REDSHIFT_AT_AGE
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param value Age (Gyr, finite, positive and at most the age today).
+ * @returns Dimensionless.
+ */
+export function redshift_at_age(c: number[][], value: number): number {
+  return call(() => engine().f64.redshiftAtAge(cosmology(c), value));
+}
+/** Expansion distance scale, c/H0.
+ * @customfunction HUBBLE_DISTANCE
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @returns Mpc.
+ */
+export function hubble_distance(c: number[][]): number {
+  return call(() => engine().f64.hubbleDistance(cosmology(c)));
+}
+/** Transverse comoving distance from the observer.
+ * @customfunction TRANSVERSE_COMOVING_DISTANCE
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Mpc.
+ */
+export function transverse_comoving_distance(c: number[][], z: number): number {
+  return call(() => engine().f64.transverseComovingDistance(cosmology(c), z));
+}
+/** Line-of-sight comoving separation between epochs.
+ * @customfunction COMOVING_DISTANCE_BETWEEN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z1 Near redshift (dimensionless, finite and at least 0).
+ * @param z2 Far redshift (dimensionless, finite and at least z1).
+ * @returns Mpc.
+ */
+export function comoving_distance_between(c: number[][], z1: number, z2: number): number {
+  return call(() => engine().f64.comovingDistanceBetween(cosmology(c), z1, z2));
+}
+/** Angular diameter distance seen from the nearer epoch.
+ * @customfunction ANGULAR_DIAMETER_DISTANCE_BETWEEN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z1 Near redshift (dimensionless, finite and at least 0).
+ * @param z2 Far redshift (dimensionless, finite and at least z1).
+ * @returns Mpc.
+ */
+export function angular_diameter_distance_between(c: number[][], z1: number, z2: number): number {
+  return call(() => engine().f64.angularDiameterDistanceBetween(cosmology(c), z1, z2));
+}
+/** Comoving distance light travels from the big bang.
+ * @customfunction PARTICLE_HORIZON
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Mpc.
+ */
+export function particle_horizon(c: number[][], z: number): number {
+  return call(() => engine().f64.particleHorizon(cosmology(c), z));
+}
+/** Comoving photon-baryon sound horizon; requires photons.
+ * @customfunction SOUND_HORIZON
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param ob0 Baryon density fraction (dimensionless, finite, 0 through om0).
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Mpc.
+ */
+export function sound_horizon(c: number[][], ob0: number, z: number): number {
+  return call(() => engine().f64.soundHorizon(cosmology(c), ob0, z));
+}
+/** Whole-sky enclosed comoving volume.
+ * @customfunction COMOVING_VOLUME
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Mpc^3.
+ */
+export function comoving_volume(c: number[][], z: number): number {
+  return call(() => engine().f64.comovingVolume(cosmology(c), z));
+}
+/** Whole-sky comoving shell volume.
+ * @customfunction COMOVING_VOLUME_BETWEEN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z1 Near redshift (dimensionless, finite and at least 0).
+ * @param z2 Far redshift (dimensionless, finite and at least z1).
+ * @returns Mpc^3.
+ */
+export function comoving_volume_between(c: number[][], z1: number, z2: number): number {
+  return call(() => engine().f64.comovingVolumeBetween(cosmology(c), z1, z2));
+}
+/** Comoving volume per unit redshift and solid angle.
+ * @customfunction DIFFERENTIAL_COMOVING_VOLUME
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Mpc^3 per unit redshift per steradian.
+ */
+export function differential_comoving_volume(c: number[][], z: number): number {
+  return call(() => engine().f64.differentialComovingVolume(cosmology(c), z));
+}
+/** Checked model values in field order.
+ * @customfunction MODEL
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @returns One row: h0 (km/s/Mpc), om0, ode0, ogamma0, onu0, or0, ok0 (dimensionless), flat (TRUE/FALSE).
+ */
+export function model(c: number[][]): (number | boolean)[][] {
+  return call(() => {
+    const m = engine().f64.model(cosmology(c));
+    return [[m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0, m.flat]];
+  });
+}

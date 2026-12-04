@@ -41,6 +41,9 @@ export class CosmoError extends Error {
 // Member name, module function name, number of arguments after the model.
 const MEMBERS = [
   ["model", "model", 0],
+  ["particleHorizon", "particle_horizon", 1],
+  ["soundHorizon", "sound_horizon", 2],
+  ["comovingVolumeBetween", "comoving_volume_between", 2],
   ["growthFactor", "growth_factor", 1],
   ["growthRate", "growth_rate", 1],
   ["age", "age", 1],
