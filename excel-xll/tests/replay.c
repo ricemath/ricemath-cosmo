@@ -59,7 +59,7 @@ static int replay_row(HMODULE dll, char **fields)
     double args[11] = {0};
     size_t n = 0;
     char *context = NULL;
-    for (char *s = strtok_s(fields[4], ",", &context); s != NULL; s = strtok_s(NULL, ",", &context)) {
+    for (const char *s = strtok_s(fields[4], ",", &context); s != NULL; s = strtok_s(NULL, ",", &context)) {
         uint64_t bits = 0;
         if (n == 11 || !parse_bits(s, &bits)) { return 0; }
         memcpy(&args[n++], &bits, sizeof bits);
