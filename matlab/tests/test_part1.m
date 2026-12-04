@@ -42,8 +42,8 @@ end
 %! assert(m.h0, 70);
 %! assert(m.flat, 1);
 
-%!error <ricemath:cosmo:invalid_input> ricemath.cosmo.comoving_distance(struct('h0', -1), 1)
-%!error <ricemath:cosmo:invalid_input> ricemath.cosmo.comoving_distance(struct('bogus', 1), 1)
+%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.comoving_distance(struct('h0', -1), 1)
+%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.comoving_distance(struct('bogus', 1), 1)
 
 %!test
 %! try
