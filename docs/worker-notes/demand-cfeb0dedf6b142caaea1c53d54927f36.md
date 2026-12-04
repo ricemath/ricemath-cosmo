@@ -21,3 +21,5 @@ Cache-adjusted gate has reached Go again after Rust, SIMD, C API and optional wa
 Go lint reports zero issues and Go race tests pass with writable caches. Gate continues to remaining bindings and the appended XLL steps; no implementation changes are pending.
 Final API review found the add-in manager action can arrive as xltypeInt as well as xltypeNum. Added both forms and a harness check for the manager export and null action; rerunning focused C checks before the gate reaches XLL.
 Manager-action change passes MinGW -Werror and cppcheck. The full gate remains in the existing cross-platform Go builds; no Windows target is available for the linked XLL harness.
+Go cross-builds completed; the gate has advanced to the Python pyo3 package checks. Final XLL manager change already passed focused GCC/cppcheck and will be covered by the gate's clang-tidy run.
+Python and MATLAB gate steps completed, including 7/7 Octave tests. Gate is now at Office.js/XLL checks; optional missing tooling is reported by the existing SKIPPED paths.
