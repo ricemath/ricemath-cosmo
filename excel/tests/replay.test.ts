@@ -3,41 +3,89 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import type { Functions } from "../../wasm/js/cosmo.js";
 import { load } from "../../wasm/js/cosmo.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, results, fixtures, parseResults } from "./lib/fixtures.ts";
+
+function coverage(wrapper: Functions, bound: object): void {
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const member of Object.keys(wrapper).filter((name) => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    assert.ok(Object.hasOwn(bound, name), `missing custom function for wrapper member ${member}`);
+    assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);
+  }
+}
+
+function checkFixture(
+  file: string,
+  line: string,
+  id: string,
+  name: string,
+  tables: Map<string, Map<number, Record<string, string>>>,
+): void {
+  if (/^(horizon|sound_horizon|volume_between)/.test(file)) {
+    const lines = readFileSync(new URL(`../../tests/data/${file}`, import.meta.url), "utf8").split(
+      "\n",
+    );
+    assert.ok(lines[Number(line) - 1]?.startsWith(`${name}\t`), id);
+  } else {
+    if (!tables.has(file)) tables.set(file, fixtures(file));
+    const fixture = tables.get(file)?.get(Number(line));
+    if (name === "model") assert.ok(fixture?.id, id);
+    else assert.equal(fixture?.function, name, id);
+  }
+}
+
+await test("Given a missing custom function, when coverage runs, then it names the wrapper member", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_COSMO_WASM;
+  assert.ok(wasm);
+  const module = await load(readFileSync(wasm));
+  coverage(module.f64, functions);
+  for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
+    const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+    const bound = Object.fromEntries(Object.entries(functions).filter(([key]) => key !== name));
+    assert.throws(
+      () => {
+        coverage(module.f64, bound);
+      },
+      {
+        message: `missing custom function for wrapper member ${member}`,
+      },
+    );
+  }
+});
 
 await test("Given native results, every bound function returns equal bits or an Excel error", async (): Promise<void> => {
   const path = process.env.RICEMATH_COSMO_RESULTS;
   assert.ok(path, "RICEMATH_COSMO_RESULTS is not set");
   const wasm = process.env.RICEMATH_COSMO_WASM;
   assert.ok(wasm, "RICEMATH_COSMO_WASM is not set");
-  for (const name of ["growth_factor", "growth_rate", "redshift_at_distance_modulus"]) {
-    assert.ok(Object.hasOwn(functions, name), `missing custom function ${name}`);
-  }
-  setEngine(await load(readFileSync(wasm)));
-  const bound = functions as Record<string, (c: number[][], z: number) => number>;
+  const module = await load(readFileSync(wasm));
+  coverage(module.f64, functions);
+  setEngine(module);
+  const bound = functions as Record<
+    string,
+    (c: number[][], ...args: number[]) => number | (number | boolean)[][]
+  >;
   const tables = new Map<string, Map<number, Record<string, string>>>();
   const seen = new Set<string>();
   let replayed = 0;
-  const unbound = new Map<string, number>();
-  const growth = parseResults(execFileSync(
-    fileURLToPath(new URL("../../target/debug/examples/fixture_results", import.meta.url)),
-    ["--growth"], { encoding: "utf8", timeout: 10000 },
-  )).filter((row) => row.name.startsWith("growth_"));
-  for (const row of [...results(path), ...growth]) {
+  const supplemental = parseResults(
+    execFileSync(
+      fileURLToPath(new URL("../../target/debug/examples/fixture_results", import.meta.url)),
+      ["--excel"],
+      { encoding: "utf8", timeout: 10000 },
+    ),
+  ).filter((row) => row.name !== "model");
+  for (const row of [...results(path), ...supplemental]) {
     const fn = bound[row.name];
-    if (fn === undefined) {
-      unbound.set(row.name, (unbound.get(row.name) ?? 0) + 1);
-      continue;
-    }
+    assert.ok(fn, `missing custom function ${row.name}`);
     const [file, line] = row.id.split(":");
     assert.ok(file && line);
-    if (!tables.has(file)) tables.set(file, fixtures(file));
-    assert.equal(tables.get(file)?.get(Number(line))?.function, row.name, row.id);
-    const [kind, dark, h0, om0, ode0, t, n, w0, wa, z] = row.args;
-    assert.ok(z !== undefined);
+    checkFixture(file, line, row.id, row.name, tables);
+    const [kind, dark, h0, om0, ode0, t, n, w0, wa, ...args] = row.args;
     assert.ok(kind !== undefined && dark !== undefined && h0 !== undefined && om0 !== undefined);
     assert.ok(
       ode0 !== undefined &&
@@ -48,11 +96,13 @@ await test("Given native results, every bound function returns equal bits or an 
     );
     const c = [[h0, om0, ode0, t, n, dark, w0, wa, kind]];
     if (row.status === 0) {
-      assert.equal(bits(fn(c, z)), row.value, row.id);
+      const value = fn(c, ...args);
+      const values = typeof value === "number" ? [value] : value.flat().map(Number);
+      assert.equal(values.map(bits).join(","), row.value, row.id);
     } else {
       const code = row.status === 1 || row.status === 2 ? "#NUM!" : "#VALUE!";
       assert.throws(
-        () => fn(c, z),
+        () => fn(c, ...args),
         (error: unknown): boolean => {
           assert.ok(error instanceof Error);
           assert.ok(error.message.startsWith(`${code} `), row.id);
@@ -67,7 +117,6 @@ await test("Given native results, every bound function returns equal bits or an 
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   assert.ok(replayed > 0);
   console.log(`Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors`);
-  console.log(`Excel unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
 });
 
 await test("Given optional model codes, reject invalid enums and read ranges row by row", (): void => {
