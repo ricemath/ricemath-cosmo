@@ -365,7 +365,10 @@ step "Excel: tsc --strict --noEmit"
 if have tsc; then
   tsc -p excel/tsconfig.json --noEmit
   if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
-    tsc -p excel/tsconfig.json --noEmit --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
+    tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict \
+      --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+      --noUncheckedIndexedAccess --skipLibCheck --types node \
+      --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
   fi
 else
   echo "SKIPPED: tsc is not installed; Excel type check"
