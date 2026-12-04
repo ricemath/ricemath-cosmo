@@ -18,3 +18,4 @@ Cached rerun has returned to ARM64 emulation after passing host SIMD configurati
 The writable cache resolved the environment failure: Go staticcheck and golangci-lint report zero issues. The gate is now running Go race tests and remaining bindings.
 Go race tests and benchmark checks passed. Go cross-build validation is running; no new source or configuration changes were required.
 Go cross builds are still running with the fresh writable cache and have emitted no errors. Continue waiting for the complete gate result.
+Go cross builds and Perl validation completed; PyO3 clippy passed and its release build is in progress. Still no changes beyond the gate-step relocation and tests.
