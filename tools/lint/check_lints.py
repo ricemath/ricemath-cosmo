@@ -166,25 +166,34 @@ def check(root: Path, quiet: bool = False) -> bool:
             relative = path.relative_to(root).as_posix()
             if not lints_ok(relative, toml(relative).get("lints")):
                 fault(relative, "expected the standard v1 lint tables")
+    # Keep feature names in strings, but discard comments before checking policy.
     core_source = re.sub(
-        r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', " ", read("src/lib.rs"), flags=re.DOTALL
+        r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/',
+        lambda match: match[0] if match[0].startswith('"') else " ",
+        read("src/lib.rs"),
+        flags=re.DOTALL,
     )
-    if not re.search(r"#!\s*\[\s*forbid\s*\(\s*unsafe_code\s*\)\s*\]", core_source):
-        # One module may carry the one expect(unsafe_code): the crate root denies the lint.
-        expects = [
-            path.relative_to(root).as_posix()
-            for path in (root / "src").rglob("*.rs")
-            for _ in re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8"))
-        ]
-        on_simd = re.search(
-            r"expect\s*\(\s*unsafe_code\b[^\]]*\]\s*\)?\s*\]?\s*mod\s+simd\s*;", core_source
-        )
-        if not (
-            re.search(r"#!\s*\[\s*deny\s*\(\s*unsafe_code\s*\)\s*\]", core_source)
-            and expects == ["src/lib.rs"]
-            and on_simd
-        ):
-            fault("src/lib.rs", "missing #![forbid(unsafe_code)]")
+    compact = re.sub(r"\s+", "", core_source)
+    expects = [
+        path.relative_to(root).as_posix()
+        for path in (root / "src").rglob("*.rs")
+        for _ in re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8"))
+    ]
+    on_simd = re.search(
+        r'(?P<attributes>(?:#\[[^\]]*\]\s*)+)mod\s+simd\s*;', core_source
+    )
+    if not (
+        '#![cfg_attr(not(feature="simd"),forbid(unsafe_code))]' in compact
+        and '#![cfg_attr(feature="simd",deny(unsafe_code))]' in compact
+        and expects == ["src/lib.rs"]
+        and on_simd
+        and '#[cfg(feature="simd")]' in re.sub(r"\s+", "", on_simd["attributes"])
+        and re.search(r"expect\s*\(\s*unsafe_code\b", on_simd["attributes"])
+    ):
+        fault("src/lib.rs", "expected conditional unsafe policy and opt-in SIMD module")
+    features = manifest.get("features", {})
+    if features.get("default") != ["std"] or features.get("simd") != []:
+        fault("Cargo.toml", "expected simd = [] and default = [\"std\"]")
     for path, expected in TEXTS.items():
         if normalized(read(path)) != normalized(expected):
             fault(path, "configuration differs from standard v1")
