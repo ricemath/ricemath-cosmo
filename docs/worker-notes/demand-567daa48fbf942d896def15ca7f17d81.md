@@ -10,3 +10,5 @@ Rust workspace tests and validation-report comparison passed. The full gate is n
 The no_std test run continues without failures; the release validation remains unchanged after passing focused tests. Waiting for the required full gate rather than broadening the change.
 No_std tests, documentation, and thumbv7em cross-build passed. SIMD clippy passed and its fixture-backed tests are progressing without failures.
 The first SIMD test configuration and its 54 doctests passed. The next SIMD configuration is running; the gate has reported no failures.
+ARM64, C-library checks, and WebAssembly checks passed; WebAssembly replay matched all 17,452 fixture rows bit for bit. The gate has reached Go validation.
+Full gate stopped at Go staticcheck because its default cache is on a read-only filesystem. Rerunning with XDG_CACHE_HOME in target/gate-cache; this changes only the validation environment, not repository configuration.
