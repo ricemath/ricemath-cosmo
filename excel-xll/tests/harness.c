@@ -1,5 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
+#include <stddef.h>
+#include <wchar.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -7,9 +9,7 @@
 #include <errhandlingapi.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
-#include <wchar.h>
 
 #define UDF(fn, id, shape, help) {"xll_" #fn, L"xll_" L## #fn, L"COSMO." L## #id, L##help, rm_cosmo_##fn},
 static const struct {
