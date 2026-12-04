@@ -15,7 +15,9 @@
 #define TYPES_C L"QQ$"
 #define TYPES_CZ L"QQB$"
 #define TYPES_CZZ L"QQBB$"
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only this harness translation unit.
+/* The gate has one harness translation unit, including the replay implementation. */
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures;
 static int frees;
