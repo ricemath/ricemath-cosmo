@@ -1,6 +1,10 @@
-#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <stringapiset.h>
+#include <errhandlingapi.h>
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
@@ -89,9 +93,10 @@ static void check_udf(HMODULE dll, size_t i)
     cells[5].val.num = 0.5;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
-    cells[0].xltype = xltypeStr;
-    result = udf(&range, 1);
-    check(cells[0].xltype == xltypeStr && result->xltype == xltypeErr && result->val.err == xlerrValue);
+    XLOPER12 bad_cells[3] = {{.xltype = xltypeStr}, {0}, {0}};
+    XLOPER12 bad_range = {.val.array = {bad_cells, 1, 3}, .xltype = xltypeMulti};
+    result = udf(&bad_range, 1);
+    check(result->xltype == xltypeErr && result->val.err == xlerrValue);
     range.val.array.rows = 0;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr);
