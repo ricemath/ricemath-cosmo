@@ -1,7 +1,7 @@
 /* Included by harness.c: check the guide against registered IDs and live exports. */
 static int docs_example(HMODULE dll, char output[4][256])
 {
-    double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
+    const double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
     XLOPER12 cells[9];
     for (size_t i = 0; i < 9; ++i) {
         cells[i] = (XLOPER12){.val.num = values[i], .xltype = xltypeNum};
@@ -44,9 +44,8 @@ static int docs_table_row(const char *line, unsigned *covered, unsigned number)
     }
     return docs_difference(number, "a registered Excel ID", line);
 }
-static int docs_read(FILE *file, char output[4][256], unsigned *covered)
+static int docs_read(FILE *file, const char *const *expected, unsigned *covered)
 {
-    const char *expected[] = {"```text", output[0], output[1], output[2], output[3], "```"};
     char line[2048];
     unsigned number = 0;
     size_t next = 0;
@@ -76,7 +75,8 @@ static int check_docs(HMODULE dll)
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fprintf(stderr, "XLL docs: missing docs/excel-xll.md\n"); return 1; }
     unsigned covered[sizeof rows / sizeof rows[0]] = {0};
-    const int bad = docs_read(file, output, covered);
+    const char *expected[] = {"```text", output[0], output[1], output[2], output[3], "```"};
+    const int bad = docs_read(file, expected, covered);
     (void)fclose(file);
     if (bad != 0) { return 1; }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
