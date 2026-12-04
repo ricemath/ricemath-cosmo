@@ -1,0 +1,75 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { test } from "node:test";
+
+const root = resolve(import.meta.dirname, "../..");
+function read(path: string): string {
+  return readFileSync(join(root, path), "utf8");
+}
+function run(base: string, ...args: string[]): ReturnType<typeof spawnSync> {
+  return spawnSync(process.execPath, [join(base, "excel/tools/addin.mjs"), ...args], {
+    cwd: base,
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+}
+function sandbox(check: (base: string) => void): void {
+  mkdirSync(join(root, "target"), { recursive: true });
+  const base = mkdtempSync(join(root, "target/excel-test-"));
+  try {
+    cpSync(join(root, "excel"), join(base, "excel"), { recursive: true });
+    check(base);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+await test("Given JSDoc, when checked, then metadata has exactly 36 matching registrations", (): void => {
+  assert.equal(run(root, "functions-json", "--check").status, 0);
+  const metadata = JSON.parse(read("excel/generated/functions.json")) as {
+    functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
+  };
+  assert.equal(metadata.functions.length, 36);
+  const ids = [...read("excel/src/register.ts").matchAll(/^  ([A-Z_]+): functions\./gm)].map(
+    (match) => match[1],
+  );
+  assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
+  for (const fn of metadata.functions) {
+    assert.deepEqual(fn.parameters[0] && {
+      type: fn.parameters[0].type,
+      dimensionality: fn.parameters[0].dimensionality,
+    }, { type: "number", dimensionality: "matrix" });
+  }
+});
+await test("Given changed param text, when checked, then first difference names its function without writing", (): void => {
+  sandbox((base): void => {
+    const source = join(base, "excel/src/functions.ts");
+    writeFileSync(source, read("excel/src/functions.ts").replace("@param z Redshift", "@param z Changed redshift"));
+    const before = readFileSync(join(base, "excel/generated/functions.json"), "utf8");
+    const result = run(base, "functions-json", "--check");
+    assert.notEqual(result.status, 0);
+    assert.match(String(result.stderr), /OMEGA_MATTER.*line \d+/);
+    assert.equal(readFileSync(join(base, "excel/generated/functions.json"), "utf8"), before);
+  });
+});
+await test("Given missing descriptions, when generated, then the function is named", (): void => {
+  for (const text of ["@param z Redshift (dimensionless, finite and at least 0).", "Matter fraction of the critical density at redshift z."]) {
+    sandbox((base): void => {
+      writeFileSync(join(base, "excel/src/functions.ts"), read("excel/src/functions.ts").replace(text, text.startsWith("@param") ? "@param z" : ""));
+      const result = run(base, "functions-json");
+      assert.notEqual(result.status, 0);
+      assert.match(String(result.stderr), /OMEGA_MATTER/);
+    });
+  }
+});
+await test("Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail", (): void => {
+  assert.equal(run(root, "check-manifest").status, 0);
+  for (const [from, to] of [[">COSMO<", ">WRONG<"], ["excel/src/functions.html", "absent.html"], ["</OfficeApp>", "</Broken>"]]) {
+    assert.ok(from && to);
+    sandbox((base): void => {
+      writeFileSync(join(base, "excel/manifest.xml"), read("excel/manifest.xml").replace(from, to));
+      assert.notEqual(run(base, "check-manifest").status, 0);
+    });
+  }
+});
