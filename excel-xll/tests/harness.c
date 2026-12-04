@@ -10,11 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
-<<<<<<< HEAD
-#include <wchar.h>
 #include <math.h>
-=======
->>>>>>> origin/dev-002
 
 #define TYPES_C L"QQ$"
 #define TYPES_CZ L"QQB$"
