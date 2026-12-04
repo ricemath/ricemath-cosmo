@@ -21,10 +21,21 @@ interface Result {
 }
 export function results(path: string): Result[] {
   const rows: Result[] = [];
+  let count = 0;
+  let end: number | undefined;
   for (const line of readFileSync(path, "utf8").trim().split("\n")) {
-    if (!line.startsWith("R\t")) continue;
+    if (line.startsWith("END ")) {
+      assert.equal(end, undefined);
+      end = Number(line.slice(4));
+      continue;
+    }
+    assert.equal(end, undefined, "row after END");
+    assert.ok(line.startsWith("R\t"), "expected R line");
+    count++;
     const [tag, precision, name, id, args, status, value, input, ...rest] = line.split("\t");
     assert.ok(tag === "R" && rest.length === 0 && name && id && args && status && value && input);
+    assert.ok(precision === "f64" || precision === "f32");
+    assert.ok([0, 1, 2, 3, 6, 100].includes(Number(status)));
     if (precision !== "f64") continue;
     rows.push({
       name,
@@ -35,6 +46,7 @@ export function results(path: string): Result[] {
       input: input === "-" ? undefined : input,
     });
   }
+  assert.equal(count, end, "missing END or truncated results");
   return rows;
 }
 export function fixtures(file: string): Map<number, Record<string, string>> {
