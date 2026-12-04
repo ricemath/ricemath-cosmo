@@ -1,3 +1,4 @@
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
 #include <stdio.h>
@@ -5,7 +6,6 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
-#include <windows.h>
 
 #define UDF(fn, id, shape, help) {"xll_" #fn, L"xll_" L## #fn, L"COSMO." L## #id, L##help, rm_cosmo_##fn},
 static const struct {
@@ -89,6 +89,7 @@ static void check_udf(HMODULE dll, size_t i)
     cells[5].val.num = 0.5;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+    // cppcheck-suppress unreadVariable ; The dynamically loaded UDF reads the cell through the range.
     cells[0].xltype = xltypeStr;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrValue);

@@ -6,3 +6,4 @@ Harness-first compilation failed on the absent ABI header as expected; added own
 Added all four gate steps; full gate is running. MinGW exposed an msvcrt printf format mismatch (fixed); cppcheck found string-bound and const issues to correct before final analysis.
 MinGW compilation passes; split range parsing and registration recording to meet complexity limits, added direct includes and explicit function-pointer copy casts. Coercion test now sets Excel ownership flags; full gate continues.
 Strengthened registration checks to include exported symbol and function help. Removed unnecessary cell resets that confused cppcheck's indirect-call analysis; no suppression needed. Full gate reached Rust tests.
+cppcheck passes after one documented indirect-call suppression. clang-tidy needs Windows umbrella includes before the own ABI header; checking that fix. Windows execution/timing remains unavailable because Rust windows-gnu std is absent.

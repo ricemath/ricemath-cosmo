@@ -1,9 +1,9 @@
+#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static Excel12vFn excel;
 static _Thread_local XLOPER12 result;
