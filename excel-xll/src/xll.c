@@ -80,7 +80,8 @@ HELPER(C)
 HELPER(CZ)
 HELPER(CZZ)
 #undef HELPER
-#define UDF(fn, id, shape, help) XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
+typedef XLOPER12 *XllResult;
+#define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
 #define TYPES_C "QQ$"
@@ -98,10 +99,13 @@ static int register_row(XLOPER12 *module, size_t i)
 {
     const int inverse = strncmp(rows[i].proc, "xll_redshift_at_", 16) == 0;
     const int sound = strcmp(rows[i].proc, "xll_sound_horizon") == 0;
-    const char *labels = inverse ? "c,value" : sound ? "c,ob0,z" : rows[i].labels;
+    const char *labels = rows[i].labels;
+    const char *argument_help = "Redshift (dimensionless).";
+    if (inverse) { labels = "c,value"; argument_help = "Target value: Mpc for distance, magnitudes for modulus, Gyr for time."; }
+    if (sound) { labels = "c,ob0,z"; argument_help = "Baryon density fraction ob0 (dimensionless)."; }
     const char *strings[] = {rows[i].proc, rows[i].types, rows[i].name, labels, "ricemath cosmo", "", "", rows[i].help,
         "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).",
-        inverse ? "Target value: Mpc for distance, magnitudes for modulus, Gyr for time." : sound ? "Baryon density fraction ob0 (dimensionless)." : "Redshift (dimensionless).",
+        argument_help,
         "Second redshift (dimensionless)."};
     XCHAR storage[11][256];
     XLOPER12 values[11];

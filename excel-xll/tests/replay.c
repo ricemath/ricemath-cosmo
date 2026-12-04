@@ -1,6 +1,7 @@
 /* Included by harness.c so the unchanged gate compiles the replay too. */
 #include <stdlib.h>
 #include <inttypes.h>
+#include <errno.h>
 
 enum Shape { C, CZ, CZZ };
 typedef int32_t (*CoreC)(const rm_cosmo_params *, double *, rm_cosmo_error_detail *);
@@ -23,9 +24,9 @@ static XLOPER12 *invoke(FARPROC address, enum Shape shape, XLOPER12 *c, double a
     typedef XLOPER12 *(WINAPI *FnCZZ)(XLOPER12 *, double, double);
     FnC f0 = NULL; FnCZ f1 = NULL; FnCZZ f2 = NULL;
     switch (shape) {
-    case C: memcpy(&f0, &address, sizeof f0); return f0(c);
-    case CZ: memcpy(&f1, &address, sizeof f1); return f1(c, a);
-    case CZZ: memcpy(&f2, &address, sizeof f2); return f2(c, a, b);
+    case C: memcpy((void *)&f0, (const void *)&address, sizeof f0); return f0(c);
+    case CZ: memcpy((void *)&f1, (const void *)&address, sizeof f1); return f1(c, a);
+    case CZZ: memcpy((void *)&f2, (const void *)&address, sizeof f2); return f2(c, a, b);
     }
     return NULL;
 }
@@ -70,26 +71,43 @@ static int replay_row(HMODULE dll, char **fields)
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = args[order[j]], .xltype = xltypeNum}; }
     XLOPER12 range = {.val.array = {cells, 1, 9}, .xltype = xltypeMulti};
     char *end = NULL;
+    errno = 0;
     const long status = strtol(fields[5], &end, 10);
     uint64_t expected = 0;
-    if (*end != '\0' || status < 0 || status > 255) { return 0; }
+    if (errno != 0 || end == fields[5] || *end != '\0' || status < 0 || status > 255) { return 0; }
     if (status == 0 ? !parse_bits(fields[6], &expected) : strcmp(fields[6], "-") != 0) { return 0; }
     return same_result(invoke(address, rows[i].shape, &range, args[9], args[10]), (int)status, expected);
+}
+static size_t split_fields(char *line, char *fields[8])
+{
+    char *context = NULL;
+    size_t n = 0;
+    for (char *s = strtok_s(line, "\t\r\n", &context); s != NULL; s = strtok_s(NULL, "\t\r\n", &context)) {
+        if (n == 8) { return 0; }
+        fields[n++] = s;
+    }
+    return n;
 }
 static int replay(HMODULE dll, const char *path)
 {
     FILE *file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "Missing results file: %s\n", path); return 1; }
     char line[4096];
-    unsigned total = 0, replayed = 0, skipped = 0, other = 0, differences = 0, end_count = 0;
+    unsigned total = 0;
+    unsigned replayed = 0;
+    unsigned skipped = 0;
+    unsigned other = 0;
+    unsigned differences = 0;
+    unsigned long end_count = 0;
     int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0 && !ended) {
-            ended = sscanf(line + 4, "%u", &end_count) == 1; continue;
+            char *end = NULL;
+            end_count = strtoul(line + 4, &end, 10);
+            ended = end != line + 4 && (*end == '\n' || *end == '\0'); continue;
         }
-        char *fields[8] = {0}, *context = NULL;
-        size_t n = 0;
-        for (char *s = strtok_s(line, "\t\r\n", &context); s != NULL && n < 8; s = strtok_s(NULL, "\t\r\n", &context)) { fields[n++] = s; }
+        char *fields[8] = {0};
+        const size_t n = split_fields(line, fields);
         if (ended || n != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
         ++total;
         if (strcmp(fields[1], "f32") == 0) { ++other; continue; }
@@ -111,7 +129,8 @@ static int check_coverage(const char *fixtures)
     if (snprintf(path, sizeof path, "%s/../../capi/include/ricemath_cosmo.h", fixtures) >= (int)sizeof path) { return 1; }
     FILE *file = fopen(path, "r");
     if (file == NULL) { return 1; }
-    char line[1024], name[128];
+    char line[1024];
+    char name[128];
     int missing = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (sscanf(line, "int32_t rm_cosmo_%127[^ (]", name) != 1 || strstr(line, "(const rm_cosmo_params *params, double") == NULL) { continue; }
