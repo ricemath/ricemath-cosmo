@@ -199,3 +199,16 @@ test('CI setup installs the Office.js packages required by the gate', () => {
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+test('XLL cross builds link the compiler runtime statically', () => {
+  // A dynamic MinGW runtime is not shipped alongside the XLL or its Wine harness.
+  const source = readFileSync(gate, 'utf8');
+  const build = source.split('step "XLL: cross build with -Werror"')[1]
+    .split('step "XLL: clang-tidy and cppcheck"')[0];
+  const commands = build.split('\n').filter((line) => line.startsWith('$XLL_CC '));
+  assert.equal(commands.length, 2);
+  for (const command of commands) {
+    assert.match(command, /(?:^|\s)-static(?:\s|$)/,
+      'the XLL and harness must not depend on an unshipped MinGW runtime DLL');
+  }
+});
