@@ -4,30 +4,41 @@ function test_part1()
     test('test_part1');
 end
 
-%!function c = model()
-%!  c = struct('h0', 70, 'om0', 0.3, 'ode0', 0.7, 't_cmb0', 0, 'n_eff', 0, 'kind', 0);
-%!endfunction
+%!test
+%! % Expected bits are the results of one Rust run (the fixture_results example, passed as a TSV
+%! % file in RICEMATH_COSMO_RESULTS); three functions of three modules are replayed.
+%! path = getenv('RICEMATH_COSMO_RESULTS');
+%! assert(!isempty(path), 'RICEMATH_COSMO_RESULTS is not set');
+%! one = @(h) typecast(fliplr(uint8(hex2dec(reshape(h, 2, [])'))'), 'double');
+%! hexvec = @(t) cellfun(one, strsplit(t, ','));
+%! lines = strsplit(fileread(path), "\n");
+%! seen = struct('comoving_distance', 0, 'age', 0, 'e_function', 0);
+%! for k = 1:numel(lines)
+%!   col = strsplit(lines{k}, "\t");
+%!   if numel(col) < 8 || !strcmp(col{1}, 'R') || !strcmp(col{2}, 'f64') || !strcmp(col{6}, '0')
+%!     continue;
+%!   end
+%!   if !isfield(seen, col{3}) || seen.(col{3}) >= 5
+%!     continue;
+%!   end
+%!   seen.(col{3}) += 1;
+%!   v = hexvec(col{5});
+%!   c = struct('kind', v(1), 'dark_energy', v(2), 'h0', v(3), 'om0', v(4), 'ode0', v(5), ...
+%!             't_cmb0', v(6), 'n_eff', v(7), 'w0', v(8), 'wa', v(9));
+%!   got = ricemath.cosmo.(col{3})(c, v(10));
+%!   assert(sprintf('%016x', typecast(got, 'uint64')), col{7});
+%! end
+%! assert(seen.comoving_distance + seen.age + seen.e_function, 15);
 
 %!test
-%! % Expected bits come from one run of the Rust library (fixture_results.tsv rows are
-%! % checked by the gate; here the same C library is called through the wrapper).
-%! c = model();
-%! d = ricemath.cosmo.comoving_distance(c, 1);
-%! assert(class(d), 'double');
-%! assert(typecast(d, 'uint64'), typecast(rust_value('comoving_distance', 1), 'uint64'));
-%! a = ricemath.cosmo.age(c, 0);
-%! assert(typecast(a, 'uint64'), typecast(rust_value('age', 0), 'uint64'));
-%! e = ricemath.cosmo.e_function(c, 1);
-%! assert(typecast(e, 'uint64'), typecast(rust_value('e_function', 1), 'uint64'));
-
-%!test
+%! mdl = struct('h0', 70, 'om0', 0.3, 'ode0', 0.7, 't_cmb0', 0, 'n_eff', 0, 'kind', 0);
 %! z = [0.1 0.5; 1 2; 3 4];
-%! d = ricemath.cosmo.luminosity_distance(model(), z);
+%! d = ricemath.cosmo.luminosity_distance(mdl, z);
 %! assert(size(d), size(z));
-%! assert(d(2, 1), ricemath.cosmo.luminosity_distance(model(), 1));
-%! s = ricemath.cosmo.luminosity_distance(model(), single(z));
+%! assert(d(2, 1), ricemath.cosmo.luminosity_distance(mdl, 1));
+%! s = ricemath.cosmo.luminosity_distance(mdl, single(z));
 %! assert(class(s), 'single');
-%! m = ricemath.cosmo.model(model());
+%! m = ricemath.cosmo.model(mdl);
 %! assert(m.h0, 70);
 %! assert(m.flat, 1);
 
@@ -55,8 +66,3 @@ end
 %!          exist(fullfile(fileparts(which('run_tests')), '..', 'generated', '+ricemath', ...
 %!                         '+cosmo', [names{k} '.m']), 'file') == 2);
 %! end
-
-%!function v = rust_value(name, z)
-%!  rows = load_results();
-%!  v = rows.(name)(z);
-%!endfunction
