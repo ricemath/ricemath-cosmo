@@ -66,7 +66,7 @@ fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
 
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 34] = [
+pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"model", c"age", c"angular_diameter_distance", c"angular_diameter_distance_between",
     c"comoving_distance", c"comoving_distance_between", c"comoving_kpc_per_arcmin", c"comoving_volume",
     c"critical_density", c"dark_energy_density_scale", c"dark_energy_w", c"differential_comoving_volume",
@@ -75,7 +75,7 @@ pub const FUNCTION_NAMES: [&CStr; 34] = [
     c"omega_curvature", c"omega_dark_energy", c"omega_matter", c"omega_neutrino",
     c"omega_photon", c"proper_kpc_per_arcmin", c"transverse_comoving_distance", c"redshift_at_age",
     c"redshift_at_comoving_distance", c"redshift_at_distance_modulus", c"redshift_at_lookback_time", c"redshift_at_luminosity_distance",
-    c"growth_factor", c"growth_rate",
+    c"growth_factor", c"growth_rate", c"particle_horizon", c"sound_horizon", c"comoving_volume_between",
 ];
 /// A malformed ABI call or an error from the core.
 #[derive(Debug)]
@@ -126,8 +126,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     out.clear();
     let count = match function {
         0 | 14 | 16 => 9,
-        3 | 5 => 11,
-        1..=33 => 10,
+        3 | 5 | 35 | 36 => 11,
+        1..=34 => 10,
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     if args.len() != count {
@@ -177,6 +177,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         31 => ricemath_cosmo::inverse::redshift_at_luminosity_distance(&c, z),
         32 => ricemath_cosmo::density::growth_factor(&c, z),
         33 => ricemath_cosmo::density::growth_rate(&c, z),
+        34 => ricemath_cosmo::transverse::particle_horizon(&c, z),
+        35 => ricemath_cosmo::transverse::sound_horizon(&c, z, z2),
+        36 => ricemath_cosmo::volume::comoving_volume_between(&c, z, z2),
         _ => return Err(Fault::BadCall("unknown function number")),
     }
     .map_err(Fault::Core)?;
@@ -298,7 +301,7 @@ mod tests {
     }
     #[test]
     fn errors_clear_results_and_success_clears_record() {
-        let mut cases = vec![(34, inputs(false), 100), (1, { let mut a = inputs(false); a.extend([1.0, 2.0]); a }, 100)];
+        let mut cases = vec![(37, inputs(false), 100), (1, { let mut a = inputs(false); a.extend([1.0, 2.0]); a }, 100)];
         for (index, value) in [(0, 1.5), (1, 300.0), (0, f64::NAN), (1, f64::INFINITY), (0, -1.0)] {
             let mut a = inputs(false); a[index] = value; a.push(1.0); cases.push((13, a, 100));
         }
@@ -335,11 +338,11 @@ mod tests {
             let section = source.split(&format!("let {array} = [")).nth(1).unwrap().split("];").next().unwrap();
             expected.extend(section.lines().filter_map(|line| line.trim().strip_prefix('"').and_then(|s| s.split('"').next())));
         }
-        expected.extend(["growth_factor", "growth_rate"]);
+        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between"]);
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
-        assert_eq!(rm_cosmo_wasm_function_count(), 34);
+        assert_eq!(rm_cosmo_wasm_function_count(), 37);
         for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
-        assert_eq!(rm_cosmo_wasm_function_name(34), 0);
+        assert_eq!(rm_cosmo_wasm_function_name(37), 0);
         assert_eq!(rm_cosmo_wasm_status_name(100), address(c"bad_call".as_ptr()));
         for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), address(ricemath_cosmo_capi::rm_cosmo_status_name(status))); }
         // SAFETY: the C boundary returns a static, zero-terminated version text.
