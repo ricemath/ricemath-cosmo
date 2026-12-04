@@ -50,14 +50,8 @@ static int model(XLOPER12 *input, rm_cosmo_params *params)
     *params = (rm_cosmo_params){v[0], v[1], v[2], v[3], v[4], v[6], v[7], (int32_t)v[8], (int32_t)v[5]};
     return 0;
 }
-typedef int32_t (*CoreCZ)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *);
-static XLOPER12 *call_cz(CoreCZ core, XLOPER12 *c, double z)
+static XLOPER12 *finish(int32_t status, double value)
 {
-    rm_cosmo_params params;
-    const int error = model(c, &params);
-    if (error != 0) { return error_result(error); }
-    double value = 0;
-    const int32_t status = core(&params, z, &value, NULL);
     if (status != 0) {
         const int kind = rm_cosmo_error_kind(status);
         return error_result(kind == RM_COSMO_INVALID_INPUT || kind == RM_COSMO_NO_VALUE ? xlerrNum : xlerrValue);
@@ -65,30 +59,58 @@ static XLOPER12 *call_cz(CoreCZ core, XLOPER12 *c, double z)
     result = (XLOPER12){.val.num = value, .xltype = xltypeNum};
     return &result;
 }
-typedef XLOPER12 *XllResult;
-#define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(XLOPER12 *c, double z) { return call_##shape(rm_cosmo_##fn, c, z); }
-#define call_CZ call_cz
+#define CORE_C const rm_cosmo_params *, double *, rm_cosmo_error_detail *
+#define CORE_CZ const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *
+#define CORE_CZZ const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *
+#define EXTRA_C
+#define EXTRA_CZ , z
+#define EXTRA_CZZ , z, z2
+#define HELPER(shape) \
+    typedef int32_t (*Core##shape)(CORE_##shape); \
+    static XLOPER12 *call_##shape(Core##shape core, ARGS_##shape) \
+    { \
+        rm_cosmo_params params; \
+        const int error = model(c, &params); \
+        if (error != 0) { return error_result(error); } \
+        double value = 0; \
+        const int32_t status = core(&params EXTRA_##shape, &value, NULL); \
+        return finish(status, value); \
+    }
+HELPER(C)
+HELPER(CZ)
+HELPER(CZZ)
+#undef HELPER
+#define UDF(fn, id, shape, help) XLOPER12 *WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
 #include "udf_list.h"
-#undef call_CZ
 #undef UDF
-static const struct { const char *proc; const char *name; const char *types; const char *help; } rows[] = {
-#define UDF(fn, id, shape, help) {"xll_" #fn, "COSMO." #id, "QQB$", help},
+#define TYPES_C "QQ$"
+#define TYPES_CZ "QQB$"
+#define TYPES_CZZ "QQBB$"
+#define LABELS_C "c"
+#define LABELS_CZ "c,z"
+#define LABELS_CZZ "c,z1,z2"
+static const struct { const char *proc, *name, *types, *help, *labels; int count; } rows[] = {
+#define UDF(fn, id, shape, help) {"xll_" #fn, "COSMO." #id, TYPES_##shape, help, LABELS_##shape, (int)sizeof(TYPES_##shape) + 7},
 #include "udf_list.h"
 #undef UDF
 };
 static int register_row(XLOPER12 *module, size_t i)
 {
-    const char *strings[] = {rows[i].proc, rows[i].types, rows[i].name, "c,z", "ricemath cosmo", "", "", rows[i].help,
-        "Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).",
-        "Redshift (dimensionless, finite and at least 0)."};
-    XCHAR storage[10][256];
-    XLOPER12 values[10];
+    const int inverse = strncmp(rows[i].proc, "xll_redshift_at_", 16) == 0;
+    const int sound = strcmp(rows[i].proc, "xll_sound_horizon") == 0;
+    const char *labels = inverse ? "c,value" : sound ? "c,ob0,z" : rows[i].labels;
+    const char *strings[] = {rows[i].proc, rows[i].types, rows[i].name, labels, "ricemath cosmo", "", "", rows[i].help,
+        "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).",
+        inverse ? "Target value: Mpc for distance, magnitudes for modulus, Gyr for time." : sound ? "Baryon density fraction ob0 (dimensionless)." : "Redshift (dimensionless).",
+        "Second redshift (dimensionless)."};
+    XCHAR storage[11][256];
+    XLOPER12 values[11];
     XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum};
-    for (size_t j = 0; j < 10; ++j) { values[j] = text(strings[j], storage[j]); }
+    for (size_t j = 0; j < 11; ++j) { values[j] = text(strings[j], storage[j]); }
     XLOPER12 *args[] = {module, &values[0], &values[1], &values[2], &values[3], &macro,
-        &values[4], &values[5], &values[6], &values[7], &values[8], &values[9]};
+        &values[4], &values[5], &values[6], &values[7], &values[8], &values[9], &values[10]};
     XLOPER12 registered = {0};
-    return excel(xlfRegister, 12, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+    return excel(xlfRegister, rows[i].count, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
 int WINAPI xlAutoOpen(void)
 {
