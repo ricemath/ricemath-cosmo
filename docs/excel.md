@@ -72,8 +72,8 @@ has the unit and bounds stated in its row. All Rust names refer to functions in
 | `COSMO.TRANSVERSE_COMOVING_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse::transverse_comoving_distance` |
 | `COSMO.COMOVING_DISTANCE_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc. | `transverse::comoving_distance_between` |
 | `COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc. | `transverse::angular_diameter_distance_between` |
-| `COSMO.PARTICLE_HORIZON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `horizon::particle_horizon` |
-| `COSMO.SOUND_HORIZON` | c; `ob0`: Baryon density fraction (dimensionless, finite, 0 through om0).; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `sound_horizon::sound_horizon` |
+| `COSMO.PARTICLE_HORIZON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse::particle_horizon` |
+| `COSMO.SOUND_HORIZON` | c; `ob0`: Baryon density fraction (dimensionless, finite, 0 through om0).; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse::sound_horizon` |
 | `COSMO.COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3. | `volume::comoving_volume` |
 | `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `volume::comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `volume::differential_comoving_volume` |
