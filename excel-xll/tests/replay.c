@@ -117,11 +117,9 @@ static int replay(HMODULE dll, const char *path)
         ++total;
         if (strcmp(fields[1], "f32") == 0) { ++other; continue; }
         const int match = strcmp(fields[1], "f64") == 0 ? replay_row(dll, fields) : 0;
-        if (match < 0) { ++skipped; }
-        else {
-            ++replayed;
-            if (!match && ++differences <= 10) { fprintf(stderr, "XLL difference: %s %s\n", fields[2], fields[3]); }
-        }
+        if (match < 0) { ++skipped; continue; }
+        ++replayed;
+        if (!match && ++differences <= 10) { fprintf(stderr, "XLL difference: %s %s\n", fields[2], fields[3]); }
     }
     const int bad = ferror(file) || !ended || total != end_count || replayed == 0;
     (void)fclose(file);

@@ -16,8 +16,7 @@
 #define TYPES_CZ L"QQB$"
 #define TYPES_CZZ L"QQBB$"
 /* The gate has one harness translation unit, including the replay implementation. */
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include <../tests/replay.c>
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures;
 static int frees;
