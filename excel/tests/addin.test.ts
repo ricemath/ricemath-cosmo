@@ -36,16 +36,22 @@ await test("Given JSDoc, when checked, then metadata has exactly 36 matching reg
   );
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
   for (const fn of metadata.functions) {
-    assert.deepEqual(fn.parameters[0] && {
-      type: fn.parameters[0].type,
-      dimensionality: fn.parameters[0].dimensionality,
-    }, { type: "number", dimensionality: "matrix" });
+    assert.deepEqual(
+      fn.parameters[0] && {
+        type: fn.parameters[0].type,
+        dimensionality: fn.parameters[0].dimensionality,
+      },
+      { type: "number", dimensionality: "matrix" },
+    );
   }
 });
 await test("Given changed param text, when checked, then first difference names its function without writing", (): void => {
   sandbox((base): void => {
     const source = join(base, "excel/src/functions.ts");
-    writeFileSync(source, read("excel/src/functions.ts").replace("@param z Redshift", "@param z Changed redshift"));
+    writeFileSync(
+      source,
+      read("excel/src/functions.ts").replace("@param z Redshift", "@param z Changed redshift"),
+    );
     const before = readFileSync(join(base, "excel/generated/functions.json"), "utf8");
     const result = run(base, "functions-json", "--check");
     assert.notEqual(result.status, 0);
@@ -54,9 +60,15 @@ await test("Given changed param text, when checked, then first difference names 
   });
 });
 await test("Given missing descriptions, when generated, then the function is named", (): void => {
-  for (const text of ["@param z Redshift (dimensionless, finite and at least 0).", "Matter fraction of the critical density at redshift z."]) {
+  for (const text of [
+    "@param z Redshift (dimensionless, finite and at least 0).",
+    "Matter fraction of the critical density at redshift z.",
+  ]) {
     sandbox((base): void => {
-      writeFileSync(join(base, "excel/src/functions.ts"), read("excel/src/functions.ts").replace(text, text.startsWith("@param") ? "@param z" : ""));
+      writeFileSync(
+        join(base, "excel/src/functions.ts"),
+        read("excel/src/functions.ts").replace(text, text.startsWith("@param") ? "@param z" : ""),
+      );
       const result = run(base, "functions-json");
       assert.notEqual(result.status, 0);
       assert.match(String(result.stderr), /OMEGA_MATTER/);
@@ -65,7 +77,11 @@ await test("Given missing descriptions, when generated, then the function is nam
 });
 await test("Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail", (): void => {
   assert.equal(run(root, "check-manifest").status, 0);
-  for (const [from, to] of [[">COSMO<", ">WRONG<"], ["excel/src/functions.html", "absent.html"], ["</OfficeApp>", "</Broken>"]]) {
+  for (const [from, to] of [
+    ['DefaultValue="COSMO"', 'DefaultValue="WRONG"'],
+    ["excel/src/functions.html", "absent.html"],
+    ["</OfficeApp>", "</Broken>"],
+  ]) {
     assert.ok(from && to);
     sandbox((base): void => {
       writeFileSync(join(base, "excel/manifest.xml"), read("excel/manifest.xml").replace(from, to));

@@ -3,7 +3,7 @@
     {
       "id": "OMEGA_MATTER",
       "name": "OMEGA_MATTER",
-      "description": "Range cells: h0, om0, ode0, tCmb0, nEff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved). */ function cosmology(c: number[][]): Params { const [h0, om0, ode0, tCmb0, nEff, dark = 0, w0, wa, kind = 1] = c.flat(); const darkEnergy = ([\"lambda\", \"w\", \"w0wa\"] as const)[dark]; if (!Number.isInteger(dark) || darkEnergy === undefined || (kind !== 0 && kind !== 1)) { throw new CosmoError(STATUS.INVALID_INPUT, \"INVALID_INPUT\", \"c\", \"invalid model enum\"); } return { flat: kind === 0, h0, om0, ode0, tCmb0, nEff, darkEnergy, w: w0, w0, wa }; } /** Matter fraction of the critical density at redshift z.",
+      "description": "Matter fraction of the critical density at redshift z.",
       "parameters": [
         {
           "name": "c",
