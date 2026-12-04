@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- SIMD kernels require the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+
 - C library `capi/` (static and shared library, header `capi/include/ricemath_cosmo.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/cosmo`, private, not published); every fixture row replays under Node with the bits of the native build.
 

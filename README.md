@@ -140,7 +140,9 @@ redshifts of one model in one call: slices in, slices out. Input and output leng
 must match, or the call returns `BatchError::LengthMismatch`. Each output lane holds
 its own result or error. Results have the same bits as the scalar functions.
 
-Kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
+The default build uses scalar kernels and forbids unsafe code; enable SIMD with
+`cargo add ricemath-cosmo --features simd`, which compiles the unsafe architecture kernels.
+With this opt-in feature, kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
 and in `no_std` without the target feature. The `ConstantW` and `W0Wa` dark energy
 terms stay scalar per lane. Set `RICEMATH_COSMO_BATCH_KERNEL=scalar` to force the
 scalar kernel. See [the measured benchmarks](docs/benchmarks.md) for timings and
