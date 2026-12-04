@@ -3,8 +3,8 @@ function out = sound_horizon(c, ob0, z)
     %   out = ricemath.cosmo.sound_horizon(c, ob0, z)
     %
     % Inputs:
-    %   c  scalar struct of model fields h0 (km/s/Mpc), om0, ode0, t_cmb0 (K), n_eff,
-    %      w0, wa, kind (0 flat, 1 curved), dark_energy (0 lambda, 1 w, 2 w0wa);
+    %   c  scalar struct of model fields h0 (km/s/Mpc), om0, ode0, t_cmb0 (K),
+    %      n_eff, w0, wa, kind (0 flat, 1 curved), dark_energy (0 lambda, 1 w, 2 w0wa);
     %      a missing field is 0.
     %   ob0  real array, dimensionless; a scalar is broadcast.
     %   z  real array, dimensionless; a scalar is broadcast.
