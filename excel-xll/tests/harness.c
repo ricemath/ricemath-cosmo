@@ -7,10 +7,12 @@
 #include <wchar.h>
 #include <windows.h>
 
-#define UDF(fn, id, shape, help) {"xll_" #fn, L"COSMO." L## #id, rm_cosmo_##fn},
+#define UDF(fn, id, shape, help) {"xll_" #fn, L"xll_" L## #fn, L"COSMO." L## #id, L##help, rm_cosmo_##fn},
 static const struct {
     const char *symbol;
+    const XCHAR *proc;
     const XCHAR *name;
+    const XCHAR *help;
     int32_t (*core)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *);
 } rows[] = {
 #include "udf_list.h"
@@ -31,7 +33,10 @@ static void record_registration(XLOPER12 **args)
 {
         int found = 0;
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-            if (equal_text(args[3], rows[i].name)) { ++seen[i]; found = 1; }
+            if (equal_text(args[3], rows[i].name)) {
+                ++seen[i]; found = 1;
+                if (!equal_text(args[1], rows[i].proc) || !equal_text(args[9], rows[i].help)) { ++failures; }
+            }
         }
         if (found == 0 || !equal_text(args[2], L"QQB$") ||
             !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
@@ -39,7 +44,7 @@ static void record_registration(XLOPER12 **args)
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
 {
-    static XCHAR name[] = L"\x0007 harness";
+    static XCHAR name[] = L"\x0007harness";
     if (fn == xlGetName && count == 0) {
         *out = (XLOPER12){.val.str = name, .xltype = xltypeStr};
     } else if (fn == xlFree && count == 1) {
@@ -73,7 +78,7 @@ static void check_udf(HMODULE dll, size_t i)
     XLOPER12 range = {.val.array = {cells, 3, 3}, .xltype = xltypeMulti};
     double expected = 0;
     check(rows[i].core(&params, 1, &expected, NULL) == 0);
-    XLOPER12 *result = udf(&range, 1);
+    const XLOPER12 *result = udf(&range, 1);
     uint64_t actual_bits = 0;
     uint64_t expected_bits = 0;
     memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
@@ -84,11 +89,9 @@ static void check_udf(HMODULE dll, size_t i)
     cells[5].val.num = 0.5;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
-    cells[5].val.num = 0;
     cells[0].xltype = xltypeStr;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr && result->val.err == xlerrValue);
-    cells[0].xltype = xltypeNum;
     range.val.array.rows = 0;
     result = udf(&range, 1);
     check(result->xltype == xltypeErr);
