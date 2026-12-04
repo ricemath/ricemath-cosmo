@@ -190,6 +190,8 @@ fn introduction(doc: &mut Vec<u8>, quick: bool) -> BenchResult<()> {
         "# Benchmarks of the batch API\n\nRerun from the repository root:\n\n```sh\n{RERUN}\n```\n"
     )?;
     for line in [
+        "SIMD timings require `--features simd`; without it, the benchmark reports `scalar` for both batch paths.",
+        "",
         "Measures `inv_e_function`, the distance integrand, using `z_k = 10 * k / n` (multiply, then divide).",
         "Both models use `Cosmology::flat(67.5, 0.31, dark_energy, Radiation::new(2.725, 3.046))`.",
         "Lambda uses `DarkEnergy::Lambda`; W0Wa uses `DarkEnergy::W0Wa { w0: -0.9, wa: 0.2 }`.",
