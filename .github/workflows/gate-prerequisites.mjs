@@ -228,3 +228,9 @@ test('XLL cross builds do not need MinGW runtime DLLs', () => {
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+
+test('gate shell syntax is valid', () => {
+  const r = spawnSync('/bin/bash', ['-n', gate], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+});
