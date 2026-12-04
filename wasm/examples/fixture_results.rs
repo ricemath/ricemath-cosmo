@@ -137,6 +137,8 @@ fn hex(values: &[f64]) -> String {
 fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
     let keys: &[&str] = if file.starts_with("models") {
         &[]
+    } else if file.starts_with("growth") {
+        &["z"]
     } else if file.starts_with("inverse") {
         &["value"]
     } else {

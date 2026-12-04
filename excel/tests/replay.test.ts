@@ -32,7 +32,15 @@ await test("Given native results, every bound function returns equal bits or an 
     assert.equal(tables.get(file)?.get(Number(line))?.function, row.name, row.id);
     const [kind, dark, h0, om0, ode0, t, n, w0, wa, z] = row.args;
     assert.ok(z !== undefined);
-    const c = [[h0!, om0!, ode0!, t!, n!, dark!, w0!, wa!, kind!]];
+    assert.ok(kind !== undefined && dark !== undefined && h0 !== undefined && om0 !== undefined);
+    assert.ok(
+      ode0 !== undefined &&
+        t !== undefined &&
+        n !== undefined &&
+        w0 !== undefined &&
+        wa !== undefined,
+    );
+    const c = [[h0, om0, ode0, t, n, dark, w0, wa, kind]];
     if (row.status === 0) {
       assert.equal(bits(fn(c, z)), row.value, row.id);
     } else {
@@ -52,6 +60,6 @@ await test("Given native results, every bound function returns equal bits or an 
   }
   assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
   assert.ok(replayed > 0);
-  console.log(`Excel replay: ${replayed} f64 rows with equal bits or mapped errors`);
+  console.log(`Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors`);
   console.log(`Excel unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
 });

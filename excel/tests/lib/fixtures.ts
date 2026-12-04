@@ -55,7 +55,7 @@ export function fixtures(file: string): Map<number, Record<string, string>> {
     }
     const values = line.split("\t");
     assert.equal(values.length, header.length);
-    rows.set(index + 1, Object.fromEntries(header.map((key, i) => [key, values[i]!])));
+    rows.set(index + 1, Object.fromEntries(header.map((key, i) => [key, values[i] ?? ""])));
   }
   return rows;
 }
