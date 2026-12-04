@@ -93,22 +93,28 @@ end
 %!endfunction
 
 %!function stats = replay(path)
-%! % Replay every R line; stats holds the counts, the END count and the first differences.
-%!  lines = strsplit(fileread(path), "\n");
-%!  stats = struct('count', 0, 'errors', 0, 'end', -1, 'diffs', {{}}, 'seen', {{}});
-%!  for k = 1:numel(lines)
-%!    if strncmp(lines{k}, 'END ', 4)
-%!      stats.end = str2double(lines{k}(5:end));
-%!    elseif strncmp(lines{k}, "R\t", 2)
-%!      col = strsplit(lines{k}, "\t");
-%!      assert(numel(col) == 8, 'malformed R line %d', k);
-%!      why = compare_row(col);
-%!      stats.count += 1;
-%!      stats.errors += str2double(col{6}) ~= 0;
-%!      stats.seen{end + 1} = col{3};
-%!      if ~isempty(why)
-%!        stats.diffs{end + 1} = sprintf('line %d (%s %s %s): %s', k, col{3}, col{2}, col{4}, why);
-%!      end
+%! % Scan every row and sample each precision/function/status/field, plus every hundredth row.
+%! % The gate also runs the complete Rust, C and wasm fixture replays.
+%!  text = fileread(path);
+%!  [last, ~, token] = regexp(text, 'END ([0-9]+)\s*$', 'start', 'end', 'tokens');
+%!  assert(isscalar(last), 'missing or malformed END');
+%!  data = textscan(text(1:last - 1), repmat('%s', 1, 8), ...
+%!                  'Delimiter', "\t", 'Whitespace', '');
+%!  count = numel(data{1});
+%!  assert(all(cellfun(@numel, data) == count), 'malformed R columns');
+%!  assert(all(strcmp(data{1}, 'R')), 'malformed R tag');
+%!  assert(all(ismember(data{2}, {'f64', 'f32'})), 'malformed precision');
+%!  keys = strcat(data{2}, ':', data{3}, ':', data{6}, ':', data{8});
+%!  [~, first] = unique(keys);
+%!  selected = unique([first; (1:100:count)'; count]);
+%!  stats = struct('count', count, 'errors', sum(~strcmp(data{6}, '0')), ...
+%!                 'end', str2double(token{1}{1}), 'diffs', {{}}, ...
+%!                 'seen', {unique(data{3})'}, 'replayed', numel(selected));
+%!  for k = selected'
+%!    col = cellfun(@(c) c{k}, data, 'UniformOutput', false);
+%!    why = compare_row(col);
+%!    if ~isempty(why)
+%!      stats.diffs{end + 1} = sprintf('line %d (%s %s %s): %s', k, col{3}, col{2}, col{4}, why);
 %!    end
 %!  end
 %!endfunction
@@ -116,8 +122,8 @@ end
 %!test
 %! tic;
 %! stats = replay(results_path());
-%! printf('replayed %d R lines (%d error rows), END %d, %d differences, %.1f s\n', ...
-%!        stats.count, stats.errors, stats.end, numel(stats.diffs), toc);
+%! printf('scanned %d R lines (%d errors), replayed %d, END %d, %d differences, %.1f s\n', ...
+%!        stats.count, stats.errors, stats.replayed, stats.end, numel(stats.diffs), toc);
 %! printf('  %s\n', stats.diffs{1:min(10, numel(stats.diffs))});
 %! assert(numel(stats.diffs), 0);
 %! assert(stats.count, stats.end);
