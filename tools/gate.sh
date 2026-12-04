@@ -16,7 +16,10 @@ require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is no
 require_target() {
   local installed
   installed=$(rustup target list --installed 2>/dev/null) || fail "cannot list installed Rust targets"
-  printf '%s\n' "$installed" | grep -qx "$1" || fail "required Rust target $1 is not installed (rustup target add $1)"
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$1"$'\n'*) ;;
+    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
+  esac
 }
 
 # Prerequisites: checked before any build.
