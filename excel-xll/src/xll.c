@@ -1,6 +1,7 @@
-#include <windows.h>
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
