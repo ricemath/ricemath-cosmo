@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { before, test } from "node:test";
 import { load } from "../../wasm/js/cosmo.js";
-import type { Params } from "../../wasm/js/cosmo.js";
+import type { Cosmo, Params } from "../../wasm/js/cosmo.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
@@ -32,13 +32,17 @@ function invoke(name: string, c: number[][], ...args: number[]): number {
   return fn(c, ...args);
 }
 
-await test("Given part 3 functions, when called with two valid inputs, then wrapper bits match", async (): Promise<void> => {
-  for (const name of names)
-    assert.equal(typeof bound[name], "function", `missing custom function ${name}`);
+let module: Cosmo;
+before(async (): Promise<void> => {
   const path = process.env.RICEMATH_COSMO_WASM;
   assert.ok(path, "RICEMATH_COSMO_WASM is not set");
-  const module = await load(readFileSync(path));
+  module = await load(readFileSync(path));
   setEngine(module);
+});
+
+await test("Given part 3 functions, when called with two valid inputs, then wrapper bits match", (): void => {
+  for (const name of names)
+    assert.equal(typeof bound[name], "function", `missing custom function ${name}`);
   const wrapper = module.f64 as unknown as Record<string, (c: Params, ...args: number[]) => number>;
   for (const flat of [true, false]) {
     const c = [[70, 0.3, 0.6, 2.725, 3.046, 0, 0, 0, flat ? 0 : 1]];
@@ -68,7 +72,9 @@ await test("Given invalid inputs in each module, when called, then Excel errors 
     "particle_horizon",
     "comoving_volume",
   ]) {
-    assert.throws(() => invoke(name, c, -1), /^Error: #NUM! (z|value):/, name);
+    for (const value of [-1, NaN, Infinity]) {
+      assert.throws(() => invoke(name, c, value), /^Error: #NUM! (z|value):/, name);
+    }
   }
   for (const name of [
     "comoving_distance_between",
