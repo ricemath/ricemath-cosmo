@@ -26,22 +26,36 @@ export function results(path: string): Result[] {
     const [tag, precision, name, id, args, status, value, input, ...rest] = line.split("\t");
     assert.ok(tag === "R" && rest.length === 0 && name && id && args && status && value && input);
     if (precision !== "f64") continue;
-    rows.push({ name, id, args: args.split(",").map(number), status: Number(status),
-      value: value === "-" ? undefined : value, input: input === "-" ? undefined : input });
+    rows.push({
+      name,
+      id,
+      args: args.split(",").map(number),
+      status: Number(status),
+      value: value === "-" ? undefined : value,
+      input: input === "-" ? undefined : input,
+    });
   }
   return rows;
 }
 export function fixtures(file: string): Map<number, Record<string, string>> {
   const directory = file.startsWith("growth") ? "data" : "fixtures";
-  const lines = readFileSync(new URL(`../../../tests/${directory}/${file}`, import.meta.url), "utf8").trim().split("\n");
+  const lines = readFileSync(
+    new URL(`../../../tests/${directory}/${file}`, import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split("\n");
   const rows = new Map<number, Record<string, string>>();
   let header: string[] | undefined;
   for (const [index, line] of lines.entries()) {
     if (line.startsWith("#")) continue;
-    if (header === undefined) { header = line.split("\t"); continue; }
+    if (header === undefined) {
+      header = line.split("\t");
+      continue;
+    }
     const values = line.split("\t");
     assert.equal(values.length, header.length);
-    rows.set(index + 1, Object.fromEntries(header.map((key, i) => [key, values[i]!] )));
+    rows.set(index + 1, Object.fromEntries(header.map((key, i) => [key, values[i]!])));
   }
   return rows;
 }
