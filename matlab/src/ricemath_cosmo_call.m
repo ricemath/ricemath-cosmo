@@ -47,7 +47,7 @@ function [out, err] = ricemath_cosmo_call(name, c, varargin)
             error(['ricemath:cosmo:' err.kind_name], '%s', err.message);
         end
         out = [];
-        return;
+        return
     end
     if use_single
         if isstruct(out)
@@ -65,7 +65,7 @@ function err = status_error(caught)
     tok = regexp(caught.identifier, '^ricemath:cosmo:(\w+)$', 'tokens', 'once');
     err = [];
     if isempty(tok) || ~any(strcmp(tok{1}, kinds))
-        return;
+        return
     end
     kind = find(strcmp(tok{1}, kinds));
     field = '';
@@ -73,7 +73,7 @@ function err = status_error(caught)
     if kind == 1
         parts = regexp(caught.message, '^([a-z_0-9]+): (.*)$', 'tokens', 'once');
         if isempty(parts)
-            return;
+            return
         end
         field = parts{1};
         reason = parts{2};
