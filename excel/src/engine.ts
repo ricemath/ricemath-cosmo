@@ -1,4 +1,4 @@
-import { CosmoError } from '../../wasm/js/cosmo.js';
+import { CosmoError, STATUS } from '../../wasm/js/cosmo.js';
 import type { Cosmo } from '../../wasm/js/cosmo.js';
 
 export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
@@ -35,7 +35,9 @@ export function call<T>(fn: () => T): T {
       throw error;
     }
     const code: ExcelErrorCode =
-      error.code === 'INVALID_INPUT' || error.code === 'NO_VALUE' ? '#NUM!' : '#VALUE!';
+      error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE
+        ? '#NUM!'
+        : '#VALUE!';
     const named = code === '#NUM!' && error.input !== '' ? `${error.input}: ` : '';
     throw makeError(code, `${named}${error.reason}`);
   }
