@@ -50,7 +50,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
     } else if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) {
         if (reject_coerce != 0) { return 1; }
         *out = *args[0]; out->xltype |= xlbitXLFree;
-    } else if (fn == xlfRegister && count == 12) {
+    } else if (fn == xlfRegister && count >= 11 && count <= 13) {
         if (reject_register != 0) { return 1; }
         record_registration(args);
         *out = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
