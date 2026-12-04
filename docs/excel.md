@@ -41,42 +41,42 @@ has the unit and bounds stated in its row. All Rust names refer to functions in
 
 | Excel name | Arguments (units and ranges beyond c) | Result | Rust function |
 | --- | --- | --- | --- |
-| `COSMO.OMEGA_MATTER` | c; `z`: Redshift (dimensionless, finite and at least 0). | Matter density fraction (dimensionless). | `density::omega_matter` |
-| `COSMO.OMEGA_DARK_ENERGY` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dark energy density fraction (dimensionless). | `density::omega_dark_energy` |
-| `COSMO.OMEGA_PHOTON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Photon density fraction (dimensionless). | `density::omega_photon` |
-| `COSMO.OMEGA_NEUTRINO` | c; `z`: Redshift (dimensionless, finite and at least 0). | Neutrino density fraction (dimensionless). | `density::omega_neutrino` |
-| `COSMO.OMEGA_CURVATURE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `density::omega_curvature` |
-| `COSMO.CRITICAL_DENSITY` | c; `z`: Redshift (dimensionless, finite and at least 0). | kg/m^3. | `density::critical_density` |
-| `COSMO.DARK_ENERGY_DENSITY_SCALE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `density::dark_energy_density_scale` |
-| `COSMO.DARK_ENERGY_W` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `density::dark_energy_w` |
-| `COSMO.GROWTH_FACTOR` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `growth::growth_factor` |
-| `COSMO.GROWTH_RATE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `growth::growth_rate` |
-| `COSMO.COMOVING_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `distance::comoving_distance` |
-| `COSMO.LUMINOSITY_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `distance::luminosity_distance` |
-| `COSMO.ANGULAR_DIAMETER_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `distance::angular_diameter_distance` |
-| `COSMO.E_FUNCTION` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `hubble::e_function` |
-| `COSMO.INV_E_FUNCTION` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `hubble::inv_e_function` |
-| `COSMO.HUBBLE_PARAMETER` | c; `z`: Redshift (dimensionless, finite and at least 0). | km/s/Mpc. | `hubble::hubble_parameter` |
-| `COSMO.REDSHIFT_AT_COMOVING_DISTANCE` | c; `value`: Distance (Mpc, finite and at least 0). | Dimensionless. | `inverse::redshift_at_comoving_distance` |
-| `COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE` | c; `value`: Distance (Mpc, finite and at least 0). | Dimensionless. | `inverse::redshift_at_luminosity_distance` |
-| `COSMO.REDSHIFT_AT_DISTANCE_MODULUS` | c; `value`: Distance modulus (magnitudes, finite). | Dimensionless. | `inverse::redshift_at_distance_modulus` |
-| `COSMO.DISTANCE_MODULUS` | c; `z`: Redshift (dimensionless, finite and at least 0). | magnitudes. | `scale::distance_modulus` |
-| `COSMO.PROPER_KPC_PER_ARCMIN` | c; `z`: Redshift (dimensionless, finite and at least 0). | kpc per arcminute. | `scale::proper_kpc_per_arcmin` |
-| `COSMO.COMOVING_KPC_PER_ARCMIN` | c; `z`: Redshift (dimensionless, finite and at least 0). | kpc per arcminute. | `scale::comoving_kpc_per_arcmin` |
-| `COSMO.HUBBLE_TIME` | c | Gyr. | `time::hubble_time` |
-| `COSMO.LOOKBACK_TIME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Gyr. | `time::lookback_time` |
-| `COSMO.AGE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Gyr. | `time::age` |
-| `COSMO.REDSHIFT_AT_LOOKBACK_TIME` | c; `value`: Lookback time (Gyr, finite, at least 0 and below the age today). | Dimensionless. | `inverse_time::redshift_at_lookback_time` |
-| `COSMO.REDSHIFT_AT_AGE` | c; `value`: Age (Gyr, finite, positive and at most the age today). | Dimensionless. | `inverse_time::redshift_at_age` |
-| `COSMO.HUBBLE_DISTANCE` | c | Mpc. | `transverse::hubble_distance` |
-| `COSMO.TRANSVERSE_COMOVING_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse::transverse_comoving_distance` |
-| `COSMO.COMOVING_DISTANCE_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc. | `transverse::comoving_distance_between` |
-| `COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc. | `transverse::angular_diameter_distance_between` |
-| `COSMO.PARTICLE_HORIZON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse::particle_horizon` |
-| `COSMO.SOUND_HORIZON` | c; `ob0`: Baryon density fraction (dimensionless, finite, 0 through om0).; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse::sound_horizon` |
-| `COSMO.COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3. | `volume::comoving_volume` |
-| `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `volume::comoving_volume_between` |
-| `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `volume::differential_comoving_volume` |
+| `COSMO.OMEGA_MATTER` | c; `z`: Redshift (dimensionless, finite and at least 0). | Matter density fraction (dimensionless). | `omega_matter` |
+| `COSMO.OMEGA_DARK_ENERGY` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dark energy density fraction (dimensionless). | `omega_dark_energy` |
+| `COSMO.OMEGA_PHOTON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Photon density fraction (dimensionless). | `omega_photon` |
+| `COSMO.OMEGA_NEUTRINO` | c; `z`: Redshift (dimensionless, finite and at least 0). | Neutrino density fraction (dimensionless). | `omega_neutrino` |
+| `COSMO.OMEGA_CURVATURE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `omega_curvature` |
+| `COSMO.CRITICAL_DENSITY` | c; `z`: Redshift (dimensionless, finite and at least 0). | kg/m^3. | `critical_density` |
+| `COSMO.DARK_ENERGY_DENSITY_SCALE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `dark_energy_density_scale` |
+| `COSMO.DARK_ENERGY_W` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `dark_energy_w` |
+| `COSMO.GROWTH_FACTOR` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `growth_factor` |
+| `COSMO.GROWTH_RATE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `growth_rate` |
+| `COSMO.COMOVING_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `comoving_distance` |
+| `COSMO.LUMINOSITY_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `luminosity_distance` |
+| `COSMO.ANGULAR_DIAMETER_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `angular_diameter_distance` |
+| `COSMO.E_FUNCTION` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `e_function` |
+| `COSMO.INV_E_FUNCTION` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dimensionless. | `inv_e_function` |
+| `COSMO.HUBBLE_PARAMETER` | c; `z`: Redshift (dimensionless, finite and at least 0). | km/s/Mpc. | `hubble_parameter` |
+| `COSMO.REDSHIFT_AT_COMOVING_DISTANCE` | c; `value`: Distance (Mpc, finite and at least 0). | Dimensionless. | `redshift_at_comoving_distance` |
+| `COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE` | c; `value`: Distance (Mpc, finite and at least 0). | Dimensionless. | `redshift_at_luminosity_distance` |
+| `COSMO.REDSHIFT_AT_DISTANCE_MODULUS` | c; `value`: Distance modulus (magnitudes, finite). | Dimensionless. | `redshift_at_distance_modulus` |
+| `COSMO.DISTANCE_MODULUS` | c; `z`: Redshift (dimensionless, finite and at least 0). | magnitudes. | `distance_modulus` |
+| `COSMO.PROPER_KPC_PER_ARCMIN` | c; `z`: Redshift (dimensionless, finite and at least 0). | kpc per arcminute. | `proper_kpc_per_arcmin` |
+| `COSMO.COMOVING_KPC_PER_ARCMIN` | c; `z`: Redshift (dimensionless, finite and at least 0). | kpc per arcminute. | `comoving_kpc_per_arcmin` |
+| `COSMO.HUBBLE_TIME` | c | Gyr. | `hubble_time` |
+| `COSMO.LOOKBACK_TIME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Gyr. | `lookback_time` |
+| `COSMO.AGE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Gyr. | `age` |
+| `COSMO.REDSHIFT_AT_LOOKBACK_TIME` | c; `value`: Lookback time (Gyr, finite, at least 0 and below the age today). | Dimensionless. | `redshift_at_lookback_time` |
+| `COSMO.REDSHIFT_AT_AGE` | c; `value`: Age (Gyr, finite, positive and at most the age today). | Dimensionless. | `redshift_at_age` |
+| `COSMO.HUBBLE_DISTANCE` | c | Mpc. | `hubble_distance` |
+| `COSMO.TRANSVERSE_COMOVING_DISTANCE` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `transverse_comoving_distance` |
+| `COSMO.COMOVING_DISTANCE_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc. | `comoving_distance_between` |
+| `COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc. | `angular_diameter_distance_between` |
+| `COSMO.PARTICLE_HORIZON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `particle_horizon` |
+| `COSMO.SOUND_HORIZON` | c; `ob0`: Baryon density fraction (dimensionless, finite, 0 through om0).; `z`: Redshift (dimensionless, finite and at least 0). | Mpc. | `sound_horizon` |
+| `COSMO.COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3. | `comoving_volume` |
+| `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `comoving_volume_between` |
+| `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `differential_comoving_volume` |
 | `COSMO.MODEL` | c | One row: h0 (km/s/Mpc), om0, ode0, ogamma0, onu0, or0, ok0 (dimensionless), flat (TRUE/FALSE). | `Cosmology::flat` / `Cosmology::new`, getters |
 
 `GROWTH_FACTOR` and `GROWTH_RATE` require Lambda dark energy, no radiation and
