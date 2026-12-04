@@ -1,0 +1,198 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
+published. It calls the f64 C library; there is no separate numerical implementation.
+
+## Which route
+
+Use the Office.js add-in where that route is available on Excel web, Mac and
+Windows. Use the XLL for Windows desktop without a web server. The native route
+is intended to be faster on large sheets; no comparative timing is claimed here.
+Both routes use the same names, `COSMO.<ID>`, so load only one of them.
+
+## Functions
+
+Every function takes `c`, a range of 3 through 9 numeric cells, read in row order.
+A single row or column is convenient. The entries are:
+
+| Position | Value | Unit or code | Default if omitted or blank |
+|---|---|---|---|
+| 1 | H0 | km/s/Mpc, positive | required |
+| 2 | Om0 | matter density fraction | required |
+| 3 | Ode0 | dark energy density fraction; ignored for flat models | required |
+| 4 | Tcmb0 | K | 0 (no radiation) |
+| 5 | Neff | massless neutrino effective species count | 0 |
+| 6 | dark energy | 0 = Lambda, 1 = constant w, 2 = w0wa | 0 |
+| 7 | w0 | dimensionless; also the constant w | -1 |
+| 8 | wa | dimensionless | 0 |
+| 9 | kind | 0 = flat, 1 = curved | 1 |
+
+The range order differs from the C struct order. For kind 0, the core derives
+Ode0. Redshifts `z`, `z1` and `z2` are dimensionless and nonnegative. Inverse
+functions take a target `value` with the unit shown below. `ob0` is the present
+baryon density fraction. All C names below use double precision. See the
+[C API](c-api.md) for model validation and error details.
+
+| Excel name | Arguments after c (units) | Result unit | C function |
+|---|---|---|---|
+| `COSMO.OMEGA_MATTER` | z (dimensionless) | dimensionless | `rm_cosmo_omega_matter` |
+| `COSMO.OMEGA_DARK_ENERGY` | z (dimensionless) | dimensionless | `rm_cosmo_omega_dark_energy` |
+| `COSMO.OMEGA_PHOTON` | z (dimensionless) | dimensionless | `rm_cosmo_omega_photon` |
+| `COSMO.OMEGA_NEUTRINO` | z (dimensionless) | dimensionless | `rm_cosmo_omega_neutrino` |
+| `COSMO.OMEGA_CURVATURE` | z (dimensionless) | dimensionless | `rm_cosmo_omega_curvature` |
+| `COSMO.CRITICAL_DENSITY` | z (dimensionless) | kg/m^3 | `rm_cosmo_critical_density` |
+| `COSMO.DARK_ENERGY_DENSITY_SCALE` | z (dimensionless) | dimensionless | `rm_cosmo_dark_energy_density_scale` |
+| `COSMO.DARK_ENERGY_W` | z (dimensionless) | dimensionless | `rm_cosmo_dark_energy_w` |
+| `COSMO.GROWTH_FACTOR` | z (dimensionless) | dimensionless | `rm_cosmo_growth_factor` |
+| `COSMO.GROWTH_RATE` | z (dimensionless) | dimensionless | `rm_cosmo_growth_rate` |
+| `COSMO.COMOVING_DISTANCE` | z (dimensionless) | Mpc | `rm_cosmo_comoving_distance` |
+| `COSMO.LUMINOSITY_DISTANCE` | z (dimensionless) | Mpc | `rm_cosmo_luminosity_distance` |
+| `COSMO.ANGULAR_DIAMETER_DISTANCE` | z (dimensionless) | Mpc | `rm_cosmo_angular_diameter_distance` |
+| `COSMO.E_FUNCTION` | z (dimensionless) | dimensionless | `rm_cosmo_e_function` |
+| `COSMO.INV_E_FUNCTION` | z (dimensionless) | dimensionless | `rm_cosmo_inv_e_function` |
+| `COSMO.HUBBLE_PARAMETER` | z (dimensionless) | km/s/Mpc | `rm_cosmo_hubble_parameter` |
+| `COSMO.REDSHIFT_AT_COMOVING_DISTANCE` | value (Mpc) | dimensionless | `rm_cosmo_redshift_at_comoving_distance` |
+| `COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE` | value (Mpc) | dimensionless | `rm_cosmo_redshift_at_luminosity_distance` |
+| `COSMO.REDSHIFT_AT_DISTANCE_MODULUS` | value (magnitudes) | dimensionless | `rm_cosmo_redshift_at_distance_modulus` |
+| `COSMO.DISTANCE_MODULUS` | z (dimensionless) | magnitudes | `rm_cosmo_distance_modulus` |
+| `COSMO.PROPER_KPC_PER_ARCMIN` | z (dimensionless) | kpc/arcminute | `rm_cosmo_proper_kpc_per_arcmin` |
+| `COSMO.COMOVING_KPC_PER_ARCMIN` | z (dimensionless) | kpc/arcminute | `rm_cosmo_comoving_kpc_per_arcmin` |
+| `COSMO.HUBBLE_TIME` | none | Gyr | `rm_cosmo_hubble_time` |
+| `COSMO.LOOKBACK_TIME` | z (dimensionless) | Gyr | `rm_cosmo_lookback_time` |
+| `COSMO.AGE` | z (dimensionless) | Gyr | `rm_cosmo_age` |
+| `COSMO.REDSHIFT_AT_LOOKBACK_TIME` | value (Gyr) | dimensionless | `rm_cosmo_redshift_at_lookback_time` |
+| `COSMO.REDSHIFT_AT_AGE` | value (Gyr) | dimensionless | `rm_cosmo_redshift_at_age` |
+| `COSMO.HUBBLE_DISTANCE` | none | Mpc | `rm_cosmo_hubble_distance` |
+| `COSMO.TRANSVERSE_COMOVING_DISTANCE` | z (dimensionless) | Mpc | `rm_cosmo_transverse_comoving_distance` |
+| `COSMO.COMOVING_DISTANCE_BETWEEN` | z1, z2 (dimensionless) | Mpc | `rm_cosmo_comoving_distance_between` |
+| `COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN` | z1, z2 (dimensionless) | Mpc | `rm_cosmo_angular_diameter_distance_between` |
+| `COSMO.PARTICLE_HORIZON` | z (dimensionless) | Mpc | `rm_cosmo_particle_horizon` |
+| `COSMO.SOUND_HORIZON` | ob0, z (dimensionless) | Mpc | `rm_cosmo_sound_horizon` |
+| `COSMO.COMOVING_VOLUME` | z (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume` |
+| `COSMO.COMOVING_VOLUME_BETWEEN` | z1, z2 (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume_between` |
+| `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | z (dimensionless) | Mpc^3/redshift/steradian | `rm_cosmo_differential_comoving_volume` |
+
+Growth factor and rate require Lambda dark energy, no radiation and positive
+matter. Sound horizon requires a valid baryon fraction and nonzero photon
+radiation. Between-redshift functions take the lower redshift first.
+
+## Errors
+
+`#NUM!` means invalid numerical input or no value at that input, including an
+invalid model or a distance modulus at zero redshift. A model range with fewer
+than 3 or more than 9 cells also gives `#NUM!`.
+
+`#VALUE!` means a range cannot be coerced, a required cell contains text or another
+nonnumeric type, or the core reports another failure such as nonconvergence.
+Only optional model cells may be blank. The XLL does not return the C error-detail
+struct to Excel.
+
+## Build
+
+Run from the repository root. The gate builds with mingw-w64
+(`x86_64-w64-mingw32-gcc`) and the Rust `x86_64-pc-windows-gnu` target. It needs
+Wine for execution and clang-tidy and cppcheck for the analysis steps. Missing
+optional tools or targets are reported as skipped by the gate.
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The output is `target/xll/ricemath_cosmo.xll`. The gate builds the static C library
+with these commands, then links it into the XLL and harness:
+
+```sh
+cargo build --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-cosmo-capi
+cargo rustc --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-cosmo-capi \
+  --crate-type staticlib -- --print native-static-libs
+```
+
+The second command supplies the native system library link flags. The gate uses
+`-shared -static-libgcc` for the XLL, and links both programs against
+`target/x86_64-pc-windows-gnu/release/libricemath_cosmo_capi.a`.
+There is no signing step or certificate placeholder in the build.
+
+## Install and unblock (owner steps)
+
+The add-in is **never signed** (owner decision D55). Windows SmartScreen or Excel
+may warn about an unsigned add-in. The owner installs it as follows:
+
+1. Copy `ricemath_cosmo.xll` to a trusted folder on the Windows computer.
+2. For a downloaded file, right-click the copied XLL, select **Properties**, tick
+   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
+   Unblock is shown only when Windows has marked the file as downloaded.
+3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Choose the XLL and enable its checkbox.
+4. Load only one COSMO add-in. If Excel or Windows policy blocks unsigned
+   add-ins, the owner must resolve that policy before installation.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains our own declarations written from interoperability
+facts in the public Excel C API reference, as recorded in
+[PROVENANCE.md](../PROVENANCE.md). No Microsoft SDK file is in the tree, fetched,
+or copied. These declarations are project text under MIT OR Apache-2.0; they are
+not a redistribution of an SDK header.
+
+Compile-time size checks pin the Windows x64 layout: 8-byte pointers, 2-byte
+XCHAR, the XLOPER12 tag at byte 24 and total size 32 bytes. The harness checks
+registration names, argument shapes, help, callbacks and error handling. These
+checks do not replace a test in a real Excel installation.
+
+## Lint and tests
+
+The cross compiler uses these flags for both the XLL and harness:
+
+```text
+-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
+-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
+-Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
+-Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+-Icapi/include -Iexcel-xll/src
+```
+
+The gate runs clang-tidy with `excel-xll/.clang-tidy`, the Windows GNU target and
+mingw system includes. It runs cppcheck with `--platform=win64`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1`,
+`--inline-suppr`, `--std=c11` and `-D_WIN64`. A justified exception must use
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+The harness includes `replay.c` and `docs.c` in its translation unit. It verifies
+each registered function, replays f64 fixture results against the exported UDFs,
+and checks every function-table ID and the example below. The fixture results
+come from the existing fixture replay program, without hand-entered values:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-cosmo-wasm \
+  --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+  WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_cosmo.xll \
+  target/xll/fixture_results.tsv tests/fixtures
+```
+
+The Wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
+HTML engine loading. Run from the repository root so `docs/excel-xll.md` resolves.
+A changed example line fails with the first differing document line, its expected
+text and its actual text. Missing, duplicate or unknown function-table IDs fail.
+A successful full gate ends with `GATE GREEN`.
+
+## Example
+
+Put `70, 0.3, 0.7, 0, 0, 0, -1, 0, 1` into nine consecutive cells and name that
+range `c`. This is curved-kind Lambda with zero curvature and no radiation.
+Enter the formulas shown below with a leading `=`. The harness calls the exported
+UDFs for distance, time and Hubble modules and prints numbers with 12 significant
+digits (`%.12g`, with trailing zeros omitted). The final call demonstrates an error.
+
+<!-- expected output of the XLL harness example -->
+```text
+COSMO.LUMINOSITY_DISTANCE(c,1) = 6607.65761177 Mpc
+COSMO.AGE(c,0) = 13.4669839471 Gyr
+COSMO.HUBBLE_PARAMETER(c,1) = 123.247718032 km/s/Mpc
+COSMO.DISTANCE_MODULUS(c,0) = #NUM!
+```
