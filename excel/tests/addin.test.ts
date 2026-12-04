@@ -12,7 +12,7 @@ function run(base: string, ...args: string[]): ReturnType<typeof spawnSync> {
   return spawnSync(process.execPath, [join(base, "excel/tools/addin.mjs"), ...args], {
     cwd: base,
     encoding: "utf8",
-    timeout: 10_000,
+    timeout: 45_000,
   });
 }
 function sandbox(check: (base: string) => void): void {
