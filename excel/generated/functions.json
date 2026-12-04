@@ -1,0 +1,861 @@
+{
+  "functions": [
+    {
+      "id": "OMEGA_MATTER",
+      "name": "OMEGA_MATTER",
+      "description": "Range cells: h0, om0, ode0, tCmb0, nEff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved). */ function cosmology(c: number[][]): Params { const [h0, om0, ode0, tCmb0, nEff, dark = 0, w0, wa, kind = 1] = c.flat(); const darkEnergy = ([\"lambda\", \"w\", \"w0wa\"] as const)[dark]; if (!Number.isInteger(dark) || darkEnergy === undefined || (kind !== 0 && kind !== 1)) { throw new CosmoError(STATUS.INVALID_INPUT, \"INVALID_INPUT\", \"c\", \"invalid model enum\"); } return { flat: kind === 0, h0, om0, ode0, tCmb0, nEff, darkEnergy, w: w0, w0, wa }; } /** Matter fraction of the critical density at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OMEGA_DARK_ENERGY",
+      "name": "OMEGA_DARK_ENERGY",
+      "description": "Dark energy fraction of the critical density at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OMEGA_PHOTON",
+      "name": "OMEGA_PHOTON",
+      "description": "Photon fraction of the critical density at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OMEGA_NEUTRINO",
+      "name": "OMEGA_NEUTRINO",
+      "description": "Massless-neutrino fraction of the critical density at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range of one row: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K, optional), Neff (optional).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OMEGA_CURVATURE",
+      "name": "OMEGA_CURVATURE",
+      "description": "Curvature fraction of the critical density.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_DENSITY",
+      "name": "CRITICAL_DENSITY",
+      "description": "Critical density at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DARK_ENERGY_DENSITY_SCALE",
+      "name": "DARK_ENERGY_DENSITY_SCALE",
+      "description": "Dark energy density relative to today.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DARK_ENERGY_W",
+      "name": "DARK_ENERGY_W",
+      "description": "Dark energy equation of state at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROWTH_FACTOR",
+      "name": "GROWTH_FACTOR",
+      "description": "Linear growing mode normalized to today; requires Lambda, no radiation and positive matter.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GROWTH_RATE",
+      "name": "GROWTH_RATE",
+      "description": "Logarithmic growth rate; requires Lambda, no radiation and positive matter.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_DISTANCE",
+      "name": "COMOVING_DISTANCE",
+      "description": "Radial comoving distance from the observer.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LUMINOSITY_DISTANCE",
+      "name": "LUMINOSITY_DISTANCE",
+      "description": "Luminosity distance from the observer.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANGULAR_DIAMETER_DISTANCE",
+      "name": "ANGULAR_DIAMETER_DISTANCE",
+      "description": "Angular diameter distance from the observer.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "E_FUNCTION",
+      "name": "E_FUNCTION",
+      "description": "Expansion relative to today, E(z) = H(z)/H0.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INV_E_FUNCTION",
+      "name": "INV_E_FUNCTION",
+      "description": "Reciprocal expansion, 1/E(z).",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUBBLE_PARAMETER",
+      "name": "HUBBLE_PARAMETER",
+      "description": "Expansion rate at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_COMOVING_DISTANCE",
+      "name": "REDSHIFT_AT_COMOVING_DISTANCE",
+      "description": "Redshift at a radial comoving distance.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Distance (Mpc, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_LUMINOSITY_DISTANCE",
+      "name": "REDSHIFT_AT_LUMINOSITY_DISTANCE",
+      "description": "Redshift at a luminosity distance on its rising branch.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Distance (Mpc, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_DISTANCE_MODULUS",
+      "name": "REDSHIFT_AT_DISTANCE_MODULUS",
+      "description": "Redshift at a distance modulus on its rising branch.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Distance modulus (magnitudes, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DISTANCE_MODULUS",
+      "name": "DISTANCE_MODULUS",
+      "description": "Apparent minus absolute magnitude; no finite value at z = 0.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROPER_KPC_PER_ARCMIN",
+      "name": "PROPER_KPC_PER_ARCMIN",
+      "description": "Proper length spanned by one arcminute.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_KPC_PER_ARCMIN",
+      "name": "COMOVING_KPC_PER_ARCMIN",
+      "description": "Comoving length spanned by one arcminute.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUBBLE_TIME",
+      "name": "HUBBLE_TIME",
+      "description": "Expansion time scale, 1/H0.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOOKBACK_TIME",
+      "name": "LOOKBACK_TIME",
+      "description": "Elapsed time since emission.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AGE",
+      "name": "AGE",
+      "description": "Age of the universe at emission.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_LOOKBACK_TIME",
+      "name": "REDSHIFT_AT_LOOKBACK_TIME",
+      "description": "Redshift at an elapsed time, searched through z = 1e12.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Lookback time (Gyr, finite, at least 0 and below the age today).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_AGE",
+      "name": "REDSHIFT_AT_AGE",
+      "description": "Redshift at an age, searched through z = 1e12.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Age (Gyr, finite, positive and at most the age today).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUBBLE_DISTANCE",
+      "name": "HUBBLE_DISTANCE",
+      "description": "Expansion distance scale, c/H0.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSVERSE_COMOVING_DISTANCE",
+      "name": "TRANSVERSE_COMOVING_DISTANCE",
+      "description": "Transverse comoving distance from the observer.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_DISTANCE_BETWEEN",
+      "name": "COMOVING_DISTANCE_BETWEEN",
+      "description": "Line-of-sight comoving separation between epochs.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANGULAR_DIAMETER_DISTANCE_BETWEEN",
+      "name": "ANGULAR_DIAMETER_DISTANCE_BETWEEN",
+      "description": "Angular diameter distance seen from the nearer epoch.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARTICLE_HORIZON",
+      "name": "PARTICLE_HORIZON",
+      "description": "Comoving distance light travels from the big bang.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SOUND_HORIZON",
+      "name": "SOUND_HORIZON",
+      "description": "Comoving photon-baryon sound horizon; requires photons.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ob0",
+          "description": "Baryon density fraction (dimensionless, finite, 0 through om0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_VOLUME",
+      "name": "COMOVING_VOLUME",
+      "description": "Whole-sky enclosed comoving volume.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_VOLUME_BETWEEN",
+      "name": "COMOVING_VOLUME_BETWEEN",
+      "description": "Whole-sky comoving shell volume.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_COMOVING_VOLUME",
+      "name": "DIFFERENTIAL_COMOVING_VOLUME",
+      "description": "Comoving volume per unit redshift and solid angle.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODEL",
+      "name": "MODEL",
+      "description": "Checked model values in field order.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
