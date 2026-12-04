@@ -10,3 +10,4 @@ Plan: read excel/ sources, gate steps, and existing tests first; then fix addin.
 - 2026-12-04T14:39:14Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
 - 2026-12-04T14:40:16Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
 - 2026-12-04T14:41:16Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md.
+- 2026-12-04T14:43:19Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: docs/worker-notes/demand-f2cadac1380c4affa789b2d86e1c40b7.md, excel/tests/addin.test.ts, excel/tools/addin.mjs.
