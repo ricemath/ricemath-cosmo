@@ -26,6 +26,11 @@ const names = [
   "differential_comoving_volume",
 ];
 const bound = functions as Record<string, (c: number[][], ...args: number[]) => number>;
+function invoke(name: string, c: number[][], ...args: number[]): number {
+  const fn = bound[name];
+  assert.ok(fn, `missing custom function ${name}`);
+  return fn(c, ...args);
+}
 
 await test("Given part 3 functions, when called with two valid inputs, then wrapper bits match", async (): Promise<void> => {
   for (const name of names)
@@ -47,7 +52,9 @@ await test("Given part 3 functions, when called with two valid inputs, then wrap
           : name === "hubble_time" || name === "hubble_distance"
             ? []
             : [flat ? 1 : 2];
-      assert.equal(bits(bound[name]!(c, ...args)), bits(wrapper[member]!(params, ...args)), name);
+      const fn = wrapper[member];
+      assert.ok(fn, member);
+      assert.equal(bits(invoke(name, c, ...args)), bits(fn(params, ...args)), name);
     }
   }
 });
@@ -61,17 +68,17 @@ await test("Given invalid inputs in each module, when called, then Excel errors 
     "particle_horizon",
     "comoving_volume",
   ]) {
-    assert.throws(() => bound[name]!(c, -1), /^Error: #NUM! (z|value):/, name);
+    assert.throws(() => invoke(name, c, -1), /^Error: #NUM! (z|value):/, name);
   }
   for (const name of [
     "comoving_distance_between",
     "angular_diameter_distance_between",
     "comoving_volume_between",
   ]) {
-    assert.throws(() => bound[name]!(c, 2, 1), /^Error: #NUM! z2:/, name);
-    assert.equal(bits(bound[name]!(c, 1, 1)), bits(0), name);
+    assert.throws(() => invoke(name, c, 2, 1), /^Error: #NUM! z2:/, name);
+    assert.equal(bits(invoke(name, c, 1, 1)), bits(0), name);
   }
-  assert.throws(() => bound.sound_horizon!(c, 0.4, 1100), /^Error: #NUM! ob0:/);
-  assert.throws(() => bound.sound_horizon!([[70, 0.3, 0.7]], 0.049, 1100), /^Error: #NUM!/);
-  assert.throws(() => bound.hubble_time!([[-70, 0.3, 0.7]]), /^Error: #NUM! h0:/);
+  assert.throws(() => invoke("sound_horizon", c, 0.4, 1100), /^Error: #NUM! ob0:/);
+  assert.throws(() => invoke("sound_horizon", [[70, 0.3, 0.7]], 0.049, 1100), /^Error: #NUM!/);
+  assert.throws(() => invoke("hubble_time", [[-70, 0.3, 0.7]]), /^Error: #NUM! h0:/);
 });

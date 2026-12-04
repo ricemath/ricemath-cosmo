@@ -18,6 +18,26 @@ function coverage(wrapper: Functions, bound: object): void {
   }
 }
 
+function checkFixture(
+  file: string,
+  line: string,
+  id: string,
+  name: string,
+  tables: Map<string, Map<number, Record<string, string>>>,
+): void {
+  if (/^(horizon|sound_horizon|volume_between)/.test(file)) {
+    const lines = readFileSync(new URL(`../../tests/data/${file}`, import.meta.url), "utf8").split(
+      "\n",
+    );
+    assert.ok(lines[Number(line) - 1]?.startsWith(`${name}\t`), id);
+  } else {
+    if (!tables.has(file)) tables.set(file, fixtures(file));
+    const fixture = tables.get(file)?.get(Number(line));
+    if (name === "model") assert.ok(fixture?.id, id);
+    else assert.equal(fixture?.function, name, id);
+  }
+}
+
 await test("Given a missing custom function, when coverage runs, then it names the wrapper member", async (): Promise<void> => {
   const wasm = process.env.RICEMATH_COSMO_WASM;
   assert.ok(wasm);
@@ -25,11 +45,15 @@ await test("Given a missing custom function, when coverage runs, then it names t
   coverage(module.f64, functions);
   for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-    const bound = { ...functions } as Record<string, unknown>;
-    delete bound[name];
-    assert.throws(() => coverage(module.f64, bound), {
-      message: `missing custom function for wrapper member ${member}`,
-    });
+    const bound = Object.fromEntries(Object.entries(functions).filter(([key]) => key !== name));
+    assert.throws(
+      () => {
+        coverage(module.f64, bound);
+      },
+      {
+        message: `missing custom function for wrapper member ${member}`,
+      },
+    );
   }
 });
 
@@ -60,21 +84,7 @@ await test("Given native results, every bound function returns equal bits or an 
     assert.ok(fn, `missing custom function ${row.name}`);
     const [file, line] = row.id.split(":");
     assert.ok(file && line);
-    if (/^(horizon|sound_horizon|volume_between)/.test(file)) {
-      const lines = readFileSync(
-        new URL(`../../tests/data/${file}`, import.meta.url),
-        "utf8",
-      ).split("\n");
-      assert.ok(lines[Number(line) - 1]?.startsWith(`${row.name}\t`), row.id);
-    } else {
-      if (!tables.has(file)) tables.set(file, fixtures(file));
-      const fixture = tables.get(file)?.get(Number(line));
-      assert.equal(
-        row.name === "model" ? fixture?.id !== undefined : fixture?.function === row.name,
-        true,
-        row.id,
-      );
-    }
+    checkFixture(file, line, row.id, row.name, tables);
     const [kind, dark, h0, om0, ode0, t, n, w0, wa, ...args] = row.args;
     assert.ok(kind !== undefined && dark !== undefined && h0 !== undefined && om0 !== undefined);
     assert.ok(
