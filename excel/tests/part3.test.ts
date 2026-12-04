@@ -33,8 +33,7 @@ function invoke(name: string, c: number[][], ...args: number[]): number {
   const fn = bound[name];
   assert.ok(fn, `missing custom function ${name}`);
   const value = fn(c, ...args);
-  assert.equal(typeof value, "number", name);
-  assert.ok(typeof value === "number");
+  assert.ok(typeof value === "number", name);
   return value;
 }
 
