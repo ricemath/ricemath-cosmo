@@ -24,7 +24,7 @@ end
 %! expected = regexp(doc, ['<!-- expected output of matlab/examples/example.m -->\s*' ...
 %!                        '```text\n([\s\S]*?)```'], 'tokens', 'once');
 %! assert(!isempty(expected), 'missing expected output block');
-%! actual = evalc('run(script)');
+%! actual = evalc('eval(fileread(script))');
 %! compare_lines(actual, expected{1}, 'example output');
 %! % A changed output line must be rejected with its line number.
 %! bad = strrep(expected{1}, 'luminosity distance', 'changed distance');
