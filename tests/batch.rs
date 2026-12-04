@@ -168,6 +168,7 @@ fn length_mismatch() {
     assert!(error.source().is_none());
 }
 
+#[cfg(feature = "simd")]
 #[test]
 fn kernel_name() {
     let scalar = std::env::var("RICEMATH_COSMO_BATCH_KERNEL").is_ok_and(|v| v == "scalar");
@@ -179,4 +180,10 @@ fn kernel_name() {
         &["scalar", "x86-64-v3 avx2"]
     };
     assert!(want.contains(&batch_kernel()));
+}
+
+#[cfg(not(feature = "simd"))]
+#[test]
+fn default_kernel_is_scalar() {
+    assert_eq!(batch_kernel(), "scalar");
 }
