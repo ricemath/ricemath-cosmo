@@ -27,3 +27,4 @@ The final rerun passed workspace and no_std checks again and is in host SIMD val
 Final rerun ARM64 unit tests passed and batch fixture replay is progressing. No further implementation edits have been made.
 Final rerun passed C, WebAssembly, Go, and Python ctypes validation again and has reached Perl checks. The writable cache remains effective.
 Perl checks passed again. PyO3 release build passed and wheel validation is running before MATLAB and Excel checks.
+MATLAB and Octave checks passed again. Excel strict type, lint, and formatting checks are running; the final Wine runtime check remains.
