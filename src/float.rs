@@ -19,7 +19,12 @@ mod private {
         };
         (@impl $t:ty, $m:ident, $(fn $n:ident($($a:ident: $at:ty),*) = $k:ident;)*) => {
             impl Sealed for $t {
-                $(fn $n($($a: $at),*) { crate::simd::$m::$k($($a),*); })*
+                $(fn $n($($a: $at),*) {
+                    #[cfg(feature = "simd")]
+                    crate::simd::$m::$k($($a),*);
+                    #[cfg(not(feature = "simd"))]
+                    crate::batch::kernel::$k($($a),*);
+                })*
             }
         };
     }

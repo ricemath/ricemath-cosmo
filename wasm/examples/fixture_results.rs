@@ -105,6 +105,7 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
     unary!(transverse: transverse_comoving_distance);
     unary!(scale: comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin);
     unary!(volume: comoving_volume, differential_comoving_volume);
+    unary!(density: growth_factor, growth_rate);
     unary!(density: critical_density, dark_energy_density_scale, dark_energy_w,
         omega_curvature, omega_dark_energy, omega_matter, omega_neutrino, omega_photon);
     unary!(hubble: e_function, hubble_parameter, inv_e_function);
@@ -136,6 +137,8 @@ fn hex(values: &[f64]) -> String {
 fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
     let keys: &[&str] = if file.starts_with("models") {
         &[]
+    } else if file.starts_with("growth") {
+        &["z"]
     } else if file.starts_with("inverse") {
         &["value"]
     } else {
@@ -147,7 +150,10 @@ fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
         .map(|v| number(v?))
         .collect()
 }
-fn replay<T: Float>(files: [(&str, &str); 3], expected: usize) -> Result<usize, Failure> {
+fn replay<T: Float, const N: usize>(
+    files: [(&str, &str); N],
+    expected: usize,
+) -> Result<usize, Failure> {
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
     } else {
@@ -157,7 +163,8 @@ fn replay<T: Float>(files: [(&str, &str); 3], expected: usize) -> Result<usize, 
     let mut count = 0;
     let mut failed = 0;
     let mut stdout = io::BufWriter::new(io::stdout().lock());
-    for (file, text) in files {
+    for (path, text) in files {
+        let file = path.rsplit('/').next().ok_or("missing filename")?;
         for (line, row) in rows(text)? {
             let is_model = file.starts_with("models");
             let name = if is_model {
@@ -221,8 +228,14 @@ fn main() -> Result<(), Failure> {
     macro_rules! fixtures {
         ($($name:literal),+) => { [$(($name, include_str!(concat!("../../tests/fixtures/", $name)))),+] };
     }
-    let a = replay::<f64>(fixtures!("models.tsv", "values.tsv", "inverse.tsv"), 8731)?;
-    let b = replay::<f32>(
+    if std::env::args().any(|arg| arg == "--growth") {
+        let a = replay::<f64, _>(fixtures!("models.tsv", "../data/growth.tsv"), 120)?;
+        let b = replay::<f32, _>(fixtures!("models_f32.tsv", "../data/growth_f32.tsv"), 120)?;
+        writeln!(io::stdout(), "END {}", a + b)?;
+        return Ok(());
+    }
+    let a = replay::<f64, _>(fixtures!("models.tsv", "values.tsv", "inverse.tsv"), 8731)?;
+    let b = replay::<f32, _>(
         fixtures!("models_f32.tsv", "values_f32.tsv", "inverse_f32.tsv"),
         8721,
     )?;
