@@ -4,3 +4,4 @@ Fix the release validation within the authorized paths and run focused checks an
 Keep owner metadata empty and retain pinned CI actions without publishing or changing git metadata.
 Reproduced the six Ruff violation categories; regression tests first failed against the gate step. Moved the helper into that step, removed the extra Python file, and focused tests plus lint-standard validation now pass.
 All 55 Node prerequisite tests pass, including both filled-DOI mutations; full gate passed release metadata, fixture/spec checks, rustfmt, and clippy and is continuing through lint and bindings.
+The previously failing full-gate lint stage now passes, including 23 checker mutations; C, JavaScript, Python, and shell lint passed. Rust workspace tests are compiling; no further source changes needed so far.
