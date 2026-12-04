@@ -83,6 +83,8 @@ end
 %!  % The producer reports a core kind; C additionally encodes the argument position.
 %!  elseif mod(err.status, 256) ~= want_status
 %!    why = sprintf('status %d, want %d', err.status, want_status);
+%!  elseif ~strcmp(caught.message, err.message)
+%!    why = 'one-output and two-output messages differ';
 %!  elseif ~strcmp(caught.identifier, ['ricemath:cosmo:' err.kind_name])
 %!    why = ['identifier ' caught.identifier];
 %!  elseif strcmp(col{8}, '-') && isfield(err, 'field')
@@ -103,6 +105,7 @@ end
 %!  count = numel(data{1});
 %!  assert(all(cellfun(@numel, data) == count), 'malformed R columns');
 %!  assert(all(strcmp(data{1}, 'R')), 'malformed R tag');
+%!  assert(all(ismember(data{6}, {'0', '1', '2', '3'})), 'malformed core status');
 %!  assert(all(ismember(data{2}, {'f64', 'f32'})), 'malformed precision');
 %!  keys = strcat(data{2}, ':', data{3}, ':', data{6}, ':', data{8});
 %!  [~, first] = unique(keys);
