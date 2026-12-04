@@ -20,3 +20,4 @@ Continuing the cache-adjusted full gate; no code edits since final clean C compi
 Cache-adjusted gate has reached Go again after Rust, SIMD, C API and optional wasm checks. Waiting for Go's first writable-cache build and the remaining optional language checks.
 Go lint reports zero issues and Go race tests pass with writable caches. Gate continues to remaining bindings and the appended XLL steps; no implementation changes are pending.
 Final API review found the add-in manager action can arrive as xltypeInt as well as xltypeNum. Added both forms and a harness check for the manager export and null action; rerunning focused C checks before the gate reaches XLL.
+Manager-action change passes MinGW -Werror and cppcheck. The full gate remains in the existing cross-platform Go builds; no Windows target is available for the linked XLL harness.
