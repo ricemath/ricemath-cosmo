@@ -105,6 +105,18 @@ static void check_udf(HMODULE dll, size_t i)
     check(result->xltype == xltypeErr && result->val.err == xlerrValue);
     reject_coerce = 0;
 }
+static void check_manager(HMODULE dll)
+{
+    typedef XLOPER12 *(WINAPI *Info)(const XLOPER12 *);
+    Info info = NULL;
+    FARPROC address = GetProcAddress(dll, "xlAddInManagerInfo12");
+    memcpy((void *)&info, (const void *)&address, sizeof info);
+    check(info != NULL);
+    if (info == NULL) { return; }
+    const XLOPER12 action = {.val.w = 1, .xltype = xltypeInt};
+    check(equal_text(info(&action), L"ricemath cosmo"));
+    check(info(NULL)->xltype == xltypeErr);
+}
 int main(int argc, char **argv)
 {
     if (argc < 2) { return 2; }
@@ -121,7 +133,7 @@ int main(int argc, char **argv)
     memcpy((void *)&close, (const void *)&address, sizeof close);
     check(open != NULL && close != NULL);
     if (open != NULL && close != NULL) {
-        check(open() == 1);
+        check(open() == 1); check_manager(dll);
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
             check(seen[i] == 1); check_udf(dll, i);
         }

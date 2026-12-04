@@ -109,7 +109,9 @@ int WINAPI xlAutoClose(void) { return 1; }
 XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action)
 {
     static _Thread_local XCHAR storage[256];
-    if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return error_result(xlerrValue); }
+    if (action == NULL) { return error_result(xlerrValue); }
+    const int requested = (action->xltype == xltypeNum && action->val.num == 1) || (action->xltype == xltypeInt && action->val.w == 1);
+    if (requested == 0) { return error_result(xlerrValue); }
     result = text("ricemath cosmo", storage);
     return &result;
 }
