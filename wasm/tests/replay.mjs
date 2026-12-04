@@ -58,7 +58,7 @@ try {
   assert.equal(count, end, 'END count');
   assert.equal(count, 17452, 'fixture count');
   assert.deepEqual(counts, { f64: 8731, f32: 8721 }, 'precision counts');
-  assert.equal(m.functionNames.length, 34, 'function count');
+  assert.equal(m.functionNames.length, 37, 'function count');
   for (const name of m.functionNames.slice(0, 32)) assert(seen.has(name), `missing fixture function ${name}`);
   const flat = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 };
   const curved = { ...flat, flat: false, ode0: 0.6, darkEnergy: 'w0wa', w0: -0.9, wa: 0.1 };
@@ -68,6 +68,8 @@ try {
       ['luminosityDistance', 'luminosity_distance', [1]], ['age', 'age', [1]],
       ['hubbleTime', 'hubble_time', []], ['comovingDistanceBetween', 'comoving_distance_between', [0.25, 1]],
       ['redshiftAtAge', 'redshift_at_age', [5]], ['model', 'model', []],
+      ['particleHorizon', 'particle_horizon', [1]], ['soundHorizon', 'sound_horizon', [0.049, 1100]],
+      ['comovingVolumeBetween', 'comoving_volume_between', [0.25, 1]],
     ]) {
       const call = m[type].call(name, params, args);
       const values = [params.flat === false ? 1 : 0, params.darkEnergy === 'w0wa' ? 2 : 0,
@@ -81,6 +83,7 @@ try {
       checks++;
     }
   }
+  assert.equal(checks, 36, 'named wrapper checks');
   assert.equal(m.f64.lookbackTime(flat, 0), 0); checks++;
   assert.throws(() => m.f64.distanceModulus(flat, 0), error => error instanceof CosmoError && error.status === 2); checks++;
   assert.throws(() => m.f64.age({ h0: -70, om0: 0.3 }, 1), error => error instanceof CosmoError && error.status === 1 && error.input === 'h0'); checks++;

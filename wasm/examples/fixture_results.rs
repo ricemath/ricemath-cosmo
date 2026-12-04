@@ -102,7 +102,7 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
     }
     unary!(time: age, lookback_time);
     unary!(distance: angular_diameter_distance, comoving_distance, luminosity_distance);
-    unary!(transverse: transverse_comoving_distance);
+    unary!(transverse: transverse_comoving_distance, particle_horizon);
     unary!(scale: comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin);
     unary!(volume: comoving_volume, differential_comoving_volume);
     unary!(density: growth_factor, growth_rate);
@@ -118,6 +118,8 @@ fn direct<T: Float>(name: &str, values: &[f64; 9], extra: &[f64]) -> Result<Vec<
             transverse::angular_diameter_distance_between(&c, z, z2)?
         }
         "comoving_distance_between" => transverse::comoving_distance_between(&c, z, z2)?,
+        "sound_horizon" => transverse::sound_horizon(&c, z, z2)?,
+        "comoving_volume_between" => volume::comoving_volume_between(&c, z, z2)?,
         _ => {
             return Err(Error::InvalidInput {
                 name: "function",
@@ -137,7 +139,11 @@ fn hex(values: &[f64]) -> String {
 fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
     let keys: &[&str] = if file.starts_with("models") {
         &[]
-    } else if file.starts_with("growth") {
+    } else if file.starts_with("sound_horizon") {
+        &["ob0", "z"]
+    } else if file.starts_with("volume_between") {
+        &["z1", "z2"]
+    } else if file.starts_with("growth") || file.starts_with("horizon") {
         &["z"]
     } else if file.starts_with("inverse") {
         &["value"]
@@ -227,6 +233,30 @@ fn replay<T: Float, const N: usize>(
 fn main() -> Result<(), Failure> {
     macro_rules! fixtures {
         ($($name:literal),+) => { [$(($name, include_str!(concat!("../../tests/fixtures/", $name)))),+] };
+    }
+    if std::env::args().any(|arg| arg == "--excel") {
+        let a = replay::<f64, _>(
+            fixtures!(
+                "models.tsv",
+                "../data/growth.tsv",
+                "../data/horizon.tsv",
+                "../data/sound_horizon.tsv",
+                "../data/volume_between.tsv"
+            ),
+            273,
+        )?;
+        let b = replay::<f32, _>(
+            fixtures!(
+                "models_f32.tsv",
+                "../data/growth_f32.tsv",
+                "../data/horizon_f32.tsv",
+                "../data/sound_horizon_f32.tsv",
+                "../data/volume_between_f32.tsv"
+            ),
+            273,
+        )?;
+        writeln!(io::stdout(), "END {}", a + b)?;
+        return Ok(());
     }
     if std::env::args().any(|arg| arg == "--growth") {
         let a = replay::<f64, _>(fixtures!("models.tsv", "../data/growth.tsv"), 120)?;
