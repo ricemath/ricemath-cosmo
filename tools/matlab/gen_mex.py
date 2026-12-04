@@ -58,19 +58,20 @@ def adapter(name, args):
     for suffix, ctype, cast in (("_f32", "float", "(float)"), ("", "double", "")):
         pf = "rm_cosmo_params_f32" if suffix else "rm_cosmo_params"
         init = ", ".join(f"{cast}p[{i}]" for i in range(7)) + ", (int32_t)p[7], (int32_t)p[8]"
+        widen = "(double)" if suffix else ""
         call_args = ["&q"] + [f"{cast}a[{i}]" for i in range(len(args))]
         if model:
             vt = "rm_cosmo_model_values" + suffix
             body = [f"        {vt} r = {{0}};",
                     f"        int32_t s = rm_cosmo_model{suffix}(&q, &r, d);"]
             for i, f in enumerate(MODEL[:-1]):
-                body.append(f"        out[{i}] = (double)r.{f};")
+                body.append(f"        out[{i}] = {widen}r.{f};")
             body.append("        out[7] = (double)r.flat;")
         else:
             call_args.append("&r")
             body = [f"        {ctype} r = 0;",
                     f"        int32_t s = rm_cosmo_{name}{suffix}({', '.join(call_args)}, d);",
-                    "        out[0] = (double)r;"]
+                    f"        out[0] = {widen}r;"]
         lines.append("    " + ("if (single != 0) {" if suffix else "{"))
         lines.append(f"        {pf} q = {{{init}}};")
         lines += body + ["        return s;", "    }"]

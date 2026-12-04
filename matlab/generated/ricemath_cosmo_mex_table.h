@@ -37,13 +37,13 @@ static int32_t rmx_model(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         rm_cosmo_model_values r = {0};
         int32_t s = rm_cosmo_model(&q, &r, d);
-        out[0] = (double)r.h0;
-        out[1] = (double)r.om0;
-        out[2] = (double)r.ode0;
-        out[3] = (double)r.ogamma0;
-        out[4] = (double)r.onu0;
-        out[5] = (double)r.or0;
-        out[6] = (double)r.ok0;
+        out[0] = r.h0;
+        out[1] = r.om0;
+        out[2] = r.ode0;
+        out[3] = r.ogamma0;
+        out[4] = r.onu0;
+        out[5] = r.or0;
+        out[6] = r.ok0;
         out[7] = (double)r.flat;
         return s;
     }
@@ -63,7 +63,7 @@ static int32_t rmx_e_function(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_e_function(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -82,7 +82,7 @@ static int32_t rmx_inv_e_function(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_inv_e_function(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -101,7 +101,7 @@ static int32_t rmx_hubble_parameter(int single, const double *p, const double *a
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_hubble_parameter(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -120,7 +120,7 @@ static int32_t rmx_comoving_distance(int single, const double *p, const double *
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_comoving_distance(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -139,7 +139,7 @@ static int32_t rmx_luminosity_distance(int single, const double *p, const double
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_luminosity_distance(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -158,7 +158,7 @@ static int32_t rmx_angular_diameter_distance(int single, const double *p, const 
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_angular_diameter_distance(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -177,7 +177,7 @@ static int32_t rmx_omega_matter(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_omega_matter(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -196,7 +196,7 @@ static int32_t rmx_omega_dark_energy(int single, const double *p, const double *
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_omega_dark_energy(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -215,7 +215,7 @@ static int32_t rmx_omega_photon(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_omega_photon(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -234,7 +234,7 @@ static int32_t rmx_omega_neutrino(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_omega_neutrino(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -253,7 +253,7 @@ static int32_t rmx_omega_curvature(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_omega_curvature(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -272,7 +272,7 @@ static int32_t rmx_dark_energy_density_scale(int single, const double *p, const 
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_dark_energy_density_scale(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -291,7 +291,7 @@ static int32_t rmx_dark_energy_w(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_dark_energy_w(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -310,7 +310,7 @@ static int32_t rmx_critical_density(int single, const double *p, const double *a
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_critical_density(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -329,7 +329,7 @@ static int32_t rmx_lookback_time(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_lookback_time(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -348,7 +348,7 @@ static int32_t rmx_age(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_age(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -367,7 +367,7 @@ static int32_t rmx_transverse_comoving_distance(int single, const double *p, con
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_transverse_comoving_distance(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -386,7 +386,7 @@ static int32_t rmx_comoving_volume(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_comoving_volume(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -405,7 +405,7 @@ static int32_t rmx_differential_comoving_volume(int single, const double *p, con
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_differential_comoving_volume(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -424,7 +424,7 @@ static int32_t rmx_distance_modulus(int single, const double *p, const double *a
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_distance_modulus(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -443,7 +443,7 @@ static int32_t rmx_proper_kpc_per_arcmin(int single, const double *p, const doub
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_proper_kpc_per_arcmin(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -462,7 +462,7 @@ static int32_t rmx_comoving_kpc_per_arcmin(int single, const double *p, const do
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_comoving_kpc_per_arcmin(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -482,7 +482,7 @@ static int32_t rmx_hubble_time(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_hubble_time(&q, &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -502,7 +502,7 @@ static int32_t rmx_hubble_distance(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_hubble_distance(&q, &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -521,7 +521,7 @@ static int32_t rmx_comoving_distance_between(int single, const double *p, const 
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_comoving_distance_between(&q, a[0], a[1], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -540,7 +540,7 @@ static int32_t rmx_angular_diameter_distance_between(int single, const double *p
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_angular_diameter_distance_between(&q, a[0], a[1], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -559,7 +559,7 @@ static int32_t rmx_redshift_at_comoving_distance(int single, const double *p, co
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_redshift_at_comoving_distance(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -578,7 +578,7 @@ static int32_t rmx_redshift_at_luminosity_distance(int single, const double *p, 
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_redshift_at_luminosity_distance(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -597,7 +597,7 @@ static int32_t rmx_redshift_at_distance_modulus(int single, const double *p, con
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_redshift_at_distance_modulus(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -616,7 +616,7 @@ static int32_t rmx_redshift_at_lookback_time(int single, const double *p, const 
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_redshift_at_lookback_time(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -635,7 +635,7 @@ static int32_t rmx_redshift_at_age(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_redshift_at_age(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -654,7 +654,7 @@ static int32_t rmx_growth_factor(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_growth_factor(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -673,7 +673,7 @@ static int32_t rmx_growth_rate(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_growth_rate(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -692,7 +692,7 @@ static int32_t rmx_particle_horizon(int single, const double *p, const double *a
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_particle_horizon(&q, a[0], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -711,7 +711,7 @@ static int32_t rmx_sound_horizon(int single, const double *p, const double *a,
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_sound_horizon(&q, a[0], a[1], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
@@ -730,7 +730,7 @@ static int32_t rmx_comoving_volume_between(int single, const double *p, const do
         rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
         double r = 0;
         int32_t s = rm_cosmo_comoving_volume_between(&q, a[0], a[1], &r, d);
-        out[0] = (double)r;
+        out[0] = r;
         return s;
     }
 }
