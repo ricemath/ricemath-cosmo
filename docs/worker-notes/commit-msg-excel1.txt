@@ -1,6 +1,0 @@
-feat(excel): TypeScript package excel/ with engine, 4 density functions, lint configs and Excel gate steps
-
-Excel step seconds: not measured (node, wasm target and tsc runs were refused on this host).
-No change to the signature of any named function at the base.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
