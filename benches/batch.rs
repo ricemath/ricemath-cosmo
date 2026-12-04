@@ -8,7 +8,7 @@ use std::time::Instant;
 
 type BenchResult<T> = Result<T, Box<dyn core::error::Error>>;
 const OVERRIDE: &str = "RICEMATH_COSMO_BATCH_KERNEL";
-const RERUN: &str = "cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
+const RERUN: &str = "cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note \"$(rustc -V)\"";
 const HEADER: &str = "| model | type | lanes | scalar loop ns/lane | batch scalar kernel ns/lane | batch SIMD kernel ns/lane | SIMD speed-up |";
 
 #[derive(Default)]
