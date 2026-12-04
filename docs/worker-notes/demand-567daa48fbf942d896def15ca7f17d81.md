@@ -7,3 +7,4 @@ All 55 Node prerequisite tests pass, including both filled-DOI mutations; full g
 The previously failing full-gate lint stage now passes, including 23 checker mutations; C, JavaScript, Python, and shell lint passed. Rust workspace tests are compiling; no further source changes needed so far.
 - 2026-12-04T19:57:24Z launcher: no commit for 62 s; 246 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, README.md, docs/excel-xll.md, docs/worker-notes/demand-567daa48fbf942d896def15ca7f17d81.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/check_release_files.py, tools/gate.sh.
 Rust workspace tests and validation-report comparison passed. The full gate is now building and testing no_std before the remaining cross-platform and language-binding checks.
+The no_std test run continues without failures; the release validation remains unchanged after passing focused tests. Waiting for the required full gate rather than broadening the change.
