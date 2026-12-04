@@ -63,3 +63,18 @@ await test("Given native results, every bound function returns equal bits or an 
   console.log(`Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors`);
   console.log(`Excel unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
 });
+
+await test("Given optional model codes, reject invalid enums and read ranges row by row", (): void => {
+  const row = [[70, 0.3, 0.7, 0, 0, 0, 0, 0, 1]];
+  assert.equal(
+    bits(functions.e_function([row[0]?.slice(0, 3) ?? [], row[0]?.slice(3) ?? []], 1)),
+    bits(functions.e_function(row, 1)),
+  );
+  for (const index of [5, 8]) {
+    for (const value of [-1, 0.5, NaN, Infinity, 3]) {
+      const cells = row.flat();
+      cells[index] = value;
+      assert.throws(() => functions.e_function([cells], 0), /^Error: #NUM! c:/);
+    }
+  }
+});
