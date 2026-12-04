@@ -150,7 +150,10 @@ fn extra_args(file: &str, row: &Row<'_>) -> Result<Vec<f64>, Failure> {
         .map(|v| number(v?))
         .collect()
 }
-fn replay<T: Float, const N: usize>(files: [(&str, &str); N], expected: usize) -> Result<usize, Failure> {
+fn replay<T: Float, const N: usize>(
+    files: [(&str, &str); N],
+    expected: usize,
+) -> Result<usize, Failure> {
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
     } else {
