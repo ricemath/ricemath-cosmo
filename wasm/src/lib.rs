@@ -296,6 +296,28 @@ mod tests {
         }
     }
     #[test]
+    fn added_calls_match_core_bits() {
+        fn check<T: Float>() {
+            for curved in [false, true] {
+                let a = inputs(curved);
+                let (c, _) = model_args::<T>(&a).unwrap();
+                let t = T::from_f64;
+                for (number, extra, want) in [
+                    (34, vec![1.0], ricemath_cosmo::transverse::particle_horizon(&c, t(1.0))),
+                    (35, vec![0.049, 1100.0], ricemath_cosmo::transverse::sound_horizon(&c, t(0.049), t(1100.0))),
+                    (36, vec![0.25, 1.0], ricemath_cosmo::volume::comoving_volume_between(&c, t(0.25), t(1.0))),
+                ] {
+                    let args: Vec<_> = a.iter().copied().chain(extra).collect();
+                    let mut out = Vec::new();
+                    call::<T>(number, &args, &mut out).unwrap();
+                    assert_eq!(out[0].to_bits(), want.unwrap().to_f64().to_bits());
+                }
+            }
+        }
+        check::<f64>();
+        check::<f32>();
+    }
+    #[test]
     fn all_calls_match_core_bits() {
         for curved in [false, true] { bits::<f64>(curved); bits::<f32>(curved); }
     }
