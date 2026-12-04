@@ -1,5 +1,5 @@
-import type { Params } from '../../wasm/js/cosmo.js';
-import { call, engine } from './engine.ts';
+import type { Params } from "../../wasm/js/cosmo.js";
+import { call, engine } from "./engine.ts";
 
 /** Read a cosmology range: h0, om0, ode0, tCmb0, nEff (the last two optional), row by row. */
 function cosmology(c: number[][]): Params {
