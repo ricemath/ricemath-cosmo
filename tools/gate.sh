@@ -353,4 +353,60 @@ if have octave && have mkoctfile; then
 fi
 echo "MATLAB steps seconds: $((SECONDS - matlab_started))"
 
+excel_started=$SECONDS
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ] && have node; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs or node is missing; functions.json check"
+fi
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict \
+      --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
+      --noUncheckedIndexedAccess --skipLibCheck --types node \
+      --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.ts
+  fi
+else
+  echo "SKIPPED: tsc is not installed; Excel type check"
+fi
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- [^ ]'; then
+  echo "lint exception without a rule or a reason"; exit 1
+fi
+if have eslint && [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+  eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+else
+  echo "SKIPPED: eslint or typescript-eslint is not installed; Excel eslint"
+fi
+if have prettier; then
+  prettier --config excel/package.json --check excel
+else
+  echo "SKIPPED: prettier is not installed; Excel prettier"
+fi
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ] && have node; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml or node is missing; manifest check"
+fi
+step "Excel: custom functions under Node over the wasm module"
+if ! have node; then
+  echo "SKIPPED: node is not installed; Excel custom functions"
+elif [ ! -f target/wasm/ricemath_cosmo_wasm.wasm ]; then
+  echo "SKIPPED: target/wasm/ricemath_cosmo_wasm.wasm is missing; Excel custom functions"
+else
+  RICEMATH_COSMO_WASM="$PWD/target/wasm/ricemath_cosmo_wasm.wasm" RICEMATH_COSMO_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && have node && have tsc; then
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs, node or tsc is missing; add-in build"
+fi
+echo "Excel steps seconds: $((SECONDS - excel_started))"
+
 printf '\nGATE GREEN\n'

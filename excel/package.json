@@ -1,0 +1,12 @@
+{
+  "name": "@ricemath/cosmo-excel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Office.js custom functions over the ricemath-cosmo WebAssembly wrapper. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "prettier": {
+    "printWidth": 100,
+    "trailingComma": "all"
+  }
+}
