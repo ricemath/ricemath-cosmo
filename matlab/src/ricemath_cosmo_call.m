@@ -74,9 +74,9 @@ function err = status_error(caught)
     end
     kind = find(strcmp(tok{1}, kinds));
     field = '';
-    reason = caught.message;
+    reason = regexprep(caught.message, '^ricemath_cosmo_mex: ', '');
     if kind == 1
-        parts = regexp(caught.message, '^([a-z_0-9]+): (.*)$', 'tokens', 'once');
+        parts = regexp(reason, '^([a-z_0-9]+): (.*)$', 'tokens', 'once');
         if isempty(parts)
             return
         end
@@ -101,7 +101,7 @@ function p = argument_position(field)
     p = 0;
     if any(strcmp(field, model_fields))
         p = 1;
-    elseif any(strcmp(field, {'z', 'value'}))
+    elseif any(strcmp(field, {'z', 'z1', 'value'}))
         p = 2;
     elseif strcmp(field, 'z2')
         p = 3;
