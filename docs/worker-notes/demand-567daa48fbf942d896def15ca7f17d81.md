@@ -26,3 +26,4 @@ Final environment-adjusted rerun has passed release validation, all lint checks,
 The final rerun passed workspace and no_std checks again and is in host SIMD validation. Continue to the final Wine harness with the writable runtime directory.
 Final rerun ARM64 unit tests passed and batch fixture replay is progressing. No further implementation edits have been made.
 Final rerun passed C, WebAssembly, Go, and Python ctypes validation again and has reached Perl checks. The writable cache remains effective.
+Perl checks passed again. PyO3 release build passed and wheel validation is running before MATLAB and Excel checks.
