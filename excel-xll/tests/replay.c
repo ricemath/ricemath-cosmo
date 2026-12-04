@@ -88,6 +88,13 @@ static size_t split_fields(char *line, char *fields[8])
     }
     return n;
 }
+static int parse_end(const char *line, unsigned long *count)
+{
+    char *end = NULL;
+    errno = 0;
+    *count = strtoul(line + 4, &end, 10);
+    return errno == 0 && end != line + 4 && (*end == '\n' || *end == '\0');
+}
 static int replay(HMODULE dll, const char *path)
 {
     FILE *file = fopen(path, "r");
@@ -102,9 +109,7 @@ static int replay(HMODULE dll, const char *path)
     int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0 && !ended) {
-            char *end = NULL;
-            end_count = strtoul(line + 4, &end, 10);
-            ended = end != line + 4 && (*end == '\n' || *end == '\0'); continue;
+            ended = parse_end(line, &end_count); continue;
         }
         char *fields[8] = {0};
         const size_t n = split_fields(line, fields);
