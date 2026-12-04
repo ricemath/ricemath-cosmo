@@ -245,7 +245,7 @@ export!(rm_cosmo_wasm_call_f32(function: u32) -> i32 => "Runs a function in f32 
 export!(rm_cosmo_wasm_result_ptr() -> u32 => "Returns the result list address."; STATE.with_borrow(|s| address(s.out.as_ptr())));
 export!(rm_cosmo_wasm_result_len() -> u32 => "Returns the result count."; STATE.with_borrow(|s| low32(s.out.len())));
 export!(rm_cosmo_wasm_error_ptr() -> u32 => "Returns the last error record address."; STATE.with_borrow(|s| address(core::ptr::from_ref(&s.error))));
-export!(rm_cosmo_wasm_function_count() -> u32 => "Returns the function count."; 34);
+export!(rm_cosmo_wasm_function_count() -> u32 => "Returns the function count."; low32(FUNCTION_NAMES.len()));
 export!(rm_cosmo_wasm_function_name(function: u32) -> u32 => "Returns a zero-terminated name, or zero for an unknown number."; usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())));
 export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(ricemath_cosmo_capi::rm_cosmo_status_name(status)) });
 export!(rm_cosmo_wasm_version() -> u32 => "Returns the zero-terminated core version."; address(ricemath_cosmo_capi::rm_cosmo_version()));
