@@ -25,3 +25,4 @@ The gate reached final XLL execution but Wine could not create its server direct
 Final environment-adjusted rerun has passed release validation, all lint checks, and is completing workspace tests again. Cached builds keep the retry bounded; no repository workaround was added for filesystem restrictions.
 The final rerun passed workspace and no_std checks again and is in host SIMD validation. Continue to the final Wine harness with the writable runtime directory.
 Final rerun ARM64 unit tests passed and batch fixture replay is progressing. No further implementation edits have been made.
+Final rerun passed C, WebAssembly, Go, and Python ctypes validation again and has reached Perl checks. The writable cache remains effective.
