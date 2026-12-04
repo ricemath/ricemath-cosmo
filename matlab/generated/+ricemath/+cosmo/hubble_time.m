@@ -1,0 +1,16 @@
+function out = hubble_time(c)
+    % HUBBLE_TIME  The C library function rm_cosmo_hubble_time (hubble time).
+    %   out = ricemath.cosmo.hubble_time(c)
+    %
+    % Inputs:
+    %   c  scalar struct of model fields h0 (km/s/Mpc), om0, ode0, t_cmb0 (K),
+    %      n_eff, w0, wa, kind (0 flat, 1 curved),
+    %      dark_energy (0 lambda, 1 w, 2 w0wa);
+    %      a missing field is 0.
+    % Outputs:
+    %   out  array of the input shape, unit: Gyr.
+    %   A single input gives single (the _f32 export).
+    % Errors: ricemath:cosmo:<kind name> with the error detail text.
+    % Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_cosmo_call('hubble_time', c);
+end
