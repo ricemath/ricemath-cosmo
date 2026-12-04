@@ -1,0 +1,15 @@
+COSMO-OWNER-FIX-CI-RUNS-THE-GATE-SCRIPT: CI runs tools/gate.sh; missing tools fail, no SKIPPED
+
+tools/gate.sh: require_tool/require_target/fail helpers, one prerequisite block before any build,
+skip paths and the have/have_go/xll_ready helpers removed. New gate steps: gate prerequisite
+regression tests; workflow actions are pinned by full commit hash (check-pins.sh).
+Workflows: gate-prerequisites.mjs, gate-setup.sh, check-pins.sh; release-ci.yml runs setup, the
+prerequisite test and the gate; every uses: line pinned by hash.
+
+Left as they are (repository-file guards, still print SKIPPED): "C lint v1" (no C files),
+"JavaScript lint v1" (no JavaScript files), and the Excel steps guarded by excel/tools/addin.mjs
+(functions.json, add-in build) and excel/manifest.xml (manifest check); only their tool part is dropped.
+
+Not run in this session: the node test and the gate (command approval refused).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
