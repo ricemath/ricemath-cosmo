@@ -6,6 +6,12 @@ Rerun from the repository root:
 cargo bench --offline --locked --features simd --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
 ```
 
+To measure the default scalar build instead:
+
+```sh
+cargo bench --offline --locked --bench batch -- --write docs/benchmarks.md --note "$(rustc -V)"
+```
+
 SIMD timings require `--features simd`; without it, the benchmark reports `scalar` for both batch paths.
 
 Measures `inv_e_function`, the distance integrand, using `z_k = 10 * k / n` (multiply, then divide).
