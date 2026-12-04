@@ -59,7 +59,14 @@ impl core::error::Error for BatchError {}
 /// [`e_function_batch`] computes expansion lanes; [`hubble_parameter_batch`] computes rates.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
-    crate::simd::kernel_name()
+    #[cfg(feature = "simd")]
+    {
+        crate::simd::kernel_name()
+    }
+    #[cfg(not(feature = "simd"))]
+    {
+        "scalar"
+    }
 }
 
 /// Compute [`crate::e_function`] for each redshift, preserving its exact bits and errors.
