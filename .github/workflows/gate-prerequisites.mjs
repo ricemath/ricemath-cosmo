@@ -172,10 +172,30 @@ test('pin check: the workflows of this repository pass', () => {
 });
 
 test('CI setup installs the Office.js packages required by the gate', () => {
-  const setup = readFileSync(join(root, '.github', 'workflows', 'gate-setup.sh'), 'utf8');
-  assert.ok(setup.includes('${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}'));
-  assert.match(setup, /npm install --prefix "\$JS_TOOLS"/);
-  for (const pkg of ['@types/node', 'eslint', 'prettier', 'typescript', 'typescript-eslint']) {
-    assert.ok(setup.includes(`${pkg}@`), `CI setup must install ${pkg}`);
+  const base = mkdtempSync(join(tmpdir(), 'gate-setup-'));
+  try {
+    const bin = join(base, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo']) stub(bin, tool, 'exit 0');
+    stub(bin, 'npm', 'printf "%s\\n" "$@"');
+    for (const prefix of [undefined, join(base, 'custom tools')]) {
+      const env = { HOME: base, PATH: bin };
+      if (prefix) env.RICEMATH_JS_TOOLS = prefix;
+      const r = spawnSync('/bin/bash', [join(root, '.github', 'workflows', 'gate-setup.sh')], {
+        cwd: root, env, encoding: 'utf8',
+      });
+      assert.equal(r.status, 0, r.stderr);
+      const args = r.stdout.trim().split('\n');
+      assert.deepEqual(args.slice(0, 5), [
+        'install', '--prefix', prefix ?? join(base, '.local/share/ricemath-js-tools'),
+        '--no-audit', '--no-fund',
+      ]);
+      assert.deepEqual(args.slice(5), [
+        '@types/node@22.20.7', 'eslint@9.39.5', 'prettier@3.10.1',
+        'typescript@5.9.3', 'typescript-eslint@8.74.0',
+      ]);
+    }
+  } finally {
+    rmSync(base, { recursive: true, force: true });
   }
 });
