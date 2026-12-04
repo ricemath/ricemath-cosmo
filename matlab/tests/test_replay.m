@@ -77,6 +77,10 @@ end
 %!  end
 %!  args = num2cell(v(10:end));
 %!  c = model_of(v);
+%!  if strcmp(col{2}, 'f32')
+%!    c = structfun(@single, c, 'UniformOutput', false);
+%!    args = cellfun(@single, args, 'UniformOutput', false);
+%!  end
 %!  [r, err] = ricemath_cosmo_call(col{3}, c, args{:});
 %!  if isempty(err) || ~isempty(r)
 %!    why = 'two-output form did not give an error';
@@ -100,7 +104,7 @@ end
 %!      stats.end = str2double(lines{k}(5:end));
 %!    elseif strncmp(lines{k}, "R\t", 2)
 %!      col = strsplit(lines{k}, "\t");
-%!      assert(numel(col), 8, 'malformed R line %d', k);
+%!      assert(numel(col) == 8, 'malformed R line %d', k);
 %!      why = compare_row(col);
 %!      stats.count += 1;
 %!      stats.errors += str2double(col{6}) ~= 0;
