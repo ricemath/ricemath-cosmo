@@ -30,11 +30,11 @@ await test("Given JSDoc, when checked, then metadata has exactly 36 matching reg
   const metadata = JSON.parse(read("excel/generated/functions.json")) as {
     functions: { id: string; parameters: { type: string; dimensionality: string }[] }[];
   };
-  assert.equal(metadata.functions.length, 36);
   const ids = [...read("excel/src/register.ts").matchAll(/^  ([A-Z_]+): functions\./gm)].map(
     (match) => match[1],
   );
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
+  assert.equal(metadata.functions.length, 36);
   for (const fn of metadata.functions) {
     assert.deepEqual(
       fn.parameters[0] && {

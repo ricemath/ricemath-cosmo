@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/cosmo.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (c: number[][], ...args: number[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   OMEGA_MATTER: functions.omega_matter,
   OMEGA_DARK_ENERGY: functions.omega_dark_energy,
@@ -48,7 +46,6 @@ export const registrations = {
   DIFFERENTIAL_COMOVING_VOLUME: functions.differential_comoving_volume,
   MODEL: functions.model,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_cosmo_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`wasm fetch failed: ${String(response.status)}`);
