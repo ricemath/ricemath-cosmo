@@ -23,3 +23,4 @@ Final API review found the add-in manager action can arrive as xltypeInt as well
 Manager-action change passes MinGW -Werror and cppcheck. The full gate remains in the existing cross-platform Go builds; no Windows target is available for the linked XLL harness.
 Go cross-builds completed; the gate has advanced to the Python pyo3 package checks. Final XLL manager change already passed focused GCC/cppcheck and will be covered by the gate's clang-tidy run.
 Python and MATLAB gate steps completed, including 7/7 Octave tests. Gate is now at Office.js/XLL checks; optional missing tooling is reported by the existing SKIPPED paths.
+Full gate is blocked by Prettier on unchanged, forbidden excel/tests/replay.test.ts; cannot change that file under this packet. Running the appended XLL block independently to validate its checks and record timing without weakening any existing step.
