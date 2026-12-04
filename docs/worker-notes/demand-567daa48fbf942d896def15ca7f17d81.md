@@ -19,3 +19,4 @@ The writable cache resolved the environment failure: Go staticcheck and golangci
 Go race tests and benchmark checks passed. Go cross-build validation is running; no new source or configuration changes were required.
 Go cross builds are still running with the fresh writable cache and have emitted no errors. Continue waiting for the complete gate result.
 Go cross builds and Perl validation completed; PyO3 clippy passed and its release build is in progress. Still no changes beyond the gate-step relocation and tests.
+PyO3 validation passed. MATLAB generated-file checks, style/lint/metrics, and MEX C lint passed; Octave tests are now running.
