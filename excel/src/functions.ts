@@ -11,7 +11,6 @@ function cosmology(c: number[][]): Params {
   }
   return { flat: kind === 0, h0, om0, ode0, tCmb0, nEff, darkEnergy, w: w0, w0, wa };
 }
-
 /**
  * Matter fraction of the critical density at redshift z.
  * @customfunction OMEGA_MATTER
@@ -22,7 +21,6 @@ function cosmology(c: number[][]): Params {
 export function omega_matter(c: number[][], z: number): number {
   return call(() => engine().f64.omegaMatter(cosmology(c), z));
 }
-
 /**
  * Dark energy fraction of the critical density at redshift z.
  * @customfunction OMEGA_DARK_ENERGY
@@ -33,7 +31,6 @@ export function omega_matter(c: number[][], z: number): number {
 export function omega_dark_energy(c: number[][], z: number): number {
   return call(() => engine().f64.omegaDarkEnergy(cosmology(c), z));
 }
-
 /**
  * Photon fraction of the critical density at redshift z.
  * @customfunction OMEGA_PHOTON
@@ -44,7 +41,6 @@ export function omega_dark_energy(c: number[][], z: number): number {
 export function omega_photon(c: number[][], z: number): number {
   return call(() => engine().f64.omegaPhoton(cosmology(c), z));
 }
-
 /**
  * Massless-neutrino fraction of the critical density at redshift z.
  * @customfunction OMEGA_NEUTRINO
@@ -55,7 +51,6 @@ export function omega_photon(c: number[][], z: number): number {
 export function omega_neutrino(c: number[][], z: number): number {
   return call(() => engine().f64.omegaNeutrino(cosmology(c), z));
 }
-
 /** Curvature fraction of the critical density.
  * @customfunction OMEGA_CURVATURE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -65,7 +60,6 @@ export function omega_neutrino(c: number[][], z: number): number {
 export function omega_curvature(c: number[][], z: number): number {
   return call(() => engine().f64.omegaCurvature(cosmology(c), z));
 }
-
 /** Critical density at redshift z.
  * @customfunction CRITICAL_DENSITY
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -75,7 +69,6 @@ export function omega_curvature(c: number[][], z: number): number {
 export function critical_density(c: number[][], z: number): number {
   return call(() => engine().f64.criticalDensity(cosmology(c), z));
 }
-
 /** Dark energy density relative to today.
  * @customfunction DARK_ENERGY_DENSITY_SCALE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -85,7 +78,6 @@ export function critical_density(c: number[][], z: number): number {
 export function dark_energy_density_scale(c: number[][], z: number): number {
   return call(() => engine().f64.darkEnergyDensityScale(cosmology(c), z));
 }
-
 /** Dark energy equation of state at redshift z.
  * @customfunction DARK_ENERGY_W
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -95,7 +87,6 @@ export function dark_energy_density_scale(c: number[][], z: number): number {
 export function dark_energy_w(c: number[][], z: number): number {
   return call(() => engine().f64.darkEnergyW(cosmology(c), z));
 }
-
 /** Linear growing mode normalized to today; requires Lambda, no radiation and positive matter.
  * @customfunction GROWTH_FACTOR
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -105,7 +96,6 @@ export function dark_energy_w(c: number[][], z: number): number {
 export function growth_factor(c: number[][], z: number): number {
   return call(() => engine().f64.growthFactor(cosmology(c), z));
 }
-
 /** Logarithmic growth rate; requires Lambda, no radiation and positive matter.
  * @customfunction GROWTH_RATE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -115,7 +105,6 @@ export function growth_factor(c: number[][], z: number): number {
 export function growth_rate(c: number[][], z: number): number {
   return call(() => engine().f64.growthRate(cosmology(c), z));
 }
-
 /** Radial comoving distance from the observer.
  * @customfunction COMOVING_DISTANCE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -125,7 +114,6 @@ export function growth_rate(c: number[][], z: number): number {
 export function comoving_distance(c: number[][], z: number): number {
   return call(() => engine().f64.comovingDistance(cosmology(c), z));
 }
-
 /** Luminosity distance from the observer.
  * @customfunction LUMINOSITY_DISTANCE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -135,7 +123,6 @@ export function comoving_distance(c: number[][], z: number): number {
 export function luminosity_distance(c: number[][], z: number): number {
   return call(() => engine().f64.luminosityDistance(cosmology(c), z));
 }
-
 /** Angular diameter distance from the observer.
  * @customfunction ANGULAR_DIAMETER_DISTANCE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -145,7 +132,6 @@ export function luminosity_distance(c: number[][], z: number): number {
 export function angular_diameter_distance(c: number[][], z: number): number {
   return call(() => engine().f64.angularDiameterDistance(cosmology(c), z));
 }
-
 /** Expansion relative to today, E(z) = H(z)/H0.
  * @customfunction E_FUNCTION
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -155,7 +141,6 @@ export function angular_diameter_distance(c: number[][], z: number): number {
 export function e_function(c: number[][], z: number): number {
   return call(() => engine().f64.eFunction(cosmology(c), z));
 }
-
 /** Reciprocal expansion, 1/E(z).
  * @customfunction INV_E_FUNCTION
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -165,7 +150,6 @@ export function e_function(c: number[][], z: number): number {
 export function inv_e_function(c: number[][], z: number): number {
   return call(() => engine().f64.invEFunction(cosmology(c), z));
 }
-
 /** Expansion rate at redshift z.
  * @customfunction HUBBLE_PARAMETER
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -175,7 +159,6 @@ export function inv_e_function(c: number[][], z: number): number {
 export function hubble_parameter(c: number[][], z: number): number {
   return call(() => engine().f64.hubbleParameter(cosmology(c), z));
 }
-
 /** Redshift at a radial comoving distance.
  * @customfunction REDSHIFT_AT_COMOVING_DISTANCE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -185,7 +168,6 @@ export function hubble_parameter(c: number[][], z: number): number {
 export function redshift_at_comoving_distance(c: number[][], value: number): number {
   return call(() => engine().f64.redshiftAtComovingDistance(cosmology(c), value));
 }
-
 /** Redshift at a luminosity distance on its rising branch.
  * @customfunction REDSHIFT_AT_LUMINOSITY_DISTANCE
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -195,7 +177,6 @@ export function redshift_at_comoving_distance(c: number[][], value: number): num
 export function redshift_at_luminosity_distance(c: number[][], value: number): number {
   return call(() => engine().f64.redshiftAtLuminosityDistance(cosmology(c), value));
 }
-
 /** Redshift at a distance modulus on its rising branch.
  * @customfunction REDSHIFT_AT_DISTANCE_MODULUS
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
@@ -205,7 +186,6 @@ export function redshift_at_luminosity_distance(c: number[][], value: number): n
 export function redshift_at_distance_modulus(c: number[][], value: number): number {
   return call(() => engine().f64.redshiftAtDistanceModulus(cosmology(c), value));
 }
-
 /** Apparent minus absolute magnitude; no finite value at z = 0.
  * @customfunction DISTANCE_MODULUS
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.

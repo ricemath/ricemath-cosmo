@@ -20,10 +20,13 @@ interface Result {
   input: string | undefined;
 }
 export function results(path: string): Result[] {
+  return parseResults(readFileSync(path, "utf8"));
+}
+export function parseResults(text: string): Result[] {
   const rows: Result[] = [];
   let count = 0;
   let end: number | undefined;
-  for (const line of readFileSync(path, "utf8").trim().split("\n")) {
+  for (const line of text.trim().split("\n")) {
     if (line.startsWith("END ")) {
       assert.equal(end, undefined);
       end = Number(line.slice(4));
