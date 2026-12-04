@@ -7,7 +7,7 @@ end
 %!function path = results_path()
 %!  path = getenv('RICEMATH_COSMO_RESULTS');
 %!  if isempty(path)
-%!    error('RICEMATH_COSMO_RESULTS is not set: run tools/gate.sh or set it to fixture_results.tsv');
+%!    error('RICEMATH_COSMO_RESULTS is not set: set it to the fixture_results.tsv file');
 %!  end
 %!endfunction
 
