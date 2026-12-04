@@ -25,11 +25,17 @@ const names = [
   "comoving_volume_between",
   "differential_comoving_volume",
 ];
-const bound = functions as Record<string, (c: number[][], ...args: number[]) => number>;
+const bound = functions as Record<
+  string,
+  (c: number[][], ...args: number[]) => number | (number | boolean)[][]
+>;
 function invoke(name: string, c: number[][], ...args: number[]): number {
   const fn = bound[name];
   assert.ok(fn, `missing custom function ${name}`);
-  return fn(c, ...args);
+  const value = fn(c, ...args);
+  assert.equal(typeof value, "number", name);
+  assert.ok(typeof value === "number");
+  return value;
 }
 
 let module: Cosmo;
