@@ -234,7 +234,9 @@ test('gate shell syntax is valid', () => {
   assert.equal(r.status, 0, r.stderr);
 });
 
-const releaseCheck = join(root, 'tools', 'check_release_files.py');
+const releaseStep = readFileSync(gate, 'utf8')
+  .split('step "release files: CITATION.cff and .zenodo.json"\n')[1]
+  .split('\nstep ')[0];
 
 function releaseRun(mutate) {
   const base = mkdtempSync(join(tmpdir(), 'gate-release-'));
@@ -242,7 +244,9 @@ function releaseRun(mutate) {
     for (const f of ['CITATION.cff', '.zenodo.json']) {
       writeFileSync(join(base, f), mutate(f, readFileSync(join(root, f), 'utf8')));
     }
-    return spawnSync('python3', ['-I', releaseCheck, base], { encoding: 'utf8', timeout: 10000 });
+    return spawnSync('/bin/bash', ['-eu', '-c', releaseStep], {
+      cwd: base, encoding: 'utf8', timeout: 10000,
+    });
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
