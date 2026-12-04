@@ -8,3 +8,4 @@ The previously failing full-gate lint stage now passes, including 23 checker mut
 - 2026-12-04T19:57:24Z launcher: no commit for 62 s; 246 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, README.md, docs/excel-xll.md, docs/worker-notes/demand-567daa48fbf942d896def15ca7f17d81.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, tools/check_release_files.py, tools/gate.sh.
 Rust workspace tests and validation-report comparison passed. The full gate is now building and testing no_std before the remaining cross-platform and language-binding checks.
 The no_std test run continues without failures; the release validation remains unchanged after passing focused tests. Waiting for the required full gate rather than broadening the change.
+No_std tests, documentation, and thumbv7em cross-build passed. SIMD clippy passed and its fixture-backed tests are progressing without failures.
