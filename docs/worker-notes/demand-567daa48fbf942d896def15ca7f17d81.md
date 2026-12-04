@@ -28,3 +28,4 @@ Final rerun ARM64 unit tests passed and batch fixture replay is progressing. No 
 Final rerun passed C, WebAssembly, Go, and Python ctypes validation again and has reached Perl checks. The writable cache remains effective.
 Perl checks passed again. PyO3 release build passed and wheel validation is running before MATLAB and Excel checks.
 MATLAB and Octave checks passed again. Excel strict type, lint, and formatting checks are running; the final Wine runtime check remains.
+Final result: release validation moved from deleted tools/check_release_files.py into tools/gate.sh; Node tests exercise the exact gate step. All 55 focused tests and the retained lint-standard checks pass. Full gate passed every step through XLL compilation/lint, but its final Wine harness cannot run because wineserver still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR override; GATE GREEN could not be obtained in this sandbox. No source changes remain outstanding.
