@@ -11,7 +11,12 @@ end
 %!  unwind_protect_cleanup
 %!    path(old_path);
 %!    pkg('prefix', prefix, archprefix);
-%!    pkg('local_list', list);
+%!    try
+%!      pkg('local_list', list);
+%!    catch caught
+%!      % Octave sets the old location before trying to create a missing list file.
+%!      assert(strcmp(pkg('local_list'), list) && !exist(list, 'file'), caught.message);
+%!    end
 %!    if exist(folder, 'dir')
 %!      rmdir(folder, 's');
 %!    end
@@ -19,8 +24,14 @@ end
 %!endfunction
 
 %!test
-%! root = fullfile(fileparts(which('run_tests')), '..');
-%! old_path = path();
+%! root = canonicalize_file_name(fullfile(fileparts(which('run_tests')), '..'));
+%! entries = strsplit(path(), pathsep());
+%! for k = 1:numel(entries)
+%!   entries{k} = make_absolute_filename(entries{k});
+%! end
+%! original_path = path();
+%! path(strjoin(entries, pathsep()));
+%! old_path = original_path;
 %! [prefix, archprefix] = pkg('prefix');
 %! list = pkg('local_list');
 %! folder = tempname();
