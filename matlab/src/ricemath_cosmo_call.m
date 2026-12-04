@@ -11,13 +11,7 @@ function [out, err] = ricemath_cosmo_call(name, c, varargin)
     %   status does not throw, but a wrong call (bad type, bad shape) still does.
     % Copyright (c) 2026 Kevin J. Rice
     names = {'h0', 'om0', 'ode0', 't_cmb0', 'n_eff', 'w0', 'wa', 'kind', 'dark_energy'};
-    if ~isstruct(c) || ~isscalar(c)
-        error('ricemath:cosmo:invalid_input', 'the model must be a scalar struct');
-    end
-    unknown = setdiff(fieldnames(c), names);
-    if ~isempty(unknown)
-        error('ricemath:cosmo:invalid_input', 'unknown model field %s', unknown{1});
-    end
+    check_model(c, names);
     params = zeros(1, numel(names));
     use_single = false;
     for k = 1:numel(names)
@@ -55,6 +49,17 @@ function [out, err] = ricemath_cosmo_call(name, c, varargin)
         else
             out = single(out);
         end
+    end
+end
+
+function check_model(c, names)
+    % Check the model shape and fields before building the C parameters.
+    if ~isstruct(c) || ~isscalar(c)
+        error('ricemath:cosmo:invalid_input', 'the model must be a scalar struct');
+    end
+    unknown = setdiff(fieldnames(c), names);
+    if ~isempty(unknown)
+        error('ricemath:cosmo:invalid_input', 'unknown model field %s', unknown{1});
     end
 end
 
