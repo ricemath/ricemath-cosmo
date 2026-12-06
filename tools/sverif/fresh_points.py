@@ -9,6 +9,10 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FunctionType, ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from tools.oracle.models import Oracle
 
 PARSER = argparse.ArgumentParser(description=__doc__)
 PARSER.add_argument("--upstream-src", type=Path, help="approved numerical package directory")
@@ -17,9 +21,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
 if ARGS.upstream_src:
     sys.path.insert(0, str(ARGS.upstream_src))
-gf, gh, gs, gv = (
+importlib.import_module("gen_sound_horizon")
+gf, gh, gv = (
     importlib.import_module(n)
-    for n in ("gen_fixtures", "gen_horizon", "gen_sound_horizon", "gen_volume_between")
+    for n in ("gen_fixtures", "gen_horizon", "gen_volume_between")
 )
 GP = ROOT / "tools/oracle/gen_growth.py"
 TREE = ast.parse(GP.read_text())
@@ -124,8 +129,8 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     return rows
 
 
-def row(inputs: tuple[str | float, ...], results: tuple[float | None, ...],
-        orc: models.Oracle) -> str:
+def row(inputs: tuple[str | float, ...], results: tuple[float, float, float | None],
+        orc: Oracle) -> str:
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
@@ -140,7 +145,6 @@ def row(inputs: tuple[str | float, ...], results: tuple[float | None, ...],
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
     upstream = gf.scipy.__version__ if ARGS.upstream_src else "none"
-    mp.dps = 60
     rows = [
         (
             f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
@@ -161,4 +165,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        main()
