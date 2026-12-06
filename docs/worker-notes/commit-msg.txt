@@ -1,0 +1,6 @@
+COSMO-SVERIF-3-EXPAND: expansion plan and 7 draft specs
+
+docs/sverif/expansion.md: 18 candidates, ranked list.
+docs/sverif/proposed/: 7 draft specs with status: proposed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
