@@ -1,6 +1,6 @@
 SVERIF audit, 2026-12-06; base 65e4d1ba94e4f32265b8b813a6b6f38f82a1b3ca. Grade B.
 Scope: present base surfaces only. Grouped IDs share evidence; “no” includes an unproved exhaustive requirement, not an assertion that every example is wrong.
-Command evidence: check_specs.py, check_fixtures.py and check_fn_docs.py pass; src stub scan returns no matches. cargo public-api absent: used public declarations/specs. llvm-cov installed: preliminary --lib run 46 passed, 69.50% lines (not correctness evidence).
+Command evidence: check_specs.py, check_fixtures.py and check_fn_docs.py pass; src stub scan returns no matches. cargo public-api absent: used public declarations/specs. llvm-cov installed: full cargo llvm-cov --offline --locked -j 2 --summary-only passed, 98.91% lines, 100% functions (not correctness evidence).
 Fresh generation: target venv uses local cached scipy 1.18.1, installed mpmath 1.3.0/numpy 2.3.5; no network, no upstream source copied. gen_growth definitions loaded without its unconditional file-writing driver. H0 is shifted by 0.187 before target rounding (including model-only inputs). Inputs 3.71e-8, .731, 7.31 cover five models, both types; exact transition/end-neighbor expansion remains F2.
 | Statement IDs | Result | Evidence |
 |---|---|---|
@@ -33,7 +33,7 @@ Fresh generation: target venv uses local cached scipy 1.18.1, installed mpmath 1
 | D7.1, D7.2 | yes | check_fixtures.py passes; references use approved independent oracle/mirror definitions. common::within rejects NaN, bounds use header scales including inverse conditioning. |
 | D7.3 | no | F2: O covers every function; existing X and P tests present, but full fresh X/P and binding crosswalk has gaps explicitly listed above. |
 | D7.4 | yes | No ignored correctness witnesses: no C/D/F defect established. All unavailable-source claims explicitly SKIPPED (F3). |
-| D7.5 | SKIPPED | Gate final run pending; replace with observed result before handoff. |
+| D7.5 | SKIPPED | First full gate exits 1 at Octave test_pkg: package output must be outside the checkout. Lexical symlink paths also fail the package test’s path assertion; canonicalizing the run-local TMPDIR is required. Final canonical-path gate pending. |
 | D7.6 | yes | New tests run in under 5 seconds each; Rust only; no task service, Petri, board, logfile reader or migration changed. |
 | D7.7 | yes | Gate default/no_std and platform checks; Cargo core dependency libm only, no allocation; SIMD allowed by AGENTS 3.4 and src/lib.rs:41-42,54-63; unsafe intrinsics not a finding. |
 | D7.8 | yes | dod.md precedes this audit, has 118 numbered statements and 140 lines, records date/base; prior definitions-only row changed no product code. |
