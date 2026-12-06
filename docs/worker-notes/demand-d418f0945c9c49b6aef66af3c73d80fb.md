@@ -1,3 +1,5 @@
 I will fix the reported post-check findings in the fresh-point generator.
 I will preserve the task plan and protected project code and generated reference values.
 I will verify generator output, run the focused Rust tests, and run the declared gate.
+Reproduced all reported lint findings; fixed the oracle type, result tuple shape, unused binding and precision context. Pyright, Vulture, Ruff and four focused Rust tests pass; regeneration and the full gate are running.
+The canonical gate command stopped in its lint self-test because target resolves to a temporary directory and its path comparison used the unresolved path. Retrying with the same run-local folders resolved to physical paths; generator regeneration continues.
