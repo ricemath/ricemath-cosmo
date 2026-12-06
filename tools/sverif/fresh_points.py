@@ -142,11 +142,12 @@ def row(
 
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
+    upstream = gf.scipy.__version__ if ARGS.upstream_src else "none"
     mp.dps = 60
     rows = [
         (
             f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
-            f"mpmath {gf.mpmath.__version__} upstream none"
+            f"mpmath {gf.mpmath.__version__} upstream {upstream}"
         ),
         (
             f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
