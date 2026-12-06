@@ -41,10 +41,8 @@ def old_inputs(kind: str) -> set[float]:
 def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     """Build O, mirror bounds and independent scipy X for all supported scalar functions."""
     T = gf.DT[kind]
-    p = tuple(
-        float(T(v)) if isinstance(v, (int, float)) else v
-        for v in next(m for m in models.MODELS if m[0] == mid)[1:-1]
-    )
+    raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
+    p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
     p = (p[0], float(T(p[1]+0.187)), *p[2:])
     assert p[1] not in {float(T(m[2])) for m in models.MODELS}
     orc = models.Oracle(*p)
@@ -107,13 +105,9 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             )
             for fn, o, y in zip(("growth_factor", "growth_rate"), os, ms, strict=True):
                 rows.append(row((kind, mid, fn, z, 0, 0), (o, y, None), orc))
-        for fn in (
-            "comoving_distance",
-            "luminosity_distance",
-            "distance_modulus",
-            "lookback_time",
-            "age",
-        ):
+        inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
+                    "lookback_time", "age")
+        for fn in inverses:
             target = float(T(vals[fn]))
             derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
             root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
@@ -134,10 +128,8 @@ def row(
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
     scale = float(gf.scale_of(fn, o, orc, mp.mpf(z)))
-    k = max(
-        16,
-        gf.pow2ceil(4 * abs(float(y) - float(o)) / (gf.EPS[kind] * scale)) if scale else 16,
-    )
+    error = 4 * abs(float(y)-float(o))/(gf.EPS[kind]*scale) if scale else 0
+    k = max(16, gf.pow2ceil(error))
     kept = "-" if x is None or abs(x - float(o)) > 1e-09 * scale else format(x, ".17g")
     fields = (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept, float(orc.h0))
     return "\t".join(map(str, fields))
