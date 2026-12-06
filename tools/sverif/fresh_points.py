@@ -210,8 +210,10 @@ def main() -> None:
         )
     mp.dps = 60
     rows = [
-        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} mpmath {gf.mpmath.__version__} upstream none",
-        f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; X scipy quadrature; k mirror-derived; inverse k=256",
+        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
+        f"mpmath {gf.mpmath.__version__} upstream none",
+        f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
+        "X scipy quadrature; k mirror-derived; inverse k=256",
         "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx",
     ]
     for kind in ("f64", "f32"):
