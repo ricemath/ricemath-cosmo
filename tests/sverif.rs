@@ -3,7 +3,10 @@ mod common;
 use ricemath_cosmo::*;
 #[test]
 fn fresh_points_have_generator() {
-    assert!(include_str!("sverif/generated/fresh_points.tsv").starts_with("# generator: tools/sverif/fresh_points.py"));
+    assert!(
+        include_str!("sverif/generated/fresh_points.tsv")
+            .starts_with("# generator: tools/sverif/fresh_points.py")
+    );
 }
 use ricemath_cosmo::density::{growth_factor, growth_rate};
 use ricemath_cosmo::transverse::{particle_horizon, sound_horizon};
@@ -67,9 +70,14 @@ fn fresh<T: Float>(precision: &str) {
     let models = common::models::<T>();
     let mut count = 0;
     let mut failures = Vec::new();
-    for line in include_str!("sverif/generated/fresh_points.tsv").lines().skip(3) {
+    for line in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+    {
         let r: Vec<_> = line.split('\t').collect();
-        if r[0] != precision { continue; }
+        if r[0] != precision {
+            continue;
+        }
         let c = &models.iter().find(|m| m.id == r[1]).unwrap().cosmology;
         let v = |i| T::from_f64(common::num(r[i]));
         let o = common::num(r[6]);
@@ -77,11 +85,14 @@ fn fresh<T: Float>(precision: &str) {
         match call(r[2], c, v(3), v(4), v(5)) {
             Ok(y) => {
                 let y = y.to_f64();
-                if !common::within((y-o).abs(), bound) {
+                if !common::within((y - o).abs(), bound) {
                     failures.push(format!("{line}: actual {y:.17e}, bound {bound:e}"));
                 }
                 if let Some(x) = common::opt(r[9]) {
-                    assert!(common::within((y-x).abs(), bound+(x-o).abs()), "{line}");
+                    assert!(
+                        common::within((y - x).abs(), bound + (x - o).abs()),
+                        "{line}"
+                    );
                 }
             }
             Err(e) => failures.push(format!("{line}: {e}")),
@@ -92,16 +103,38 @@ fn fresh<T: Float>(precision: &str) {
     common::finish(precision, &failures);
 }
 #[test]
-fn fresh_f64() { fresh::<f64>("f64"); }
+fn fresh_f64() {
+    fresh::<f64>("f64");
+}
 #[test]
-fn fresh_f32() { fresh::<f32>("f32"); }
+fn fresh_f32() {
+    fresh::<f32>("f32");
+}
 #[test]
 fn invalid_redshifts_and_origin() {
     let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-    for z in [-f64::from_bits(1), -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert!(matches!(e_function(&c, z), Err(Error::InvalidInput {name: "z", ..})));
+    for z in [
+        -f64::from_bits(1),
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
+        assert!(matches!(
+            e_function(&c, z),
+            Err(Error::InvalidInput { name: "z", .. })
+        ));
     }
-    assert!(matches!(distance_modulus(&c, 0.0), Err(Error::NoValue {..})));
-    assert!(matches!(growth_factor(&c, -1.0), Err(Error::InvalidInput {name: "z", ..})));
-    assert!(matches!(sound_horizon(&c, -1.0, -1.0), Err(Error::InvalidInput {name: "ob0", ..})));
+    assert!(matches!(
+        distance_modulus(&c, 0.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        growth_factor(&c, -1.0),
+        Err(Error::InvalidInput { name: "z", .. })
+    ));
+    assert!(matches!(
+        sound_horizon(&c, -1.0, -1.0),
+        Err(Error::InvalidInput { name: "ob0", .. })
+    ));
 }
