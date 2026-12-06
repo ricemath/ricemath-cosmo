@@ -9,7 +9,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FunctionType, ModuleType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, SupportsFloat
 
 if TYPE_CHECKING:
     from tools.oracle.models import Oracle
@@ -129,16 +129,17 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     return rows
 
 
-def row(inputs: tuple[str | float, ...], results: tuple[float, float, float | None],
+def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsFloat, float | None],
         orc: Oracle) -> str:
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
     scale = float(gf.scale_of(fn, o, orc, mp.mpf(z)))
-    error = 4 * abs(float(y)-float(o))/(gf.EPS[kind]*scale) if scale else 0
+    o, y = float(o), float(y)
+    error = 4 * abs(y-o)/(gf.EPS[kind]*scale) if scale else 0
     k = max(16, gf.pow2ceil(error))
-    kept = "-" if x is None or abs(x - float(o)) > 1e-09 * scale else format(x, ".17g")
-    fields = (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept, float(orc.h0))
+    kept = "-" if x is None or abs(x - o) > 1e-09 * scale else format(x, ".17g")
+    fields = (kind, mid, fn, z, z2, ob, format(o, ".17g"), scale, k, kept, float(orc.h0))
     return "\t".join(map(str, fields))
 
 
