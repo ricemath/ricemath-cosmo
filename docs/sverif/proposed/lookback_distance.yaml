@@ -1,0 +1,24 @@
+# Draft spec; not checked by tools/check_specs.py until it moves to spec/.
+name: lookback_distance
+module: time
+status: proposed
+row: PROPOSED-LOOKBACK-DISTANCE
+functions: [lookback_distance]
+signatures: |
+  pub fn lookback_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the light-travel distance to z in Mpc (speed of light times the lookback time)"
+fixture: none yet; a later generator row writes it from the oracle
+formula: "D_H * integral of a^2 / sqrt(P(a)) dx, x from 0 to ln(1 + z); equals D_H * t_L / t_H"
+range_note: "z finite and at least 0; NoValue as lookback_time; z = 0 gives 0"
+citations:
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the lookback integral times the Hubble distance"
+    test: tests/time.rs
+  - route: P
+    what: "equals hubble_distance * lookback_time / hubble_time; below the comoving distance for z > 0; rises with z"
+    test: tests/time.rs
+types: [f32, f64]

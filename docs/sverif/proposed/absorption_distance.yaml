@@ -1,0 +1,27 @@
+# Draft spec; not checked by tools/check_specs.py until it moves to spec/.
+name: absorption_distance
+module: distance
+status: proposed
+row: PROPOSED-ABSORPTION-DISTANCE
+functions: [absorption_distance]
+signatures: |
+  pub fn absorption_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the dimensionless absorption distance X(z) used for absorption-line counts"
+fixture: none yet; a later generator row writes it from the oracle
+formula: "X(z) = integral from 0 to z of (1 + z')^2 / E(z') dz' = integral of a^-1 / sqrt(P(a)) dx in x = ln(1 + z)"
+range_note: "z finite and at least 0; NoValue where P(a) <= 0 between 0 and z"
+citations:
+  - source: "Absorption-line statistics literature; the source must be chosen and read before a locator is written"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath.quad at 60 digits in x = ln(1 + z)"
+    test: tests/distance.rs
+  - route: X
+    what: "scipy.integrate.quad in float64 over z"
+    test: tests/distance.rs
+  - route: P
+    what: "X(0) = 0; rises with z; Einstein-de Sitter closed form (flat, matter only): (2/3) ((1 + z)^(3/2) - 1)"
+    test: tests/distance.rs
+types: [f32, f64]
