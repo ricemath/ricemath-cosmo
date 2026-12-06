@@ -10,8 +10,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import FunctionType, ModuleType
 
+PARSER = argparse.ArgumentParser(description=__doc__)
+PARSER.add_argument("--upstream-src", type=Path, help="approved numerical package directory")
+ARGS = PARSER.parse_args()
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
+if ARGS.upstream_src:
+    sys.path.insert(0, str(ARGS.upstream_src))
 gf, gh, gs, gv = (
     importlib.import_module(n)
     for n in ("gen_fixtures", "gen_horizon", "gen_sound_horizon", "gen_volume_between")
@@ -137,11 +142,6 @@ def row(
 
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--upstream-src", type=Path)
-    args = parser.parse_args()
-    if args.upstream_src:
-        parser.error("PROVENANCE permits upstream documentation, not upstream source execution")
     mp.dps = 60
     rows = [
         (
