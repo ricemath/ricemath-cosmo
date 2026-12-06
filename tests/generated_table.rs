@@ -22,7 +22,7 @@ source = (root / 'tools/oracle/gen_fixtures.py').read_text()
 module = ast.parse(source)
 writer = next(node for node in module.body
               if isinstance(node, ast.FunctionDef) and node.name == 'write_gauss')
-# Load only the emitter: fixtures remain the independent source of numerical values.
+# Load only the emitter; use the existing table as input to check formatting alone.
 namespace = {'Path': Path, 'Mp': float, 'GENERATOR_VERSION': 'test', 'DPS': 60}
 exec(compile(ast.Module(body=[writer], type_ignores=[]), '<emitter>', 'exec'), namespace)
 table = (root / 'src/generated/gauss.rs').read_text()
