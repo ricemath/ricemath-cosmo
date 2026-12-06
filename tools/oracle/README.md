@@ -16,6 +16,13 @@ nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 python3 -I tools/check_fixtures.py
 ```
 
+To reproduce the checked-in tables, keep Python 3.14.4, mpmath 1.3.0, numpy 2.3.5 and scipy
+1.16.3 fixed, and pass `--date 2026-11-30` to the command above. Check the installed versions
+before running; the output header records them. For a formatting-only emitter change, compare
+all generated fixture bytes with the original files and compare the binary64 and binary32 table
+values before accepting the regenerated table and manifest. Do not change package versions to
+make regeneration run.
+
 A change of `models.py`, `mirror.py` or `gen_fixtures.py` changes their sha256 in `MANIFEST`, so the gate
 fails until the generator is run again. Function rows do not run it and do not edit this directory.
 
