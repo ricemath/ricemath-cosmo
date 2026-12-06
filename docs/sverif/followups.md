@@ -25,7 +25,7 @@ TITLE: Complete present binding replay and error evidence
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2 binding gaps: complete C/wasm F5 independent replay, all present pyo3 batch transcripts, and ordinary-public exhaustion witnesses with complete error metadata through six chains. F3: rerun pinned scipy/source checks only when approved sources become available; do not invent confirmation. No ignored tests to turn on. May change capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, python/pyo3/tests/ and tools/sverif/fresh_points.py; no product code. Limits: tests only.
+F2 binding gaps: complete C/wasm F5 independent replay, all present pyo3 batch transcripts, and ordinary-public exhaustion witnesses with complete error metadata through six chains. F3: rerun the full gate where Wine server runtime storage is writable, and pinned scipy/source checks when approved sources become available; do not invent confirmation. No ignored tests to turn on. May change capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, python/pyo3/tests/ and tools/sverif/fresh_points.py; no product code. Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
 1. Given present F31/F5 declarations, when binding replays run, then every present numeric function has independent oracle or validated transcript coverage for its supported types; prove in the named binding replay tests.
