@@ -1,0 +1,24 @@
+# Draft spec; not checked by tools/check_specs.py until it moves to spec/.
+name: redshift_at_comoving_volume
+module: inverse
+status: proposed
+row: PROPOSED-REDSHIFT-AT-COMOVING-VOLUME
+functions: [redshift_at_comoving_volume]
+signatures: |
+  pub fn redshift_at_comoving_volume<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+summary: "the redshift at which the comoving volume of the whole sky has a given value in Mpc^3"
+fixture: none yet; a later generator row writes it from the oracle
+formula: "the z >= 0 with V(z) = value; the bracketing solver of design point C10 on comoving_volume"
+range_note: "value finite and at least 0 else InvalidInput value; value 0 gives 0; NoValue when no z up to 1e12 has the value (closed model: V has a maximum)"
+citations:
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath root of the volume at 60 digits"
+    test: tests/inverse.rs
+  - route: P
+    what: "round trip through comoving_volume within the bound; the result rises with the value"
+    test: tests/inverse.rs
+types: [f32, f64]
