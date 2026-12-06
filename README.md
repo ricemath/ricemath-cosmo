@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 23:21:48 UTC
+Updated: 2026-12-06 05:50:15 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 92
-Commits to the 500 close: 408
+Commits main..dev-002: 93
+Commits to the 500 close: 407
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 100 | 2 | 1 | 0 |
+| 101 | 2 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `COSMO-LINT-GENERATED-TABLE-FORMATTING`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
