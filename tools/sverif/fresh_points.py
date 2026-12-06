@@ -115,7 +115,6 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             "age",
         ):
             target = float(T(vals[fn]))
-
             derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
             root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
             scale = abs(root)+abs(mp.mpf(target)/derivative)
