@@ -1,0 +1,25 @@
+# Draft spec; not checked by tools/check_specs.py until it moves to spec/.
+name: temperature_at
+module: density
+status: proposed
+row: PROPOSED-TEMPERATURE-AT-REDSHIFT
+functions: [cmb_temperature_at, neutrino_temperature_at]
+signatures: |
+  pub fn cmb_temperature_at<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn neutrino_temperature_at<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the photon and the massless-neutrino temperature in K at z"
+fixture: none yet; a later generator row writes it from the oracle
+formula: "T_cmb(z) = t_cmb0 (1 + z); T_nu(z) = (4/11)^(1/3) t_cmb0 (1 + z), 0 when n_eff = 0"
+range_note: "z finite and at least 0 else InvalidInput z; a result above the largest value of the type gives NoValue"
+citations:
+  - source: "Standard cosmology texts: temperature scales with 1 + z"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits"
+    test: tests/density.rs
+  - route: P
+    what: "z = 0 gives t_cmb0; the ratio of the two is the constant (4/11)^(1/3); omega_photon matches the photon density formula of PLAN.md C4 at T(z)"
+    test: tests/density.rs
+types: [f32, f64]
