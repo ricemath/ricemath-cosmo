@@ -73,9 +73,15 @@ fn fresh<T: Float>(precision: &str) {
         }
         let c = &models.iter().find(|m| m.id == r[1]).unwrap().cosmology;
         let v = |i| T::from_f64(common::num(r[i]));
+        let c = if c.is_flat() {
+            Cosmology::flat(v(10), c.om0(), c.dark_energy(), c.radiation())
+        } else {
+            Cosmology::new(v(10), c.om0(), c.ode0(), c.dark_energy(), c.radiation())
+        }
+        .unwrap();
         let o = common::num(r[6]);
         let bound = common::num(r[8]) * common::eps::<T>() * common::num(r[7]);
-        match call(r[2], c, v(3), v(4), v(5)) {
+        match call(r[2], &c, v(3), v(4), v(5)) {
             Ok(y) => {
                 let y = y.to_f64();
                 if !common::within((y - o).abs(), bound) {
