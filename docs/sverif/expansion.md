@@ -55,8 +55,8 @@ neutrinos, recombination, named parameter sets, redshift below 0, unit types, an
 3. `cmb_temperature_at` (#9): `proposed/temperature_at.yaml`. Decide: whether `Tnu` is zero when `n_eff = 0`.
 4. `absorption_distance` (#8): `proposed/absorption_distance.yaml`. Decide: the normalisation (`dX/dz` form above) and the owner's wish for a quasar-line use.
 5. `redshift_at_comoving_volume` (#4): `proposed/redshift_at_comoving_volume.yaml`. Decide: the tolerance factor `k` (inverse rows use 256 and no mirror).
-6. `halo_radius` (#17): `proposed/halo_radius.yaml`. Decide: which crate owns it, and the unit of mass (kg or solar mass; a constant needs a source).
-7. `critical_surface_density` (#18): `proposed/critical_surface_density.yaml`. Decide: the crate that owns it and the unit.
+6. `halo_radius` (#17): not drafted. Decide: which crate owns it, and the unit of mass (kg or solar mass; a constant needs a source).
+7. `critical_surface_density` (#18): not drafted. Decide: the crate that owns it and the unit.
 8. `redshift_at_angular_diameter_distance` (#3): not drafted (two roots). Decide: return both roots or the nearer one.
 9. Batch distances (#7): not drafted. Decide: the error rule per lane.
 10. `growth_factor` general (#11): not drafted. Decide: the source to read.
