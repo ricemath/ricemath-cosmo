@@ -53,6 +53,13 @@ fn call<T: Float>(name: &str, c: &Cosmology<T>, z: T, z2: T, ob: T) -> Result<T,
     }
 }
 fn fresh<T: Float>(precision: &str) {
+    common::replay_models::<T, _>(common::build);
+    common::replay::<T, _>("e_function", |_, c, z| e_function(c, z));
+    common::replay_model_only::<T, _>("hubble_time", |_, c| hubble_time(c));
+    common::replay_between::<T, _>("comoving_distance_between", |_, c, a, b| {
+        comoving_distance_between(c, a, b)
+    });
+    common::replay_inverse::<T, _>("redshift_at_age", |_, c, a| redshift_at_age(c, a));
     let models = common::models::<T>();
     let mut count = 0;
     let mut failures = Vec::new();
