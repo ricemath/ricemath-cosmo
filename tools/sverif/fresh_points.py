@@ -46,6 +46,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         for v in next(m for m in models.MODELS if m[0] == mid)[1:-1]
     )
     p = (p[0], float(T(p[1]+0.187)), *p[2:])
+    assert p[1] not in {float(T(m[2])) for m in models.MODELS}
     orc = models.Oracle(*p)
     consts = {k: float(v) for k, v in models.constants().items()}
     gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
@@ -139,7 +140,8 @@ def row(
         gf.pow2ceil(4 * abs(float(y) - float(o)) / (gf.EPS[kind] * scale)) if scale else 16,
     )
     kept = "-" if x is None or abs(x - float(o)) > 1e-09 * scale else format(x, ".17g")
-    return "\t".join(map(str, (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept, float(orc.h0))))
+    fields = (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept, float(orc.h0))
+    return "\t".join(map(str, fields))
 
 
 def main() -> None:
