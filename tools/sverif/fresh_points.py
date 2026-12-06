@@ -18,9 +18,7 @@ gf, gh, gs, gv = (
 )
 GP = ROOT / "tools/oracle/gen_growth.py"
 TREE = ast.parse(GP.read_text())
-TREE.body = TREE.body[
-    : next((i for i, n in enumerate(TREE.body) if isinstance(n, ast.Assert)))
-]
+TREE.body = TREE.body[: next((i for i, n in enumerate(TREE.body) if isinstance(n, ast.Assert)))]
 GROWTH = ModuleType("sverif_growth")
 GROWTH.__file__ = str(GP)
 FunctionType(compile(TREE, "tools/oracle/gen_growth.py", "exec"), GROWTH.__dict__)()
@@ -32,17 +30,11 @@ def old_inputs(kind: str) -> set[float]:
     out = set()
     for folder in ("tests/fixtures", "tests/data"):
         for path in (ROOT / folder).glob("*.tsv"):
-            lines = [
-                s.split("\t")
-                for s in path.read_text().splitlines()
-                if not s.startswith("#")
-            ]
+            lines = [s.split("\t") for s in path.read_text().splitlines() if not s.startswith("#")]
             for col in ("z", "z1", "z2"):
                 if col in lines[0]:
                     i = lines[0].index(col)
-                    out.update(
-                        float(gf.DT[kind](r[i])) for r in lines[1:] if r[i] != "-"
-                    )
+                    out.update(float(gf.DT[kind](r[i])) for r in lines[1:] if r[i] != "-")
     return out
 
 
@@ -50,10 +42,8 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     """Build O, mirror bounds and independent scipy X for all supported scalar functions."""
     T = gf.DT[kind]
     p = tuple(
-
-            float(T(v)) if isinstance(v, (int, float)) else v
-            for v in next(m for m in models.MODELS if m[0] == mid)[1:-1]
-
+        float(T(v)) if isinstance(v, (int, float)) else v
+        for v in next(m for m in models.MODELS if m[0] == mid)[1:-1]
     )
     orc = models.Oracle(*p)
     consts = {k: float(v) for k, v in models.constants().items()}
@@ -77,36 +67,14 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             [mp.log1p(z), mp.log1p(z2)],
         )
         for fn, o in orc.between_values(mp.mpf(z2), seg).items():
-            rows.append(
-                row(
-                    (kind, mid, fn, z, z2, 0),
-                    (
-                        o,
-                        gf.call(mir.functions()[fn], T(z), T(z2)),
-                        gf.call(xm.functions()[fn], z, z2),
-                    ),
-                    orc,
-                )
-            )
+            ys = gf.call(mir.functions()[fn], T(z), T(z2))
+            xs = gf.call(xm.functions()[fn], z, z2)
+            rows.append(row((kind, mid, fn, z, z2, 0), (o, ys, xs), orc))
         o = gv.oracle(orc, z, z2)
-        rows.append(
-            row(
-                (kind, mid, "comoving_volume_between", z, z2, 0),
-                (o, gv.mirrored(mir, T(z), T(z2)), gv.route_x(xm, z, z2)),
-                orc,
-            )
-        )
-        rows.append(
-            row(
-                (kind, mid, "particle_horizon", z, 0, 0),
-                (
-                    gh.oracle_horizon(orc, z),
-                    gh.mirror_horizon(mir, T(z), T),
-                    gh.route_x(xm, z),
-                ),
-                orc,
-            )
-        )
+        values = (o, gv.mirrored(mir, T(z), T(z2)), gv.route_x(xm, z, z2))
+        rows.append(row((kind, mid, "comoving_volume_between", z, z2, 0), values, orc))
+        values = (gh.oracle_horizon(orc, z), gh.mirror_horizon(mir, T(z), T), gh.route_x(xm, z))
+        rows.append(row((kind, mid, "particle_horizon", z, 0, 0), values, orc))
         if orc.or0 > 0:
             ob = float(T(0.047))
             r = 3 * mp.mpf(ob) / (4 * orc.ogamma0)
@@ -117,9 +85,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             rm = T(3) * T(ob) / (T(4) * mir.ogamma0)
             y = mir.dh * mir.integrate(
                 lambda s, rm=rm: (
-                    T(2)
-                    * s
-                    / (np.sqrt(mir.p(s * s)) * np.sqrt(T(3) * (T(1) + rm * s * s)))
+                    T(2) * s / (np.sqrt(mir.p(s * s)) * np.sqrt(T(3) * (T(1) + rm * s * s)))
                 ),
                 T(0),
                 T(1) / np.sqrt(T(1) + T(z)),
@@ -156,25 +122,9 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
                 lambda t, target=target: forward(t) - target,
                 (mp.mpf(z) * mp.mpf(".999"), mp.mpf(z) * mp.mpf("1.001")),
             )
-            rows.append(
-                "\t".join(
-                    map(
-                        str,
-                        (
-                            kind,
-                            mid,
-                            "redshift_at_" + fn,
-                            target,
-                            0,
-                            0,
-                            format(float(root), ".17g"),
-                            abs(float(root)),
-                            256,
-                            "-",
-                        ),
-                    )
-                )
-            )
+            fields = (kind, mid, "redshift_at_"+fn, target, 0, 0,
+                      format(float(root), ".17g"), abs(float(root)), 256, "-")
+            rows.append("\t".join(map(str, fields)))
     return rows
 
 
@@ -189,14 +139,10 @@ def row(
     scale = float(gf.scale_of(fn, o, orc, mp.mpf(z)))
     k = max(
         16,
-        gf.pow2ceil(4 * abs(float(y) - float(o)) / (gf.EPS[kind] * scale))
-        if scale
-        else 16,
+        gf.pow2ceil(4 * abs(float(y) - float(o)) / (gf.EPS[kind] * scale)) if scale else 16,
     )
     kept = "-" if x is None or abs(x - float(o)) > 1e-09 * scale else format(x, ".17g")
-    return "\t".join(
-        map(str, (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept))
-    )
+    return "\t".join(map(str, (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept)))
 
 
 def main() -> None:
@@ -205,15 +151,17 @@ def main() -> None:
     parser.add_argument("--upstream-src", type=Path)
     args = parser.parse_args()
     if args.upstream_src:
-        parser.error(
-            "PROVENANCE permits upstream documentation, not upstream source execution"
-        )
+        parser.error("PROVENANCE permits upstream documentation, not upstream source execution")
     mp.dps = 60
     rows = [
-        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
-        f"mpmath {gf.mpmath.__version__} upstream none",
-        f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
-        "X scipy quadrature; k mirror-derived; inverse k=256",
+        (
+            f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
+            f"mpmath {gf.mpmath.__version__} upstream none"
+        ),
+        (
+            f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
+            "X scipy quadrature; k mirror-derived; inverse k=256"
+        ),
         "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx",
     ]
     for kind in ("f64", "f32"):
@@ -221,9 +169,7 @@ def main() -> None:
         assert not set(zs) & old_inputs(kind)
         for mid in ("flat_lcdm", "flat_lcdm_rad", "wcdm", "w0wa", "open_lcdm"):
             rows.extend(emit(kind, mid, zs))
-    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text(
-        "\n".join(rows) + "\n"
-    )
+    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(rows) + "\n")
 
 
 if __name__ == "__main__":
