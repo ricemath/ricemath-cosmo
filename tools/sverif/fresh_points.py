@@ -124,11 +124,8 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     return rows
 
 
-Inputs = tuple[str, str, str, float, float, float]
-Values = tuple[float, float, float | None]
-
-
-def row(inputs: Inputs, results: Values, orc: models.Oracle) -> str:
+def row(inputs: tuple[str | float, ...], results: tuple[float | None, ...],
+        orc: models.Oracle) -> str:
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
