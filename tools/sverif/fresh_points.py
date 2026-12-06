@@ -122,8 +122,9 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
                 lambda t, target=target: forward(t) - target,
                 (mp.mpf(z) * mp.mpf(".999"), mp.mpf(z) * mp.mpf("1.001")),
             )
+            scale = abs(root)+abs(mp.mpf(target)/orc.derivatives(root, chi[i])["redshift_at_"+fn])
             fields = (kind, mid, "redshift_at_"+fn, target, 0, 0,
-                      format(float(root), ".17g"), float(abs(root)+abs(mp.mpf(target)/orc.derivatives(root, chi[i])["redshift_at_"+fn])),
+                      format(float(root), ".17g"), float(scale),
                       256, "-")
             rows.append("\t".join(map(str, fields)))
     return rows
