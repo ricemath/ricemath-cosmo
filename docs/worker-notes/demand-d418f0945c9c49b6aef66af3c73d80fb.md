@@ -6,3 +6,4 @@ The canonical gate command stopped in its lint self-test because target resolves
 Regeneration completed and cmp confirmed the fresh TSV is byte-for-byte unchanged. Ignored-test execution found zero ignored tests, consistent with the grade-B report. The gate passed lint checks after resolving its temporary/cache paths and is running the workspace suite.
 The gate has passed workspace and no_std tests and reached SIMD verification. Added concise post-check evidence to the SVERIF report; no reference data or protected implementation changed.
 Rust/default/no_std/SIMD and emulated ARM checks passed, followed by C, wasm, Go and Python checks. The full gate is now checking the remaining bindings; no additional source edit is needed.
+Perl, pyo3, MATLAB/Octave and Office.js checks passed. The gate is linting the XLL harness before its Wine execution; waiting for the final gate result.
