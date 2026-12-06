@@ -3,3 +3,4 @@ I will generate independent fresh oracle inputs and add Rust replay checks witho
 I will record evidence, skipped checks, grades and actionable follow-ups, then run focused tests and the configured gate.
 Found scipy in the local package cache; using an isolated target venv without downloading. Gate started while preparing independent comparisons.
 The initial fresh-artifact test failed as intended before generation. The first generator run exposed zero-scale handling; fixed only the new generator. The first gate reached Rust tests and detected new-generator lint issues, which are being resolved.
+Fresh replay dispatch now compiles calls for all 36 spec functions in both types. Generator uses O-rounded inverse targets and solves them independently; no crate output enters reference generation. Resolving strict lint without adding exceptions.
