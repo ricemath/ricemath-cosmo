@@ -7,3 +7,4 @@ Regeneration completed and cmp confirmed the fresh TSV is byte-for-byte unchange
 The gate has passed workspace and no_std tests and reached SIMD verification. Added concise post-check evidence to the SVERIF report; no reference data or protected implementation changed.
 Rust/default/no_std/SIMD and emulated ARM checks passed, followed by C, wasm, Go and Python checks. The full gate is now checking the remaining bindings; no additional source edit is needed.
 Perl, pyo3, MATLAB/Octave and Office.js checks passed. The gate is linting the XLL harness before its Wine execution; waiting for the final gate result.
+Final: all reported post-check findings fixed; Pyright, Vulture, Ruff, generator regeneration and focused Rust tests pass, with byte-identical TSV. Gate passed every stage before Wine, then failed on its read-only runtime directory; report records the environment blocker. No protected project code was changed.
