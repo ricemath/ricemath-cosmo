@@ -1,7 +1,7 @@
 SVERIF audit, 2026-12-06; base 65e4d1ba94e4f32265b8b813a6b6f38f82a1b3ca. Grade B (provisional pending final gate).
 Scope: present base surfaces only. Grouped IDs share evidence; “no” includes an unproved exhaustive requirement, not an assertion that every example is wrong.
 Command evidence: check_specs.py, check_fixtures.py and check_fn_docs.py pass; src stub scan returns no matches. cargo public-api absent: used public declarations/specs. llvm-cov installed: preliminary --lib run 46 passed, 69.50% lines (not correctness evidence).
-Fresh generation: target venv uses local cached scipy 1.18.1, installed mpmath 1.3.0/numpy 2.3.5; no network, no upstream source copied. gen_growth definitions loaded without its unconditional file-writing driver. Inputs 3.71e-8, .731, 7.31 cover five models, both types; exact transition/end-neighbor expansion remains F2.
+Fresh generation: target venv uses local cached scipy 1.18.1, installed mpmath 1.3.0/numpy 2.3.5; no network, no upstream source copied. gen_growth definitions loaded without its unconditional file-writing driver. H0 is shifted by 0.187 before target rounding (including model-only inputs). Inputs 3.71e-8, .731, 7.31 cover five models, both types; exact transition/end-neighbor expansion remains F2.
 | Statement IDs | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19 | yes | `tests/sverif.rs::call<T>` compiles all 36 spec functions for f32/f64; check_specs.py passes. |
@@ -9,7 +9,7 @@ Fresh generation: target venv uses local cached scipy 1.18.1, installed mpmath 1
 | D1.25 | SKIPPED | F3: astropy inventory unavailable and not approved for source execution in PROVENANCE; no upstream completeness claim. |
 | D1.26 | yes | PLAN scope exclusions retained; five extension specs are additions, not release-0.1 promises. |
 | D2.1 | SKIPPED | F3: local scipy is 1.18.1, not declared 1.16.3; mpmath 1.3.0 and numpy 2.3.5 match. No download attempted (network forbidden). |
-| D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18, D2.19, D2.20 | yes | Fresh O comparisons in fresh_f32/fresh_f64: 1032 rows, all 36 functions; independent X where x is numeric. Extension X gaps are F2; inverse has no direct X promise. |
+| D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14, D2.15, D2.16, D2.17, D2.18, D2.19, D2.20 | yes | Fresh O comparisons in fresh_f32/fresh_f64 (final run below): 1032 rows, all 36 functions; independent X where x is numeric. Extension X gaps are F2; inverse has no direct X promise. |
 | D2.21 | yes | common::replay_models in fresh_f32/fresh_f64 checks rounded constructor inputs, radiation and exact flat curvature. |
 | D2.22 | SKIPPED | F3: tests/constants.rs verifies oracle bits, but cited standards texts were unavailable; no standards-text confirmation. |
 | D2.23 | yes | Read integrate.rs (GL8/bisection/absolute budget plus initial quarter confirmation), distance.rs curvature helpers, inverse.rs (factor-four bracket and bounded Illinois refinement); matches C6-C10. |

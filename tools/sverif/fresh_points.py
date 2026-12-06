@@ -45,6 +45,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         float(T(v)) if isinstance(v, (int, float)) else v
         for v in next(m for m in models.MODELS if m[0] == mid)[1:-1]
     )
+    p = (p[0], float(T(p[1]+0.187)), *p[2:])
     orc = models.Oracle(*p)
     consts = {k: float(v) for k, v in models.constants().items()}
     gl = tuple([float(v) for v in part] for part in models.gauss_legendre_8())
@@ -114,18 +115,12 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         ):
             target = float(T(vals[fn]))
 
-            def forward(t: float, fn: str = fn) -> float:
-                c, lookback, a, _ = orc.base_o([mp.mpf(0), t])
-                return orc.integral_values(t, c[1], lookback[1], a[1])[fn]
-
-            root = mp.findroot(
-                lambda t, target=target: forward(t) - target,
-                (mp.mpf(z) * mp.mpf(".999"), mp.mpf(z) * mp.mpf("1.001")),
-            )
-            scale = abs(root)+abs(mp.mpf(target)/orc.derivatives(root, chi[i])["redshift_at_"+fn])
+            derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
+            root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
+            scale = abs(root)+abs(mp.mpf(target)/derivative)
             fields = (kind, mid, "redshift_at_"+fn, target, 0, 0,
                       format(float(root), ".17g"), float(scale),
-                      256, "-")
+                      256, "-", float(orc.h0))
             rows.append("\t".join(map(str, fields)))
     return rows
 
@@ -144,7 +139,7 @@ def row(
         gf.pow2ceil(4 * abs(float(y) - float(o)) / (gf.EPS[kind] * scale)) if scale else 16,
     )
     kept = "-" if x is None or abs(x - float(o)) > 1e-09 * scale else format(x, ".17g")
-    return "\t".join(map(str, (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept)))
+    return "\t".join(map(str, (kind, mid, fn, z, z2, ob, format(float(o), ".17g"), scale, k, kept, float(orc.h0))))
 
 
 def main() -> None:
@@ -164,7 +159,7 @@ def main() -> None:
             f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
             "X scipy quadrature; k mirror-derived; inverse k=256"
         ),
-        "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx",
+        "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx\th0",
     ]
     for kind in ("f64", "f32"):
         zs = [float(gf.DT[kind](z)) for z in (3.71e-08, 0.731, 7.31)]
