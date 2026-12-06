@@ -1,0 +1,25 @@
+# Draft spec; not checked by tools/check_specs.py until it moves to spec/.
+name: arcsec_per_kpc
+module: scale
+status: proposed
+row: PROPOSED-ARCSEC-PER-KPC
+functions: [arcsec_per_kpc_proper, arcsec_per_kpc_comoving]
+signatures: |
+  pub fn arcsec_per_kpc_proper<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn arcsec_per_kpc_comoving<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "the angle in arcseconds that one proper or one comoving kpc spans at z"
+fixture: none yet; a later generator row writes it from the oracle
+formula: "proper = 1 / (D_A(z) * 1000 * ARCSECOND_RAD); comoving = 1 / (D_M(z) * 1000 * ARCSECOND_RAD) (small angle)"
+range_note: "as proper_kpc_per_arcmin; z = 0 gives NoValue (distance 0)"
+citations:
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, same distance as the scale rows"
+    test: tests/scale.rs
+  - route: P
+    what: "product with proper_kpc_per_arcmin is 60 (arcsec per arcmin) within the bound"
+    test: tests/scale.rs
+types: [f32, f64]
