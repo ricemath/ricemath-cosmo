@@ -488,7 +488,7 @@ fn public_item_documentation_inventory() {
         assert!(doc.matches("/// ```").count() >= 4, "{line}");
         methods += 1;
     }
-    assert_eq!(methods, 14);
+    assert_eq!(methods, 13);
     for (src, declaration) in [
         (model, "pub enum DarkEnergy<T>"),
         (model, "pub struct Radiation<T>"),
