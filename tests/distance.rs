@@ -3,25 +3,25 @@
 
 /// The parts of `tests/common/` that this file uses.
 mod common {
-    #[path = "check.rs"]
+    #[path = "../common/check.rs"]
     mod check;
-    #[path = "fail.rs"]
+    #[path = "../common/fail.rs"]
     mod fail;
-    #[path = "models.rs"]
+    #[path = "../common/models.rs"]
     mod models;
-    #[path = "num.rs"]
+    #[path = "../common/num.rs"]
     mod num;
-    #[path = "opt.rs"]
+    #[path = "../common/opt.rs"]
     mod opt;
-    #[path = "read.rs"]
+    #[path = "../common/read.rs"]
     mod read;
-    #[path = "replay.rs"]
+    #[path = "../common/replay.rs"]
     mod replay;
-    #[path = "table.rs"]
+    #[path = "../common/table.rs"]
     mod table;
-    #[path = "twins.rs"]
+    #[path = "../common/twins.rs"]
     mod twins;
-    #[path = "values.rs"]
+    #[path = "../common/values.rs"]
     mod values;
 
     pub(crate) use models::models;

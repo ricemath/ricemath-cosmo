@@ -3,11 +3,11 @@
 
 /// The parts of `tests/common/` that this file uses.
 mod common {
-    #[path = "fail.rs"]
+    #[path = "../common/fail.rs"]
     mod fail;
-    #[path = "num.rs"]
+    #[path = "../common/num.rs"]
     mod num;
-    #[path = "table.rs"]
+    #[path = "../common/table.rs"]
     mod table;
 
     pub(crate) use num::num;
