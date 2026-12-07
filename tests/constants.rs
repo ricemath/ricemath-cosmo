@@ -1,8 +1,18 @@
 //! Each constant of `src/constants.rs` has exactly the bits of its row in
 //! `tests/fixtures/constants.tsv` (route O: the definitions in mpmath at 60 digits).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "fail.rs"]
+    mod fail;
+    #[path = "num.rs"]
+    mod num;
+    #[path = "table.rs"]
+    mod table;
+
+    pub(crate) use num::num;
+    pub(crate) use table::Table;
+}
 
 use ricemath_cosmo::constants as k;
 
