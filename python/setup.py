@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 import shutil
 import subprocess
@@ -12,9 +13,9 @@ from setuptools import Distribution, setup
 from setuptools.command.build_py import build_py
 
 try:
-    from setuptools.command.bdist_wheel import bdist_wheel
+    WHEEL_COMMAND = importlib.import_module("setuptools.command.bdist_wheel")
 except ImportError:  # setuptools older than 70.1
-    from wheel.bdist_wheel import bdist_wheel
+    WHEEL_COMMAND = importlib.import_module("wheel.bdist_wheel")
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -54,8 +55,9 @@ class BuildPyWithLibrary(build_py):
                 "-c",
                 (
                     "import os, subprocess, sys; sys.exit(subprocess.call([os.environ.get('CARGO', "
-                    "'cargo'), 'build', '--release', '--locked', '-p', 'ricemath-cosmo-capi']))"
+                    "'cargo'), 'build', '--release', '--locked', '-p', sys.argv[1]]))"
                 ),
+                CRATE,
             ],
             cwd=ROOT,
             check=True,
@@ -69,7 +71,7 @@ class BuildPyWithLibrary(build_py):
         shutil.copy2(source, destination / source.name)
 
 
-class PlatformWheel(bdist_wheel):
+class PlatformWheel(WHEEL_COMMAND.bdist_wheel):
     """Tag the wheel py3-none-<platform>: the Python code works on every Python 3."""
 
     def get_tag(self) -> tuple[str, str, str]:
