@@ -211,8 +211,8 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 	check(t, err == nil, err)
 	cases := []struct {
 		name  string
-		go_   func() error
-		cgo_  func() error
+		goCall   func() error
+		cgoCall  func() error
 		is    error
 		field string
 	}{
@@ -222,7 +222,7 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 	}
 	one := func(i int) error {
 		c := cases[i%len(cases)]
-		got, want := c.cgo_(), c.go_()
+		got, want := c.cgoCall(), c.goCall()
 		wrapped := fmt.Errorf("ctx: %w", got)
 		for _, k := range []error{cosmo.ErrInvalidInput, cosmo.ErrNoValue, cosmo.ErrNoConvergence} {
 			if errors.Is(wrapped, k) != (k == c.is) {
