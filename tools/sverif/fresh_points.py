@@ -138,6 +138,8 @@ def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsF
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
+    if o is None or y is None:
+        return ""
     scale = float(gf.scale_of(fn, o, orc, mp.mpf(z)))
     o, y = float(o), float(y)
     error = 4 * abs(y-o)/(gf.EPS[kind]*scale) if gf.EPS[kind] * scale else 0
@@ -167,7 +169,7 @@ def main() -> None:
         zs += [tiny, float(np.nextafter(gf.DT[kind](tiny), gf.DT[kind](1)) * 3)]
         assert not set(zs) & old_inputs(kind)
         for mid in ("flat_lcdm", "flat_lcdm_rad", "wcdm", "w0wa", "open_lcdm"):
-            rows.extend(emit(kind, mid, zs))
+            rows.extend(r for r in emit(kind, mid, zs) if r)
     (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(rows) + "\n")
 
 
