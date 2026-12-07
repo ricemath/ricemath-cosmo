@@ -117,3 +117,30 @@ The following points from PLAN.md's "Not measured or not done in the seed" remai
 The seed's missing implementations and unmet stub tolerances are resolved: all specs are implemented,
 and the gate replays crate code against the fixtures. The float mirror still uses host C math while
 the crate uses libm; the passing fixture checks validate the existing bounds for the measured cases.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size`, output on this work tree:
+  `crates.io package: 102 files, archive 610701 bytes`.
+- Extra paths of the `include` list: none yet. The proof below shows that eight test files read
+  paths outside the list; the owner decides whether to add them (question in `NEEDS_OWNER.json`).
+- Trusted publishing, owner steps after the first publish by hand:
+  1. crates.io: crate `ricemath-cosmo`, Settings, Trusted Publishing: add repository
+     `ricemath/ricemath-cosmo-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub: repository settings, Environments: add `crates-io` with required reviewers.
+  3. Later versions: set the version in `Cargo.toml`, push the tag `v<version>`; the workflow
+     `.github/workflows/release.yml` publishes only when that version is not on crates.io.
+- Proof, run once on 2026-12-07 (not a gate step):
+  - `cargo package --allow-dirty --offline`, last line:
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.25s`` (pass).
+  - `cargo test --offline` in a copy of `package/ricemath-cosmo-0.1.0/` outside the repository,
+    last line: `error: 8 targets failed:` followed by the target list (fail). The library, doc
+    tests and the other test files pass. The failing targets and the paths they read:
+    - `benchmarks_doc`: `docs/benchmarks.md`, `benches/batch.rs`
+    - `doc_examples`: `docs/guide/`
+    - `fn_docs`: `tools/lint/check_fn_docs.py`
+    - `generated_table`: `tools/oracle/gen_fixtures.py`
+    - `lint_standard`: `tools/lint/check_lints.py`
+    - `oracle_density`: `tools/oracle/README.md`, `tools/oracle/gen_fixtures.py`
+    - `sverif`: `spec/*.yaml`, `PLAN.md`
+    - `validation_pages`: `spec/`, `docs/validation/`, `docs/validation-report.json`
