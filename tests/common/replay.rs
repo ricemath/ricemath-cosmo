@@ -9,6 +9,7 @@ use super::fail::note;
 use super::models::{Model, fld, models};
 use super::num::num;
 use super::table::Table;
+use super::twins::twins;
 use super::values::{ValueColumns, check_row, check_twin};
 
 /// Replays every row of `function` (a function of the model and one redshift) through
@@ -31,6 +32,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
     let c = ValueColumns::of(&t);
     let models = models::<T>();
     let by_id: HashMap<&str, &Model<T>> = models.iter().map(|m| (m.id.as_str(), m)).collect();
+    let twins = twins::<T>();
     let mut report = Report::default();
     let mut failures = Vec::new();
     let mut last: HashMap<&str, (f64, f64)> = HashMap::new();

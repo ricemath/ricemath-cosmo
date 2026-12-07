@@ -19,6 +19,8 @@ mod common {
     mod replay;
     #[path = "table.rs"]
     mod table;
+    #[path = "twins.rs"]
+    mod twins;
     #[path = "values.rs"]
     mod values;
 

@@ -37,6 +37,7 @@ mod read;
 mod replay;
 mod replay_inverse;
 mod table;
+mod twins;
 mod values;
 
 use core::cmp::Ordering;
@@ -47,14 +48,42 @@ use ricemath_cosmo::{Cosmology, Error, Float};
 use check::pick;
 pub(crate) use check::{Report, eps, finish, within};
 use fail::note;
-pub(crate) use fail::fail;
-pub(crate) use models::{Model, build, fld, models};
+pub(crate) use models::{Model, fld, models};
 pub(crate) use num::num;
-pub(crate) use opt::opt;
-pub(crate) use replay::replay;
-pub(crate) use replay_inverse::replay_inverse;
 pub(crate) use table::Table;
+use twins::twins;
 use values::{ValueColumns, check_row, check_twin};
+
+// The four helpers below are wrappers, not re-exports: a test file that does not call one of
+// them then gets a dead-code finding (which its `mod common;` attribute expects), not an
+// unused-import finding.
+
+/// An optional number field (`-` is none).
+pub(crate) fn opt(field: &str) -> Option<f64> {
+    opt::opt(field)
+}
+
+/// The model of one row of `models.tsv`, made by the constructor that the row names.
+pub(crate) fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, Error> {
+    models::build(t, r)
+}
+
+/// Replays every row of `function` (a function of the model and one redshift); see
+/// [`replay::replay`].
+pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
+    replay::replay(function, f)
+}
+
+/// Replays the rows of `function` of `inverse.tsv`; see [`replay_inverse::replay_inverse`].
+pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>>(
+    function: &str,
+    f: F,
+) -> Report {
+    replay_inverse::replay_inverse(function, f)
+}
 
 /// `a == b` for `f64`, with the semantics of `==` (so `0.0` equals `-0.0`, NaN equals nothing).
 fn exact(a: f64, b: f64) -> bool {
@@ -177,6 +206,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
     let c = ValueColumns::of(&t);
     let models = models::<T>();
     let by_id: HashMap<&str, &Model<T>> = models.iter().map(|m| (m.id.as_str(), m)).collect();
+    let twins = twins::<T>();
     let mut report = Report::default();
     let mut failures = Vec::new();
     for r in t.rows.iter().filter(|r| fld(r, c.function) == function) {
@@ -200,7 +230,7 @@ pub(crate) fn replay_between<T: Float, F: Fn(&str, &Cosmology<T>, T, T) -> Resul
         let Some((y, bound)) = check_row(&at, r, &c, got, &mut report, &mut failures) else {
             continue;
         };
-        if let Some((twin, band)) = &m.twin {
+        if let Some((twin, band)) = twins.get(m.id.as_str()) {
             let tm = pick(&by_id, twin);
             let yt = f(&tm.id, &tm.cosmology, z1, z2).map(Float::to_f64);
             let scale = band * num(fld(r, c.scale));
