@@ -203,6 +203,9 @@ fn scoped_docs_state_type_units_and_f32_rule() {
     // units and applicable f32 rule are explicit, and an f32 and an f64 example exist.
     let mut seen = 0;
     for (module, src, names) in F1_MODULES.into_iter().chain(REMAINING_ALGORITHMS) {
+        if module == "hubble" {
+            assert_eq!(seen, 25);
+        }
         for name in names {
             let doc = doc_of(src, name);
             let here = format!("{module}::{name}");
@@ -228,13 +231,6 @@ fn scoped_docs_state_type_units_and_f32_rule() {
             seen += 1;
         }
     }
-    assert_eq!(
-        F1_MODULES
-            .iter()
-            .map(|(_, _, names)| names.len())
-            .sum::<usize>(),
-        25
-    );
     assert_eq!(seen, 31);
 }
 #[test]
