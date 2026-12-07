@@ -1,0 +1,11 @@
+COSMO-REFACTORY-7-SRC-FLOAT: clear root gauss expectations, keep float narrowing
+
+Regenerate src/generated/gauss.rs with the pinned write_gauss of
+tools/oracle/gen_fixtures.py (same version header; only digit separators and
+doc backticks change, every literal keeps its value). Update its MANIFEST
+sha256 line. Remove the root #[expect(clippy::doc_markdown,
+clippy::unreadable_literal)] from src/lib.rs and lower src/lib.rs in
+tools/lint/baseline.txt from 3 to 1. Keep the narrow_f64 exception in
+src/float.rs and its baseline line (owner approval).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
