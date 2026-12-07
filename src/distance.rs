@@ -88,11 +88,8 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
 /// # Precision
-///
-/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
-/// computation and result, not `f64` accuracy. There is no hidden widening.
-/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
-/// `f64` and `1e9` for `f32`.
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
 /// Unit of the result: Mpc.
 ///
 /// # Examples
@@ -137,11 +134,8 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::NoConvergence`]: the integration reaches its bisection or interval limit.
 ///
 /// # Precision
-///
-/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
-/// computation and result, not `f64` accuracy. There is no hidden widening.
-/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
-/// `f64` and `1e9` for `f32`.
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
 /// Unit of the result: Mpc.
 ///
 /// # Examples
@@ -188,11 +182,8 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// - [`Error::NoConvergence`]: the integration reaches its bisection or interval limit.
 ///
 /// # Precision
-///
-/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
-/// computation and result, not `f64` accuracy. There is no hidden widening.
-/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
-/// `f64` and `1e9` for `f32`.
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
 /// Unit of the result: Mpc.
 ///
 /// # Examples

@@ -74,18 +74,13 @@ mod private {
 ///     assert_eq!(T::max(input, T::ONE), input);
 ///     assert_eq!(T::sqrt(T::from_f64(4.0)), input);
 ///     assert_eq!(T::cbrt(T::from_f64(8.0)), input);
-///     assert_eq!(T::exp(T::ZERO), T::ONE);
-///     assert_eq!(T::exp_m1(T::ZERO), T::ZERO);
-///     assert_eq!(T::ln(T::ONE), T::ZERO);
-///     assert_eq!(T::ln_1p(T::ZERO), T::ZERO);
-///     assert_eq!(T::log10(T::ONE), T::ZERO);
+///     for zero in [T::exp_m1(T::ZERO), T::ln(T::ONE), T::ln_1p(T::ZERO),
+///                  T::log10(T::ONE), T::sin(T::ZERO), T::sinh(T::ZERO),
+///                  T::asin(T::ZERO), T::asinh(T::ZERO)] { assert_eq!(zero, T::ZERO); }
+///     for one in [T::exp(T::ZERO), T::cos(T::ZERO), T::cosh(T::ZERO)] {
+///         assert_eq!(one, T::ONE);
+///     }
 ///     assert_eq!(T::powf(input, T::TWO), T::from_f64(4.0));
-///     assert_eq!(T::sin(T::ZERO), T::ZERO);
-///     assert_eq!(T::cos(T::ZERO), T::ONE);
-///     assert_eq!(T::sinh(T::ZERO), T::ZERO);
-///     assert_eq!(T::cosh(T::ZERO), T::ONE);
-///     assert_eq!(T::asin(T::ZERO), T::ZERO);
-///     assert_eq!(T::asinh(T::ZERO), T::ZERO);
 /// }
 /// check(2.0_f32);
 /// check(2.0_f64);
