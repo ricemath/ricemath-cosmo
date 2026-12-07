@@ -142,6 +142,8 @@ fn expected_code(error: &Error, function: &str) -> i32 {
 fn arguments(function: &str) -> &[&str] {
     if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
         &["params", "out"]
+    } else if function == "sound_horizon" {
+        &["params", "ob0", "z", "out"]
     } else if function.ends_with("_between") {
         &["params", "z1", "z2", "out"]
     } else if function.starts_with("redshift_at_") {
@@ -177,10 +179,22 @@ fn check_detail<T>(result: &Result<T, Error>, function: &str, detail: RmCosmoErr
         field: [0; 32],
         reason: [0; 128],
     };
-    let expected = result
-        .as_ref()
-        .err()
-        .map_or(zero, |e| fault_of(e, arguments(function)).detail());
+    let mut expected = zero;
+    if let Err(error) = result {
+        expected.code = expected_code(error, function);
+        let (field, reason) = match error {
+            Error::InvalidInput { name, reason } => (*name, *reason),
+            Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+            _ => ("", ""),
+        };
+        assert!(field.len() < expected.field.len() && reason.len() < expected.reason.len());
+        for (dst, byte) in expected.field.iter_mut().zip(field.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        for (dst, byte) in expected.reason.iter_mut().zip(reason.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+    }
     assert_eq!(detail, expected, "{function}");
 }
 
@@ -729,4 +743,175 @@ fn input_checks() -> Checked<()> {
         rm_cosmo_comoving_distance_between_f32,
     );
     Ok(())
+}
+
+// Given independent rounded-input references, when each C numeric export runs in both
+// precisions, then it meets the oracle bound (including every F31 and F5 function).
+fn fresh_numeric<T: FreshAbi>(precision: &str, model_text: &'static str) -> Checked<()> {
+    let models = Table::new("models", model_text)?;
+    let mut by_id = check_models::<T>(&models)?;
+    let table = Table::new(
+        "fresh",
+        include_str!("../../tests/sverif/generated/fresh_points.tsv"),
+    )?;
+    let mut seen = std::collections::BTreeSet::new();
+    for row in &table.rows {
+        if table.get(row, "type")? != precision {
+            continue;
+        }
+        let n = |key| -> Checked<T> {
+            number(table.get(row, key)?)?.ok_or_else(|| format!("missing {key}"))
+        };
+        let (p, _) = by_id
+            .get_mut(table.get(row, "model")?)
+            .ok_or("missing model")?;
+        p.h0 = n("h0")?;
+        let c = build(p).map_err(|e| e.to_string())?;
+        let name = table.get(row, "function")?;
+        let mut out = T::from_f64(-12345.5);
+        let (core, status) =
+            T::fresh_dispatch(name, &c, p, [n("z")?, n("z2")?, n("ob0")?], &mut out)?;
+        assert!(row_matches(name, &core, status, out), "{precision} {name}");
+        let real =
+            |key| -> Checked<f64> { table.get(row, key)?.parse().map_err(|e| format!("{e}")) };
+        let oracle = real("o")?;
+        let bound = real("k")? * T::EPSILON.to_f64() * real("scale")?;
+        let error = (out.to_f64() - oracle).abs();
+        assert!(
+            error <= bound,
+            "{precision} {row:?}: {out:?}, bound {bound}"
+        );
+        if table.get(row, "x")? != "-" {
+            let x = real("x")?;
+            assert!(
+                (out.to_f64() - x).abs() <= bound + (x - oracle).abs(),
+                "{row:?}"
+            );
+        }
+        seen.insert(name);
+    }
+    assert_eq!(seen.len(), 36, "{precision}: {seen:?}");
+    Ok(())
+}
+
+#[test]
+fn independent_numeric_replay() -> Checked<()> {
+    fresh_numeric::<f64>("f64", include_str!("../../tests/fixtures/models.tsv"))?;
+    fresh_numeric::<f32>("f32", include_str!("../../tests/fixtures/models_f32.tsv"))
+}
+
+trait FreshAbi: Abi {
+    fn fresh_dispatch(
+        name: &str,
+        c: &Cosmology<Self>,
+        p: &RmCosmoParams<Self>,
+        args: [Self; 3],
+        out: &mut Self,
+    ) -> Checked<(Result<Self, Error>, i32)>;
+}
+
+macro_rules! fresh_abi {
+    ($t:ty, $inv:ident; $($module:ident::$name:ident, $export:ident, [$($i:literal),*];)*) => {
+        impl FreshAbi for $t {
+            fn fresh_dispatch(name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
+                args: [Self; 3], out: &mut Self) -> Checked<(Result<Self, Error>, i32)> {
+                let [z, z2, _] = args;
+                match name {
+                    $(stringify!($name) => {
+                        let core = ricemath_cosmo::$module::$name(c, $(args[$i]),*);
+                        let mut detail = detail_marker();
+                        // SAFETY: params, out and detail are live, typed and disjoint.
+                        let status = unsafe { $export(p, $(args[$i],)* out, &raw mut detail) };
+                        check_detail(&core, name, detail);
+                        Ok((core, status))
+                    },)*
+                    _ => {
+                        if let Some(f) = $inv.iter().find(|f| f.name == name) {
+                            let core = (f.core)(c, z);
+                            let (status, detail) = apply_one(f.c, p, z, out);
+                            check_detail(&core, name, detail);
+                            return Ok((core, status));
+                        }
+                        let (a, b) = if matches!(name, "hubble_time" | "hubble_distance") {
+                            (None, None)
+                        } else { (Some(z), name.ends_with("_between").then_some(z2)) };
+                        Self::dispatch(name, c, p, a, b, out)
+                    }
+                }
+            }
+        }
+    };
+}
+fresh_abi!(f64, INV_F64;
+    density::growth_factor, rm_cosmo_growth_factor, [0];
+    density::growth_rate, rm_cosmo_growth_rate, [0];
+    transverse::particle_horizon, rm_cosmo_particle_horizon, [0];
+    transverse::sound_horizon, rm_cosmo_sound_horizon, [2, 0];
+    volume::comoving_volume_between, rm_cosmo_comoving_volume_between, [0, 1];
+);
+fresh_abi!(f32, INV_F32;
+    density::growth_factor, rm_cosmo_growth_factor_f32, [0];
+    density::growth_rate, rm_cosmo_growth_rate_f32, [0];
+    transverse::particle_horizon, rm_cosmo_particle_horizon_f32, [0];
+    transverse::sound_horizon, rm_cosmo_sound_horizon_f32, [2, 0];
+    volume::comoving_volume_between, rm_cosmo_comoving_volume_between_f32, [0, 1];
+);
+
+// Given ordinary public failures, when successes follow, then details match the core,
+// failed calls preserve output, and previously returned details remain independent.
+fn public_errors<T: FreshAbi>(
+    model_text: &'static str,
+    age: One<T>,
+    modulus: One<T>,
+    horizon: One<T>,
+) -> Checked<()> {
+    let models = Table::new("models", model_text)?;
+    let by_id = check_models::<T>(&models)?;
+    let (base, _) = by_id.get("flat_lcdm_rad").ok_or("missing base")?;
+    // A positive, very small matter component regularizes the horizon, but the
+    // transition lies beyond the integration rule's finite bisection budget.
+    let mut extreme = *base;
+    extreme.kind = RM_COSMO_KIND_CURVED;
+    extreme.ode0 = T::from_f64(0.7);
+    extreme.om0 = T::from_f64(1e-40);
+    extreme.t_cmb0 = T::ZERO;
+    extreme.n_eff = T::ZERO;
+    let cases = [
+        (*base, "age", age, T::from_f64(-1.0), 1),
+        (*base, "distance_modulus", modulus, T::ZERO, 2),
+        (extreme, "particle_horizon", horizon, T::ZERO, 3),
+    ];
+    for (p, name, call, z, kind) in cases {
+        let c = build(&p).map_err(|e| e.to_string())?;
+        let mut out = T::from_f64(-12345.5);
+        let (core, _) = T::fresh_dispatch(name, &c, &p, [z, T::ZERO, T::ZERO], &mut out)?;
+        let (status, saved) = apply_one(call, &p, z, &mut out);
+        check_detail(&core, name, saved);
+        assert_eq!(rm_cosmo_error_kind(status), kind, "{core:?}");
+        assert!(row_matches(name, &core, status, out));
+        let good = build(base).map_err(|e| e.to_string())?;
+        let success = ricemath_cosmo::age(&good, T::ONE);
+        let (status, cleared) = apply_one(age, base, T::ONE, &mut out);
+        assert!(row_matches("age", &success, status, out));
+        assert_eq!(status, 0);
+        check_detail(&success, "age", cleared);
+        check_detail(&core, name, saved);
+    }
+    Ok(())
+}
+
+#[test]
+fn ordinary_public_errors_then_success() -> Checked<()> {
+    public_errors::<f64>(
+        include_str!("../../tests/fixtures/models.tsv"),
+        rm_cosmo_age,
+        rm_cosmo_distance_modulus,
+        rm_cosmo_particle_horizon,
+    )?;
+    public_errors::<f32>(
+        include_str!("../../tests/fixtures/models_f32.tsv"),
+        rm_cosmo_age_f32,
+        rm_cosmo_distance_modulus_f32,
+        rm_cosmo_particle_horizon_f32,
+    )
 }
