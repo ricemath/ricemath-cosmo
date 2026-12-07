@@ -4,6 +4,7 @@ import array
 import os
 import struct
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 from unittest.mock import patch
@@ -14,7 +15,17 @@ from test_hubble import from_bits
 
 VARIABLE = "RICEMATH_COSMO_TRANSCRIPT"
 MODEL_FIELDS = ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat")
-BATCH_FUNCTIONS = ("e_function", "inv_e_function", "hubble_parameter")
+BATCH_FUNCTIONS = (
+    "e_function",
+    "inv_e_function",
+    "hubble_parameter",
+    "comoving_distance",
+    "luminosity_distance",
+    "angular_diameter_distance",
+    "lookback_time",
+    "age",
+    "distance_modulus",
+)
 
 
 def rows() -> list[list[str]]:
@@ -90,7 +101,13 @@ def test_transcript_pyo3() -> None:
     for row in records:
         try:
             replay(row, models)
-        except (AssertionError, AttributeError, TypeError, ValueError, OverflowError) as error:
+        except (
+            AssertionError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OverflowError,
+        ) as error:
             differences.append(f"{row[1]} {row[2]} {row[3]}: {error}")
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
     print(f"pyo3 replay: {len(records)} rows with equal bits")
@@ -98,7 +115,7 @@ def test_transcript_pyo3() -> None:
 
 
 def test_transcript_batch() -> None:
-    """Given E, 1/E and H rows, when batched by model and type, then lanes agree."""
+    """Given rows of all nine batch APIs, when batched by model and type, then lanes agree."""
     started = perf_counter()
     groups = defaultdict(list)
     for row in rows():
@@ -124,6 +141,49 @@ def test_transcript_batch() -> None:
                 differences.append(f"{precision} {function} {row[3]}: status {status}, {value}")
     assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
     assert perf_counter() - started < 60
+
+
+def public_failures() -> list[tuple[type, int, str, Callable[[], object]]]:
+    """Return one ordinary public call per error kind: class, status, name, call."""
+    flat = rp.Cosmology.flat(70, 0.3)
+    huge = rp.Cosmology.curved(70, 1.7976931348623157e308, 0.7)
+    return [
+        (rp.InvalidInputError, 1, "z", lambda: rp.luminosity_distance(flat, -1.0)),
+        (rp.NoValueError, 2, "", lambda: rp.distance_modulus(flat, 0.0)),
+        (rp.NoConvergenceError, 3, "", lambda: rp.age(huge, 0.0)),
+    ]
+
+
+def test_public_errors_isolated() -> None:
+    """Given three error kinds, when each is followed by a success, then nothing leaks."""
+    flat = rp.Cosmology.flat(70, 0.3)
+    good = rp.e_function(flat, 1.0)
+    for _ in range(2):
+        for cls, status, name, call in public_failures():
+            with pytest.raises(rp.CosmoError) as caught:
+                call()
+            error = caught.value
+            assert type(error) is cls
+            assert error.status == status
+            assert error.reason
+            if name:
+                assert error.name == name
+            assert bits(rp.e_function(flat, 1.0), "f64") == bits(good, "f64")
+    assert rp.luminosity_distance(flat, 1.0) > 0
+
+
+def test_public_errors_batch_status() -> None:
+    """Given the failing public calls, when run as batches, then codes equal the statuses."""
+    flat = rp.Cosmology.flat(70, 0.3)
+    huge = rp.Cosmology.curved(70, 1.7976931348623157e308, 0.7)
+    for model, name, z, status in (
+        (flat, "luminosity_distance", -1.0, 1),
+        (flat, "distance_modulus", 0.0, 2),
+        (huge, "age", 0.0, 3),
+    ):
+        values, codes = array.array("d", [0]), array.array("i", [-1])
+        getattr(rp, name + "_batch")(model, array.array("d", [z]), values, codes)
+        assert codes[0] == status
 
 
 def test_transcript_required() -> None:
