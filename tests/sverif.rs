@@ -508,6 +508,18 @@ fn public_item_documentation_inventory() {
         assert!(error.contains(variant), "Error::{variant} example");
     }
     assert!(error.contains("_f32") && error.contains("_f64"));
+    let none = public_doc(model, "pub const NONE:");
+    assert!(none.contains("Radiation::<f32>::NONE") && none.contains("Radiation::<f64>::NONE"));
+    for (field, unit) in [("pub t_cmb0:", "K"), ("pub n_eff:", "dimensionless")] {
+        assert!(public_doc(model, field).contains(unit), "{field}");
+    }
+    let dark_energy = public_doc(model, "pub enum DarkEnergy<T>");
+    for variant in ["Lambda", "ConstantW", "W0Wa"] {
+        assert!(
+            dark_energy.contains(&format!("DarkEnergy::{variant}")),
+            "{variant}"
+        );
+    }
     physical_constant_documentation_inventory();
     let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
     assert!(version.contains("# Examples") && version.contains("assert!"));
