@@ -43,6 +43,53 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: `f32` operations have `f32`
+/// precision, not `f64` accuracy; there is no hidden widening. Constants are
+/// dimensionless, with `PI` in radians. Trigonometric arguments are in radians;
+/// logarithms, exponentials and their arguments are dimensionless. Other operations
+/// retain the units implied by their operands (a square root halves the unit power).
+/// `from_f64` rounds to `T` and can overflow to infinity; `to_f64` is exact.
+/// Math methods follow IEEE special-value behavior rather than returning `Error`.
+///
+/// # Examples
+///
+/// A generic calculation exercises the same operations for both numeric types:
+///
+/// ```
+/// use ricemath_cosmo::Float;
+/// fn check<T: Float>(input: T) {
+///     assert_eq!(input, T::TWO);
+///     assert_eq!(T::from_f64(0.5), T::HALF);
+///     assert_eq!(T::to_f64(T::ONE), 1.0);
+///     assert!(T::EPSILON > T::ZERO);
+///     assert!(T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53);
+///     assert!(T::PI > T::from_f64(3.0));
+///     assert!(T::is_nan(T::NAN));
+///     assert!(T::is_finite(input));
+///     assert_eq!(T::abs(-input), input);
+///     assert_eq!(T::min(input, T::ONE), T::ONE);
+///     assert_eq!(T::max(input, T::ONE), input);
+///     assert_eq!(T::sqrt(T::from_f64(4.0)), input);
+///     assert_eq!(T::cbrt(T::from_f64(8.0)), input);
+///     assert_eq!(T::exp(T::ZERO), T::ONE);
+///     assert_eq!(T::exp_m1(T::ZERO), T::ZERO);
+///     assert_eq!(T::ln(T::ONE), T::ZERO);
+///     assert_eq!(T::ln_1p(T::ZERO), T::ZERO);
+///     assert_eq!(T::log10(T::ONE), T::ZERO);
+///     assert_eq!(T::powf(input, T::TWO), T::from_f64(4.0));
+///     assert_eq!(T::sin(T::ZERO), T::ZERO);
+///     assert_eq!(T::cos(T::ZERO), T::ONE);
+///     assert_eq!(T::sinh(T::ZERO), T::ZERO);
+///     assert_eq!(T::cosh(T::ZERO), T::ONE);
+///     assert_eq!(T::asin(T::ZERO), T::ZERO);
+///     assert_eq!(T::asinh(T::ZERO), T::ZERO);
+/// }
+/// check(2.0_f32);
+/// check(2.0_f64);
+/// ```
 pub trait Float:
     Copy
     + Debug
@@ -95,13 +142,13 @@ pub trait Float:
     /// `e` raised to the power `self` (libm).
     #[must_use]
     fn exp(self) -> Self;
-    /// `exp(self) - 1`, exact also for small `self` (libm).
+    /// `exp(self) - 1`, avoiding cancellation for small `self` (libm).
     #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
     #[must_use]
     fn ln(self) -> Self;
-    /// `ln(1 + self)`, exact also for small `self` (libm).
+    /// `ln(1 + self)`, avoiding cancellation for small `self` (libm).
     #[must_use]
     fn ln_1p(self) -> Self;
     /// The base-10 logarithm (libm).
