@@ -57,7 +57,7 @@ pub(crate) fn replay<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T, Error>
             }
             last.insert(m.id.as_str(), (y, bound));
         }
-        if let Some((twin, band)) = &m.twin {
+        if let Some((twin, band)) = twins.get(m.id.as_str()) {
             let tm = pick(&by_id, twin);
             let yt = f(&tm.id, &tm.cosmology, z).map(Float::to_f64);
             let scale = band * num(fld(r, c.scale));

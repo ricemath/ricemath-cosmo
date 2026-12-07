@@ -39,19 +39,13 @@ pub(crate) fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, E
 pub(crate) struct Model<T> {
     pub(crate) id: String,
     pub(crate) cosmology: Cosmology<T>,
-    /// The id of the model that gives nearly the same values, and the band of the fixture.
-    pub(crate) twin: Option<(String, f64)>,
 }
 
-/// The good models of `models.tsv` (the rows with no error), in the order of the file.
+/// The good models of `models.tsv` (the rows with no error), in the order of the file. The
+/// twin of a model is in [`super::twins`].
 pub(crate) fn models<T: Float>() -> Vec<Model<T>> {
     let t = Table::read::<T>("models");
-    let (id, twin, band, error) = (
-        t.col("id"),
-        t.col("twin"),
-        t.col("twin_band"),
-        t.col("error"),
-    );
+    let (id, error) = (t.col("id"), t.col("error"));
     t.rows
         .iter()
         .filter(|r| fld(r, error) == "-")
@@ -59,7 +53,6 @@ pub(crate) fn models<T: Float>() -> Vec<Model<T>> {
             id: fld(r, id).to_string(),
             cosmology: build(&t, r)
                 .unwrap_or_else(|e| fail(&format!("{}: model {}: {e}", t.name, fld(r, id)))),
-            twin: (fld(r, twin) != "-").then(|| (fld(r, twin).to_string(), num(fld(r, band)))),
         })
         .collect()
 }
