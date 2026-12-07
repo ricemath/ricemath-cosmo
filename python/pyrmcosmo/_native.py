@@ -5,9 +5,7 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The configured and repository library locations could not be loaded."""
+from ._missing import LibraryNotFoundError
 
 
 class ErrorDetail(ct.Structure):

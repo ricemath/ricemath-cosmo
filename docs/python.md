@@ -18,16 +18,19 @@ pip install pyrmcosmo
 import pyrmcosmo
 ```
 
-The wheel is a platform wheel (`py3-none-<platform>`): it holds the C library in `pyrmcosmo/_lib/`
-and has no runtime dependency. To build it from the checkout (needs cargo, setuptools and wheel):
+The wheel uses the compiled module: it is an abi3 wheel for Python 3.11 and newer, built with
+maturin from `python/pyproject.toml`, and `import pyrmcosmo` loads `pyrmcosmo._native_pyo3` (the pyo3
+package of `python/pyo3/`) with the same names, parameters, error classes and messages as the
+ctypes layer. The ctypes layer remains in the package for a self-built C library: a checkout
+without the compiled module, or with `RICEMATH_COSMO_LIB` set to the C library, uses it. To build
+the wheel from the checkout (needs cargo and maturin):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+cd python && maturin build --release --locked -o ../target/wheels
 ```
 
-`python/setup.py` runs `cargo build --release --locked -p ricemath-cosmo-capi` and honours
-`CARGO_BUILD_TARGET`. `.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows
-with cibuildwheel and keeps them as an artifact; it publishes nothing.
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with maturin-action
+and keeps them as an artifact; it publishes nothing.
 
 ## Why ctypes
 
@@ -126,11 +129,11 @@ has the same bits as the Rust core, and each error has the same kind and input n
 
 ## pyo3 package
 
-The compiled package lives in `python/pyo3/` and imports as `ricemath_cosmo_pyo3`.
+The compiled package lives in `python/pyo3/` and imports as `pyrmcosmo._native_pyo3`.
 It has its own `Cargo.lock` and is not in the Rust workspace. Build it with:
 
 ```sh
-maturin build --offline --release -m python/pyo3/Cargo.toml
+cd python && maturin build --offline --release
 ```
 
 This produces an abi3 wheel for Python 3.11 and newer. Install that wheel to use the module.
