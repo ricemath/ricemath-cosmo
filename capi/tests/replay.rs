@@ -142,6 +142,8 @@ fn expected_code(error: &Error, function: &str) -> i32 {
 fn arguments(function: &str) -> &[&str] {
     if function == "model" || matches!(function, "hubble_time" | "hubble_distance") {
         &["params", "out"]
+    } else if function == "sound_horizon" {
+        &["params", "ob0", "z", "out"]
     } else if function.ends_with("_between") {
         &["params", "z1", "z2", "out"]
     } else if function.starts_with("redshift_at_") {
@@ -730,3 +732,95 @@ fn input_checks() -> Checked<()> {
     );
     Ok(())
 }
+
+// Given independent rounded-input references, when each C numeric export runs in both
+// precisions, then it meets the oracle bound (including every F31 and F5 function).
+fn fresh_numeric<T: FreshAbi>(precision: &str, model_text: &'static str) -> Checked<()> {
+    let models = Table::new("models", model_text)?;
+    let mut by_id = check_models::<T>(&models)?;
+    let table = Table::new("fresh", include_str!("../../tests/sverif/generated/fresh_points.tsv"))?;
+    let mut seen = std::collections::BTreeSet::new();
+    for row in &table.rows {
+        if table.get(row, "type")? != precision { continue; }
+        let n = |key| -> Checked<T> { number(table.get(row, key)?)?.ok_or_else(|| format!("missing {key}")) };
+        let (p, _) = by_id.get_mut(table.get(row, "model")?).ok_or("missing model")?;
+        p.h0 = n("h0")?;
+        let c = build(p).map_err(|e| e.to_string())?;
+        let name = table.get(row, "function")?;
+        let mut out = T::from_f64(-12345.5);
+        let (core, status) = T::fresh_dispatch(name, &c, p, [n("z")?, n("z2")?, n("ob0")?], &mut out)?;
+        assert!(row_matches(name, &core, status, out), "{precision} {name}");
+        let real = |key| -> Checked<f64> { table.get(row, key)?.parse().map_err(|e| format!("{e}")) };
+        let oracle = real("o")?;
+        let bound = real("k")? * T::EPSILON.to_f64() * real("scale")?;
+        let error = (out.to_f64() - oracle).abs();
+        assert!(error <= bound || (bound == 0.0 && error == 0.0), "{precision} {row:?}: {out:?}, bound {bound}");
+        if table.get(row, "x")? != "-" {
+            let x = real("x")?;
+            assert!((out.to_f64() - x).abs() <= bound + (x - oracle).abs(), "{row:?}");
+        }
+        seen.insert(name);
+    }
+    assert_eq!(seen.len(), 36, "{precision}: {seen:?}");
+    Ok(())
+}
+
+#[test]
+fn independent_numeric_replay() -> Checked<()> {
+    fresh_numeric::<f64>("f64", include_str!("../../tests/fixtures/models.tsv"))?;
+    fresh_numeric::<f32>("f32", include_str!("../../tests/fixtures/models_f32.tsv"))
+}
+
+trait FreshAbi: Abi {
+    fn fresh_dispatch(
+        name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
+        args: [Self; 3], out: &mut Self,
+    ) -> Checked<(Result<Self, Error>, i32)>;
+}
+
+macro_rules! fresh_abi {
+    ($t:ty, $inv:ident; $($module:ident::$name:ident, $export:ident, [$($i:literal),*];)*) => {
+        impl FreshAbi for $t {
+            fn fresh_dispatch(name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
+                args: [Self; 3], out: &mut Self) -> Checked<(Result<Self, Error>, i32)> {
+                let [z, z2, _] = args;
+                match name {
+                    $(stringify!($name) => {
+                        let core = ricemath_cosmo::$module::$name(c, $(args[$i]),*);
+                        let mut detail = detail_marker();
+                        // SAFETY: params, out and detail are live, typed and disjoint.
+                        let status = unsafe { $export(p, $(args[$i],)* out, &raw mut detail) };
+                        check_detail(&core, name, detail);
+                        Ok((core, status))
+                    },)*
+                    _ => {
+                        if let Some(f) = $inv.iter().find(|f| f.name == name) {
+                            let core = (f.core)(c, z);
+                            let (status, detail) = apply_one(f.c, p, z, out);
+                            check_detail(&core, name, detail);
+                            return Ok((core, status));
+                        }
+                        let (a, b) = if matches!(name, "hubble_time" | "hubble_distance") {
+                            (None, None)
+                        } else { (Some(z), name.ends_with("_between").then_some(z2)) };
+                        Self::dispatch(name, c, p, a, b, out)
+                    }
+                }
+            }
+        }
+    };
+}
+fresh_abi!(f64, INV_F64;
+    density::growth_factor, rm_cosmo_growth_factor, [0];
+    density::growth_rate, rm_cosmo_growth_rate, [0];
+    transverse::particle_horizon, rm_cosmo_particle_horizon, [0];
+    transverse::sound_horizon, rm_cosmo_sound_horizon, [2, 0];
+    volume::comoving_volume_between, rm_cosmo_comoving_volume_between, [0, 1];
+);
+fresh_abi!(f32, INV_F32;
+    density::growth_factor, rm_cosmo_growth_factor_f32, [0];
+    density::growth_rate, rm_cosmo_growth_rate_f32, [0];
+    transverse::particle_horizon, rm_cosmo_particle_horizon_f32, [0];
+    transverse::sound_horizon, rm_cosmo_sound_horizon_f32, [2, 0];
+    volume::comoving_volume_between, rm_cosmo_comoving_volume_between_f32, [0, 1];
+);
