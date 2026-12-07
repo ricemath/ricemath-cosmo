@@ -8,6 +8,29 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// This type has no physical units or numeric precision of its own. Both `f32` and
+/// `f64` calls return it; overflow depends on the caller's numeric type.
+/// Match with a wildcard because future versions can add variants.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation, e_function};
+/// let single = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let double = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
+/// for error in [e_function(&single, -1.0).unwrap_err(),
+///               e_function(&double, -1.0).unwrap_err()] {
+///     match error {
+///         Error::InvalidInput { name, .. } => assert_eq!(name, "z"),
+///         _ => panic!("expected an invalid redshift"),
+///     }
+/// }
+/// assert!(matches!(e_function(&single, f32::MAX), Err(Error::NoValue { .. })));
+/// let limit = Error::NoConvergence { reason: "iteration limit" };
+/// assert_eq!(limit.to_string(), "no convergence: iteration limit");
+/// # Ok::<(), Error>(())
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

@@ -238,6 +238,7 @@ fn scoped_docs_state_type_units_and_f32_rule() {
         }
     }
     assert_eq!(seen, 25);
+    remaining_algorithms_state_type_units_and_f32_rule();
 }
 #[test]
 fn scope_docs_separate_exclusions_from_extensions() {
@@ -433,8 +434,18 @@ fn public_doc(src: &str, declaration: &str) -> String {
 }
 
 const REMAINING_ALGORITHMS: [(&str, &[&str]); 2] = [
-    (include_str!("../src/hubble.rs"), &["e_function", "inv_e_function", "hubble_parameter"]),
-    (include_str!("../src/distance.rs"), &["comoving_distance", "luminosity_distance", "angular_diameter_distance"]),
+    (
+        include_str!("../src/hubble.rs"),
+        &["e_function", "inv_e_function", "hubble_parameter"],
+    ),
+    (
+        include_str!("../src/distance.rs"),
+        &[
+            "comoving_distance",
+            "luminosity_distance",
+            "angular_diameter_distance",
+        ],
+    ),
 ];
 
 #[test]
@@ -446,7 +457,10 @@ fn remaining_algorithms_state_type_units_and_f32_rule() {
         for name in names {
             let doc = doc_of(src, name);
             assert!(doc.contains("# Precision"), "{name}");
-            assert!(doc.contains("computation type is the caller's type `T`"), "{name}");
+            assert!(
+                doc.contains("computation type is the caller's type `T`"),
+                "{name}"
+            );
             assert!(doc.contains("Unit of the result:"), "{name}");
             assert!(doc.contains("not `f64` accuracy"), "{name}");
             assert!(doc.contains("_f32") && doc.contains("_f64"), "{name}");
@@ -463,7 +477,10 @@ fn public_item_documentation_inventory() {
     // constructors, accessors, physical constants and VERSION have public-use examples.
     let model = include_str!("../src/model.rs");
     let mut methods = 0;
-    for line in model.lines().filter(|line| line.trim().starts_with("pub fn ")) {
+    for line in model
+        .lines()
+        .filter(|line| line.trim().starts_with("pub fn "))
+    {
         let doc = public_doc(model, line.trim());
         assert!(doc.contains("# Precision"), "{line}");
         assert!(doc.contains("Unit of the result:"), "{line}");
@@ -480,7 +497,10 @@ fn public_item_documentation_inventory() {
     ] {
         let doc = public_doc(src, declaration);
         assert!(doc.contains("# Precision"), "{declaration}");
-        assert!(doc.contains("_f32") && doc.contains("_f64"), "{declaration}");
+        assert!(
+            doc.contains("_f32") && doc.contains("_f64"),
+            "{declaration}"
+        );
         assert!(doc.contains("/// ```"), "{declaration}");
     }
     let error = public_doc(include_str!("../src/error.rs"), "pub enum Error");
@@ -490,23 +510,51 @@ fn public_item_documentation_inventory() {
     assert!(error.contains("_f32") && error.contains("_f64"));
     let constants = include_str!("../src/constants.rs");
     let mut count = 0;
-    for line in constants.lines().filter(|line| line.starts_with("pub const ")) {
-        let name = line.split_whitespace().nth(2).unwrap().trim_end_matches(':');
+    for line in constants
+        .lines()
+        .filter(|line| line.starts_with("pub const "))
+    {
+        let name = line
+            .split_whitespace()
+            .nth(2)
+            .unwrap()
+            .trim_end_matches(':');
         let doc = public_doc(constants, line);
         assert!(doc.contains("# Examples"), "{name}");
-        assert!(doc.contains(&format!("use ricemath_cosmo::constants::{name};")), "{name}");
-        assert!(doc.contains("<f32 as Float>::from_f64") && doc.contains("let double: f64"), "{name}");
+        assert!(
+            doc.contains(&format!("use ricemath_cosmo::constants::{name};")),
+            "{name}"
+        );
+        assert!(
+            doc.contains("<f32 as Float>::from_f64") && doc.contains("let double: f64"),
+            "{name}"
+        );
         count += 1;
     }
     assert_eq!(count, 16);
     let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
     assert!(version.contains("# Examples") && version.contains("assert!"));
     let float = public_doc(include_str!("../src/float.rs"), "pub trait Float:");
-    let members = include_str!("../src/float.rs").split("macro_rules! impl_float").next().unwrap();
+    let members = include_str!("../src/float.rs")
+        .split("pub trait Float:")
+        .nth(1)
+        .unwrap()
+        .split("macro_rules! impl_float")
+        .next()
+        .unwrap();
     for line in members.lines().map(str::trim) {
         if line.starts_with("const ") || line.starts_with("fn ") {
-            let name = line.split_whitespace().nth(1).unwrap().split([':', '(']).next().unwrap();
-            assert!(float.contains(&format!("T::{name}")), "Float::{name} example");
+            let name = line
+                .split_whitespace()
+                .nth(1)
+                .unwrap()
+                .split([':', '('])
+                .next()
+                .unwrap();
+            assert!(
+                float.contains(&format!("T::{name}")),
+                "Float::{name} example"
+            );
         }
     }
 }
