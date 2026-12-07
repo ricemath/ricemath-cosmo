@@ -1,16 +1,13 @@
 //! The replay of a function of the model only against `tests/fixtures/values.tsv`.
 
-#[path = "pick.rs"]
-mod pick;
-
 use std::collections::HashMap;
 
 use ricemath_cosmo::{Cosmology, Float};
 
+use super::check::pick;
 use super::fail::note;
 use super::values::{ValueColumns, check_row};
 use super::{Model, Report, Table, finish, fld, models};
-use pick::pick;
 
 /// Replays the rows of `function` (a function of the model only: the columns `z` and `z2`
 /// are `-`) through `f(id, model)`. Routes O and X as `common::replay`.

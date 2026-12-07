@@ -1,19 +1,15 @@
 //! The replay of a function that returns the redshift of a value.
 
-#[path = "pick.rs"]
-mod pick;
-
 use std::collections::HashMap;
 
 use ricemath_cosmo::{Cosmology, Error, Float};
 
-use super::check::{Report, eps, finish, within};
+use super::check::{Report, eps, finish, pick, within};
 use super::fail::note;
 use super::models::{Model, fld, models};
 use super::num::num;
 use super::opt::opt;
 use super::table::Table;
-use pick::pick;
 
 /// Replays the rows of `function` of `inverse.tsv` through `f(id, model, value)`.
 ///
