@@ -1,39 +1,37 @@
-KEY_TAIL: SVERIF-FIX-R3-1-CORE-FRESH-BOUNDARIES
-TITLE: Add fresh oracle neighbors for the open core boundary statements
+KEY_TAIL: SVERIF-FIX-R4-1-EXTREME-Z-ACCURACY-OVERFLOW
+TITLE: Fix extreme-z accuracy and premature f32 overflow of E, age and horizon
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2-core (D3.1, D3.8-D3.16, D3.18-D3.20, D3.24, D7.3): extend tools/sverif/fresh_points.py to generate independent O values for P<=0 obstruction and age tails, large z with tiny scale factor, closed-model antipode neighbors, the volume-series transition abs(4 ok0 chi^2) = 4, the distance-modulus zero crossing, inverse search endpoints and age/particle-horizon convergence, plus signed subnormal/adjacent-normal values for each constructor and extension field. Replace the loose closed_antipode checks with bounds from the specs. No ignored tests exist to turn on; add named boundary tests to tests/sverif.rs.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs.
-Limits: tests only.
+F4 (D3.12, D3.24, D7.3): f64 age at z = 1e30, 1e150, 1e154 and particle_horizon at z = 1e150 to 1e170 (flat Lambda, h0 67.5) miss the k eps scale bound against the mpmath O values of tests/sverif/generated/fresh_points.tsv; f32 e_function at z = 3.1e19 returns NoValue and inv_e_function returns 0 although the O values (9.205e36, 1.086e-37) are finite normal f32 values. Evaluate P and E with bounded scaling so that no intermediate overflows early, and keep the documented reciprocal underflow. Turns on the D3.12 and D3.24 rows of the ignored tests open_finding_f4_rows_meet_spec_f64 and open_finding_f4_rows_meet_spec_f32: remove those entries from OPEN_FINDINGS in tests/sverif.rs.
+Files it may change: src/hubble.rs, src/time.rs, src/transverse.rs, src/integrate.rs, tests/sverif.rs.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the regenerated fresh_points.tsv, when boundary rows are read, then each of D3.8-D3.16 and D3.18-D3.20 has generated neighbor rows in f32 and f64; prove with a tests/sverif.rs artifact test.
-2. Given those rows, when the boundary tests replay them, then each value meets its spec bound or returns its stated typed error; prove with tests/sverif.rs boundary tests.
-3. Given each constructor and extension field, when signed subnormal and adjacent-normal values are used, then the result is accepted or rejected as D3.1 states; prove with a tests/sverif.rs field-matrix test.
-4. Given f32 overflow cases where f64 succeeds, when D3.24 cases run, then the typed result or accuracy is asserted against O; prove with a tests/sverif.rs precision-extreme test.
+1. Given the f64 D3.12 rows of fresh_points.tsv, when age and particle_horizon are replayed, then each value is within k eps scale of O; prove with tests/sverif.rs open_finding_f4_rows_meet_spec_f64.
+2. Given the f32 D3.24 rows at z = 3.1e19, when e_function and inv_e_function are replayed, then each value is within k eps scale of O; prove with tests/sverif.rs open_finding_f4_rows_meet_spec_f32.
+3. Given OPEN_FINDINGS without the D3.12 and D3.24 entries, when boundary_neighbors_meet_bounds_f32/f64 and precision_extremes_f32_overflow_where_f64_succeeds run, then they pass; prove with tests/sverif.rs.
+4. Given the fixture replays, when `cargo test --offline` runs, then no fixture test fails.
 
-KEY_TAIL: SVERIF-FIX-R3-2-CORE-PROPERTIES
-TITLE: Assert the remaining core property identities
+KEY_TAIL: SVERIF-FIX-R4-2-CONVERGENT-DARK-ENERGY-TAILS
+TITLE: Return values for convergent pure dark-energy age and horizon tails
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F2-core (D4.5, D4.8-D4.13, D7.3): keep property_matrix and equivalent_forms; add origin limits for every quantity, age(0) - lookback(z) = age(z), flat volume and dV/dz identities, shell split additivity, round trips of the five inverses, Einstein-de Sitter/Milne/de Sitter closed forms and the curved monotonic regimes. No ignored tests exist to turn on; add named property tests to tests/sverif.rs.
-Files it may change: tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
-Limits: tests only.
+F4 (D3.19, D3.20, D7.3): age of the pure dark-energy model w = -0.9 (om0 0, no radiation) and particle_horizon of the model w = -0.3 have convergent defining integrals, but give NoConvergence (f64) or NoValue (f32) at z = 0, 0.53 and 1e6 instead of the O values of tests/sverif/generated/fresh_points.tsv. Handle the transformed endpoint of the integral so these tails converge, and keep NoValue for the divergent models. Turns on the D3.19 and D3.20 rows of the ignored tests open_finding_f4_rows_meet_spec_f64 and open_finding_f4_rows_meet_spec_f32: remove those entries from OPEN_FINDINGS in tests/sverif.rs; when OPEN_FINDINGS is empty, remove the two ignored tests' `#[ignore]`.
+Files it may change: src/time.rs, src/transverse.rs, src/integrate.rs, tests/sverif.rs.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given flat and curved models in f32 and f64, when time and volume identities are evaluated, then D4.8, D4.9 and D4.10 hold within their spec bounds; prove with tests/sverif.rs property tests.
-2. Given independently chosen targets, when each of the five inverses runs and its forward function is applied, then the target is recovered within the spec bound (D4.11); prove with a tests/sverif.rs round-trip test.
-3. Given the Einstein-de Sitter, Milne and de Sitter models, when distances are evaluated, then they match the closed forms (D4.12); prove with a tests/sverif.rs closed-form test.
-4. Given z near zero and curved models, when origin limits and monotonic regimes are evaluated, then D4.5 and D4.13 hold; prove with tests/sverif.rs property tests.
+1. Given the D3.19 rows of the w = -0.9 model in f32 and f64, when age is replayed, then each value is within k eps scale of O; prove with tests/sverif.rs open_finding_f4_rows_meet_spec_f32/f64.
+2. Given the D3.20 rows of the w = -0.3 model in f32 and f64, when particle_horizon is replayed, then each value is within k eps scale of O; prove with tests/sverif.rs open_finding_f4_rows_meet_spec_f32/f64.
+3. Given the divergent D3.19 and D3.20 rows, when they are replayed, then they still return NoValue; prove with tests/sverif.rs boundary_neighbors_meet_bounds_f32/f64.
+4. Given the edge-input tests, when edge_inputs::extreme_matter_age_is_bounded runs, then it still observes NoConvergence; prove with tests/edge_inputs.rs.
 
-KEY_TAIL: SVERIF-FIX-R3-3-SOURCES-OWNER
+KEY_TAIL: SVERIF-FIX-R4-3-SOURCES-OWNER
 TITLE: Recheck astropy inventory and standards texts after owner approval
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-F3 (D1.25, D2.22): both statements stay SKIPPED because astropy is not installed and not authorized by PROVENANCE.md, and the cited standards texts are not supplied. This row needs the owner to approve and supply the sources first; it must not add a source or a download by itself. No ignored tests exist to turn on; keep fresh_points_header_reports_sources_accurately.
+F3 (D1.25, D2.22): both statements stay SKIPPED because astropy is not installed and not authorized by PROVENANCE.md, and the SI, CODATA 2018 and IAU texts are not supplied (`read: none`). This row needs the owner to approve and supply the sources first; it must not add a source or a download by itself. No ignored test belongs to F3; keep fresh_points_header_reports_sources_accurately.
 Files it may change: docs/sverif/report.md, tests/sverif.rs.
 Limits: tests only.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
