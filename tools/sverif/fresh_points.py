@@ -145,7 +145,7 @@ def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsF
 
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
-    # Report the upstream check only when the imported scipy really comes from the approved directory.
+    # Report the upstream check only when scipy is imported from the approved directory.
     used = bool(ARGS.upstream_src) and Path(gf.scipy.__file__).resolve().is_relative_to(
         ARGS.upstream_src.resolve()
     )
