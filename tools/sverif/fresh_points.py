@@ -67,6 +67,8 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         vals.update(orc.integral_values(mp.mpf(z), chi[i], look[i], age[i]))
         vals.update(hubble_distance=orc.dh, hubble_time=orc.th)
         for fn, o in vals.items():
+            if o is None:
+                continue
             args = () if fn in ("hubble_time", "hubble_distance") else (T(z),)
             y = gf.call(mir.functions()[fn], *args)
             x = gf.call(xm.functions()[fn], *args)
@@ -118,6 +120,8 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
                     "lookback_time", "age")
         for fn in inverses:
+            if vals[fn] is None:
+                continue
             target = float(T(vals[fn]))
             derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
             root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
@@ -136,7 +140,7 @@ def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsF
     o, y, x = results
     scale = float(gf.scale_of(fn, o, orc, mp.mpf(z)))
     o, y = float(o), float(y)
-    error = 4 * abs(y-o)/(gf.EPS[kind]*scale) if scale else 0
+    error = 4 * abs(y-o)/(gf.EPS[kind]*scale) if gf.EPS[kind] * scale else 0
     k = max(16, gf.pow2ceil(error))
     kept = "-" if x is None or abs(x - o) > 1e-09 * scale else format(x, ".17g")
     fields = (kind, mid, fn, z, z2, ob, format(o, ".17g"), scale, k, kept, float(orc.h0))
