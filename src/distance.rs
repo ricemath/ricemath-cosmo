@@ -103,11 +103,6 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let d = comoving_distance(&c, 3.0).unwrap();
 /// assert!((d - 2997.92458).abs() < 1e-11);
-/// ```
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_distance};
-/// // Einstein-de Sitter model: D_C = 2 D_H (1 - 1 / sqrt(1 + z)).
 /// let c = Cosmology::flat(100.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let d = comoving_distance(&c, 3.0).unwrap();
 /// assert!((d - 2997.92458).abs() < 1e-3);
@@ -158,11 +153,6 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let dl = luminosity_distance(&c, 1.0).unwrap();
 /// let da = angular_diameter_distance(&c, 1.0).unwrap();
 /// assert!((dl - 4.0 * da).abs() < 1e-11 * dl);
-/// ```
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-/// use ricemath_cosmo::{angular_diameter_distance, luminosity_distance};
 /// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let dl = luminosity_distance(&c, 1.0).unwrap();
 /// let da = angular_diameter_distance(&c, 1.0).unwrap();
@@ -213,11 +203,6 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let da = angular_diameter_distance(&c, 3.0).unwrap();
 /// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f64::EPSILON * da);
-/// ```
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance};
-/// // Einstein-de Sitter at z = 3: D_A = D_H / 4.
 /// let c = Cosmology::flat(100.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let da = angular_diameter_distance(&c, 3.0).unwrap();
 /// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f32::EPSILON * da);

@@ -62,10 +62,6 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// let c = Cosmology::flat(70.0_f64, 0.25, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(e_function(&c, 0.0), Ok(1.0));
 /// assert_eq!(e_function(&c, 1.0), Ok(2.75_f64.sqrt()));
-/// ```
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, e_function};
 /// let c = Cosmology::flat(70.0_f32, 0.25, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(e_function(&c, 0.0), Ok(1.0));
 /// assert_eq!(e_function(&c, 1.0), Ok(2.75_f32.sqrt()));
@@ -110,10 +106,6 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
-/// ```
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
 /// let c = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
 /// ```
@@ -156,10 +148,6 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
-/// ```
-///
-/// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
 /// let c = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
 /// ```
