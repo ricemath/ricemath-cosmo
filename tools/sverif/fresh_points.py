@@ -50,7 +50,7 @@ def old_inputs(kind: str) -> set[float]:
     return out
 
 
-def inverse_rows(head: tuple[str, str], orc: Oracle, vals: dict, z: float, chi: object) -> list[str]:
+def inverse_rows(head: tuple[str, str], orc: Oracle, vals: dict, z: float, chi: object) -> list:
     """Inverse rows by oracle derivative; skipped where the inverse is ill-conditioned."""
     kind, mid = head
     T = gf.DT[kind]
