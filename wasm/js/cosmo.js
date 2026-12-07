@@ -13,6 +13,22 @@
  * @property {number} [wa]
  */
 /** @typedef {Object<string, Function>} Functions Named functions and the raw call method. */
+/**
+ * The module exports that this wrapper uses.
+ * @typedef {{
+ *   memory: WebAssembly.Memory,
+ *   rm_cosmo_wasm_version: () => number,
+ *   rm_cosmo_wasm_function_count: () => number,
+ *   rm_cosmo_wasm_function_name: (index: number) => number,
+ *   rm_cosmo_wasm_status_name: (status: number) => number,
+ *   rm_cosmo_wasm_args: (count: number) => number,
+ *   rm_cosmo_wasm_error_ptr: () => number,
+ *   rm_cosmo_wasm_result_len: () => number,
+ *   rm_cosmo_wasm_result_ptr: () => number,
+ *   rm_cosmo_wasm_call: (number: number) => number,
+ *   rm_cosmo_wasm_call_f32: (number: number) => number,
+ * }} CosmoExports
+ */
 
 /** Numeric status codes shared with the module. */
 export const STATUS = Object.freeze({
@@ -22,6 +38,7 @@ export const STATUS = Object.freeze({
 
 /** A module error, or an invalid wrapper call. */
 export class CosmoError extends Error {
+  /** @override */
   name = "CosmoError";
   /**
    * @param {number} status
@@ -38,7 +55,10 @@ export class CosmoError extends Error {
   }
 }
 
-// Member name, module function name, number of arguments after the model.
+/**
+ * Member name, module function name, number of arguments after the model.
+ * @type {ReadonlyArray<[string, string, number]>}
+ */
 const MEMBERS = [
   ["model", "model", 0],
   ["particleHorizon", "particle_horizon", 1],
@@ -86,9 +106,12 @@ const MEMBERS = [
  * functionNames: ReadonlyArray<string>, f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
-  const loaded = await WebAssembly.instantiate(source, {});
-  const exports = (loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports;
+  const loaded = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
+    await WebAssembly.instantiate(source, {}));
+  const exports = /** @type {CosmoExports} */ (/** @type {unknown} */ (
+    (loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports));
   const decoder = new TextDecoder();
+  /** @param {number} address @param {number} [length] */
   const text = (address, length) => {
     const bytes = new Uint8Array(exports.memory.buffer, address, length);
     const end = bytes.indexOf(0);
@@ -100,7 +123,9 @@ export async function load(source) {
     (_, i) => text(exports.rm_cosmo_wasm_function_name(i)),
   ));
   const badCallCode = text(exports.rm_cosmo_wasm_status_name(STATUS.BAD_CALL));
+  /** @param {string} input @param {string} reason */
   const badCall = (input, reason) => new CosmoError(STATUS.BAD_CALL, badCallCode, input, reason);
+  /** @param {(number: number) => number} run */
   const functions = (run) => {
     /** @param {string} name @param {Params} params @param {number[]} args */
     const call = (name, params, args) => {
@@ -130,8 +155,10 @@ export async function load(source) {
       const pointer = exports.rm_cosmo_wasm_result_ptr();
       return new Float64Array(exports.memory.buffer, pointer, length).slice();
     };
+    /** @type {Functions} */
     const api = { call };
     for (const [member, name, count] of MEMBERS) {
+      /** @param {Params} params @param {...number} args */
       api[member] = (params, ...args) => {
         if (args.length !== count) throw badCall(member, "wrong argument count");
         const result = call(name, params, args);
