@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["cosmology", "flrw", "distance", "astronomy", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-cosmo-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Tests of the repository (they read documents, tools or specs); not in the package.
+    "!/tests/benchmarks_doc.rs", "!/tests/doc_examples.rs", "!/tests/fn_docs.rs",
+    "!/tests/generated_table.rs", "!/tests/lint_standard.rs", "!/tests/oracle_density.rs",
+    "!/tests/sverif.rs", "!/tests/validation_pages.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
