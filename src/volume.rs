@@ -90,12 +90,54 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
 ///   the point is at or beyond the antipode of a closed model, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc^3.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc^3.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{comoving_volume, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(comoving_volume(&c, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::volume::comoving_volume;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_volume(&c32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_volume(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::volume::comoving_volume;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_volume(&c32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_volume(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -126,12 +168,58 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   an endpoint at or beyond a closed-model antipode, or a nonfinite result.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc^3.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// Current extension: not a release 0.1 promise; `spec/volume_between.yaml` tracks it.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc^3.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// Current extension: not a release 0.1 promise; `spec/volume_between.yaml` tracks it.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, volume::comoving_volume_between};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(comoving_volume_between(&c, 1.0, 1.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::volume::comoving_volume_between;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_volume_between(&c32, 0.5_f32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_volume_between(&c64, 0.5_f64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::volume::comoving_volume_between;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_volume_between(&c32, 0.5_f32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_volume_between(&c64, 0.5_f64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -200,12 +288,54 @@ fn shell_curvature_factor<T: Float>(u: T) -> T {
 ///   the point is at or beyond the antipode of a closed model, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc^3 per unit redshift per steradian.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc^3 per unit redshift per steradian.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{differential_comoving_volume, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(differential_comoving_volume(&c, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::volume::differential_comoving_volume;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = differential_comoving_volume(&c32, 1.0_f32).unwrap();
+/// let double: f64 = differential_comoving_volume(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::volume::differential_comoving_volume;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = differential_comoving_volume(&c32, 1.0_f32).unwrap();
+/// let double: f64 = differential_comoving_volume(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
