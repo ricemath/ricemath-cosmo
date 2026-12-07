@@ -241,7 +241,11 @@ mod tests {
         v.iter()
             .map(|&x| {
                 let x: f64 = x.into();
-                if x.is_nan() { u64::MAX } else { x.to_bits() }
+                if x.is_nan() {
+                    u64::MAX
+                } else {
+                    x.to_bits()
+                }
             })
             .collect()
     }
@@ -289,7 +293,12 @@ mod tests {
     #[test]
     fn bits_maps_each_value_and_nan() {
         let v = [1.0_f64, f64::NAN, -0.0, 2.5];
-        let want = [1.0_f64.to_bits(), u64::MAX, (-0.0_f64).to_bits(), 2.5_f64.to_bits()];
+        let want = [
+            1.0_f64.to_bits(),
+            u64::MAX,
+            (-0.0_f64).to_bits(),
+            2.5_f64.to_bits(),
+        ];
         assert_eq!(bits(&v), want);
         assert!(bits::<f64>(&[]).is_empty());
     }
