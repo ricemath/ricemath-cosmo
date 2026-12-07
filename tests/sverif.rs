@@ -902,8 +902,7 @@ fn inverse_round_trips<T: Float>() {
                 let z = g(inv(c, t(target)));
                 let back = g(fwd(c, t(z)));
                 let (zp, zm) = (t(z * 1.001), t(z * 0.999));
-                let slope =
-                    (g(fwd(c, zp)) - g(fwd(c, zm))) / (zp.to_f64() - zm.to_f64());
+                let slope = (g(fwd(c, zp)) - g(fwd(c, zm))) / (zp.to_f64() - zm.to_f64());
                 let bound = k * eps * ((z * slope).abs() + target.abs());
                 assert!(
                     (back - target).abs() <= bound,
