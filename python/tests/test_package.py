@@ -12,15 +12,15 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 import pytest
-import ricemath_cosmo as rc
-from ricemath_cosmo._errors import check
-from ricemath_cosmo._native import LIB, PARAMS, ErrorDetail
+import pyrmcosmo as rc
+from pyrmcosmo._errors import check
+from pyrmcosmo._native import LIB, PARAMS, ErrorDetail
 
 
 def test_public_stub() -> None:
     """Given exports, when inspected, then all names and function parameters match."""
     root = Path(__file__).resolve().parents[2]
-    tree = ast.parse((root / "python/ricemath_cosmo/__init__.pyi").read_text())
+    tree = ast.parse((root / "python/pyrmcosmo/__init__.pyi").read_text())
     definitions = {node.name: node for node in tree.body if hasattr(node, "name")}
     for name in rc.__all__:
         if name != "__version__":
@@ -43,10 +43,10 @@ def test_public_stub() -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing explicit library, when imported, then both locations are named."""
+    """Given a missing explicit library, when imported, then all locations are named."""
     missing = tmp_path / "missing.so"
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_cosmo"],
+        [sys.executable, "-c", "import pyrmcosmo"],
         env={**os.environ, "RICEMATH_COSMO_LIB": str(missing)},
         capture_output=True,
         text=True,

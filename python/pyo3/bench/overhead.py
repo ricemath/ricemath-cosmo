@@ -9,7 +9,7 @@ from collections.abc import Callable
 from functools import partial
 from statistics import median
 
-import ricemath_cosmo as rc
+import pyrmcosmo as rc
 import ricemath_cosmo_pyo3 as rp
 
 

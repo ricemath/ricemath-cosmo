@@ -3,7 +3,7 @@
 import struct
 
 import pytest
-import ricemath_cosmo as rc
+import pyrmcosmo as rc
 
 
 def test_exact_hubble() -> None:

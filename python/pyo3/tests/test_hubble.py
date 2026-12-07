@@ -7,7 +7,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-import ricemath_cosmo as rc
+import pyrmcosmo as rc
 import ricemath_cosmo_pyo3 as rp
 
 FUNCTIONS = (
