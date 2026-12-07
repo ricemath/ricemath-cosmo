@@ -33,7 +33,7 @@ GROWTH = ModuleType("sverif_growth")
 GROWTH.__file__ = str(GP)
 FunctionType(compile(TREE, "tools/oracle/gen_growth.py", "exec"), GROWTH.__dict__)()
 mp, np, models = (gf.mp, gf.np, gf.models)
-# Smallest normal number: results below it carry subnormal absolute spacing, so scale is floored here.
+# Smallest normal number: below it spacing is absolute, so the scale is floored here.
 NORMAL_MIN = {"f64": 2.0**-1022, "f32": 2.0**-126}
 
 
@@ -48,6 +48,27 @@ def old_inputs(kind: str) -> set[float]:
                     i = lines[0].index(col)
                     out.update(float(gf.DT[kind](r[i])) for r in lines[1:] if r[i] != "-")
     return out
+
+
+def inverse_rows(head: tuple[str, str], orc: Oracle, vals: dict, z: float, chi: object) -> list[str]:
+    """Inverse rows by oracle derivative; skipped where the inverse is ill-conditioned."""
+    kind, mid = head
+    T = gf.DT[kind]
+    rows = []
+    inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
+                "lookback_time", "age")
+    for fn in inverses:
+        if vals[fn] is None or z < 1e-8:  # inverse is ill-conditioned at subnormal z
+            continue
+        target = float(T(vals[fn]))
+        derivative = orc.derivatives(mp.mpf(z), chi)["redshift_at_"+fn]
+        root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
+        scale = abs(root)+abs(mp.mpf(target)/derivative)
+        fields = (kind, mid, "redshift_at_"+fn, target, 0, 0,
+                  format(float(root), ".17g"), float(scale),
+                  256, "-", float(orc.h0))
+        rows.append("\t".join(map(str, fields)))
+    return rows
 
 
 def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
@@ -119,19 +140,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             )
             for fn, o, y in zip(("growth_factor", "growth_rate"), os, ms, strict=True):
                 rows.append(row((kind, mid, fn, z, 0, 0), (o, y, None), orc))
-        inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
-                    "lookback_time", "age")
-        for fn in inverses:
-            if vals[fn] is None or z < 1e-8:  # inverse is ill-conditioned at subnormal z
-                continue
-            target = float(T(vals[fn]))
-            derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
-            root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
-            scale = abs(root)+abs(mp.mpf(target)/derivative)
-            fields = (kind, mid, "redshift_at_"+fn, target, 0, 0,
-                      format(float(root), ".17g"), float(scale),
-                      256, "-", float(orc.h0))
-            rows.append("\t".join(map(str, fields)))
+        rows.extend(inverse_rows((kind, mid), orc, vals, z, chi[i]))
     return rows
 
 
