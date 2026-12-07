@@ -10,3 +10,4 @@ curved monotonic regimes). Tests only; keep property_matrix and equivalent_forms
 - 2026-12-07T07:06:42Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-d9a0dbecd8704f4cb96cabd403096372.md, tests/sverif.rs.
 - 2026-12-07T07:07:42Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-d9a0dbecd8704f4cb96cabd403096372.md, tests/sverif.rs.
 - 2026-12-07T07:08:42Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/worker-notes/demand-d9a0dbecd8704f4cb96cabd403096372.md, tests/sverif.rs.
+- Done: tools/gate.sh ends GATE GREEN; sverif has 10 new tests (5 properties x f32/f64). No generator or TSV change needed.
