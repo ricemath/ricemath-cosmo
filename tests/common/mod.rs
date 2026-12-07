@@ -47,6 +47,7 @@ use ricemath_cosmo::{Cosmology, Error, Float};
 
 use check::pick;
 pub(crate) use check::{Report, eps, finish, within};
+pub(crate) use fail::fail;
 use fail::note;
 pub(crate) use models::{Model, fld, models};
 pub(crate) use num::num;
