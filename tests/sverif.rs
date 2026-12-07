@@ -828,7 +828,7 @@ fn time_and_volume_identities<T: Float>() {
             let v = g(comoving_volume(c, z));
             if c.is_flat() {
                 let dc = g(comoving_distance(c, z));
-                let pi = std::f64::consts::PI;
+                let pi = core::f64::consts::PI;
                 assert!(
                     rel::<T>(v, 4.0 * pi / 3.0 * dc.powi(3), k),
                     "flat V at {zf}"
@@ -837,7 +837,7 @@ fn time_and_volume_identities<T: Float>() {
             let (zp, zm) = (t(zf * 1.001), t(zf * 0.999));
             let h2 = zp.to_f64() - zm.to_f64();
             let slope = (g(comoving_volume(c, zp)) - g(comoving_volume(c, zm))) / h2;
-            let dvdz = 4.0 * std::f64::consts::PI * g(differential_comoving_volume(c, z));
+            let dvdz = 4.0 * core::f64::consts::PI * g(differential_comoving_volume(c, z));
             assert!(
                 (slope - dvdz).abs() <= (1e-5 + 1e4 * eps) * dvdz,
                 "dV/dz at {zf}: {slope} vs {dvdz}"
@@ -869,6 +869,8 @@ fn time_and_volume_identities_f32() {
     time_and_volume_identities::<f32>();
 }
 type Inv<T> = fn(&Cosmology<T>, T) -> Result<T, Error>;
+/// Name, inverse, forward, independently chosen targets, and whether z rises with the target.
+type RoundTrip<T> = (&'static str, Inv<T>, Inv<T>, [f64; 4], bool);
 fn inverse_round_trips<T: Float>() {
     // D4.11: forward(inverse(target)) recovers the target within the spec bound
     // k eps (|z| + |value / (d value / dz)|), mapped to value space as
