@@ -1,21 +1,21 @@
 //! Distance inverse fixture replays and forward round trips (routes O, X and P).
 /// The parts of `tests/common/` that this file uses.
 mod common {
-    #[path = "check.rs"]
+    #[path = "../common/check.rs"]
     mod check;
-    #[path = "fail.rs"]
+    #[path = "../common/fail.rs"]
     mod fail;
-    #[path = "models.rs"]
+    #[path = "../common/models.rs"]
     mod models;
-    #[path = "num.rs"]
+    #[path = "../common/num.rs"]
     mod num;
-    #[path = "opt.rs"]
+    #[path = "../common/opt.rs"]
     mod opt;
-    #[path = "read.rs"]
+    #[path = "../common/read.rs"]
     mod read;
-    #[path = "replay_inverse.rs"]
+    #[path = "../common/replay_inverse.rs"]
     mod replay_inverse;
-    #[path = "table.rs"]
+    #[path = "../common/table.rs"]
     mod table;
 
     pub(crate) use models::models;
