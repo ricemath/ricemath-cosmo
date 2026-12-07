@@ -6,7 +6,7 @@ use ricemath_cosmo::Error;
 
 macro_rules! exceptions {
     ($( $name:ident, $base:ty, $doc:literal; )*) => {
-        $(pyo3::create_exception!(ricemath_cosmo_pyo3, $name, $base, $doc);)*
+        $(pyo3::create_exception!(pyrmcosmo._native_pyo3, $name, $base, $doc);)*
         pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
             $(m.add(stringify!($name), m.py().get_type::<$name>())?;)*
             Ok(())

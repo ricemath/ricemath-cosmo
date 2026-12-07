@@ -6,14 +6,14 @@ import re
 from pathlib import Path
 
 import pytest
-import ricemath_cosmo_pyo3 as rp
+from pyrmcosmo import _native_pyo3 as rp
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_stub_parameters() -> None:
     """Given each public name, when compared with the stub, then parameter names agree."""
-    tree = ast.parse((ROOT / "ricemath_cosmo_pyo3.pyi").read_text())
+    tree = ast.parse((ROOT.parent / "pyrmcosmo" / "_native_pyo3.pyi").read_text())
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
 
     def names(node: ast.AST) -> list[str]:
@@ -28,7 +28,7 @@ def test_stub_parameters() -> None:
                 assert isinstance(node.target, ast.Name)
                 stub[node.target.id] = call
 
-    public = [n for n in dir(rp) if not n.startswith("_") and n != "ricemath_cosmo_pyo3"]
+    public = [n for n in dir(rp) if not n.startswith("_")]
     assert public
     for name in public:
         assert name in stub, name

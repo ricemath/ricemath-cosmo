@@ -10,7 +10,7 @@ from time import perf_counter
 from unittest.mock import patch
 
 import pytest
-import ricemath_cosmo_pyo3 as rp
+from pyrmcosmo import _native_pyo3 as rp
 from test_hubble import from_bits
 
 VARIABLE = "RICEMATH_COSMO_TRANSCRIPT"
