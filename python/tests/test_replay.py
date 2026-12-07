@@ -133,6 +133,31 @@ def test_fixture_replay() -> None:
     assert elapsed < 60, f"Python replay took {elapsed:.3f} s (limit 60 s)"
 
 
+def test_public_errors_isolated() -> None:
+    """Given three error kinds, when each is followed by a success, then nothing leaks."""
+    flat = rc.Cosmology.flat(70.0, 0.3)
+    huge = rc.Cosmology.curved(70.0, 1.7976931348623157e308, 0.7)
+    good = rc.e_function(flat, 1.0)
+    cases = (
+        (rc.InvalidInputError, 1, "z", lambda: rc.luminosity_distance(flat, -1.0)),
+        (rc.NoValueError, 2, "z", lambda: rc.distance_modulus(flat, 0.0)),
+        (rc.NoConvergenceError, 3, "-", lambda: rc.age(huge, 0.0)),
+    )
+    for _ in range(2):
+        for cls, status, name, call in cases:
+            try:
+                call()
+            except rc.CosmoError as error:
+                check_error(error, status, name)
+                assert type(error) is cls
+                assert error.reason
+            else:
+                message = f"status {status} call succeeded"
+                raise AssertionError(message)
+            assert struct.pack("<d", rc.e_function(flat, 1.0)) == struct.pack("<d", good)
+    assert rc.luminosity_distance(flat, 1.0) > 0
+
+
 def replay_failure() -> str:
     """Return a replay assertion for the missing-transcript contract checks."""
     try:
