@@ -220,7 +220,7 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// // Einstein-de Sitter at z = 3: D_A = D_H / 4.
 /// let c = Cosmology::flat(100.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let da = angular_diameter_distance(&c, 3.0).unwrap();
-/// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f64::EPSILON * da);
+/// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f32::EPSILON * da);
 /// ```
 ///
 /// # See also

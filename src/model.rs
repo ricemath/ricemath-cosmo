@@ -37,16 +37,16 @@ pub enum DarkEnergy<T> {
     Lambda,
     /// A constant `w` (wCDM). The density changes as `(1 + z)^(3 (1 + w))`.
     ConstantW {
-        /// The equation of state. Finite.
+        /// The equation of state, dimensionless. Finite.
         w: T,
     },
     /// The linear form `w(a) = w0 + wa (1 - a)` in the scale factor `a = 1 / (1 + z)` (w0wa,
     /// also named CPL). The density changes as
     /// `(1 + z)^(3 (1 + w0 + wa)) exp(-3 wa z / (1 + z))`.
     W0Wa {
-        /// The equation of state today. Finite.
+        /// The equation of state today, dimensionless. Finite.
         w0: T,
-        /// The change of the equation of state with `1 - a`. Finite.
+        /// The dimensionless change of the equation of state with `1 - a`. Finite.
         wa: T,
     },
 }
@@ -72,7 +72,7 @@ pub enum DarkEnergy<T> {
 pub struct Radiation<T> {
     /// The temperature of the cosmic microwave background today, in K. Finite and at least 0.
     pub t_cmb0: T,
-    /// The effective number of massless neutrino species. Finite and at least 0.
+    /// The effective number of massless neutrino species, dimensionless. Finite and at least 0.
     pub n_eff: T,
 }
 
