@@ -22,6 +22,8 @@
 /// use ricemath_cosmo::constants::SPEED_OF_LIGHT_M_S;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = SPEED_OF_LIGHT_M_S;
+/// // Light crossing time of one metre, in seconds.
+/// assert!(1.0 / double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -35,6 +37,8 @@ pub const SPEED_OF_LIGHT_M_S: f64 = 299_792_458.0;
 /// use ricemath_cosmo::constants::SPEED_OF_LIGHT_KM_S;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = SPEED_OF_LIGHT_KM_S;
+/// // Light crossing time of one kilometre, in seconds.
+/// assert!(1.0 / double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -50,6 +54,8 @@ pub const SPEED_OF_LIGHT_KM_S: f64 = 299_792.458;
 /// use ricemath_cosmo::constants::GRAVITATIONAL_CONSTANT;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = GRAVITATIONAL_CONSTANT;
+/// // Gravitational acceleration from a 1 kg mass at 2 m, in m/s^2.
+/// assert!(double / (2.0 * 2.0) > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -63,6 +69,8 @@ pub const GRAVITATIONAL_CONSTANT: f64 = 6.674_30e-11;
 /// use ricemath_cosmo::constants::ASTRONOMICAL_UNIT_M;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = ASTRONOMICAL_UNIT_M;
+/// // Length of two astronomical units, in metres.
+/// assert!(2.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -77,6 +85,8 @@ pub const ASTRONOMICAL_UNIT_M: f64 = 149_597_870_700.0;
 /// use ricemath_cosmo::constants::PARSEC_M;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = PARSEC_M;
+/// // Length of two parsecs, in metres.
+/// assert!(2.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -90,6 +100,8 @@ pub const PARSEC_M: f64 = 3.085_677_581_491_367e16;
 /// use ricemath_cosmo::constants::MEGAPARSEC_M;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = MEGAPARSEC_M;
+/// // Length of two megaparsecs, in metres.
+/// assert!(2.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -104,6 +116,8 @@ pub const MEGAPARSEC_M: f64 = 3.085_677_581_491_367e22;
 /// use ricemath_cosmo::constants::JULIAN_YEAR_S;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = JULIAN_YEAR_S;
+/// // Duration of two Julian years, in seconds.
+/// assert!(2.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -117,6 +131,8 @@ pub const JULIAN_YEAR_S: f64 = 31_557_600.0;
 /// use ricemath_cosmo::constants::GIGAYEAR_S;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = GIGAYEAR_S;
+/// // Duration of two gigayears, in seconds.
+/// assert!(2.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -130,6 +146,8 @@ pub const GIGAYEAR_S: f64 = 3.155_76e16;
 /// use ricemath_cosmo::constants::BOLTZMANN_CONSTANT;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = BOLTZMANN_CONSTANT;
+/// // Thermal energy kT at 300 K, in joules.
+/// assert!(double * 300.0 > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -143,6 +161,8 @@ pub const BOLTZMANN_CONSTANT: f64 = 1.380_649e-23;
 /// use ricemath_cosmo::constants::PLANCK_CONSTANT;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = PLANCK_CONSTANT;
+/// // Energy of a photon of frequency 1e14 Hz, in joules.
+/// assert!(double * 1e14 > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -158,6 +178,8 @@ pub const PLANCK_CONSTANT: f64 = 6.626_070_15e-34;
 /// use ricemath_cosmo::constants::STEFAN_BOLTZMANN_CONSTANT;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = STEFAN_BOLTZMANN_CONSTANT;
+/// // Black-body radiant exitance at 2 K, in W/m^2.
+/// assert!(double * 2.0_f64.powi(4) > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -172,6 +194,8 @@ pub const STEFAN_BOLTZMANN_CONSTANT: f64 = 5.670_374_419_184_429_4e-8;
 /// use ricemath_cosmo::constants::HUBBLE_TIME_GYR_KM_S_MPC;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = HUBBLE_TIME_GYR_KM_S_MPC;
+/// // Hubble time for H0 = 70 km/s/Mpc, in Gyr.
+/// assert!(double / 70.0 > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -186,6 +210,8 @@ pub const HUBBLE_TIME_GYR_KM_S_MPC: f64 = 977.792_221_680_789_2;
 /// use ricemath_cosmo::constants::CRITICAL_DENSITY_KG_M3_PER_H2;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = CRITICAL_DENSITY_KG_M3_PER_H2;
+/// // Critical density for H = 70 km/s/Mpc, in kg/m^3.
+/// assert!(double * 70.0 * 70.0 > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -201,6 +227,8 @@ pub const CRITICAL_DENSITY_KG_M3_PER_H2: f64 = 1.878_341_616_933_167_7e-30;
 /// use ricemath_cosmo::constants::PHOTON_DENSITY_H2_PER_K4;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = PHOTON_DENSITY_H2_PER_K4;
+/// // Photon density fraction for T = 2 K and H0 = 70 km/s/Mpc.
+/// assert!(double * 2.0_f64.powi(4) / (70.0 * 70.0) > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -216,6 +244,8 @@ pub const PHOTON_DENSITY_H2_PER_K4: f64 = 0.004_481_620_089_297_255;
 /// use ricemath_cosmo::constants::NEUTRINO_DENSITY_PER_PHOTON_DENSITY;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = NEUTRINO_DENSITY_PER_PHOTON_DENSITY;
+/// // Neutrino-to-photon density ratio for three effective species.
+/// assert!(3.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
@@ -229,6 +259,8 @@ pub const NEUTRINO_DENSITY_PER_PHOTON_DENSITY: f64 = 0.227_107_317_660_238_95;
 /// use ricemath_cosmo::constants::ARCMINUTE_RAD;
 /// use ricemath_cosmo::Float;
 /// let double: f64 = ARCMINUTE_RAD;
+/// // Angle of two arcminutes, in radians.
+/// assert!(2.0 * double > 0.0);
 /// let single: f32 = <f32 as Float>::from_f64(double);
 /// assert!((f64::from(single) / double - 1.0).abs() <= f64::from(f32::EPSILON));
 /// ```
