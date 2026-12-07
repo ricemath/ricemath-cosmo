@@ -12,7 +12,6 @@
 //! Exact physical definitions can still round when represented as binary floating point.
 //! An `f32` calculation converts constants once and computes in `f32`, without hidden
 //! widening to `f64`; prefer `f64` when that precision is insufficient.
-
 //!
 //! # Examples
 //! Convert constants before arithmetic in the caller's type; the examples below use
@@ -20,40 +19,24 @@
 //! ```
 //! use ricemath_cosmo::{constants::*, Float};
 //! fn check<T: Float>() {
-//!     let speed_of_light_m_s = T::from_f64(SPEED_OF_LIGHT_M_S);
-//!     let speed_of_light_km_s = T::from_f64(SPEED_OF_LIGHT_KM_S);
-//!     let gravitational_constant = T::from_f64(GRAVITATIONAL_CONSTANT);
-//!     let astronomical_unit_m = T::from_f64(ASTRONOMICAL_UNIT_M);
-//!     let parsec_m = T::from_f64(PARSEC_M);
-//!     let megaparsec_m = T::from_f64(MEGAPARSEC_M);
-//!     let julian_year_s = T::from_f64(JULIAN_YEAR_S);
-//!     let gigayear_s = T::from_f64(GIGAYEAR_S);
-//!     let boltzmann_constant = T::from_f64(BOLTZMANN_CONSTANT);
-//!     let planck_constant = T::from_f64(PLANCK_CONSTANT);
-//!     let stefan_boltzmann_constant = T::from_f64(STEFAN_BOLTZMANN_CONSTANT);
-//!     let hubble_time_gyr_km_s_mpc = T::from_f64(HUBBLE_TIME_GYR_KM_S_MPC);
-//!     let critical_density_kg_m3_per_h2 = T::from_f64(CRITICAL_DENSITY_KG_M3_PER_H2);
-//!     let photon_density_h2_per_k4 = T::from_f64(PHOTON_DENSITY_H2_PER_K4);
-//!     let neutrino_density_per_photon_density = T::from_f64(NEUTRINO_DENSITY_PER_PHOTON_DENSITY);
-//!     let arcminute_rad = T::from_f64(ARCMINUTE_RAD);
 //!     let n = T::from_f64;
 //!     for (value, _units) in [
-//!         (speed_of_light_m_s / speed_of_light_km_s, "m per km"),
-//!         (speed_of_light_km_s / n(70.0), "Hubble distance in Mpc"),
-//!         (gravitational_constant / n(4.0), "acceleration at 2 m from 1 kg, m/s^2"),
-//!         (n(2.0) * astronomical_unit_m, "two au, m"),
-//!         (megaparsec_m / parsec_m, "parsecs per Mpc"),
-//!         (megaparsec_m / speed_of_light_m_s, "light crossing time, s"),
-//!         (gigayear_s / julian_year_s, "years per Gyr"),
-//!         (gigayear_s / speed_of_light_m_s, "light crossing time of a light-Gyr, s"),
-//!         (boltzmann_constant * n(300.0), "thermal energy, J"),
-//!         (planck_constant * n(1e14), "photon energy at 1e14 Hz, J"),
-//!         (stefan_boltzmann_constant * n(16.0), "exitance at 2 K, W/m^2"),
-//!         (hubble_time_gyr_km_s_mpc / n(70.0), "Hubble time, Gyr"),
-//!         (critical_density_kg_m3_per_h2 * n(70.0) * n(70.0), "critical density, kg/m^3"),
-//!         (photon_density_h2_per_k4 * n(16.0) / (n(70.0) * n(70.0)), "photon density fraction at 2 K"),
-//!         (neutrino_density_per_photon_density * n(3.0), "neutrino-to-photon ratio"),
-//!         (arcminute_rad * n(2.0), "two arcminutes, rad"),
+//!         (n(SPEED_OF_LIGHT_M_S) / n(SPEED_OF_LIGHT_KM_S), "m per km"),
+//!         (n(SPEED_OF_LIGHT_KM_S) / n(70.0), "Hubble distance in Mpc"),
+//!         (n(GRAVITATIONAL_CONSTANT) / n(4.0), "acceleration at 2 m from 1 kg, m/s^2"),
+//!         (n(2.0) * n(ASTRONOMICAL_UNIT_M), "two au, m"),
+//!         (n(MEGAPARSEC_M) / n(PARSEC_M), "parsecs per Mpc"),
+//!         (n(MEGAPARSEC_M) / n(SPEED_OF_LIGHT_M_S), "light crossing time, s"),
+//!         (n(GIGAYEAR_S) / n(JULIAN_YEAR_S), "years per Gyr"),
+//!         (n(GIGAYEAR_S) * n(SPEED_OF_LIGHT_M_S), "one light-Gyr, m"),
+//!         (n(BOLTZMANN_CONSTANT) * n(300.0), "thermal energy, J"),
+//!         (n(PLANCK_CONSTANT) * n(1e14), "photon energy at 1e14 Hz, J"),
+//!         (n(STEFAN_BOLTZMANN_CONSTANT) * n(16.0), "exitance at 2 K, W/m^2"),
+//!         (n(HUBBLE_TIME_GYR_KM_S_MPC) / n(70.0), "Hubble time, Gyr"),
+//!         (n(CRITICAL_DENSITY_KG_M3_PER_H2) * n(70.0) * n(70.0), "critical density, kg/m^3"),
+//!         (n(PHOTON_DENSITY_H2_PER_K4) * n(16.0) / (n(70.0) * n(70.0)), "photon density fraction at 2 K"),
+//!         (n(NEUTRINO_DENSITY_PER_PHOTON_DENSITY) * n(3.0), "neutrino-to-photon ratio"),
+//!         (n(ARCMINUTE_RAD) * n(2.0), "two arcminutes, rad"),
 //!     ] { assert!(value > T::ZERO && value.is_finite()); }
 //! }
 //! check::<f32>();

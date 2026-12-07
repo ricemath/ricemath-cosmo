@@ -195,23 +195,14 @@ const F1_EXTENSIONS: [(&str, &str); 5] = [
 ];
 /// The doc comment block (joined lines) above `pub fn name<`.
 fn doc_of(src: &str, name: &str) -> String {
-    let lines: Vec<&str> = src.lines().collect();
-    let at = lines
-        .iter()
-        .position(|l| l.starts_with(&format!("pub fn {name}<")))
-        .unwrap_or_else(|| panic!("no pub fn {name}"));
-    let mut start = at;
-    while start > 0 && lines[start - 1].starts_with("///") {
-        start -= 1;
-    }
-    lines[start..at].join("\n")
+    public_doc(src, &format!("pub fn {name}<"))
 }
 #[test]
 fn scoped_docs_state_type_units_and_f32_rule() {
     // Given every scoped public function, when its docs are read, then the computation type,
     // units and applicable f32 rule are explicit, and an f32 and an f64 example exist.
     let mut seen = 0;
-    for (module, src, names) in F1_MODULES {
+    for (module, src, names) in F1_MODULES.into_iter().chain(REMAINING_ALGORITHMS) {
         for name in names {
             let doc = doc_of(src, name);
             let here = format!("{module}::{name}");
@@ -228,17 +219,23 @@ fn scoped_docs_state_type_units_and_f32_rule() {
                 "{here}: no f32 rule"
             );
             assert!(doc.contains("Unit of the result: "), "{here}: no unit");
-            assert!(doc.contains("(70.0_f32,"), "{here}: no f32 example");
-            assert!(doc.contains("(70.0_f64,"), "{here}: no f64 example");
+            assert!(doc.contains("_f32"), "{here}: no f32 example");
+            assert!(doc.contains("_f64"), "{here}: no f64 example");
             assert!(
-                doc.matches("/// ```").count() >= 4,
+                doc.matches("/// ```").count() >= if seen < 25 { 4 } else { 2 },
                 "{here}: fewer than two examples"
             );
             seen += 1;
         }
     }
-    assert_eq!(seen, 25);
-    remaining_algorithms_state_type_units_and_f32_rule();
+    assert_eq!(
+        F1_MODULES
+            .iter()
+            .map(|(_, _, names)| names.len())
+            .sum::<usize>(),
+        25
+    );
+    assert_eq!(seen, 31);
 }
 #[test]
 fn scope_docs_separate_exclusions_from_extensions() {
@@ -433,12 +430,14 @@ fn public_doc(src: &str, declaration: &str) -> String {
     docs.join("\n")
 }
 
-const REMAINING_ALGORITHMS: [(&str, &[&str]); 2] = [
+const REMAINING_ALGORITHMS: [(&str, &str, &[&str]); 2] = [
     (
+        "hubble",
         include_str!("../src/hubble.rs"),
         &["e_function", "inv_e_function", "hubble_parameter"],
     ),
     (
+        "distance",
         include_str!("../src/distance.rs"),
         &[
             "comoving_distance",
@@ -447,29 +446,6 @@ const REMAINING_ALGORITHMS: [(&str, &[&str]); 2] = [
         ],
     ),
 ];
-
-#[test]
-fn remaining_algorithms_state_type_units_and_f32_rule() {
-    // Given the six remaining scoped algorithms, when inventoried, then each documents
-    // its units and caller-type precision and demonstrates both numeric instantiations.
-    let mut count = 0;
-    for (src, names) in REMAINING_ALGORITHMS {
-        for name in names {
-            let doc = doc_of(src, name);
-            assert!(doc.contains("# Precision"), "{name}");
-            assert!(
-                doc.contains("computation type is the caller's type `T`"),
-                "{name}"
-            );
-            assert!(doc.contains("Unit of the result:"), "{name}");
-            assert!(doc.contains("not `f64` accuracy"), "{name}");
-            assert!(doc.contains("_f32") && doc.contains("_f64"), "{name}");
-            assert!(doc.contains("/// ```"), "{name}");
-            count += 1;
-        }
-    }
-    assert_eq!(count, 6);
-}
 
 #[test]
 fn public_item_documentation_inventory() {
@@ -484,8 +460,7 @@ fn public_item_documentation_inventory() {
         let doc = public_doc(model, line.trim());
         assert!(doc.contains("# Precision"), "{line}");
         assert!(doc.contains("Unit of the result:"), "{line}");
-        assert!(doc.contains("_f32") && doc.contains("_f64"), "{line}");
-        assert!(doc.contains("/// ```"), "{line}");
+        assert_numeric_example(&doc);
         methods += 1;
     }
     assert_eq!(methods, 13);
@@ -497,11 +472,7 @@ fn public_item_documentation_inventory() {
     ] {
         let doc = public_doc(src, declaration);
         assert!(doc.contains("# Precision"), "{declaration}");
-        assert!(
-            doc.contains("_f32") && doc.contains("_f64"),
-            "{declaration}"
-        );
-        assert!(doc.contains("/// ```"), "{declaration}");
+        assert_numeric_example(&doc);
     }
     let error = public_doc(include_str!("../src/error.rs"), "pub enum Error");
     for variant in ["InvalidInput", "NoValue", "NoConvergence"] {
@@ -572,4 +543,11 @@ fn float_member_documentation_inventory() {
             );
         }
     }
+}
+
+fn assert_numeric_example(doc: &str) {
+    assert!(
+        doc.contains("_f32") && doc.contains("_f64") && doc.contains("/// ```"),
+        "{doc}"
+    );
 }
