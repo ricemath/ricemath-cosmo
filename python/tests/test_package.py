@@ -56,6 +56,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
     assert str(Path("target") / "release") in result.stderr
+    assert str(Path("pyrmcosmo") / "_lib") in result.stderr
 
 
 def test_models_and_errors() -> None:

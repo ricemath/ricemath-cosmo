@@ -3,9 +3,31 @@
 ## Status
 
 Parts 1 to 4 of the Python binding are done: the package, every function, the replay of the fixtures
-and the thread test, this document and its example. The package is not published and has no wheel.
-The pyo3 package is also done: the compiled API, typed errors, buffer batches, fixture replay,
-wheel checks and overhead benchmark. Neither package is published.
+and the thread test, this document and its example. The package imports as `pyrmcosmo` and is built
+as platform wheels `pyrmcosmo` with the C library inside (owner decision 2026-12-07); it is not
+published yet. The pyo3 package is also done: the compiled API, typed errors, buffer batches,
+fixture replay, wheel checks and overhead benchmark. Neither package is published.
+
+## Install
+
+```sh
+pip install pyrmcosmo
+```
+
+```python
+import pyrmcosmo
+```
+
+The wheel is a platform wheel (`py3-none-<platform>`): it holds the C library in `pyrmcosmo/_lib/`
+and has no runtime dependency. To build it from the checkout (needs cargo, setuptools and wheel):
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels python
+```
+
+`python/setup.py` runs `cargo build --release --locked -p ricemath-cosmo-capi` and honours
+`CARGO_BUILD_TARGET`. `.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows
+with cibuildwheel and keeps them as an artifact; it publishes nothing.
 
 ## Why ctypes
 
@@ -22,9 +44,10 @@ cargo build --release -p ricemath-cosmo-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package loads `target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS, `.dll` on Windows) of
-the repository. To use another file, set `RICEMATH_COSMO_LIB=<path>`. If the library cannot be
-loaded, `LibraryNotFoundError` is raised.
+The package loads, in this order, `RICEMATH_COSMO_LIB=<path>` when it is set (then only that file),
+the library in `_lib/` next to `_native.py` (installed wheel), and
+`target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS, `.dll` on Windows) of the
+repository. If the library cannot be loaded, `LibraryNotFoundError` is raised and names all three.
 
 ## API
 
