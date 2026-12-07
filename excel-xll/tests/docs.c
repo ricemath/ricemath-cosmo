@@ -5,8 +5,8 @@
 #include <stdio.h>
 #include <string.h>
 #ifndef RICEMATH_XLL_TEST_REPLAY_C
-#define XLL_DOCS_SOURCE(file) #file // NOLINT(bugprone-suspicious-include): rows and invoke come from the replay source.
-#include XLL_DOCS_SOURCE(replay.c)
+#define XLL_DOCS_SOURCE(file) #file
+#include XLL_DOCS_SOURCE(replay.c) /* rows and invoke come from the replay source */
 #endif
 static int docs_example(HMODULE dll, char output[4][256])
 {
