@@ -791,7 +791,7 @@ fn boundary_rows(precision: &str) -> Vec<Vec<&'static str>> {
         .filter(|r| r[0] == "boundary" && r[1] == precision)
         .collect()
 }
-/// The model column: kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa.
+/// The model column: `kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa`.
 fn boundary_model<T: Float>(text: &str) -> Cosmology<T> {
     let f: Vec<&str> = text.split(',').collect();
     let v = |i: usize| T::from_f64(f[i].parse::<f64>().unwrap());
@@ -814,7 +814,7 @@ enum Outcome {
     NoValue,
     Inf,
 }
-/// Replay one boundary row: a value within k eps scale of O, the stated NoValue, or an
+/// Replay one boundary row: a value within k eps scale of O, the stated `NoValue`, or an
 /// infinite infallible result.
 fn replay_boundary<T: Float>(r: &[&str]) -> Outcome {
     let c = boundary_model::<T>(r[3]);
@@ -881,7 +881,7 @@ fn boundary_artifact_has_neighbors_for_each_statement() {
 /// (type, statement, function, z). The test asserts that each one still fails, so a fix
 /// must remove its entry; every other row must pass.
 /// Found by this artifact: D3.12 relative error of age (about 1.5e-12) and particle horizon
-/// (about 6e-10) at extreme z in f64; D3.19 and D3.20 NoConvergence on convergent pure
+/// (about 6e-10) at extreme z in f64; D3.19 and D3.20 `NoConvergence` on convergent pure
 /// dark-energy tails (w = -0.9 age, w = -0.3 horizon); D3.24 f32 premature E overflow.
 const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[
     ("f64", "D3.12", "age", "1e+30"),
@@ -955,14 +955,13 @@ fn precision_extremes_f32_overflow_where_f64_succeeds() {
             assert!(replay.is_err(), "open finding now passes: {r:?}");
             continue;
         }
-        match replay.unwrap() {
-            Outcome::Value => values += 1,
-            _ => {
-                overflow += 1;
-                let c = boundary_model::<f64>(r[3]);
-                let y = call(r[4], &c, common::num(r[5]), 0.0, 0.0).unwrap();
-                assert!(y.is_finite() && y > f64::from(f32::MAX), "{r:?}: {y}");
-            }
+        if replay.unwrap() == Outcome::Value {
+            values += 1;
+        } else {
+            overflow += 1;
+            let c = boundary_model::<f64>(r[3]);
+            let y = call(r[4], &c, common::num(r[5]), 0.0, 0.0).unwrap();
+            assert!(y.is_finite() && y > f64::from(f32::MAX), "{r:?}: {y}");
         }
     }
     assert!(overflow >= 3 && values >= 3, "{overflow} {values}");
