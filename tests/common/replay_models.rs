@@ -4,11 +4,8 @@ use core::cmp::Ordering;
 
 use ricemath_cosmo::{Cosmology, Error, Float};
 
-use super::check::{Report, eps, finish, within};
 use super::fail::note;
-use super::models::fld;
-use super::num::num;
-use super::table::Table;
+use super::{Report, Table, eps, finish, fld, num, within};
 
 /// `a == b` for `f64`, with the semantics of `==` (so `0.0` equals `-0.0`, NaN equals nothing).
 fn exact(a: f64, b: f64) -> bool {

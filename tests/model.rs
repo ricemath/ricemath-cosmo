@@ -18,6 +18,11 @@ mod common {
     #[path = "../common/table.rs"]
     mod table;
 
+    use check::{Report, eps, finish, within};
+    use models::fld;
+    use num::num;
+    use table::Table;
+
     pub(crate) use models::{build, models};
     pub(crate) use replay_models::replay_models;
 }
