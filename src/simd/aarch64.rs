@@ -226,4 +226,48 @@ mod tests {
 
     compare!(double_matches_scalar, double, f64);
     compare!(single_matches_scalar, single, f32);
+
+    #[test]
+    fn rest_bounds() {
+        let mut v = [1.0, 2.0, 3.0];
+        assert_eq!(super::rest(&v, 1), &[2.0, 3.0]);
+        assert_eq!((super::rest(&v, 3).len(), super::rest(&v, 4).len()), (0, 0));
+        assert_eq!(super::rest_mut(&mut v, 2), &mut [3.0]);
+        assert_eq!(super::rest_mut(&mut v, 5).len(), 0);
+    }
+
+    #[test]
+    fn next_is_xorshift_13_7_17() {
+        // Exact 64-bit integer arithmetic of the shift triple (13, 7, 17) from the seed 1;
+        // the first value is 1 ^ 1 << 13 = 8193, then 8193 ^ 64 = 8257, then 8257 ^ 8257 << 17.
+        let mut s = 1_u64;
+        let got = [next(&mut s), next(&mut s), next(&mut s)];
+        assert_eq!(
+            got,
+            [0x4082_2041, 0x1000_4106_0C01_1441, 0x9B1E_842F_6E86_2629]
+        );
+        assert_eq!(s, got[2]);
+    }
+
+    #[test]
+    fn inputs_shape() {
+        let v = inputs(64);
+        assert_eq!(v.len(), 64);
+        assert_eq!(inputs(0).len(), 0);
+        assert_eq!(bits(&v[..2]), [0, 0x8000_0000_0000_0000]);
+        assert_eq!(v[9].to_bits(), f64::MAX.to_bits());
+        for &x in &v[10..] {
+            assert!(x.is_finite() && x.is_sign_positive() && x < 1e6, "{x:e}");
+        }
+    }
+
+    #[test]
+    fn bits_maps_nan_to_max() {
+        let got = bits(&[1.0_f64, 2.0, f64::NAN]);
+        assert_eq!(
+            got,
+            [0x3FF0_0000_0000_0000, 0x4000_0000_0000_0000, u64::MAX]
+        );
+        assert_eq!(bits(&[-0.0_f32]), [0x8000_0000_0000_0000]);
+    }
 }
