@@ -193,16 +193,25 @@ fn scoped_docs_state_type_units_and_f32_rule() {
         for name in names {
             let doc = doc_of(src, name);
             let here = format!("{module}::{name}");
-            assert!(doc.contains("/// # Precision"), "{here}: no Precision section");
+            assert!(
+                doc.contains("/// # Precision"),
+                "{here}: no Precision section"
+            );
             assert!(
                 doc.contains("computation type is the caller's type `T`"),
                 "{here}: no computation type"
             );
-            assert!(doc.contains("`f32`") && doc.contains("`f64`"), "{here}: no f32 rule");
+            assert!(
+                doc.contains("`f32`") && doc.contains("`f64`"),
+                "{here}: no f32 rule"
+            );
             assert!(doc.contains("Unit of the result: "), "{here}: no unit");
             assert!(doc.contains("(70.0_f32,"), "{here}: no f32 example");
             assert!(doc.contains("(70.0_f64,"), "{here}: no f64 example");
-            assert!(doc.matches("/// ```").count() >= 4, "{here}: fewer than two examples");
+            assert!(
+                doc.matches("/// ```").count() >= 4,
+                "{here}: fewer than two examples"
+            );
             seen += 1;
         }
     }
