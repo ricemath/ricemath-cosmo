@@ -20,7 +20,6 @@ import "C"
 
 import (
 	"fmt"
-	"unsafe"
 
 	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
 )
@@ -45,7 +44,7 @@ func params(c *model) C.rm_cosmo_params {
 }
 
 // Each call owns its detail; the C library keeps no thread-local error state.
-func evaluate(p C.rm_cosmo_params, z1, z2 float64, n C.int, f unsafe.Pointer) (float64, error) {
+func evaluate(p C.rm_cosmo_params, z1, z2 float64, n C.int, f *[0]byte) (float64, error) {
 	var out C.double
 	var detail C.rm_cosmo_error_detail
 	// The callback is a C symbol; call casts it back to its original signature.
@@ -66,7 +65,7 @@ func evaluate(p C.rm_cosmo_params, z1, z2 float64, n C.int, f unsafe.Pointer) (f
 	}
 }
 
-func one(c *model, z float64, f unsafe.Pointer) (float64, error) {
+func one(c *model, z float64, f *[0]byte) (float64, error) {
 	return evaluate(params(c), z, 0, 1, f)
 }
 

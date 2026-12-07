@@ -159,19 +159,19 @@ func wantInvalidValue(t *testing.T, what string, err error) {
 func TestForwardRoundTripsAndInputRules(t *testing.T) {
 	for i, c := range inverseModels(t) {
 		for _, z := range []float64{1e-6, 0.3, 2.5, 50} {
-			v, _ := ComovingDistance(&c, z)
-			zr, err := RedshiftAtComovingDistance(&c, v)
-			back, _ := ComovingDistance(&c, zr)
-			if err != nil || math.Abs(back-v) > 64*0x1p-52*v {
+			v, errV := ComovingDistance(&c, z)
+			zr, errZ := RedshiftAtComovingDistance(&c, v)
+			back, errB := ComovingDistance(&c, zr)
+			if err := errors.Join(errV, errZ, errB); err != nil || math.Abs(back-v) > 64*0x1p-52*v {
 				t.Errorf("model %d comoving z=%g: %g %v", i, z, back, err)
 			}
-			d, _ := LuminosityDistance(&c, z)
-			zr, err = RedshiftAtLuminosityDistance(&c, d)
-			back, _ = LuminosityDistance(&c, zr)
-			if err != nil || math.Abs(back-d) > 64*0x1p-52*d {
+			d, errD := LuminosityDistance(&c, z)
+			zr, errZ = RedshiftAtLuminosityDistance(&c, d)
+			back, errB = LuminosityDistance(&c, zr)
+			if err := errors.Join(errD, errZ, errB); err != nil || math.Abs(back-d) > 64*0x1p-52*d {
 				t.Errorf("model %d luminosity z=%g: %g %v", i, z, back, err)
 			}
-			zr, err = RedshiftAtDistanceModulus(&c, 5*math.Log10(d)+25)
+			zr, err := RedshiftAtDistanceModulus(&c, 5*math.Log10(d)+25)
 			if err != nil || math.Abs(zr-z) > 1e-11*z {
 				t.Errorf("model %d modulus z=%g: %g %v", i, z, zr, err)
 			}
@@ -191,7 +191,10 @@ func TestForwardRoundTripsAndInputRules(t *testing.T) {
 
 func TestEndpointsAndInputRules(t *testing.T) {
 	for i, c := range inverseModels(t) {
-		t0, _ := Age(&c, 0)
+		t0, err := Age(&c, 0)
+		if err != nil {
+			t.Fatalf("model %d age today: %v", i, err)
+		}
 		if z, err := RedshiftAtLookbackTime(&c, 0); z != 0 || err != nil {
 			t.Errorf("model %d lookback 0: %g %v", i, z, err)
 		}
@@ -264,7 +267,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	ported := map[string]bool{}
 	for _, entry := range goFunctions {
-		name := entry[0].(string)
+		name, isName := entry[0].(string)
+		if !isName {
+			t.Fatalf("Go entry %v has no function name", entry)
+		}
 		ported[name] = true
 		if !rust[name] {
 			t.Errorf("Go entry %s is not a Rust function of src/lib.rs", name)

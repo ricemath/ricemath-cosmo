@@ -59,8 +59,8 @@ func TestDistanceSmallRedshiftKeepsRelativeAccuracy(t *testing.T) {
 	}
 	dh := SpeedOfLightKMS / 70
 	for _, z := range []float64{1e-12, 1e-10, 1e-8} {
-		d, err := ComovingDistance(&c, z)
-		if err != nil || !(math.Abs(d/(dh*z)-1) <= 2*z) {
+		d, errD := ComovingDistance(&c, z)
+		if errD != nil || !(math.Abs(d/(dh*z)-1) <= 2*z) {
 			t.Errorf("z=%g: %g %v", z, d, err)
 		}
 	}
