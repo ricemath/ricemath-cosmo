@@ -523,29 +523,7 @@ fn public_item_documentation_inventory() {
     physical_constant_documentation_inventory();
     let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
     assert!(version.contains("# Examples") && version.contains("assert!"));
-    let float = public_doc(include_str!("../src/float.rs"), "pub trait Float:");
-    let members = include_str!("../src/float.rs")
-        .split("pub trait Float:")
-        .nth(1)
-        .unwrap()
-        .split("macro_rules! impl_float")
-        .next()
-        .unwrap();
-    for line in members.lines().map(str::trim) {
-        if line.starts_with("const ") || line.starts_with("fn ") {
-            let name = line
-                .split_whitespace()
-                .nth(1)
-                .unwrap()
-                .split([':', '('])
-                .next()
-                .unwrap();
-            assert!(
-                float.contains(&format!("T::{name}")),
-                "Float::{name} example"
-            );
-        }
-    }
+    float_member_documentation_inventory();
 }
 
 fn physical_constant_documentation_inventory() {
@@ -573,4 +551,30 @@ fn physical_constant_documentation_inventory() {
         count += 1;
     }
     assert_eq!(count, 16);
+}
+
+fn float_member_documentation_inventory() {
+    let float = public_doc(include_str!("../src/float.rs"), "pub trait Float:");
+    let members = include_str!("../src/float.rs")
+        .split("pub trait Float:")
+        .nth(1)
+        .unwrap()
+        .split("macro_rules! impl_float")
+        .next()
+        .unwrap();
+    for line in members.lines().map(str::trim) {
+        if line.starts_with("const ") || line.starts_with("fn ") {
+            let name = line
+                .split_whitespace()
+                .nth(1)
+                .unwrap()
+                .split([':', '('])
+                .next()
+                .unwrap();
+            assert!(
+                float.contains(&format!("T::{name}")),
+                "Float::{name} example"
+            );
+        }
+    }
 }
