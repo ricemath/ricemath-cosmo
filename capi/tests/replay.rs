@@ -862,3 +862,18 @@ fn ordinary_public_errors_then_success() -> Checked<()> {
     public_errors::<f64>(include_str!("../../tests/fixtures/models.tsv"))?;
     public_errors::<f32>(include_str!("../../tests/fixtures/models_f32.tsv"))
 }
+
+#[test]
+fn find_f32_exhaustion() -> Checked<()> {
+    for power in [-40.0, -30.0, -20.0, -10.0, 10.0, 20.0, 30.0, 38.0] {
+        let p = RmCosmoParams { h0: 70.0_f32, om0: 10.0_f32.powf(power), ode0: 0.7,
+            t_cmb0: 0.0, n_eff: 0.0, w0: 0.0, wa: 0.0, kind: 1, dark_energy: 0 };
+        let c = build(&p).map_err(|e| e.to_string())?;
+        for name in ["age", "particle_horizon", "growth_factor"] {
+            let mut out = 0.0;
+            let (core, status) = f32::fresh_dispatch(name, &c, &p, [0.0; 3], &mut out)?;
+            if rm_cosmo_error_kind(status) == 3 { return Err(format!("witness {power} {name} {core:?}")); }
+        }
+    }
+    Err("no witness".to_string())
+}
