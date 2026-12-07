@@ -1,4 +1,5 @@
 //! Distance inverse fixture replays and forward round trips (routes O, X and P).
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::Error;

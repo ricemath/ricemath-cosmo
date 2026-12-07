@@ -1,5 +1,9 @@
 //! Batch lanes preserve the scalar functions' values and errors.
 
+#[expect(
+    dead_code,
+    reason = "shared fixture helpers are used by separate test modules"
+)]
 mod common;
 
 use ricemath_cosmo::batch::{

@@ -1,6 +1,7 @@
 //! Density parameters, critical density and dark energy evolution against every fixture row
 //! (routes O, X and P; see `tests/common/mod.rs`).
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::DarkEnergy;
