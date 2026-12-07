@@ -513,30 +513,7 @@ fn bad_z_rejected<T: Float>(c: &Cosmology<T>) {
     let zero = T::from_f64(0.0);
     let one = T::from_f64(1.0);
     for b in bad_values::<T>() {
-        for name in [
-            "e_function",
-            "inv_e_function",
-            "hubble_parameter",
-            "omega_matter",
-            "omega_dark_energy",
-            "omega_curvature",
-            "critical_density",
-            "dark_energy_density_scale",
-            "dark_energy_w",
-            "growth_factor",
-            "comoving_distance",
-            "luminosity_distance",
-            "angular_diameter_distance",
-            "transverse_comoving_distance",
-            "particle_horizon",
-            "lookback_time",
-            "age",
-            "distance_modulus",
-            "proper_kpc_per_arcmin",
-            "comoving_kpc_per_arcmin",
-            "comoving_volume",
-            "differential_comoving_volume",
-        ] {
+        for name in "e_function inv_e_function hubble_parameter omega_matter omega_dark_energy omega_curvature critical_density dark_energy_density_scale dark_energy_w growth_factor comoving_distance luminosity_distance angular_diameter_distance transverse_comoving_distance particle_horizon lookback_time age distance_modulus proper_kpc_per_arcmin comoving_kpc_per_arcmin comoving_volume differential_comoving_volume".split(' ') {
             if name == "growth_factor" && !c.is_flat() {
                 continue;
             }
