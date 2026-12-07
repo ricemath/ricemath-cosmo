@@ -506,5 +506,5 @@ fn public_item_documentation_inventory() {
         }
     }
     let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
-    assert!(version.contains("# Examples") && version.contains("assert!"));
+    assert!(version.contains("# Examples") && version.contains("assert_eq!"));
 }

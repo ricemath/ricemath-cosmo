@@ -89,7 +89,7 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 ///
 /// # Precision
 /// The computation type is the caller's type `T`: `f32` gives `f32` precision,
-/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
+/// not `f64` accuracy, without widening.
 /// Unit of the result: Mpc.
 ///
 /// # Examples
@@ -135,7 +135,7 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Precision
 /// The computation type is the caller's type `T`: `f32` gives `f32` precision,
-/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
+/// not `f64` accuracy, without widening.
 /// Unit of the result: Mpc.
 ///
 /// # Examples
@@ -183,7 +183,7 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ///
 /// # Precision
 /// The computation type is the caller's type `T`: `f32` gives `f32` precision,
-/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
+/// not `f64` accuracy, without widening.
 /// Unit of the result: Mpc.
 ///
 /// # Examples
