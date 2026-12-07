@@ -71,6 +71,34 @@ def test_threads_equal_serial() -> None:
     assert elapsed < 20, f"thread run took {elapsed:.3f} s (limit 20 s)"
 
 
+def test_public_errors_threads() -> None:
+    """Given the three public error kinds on 8 threads, then each call keeps its own error."""
+    flat = rc.Cosmology.flat(70.0, 0.3)
+    huge = rc.Cosmology.curved(70.0, 1.7976931348623157e308, 0.7)
+    calls = (
+        (1, "z", lambda: rc.luminosity_distance(flat, -1.0)),
+        (2, "-", lambda: rc.distance_modulus(flat, 0.0)),
+        (3, "-", lambda: rc.age(huge, 0.0)),
+    )
+
+    def run(index: int) -> tuple[int, str]:
+        status, name, call = calls[index % 3]
+        try:
+            call()
+        except rc.CosmoError as error:
+            check_error(error, status, name)
+            return (error.status, type(error).__name__)
+        message = "call must fail"
+        raise AssertionError(message)
+
+    indexes = list(range(240))
+    serial = [run(i) for i in indexes]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        assert list(pool.map(run, indexes)) == serial
+    assert {item[0] for item in serial} == {1, 2, 3}
+    assert rc.luminosity_distance(flat, 1.0) > 0
+
+
 def test_code_decodes_on_another_thread() -> None:
     """Given a code from a worker thread, when another thread decodes it, then it is the same."""
     model: Any = rc.Cosmology.flat(70.0, 0.3)
