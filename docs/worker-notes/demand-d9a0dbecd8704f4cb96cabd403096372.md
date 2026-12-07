@@ -9,3 +9,4 @@ curved monotonic regimes). Tests only; keep property_matrix and equivalent_forms
 - Gate: fmt and clippy fixed by hand (rustfmt not runnable here); age targets reordered ascending so z falls; rerunning gate.
 - 2026-12-07T07:06:42Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-d9a0dbecd8704f4cb96cabd403096372.md, tests/sverif.rs.
 - 2026-12-07T07:07:42Z launcher: no commit for 60 s; 301 s elapsed. Files changed so far: docs/worker-notes/demand-d9a0dbecd8704f4cb96cabd403096372.md, tests/sverif.rs.
+- 2026-12-07T07:08:42Z launcher: no commit for 60 s; 361 s elapsed. Files changed so far: docs/worker-notes/demand-d9a0dbecd8704f4cb96cabd403096372.md, tests/sverif.rs.
