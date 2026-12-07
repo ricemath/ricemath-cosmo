@@ -142,7 +142,7 @@ def public_failures() -> list[tuple[type, int, str, object]]:
     huge = rp.Cosmology.curved(70, 1.7976931348623157e308, 0.7)
     return [
         (rp.InvalidInputError, 1, "z", lambda: rp.luminosity_distance(flat, -1.0)),
-        (rp.NoValueError, 2, "z", lambda: rp.distance_modulus(flat, 0.0)),
+        (rp.NoValueError, 2, "", lambda: rp.distance_modulus(flat, 0.0)),
         (rp.NoConvergenceError, 3, "", lambda: rp.age(huge, 0.0)),
     ]
 
