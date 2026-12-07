@@ -10,6 +10,7 @@ use pyo3::wrap_pyfunction;
 
 /// Register every public name.
 #[pymodule]
+#[pyo3(name = "_native_pyo3")]
 fn ricemath_cosmo_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", ricemath_cosmo::VERSION)?;
     errors::register(m)?;

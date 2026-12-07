@@ -1,7 +1,8 @@
 name: wheels
 
-# Builds the pyrmcosmo platform wheels (C library inside) and keeps them as an artifact.
-# No publish step and no secret: an upload to PyPI is a separate owner decision.
+# Builds the pyrmcosmo abi3 wheels with maturin: the compiled module pyrmcosmo._native_pyo3
+# and the ctypes layer as fallback. No publish step and no secret: an upload to PyPI is a
+# separate owner decision.
 on:
   push:
     tags: ["v*"]
@@ -12,51 +13,49 @@ permissions:
 
 jobs:
   wheels:
-    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    name: wheels ${{ matrix.os }} ${{ matrix.target }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-24.04
-            archs: x86_64
+            target: x86_64
           - os: ubuntu-24.04-arm
-            archs: aarch64
+            target: aarch64
           - os: macos-13
-            archs: x86_64
+            target: x86_64
           - os: macos-14
-            archs: arm64
+            target: aarch64
           - os: windows-2022
-            archs: AMD64
+            target: x64
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: auto
+          args: --release --locked --out ../wheelhouse
       - name: Reference results for the replay test
         shell: bash
         run: |
           mkdir -p target/python
           cargo run --locked --quiet -p ricemath-cosmo-wasm --example fixture_results > target/python/fixture_results.tsv
-      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
-        with:
-          package-dir: python
-          output-dir: wheelhouse
+      - name: Install the wheel and replay through the compiled module
+        shell: bash
         env:
-          CIBW_ARCHS: ${{ matrix.archs }}
-          # One py3-none-<platform> wheel per platform: build with one CPython only.
-          CIBW_BUILD: "cp312-*"
-          CIBW_BUILD_FRONTEND: "pip"
-          CIBW_BEFORE_ALL_LINUX: >-
-            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR=/tmp/cargo-target'
-          CIBW_BEFORE_ALL_MACOS: rustup target add x86_64-apple-darwin aarch64-apple-darwin
-          CIBW_BEFORE_ALL_WINDOWS: rustup target add x86_64-pc-windows-msvc
-          CIBW_TEST_REQUIRES: pytest
-          # The replay test runs against the installed wheel; RICEMATH_COSMO_LIB is never set here.
-          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
-          CIBW_TEST_ENVIRONMENT: >-
-            RICEMATH_COSMO_TRANSCRIPT={project}/target/python/fixture_results.tsv
-          CIBW_TEST_ENVIRONMENT_LINUX: >-
-            RICEMATH_COSMO_TRANSCRIPT=/project/target/python/fixture_results.tsv
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+          RICEMATH_COSMO_TRANSCRIPT: ${{ github.workspace }}/target/python/fixture_results.tsv
+        run: |
+          python -m pip install pytest
+          python -m pip install --no-deps --no-index --find-links wheelhouse pyrmcosmo
+          cd "$RUNNER_TEMP"
+          python -c 'import pyrmcosmo; assert pyrmcosmo.Cosmology.__module__ == "pyrmcosmo._native_pyo3"'
+          python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/pyo3/tests/test_replay.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmcosmo-wheels-${{ matrix.os }}-${{ matrix.archs }}
+          name: pyrmcosmo-wheels-${{ matrix.os }}-${{ matrix.target }}
           path: wheelhouse/*.whl
