@@ -22,7 +22,7 @@ def test_public_stub() -> None:
     root = Path(__file__).resolve().parents[2]
     tree = ast.parse((root / "python/pyrmcosmo/__init__.pyi").read_text())
     definitions = {node.name: node for node in tree.body if hasattr(node, "name")}
-    for name in rc.__all__:
+    for name in vars(rc)["__all__"]:
         if name != "__version__":
             assert name in definitions
             if inspect.isfunction(getattr(rc, name)):

@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 
 __version__: str
-__all__: list[str]
 
 class LibraryNotFoundError(OSError): ...
 
