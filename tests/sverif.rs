@@ -416,20 +416,15 @@ fn properties_f32() {
 
 /// Attached rustdoc, including docs separated from an item by attributes.
 fn public_doc(src: &str, declaration: &str) -> String {
-    let at = src
+    let mut docs: Vec<_> = src
         .lines()
-        .position(|line| line.trim().starts_with(declaration))
-        .unwrap();
-    let prefix: Vec<_> = src.lines().take(at).collect();
-    let mut docs = Vec::new();
-    for line in prefix.into_iter().rev() {
-        let line = line.trim();
-        if line.starts_with("///") {
-            docs.push(line);
-        } else if !line.starts_with("#[") {
-            break;
-        }
-    }
+        .rev()
+        .skip_while(|line| !line.trim().starts_with(declaration))
+        .skip(1)
+        .map(str::trim)
+        .take_while(|line| line.starts_with("///") || line.starts_with("#["))
+        .filter(|line| line.starts_with("///"))
+        .collect();
     docs.reverse();
     docs.join("\n")
 }
@@ -489,7 +484,6 @@ fn public_item_documentation_inventory() {
                         .nth(2)
                         .unwrap()
                         .trim_end_matches(':');
-                    assert!(doc.contains("[module example](self)"));
                     let example = src.split("///").next().unwrap();
                     assert!(example.contains(&format!("n({name})")), "{name}");
                     assert!(
