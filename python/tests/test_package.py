@@ -11,8 +11,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
 from pathlib import Path
 
-import pytest
 import pyrmcosmo as rc
+import pytest
 from pyrmcosmo._errors import check
 from pyrmcosmo._native import LIB, PARAMS, ErrorDetail
 

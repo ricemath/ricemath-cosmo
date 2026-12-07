@@ -6,8 +6,8 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
-import pytest
 import pyrmcosmo as rc
+import pytest
 import ricemath_cosmo_pyo3 as rp
 
 FUNCTIONS = (

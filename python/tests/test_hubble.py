@@ -2,8 +2,8 @@
 
 import struct
 
-import pytest
 import pyrmcosmo as rc
+import pytest
 
 
 def test_exact_hubble() -> None:

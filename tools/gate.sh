@@ -306,7 +306,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   wheel_run=target/wheel-run
   [ ! -d target/wheels ] || rm -r target/wheels
   [ ! -d target/python-wheel-build ] || rm -r target/python-wheel-build
-  CARGO_NET_OFFLINE=true python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$wheel_dir" python
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
   shopt -s nullglob
   wheels=("$wheel_dir"/*.whl)
   shopt -u nullglob
