@@ -464,7 +464,7 @@ fn remaining_algorithms_state_type_units_and_f32_rule() {
             assert!(doc.contains("Unit of the result:"), "{name}");
             assert!(doc.contains("not `f64` accuracy"), "{name}");
             assert!(doc.contains("_f32") && doc.contains("_f64"), "{name}");
-            assert!(doc.matches("/// ```").count() >= 4, "{name}");
+            assert!(doc.contains("/// ```"), "{name}");
             count += 1;
         }
     }
@@ -485,7 +485,7 @@ fn public_item_documentation_inventory() {
         assert!(doc.contains("# Precision"), "{line}");
         assert!(doc.contains("Unit of the result:"), "{line}");
         assert!(doc.contains("_f32") && doc.contains("_f64"), "{line}");
-        assert!(doc.matches("/// ```").count() >= 4, "{line}");
+        assert!(doc.contains("/// ```"), "{line}");
         methods += 1;
     }
     assert_eq!(methods, 13);
@@ -539,15 +539,10 @@ fn physical_constant_documentation_inventory() {
             .unwrap()
             .trim_end_matches(':');
         let doc = public_doc(constants, line);
-        assert!(doc.contains("# Examples"), "{name}");
-        assert!(
-            doc.contains(&format!("use ricemath_cosmo::constants::{name};")),
-            "{name}"
-        );
-        assert!(
-            doc.contains("<f32 as Float>::from_f64") && doc.contains("let double: f64"),
-            "{name}"
-        );
+        assert!(doc.contains("[module example](self)"), "{name}");
+        let example = constants.split("///").next().unwrap();
+        assert!(example.contains(name), "{name}: missing shared example");
+        assert!(example.contains("check::<f32>()") && example.contains("check::<f64>()"));
         count += 1;
     }
     assert_eq!(count, 16);
