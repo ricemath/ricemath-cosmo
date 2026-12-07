@@ -14,10 +14,10 @@ from dataclasses import astuple
 from time import perf_counter
 from typing import Any
 
-import ricemath_cosmo as rc
-from ricemath_cosmo._errors import check
-from ricemath_cosmo._model import params
-from ricemath_cosmo._native import FUNCTIONS, LIB
+import pyrmcosmo as rc
+from pyrmcosmo._errors import check
+from pyrmcosmo._model import params
+from pyrmcosmo._native import FUNCTIONS, LIB
 from test_replay import build_model, check_error, from_bits, transcript_path
 
 Outcome = tuple[object, ...]

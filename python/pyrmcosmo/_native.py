@@ -89,41 +89,61 @@ FUNCTIONS += [
 
 
 def load() -> ct.CDLL:
-    """Load the explicit path or the library built in the repository."""
-    filename = {"darwin": "libricemath_cosmo_capi.dylib", "win32": "ricemath_cosmo_capi.dll"}
-    fallback = (
-        Path(__file__).resolve().parents[2]
-        / "target/release"
-        / filename.get(
-            sys.platform,
-            "libricemath_cosmo_capi.so",
-        )
+    """Load the explicit path, the library of the installed wheel or the repository library.
+
+    An explicit ``RICEMATH_COSMO_LIB`` is the only location tried when it is set.
+    """
+    filename = {"darwin": "libricemath_cosmo_capi.dylib", "win32": "ricemath_cosmo_capi.dll"}.get(
+        sys.platform, "libricemath_cosmo_capi.so"
     )
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_COSMO_LIB")
-    try:
-        lib = ct.CDLL(configured if configured is not None else str(fallback))
-    except OSError as error:
-        message = f"Cannot load RICEMATH_COSMO_LIB={configured!r}; repository library: {fallback}"
-        raise LibraryNotFoundError(message) from error
-    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        for name, arguments in FUNCTIONS:
-            function = getattr(lib, "rm_cosmo_" + name + suffix)
-            output = VALUES[suffix] if name == "model" else scalar
-            function.argtypes = [
-                ct.POINTER(PARAMS[suffix]),
-                *([scalar] * (len(arguments) - 2)),
-                ct.POINTER(output),
-                ct.POINTER(ErrorDetail),
-            ]
-            function.restype = ct.c_int32
-    for name, arguments, result in (
+    if configured is not None:
+        candidates = [configured]
+    else:
+        candidates = [str(path) for path in (bundled, fallback) if path.is_file()]
+    lib = None
+    errors = []
+    for candidate in candidates:
+        try:
+            lib = ct.CDLL(candidate)
+            break
+        except OSError as error:
+            errors.append(f"{candidate}: {error}")
+    if lib is None:
+        message = (
+            f"Cannot load RICEMATH_COSMO_LIB={configured!r}; wheel library: {bundled}; "
+            f"repository library: {fallback}"
+        )
+        if errors:
+            message += "; errors: " + "; ".join(errors)
+        raise LibraryNotFoundError(message)
+    signatures = [
         ("error_kind", [ct.c_int32], ct.c_int32),
         ("error_kind_name", [ct.c_int32], ct.c_char_p),
         ("status_name", [ct.c_int32], ct.c_char_p),
         ("version", [], ct.c_char_p),
-    ):
+    ]
+    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        signatures += [
+            (
+                name + suffix,
+                [
+                    ct.POINTER(PARAMS[suffix]),
+                    *([scalar] * (len(arguments) - 2)),
+                    ct.POINTER(VALUES[suffix] if name == "model" else scalar),
+                    ct.POINTER(ErrorDetail),
+                ],
+                ct.c_int32,
+            )
+            for name, arguments in FUNCTIONS
+        ]
+    for name, arguments, result in signatures:
         function = getattr(lib, "rm_cosmo_" + name)
-        function.argtypes, function.restype = arguments, result
+        for attribute, value in (("argtypes", arguments), ("restype", result)):
+            setattr(function, attribute, value)
     return lib
 
 

@@ -3,8 +3,8 @@
 import math
 import struct
 
+import pyrmcosmo as rc
 import pytest
-import ricemath_cosmo as rc
 
 # Expected bits copied from one direct Rust core run (f64 flat/curved, f32 flat/curved).
 REFERENCE = {

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import ctypes as ct
-from dataclasses import dataclass
+from dataclasses import dataclass, make_dataclass
 from inspect import Parameter, signature
+from typing import TYPE_CHECKING
 
 from ._errors import check
 from ._native import LIB, PARAMS, VALUE_NAMES, VALUES, ErrorDetail
@@ -33,18 +34,17 @@ class W0Wa:
     wa: float
 
 
-@dataclass(frozen=True)
-class ModelValues:
-    """Native model values; densities are dimensionless, h0 is km/s/Mpc."""
-
-    h0: float
-    om0: float
-    ode0: float
-    ogamma0: float
-    onu0: float
-    or0: float
-    ok0: float
-    flat: bool
+if TYPE_CHECKING:
+    from . import ModelValues
+else:
+    # The fields follow the C struct; __init__.pyi is the typed declaration.
+    ModelValues = make_dataclass(
+        "ModelValues",
+        [(name, float) for name in VALUE_NAMES] + [("flat", bool)],
+        namespace={"__doc__": "Native model values; densities are dimensionless, h0 is km/s/Mpc."},
+        frozen=True,
+        module=__name__,
+    )
 
 
 @dataclass(frozen=True)
@@ -144,4 +144,4 @@ def model_values_f32(model: Cosmology) -> ModelValues:
 _constructor = signature(Cosmology.flat.__func__)
 _arguments = list(_constructor.parameters.values())
 _arguments.insert(3, Parameter("ode0", Parameter.POSITIONAL_OR_KEYWORD, annotation=float))
-Cosmology.curved.__func__.__signature__ = _constructor.replace(parameters=_arguments)
+vars(Cosmology.curved.__func__)["__signature__"] = _constructor.replace(parameters=_arguments)
