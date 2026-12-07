@@ -38,35 +38,37 @@ func publicErrorCases(t *testing.T) []publicErrorCase {
 // from eight goroutines, then errors.Is and errors.As agree on kind, field and reason with no leakage.
 func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 	cases := publicErrorCases(t)
-	check := func(i int) error {
+	// check returns an empty string on success, otherwise the failure text.
+	check := func(i int) string {
 		c := cases[i%len(cases)]
 		err := c.call()
 		wrapped := fmt.Errorf("ctx: %w", err)
 		for _, k := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence} {
-			if errors.Is(wrapped, k) != (k == c.is) {
-				return fmt.Errorf("%s: Is(%v) wrong for %v", c.name, k, err)
+			if errors.Is(wrapped, k) != errors.Is(c.is, k) {
+				return fmt.Sprintf("%s: Is(%v) wrong for %v", c.name, k, err)
 			}
 		}
 		var invalid *InvalidInputError
 		var none *NoValueError
 		var nc *NoConvergenceError
-		if errors.As(wrapped, &invalid) != (c.is == ErrInvalidInput) || errors.As(wrapped, &none) != (c.is == ErrNoValue) || errors.As(wrapped, &nc) != (c.is == ErrNoConvergence) {
-			return fmt.Errorf("%s: As wrong for %v", c.name, err)
+		isInvalid, isNone, isNC := errors.Is(c.is, ErrInvalidInput), errors.Is(c.is, ErrNoValue), errors.Is(c.is, ErrNoConvergence)
+		if errors.As(wrapped, &invalid) != isInvalid || errors.As(wrapped, &none) != isNone || errors.As(wrapped, &nc) != isNC {
+			return fmt.Sprintf("%s: As wrong for %v", c.name, err)
 		}
-		if c.is == ErrInvalidInput && (invalid.Name != c.want || invalid.Reason == "") {
-			return fmt.Errorf("%s: field %q reason %q", c.name, invalid.Name, invalid.Reason)
+		if isInvalid && (invalid.Name != c.want || invalid.Reason == "") {
+			return fmt.Sprintf("%s: field %q reason %q", c.name, invalid.Name, invalid.Reason)
 		}
-		if (c.is == ErrNoValue && none.Reason == "") || (c.is == ErrNoConvergence && nc.Reason == "") {
-			return fmt.Errorf("%s: empty reason", c.name)
+		if (isNone && none.Reason == "") || (isNC && nc.Reason == "") {
+			return c.name + ": empty reason"
 		}
-		return nil
+		return ""
 	}
 	for i := 0; i < 9; i++ {
-		if err := check(i); err != nil {
-			t.Fatal(err)
+		if msg := check(i); msg != "" {
+			t.Fatal(msg)
 		}
 	}
-	failures := make(chan error, 8)
+	failures := make(chan string, 8)
 	var wg sync.WaitGroup
 	for g := 0; g < 8; g++ {
 		wg.Add(1)
@@ -82,7 +84,7 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 	close(failures)
-	for err := range failures {
-		t.Error(err)
+	for msg := range failures {
+		t.Error(msg)
 	}
 }

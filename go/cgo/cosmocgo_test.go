@@ -210,46 +210,48 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 	plain, err := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
 	check(t, err == nil, err)
 	cases := []struct {
-		name  string
-		goCall   func() error
-		cgoCall  func() error
-		is    error
-		field string
+		name    string
+		goCall  func() error
+		cgoCall func() error
+		is      error
+		field   string
 	}{
 		{"invalid", func() error { _, e := cosmo.Age(&plain, -1); return e }, func() error { _, e := Age(&plain, -1); return e }, cosmo.ErrInvalidInput, "z"},
 		{"no value", func() error { _, e := cosmo.DistanceModulus(&plain, 0); return e }, func() error { _, e := DistanceModulus(&plain, 0); return e }, cosmo.ErrNoValue, ""},
 		{"no convergence", func() error { _, e := cosmo.Age(&extreme, 0); return e }, func() error { _, e := Age(&extreme, 0); return e }, cosmo.ErrNoConvergence, ""},
 	}
-	one := func(i int) error {
+	// one returns an empty string on success, otherwise the failure text.
+	one := func(i int) string {
 		c := cases[i%len(cases)]
 		got, want := c.cgoCall(), c.goCall()
 		wrapped := fmt.Errorf("ctx: %w", got)
 		for _, k := range []error{cosmo.ErrInvalidInput, cosmo.ErrNoValue, cosmo.ErrNoConvergence} {
-			if errors.Is(wrapped, k) != (k == c.is) {
-				return fmt.Errorf("%s: Is(%v) wrong for %v", c.name, k, got)
+			if errors.Is(wrapped, k) != errors.Is(c.is, k) {
+				return fmt.Sprintf("%s: Is(%v) wrong for %v", c.name, k, got)
 			}
 		}
 		var invalid *cosmo.InvalidInputError
-		if errors.As(wrapped, &invalid) != (c.is == cosmo.ErrInvalidInput) || (invalid != nil && invalid.Name != c.field) {
-			return fmt.Errorf("%s: As wrong for %v", c.name, got)
+		if errors.As(wrapped, &invalid) != errors.Is(c.is, cosmo.ErrInvalidInput) || (invalid != nil && invalid.Name != c.field) {
+			return fmt.Sprintf("%s: As wrong for %v", c.name, got)
 		}
 		if !reflect.DeepEqual(got, want) {
-			return fmt.Errorf("%s: cgo %#v, go %#v", c.name, got, want)
+			return fmt.Sprintf("%s: cgo %#v, go %#v", c.name, got, want)
 		}
-		return nil
+		return ""
 	}
 	for i := 0; i < 9; i++ {
-		check(t, one(i) == nil, one(i))
+		msg := one(i)
+		check(t, msg == "", msg)
 	}
-	failures := make(chan error, 8)
+	failures := make(chan string, 8)
 	var wg sync.WaitGroup
 	for g := 0; g < 8; g++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for i := g; i < g+60; i++ {
-				if err := one(i); err != nil {
-					failures <- err
+				if msg := one(i); msg != "" {
+					failures <- msg
 					return
 				}
 			}
@@ -257,8 +259,8 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 	}
 	wg.Wait()
 	close(failures)
-	for err := range failures {
-		t.Error(err)
+	for msg := range failures {
+		t.Error(msg)
 	}
 }
 
