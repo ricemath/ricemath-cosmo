@@ -2,3 +2,4 @@
 Plan: clear the #[expect] lint sites in tests/edge_inputs.rs and dead_code expects in 9 other test files.
 Fix code in place, keep arithmetic order, lower tools/lint/baseline.txt counts, run clippy + check_lints + gate.
 - edge_inputs.rs: removed 7-lint expect; fixed casts/imports/float_cmp (partial_cmp helper, same semantics)/pass-by-ref; clippy+tests green. Next: dead_code in 9 files.
+- restored 9 files; wrote NEEDS_OWNER.json (tests/common protected). Running tools/gate.sh.
