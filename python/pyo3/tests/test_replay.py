@@ -3,6 +3,7 @@
 import array
 import os
 import struct
+from collections.abc import Callable
 from collections import defaultdict
 from pathlib import Path
 from time import perf_counter
@@ -136,7 +137,7 @@ def test_transcript_batch() -> None:
     assert perf_counter() - started < 60
 
 
-def public_failures() -> list[tuple[type, int, str, object]]:
+def public_failures() -> list[tuple[type, int, str, Callable[[], object]]]:
     """Return one ordinary public call per error kind: class, status, name, call."""
     flat = rp.Cosmology.flat(70, 0.3)
     huge = rp.Cosmology.curved(70, 1.7976931348623157e308, 0.7)
