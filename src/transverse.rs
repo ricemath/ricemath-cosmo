@@ -65,6 +65,14 @@ use crate::model::{Cosmology, DarkEnergy};
 /// Unit of the result: Mpc.
 /// It takes no redshift; prefer `f64` when more than `f32` accuracy is needed.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc.
+/// It takes no redshift; prefer `f64` when more than `f32` accuracy is needed.
+///
 /// # Examples
 ///
 /// ```
@@ -72,6 +80,18 @@ use crate::model::{Cosmology, DarkEnergy};
 /// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let d = hubble_distance(&c);
 /// assert_eq!(d, ricemath_cosmo::constants::SPEED_OF_LIGHT_KM_S / 100.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::transverse::hubble_distance;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = hubble_distance(&c32);
+/// let double: f64 = hubble_distance(&c64);
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
@@ -125,12 +145,33 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
 /// prefer `f64` for larger redshifts or more precision.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{transverse_comoving_distance, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(transverse_comoving_distance(&c, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::transverse::transverse_comoving_distance;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = transverse_comoving_distance(&c32, 1.0_f32).unwrap();
+/// let double: f64 = transverse_comoving_distance(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
@@ -204,12 +245,33 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
 /// prefer `f64` for larger redshifts or more precision.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{comoving_distance_between, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(comoving_distance_between(&c, 1.0, 1.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::transverse::comoving_distance_between;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_distance_between(&c32, 0.5_f32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_distance_between(&c64, 0.5_f64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
@@ -265,12 +327,33 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
 /// prefer `f64` for larger redshifts or more precision.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{angular_diameter_distance_between, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(angular_diameter_distance_between(&c, 1.0, 1.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::transverse::angular_diameter_distance_between;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = angular_diameter_distance_between(&c32, 0.5_f32, 1.0_f32).unwrap();
+/// let double: f64 = angular_diameter_distance_between(&c64, 0.5_f64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
@@ -335,6 +418,17 @@ pub fn angular_diameter_distance_between<T: Float>(
 ///
 /// Current extension: not a release 0.1 promise; `spec/particle_horizon.yaml` tracks it.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// Current extension: not a release 0.1 promise; `spec/particle_horizon.yaml` tracks it.
+///
 /// # Examples
 ///
 /// ```
@@ -343,6 +437,18 @@ pub fn angular_diameter_distance_between<T: Float>(
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let want = 2.0 * hubble_distance(&c);
 /// assert!((particle_horizon(&c, 0.0).unwrap() - want).abs() <= 16.0 * f64::EPSILON * want);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::transverse::particle_horizon;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f32, 3.046_f32)).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f64, 3.046_f64)).unwrap();
+/// let single: f32 = particle_horizon(&c32, 1.0_f32).unwrap();
+/// let double: f64 = particle_horizon(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
@@ -412,12 +518,35 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// Current extension: not a release 0.1 promise; `spec/sound_horizon.yaml` tracks it.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Mpc.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// Current extension: not a release 0.1 promise; `spec/sound_horizon.yaml` tracks it.
+///
 /// # Examples
 /// ```
 /// use ricemath_cosmo::{transverse::sound_horizon, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda,
 ///     Radiation { t_cmb0: 2.725, n_eff: 3.046 }).unwrap();
 /// assert!(sound_horizon(&c, 0.049, 1100.0).unwrap() > 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::transverse::sound_horizon;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f32, 3.046_f32)).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f64, 3.046_f64)).unwrap();
+/// let single: f32 = sound_horizon(&c32, 0.05_f32, 1000.0_f32).unwrap();
+/// let double: f64 = sound_horizon(&c64, 0.05_f64, 1000.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-3 * double.abs());
 /// ```
 ///
 /// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):

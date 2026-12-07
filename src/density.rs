@@ -52,12 +52,33 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_matter};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(omega_matter(&c, 3.0), Ok(1.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::omega_matter;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = omega_matter(&c32, 1.0_f32).unwrap();
+/// let double: f64 = omega_matter(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -84,12 +105,33 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_dark_energy};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(omega_dark_energy(&c, 3.0), Ok(0.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::omega_dark_energy;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = omega_dark_energy(&c32, 1.0_f32).unwrap();
+/// let double: f64 = omega_dark_energy(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -121,12 +163,33 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_photon};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(omega_photon(&c, 3.0), Ok(0.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::omega_photon;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f32, 3.046_f32)).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f64, 3.046_f64)).unwrap();
+/// let single: f32 = omega_photon(&c32, 1.0_f32).unwrap();
+/// let double: f64 = omega_photon(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -154,12 +217,33 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_neutrino};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(omega_neutrino(&c, 3.0), Ok(0.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::omega_neutrino;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f32, 3.046_f32)).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.7255_f64, 3.046_f64)).unwrap();
+/// let single: f32 = omega_neutrino(&c32, 1.0_f32).unwrap();
+/// let double: f64 = omega_neutrino(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -187,12 +271,33 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_curvature};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(omega_curvature(&c, 3.0), Ok(0.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::omega_curvature;
+/// let c32 = Cosmology::new(70.0_f32, 0.3, 0.6, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = omega_curvature(&c32, 1.0_f32).unwrap();
+/// let double: f64 = omega_curvature(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -219,6 +324,15 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not greater than 0, or the result is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: kg per m^3.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
@@ -230,6 +344,18 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///     critical_density(&c, 0.0),
 ///     Ok((CRITICAL_DENSITY_KG_M3_PER_H2 * h0) * h0)
 /// );
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::critical_density;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = critical_density(&c32, 1.0_f32).unwrap();
+/// let double: f64 = critical_density(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -256,12 +382,33 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: the scale is not a finite value of the type.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless ratio to the value at z = 0.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_density_scale};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(dark_energy_density_scale(&c, 3.0), Ok(1.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::dark_energy_density_scale;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = dark_energy_density_scale(&c32, 1.0_f32).unwrap();
+/// let double: f64 = dark_energy_density_scale(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -294,12 +441,33 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 ///
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_w};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(dark_energy_w(&c, 3.0), Ok(-1.0));
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::dark_energy_w;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = dark_energy_w(&c32, 1.0_f32).unwrap();
+/// let double: f64 = dark_energy_w(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
