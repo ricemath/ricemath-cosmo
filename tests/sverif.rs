@@ -759,6 +759,278 @@ fn property_matrix_f32() {
     property_matrix::<f32>();
     equivalent_forms::<f32>();
 }
+/// Flat and curved models with valid convergent ages, in the caller's type.
+fn core_models<T: Float>() -> Vec<Cosmology<T>> {
+    let t = |v: f64| T::from_f64(v);
+    let rad = Radiation::new(t(2.7255), t(3.046));
+    vec![
+        Cosmology::flat(t(67.0), t(0.31), DarkEnergy::Lambda, Radiation::NONE).unwrap(),
+        Cosmology::flat(t(70.0), t(0.27), DarkEnergy::ConstantW { w: t(-0.85) }, rad).unwrap(),
+        Cosmology::new(t(67.0), t(0.31), t(0.5), DarkEnergy::Lambda, rad).unwrap(),
+        Cosmology::new(t(72.0), t(0.35), t(0.8), DarkEnergy::Lambda, Radiation::NONE).unwrap(),
+    ]
+}
+fn g<T: Float>(v: Result<T, Error>) -> f64 {
+    v.unwrap().to_f64()
+}
+fn origin_limits<T: Float>() {
+    // D4.5: every origin quantity is exactly zero at z = 0 for both signed zeros.
+    for c in &core_models::<T>() {
+        for z in [0.0, -0.0] {
+            let z = T::from_f64(z);
+            for name in [
+                "comoving_distance",
+                "transverse_comoving_distance",
+                "luminosity_distance",
+                "angular_diameter_distance",
+                "proper_kpc_per_arcmin",
+                "comoving_kpc_per_arcmin",
+                "comoving_volume",
+                "differential_comoving_volume",
+                "lookback_time",
+                "comoving_distance_between",
+                "comoving_volume_between",
+            ] {
+                let v = g(call(name, c, z, z, z));
+                assert_eq!(v, 0.0, "{name} at origin");
+            }
+        }
+    }
+}
+fn time_and_volume_identities<T: Float>() {
+    let t = |v: f64| T::from_f64(v);
+    let eps = common::eps::<T>();
+    let k = 2e3;
+    for c in &core_models::<T>() {
+        let age0 = g(age(c, t(0.0)));
+        assert!(age0.is_finite() && age0 > 0.0);
+        let (mut prev_look, mut prev_age, mut prev_v) = (0.0, age0, 0.0);
+        let zs = [0.009, 0.17, 0.66, 1.37, 2.9, 6.1, 13.0];
+        for &zf in &zs {
+            let z = t(zf);
+            // D4.8: age(0) - lookback(z) = age(z); lookback rises below age(0); age falls.
+            let (look, a) = (g(lookback_time(c, z)), g(age(c, z)));
+            assert!((age0 - look - a).abs() <= k * eps * age0, "age split at {zf}");
+            assert!(look > prev_look && look < age0, "lookback at {zf}");
+            assert!(a < prev_age && a > 0.0, "age at {zf}");
+            (prev_look, prev_age) = (look, a);
+            // D4.9: flat V = (4 pi / 3) D_C^3; dV/dz = 4 pi dV_C/(dz dOmega) for every model.
+            let v = g(comoving_volume(c, z));
+            if c.is_flat() {
+                let dc = g(comoving_distance(c, z));
+                let pi = std::f64::consts::PI;
+                assert!(rel::<T>(v, 4.0 * pi / 3.0 * dc.powi(3), k), "flat V at {zf}");
+            }
+            let (zp, zm) = (t(zf * 1.001), t(zf * 0.999));
+            let h2 = zp.to_f64() - zm.to_f64();
+            let slope = (g(comoving_volume(c, zp)) - g(comoving_volume(c, zm))) / h2;
+            let dvdz = 4.0 * std::f64::consts::PI * g(differential_comoving_volume(c, z));
+            assert!(
+                (slope - dvdz).abs() <= (1e-5 + 1e4 * eps) * dvdz,
+                "dV/dz at {zf}: {slope} vs {dvdz}"
+            );
+            // D4.10: origin shell equals enclosed volume; split is additive within 4 k eps V;
+            // moving the far endpoint outward increases the shell.
+            let shell0 = g(comoving_volume_between(c, t(0.0), z));
+            assert!(rel::<T>(shell0, v, k), "origin shell at {zf}");
+            assert!(v > prev_v, "volume rises at {zf}");
+            prev_v = v;
+            let (z1, z3) = (t(0.004), t(15.0));
+            let v13 = g(comoving_volume_between(c, z1, z3));
+            let split = g(comoving_volume_between(c, z1, z)) + g(comoving_volume_between(c, z, z3));
+            assert!((split - v13).abs() <= 4.0 * k * eps * v13, "split at {zf}");
+            let thin = g(comoving_volume_between(c, z, t(zf * 1.01)));
+            let thicker = g(comoving_volume_between(c, z, t(zf * 1.02)));
+            assert!(thin > 0.0 && thicker > thin, "shell grows at {zf}");
+        }
+    }
+}
+#[test]
+fn time_and_volume_identities_f64() {
+    origin_limits::<f64>();
+    time_and_volume_identities::<f64>();
+}
+#[test]
+fn time_and_volume_identities_f32() {
+    origin_limits::<f32>();
+    time_and_volume_identities::<f32>();
+}
+type Inv<T> = fn(&Cosmology<T>, T) -> Result<T, Error>;
+fn inverse_round_trips<T: Float>() {
+    // D4.11: forward(inverse(target)) recovers the target within the spec bound
+    // k eps (|z| + |value / (d value / dz)|), mapped to value space as
+    // k eps (|z f'| + |f|) plus the forward bound; distance and lookback z rise, age z falls.
+    let t = |v: f64| T::from_f64(v);
+    let eps = common::eps::<T>();
+    let k = 2e3;
+    let pairs: [(&str, Inv<T>, Inv<T>, [f64; 4], bool); 5] = [
+        (
+            "comoving_distance",
+            redshift_at_comoving_distance,
+            comoving_distance,
+            [37.0, 911.0, 3333.0, 7777.0],
+            true,
+        ),
+        (
+            "luminosity_distance",
+            redshift_at_luminosity_distance,
+            luminosity_distance,
+            [41.0, 1234.0, 9876.0, 54321.0],
+            true,
+        ),
+        (
+            "distance_modulus",
+            redshift_at_distance_modulus,
+            distance_modulus,
+            [31.3, 38.8, 43.1, 47.7],
+            true,
+        ),
+        (
+            "lookback_time",
+            redshift_at_lookback_time,
+            lookback_time,
+            [0.37, 3.3, 8.8, 11.9],
+            true,
+        ),
+        ("age", redshift_at_age, age, [12.1, 7.7, 2.2, 0.31], false),
+    ];
+    for c in &core_models::<T>() {
+        for (name, inv, fwd, targets, rising) in pairs {
+            let mut prev = if rising { -1.0 } else { f64::INFINITY };
+            for target in targets {
+                let target = t(target).to_f64();
+                let z = g(inv(c, t(target)));
+                let back = g(fwd(c, t(z)));
+                let (zp, zm) = (t(z * 1.001), t(z * 0.999));
+                let slope =
+                    (g(fwd(c, zp)) - g(fwd(c, zm))) / (zp.to_f64() - zm.to_f64());
+                let bound = k * eps * ((z * slope).abs() + target.abs());
+                assert!(
+                    (back - target).abs() <= bound,
+                    "{name}: target {target}, z {z}, back {back}"
+                );
+                assert!(if rising { z > prev } else { z < prev }, "{name} order");
+                prev = z;
+            }
+        }
+    }
+}
+#[test]
+fn inverse_round_trips_f64() {
+    inverse_round_trips::<f64>();
+}
+#[test]
+fn inverse_round_trips_f32() {
+    inverse_round_trips::<f32>();
+}
+fn closed_forms<T: Float>() {
+    // D4.12: closed-form reference cosmologies, derived here from E(z) by hand:
+    // EdS E = (1+z)^1.5, Milne E = 1+z (ok0 = 1), de Sitter E = 1.
+    let t = |v: f64| T::from_f64(v);
+    let k = 2e3;
+    let eds = Cosmology::flat(t(70.0), t(1.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let milne = Cosmology::new(t(70.0), t(0.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let ds = Cosmology::flat(t(70.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let th = hubble_time(&eds).to_f64();
+    let dh = hubble_distance(&eds).to_f64();
+    assert!(rel::<T>(g(age(&eds, t(0.0))), 2.0 / 3.0 * th, k), "EdS age(0)");
+    for zf in [0.023, 0.41, 1.3, 3.7, 11.0] {
+        let z = t(zf);
+        let zz = z.to_f64();
+        let s = (1.0 + zz).sqrt();
+        // Einstein-de Sitter.
+        let dc = 2.0 * dh * (1.0 - 1.0 / s);
+        assert!(rel::<T>(g(comoving_distance(&eds, z)), dc, k), "EdS D_C {zf}");
+        assert!(rel::<T>(g(luminosity_distance(&eds, z)), dc * (1.0 + zz), k));
+        assert!(rel::<T>(g(angular_diameter_distance(&eds, z)), dc / (1.0 + zz), k));
+        let a = 2.0 / 3.0 * th / (1.0 + zz).powf(1.5);
+        assert!(rel::<T>(g(age(&eds, z)), a, k), "EdS age {zf}");
+        // Milne: D_C = D_H ln(1+z), D_M = D_H sinh(ln(1+z)) = D_H z (2+z) / (2 (1+z)).
+        let dc = dh * zz.ln_1p();
+        let dm = dh * zz * (2.0 + zz) / (2.0 * (1.0 + zz));
+        assert!(rel::<T>(g(comoving_distance(&milne, z)), dc, k), "Milne D_C {zf}");
+        assert!(rel::<T>(g(transverse_comoving_distance(&milne, z)), dm, k), "Milne D_M {zf}");
+        assert!(rel::<T>(g(luminosity_distance(&milne, z)), dm * (1.0 + zz), k));
+        assert!(rel::<T>(g(age(&milne, z)), th / (1.0 + zz), k), "Milne age {zf}");
+        // de Sitter: D_C = D_H z, lookback = t_H ln(1+z).
+        assert!(rel::<T>(g(comoving_distance(&ds, z)), dh * zz, k), "dS D_C {zf}");
+        assert!(rel::<T>(g(luminosity_distance(&ds, z)), dh * zz * (1.0 + zz), k));
+        assert!(rel::<T>(g(lookback_time(&ds, z)), th * zz.ln_1p(), k), "dS lookback {zf}");
+    }
+}
+#[test]
+fn closed_forms_f64() {
+    closed_forms::<f64>();
+}
+#[test]
+fn closed_forms_f32() {
+    closed_forms::<f32>();
+}
+fn monotonic_regimes<T: Float>() {
+    // D4.13: only the specified monotonic regimes; D_A turns over; curved tends to flat.
+    let t = |v: f64| T::from_f64(v);
+    for c in &core_models::<T>() {
+        let mut prev = [0.0; 6];
+        let mut prev_age = f64::INFINITY;
+        let mut da = Vec::new();
+        for zf in [0.05, 0.3, 0.9, 1.6, 2.5, 4.0, 8.0, 20.0] {
+            let z = t(zf);
+            let now = [
+                g(comoving_distance(c, z)),
+                g(transverse_comoving_distance(c, z)),
+                g(luminosity_distance(c, z)),
+                g(distance_modulus(c, z)),
+                g(comoving_volume(c, z)),
+                g(lookback_time(c, z)),
+            ];
+            for i in 0..6 {
+                assert!(now[i] > prev[i], "quantity {i} rises at {zf}");
+            }
+            prev = now;
+            let a = g(age(c, z));
+            assert!(a < prev_age, "age falls at {zf}");
+            prev_age = a;
+            da.push(g(angular_diameter_distance(c, z)));
+        }
+        // Angular-diameter distance rises, peaks, then falls.
+        let top = da.iter().cloned().fold(0.0, f64::max);
+        let at = da.iter().position(|&v| v == top).unwrap();
+        assert!(at > 0 && at < da.len() - 1, "D_A turnover {da:?}");
+        assert!(da[..=at].windows(2).all(|w| w[1] > w[0]));
+        assert!(da[at..].windows(2).all(|w| w[1] < w[0]));
+    }
+    // Curved results tend to the flat twin as ok0 shrinks, from both signs.
+    let flat = Cosmology::flat(t(70.0), t(0.3), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    for zf in [0.5, 2.0] {
+        let z = t(zf);
+        let dflat = g(transverse_comoving_distance(&flat, z));
+        for sign in [1.0, -1.0] {
+            let mut last = f64::INFINITY;
+            for d in [0.1, 0.03, 0.01, 0.003] {
+                let c = Cosmology::new(
+                    t(70.0),
+                    t(0.3),
+                    t(0.7 + sign * d),
+                    DarkEnergy::Lambda,
+                    Radiation::NONE,
+                )
+                .unwrap();
+                let diff = (g(transverse_comoving_distance(&c, z)) - dflat).abs();
+                assert!(diff < last, "curved to flat at {zf}, delta {d}");
+                last = diff;
+            }
+            assert!(last <= 1e-2 * dflat);
+        }
+    }
+}
+#[test]
+fn monotonic_regimes_f64() {
+    monotonic_regimes::<f64>();
+}
+#[test]
+fn monotonic_regimes_f32() {
+    monotonic_regimes::<f32>();
+}
 fn closed_antipode<T: Float>() {
     let t = |v: f64| T::from_f64(v);
     // Closed, matter-only-like: P stays positive, so the line of sight is valid while

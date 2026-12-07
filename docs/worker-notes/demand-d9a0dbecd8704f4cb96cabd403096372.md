@@ -5,3 +5,4 @@ flat volume and dV/dz, shell additivity, five inverse round trips, EdS/Milne/de 
 curved monotonic regimes). Tests only; keep property_matrix and equivalent_forms. Then run gate.
 
 - Read AGENTS.md, spec D4 section and tests/sverif.rs next.
+- Added origin_limits, time_and_volume_identities, inverse_round_trips, closed_forms, monotonic_regimes to tests/sverif.rs; running cargo test --test sverif next.
