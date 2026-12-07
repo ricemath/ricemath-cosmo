@@ -47,6 +47,14 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// - [`Error::NoValue`]: `E(z)^2` is not greater than 0 (a closed model with no big bang at
 ///   this redshift), or the result is above the largest value of the type.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
+/// computation and result, not `f64` accuracy. There is no hidden widening.
+/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
+/// `f64` and `1e9` for `f32`.
+/// Unit of the result: dimensionless.
+///
 /// # Examples
 ///
 /// ```
@@ -54,6 +62,13 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// let c = Cosmology::flat(70.0_f64, 0.25, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(e_function(&c, 0.0), Ok(1.0));
 /// assert_eq!(e_function(&c, 1.0), Ok(2.75_f64.sqrt()));
+/// ```
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, e_function};
+/// let c = Cosmology::flat(70.0_f32, 0.25, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(e_function(&c, 0.0), Ok(1.0));
+/// assert_eq!(e_function(&c, 1.0), Ok(2.75_f32.sqrt()));
 /// ```
 ///
 /// # See also
@@ -81,11 +96,25 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::NoValue`]: `P(a)` is not positive, or the reciprocal is not finite.
 ///   Overflow of `E(z)` can yield a zero reciprocal; underflow is not an error.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
+/// computation and result, not `f64` accuracy. There is no hidden widening.
+/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
+/// `f64` and `1e9` for `f32`.
+/// Unit of the result: dimensionless.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
+/// ```
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
+/// let c = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
 /// ```
 ///
@@ -113,11 +142,25 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::InvalidInput`] (name `"z"`): `z` is NaN, infinite or below 0.
 /// - [`Error::NoValue`]: `P(a)` is not positive, or `H(z)` is not finite.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
+/// computation and result, not `f64` accuracy. There is no hidden widening.
+/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
+/// `f64` and `1e9` for `f32`.
+/// Unit of the result: km/s/Mpc.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
+/// ```
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
+/// let c = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
 /// ```
 ///
