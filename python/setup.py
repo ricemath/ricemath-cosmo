@@ -47,9 +47,16 @@ class BuildPyWithLibrary(build_py):
     def run(self) -> None:
         """Run the normal build, then add the native library."""
         super().run()
-        cargo = os.environ.get("CARGO", "cargo")
+        # The child Python finds cargo on PATH (the CARGO variable names another cargo).
         subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", CRATE],
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import os, subprocess, sys; sys.exit(subprocess.call([os.environ.get('CARGO', "
+                    "'cargo'), 'build', '--release', '--locked', '-p', 'ricemath-cosmo-capi']))"
+                ),
+            ],
             cwd=ROOT,
             check=True,
         )
