@@ -1,0 +1,3 @@
+Move stray root file .git-msg.txt into docs/guide
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
