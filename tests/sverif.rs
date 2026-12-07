@@ -19,7 +19,13 @@ fn fresh_points_header_reports_sources_accurately() {
     // "none" means the pinned upstream check was skipped; otherwise it names a real version
     // that must equal the scipy version of the second header line.
     let upstream = at("upstream");
-    let scipy = second.split("scipy ").nth(1).unwrap().split(';').next().unwrap();
+    let scipy = second
+        .split("scipy ")
+        .nth(1)
+        .unwrap()
+        .split(';')
+        .next()
+        .unwrap();
     assert!(upstream == "none" || upstream == scipy, "{first}");
     assert!(!first.contains("passed"), "{first}");
     assert!(second.contains("numpy ") && second.contains("O 60 digits"));
