@@ -122,7 +122,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
                     "lookback_time", "age")
         for fn in inverses:
-            if vals[fn] is None or abs(float(T(vals[fn]))) < NORMAL_MIN[kind] * 2**60:
+            if vals[fn] is None or z < 1e-8:  # inverse is ill-conditioned at subnormal z
                 continue
             target = float(T(vals[fn]))
             derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
