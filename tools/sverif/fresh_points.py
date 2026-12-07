@@ -385,9 +385,10 @@ def search_rows(kind: str) -> list[str]:
     age0 = orc.th * age_o(orc, mp.mpf(0))
     chi_inf = orc.dh * mp.quad(lambda a: 1 / mp.sqrt(orc.p(a)), [0, mp.mpf("1e-6"), 1])
     look = lambda z: orc.th * look_o(orc, z)  # noqa: E731
-    age = lambda z: -orc.th * age_o(orc, z)  # noqa: E731
+    age = lambda z: orc.th * age_o(orc, z)  # noqa: E731
     dist = lambda z: orc.dh * chi_o(orc, mp.mpf(0), z)  # noqa: E731
     rows = []
+    # hi: a redshift above the root (bisection bracket [0, hi]); None: outside the range.
     for fn, target, f, hi in (
         ("redshift_at_lookback_time", age0 * mp.mpf("1.01"), look, None),
         ("redshift_at_lookback_time", age0, look, None),
@@ -397,11 +398,7 @@ def search_rows(kind: str) -> list[str]:
         ("redshift_at_comoving_distance", chi_inf * mp.mpf("1.01"), dist, None),
         ("redshift_at_comoving_distance", orc.dh * mp.mpf("1e-6"), dist, 1),
     ):
-        sign = -1 if fn == "redshift_at_age" else 1
-        fw = (lambda x, f=f, hi=hi, s=sign: hi if x is None else s * f(x) if s > 0
-              else f(x) + 0)
-        if fn == "redshift_at_age":
-            fw = lambda x, hi=hi: hi if x is None else -age(x)  # noqa: E731
+        fw = lambda x, f=f, hi=hi: hi if x is None else f(x)  # noqa: E731
         rows.append(inverse_boundary(kind, m, fn, target, fw))
     # D3.19: pure components on either side of the age divergence; D3.20 the horizon threshold.
     for spec, stmt in ((("flat", 70.0, 0.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
