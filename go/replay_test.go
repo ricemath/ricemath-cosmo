@@ -267,6 +267,37 @@ func freshCall[T Float](name string) func(*Cosmology[T], T, T) (T, error) {
 	return table[name]
 }
 
+// freshCosmology rebuilds the base model with the row's own H0.
+func freshCosmology[T Float](t *testing.T, base Cosmology[T], h0 T) Cosmology[T] {
+	t.Helper()
+	var c Cosmology[T]
+	var err error
+	if base.IsFlat() {
+		c, err = Flat(h0, base.Om0(), base.DarkEnergy(), base.Radiation())
+	} else {
+		c, err = NewCosmology(h0, base.Om0(), base.Ode0(), base.DarkEnergy(), base.Radiation())
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+// freshBounds returns the failure texts of one replayed row against route O and, if present, route X.
+func freshBounds[T Float](at string, y float64, hasX bool, n func(string) float64) []string {
+	var failures []string
+	o, bound := n("o"), n("k")*float64(epsilon[T]())*n("scale")
+	if !(math.Abs(y-o) <= bound) {
+		failures = append(failures, fmt.Sprintf("%s: got %g, oracle %g, bound %g", at, y, o, bound))
+	}
+	if hasX {
+		if x := n("x"); !(math.Abs(y-x) <= bound+math.Abs(x-o)) {
+			failures = append(failures, fmt.Sprintf("%s: route X got %g, scipy %g", at, y, x))
+		}
+	}
+	return failures
+}
+
 // Given fresh independent F31 references with a new H0 per row, when pure Go replays them in
 // the precision of the row, then every supported function meets k*eps*scale of route O and route X.
 func replayFresh[T Float](t *testing.T, precision string) {
@@ -290,17 +321,7 @@ func replayFresh[T Float](t *testing.T, precision string) {
 		if !ok {
 			t.Fatalf("unknown model %s", field("model"))
 		}
-		h0 := T(n("h0"))
-		var c Cosmology[T]
-		var err error
-		if base.IsFlat() {
-			c, err = Flat(h0, base.Om0(), base.DarkEnergy(), base.Radiation())
-		} else {
-			c, err = NewCosmology(h0, base.Om0(), base.Ode0(), base.DarkEnergy(), base.Radiation())
-		}
-		if err != nil {
-			t.Fatal(err)
-		}
+		c := freshCosmology(t, base, T(n("h0")))
 		at := fmt.Sprintf("%s %s z=%s z2=%s", field("function"), field("model"), field("z"), field("z2"))
 		y, err := call(&c, T(n("z")), T(n("z2")))
 		count++
@@ -308,15 +329,7 @@ func replayFresh[T Float](t *testing.T, precision string) {
 			failures = append(failures, at+": "+err.Error())
 			continue
 		}
-		o, bound := n("o"), n("k")*float64(epsilon[T]())*n("scale")
-		if !(math.Abs(float64(y)-o) <= bound) {
-			failures = append(failures, fmt.Sprintf("%s: got %g, oracle %g, bound %g", at, float64(y), o, bound))
-		}
-		if field("x") != "-" {
-			if x := n("x"); !(math.Abs(float64(y)-x) <= bound+math.Abs(x-o)) {
-				failures = append(failures, fmt.Sprintf("%s: route X got %g, scipy %g", at, float64(y), x))
-			}
-		}
+		failures = append(failures, freshBounds[T](at, float64(y), field("x") != "-", n)...)
 	}
 	if count < 400 || skipped == 0 {
 		t.Fatalf("fresh coverage: replayed %d skipped %d", count, skipped)

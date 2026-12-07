@@ -75,8 +75,8 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for i := g; i < g+60; i++ {
-				if err := check(i); err != nil {
-					failures <- err
+				if msg := check(i); msg != "" {
+					failures <- msg
 					return
 				}
 			}
