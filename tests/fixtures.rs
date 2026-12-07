@@ -1,8 +1,23 @@
 //! Checks of the fixture files themselves: each file of a pair holds the same functions, every
 //! function of the plan has rows, and the tolerance factors have their floor.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "fail.rs"]
+    mod fail;
+    #[path = "num.rs"]
+    mod num;
+    #[path = "opt.rs"]
+    mod opt;
+    #[path = "read.rs"]
+    mod read;
+    #[path = "table.rs"]
+    mod table;
+
+    pub(crate) use num::num;
+    pub(crate) use opt::opt;
+    pub(crate) use table::Table;
+}
 
 use common::Table;
 

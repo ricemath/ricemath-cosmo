@@ -1,8 +1,30 @@
 //! Density parameters, critical density and dark energy evolution against every fixture row
 //! (routes O, X and P; see `tests/common/mod.rs`).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "check.rs"]
+    mod check;
+    #[path = "fail.rs"]
+    mod fail;
+    #[path = "models.rs"]
+    mod models;
+    #[path = "num.rs"]
+    mod num;
+    #[path = "opt.rs"]
+    mod opt;
+    #[path = "read.rs"]
+    mod read;
+    #[path = "replay.rs"]
+    mod replay;
+    #[path = "table.rs"]
+    mod table;
+    #[path = "values.rs"]
+    mod values;
+
+    pub(crate) use models::models;
+    pub(crate) use replay::replay;
+}
 
 use ricemath_cosmo::DarkEnergy;
 use ricemath_cosmo::density::{
