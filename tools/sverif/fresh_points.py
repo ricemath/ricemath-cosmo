@@ -12,6 +12,8 @@ from types import FunctionType, ModuleType
 from typing import TYPE_CHECKING, SupportsFloat
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mpmath import mpf
 
     from tools.oracle.models import Oracle
@@ -25,8 +27,7 @@ if ARGS.upstream_src:
     sys.path.insert(0, str(ARGS.upstream_src))
 importlib.import_module("gen_sound_horizon")
 gf, gh, gv = (
-    importlib.import_module(n)
-    for n in ("gen_fixtures", "gen_horizon", "gen_volume_between")
+    importlib.import_module(n) for n in ("gen_fixtures", "gen_horizon", "gen_volume_between")
 )
 GP = ROOT / "tools/oracle/gen_growth.py"
 TREE = ast.parse(GP.read_text())
@@ -57,18 +58,33 @@ def inverse_rows(head: tuple[str, str], orc: Oracle, vals: dict, z: float, chi: 
     kind, mid = head
     T = gf.DT[kind]
     rows = []
-    inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
-                "lookback_time", "age")
+    inverses = (
+        "comoving_distance",
+        "luminosity_distance",
+        "distance_modulus",
+        "lookback_time",
+        "age",
+    )
     for fn in inverses:
         if vals[fn] is None or z < 1e-8:  # inverse is ill-conditioned at subnormal z
             continue
         target = float(T(vals[fn]))
-        derivative = orc.derivatives(mp.mpf(z), chi)["redshift_at_"+fn]
-        root = mp.mpf(z)+(mp.mpf(target)-vals[fn])/derivative
-        scale = abs(root)+abs(mp.mpf(target)/derivative)
-        fields = (kind, mid, "redshift_at_"+fn, target, 0, 0,
-                  format(float(root), ".17g"), float(scale),
-                  256, "-", float(orc.h0))
+        derivative = orc.derivatives(mp.mpf(z), chi)["redshift_at_" + fn]
+        root = mp.mpf(z) + (mp.mpf(target) - vals[fn]) / derivative
+        scale = abs(root) + abs(mp.mpf(target) / derivative)
+        fields = (
+            kind,
+            mid,
+            "redshift_at_" + fn,
+            target,
+            0,
+            0,
+            format(float(root), ".17g"),
+            float(scale),
+            256,
+            "-",
+            float(orc.h0),
+        )
         rows.append("\t".join(map(str, fields)))
     return rows
 
@@ -78,7 +94,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     T = gf.DT[kind]
     raw = next(m for m in models.MODELS if m[0] == mid)[1:-1]
     p = tuple(float(T(v)) if isinstance(v, (int, float)) else v for v in raw)
-    p = (p[0], float(T(p[1]+0.187)), *p[2:])
+    p = (p[0], float(T(p[1] + 0.187)), *p[2:])
     assert p[1] not in {float(T(m[2])) for m in models.MODELS}
     orc = models.Oracle(*p)
     consts = {k: float(v) for k, v in models.constants().items()}
@@ -146,8 +162,11 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     return rows
 
 
-def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsFloat, float | None],
-        orc: Oracle) -> str:
+def row(
+    inputs: tuple[str | float, ...],
+    results: tuple[SupportsFloat, SupportsFloat, float | None],
+    orc: Oracle,
+) -> str:
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
@@ -155,7 +174,7 @@ def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsF
         return ""
     scale = max(float(gf.scale_of(fn, o, orc, mp.mpf(z))), NORMAL_MIN[kind])
     o, y = float(o), float(y)
-    error = 4 * abs(y-o)/(gf.EPS[kind]*scale) if gf.EPS[kind] * scale else 0
+    error = 4 * abs(y - o) / (gf.EPS[kind] * scale) if gf.EPS[kind] * scale else 0
     k = max(16, gf.pow2ceil(error))
     kept = "-" if x is None or abs(x - o) > 1e-09 * scale else format(x, ".17g")
     fields = (kind, mid, fn, z, z2, ob, format(o, ".17g"), scale, k, kept, float(orc.h0))
@@ -209,8 +228,7 @@ def age_o(orc: Oracle, z: mpf) -> object:
 def value_o(orc: Oracle, fn: str, z: float, z2: float = 0.0) -> object:
     """O value of one function at 60 digits; None means the stated NoValue."""
     zm = mp.mpf(z)
-    point = orc.point_values(zm)
-    point.update(hubble_distance=orc.dh, hubble_time=orc.th)
+    point = {"hubble_distance": orc.dh, "hubble_time": orc.th, **orc.point_values(zm)}
     if fn in point:
         return point[fn]
     # Each entry: (unit factor, dimensionless O or None).
@@ -282,22 +300,33 @@ def obstruction_rows(kind: str) -> list[str]:
     """D3.8, D3.9, D3.10: a closed bounce model with P <= 0 on an inner redshift band."""
     m = model_of(kind, ("curved", 70.0, 0.1, 2.0, 0.0, 0.0, "w", -1.1, None))
     orc = m[0]
-    p = lambda z: orc.p(1 / (1 + z))
+
+    def p(z: mpf) -> mpf:
+        return orc.p(1 / (1 + z))
+
     zl = root(p, mp.mpf(0), mp.mpf("0.5"))
     zh = root(p, mp.mpf(2), mp.mpf(20))
     assert p(zl * 2) < 0 < p(zh * 2)
     rows = []
     for z in near(kind, zl) + near(kind, zh):
-        for fn in ("e_function", "hubble_parameter", "omega_matter", "critical_density"):
-            rows.append(boundary_row((kind, "D3.8"), m, fn, (z, 0.0), 1024))
-        for fn in ("dark_energy_density_scale", "dark_energy_w"):
-            rows.append(boundary_row((kind, "D3.10"), m, fn, (z, 0.0), 1024))
+        rows.extend(
+            boundary_row((kind, "D3.8"), m, fn, (z, 0.0), 1024)
+            for fn in ("e_function", "hubble_parameter", "omega_matter", "critical_density")
+        )
+        rows.extend(
+            boundary_row((kind, "D3.10"), m, fn, (z, 0.0), 1024)
+            for fn in ("dark_energy_density_scale", "dark_energy_w")
+        )
     for z in near(kind, zl, (-5e-2, -1e-2)):
-        for fn in ("comoving_distance", "lookback_time", "luminosity_distance"):
-            rows.append(boundary_row((kind, "D3.8"), m, fn, (z, 0.0), 4096))
+        rows.extend(
+            boundary_row((kind, "D3.8"), m, fn, (z, 0.0), 4096)
+            for fn in ("comoving_distance", "lookback_time", "luminosity_distance")
+        )
     for z in near(kind, zh, (5e-2, 1.0)):
-        for fn in ("comoving_distance", "lookback_time"):
-            rows.append(boundary_row((kind, "D3.8"), m, fn, (z, 0.0), 4096))
+        rows.extend(
+            boundary_row((kind, "D3.8"), m, fn, (z, 0.0), 4096)
+            for fn in ("comoving_distance", "lookback_time")
+        )
         rows.append(boundary_row((kind, "D3.9"), m, "age", (z, 0.0), 4096))
     # An obstruction inside an interval whose endpoints are both valid.
     z1, z2 = near(kind, zl, (-5e-2,))[0], near(kind, zh, (5e-2,))[0]
@@ -310,20 +339,31 @@ def dark_and_overflow_rows(kind: str) -> list[str]:
     rows = []
     for de in (("w", -1e30, None), ("w0wa", -1e30, 1e30), ("w0wa", 1e30, -1e30)):
         m = model_of(kind, ("curved", 70.0, 0.3, 0.0, 2.725, 3.046, *de))
-        for fn in ("e_function", "comoving_distance", "age", "lookback_time"):
-            rows.append(boundary_row((kind, "D3.11"), m, fn, (2.31, 0.0), 1024))
+        rows.extend(
+            boundary_row((kind, "D3.11"), m, fn, (2.31, 0.0), 1024)
+            for fn in ("e_function", "comoving_distance", "age", "lookback_time")
+        )
     m = model_of(kind, ("flat", 67.5, 0.31, None, 2.725, 3.046, "lambda", None, None))
     big = (1e18, 3.1e19, 1e25, 1e30) if kind == "f32" else (1e30, 1e150, 1e154, 1e160, 1e170)
     for z in big:
-        for fn in ("e_function", "inv_e_function", "hubble_parameter", "critical_density",
-                   "comoving_distance", "age", "particle_horizon"):
-            stmt = "D3.24" if kind == "f32" and z > 1e18 else "D3.12"
-            rows.append(boundary_row((kind, stmt), m, fn, (z, 0.0), 1024))
+        stmt = "D3.24" if kind == "f32" and z > 1e18 else "D3.12"
+        fns = (
+            "e_function",
+            "inv_e_function",
+            "hubble_parameter",
+            "critical_density",
+            "comoving_distance",
+            "age",
+            "particle_horizon",
+        )
+        rows.extend(boundary_row((kind, stmt), m, fn, (z, 0.0), 1024) for fn in fns)
     # Infallible Hubble distance and time at extreme h0 (overflow in f32 only).
     for h0 in (1e-30, 1e-36, 1e30):
         hm = model_of(kind, ("flat", h0, 0.3, None, 0.0, 0.0, "lambda", None, None))
-        for fn in ("hubble_distance", "hubble_time"):
-            rows.append(boundary_row((kind, "D3.24"), hm, fn, (0.0, 0.0), 1024))
+        rows.extend(
+            boundary_row((kind, "D3.24"), hm, fn, (0.0, 0.0), 1024)
+            for fn in ("hubble_distance", "hubble_time")
+        )
     return rows
 
 
@@ -333,26 +373,35 @@ def curvature_rows(kind: str) -> list[str]:
     for d in (1e-3, 1e-6, 1e-12):
         for ode in (0.7 - d, 0.7 + d):
             m = model_of(kind, ("curved", 70.0, 0.3, ode, 0.0, 0.0, "lambda", None, None))
-            for fn in ("transverse_comoving_distance", "comoving_volume", "luminosity_distance"):
-                rows.append(boundary_row((kind, "D3.14"), m, fn, (1.37, 0.0), 4096))
-    for spec in (("curved", 70.0, 0.3, 0.0, 0.0, 0.0, "lambda", None, None),
-                 ("curved", 70.0, 2.0, 0.0, 0.0, 0.0, "lambda", None, None)):
+            rows.extend(
+                boundary_row((kind, "D3.14"), m, fn, (1.37, 0.0), 4096)
+                for fn in ("transverse_comoving_distance", "comoving_volume", "luminosity_distance")
+            )
+    for spec in (
+        ("curved", 70.0, 0.3, 0.0, 0.0, 0.0, "lambda", None, None),
+        ("curved", 70.0, 2.0, 0.0, 0.0, 0.0, "lambda", None, None),
+    ):
         m = model_of(kind, spec)
         orc = m[0]
         target = 1 / mp.sqrt(abs(orc.ok0))  # abs(4 ok0 chi^2) = 4
-        zt = root(lambda z, o=orc, t=target: chi_o(o, mp.mpf(0), z) - t,
-                  mp.mpf("0.01"), mp.mpf(1e4))
+        zt = root(
+            lambda z, o=orc, t=target: chi_o(o, mp.mpf(0), z) - t, mp.mpf("0.01"), mp.mpf(1e4)
+        )
         for z in adjacent(kind, zt) + near(kind, zt, (-1e-3, 1e-3)):
-            for fn in ("comoving_volume", "transverse_comoving_distance"):
-                rows.append(boundary_row((kind, "D3.15"), m, fn, (z, 0.0), 4096))
+            rows.extend(
+                boundary_row((kind, "D3.15"), m, fn, (z, 0.0), 4096)
+                for fn in ("comoving_volume", "transverse_comoving_distance")
+            )
     # Closed antipode neighbors: sqrt(-ok0) chi = pi in the closed_antipode inputs.
     m = model_of(kind, ("curved", 70.0, 0.3, 1.65, 0.0, 0.0, "lambda", None, None))
     orc = m[0]
     target = mp.pi / mp.sqrt(-orc.ok0)
     zt = root(lambda z: chi_o(orc, mp.mpf(0), z) - target, mp.mpf("0.01"), mp.mpf(60))
     for z in near(kind, zt):
-        for fn in ("transverse_comoving_distance", "luminosity_distance", "comoving_distance"):
-            rows.append(boundary_row((kind, "D3.13"), m, fn, (z, 0.0), 4096))
+        rows.extend(
+            boundary_row((kind, "D3.13"), m, fn, (z, 0.0), 4096)
+            for fn in ("transverse_comoving_distance", "luminosity_distance", "comoving_distance")
+        )
     return rows
 
 
@@ -360,8 +409,11 @@ def modulus_rows(kind: str) -> list[str]:
     """D3.16: the distance modulus around D_L = 10 pc and at z = 0."""
     m = model_of(kind, ("flat", 70.0, 0.3, None, 0.0, 0.0, "lambda", None, None))
     orc = m[0]
-    zt = root(lambda z: orc.dh * chi_o(orc, mp.mpf(0), z) * (1 + z) - mp.mpf("1e-5"),
-              mp.mpf(1e-12), mp.mpf(1e-6))
+    zt = root(
+        lambda z: orc.dh * chi_o(orc, mp.mpf(0), z) * (1 + z) - mp.mpf("1e-5"),
+        mp.mpf(1e-12),
+        mp.mpf(1e-6),
+    )
     zs = adjacent(kind, zt) + near(kind, zt, (-0.5, -1e-3, 1e-3, 1.0)) + [0.0]
     return [boundary_row((kind, "D3.16"), m, "distance_modulus", (z, 0.0), 1024) for z in zs]
 
@@ -389,9 +441,16 @@ def search_rows(kind: str) -> list[str]:
     orc = m[0]
     age0 = orc.th * age_o(orc, mp.mpf(0))
     chi_inf = orc.dh * mp.quad(lambda a: 1 / mp.sqrt(orc.p(a)), [0, mp.mpf("1e-6"), 1])
-    look = lambda z: orc.th * look_o(orc, z)
-    age = lambda z: orc.th * age_o(orc, z)
-    dist = lambda z: orc.dh * chi_o(orc, mp.mpf(0), z)
+
+    def look(z: mpf) -> mpf:
+        return orc.th * look_o(orc, z)
+
+    def age(z: mpf) -> mpf:
+        return orc.th * age_o(orc, z)
+
+    def dist(z: mpf) -> mpf:
+        return orc.dh * chi_o(orc, mp.mpf(0), z)
+
     rows = []
     # hi: a redshift above the root (bisection bracket [0, hi]); None: outside the range.
     for fn, target, f, hi in (
@@ -402,21 +461,28 @@ def search_rows(kind: str) -> list[str]:
         ("redshift_at_comoving_distance", chi_inf * mp.mpf("1.01"), dist, None),
         ("redshift_at_comoving_distance", orc.dh * mp.mpf("1e-6"), dist, 1),
     ):
-        fw = lambda x, f=f, hi=hi: hi if x is None else f(x)
+
+        def fw(x: mpf | None, f: Callable = f, hi: object = hi) -> object:
+            return hi if x is None else f(x)
+
         rows.append(inverse_boundary(kind, m, fn, target, fw))
     # D3.19: pure components on either side of the age divergence; D3.20 the horizon threshold.
-    for spec, stmt in ((("flat", 70.0, 0.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
-                       (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -0.9, None), "D3.19"),
-                       (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -1.1, None), "D3.19"),
-                       (("flat", 70.0, 1.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
-                       (("flat", 70.0, 0.2, None, 20.0, 3.0, "lambda", None, None), "D3.19"),
-                       (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -0.3, None), "D3.20"),
-                       (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -0.4, None), "D3.20"),
-                       (("curved", 70.0, 0.0, 0.0, 0.0, 0.0, "lambda", None, None), "D3.20")):
+    for spec, stmt in (
+        (("flat", 70.0, 0.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
+        (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -0.9, None), "D3.19"),
+        (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -1.1, None), "D3.19"),
+        (("flat", 70.0, 1.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
+        (("flat", 70.0, 0.2, None, 20.0, 3.0, "lambda", None, None), "D3.19"),
+        (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -0.3, None), "D3.20"),
+        (("flat", 70.0, 0.0, None, 0.0, 0.0, "w", -0.4, None), "D3.20"),
+        (("curved", 70.0, 0.0, 0.0, 0.0, 0.0, "lambda", None, None), "D3.20"),
+    ):
         mm = model_of(kind, spec)
         fn = "age" if stmt == "D3.19" else "particle_horizon"
-        for z in (0.0, 0.53, 1e6):
-            rows.append(boundary_row((kind, stmt), mm, fn, (float(gf.DT[kind](z)), 0.0), 4096))
+        rows.extend(
+            boundary_row((kind, stmt), mm, fn, (float(gf.DT[kind](z)), 0.0), 4096)
+            for z in (0.0, 0.53, 1e6)
+        )
     return rows
 
 
@@ -442,8 +508,14 @@ def field_rows(kind: str) -> list[str]:
 
 def boundary_rows(kind: str) -> list[str]:
     """All boundary and field rows of one type."""
-    return (obstruction_rows(kind) + dark_and_overflow_rows(kind) + curvature_rows(kind)
-            + modulus_rows(kind) + search_rows(kind) + field_rows(kind))
+    return (
+        obstruction_rows(kind)
+        + dark_and_overflow_rows(kind)
+        + curvature_rows(kind)
+        + modulus_rows(kind)
+        + search_rows(kind)
+        + field_rows(kind)
+    )
 
 
 def main() -> None:
