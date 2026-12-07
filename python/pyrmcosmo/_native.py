@@ -120,25 +120,30 @@ def load() -> ct.CDLL:
         if errors:
             message += "; errors: " + "; ".join(errors)
         raise LibraryNotFoundError(message)
-    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        for name, arguments in FUNCTIONS:
-            function = getattr(lib, "rm_cosmo_" + name + suffix)
-            output = VALUES[suffix] if name == "model" else scalar
-            function.argtypes = [
-                ct.POINTER(PARAMS[suffix]),
-                *([scalar] * (len(arguments) - 2)),
-                ct.POINTER(output),
-                ct.POINTER(ErrorDetail),
-            ]
-            function.restype = ct.c_int32
-    for name, arguments, result in (
+    signatures = [
         ("error_kind", [ct.c_int32], ct.c_int32),
         ("error_kind_name", [ct.c_int32], ct.c_char_p),
         ("status_name", [ct.c_int32], ct.c_char_p),
         ("version", [], ct.c_char_p),
-    ):
+    ]
+    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        signatures += [
+            (
+                name + suffix,
+                [
+                    ct.POINTER(PARAMS[suffix]),
+                    *([scalar] * (len(arguments) - 2)),
+                    ct.POINTER(VALUES[suffix] if name == "model" else scalar),
+                    ct.POINTER(ErrorDetail),
+                ],
+                ct.c_int32,
+            )
+            for name, arguments in FUNCTIONS
+        ]
+    for name, arguments, result in signatures:
         function = getattr(lib, "rm_cosmo_" + name)
-        function.argtypes, function.restype = arguments, result
+        for attribute, value in (("argtypes", arguments), ("restype", result)):
+            setattr(function, attribute, value)
     return lib
 
 

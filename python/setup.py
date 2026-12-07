@@ -78,12 +78,8 @@ class PlatformWheel(WHEEL_COMMAND.bdist_wheel):
         return "py3", "none", platform
 
 
-class BinaryDistribution(Distribution):
-    """A distribution with a native library, so the wheel is never -any."""
-
-    def has_ext_modules(self) -> bool:
-        """Report a native part."""
-        return True
+# A distribution with a native library, so the wheel is never -any.
+BinaryDistribution = type("BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True})
 
 
 setup(
