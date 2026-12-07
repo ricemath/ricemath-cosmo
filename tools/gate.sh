@@ -263,6 +263,12 @@ step "SIMD: aarch64 batch tests under qemu-user"
 QEMU=$(command -v qemu-aarch64-static || command -v qemu-aarch64)
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-cosmo --features simd --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
 
+step "riscv64gc: crate tests under qemu-user, release build"
+# Release build on purpose: the debug build of the fixture replays under qemu-user is too slow for the
+# time limit of a cross run. The other targets keep their own profile.
+QEMU_RV=$(command -v qemu-riscv64-static || command -v qemu-riscv64)
+CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER=riscv64-linux-gnu-gcc CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_RV -L /usr/riscv64-linux-gnu" cargo test --offline --locked $J --release -p ricemath-cosmo --target riscv64gc-unknown-linux-gnu
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-cosmo-capi
 mkdir -p target/capi
