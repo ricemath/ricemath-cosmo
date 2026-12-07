@@ -834,8 +834,10 @@ fn replay_boundary<T: Float>(r: &[&str]) -> Outcome {
             let o = common::num(o);
             let bound = common::num(r[10]) * common::eps::<T>() * common::num(r[9]);
             let y = got.unwrap_or_else(|e| panic!("{r:?}: {e}")).to_f64();
+            // spec/e_function.yaml: 1 / E underflows to 0 below the smallest normal value.
+            let underflow = r[4] == "inv_e_function" && y == 0.0 && o < common::num(r[9]);
             assert!(
-                common::within((y - o).abs(), bound),
+                underflow || common::within((y - o).abs(), bound),
                 "{r:?}: actual {y:.17e}, bound {bound:e}"
             );
             Outcome::Value
@@ -878,7 +880,31 @@ fn boundary_artifact_has_neighbors_for_each_statement() {
 /// Open findings: rows where the crate does not meet its spec today. Each entry is
 /// (type, statement, function, z). The test asserts that each one still fails, so a fix
 /// must remove its entry; every other row must pass.
-const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[];
+/// Found by this artifact: D3.12 relative error of age (about 1.5e-12) and particle horizon
+/// (about 6e-10) at extreme z in f64; D3.19 and D3.20 NoConvergence on convergent pure
+/// dark-energy tails (w = -0.9 age, w = -0.3 horizon); D3.24 f32 premature E overflow.
+const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[
+    ("f64", "D3.12", "age", "1e+30"),
+    ("f64", "D3.12", "age", "1e+150"),
+    ("f64", "D3.12", "age", "1e+154"),
+    ("f64", "D3.12", "particle_horizon", "1e+150"),
+    ("f64", "D3.12", "particle_horizon", "1e+154"),
+    ("f64", "D3.12", "particle_horizon", "1e+160"),
+    ("f64", "D3.12", "particle_horizon", "1e+170"),
+    ("f64", "D3.19", "age", "0.0"),
+    ("f64", "D3.19", "age", "0.53"),
+    ("f64", "D3.19", "age", "1000000.0"),
+    ("f64", "D3.20", "particle_horizon", "0.0"),
+    ("f64", "D3.20", "particle_horizon", "0.53"),
+    ("f64", "D3.20", "particle_horizon", "1000000.0"),
+    ("f32", "D3.19", "age", "0.0"),
+    ("f32", "D3.19", "age", "0.5299999713897705"),
+    ("f32", "D3.19", "age", "1000000.0"),
+    ("f32", "D3.20", "particle_horizon", "0.0"),
+    ("f32", "D3.20", "particle_horizon", "0.5299999713897705"),
+    ("f32", "D3.20", "particle_horizon", "1000000.0"),
+    ("f32", "D3.24", "e_function", "3.1e+19"),
+];
 fn boundary_replay<T: Float>(p: &str) {
     let mut count = 0;
     let mut failures = Vec::new();
@@ -911,7 +937,12 @@ fn precision_extremes_f32_overflow_where_f64_succeeds() {
     // Hubble distance and time); the same inputs succeed in f64 above the f32 range.
     let (mut overflow, mut values) = (0, 0);
     for r in boundary_rows("f32").iter().filter(|r| r[2] == "D3.24") {
-        match replay_boundary::<f32>(r) {
+        let replay = std::panic::catch_unwind(|| replay_boundary::<f32>(r));
+        if OPEN_FINDINGS.contains(&(r[1], r[2], r[4], r[5])) {
+            assert!(replay.is_err(), "open finding now passes: {r:?}");
+            continue;
+        }
+        match replay.unwrap() {
             Outcome::Value => values += 1,
             _ => {
                 overflow += 1;
