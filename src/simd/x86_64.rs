@@ -241,11 +241,7 @@ mod tests {
         v.iter()
             .map(|&x| {
                 let x: f64 = x.into();
-                if x.is_nan() {
-                    u64::MAX
-                } else {
-                    x.to_bits()
-                }
+                if x.is_nan() { u64::MAX } else { x.to_bits() }
             })
             .collect()
     }
