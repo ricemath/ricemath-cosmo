@@ -30,7 +30,7 @@ def test_import_uses_pyo3() -> None:
     assert pyrmcosmo.__version__ == rp.__version__
 
 
-@pytest.mark.parametrize("name", [n for n in pyrmcosmo.__all__ if n not in SHARED])
+@pytest.mark.parametrize("name", [n for n in vars(pyrmcosmo)["__all__"] if n not in SHARED])
 def test_same_signature(name: str) -> None:
     """Given a public ctypes name, when compared, then pyo3 has it with the same parameters."""
     assert hasattr(rp, name), name
