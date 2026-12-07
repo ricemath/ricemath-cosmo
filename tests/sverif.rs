@@ -421,7 +421,7 @@ fn properties_f32() {
 fn public_doc(src: &str, declaration: &str) -> String {
     let before = src.split_once(declaration).unwrap().0;
     let mut docs = Vec::new();
-    for line in before.lines().rev() {
+    for line in before.trim_end().lines().rev() {
         let line = line.trim();
         if line.starts_with("///") {
             docs.push(line);
