@@ -6,3 +6,4 @@ curved monotonic regimes). Tests only; keep property_matrix and equivalent_forms
 
 - Read AGENTS.md, spec D4 section and tests/sverif.rs next.
 - Added origin_limits, time_and_volume_identities, inverse_round_trips, closed_forms, monotonic_regimes to tests/sverif.rs; running cargo test --test sverif next.
+- Gate: fmt and clippy fixed by hand (rustfmt not runnable here); age targets reordered ascending so z falls; rerunning gate.
