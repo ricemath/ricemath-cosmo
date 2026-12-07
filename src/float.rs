@@ -43,9 +43,7 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
-///
 /// # Precision
-///
 /// The computation type is the caller's type `T`: `f32` operations have `f32`
 /// precision, not `f64` accuracy; there is no hidden widening. Constants are
 /// dimensionless, with `PI` in radians. Trigonometric arguments are in radians;
@@ -53,11 +51,7 @@ mod private {
 /// retain the units implied by their operands (a square root halves the unit power).
 /// `from_f64` rounds to `T` and can overflow to infinity; `to_f64` is exact.
 /// Math methods follow IEEE special-value behavior rather than returning `Error`.
-///
 /// # Examples
-///
-/// A generic calculation exercises the same operations for both numeric types:
-///
 /// ```
 /// use ricemath_cosmo::Float;
 /// fn hypotenuse<T: Float>(x: T, y: T) -> T { (x * x + y * y).sqrt() }

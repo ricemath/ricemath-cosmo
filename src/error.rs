@@ -11,10 +11,7 @@ use crate::float::Float;
 ///
 /// This type has no physical units or numeric precision of its own. Both `f32` and
 /// `f64` calls return it; overflow depends on the caller's numeric type.
-/// Match with a wildcard because future versions can add variants.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation, e_function};
 /// let single = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE)?;
