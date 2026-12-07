@@ -240,6 +240,95 @@ func replayBetween[T Float](t *testing.T, function string, f func(string, *Cosmo
 	return finishReplay(t, r, failures)
 }
 
+// freshCall maps a fresh_points.tsv function name to its public Go function.
+// Rows of functions the Go packages do not export (growth, horizons, volume between) are skipped.
+func freshCall[T Float](name string) func(*Cosmology[T], T, T) (T, error) {
+	one := func(f func(*Cosmology[T], T) (T, error)) func(*Cosmology[T], T, T) (T, error) {
+		return func(c *Cosmology[T], z, _ T) (T, error) { return f(c, z) }
+	}
+	table := map[string]func(*Cosmology[T], T, T) (T, error){
+		"e_function": one(EFunction[T]), "inv_e_function": one(InvEFunction[T]), "hubble_parameter": one(HubbleParameter[T]),
+		"omega_matter": one(OmegaMatter[T]), "omega_dark_energy": one(OmegaDarkEnergy[T]), "omega_photon": one(OmegaPhoton[T]),
+		"omega_neutrino": one(OmegaNeutrino[T]), "omega_curvature": one(OmegaCurvature[T]), "critical_density": one(CriticalDensity[T]),
+		"dark_energy_density_scale": one(DarkEnergyDensityScale[T]), "dark_energy_w": one(DarkEnergyW[T]),
+		"comoving_distance": one(ComovingDistance[T]), "luminosity_distance": one(LuminosityDistance[T]),
+		"angular_diameter_distance": one(AngularDiameterDistance[T]), "transverse_comoving_distance": one(TransverseComovingDistance[T]),
+		"lookback_time": one(LookbackTime[T]), "age": one(Age[T]), "distance_modulus": one(DistanceModulus[T]),
+		"proper_kpc_per_arcmin": one(ProperKpcPerArcmin[T]), "comoving_kpc_per_arcmin": one(ComovingKpcPerArcmin[T]),
+		"comoving_volume": one(ComovingVolume[T]), "differential_comoving_volume": one(DifferentialComovingVolume[T]),
+		"redshift_at_comoving_distance": one(RedshiftAtComovingDistance[T]), "redshift_at_luminosity_distance": one(RedshiftAtLuminosityDistance[T]),
+		"redshift_at_distance_modulus": one(RedshiftAtDistanceModulus[T]), "redshift_at_lookback_time": one(RedshiftAtLookbackTime[T]),
+		"redshift_at_age":                   one(RedshiftAtAge[T]),
+		"hubble_distance":                   func(c *Cosmology[T], _, _ T) (T, error) { return HubbleDistance(c), nil },
+		"hubble_time":                       func(c *Cosmology[T], _, _ T) (T, error) { return HubbleTime(c), nil },
+		"comoving_distance_between":         ComovingDistanceBetween[T],
+		"angular_diameter_distance_between": AngularDiameterDistanceBetween[T],
+	}
+	return table[name]
+}
+
+// Given fresh independent F31 references with a new H0 per row, when pure Go replays them in
+// the precision of the row, then every supported function meets k*eps*scale of route O and route X.
+func replayFresh[T Float](t *testing.T, precision string) {
+	t.Helper()
+	table := read(t, "../tests/sverif/generated/fresh_points.tsv")
+	models := fixtureModels[T](t)
+	count, skipped := 0, 0
+	var failures []string
+	for _, row := range table.Rows {
+		field := func(name string) string { return row[table.Col(name)] }
+		if field("type") != precision {
+			continue
+		}
+		call := freshCall[T](field("function"))
+		if call == nil {
+			skipped++
+			continue
+		}
+		n := func(name string) float64 { return rowNumber(t, table, row, name) }
+		base, ok := models[field("model")]
+		if !ok {
+			t.Fatalf("unknown model %s", field("model"))
+		}
+		h0 := T(n("h0"))
+		var c Cosmology[T]
+		var err error
+		if base.IsFlat() {
+			c, err = Flat(h0, base.Om0(), base.DarkEnergy(), base.Radiation())
+		} else {
+			c, err = NewCosmology(h0, base.Om0(), base.Ode0(), base.DarkEnergy(), base.Radiation())
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		at := fmt.Sprintf("%s %s z=%s z2=%s", field("function"), field("model"), field("z"), field("z2"))
+		y, err := call(&c, T(n("z")), T(n("z2")))
+		count++
+		if err != nil {
+			failures = append(failures, at+": "+err.Error())
+			continue
+		}
+		o, bound := n("o"), n("k")*float64(epsilon[T]())*n("scale")
+		if !(math.Abs(float64(y)-o) <= bound) {
+			failures = append(failures, fmt.Sprintf("%s: got %g, oracle %g, bound %g", at, float64(y), o, bound))
+		}
+		if field("x") != "-" {
+			if x := n("x"); !(math.Abs(float64(y)-x) <= bound+math.Abs(x-o)) {
+				failures = append(failures, fmt.Sprintf("%s: route X got %g, scipy %g", at, float64(y), x))
+			}
+		}
+	}
+	if count < 400 || skipped == 0 {
+		t.Fatalf("fresh coverage: replayed %d skipped %d", count, skipped)
+	}
+	if message := replayMessage(failures); message != "" {
+		t.Error(message)
+	}
+}
+
+func TestFreshReplayF64(t *testing.T) { replayFresh[float64](t, "f64") }
+func TestFreshReplayF32(t *testing.T) { replayFresh[float32](t, "f32") }
+
 // Compile-time contracts keep the shared helpers available to later function rows.
 var (
 	_ func(*testing.T, string, func(string, *Cosmology[float64]) float64) report                            = replayModelOnly[float64]
