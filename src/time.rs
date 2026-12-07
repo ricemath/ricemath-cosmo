@@ -53,6 +53,14 @@ use crate::model::{Cosmology, DarkEnergy};
 /// not years. Extremely small `H0`, including subnormal values, can overflow
 /// to infinity; `H0 = MAX` gives a positive finite time.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Gyr.
+/// It takes no redshift; prefer `f64` when more than `f32` accuracy is needed.
+///
 /// # Examples
 ///
 /// ```
@@ -60,6 +68,18 @@ use crate::model::{Cosmology, DarkEnergy};
 /// let c = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let t = hubble_time(&c);
 /// assert_eq!(t, ricemath_cosmo::constants::HUBBLE_TIME_GYR_KM_S_MPC / 70.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::time::hubble_time;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = hubble_time(&c32);
+/// let double: f64 = hubble_time(&c64);
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -91,12 +111,33 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 ///   or the result is not finite in the chosen type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Gyr.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::{lookback_time, Cosmology, DarkEnergy, Radiation};
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(lookback_time(&c, 0.0).unwrap(), 0.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::time::lookback_time;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = lookback_time(&c32, 1.0_f32).unwrap();
+/// let double: f64 = lookback_time(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -144,6 +185,15 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   not positive along the integration interval, or the result is not finite.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: Gyr.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
@@ -152,6 +202,18 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let t = age(&c, 0.0).unwrap();
 /// let want = 2.0 / 3.0 * ricemath_cosmo::hubble_time(&c);
 /// assert!((t - want).abs() <= 16.0 * f64::EPSILON * want);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::time::age;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = age(&c32, 1.0_f32).unwrap();
+/// let double: f64 = age(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
