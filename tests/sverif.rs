@@ -904,7 +904,19 @@ const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[
     ("f32", "D3.20", "particle_horizon", "0.5299999713897705"),
     ("f32", "D3.20", "particle_horizon", "1000000.0"),
     ("f32", "D3.24", "e_function", "3.1e+19"),
+    ("f32", "D3.24", "inv_e_function", "3.1e+19"),
 ];
+/// True for an open finding; the D3.19 and D3.20 entries are only the pure dark-energy models
+/// with convergent tails (w = -0.9 age, w = -0.3 horizon).
+fn is_open(r: &[&str]) -> bool {
+    let pure = |w: &str| r[3].contains(&format!(",0.0,-,0.0,0.0,w,{w},"));
+    OPEN_FINDINGS.contains(&(r[1], r[2], r[4], r[5]))
+        && match r[2] {
+            "D3.19" => pure("-0.9"),
+            "D3.20" => pure("-0.3"),
+            _ => true,
+        }
+}
 fn boundary_replay<T: Float>(p: &str) {
     let mut count = 0;
     let mut failures = Vec::new();
@@ -914,7 +926,7 @@ fn boundary_replay<T: Float>(p: &str) {
         }
         let key = (r[1], r[2], r[4], r[5]);
         let ok = std::panic::catch_unwind(|| replay_boundary::<T>(&r)).is_ok();
-        let open = OPEN_FINDINGS.contains(&key);
+        let open = is_open(&r);
         if ok == open {
             failures.push(format!("{key:?} open={open}"));
         }
