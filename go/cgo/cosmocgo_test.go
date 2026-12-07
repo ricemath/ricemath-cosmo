@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"sync"
 	"testing"
 
 	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
@@ -157,6 +158,107 @@ func TestConcurrentDetails(t *testing.T) {
 				check(t, i%4 != 1 || (errors.As(err, &bad) && bad.Name == "h0"), "invalid model:", err)
 			}
 		})
+	}
+}
+
+// Given fresh independent F31 f64 references with a new H0 per row, when cgo replays them,
+// then every function the cgo surface exports meets k*eps*scale of route O and route X.
+func TestFreshReplay(t *testing.T) {
+	ms := models(t)
+	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	check(t, err == nil, err)
+	count := 0
+	for _, row := range table.Rows {
+		field := func(name string) string { return row[table.Col(name)] }
+		f, supported := functions[field("function")]
+		if field("type") != "f64" || !supported {
+			continue
+		}
+		n := func(name string) float64 {
+			v, _, err := fixture.Float(field(name))
+			check(t, err == nil, name, err)
+			return v
+		}
+		base := ms[field("model")]
+		var c model
+		var err error
+		if base.IsFlat() {
+			c, err = cosmo.Flat(n("h0"), base.Om0(), base.DarkEnergy(), base.Radiation())
+		} else {
+			c, err = cosmo.NewCosmology(n("h0"), base.Om0(), base.Ode0(), base.DarkEnergy(), base.Radiation())
+		}
+		check(t, err == nil, err)
+		at := fmt.Sprintf("%s %s z=%s z2=%s", field("function"), field("model"), field("z"), field("z2"))
+		y, err := f.cgoCall(&c, n("z"), n("z2"))
+		check(t, err == nil, at, err)
+		o, bound := n("o"), n("k")*0x1p-52*n("scale")
+		check(t, math.Abs(y-o) <= bound, at, "route O:", y, o, bound)
+		if field("x") != "-" {
+			x := n("x")
+			check(t, math.Abs(y-x) <= bound+math.Abs(x-o), at, "route X:", y, x)
+		}
+		count++
+	}
+	check(t, count > 400, "coverage:", count)
+}
+
+// Given ordinary public cgo calls returning each core error kind, when they run in turn and
+// from eight goroutines, then Is/As, field and reason agree with the pure Go result and nothing leaks.
+func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
+	extreme, err := cosmo.NewCosmology(70.0, math.MaxFloat64, 0.7, cosmo.Lambda[float64](), cosmo.NewRadiation(2.725, 3.046))
+	check(t, err == nil, err)
+	plain, err := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
+	check(t, err == nil, err)
+	cases := []struct {
+		name  string
+		go_   func() error
+		cgo_  func() error
+		is    error
+		field string
+	}{
+		{"invalid", func() error { _, e := cosmo.Age(&plain, -1); return e }, func() error { _, e := Age(&plain, -1); return e }, cosmo.ErrInvalidInput, "z"},
+		{"no value", func() error { _, e := cosmo.DistanceModulus(&plain, 0); return e }, func() error { _, e := DistanceModulus(&plain, 0); return e }, cosmo.ErrNoValue, ""},
+		{"no convergence", func() error { _, e := cosmo.Age(&extreme, 0); return e }, func() error { _, e := Age(&extreme, 0); return e }, cosmo.ErrNoConvergence, ""},
+	}
+	one := func(i int) error {
+		c := cases[i%len(cases)]
+		got, want := c.cgo_(), c.go_()
+		wrapped := fmt.Errorf("ctx: %w", got)
+		for _, k := range []error{cosmo.ErrInvalidInput, cosmo.ErrNoValue, cosmo.ErrNoConvergence} {
+			if errors.Is(wrapped, k) != (k == c.is) {
+				return fmt.Errorf("%s: Is(%v) wrong for %v", c.name, k, got)
+			}
+		}
+		var invalid *cosmo.InvalidInputError
+		if errors.As(wrapped, &invalid) != (c.is == cosmo.ErrInvalidInput) || (invalid != nil && invalid.Name != c.field) {
+			return fmt.Errorf("%s: As wrong for %v", c.name, got)
+		}
+		if !reflect.DeepEqual(got, want) {
+			return fmt.Errorf("%s: cgo %#v, go %#v", c.name, got, want)
+		}
+		return nil
+	}
+	for i := 0; i < 9; i++ {
+		check(t, one(i) == nil, one(i))
+	}
+	failures := make(chan error, 8)
+	var wg sync.WaitGroup
+	for g := 0; g < 8; g++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := g; i < g+60; i++ {
+				if err := one(i); err != nil {
+					failures <- err
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(failures)
+	for err := range failures {
+		t.Error(err)
 	}
 }
 
