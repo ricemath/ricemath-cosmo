@@ -231,9 +231,9 @@ mod tests {
     fn rest_bounds() {
         let mut v = [1.0, 2.0, 3.0];
         assert_eq!(super::rest(&v, 1), &[2.0, 3.0]);
-        assert!(super::rest(&v, 3).is_empty() && super::rest(&v, 4).is_empty());
+        assert_eq!((super::rest(&v, 3).len(), super::rest(&v, 4).len()), (0, 0));
         assert_eq!(super::rest_mut(&mut v, 2), &mut [3.0]);
-        assert!(super::rest_mut(&mut v, 5).is_empty());
+        assert_eq!(super::rest_mut(&mut v, 5).len(), 0);
     }
 
     #[test]
@@ -250,7 +250,7 @@ mod tests {
     fn inputs_shape() {
         let v = inputs(64);
         assert_eq!(v.len(), 64);
-        assert!(inputs(0).is_empty());
+        assert_eq!(inputs(0).len(), 0);
         assert_eq!(bits(&v[..2]), [0, 0x8000_0000_0000_0000]);
         assert_eq!(v[9].to_bits(), f64::MAX.to_bits());
         for &x in &v[10..] {
