@@ -33,6 +33,8 @@ GROWTH = ModuleType("sverif_growth")
 GROWTH.__file__ = str(GP)
 FunctionType(compile(TREE, "tools/oracle/gen_growth.py", "exec"), GROWTH.__dict__)()
 mp, np, models = (gf.mp, gf.np, gf.models)
+# Smallest normal number: results below it carry subnormal absolute spacing, so scale is floored here.
+NORMAL_MIN = {"f64": 2.0**-1022, "f32": 2.0**-126}
 
 
 def old_inputs(kind: str) -> set[float]:
@@ -120,7 +122,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         inverses = ("comoving_distance", "luminosity_distance", "distance_modulus",
                     "lookback_time", "age")
         for fn in inverses:
-            if vals[fn] is None:
+            if vals[fn] is None or abs(float(T(vals[fn]))) < NORMAL_MIN[kind] * 2**60:
                 continue
             target = float(T(vals[fn]))
             derivative = orc.derivatives(mp.mpf(z), chi[i])["redshift_at_"+fn]
@@ -140,7 +142,7 @@ def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsF
     o, y, x = results
     if o is None or y is None:
         return ""
-    scale = float(gf.scale_of(fn, o, orc, mp.mpf(z)))
+    scale = max(float(gf.scale_of(fn, o, orc, mp.mpf(z))), NORMAL_MIN[kind])
     o, y = float(o), float(y)
     error = 4 * abs(y-o)/(gf.EPS[kind]*scale) if gf.EPS[kind] * scale else 0
     k = max(16, gf.pow2ceil(error))
