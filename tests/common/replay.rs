@@ -1,20 +1,16 @@
 //! The replay of a function of the model and one redshift.
 
-#[path = "pick.rs"]
-mod pick;
-
 use std::collections::HashMap;
 
 use ricemath_cosmo::{Cosmology, Error, Float};
 
-use super::check::{Report, finish, within};
+use super::check::{Report, finish, pick, within};
 use super::fail::note;
 use super::models::{Model, fld, models};
 use super::num::num;
 use super::table::Table;
 use super::twins::twins;
 use super::values::{ValueColumns, check_row, check_twin};
-use pick::pick;
 
 /// Replays every row of `function` (a function of the model and one redshift) through
 /// `f(id, model, z)`.

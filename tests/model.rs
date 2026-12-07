@@ -3,8 +3,6 @@
 
 /// The parts of `tests/common/` that this file uses.
 mod common {
-    #[path = "../common/check.rs"]
-    mod check;
     #[path = "../common/fail.rs"]
     mod fail;
     #[path = "../common/models.rs"]
@@ -15,12 +13,14 @@ mod common {
     mod read;
     #[path = "../common/replay_models.rs"]
     mod replay_models;
+    #[path = "../common/report.rs"]
+    mod report;
     #[path = "../common/table.rs"]
     mod table;
 
-    use check::{Report, eps, finish, within};
     use models::fld;
     use num::num;
+    use report::{Report, eps, finish, within};
     use table::Table;
 
     pub(crate) use models::{build, models};
