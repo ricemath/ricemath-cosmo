@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 12:44:47 UTC
+Updated: 2026-12-07 19:03:17 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 117
-Commits to the 500 close: 383
+Commits main..dev-002: 123
+Commits to the 500 close: 377
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 125 | 3 | 0 | 0 |
+| 131 | 5 | 0 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `COSMO-REFACTORY-10-COSMO`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
