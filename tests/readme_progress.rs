@@ -11,6 +11,6 @@ fn readme_has_one_factory_progress_block_after_first_heading() {
     let s = text.find(start).unwrap();
     let e = text.find(end).unwrap();
     assert!(s < e, "start marker before end marker");
-    let first_heading = text.find("\n# ").map(|i| i + 1).unwrap_or(0);
+    let first_heading = text.find("\n# ").map_or(0, |i| i + 1);
     assert!(first_heading < s, "block follows the first heading");
 }
