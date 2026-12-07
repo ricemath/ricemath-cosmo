@@ -1,0 +1,7 @@
+COSMO-REFACTORY-7-SRC-FLOAT: retain float exception, ask owner about root sites
+
+Removing the src/lib.rs root expect gives 10 clippy errors in src/generated/gauss.rs,
+because the prerequisite fixed the generator but did not regenerate the table.
+No code change. The question for the owner is in NEEDS_OWNER.json.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
