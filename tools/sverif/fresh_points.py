@@ -14,6 +14,8 @@ from typing import TYPE_CHECKING, SupportsFloat
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from mpmath import mpf
+
     from tools.oracle.models import Oracle
 
 PARSER = argparse.ArgumentParser(description=__doc__)
@@ -109,19 +111,25 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             o = orc.dh * mp.quad(lambda t, r=r: 1 / mp.sqrt(orc.p(t) * 3 * (1 + r * t)), [0, a / 10, a])
             rm = T(3) * T(ob) / (T(4) * mir.ogamma0)
             y = mir.dh * mir.integrate(
-                lambda s, rm=rm: T(2) * s / (np.sqrt(mir.p(s * s)) * np.sqrt(T(3) * (1 + rm * s * s))),
+                lambda s, rm=rm: (
+                    T(2) * s / (np.sqrt(mir.p(s * s)) * np.sqrt(T(3) * (T(1) + rm * s * s)))
+                ),
                 T(0),
                 T(1) / np.sqrt(T(1) + T(z)),
             )
             rows.append(row((kind, mid, "sound_horizon", z, 0, ob), (o, y, None), orc))
-            continue
-        tail = (lambda b: mp.quad(lambda t: t**3 / orc.p(t) ** mp.mpf("1.5"), [0, b]),)
-        os = GROWTH.values(orc, a, mp.mpf, tail[0], mp.sqrt)
-        ms = GROWTH.values(mir, T(1) / (T(1) + T(z)), T, lambda b: GROWTH.mirrored(mir, b), np.sqrt)
-        for fn, o, y in zip(("growth_factor", "growth_rate"), os, ms, strict=True):
-            rows.append(row((kind, mid, fn, z, 0, 0), (o, y, None), orc))
+        else:
+            os = GROWTH.values(orc, a, mp.mpf, lambda b: growth_tail(orc, b), mp.sqrt)
+            ms = GROWTH.values(mir, T(1) / (T(1) + T(z)), T, lambda b: GROWTH.mirrored(mir, b), np.sqrt)
+            for fn, o, y in zip(("growth_factor", "growth_rate"), os, ms, strict=True):
+                rows.append(row((kind, mid, fn, z, 0, 0), (o, y, None), orc))
         rows.extend(inverse_rows((kind, mid), orc, vals, z, chi[i]))
     return rows
+
+
+def growth_tail(orc: Oracle, b: mpf) -> mpf:
+    """Integral of t^3 / P^1.5 for t from 0 to b."""
+    return mp.quad(lambda t: t**3 / orc.p(t) ** mp.mpf("1.5"), [0, b])
 
 
 def row(
@@ -153,6 +161,7 @@ def row(
 # 1024 at points, 4096 for integrals near a P root or the series switch, 256 for inverses.
 FMAX = {"f64": float(np.finfo(np.float64).max), "f32": float(np.finfo(np.float32).max)}
 FLAT = ("flat", 70.0, 0.3, None, 0.0, 0.0, "lambda", None, None)
+PURE = ("flat", 70.0, 0.0, None, 0.0, 0.0)
 
 
 def model_of(kind: str, spec: tuple) -> tuple[Oracle, str]:
@@ -161,7 +170,7 @@ def model_of(kind: str, spec: tuple) -> tuple[Oracle, str]:
     return models.Oracle(*r), ",".join("-" if v is None else str(v) for v in r)
 
 
-def integral_o(orc: Oracle, n: int, a1: SupportsFloat, a2: SupportsFloat) -> SupportsFloat:
+def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
     """Integral of t^n / sqrt(P) for t from a1 to a2; NaN across P <= 0.
 
     From a1 = 0 the tail uses t = s^2, so the integrand is 2 s^(2n+1) / sqrt(P(s^2)).
@@ -171,6 +180,224 @@ def integral_o(orc: Oracle, n: int, a1: SupportsFloat, a2: SupportsFloat) -> Sup
     if orc.first_bad_a(a1, a2, 2000) is not None:
         return mp.nan
     if a1 == 0:
-        f = lambda s: 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s))  # noqa: E731
-        return mp.quad(f, mp.linspace(0, mp.sqrt(a2), 9))
+        s2 = mp.linspace(0, mp.sqrt(a2), 9)
+        return mp.quad(lambda s: 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s)), s2)
     return mp.quad(lambda t: t**n / mp.sqrt(orc.p(t)), mp.linspace(a1, a2, 9))
+
+
+def value_o(orc: Oracle, fn: str, z: float, z2: float = 0.0) -> mpf:
+    """O value of one function at 60 digits; NaN means the stated NoValue."""
+    zm = mp.mpf(z)
+    a = 1 / (1 + zm)
+    point = {"hubble_distance": orc.dh, "hubble_time": orc.th} | orc.point_values(zm)
+    # Each entry: unit factor, power n and the integral bounds of integral_o.
+    special = {
+        "lookback_time": (orc.th, 1, a, mp.mpf(1)),
+        "age": (orc.th, 1, mp.mpf(0), a),
+        "comoving_distance": (orc.dh, 0, a, mp.mpf(1)),
+        "comoving_distance_between": (orc.dh, 0, 1 / (1 + mp.mpf(z2)), a),
+    }
+    if fn in point:
+        v = point[fn]
+    elif fn == "particle_horizon":
+        bad = orc.p(a) <= 0 or orc.first_bad_a(mp.mpf(0), a, 2000)
+        v = None if bad else gh.oracle_horizon(orc, z)
+    elif fn == "age" and not orc.age_is_finite():
+        v = None
+    elif fn in special:
+        unit, n, lo, hi = special[fn]
+        v = unit * integral_o(orc, n, lo, hi)
+    else:
+        chi = integral_o(orc, 0, a, mp.mpf(1))
+        v = orc.integral_values(zm, None if mp.isnan(chi) else chi, None, None)[fn]
+    return mp.nan if v is None else mp.mpf(v)
+
+
+def boundary_row(head: tuple[str, str], model: tuple, fn: str, zs: tuple, k: int) -> str:
+    """One boundary row with its O value or typed outcome; head is (type, statement).
+
+    An inverse (D3.18) has zs = (target, hi): hi is a redshift above the root, so the
+    bisection bracket is [0, hi], and None means the target is outside the forward range.
+    """
+    kind, stmt = head
+    orc, text = model
+    z, z2 = zs
+    expected, scale = "NoValue", 0.0
+    if fn.startswith("redshift_at_"):
+        z, hi, z2 = float(gf.DT[kind](float(z))), z2, 0
+        if hi is not None:
+            t = mp.mpf(z)
+            zr = root(lambda x: value_o(orc, fn[12:], x) - t, mp.mpf(0), mp.mpf(hi))
+            h = zr * mp.mpf("1e-20") + mp.mpf("1e-40")
+            derivative = (value_o(orc, fn[12:], zr + h) - value_o(orc, fn[12:], zr)) / h
+            expected = format(float(zr), ".17g")
+            scale = float(abs(zr) + abs(t / derivative))
+    else:
+        o = value_o(orc, fn, z, z2)
+        if mp.isinf(o) or (not mp.isnan(o) and abs(o) > FMAX[kind]):
+            expected = "inf" if fn in ("hubble_distance", "hubble_time") else "NoValue"
+        elif not mp.isnan(o):
+            expected = format(float(o), ".17g")
+            scale = max(float(gf.scale_of(fn, o, orc, mp.mpf(z))), NORMAL_MIN[kind])
+    return "\t".join(map(str, ("#@boundary", kind, stmt, text, fn, z, z2, 0, expected, scale, k)))
+
+
+def root(f: Callable[[mpf], mpf], lo: mpf, hi: mpf) -> mpf:
+    """Bisection to 60 digits for a sign change of f on [lo, hi]."""
+    flo = f(lo)
+    for _ in range(220):
+        mid = (lo + hi) / 2
+        if (f(mid) > 0) == (flo > 0):
+            lo, flo = mid, f(mid)
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def near(kind: str, x: mpf, rels: tuple = (-5e-2, -1e-3, 1e-3, 5e-2)) -> list[float]:
+    """Neighbors of x on both sides rounded to the type; rels = () gives x and its two adjacent."""
+    T = gf.DT[kind]
+    if not rels:
+        c = T(float(x))
+        return [float(np.nextafter(c, T(0))), float(c), float(np.nextafter(c, T(np.inf)))]
+    return [float(T(float(x * (1 + r)))) for r in rels]
+
+
+def boundary_rows(kind: str) -> list[str]:
+    """All boundary and field rows of one type.
+
+    D3.8-D3.10 closed bounce with P <= 0 on an inner band; D3.11 zero dark energy with extreme w;
+    D3.12 and D3.24 large z, tiny a and extreme h0; D3.13 closed antipode; D3.14 near-flat pairs;
+    D3.15 the switch abs(4 ok0 chi^2) = 4; D3.16 D_L = 10 pc; D3.18 search endpoints;
+    D3.19 and D3.20 age and horizon convergence. D3.1 field rows follow the stated ranges:
+    h0 > 0 (a tiny positive h0 overflows the radiation density, which names t_cmb0); om0, ode0,
+    t_cmb0, n_eff and ob0 >= 0; w, w0 and wa finite.
+    """
+    T = gf.DT[kind]
+    m = model_of(kind, ("curved", 70.0, 0.1, 2.0, 0.0, 0.0, "w", -1.1, None))
+    zl = root(lambda z: m[0].p(1 / (1 + z)), mp.mpf(0), mp.mpf("0.5"))
+    zh = root(lambda z: m[0].p(1 / (1 + z)), mp.mpf(2), mp.mpf(20))
+    assert m[0].p(1 / (1 + zl * 2)) < 0 < m[0].p(1 / (1 + zh * 2))
+    band, tail = near(kind, zl) + near(kind, zh), near(kind, zh, (5e-2, 1.0))
+    pts = ("e_function", "hubble_parameter", "omega_matter", "critical_density")
+    integrals = ("comoving_distance", "lookback_time", "luminosity_distance")
+    jobs = [
+        ("D3.8", m, pts, band, 1024),
+        ("D3.10", m, ("dark_energy_density_scale", "dark_energy_w"), band, 1024),
+        ("D3.8", m, integrals, near(kind, zl, (-5e-2, -1e-2)), 4096),
+        ("D3.8", m, integrals[:2], tail, 4096),
+        ("D3.9", m, ("age",), tail, 4096),
+        # An obstruction inside an interval whose endpoints are both valid.
+        ("D3.8", m, ("comoving_distance_between",), [(near(kind, zl)[0], tail[0])], 4096),
+    ]
+    fns = ("e_function", "comoving_distance", "age", "lookback_time")
+    for de in (("w", -1e30, None), ("w0wa", -1e30, 1e30), ("w0wa", 1e30, -1e30)):
+        mw = model_of(kind, ("curved", 70.0, 0.3, 0.0, 2.725, 3.046, *de))
+        jobs.append(("D3.11", mw, fns, [2.31], 1024))
+    mb = model_of(kind, ("flat", 67.5, 0.31, None, 2.725, 3.046, "lambda", None, None))
+    big = (1e18, 3.1e19, 1e25, 1e30) if kind == "f32" else (1e30, 1e150, 1e154, 1e160, 1e170)
+    fns = ("e_function", "inv_e_function", "hubble_parameter", "critical_density")
+    fns += ("comoving_distance", "age", "particle_horizon")
+    jobs += [("D3.24" if kind == "f32" and z > 1e18 else "D3.12", mb, fns, [z], 1024) for z in big]
+    # Infallible Hubble distance and time at extreme h0 (overflow in f32 only).
+    hubble = ("hubble_distance", "hubble_time")
+    for h0 in (1e-30, 1e-36, 1e30):
+        jobs.append(("D3.24", model_of(kind, ("flat", h0, *FLAT[2:])), hubble, [0.0], 1024))
+    dist = ("transverse_comoving_distance", "comoving_volume", "luminosity_distance")
+    for ode in (0.7 + s * d for d in (1e-3, 1e-6, 1e-12) for s in (-1, 1)):
+        mc = model_of(kind, ("curved", 70.0, 0.3, ode, *FLAT[4:]))
+        jobs.append(("D3.14", mc, dist, [1.37], 4096))
+    for om in (0.3, 2.0):
+        mc = model_of(kind, ("curved", 70.0, om, 0.0, *FLAT[4:]))
+        o = mc[0]
+        gap = 1 / mp.sqrt(abs(o.ok0))
+        zt = root(lambda z, o=o, g=gap: integral_o(o, 0, 1 / (1 + z), 1) - g, mp.mpf("0.01"), mp.mpf(1e4))
+        zs = near(kind, zt, ()) + near(kind, zt, (-1e-3, 1e-3))
+        jobs.append(("D3.15", mc, dist[:2], zs, 4096))
+    # Closed antipode neighbors: sqrt(-ok0) chi = pi in the closed_antipode inputs.
+    ma = model_of(kind, ("curved", 70.0, 0.3, 1.65, *FLAT[4:]))
+    o = ma[0]
+    zt = root(lambda z: integral_o(o, 0, 1 / (1 + z), 1) - mp.pi / mp.sqrt(-o.ok0), 0.01, 60)
+    jobs.append(("D3.13", ma, (*dist[::2], "comoving_distance"), near(kind, zt), 4096))
+    mf = model_of(kind, FLAT)
+    o = mf[0]
+    lo, hi, ten_pc = mp.mpf(1e-12), mp.mpf(1e-6), mp.mpf("1e-5")
+    zt = root(lambda z: o.dh * integral_o(o, 0, 1 / (1 + z), 1) * (1 + z) - ten_pc, lo, hi)
+    zs = [*near(kind, zt, ()), *near(kind, zt, (-0.5, -1e-3, 1e-3, 1.0)), 0.0]
+    jobs.append(("D3.16", mf, ("distance_modulus",), zs, 1024))
+    age0 = value_o(o, "age", 0.0)
+    chi_inf = o.dh * mp.quad(lambda a: 1 / mp.sqrt(o.p(a)), [0, mp.mpf("1e-6"), 1])
+    jobs += [
+        ("D3.18", mf, ("redshift_at_" + fn,), [(target, hi)], 256)
+        for fn, target, hi in (
+            ("lookback_time", age0 * mp.mpf("1.01"), None),
+            ("lookback_time", o.th * mp.mpf("1e-6"), 1),
+            ("age", age0 * mp.mpf("1.01"), None),
+            ("age", age0 * mp.mpf("0.999"), 1),
+            ("comoving_distance", chi_inf * mp.mpf("1.01"), None),
+            ("comoving_distance", o.dh * mp.mpf("1e-6"), 1),
+        )
+    ]
+    # D3.19: pure components on either side of the age divergence; D3.20 the horizon threshold.
+    for spec, stmt in (
+        ((*PURE, "lambda", None, None), "D3.19"),
+        ((*PURE, "w", -0.9, None), "D3.19"),
+        ((*PURE, "w", -1.1, None), "D3.19"),
+        (("flat", 70.0, 1.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
+        (("flat", 70.0, 0.2, None, 20.0, 3.0, "lambda", None, None), "D3.19"),
+        ((*PURE, "w", -0.3, None), "D3.20"),
+        ((*PURE, "w", -0.4, None), "D3.20"),
+        (("curved", 70.0, 0.0, 0.0, 0.0, 0.0, "lambda", None, None), "D3.20"),
+    ):
+        fn = "age" if stmt == "D3.19" else "particle_horizon"
+        zs = [float(T(z)) for z in (0.0, 0.53, 1e6)]
+        jobs.append((stmt, model_of(kind, spec), (fn,), zs, 4096))
+    rows = [
+        boundary_row((kind, s), mm, fn, z if isinstance(z, tuple) else (z, 0.0), k)
+        for s, mm, fns, zs, k in jobs
+        for z in zs
+        for fn in fns
+    ]
+    sub = float(np.nextafter(T(0), T(1)))
+    # Expected outcome for (positive, negative) values of each field.
+    stated = {"h0": ("InvalidInput:t_cmb0", "InvalidInput:h0")} | dict.fromkeys(
+        ("w", "w0", "wa"), ("ok", "ok")
+    )
+    for field in ("h0", "om0", "ode0", "t_cmb0", "n_eff", "w", "w0", "wa", "ob0"):
+        pair = stated.get(field, ("ok", "InvalidInput:" + field))
+        rows += [
+            "\t".join(("#@field", kind, field, format(v, ".17g"), pair[v < 0]))
+            for v in (sub, -sub, NORMAL_MIN[kind], -NORMAL_MIN[kind])
+        ]
+    return rows
+
+
+def main() -> None:
+    """Write only the dedicated fresh-point artifact."""
+    # Report the upstream check only when scipy is imported from the approved directory.
+    used = bool(ARGS.upstream_src) and Path(gf.scipy.__file__).resolve().is_relative_to(
+        ARGS.upstream_src.resolve()
+    )
+    upstream = gf.scipy.__version__ if used else "none"
+    rows = [
+        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
+        f"mpmath {gf.mpmath.__version__} upstream {upstream}",
+        f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
+        "X scipy quadrature; k mirror-derived; inverse k=256",
+        "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx\th0",
+    ]
+    for kind in ("f64", "f32"):
+        tiny = {"f64": 5e-324, "f32": 1e-45}[kind]
+        zs = [float(gf.DT[kind](z)) for z in (3.71e-08, 0.731, 7.31)]
+        zs += [tiny, float(np.nextafter(gf.DT[kind](NORMAL_MIN[kind]), gf.DT[kind](1)))]
+        assert not set(zs) & old_inputs(kind)
+        for mid in ("flat_lcdm", "flat_lcdm_rad", "wcdm", "w0wa", "open_lcdm"):
+            rows.extend(r for r in emit(kind, mid, zs) if r)
+    for kind in ("f64", "f32"):
+        rows.extend(boundary_rows(kind))
+    (ROOT / "tests/sverif/generated/fresh_points.tsv").write_text("\n".join(rows) + "\n")
+
+
+if __name__ == "__main__":
+    with mp.workdps(60):
+        main()
