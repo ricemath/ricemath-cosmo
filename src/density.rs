@@ -509,8 +509,37 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
 /// # Errors
 /// Invalid `c` precedes invalid `z`; nonpositive expansion gives `NoValue`; quadrature may fail.
+/// # Precision
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift give
+/// an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures, not
+/// `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless, equal to 1 at `z = 0`.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// Current extension: not a release 0.1 promise; `spec/growth.yaml` tracks it.
 /// # Examples
 /// For an Einstein-de Sitter model `c`, `growth_factor(&c, 0.0)` returns `Ok(1.0)`.
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::growth_factor;
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let double: f64 = growth_factor(&c64, 1.0_f64).unwrap();
+/// assert!(double > 0.0 && double < 1.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::growth_factor;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = growth_factor(&c32, 1.0_f32).unwrap();
+/// let double: f64 = growth_factor(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
 /// # See also
 /// [`growth_rate`] gives the logarithmic derivative; `spec/growth.yaml` defines validation.
 pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
@@ -526,8 +555,37 @@ pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
 /// # Errors
 /// As for [`growth_factor`]: invalid `c` precedes invalid `z`; quadrature and value errors propagate.
+/// # Precision
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift give
+/// an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures, not
+/// `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: dimensionless.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// Current extension: not a release 0.1 promise; `spec/growth.yaml` tracks it.
 /// # Examples
 /// For an Einstein-de Sitter model `c`, `growth_rate(&c, 1.0)` returns approximately 1.
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::growth_rate;
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let double: f64 = growth_rate(&c64, 1.0_f64).unwrap();
+/// assert!(double > 0.0 && double < 1.0);
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::density::growth_rate;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = growth_rate(&c32, 1.0_f32).unwrap();
+/// let double: f64 = growth_rate(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
 /// # See also
 /// [`growth_factor`] gives the mode normalized to its present value.
 pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
