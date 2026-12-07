@@ -271,7 +271,7 @@ func freshCall[T Float](name string) func(*Cosmology[T], T, T) (T, error) {
 // the precision of the row, then every supported function meets k*eps*scale of route O and route X.
 func replayFresh[T Float](t *testing.T, precision string) {
 	t.Helper()
-	table := read(t, "../tests/sverif/generated/fresh_points.tsv")
+	table := read(t, "../sverif/generated/fresh_points.tsv")
 	models := fixtureModels[T](t)
 	count, skipped := 0, 0
 	var failures []string
