@@ -17,8 +17,7 @@
 /// metre; 2019 revision of the SI). `read: none`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::SPEED_OF_LIGHT_M_S;
 /// use ricemath_cosmo::Float;
@@ -31,8 +30,7 @@ pub const SPEED_OF_LIGHT_M_S: f64 = 299_792_458.0;
 /// The speed of light in vacuum, in km/s. Exact (from [`SPEED_OF_LIGHT_M_S`]).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::SPEED_OF_LIGHT_KM_S;
 /// use ricemath_cosmo::Float;
@@ -47,8 +45,7 @@ pub const SPEED_OF_LIGHT_KM_S: f64 = 299_792.458;
 /// this file). `read: none`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::GRAVITATIONAL_CONSTANT;
 /// use ricemath_cosmo::Float;
@@ -61,8 +58,7 @@ pub const GRAVITATIONAL_CONSTANT: f64 = 6.674_30e-11;
 /// The astronomical unit, in m. Exact. Standard: IAU 2012 Resolution B2. `read: none`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::ASTRONOMICAL_UNIT_M;
 /// use ricemath_cosmo::Float;
@@ -76,8 +72,7 @@ pub const ASTRONOMICAL_UNIT_M: f64 = 149_597_870_700.0;
 /// `read: none`. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::PARSEC_M;
 /// use ricemath_cosmo::Float;
@@ -90,8 +85,7 @@ pub const PARSEC_M: f64 = 3.085_677_581_491_367e16;
 /// The megaparsec, in m: `10^6` parsec. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::MEGAPARSEC_M;
 /// use ricemath_cosmo::Float;
@@ -105,8 +99,7 @@ pub const MEGAPARSEC_M: f64 = 3.085_677_581_491_367e22;
 /// Julian year. `read: none`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::JULIAN_YEAR_S;
 /// use ricemath_cosmo::Float;
@@ -119,8 +112,7 @@ pub const JULIAN_YEAR_S: f64 = 31_557_600.0;
 /// The gigayear, in s: `10^9` Julian years. Exact.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::GIGAYEAR_S;
 /// use ricemath_cosmo::Float;
@@ -133,8 +125,7 @@ pub const GIGAYEAR_S: f64 = 3.155_76e16;
 /// The Boltzmann constant, in J/K. Exact. Standard: the SI (2019 revision). `read: none`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::BOLTZMANN_CONSTANT;
 /// use ricemath_cosmo::Float;
@@ -147,8 +138,7 @@ pub const BOLTZMANN_CONSTANT: f64 = 1.380_649e-23;
 /// The Planck constant, in J s. Exact. Standard: the SI (2019 revision). `read: none`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::PLANCK_CONSTANT;
 /// use ricemath_cosmo::Float;
@@ -163,8 +153,7 @@ pub const PLANCK_CONSTANT: f64 = 6.626_070_15e-34;
 /// `4 sigma / c`.
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::STEFAN_BOLTZMANN_CONSTANT;
 /// use ricemath_cosmo::Float;
@@ -178,8 +167,7 @@ pub const STEFAN_BOLTZMANN_CONSTANT: f64 = 5.670_374_419_184_429_4e-8;
 /// `(MEGAPARSEC_M / 1000) / GIGAYEAR_S`. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::HUBBLE_TIME_GYR_KM_S_MPC;
 /// use ricemath_cosmo::Float;
@@ -193,8 +181,7 @@ pub const HUBBLE_TIME_GYR_KM_S_MPC: f64 = 977.792_221_680_789_2;
 /// `3 (1000 / MEGAPARSEC_M)^2 / (8 pi G)`. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::CRITICAL_DENSITY_KG_M3_PER_H2;
 /// use ricemath_cosmo::Float;
@@ -209,8 +196,7 @@ pub const CRITICAL_DENSITY_KG_M3_PER_H2: f64 = 1.878_341_616_933_167_7e-30;
 /// `4 sigma T^4 / c^3`. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::PHOTON_DENSITY_H2_PER_K4;
 /// use ricemath_cosmo::Float;
@@ -225,8 +211,7 @@ pub const PHOTON_DENSITY_H2_PER_K4: f64 = 0.004_481_620_089_297_255;
 /// decoupling. `read: none`. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::NEUTRINO_DENSITY_PER_PHOTON_DENSITY;
 /// use ricemath_cosmo::Float;
@@ -239,8 +224,7 @@ pub const NEUTRINO_DENSITY_PER_PHOTON_DENSITY: f64 = 0.227_107_317_660_238_95;
 /// One minute of arc, in radians: `pi / 10800`. Derived (the nearest `f64`).
 ///
 /// # Examples
-///
-/// Use the documented units, converting explicitly for an `f32` calculation:
+/// Convert explicitly for an `f32` calculation in the same units:
 /// ```
 /// use ricemath_cosmo::constants::ARCMINUTE_RAD;
 /// use ricemath_cosmo::Float;
