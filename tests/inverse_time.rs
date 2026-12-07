@@ -1,6 +1,26 @@
 //! Time inverse fixture replays and forward round trips (routes O, X and P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "../common/check.rs"]
+    mod check;
+    #[path = "../common/fail.rs"]
+    mod fail;
+    #[path = "../common/models.rs"]
+    mod models;
+    #[path = "../common/num.rs"]
+    mod num;
+    #[path = "../common/opt.rs"]
+    mod opt;
+    #[path = "../common/read.rs"]
+    mod read;
+    #[path = "../common/replay_inverse.rs"]
+    mod replay_inverse;
+    #[path = "../common/table.rs"]
+    mod table;
+
+    pub(crate) use models::models;
+    pub(crate) use replay_inverse::replay_inverse;
+}
 
 use ricemath_cosmo::Error;
 use ricemath_cosmo::inverse_time::{redshift_at_age, redshift_at_lookback_time};

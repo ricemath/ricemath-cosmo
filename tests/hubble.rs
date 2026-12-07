@@ -1,8 +1,32 @@
 //! `e_function`, `inv_e_function` and `hubble_parameter` against every fixture row (routes O,
 //! X and P; see `tests/common/mod.rs`).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "../common/check.rs"]
+    mod check;
+    #[path = "../common/fail.rs"]
+    mod fail;
+    #[path = "../common/models.rs"]
+    mod models;
+    #[path = "../common/num.rs"]
+    mod num;
+    #[path = "../common/opt.rs"]
+    mod opt;
+    #[path = "../common/read.rs"]
+    mod read;
+    #[path = "../common/replay.rs"]
+    mod replay;
+    #[path = "../common/table.rs"]
+    mod table;
+    #[path = "../common/twins.rs"]
+    mod twins;
+    #[path = "../common/values.rs"]
+    mod values;
+
+    pub(crate) use models::models;
+    pub(crate) use replay::replay;
+}
 
 use ricemath_cosmo::hubble::{e_function, hubble_parameter, inv_e_function};
 

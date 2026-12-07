@@ -71,7 +71,7 @@ fn call<T: Float>(name: &str, c: &Cosmology<T>, z: T, z2: T, ob: T) -> Result<T,
         "redshift_at_distance_modulus" => redshift_at_distance_modulus(c, z),
         "redshift_at_lookback_time" => redshift_at_lookback_time(c, z),
         "redshift_at_age" => redshift_at_age(c, z),
-        _ => common::fail(name),
+        _ => common::fail::fail(name),
     }
 }
 fn fresh<T: Float>(precision: &str) {
