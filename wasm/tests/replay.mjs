@@ -131,7 +131,7 @@ try {
   const difficult = { ...plain, flat: false, om0: 1e-40, ode0: 0.7 };
   const errorCases = [
     ['age', plain, [-1], 1, 'z', 'must be finite and at least 0'],
-    ['distance_modulus', plain, [0], 2, '', 'the luminosity distance is not greater than zero'],
+    ['distance_modulus', plain, [0], 2, '', 'the luminosity distance is not greater than 0'],
     ['particle_horizon', difficult, [0], 3, '', 'the integration rule reached its bisection or interval limit'],
     ['sound_horizon', plain, [-1, 0], 1, 'ob0', 'must be finite and at least 0'],
     ['comoving_volume_between', plain, [2, 1], 1, 'z2', 'must be at least z1'],

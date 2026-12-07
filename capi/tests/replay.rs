@@ -738,26 +738,43 @@ fn input_checks() -> Checked<()> {
 fn fresh_numeric<T: FreshAbi>(precision: &str, model_text: &'static str) -> Checked<()> {
     let models = Table::new("models", model_text)?;
     let mut by_id = check_models::<T>(&models)?;
-    let table = Table::new("fresh", include_str!("../../tests/sverif/generated/fresh_points.tsv"))?;
+    let table = Table::new(
+        "fresh",
+        include_str!("../../tests/sverif/generated/fresh_points.tsv"),
+    )?;
     let mut seen = std::collections::BTreeSet::new();
     for row in &table.rows {
-        if table.get(row, "type")? != precision { continue; }
-        let n = |key| -> Checked<T> { number(table.get(row, key)?)?.ok_or_else(|| format!("missing {key}")) };
-        let (p, _) = by_id.get_mut(table.get(row, "model")?).ok_or("missing model")?;
+        if table.get(row, "type")? != precision {
+            continue;
+        }
+        let n = |key| -> Checked<T> {
+            number(table.get(row, key)?)?.ok_or_else(|| format!("missing {key}"))
+        };
+        let (p, _) = by_id
+            .get_mut(table.get(row, "model")?)
+            .ok_or("missing model")?;
         p.h0 = n("h0")?;
         let c = build(p).map_err(|e| e.to_string())?;
         let name = table.get(row, "function")?;
         let mut out = T::from_f64(-12345.5);
-        let (core, status) = T::fresh_dispatch(name, &c, p, [n("z")?, n("z2")?, n("ob0")?], &mut out)?;
+        let (core, status) =
+            T::fresh_dispatch(name, &c, p, [n("z")?, n("z2")?, n("ob0")?], &mut out)?;
         assert!(row_matches(name, &core, status, out), "{precision} {name}");
-        let real = |key| -> Checked<f64> { table.get(row, key)?.parse().map_err(|e| format!("{e}")) };
+        let real =
+            |key| -> Checked<f64> { table.get(row, key)?.parse().map_err(|e| format!("{e}")) };
         let oracle = real("o")?;
         let bound = real("k")? * T::EPSILON.to_f64() * real("scale")?;
         let error = (out.to_f64() - oracle).abs();
-        assert!(error <= bound || (bound == 0.0 && error == 0.0), "{precision} {row:?}: {out:?}, bound {bound}");
+        assert!(
+            error <= bound || (bound == 0.0 && error == 0.0),
+            "{precision} {row:?}: {out:?}, bound {bound}"
+        );
         if table.get(row, "x")? != "-" {
             let x = real("x")?;
-            assert!((out.to_f64() - x).abs() <= bound + (x - oracle).abs(), "{row:?}");
+            assert!(
+                (out.to_f64() - x).abs() <= bound + (x - oracle).abs(),
+                "{row:?}"
+            );
         }
         seen.insert(name);
     }
@@ -773,8 +790,11 @@ fn independent_numeric_replay() -> Checked<()> {
 
 trait FreshAbi: Abi {
     fn fresh_dispatch(
-        name: &str, c: &Cosmology<Self>, p: &RmCosmoParams<Self>,
-        args: [Self; 3], out: &mut Self,
+        name: &str,
+        c: &Cosmology<Self>,
+        p: &RmCosmoParams<Self>,
+        args: [Self; 3],
+        out: &mut Self,
     ) -> Checked<(Result<Self, Error>, i32)>;
 }
 
@@ -827,7 +847,12 @@ fresh_abi!(f32, INV_F32;
 
 // Given ordinary public failures, when successes follow, then details match the core,
 // failed calls preserve output, and previously returned details remain independent.
-fn public_errors<T: FreshAbi>(model_text: &'static str, age: One<T>, modulus: One<T>, horizon: One<T>) -> Checked<()> {
+fn public_errors<T: FreshAbi>(
+    model_text: &'static str,
+    age: One<T>,
+    modulus: One<T>,
+    horizon: One<T>,
+) -> Checked<()> {
     let models = Table::new("models", model_text)?;
     let by_id = check_models::<T>(&models)?;
     let (base, _) = by_id.get("flat_lcdm_rad").ok_or("missing base")?;
@@ -865,6 +890,16 @@ fn public_errors<T: FreshAbi>(model_text: &'static str, age: One<T>, modulus: On
 
 #[test]
 fn ordinary_public_errors_then_success() -> Checked<()> {
-    public_errors::<f64>(include_str!("../../tests/fixtures/models.tsv"), rm_cosmo_age, rm_cosmo_distance_modulus, rm_cosmo_particle_horizon)?;
-    public_errors::<f32>(include_str!("../../tests/fixtures/models_f32.tsv"), rm_cosmo_age_f32, rm_cosmo_distance_modulus_f32, rm_cosmo_particle_horizon_f32)
+    public_errors::<f64>(
+        include_str!("../../tests/fixtures/models.tsv"),
+        rm_cosmo_age,
+        rm_cosmo_distance_modulus,
+        rm_cosmo_particle_horizon,
+    )?;
+    public_errors::<f32>(
+        include_str!("../../tests/fixtures/models_f32.tsv"),
+        rm_cosmo_age_f32,
+        rm_cosmo_distance_modulus_f32,
+        rm_cosmo_particle_horizon_f32,
+    )
 }
