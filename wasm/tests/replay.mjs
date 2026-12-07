@@ -31,7 +31,10 @@ try {
     const recordedStatus = new DataView(e.memory.buffer).getInt32(record, true);
     const bytes = new Uint8Array(e.memory.buffer, record + 4, 28);
     const input = new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
-    return { status, recordedStatus, values, input };
+    const reasonBytes = new Uint8Array(e.memory.buffer, record + 32, 96);
+    const reason = new TextDecoder().decode(reasonBytes.subarray(0, reasonBytes.indexOf(0)));
+    const metadata = new Uint8Array(e.memory.buffer, record, 128).slice();
+    return { status, recordedStatus, values, input, reason, metadata };
   };
   let count = 0, end = null;
   const counts = { f64: 0, f32: 0 }, seen = new Set(), differences = [];
@@ -60,6 +63,40 @@ try {
   assert.deepEqual(counts, { f64: 8731, f32: 8721 }, 'precision counts');
   assert.equal(m.functionNames.length, 37, 'function count');
   for (const name of m.functionNames.slice(0, 32)) assert(seen.has(name), `missing fixture function ${name}`);
+  // Given independent rounded-input references, every numeric export and named wrapper
+  // must meet its oracle bound in both precisions, including the five extensions.
+  const table = path => {
+    const lines = readFileSync(new URL(path, import.meta.url), 'utf8')
+      .trim().split('\n').filter(line => !line.startsWith('#'));
+    const columns = lines.shift().split('\t');
+    return lines.map(line => Object.fromEntries(line.split('\t').map((v, i) => [columns[i], v])));
+  };
+  const freshSeen = { f64: new Set(), f32: new Set() };
+  const models = Object.fromEntries(['f64', 'f32'].map(type => [type,
+    new Map(table(`../../tests/fixtures/models${type === 'f32' ? '_f32' : ''}.tsv`).map(r => [r.id, r]))]));
+  let freshChecks = 0;
+  for (const r of table('../../tests/sverif/generated/fresh_points.tsv')) {
+    const model = models[r.type].get(r.model);
+    const params = { flat: model.kind === 'flat', darkEnergy: model.de === 'w' ? 'w' : model.de,
+      h0: Number(r.h0), om0: Number(model.om0), ode0: Number(model.ode0),
+      tCmb0: Number(model.t_cmb0), nEff: Number(model.n_eff),
+      w: Number(model.w0), w0: Number(model.w0), wa: Number(model.wa) };
+    const args = r.function === 'sound_horizon' ? [Number(r.ob0), Number(r.z)] :
+      r.function.endsWith('_between') ? [Number(r.z), Number(r.z2)] :
+      ['hubble_time', 'hubble_distance'].includes(r.function) ? [] : [Number(r.z)];
+    const member = r.function.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    const oracle = Number(r.o);
+    const bound = Number(r.k) * (r.type === 'f64' ? 2 ** -52 : 2 ** -23) * Number(r.scale);
+    for (const actual of [m[r.type].call(r.function, params, args)[0], m[r.type][member](params, ...args)]) {
+      assert(Math.abs(actual - oracle) <= bound, `${r.type} ${r.function}: ${actual}, oracle ${oracle}, bound ${bound}`);
+      if (r.x !== '-') assert(Math.abs(actual - Number(r.x)) <= bound + Math.abs(Number(r.x) - oracle));
+      freshChecks++;
+    }
+    freshSeen[r.type].add(r.function);
+  }
+  for (const type of ['f64', 'f32']) {
+    assert.deepEqual([...freshSeen[type]].sort(), m.functionNames.filter(n => n !== 'model').sort(), `${type} numeric coverage`);
+  }
   const flat = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 };
   const curved = { ...flat, flat: false, ode0: 0.6, darkEnergy: 'w0wa', w0: -0.9, wa: 0.1 };
   let checks = 0;
@@ -84,9 +121,54 @@ try {
     }
   }
   assert.equal(checks, 36, 'named wrapper checks');
+  console.log(`wasm independent replay: ${freshChecks} numeric and named wrapper checks`);
   assert.equal(m.f64.lookbackTime(flat, 0), 0); checks++;
   assert.throws(() => m.f64.distanceModulus(flat, 0), error => error instanceof CosmoError && error.status === 2); checks++;
   assert.throws(() => m.f64.age({ h0: -70, om0: 0.3 }, 1), error => error instanceof CosmoError && error.status === 1 && error.input === 'h0'); checks++;
+  // Given public failures followed by success, the full raw record and the retained
+  // JavaScript error agree with the core error contract and contain no stale fields.
+  const plain = { h0: 70, om0: 0.3 };
+  const difficult = { ...plain, flat: false, om0: 1e-40, ode0: 0.7 };
+  const errorCases = [
+    ['age', plain, [-1], 1, 'z', 'must be finite and at least 0'],
+    ['distance_modulus', plain, [0], 2, '', 'the luminosity distance is not greater than 0'],
+    ['particle_horizon', difficult, [0], 3, '', 'the integration rule reached its bisection or interval limit'],
+    ['sound_horizon', plain, [-1, 0], 1, 'ob0', 'must be finite and at least 0'],
+    ['comoving_volume_between', plain, [2, 1], 1, 'z2', 'must be at least z1'],
+  ];
+  for (const type of ['f64', 'f32']) {
+    const kept = [];
+    for (const [name, params, args, status, input, reason] of errorCases) {
+      const packed = [params.flat === false ? 1 : 0, 0, params.h0, params.om0, params.ode0 ?? 0, 0, 0, 0, 0, ...args];
+      const got = raw(type, name, packed);
+      const expected = new Uint8Array(128);
+      new DataView(expected.buffer).setInt32(0, status, true);
+      expected.set(new TextEncoder().encode(input), 4);
+      expected.set(new TextEncoder().encode(reason), 32);
+      assert.equal(got.status, status, `${type} ${name}`);
+      assert.equal(got.values.length, 0, 'failure exposes no results');
+      assert.deepEqual(got.metadata, expected, `${type} ${name} complete record`);
+      const member = name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+      for (const call of [() => m[type].call(name, params, args), () => m[type][member](params, ...args)]) {
+        assert.throws(call, error => {
+          assert(error instanceof CosmoError);
+          assert.deepEqual([error.status, error.code, error.input, error.reason],
+            [status, ['ok', 'invalid_input', 'no_value', 'no_convergence'][status], input, reason]);
+          kept.push([error, [error.status, error.code, error.input, error.reason]]);
+          return true;
+        });
+      }
+      const success = raw(type, 'age', [0, 0, 70, 0.3, 0, 0, 0, 0, 0, 1]);
+      assert.equal(success.status, 0);
+      assert.equal(success.values.length, 1);
+      assert.deepEqual(success.metadata, new Uint8Array(128), 'success clears all metadata');
+      assert.equal(m[type].age(plain, 1), success.values[0]);
+      for (const [error, original] of kept) {
+        assert.deepEqual([error.status, error.code, error.input, error.reason], original, 'retained error isolation');
+      }
+      checks++;
+    }
+  }
   const manifest = readFileSync(new URL('../../Cargo.toml', import.meta.url), 'utf8');
   assert.equal(m.version, manifest.match(/^version\s*=\s*"([^"]+)"/m)[1]); checks++;
   console.log(`wasm replay: ${count} fixture rows with equal bits (f64 ${counts.f64}, f32 ${counts.f32}), ${checks} wrapper checks`);
