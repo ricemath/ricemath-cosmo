@@ -442,17 +442,26 @@ macro_rules! public_isolation {
                         let expected = core.as_ref().err().map_or_else(empty_detail, |error| {
                             ricemath_cosmo_capi::fault_of(error, &["params", "z", "out"]).detail()
                         });
-                        let mut out = -12345.5;
+                        let marker: $t = -12345.5;
+                        let mut out = marker;
                         let mut detail = empty_detail();
                         // SAFETY: params, out and detail are live, typed, disjoint locals.
                         let status = unsafe { call(&p, z, &raw mut out, &raw mut detail) };
                         barrier.wait();
                         assert_eq!(detail, expected);
                         assert_eq!(status, expected.code);
-                        assert_eq!(rm_cosmo_error_kind(status), [1, 2, 3, 0][case]);
+                        assert_eq!(
+                            rm_cosmo_error_kind(status),
+                            match case {
+                                0 => 1,
+                                1 => 2,
+                                2 => 3,
+                                _ => 0,
+                            }
+                        );
                         match core {
                             Ok(value) => assert_eq!(out.to_bits(), value.to_bits()),
-                            Err(_) => assert_eq!(out.to_bits(), (-12345.5).to_bits()),
+                            Err(_) => assert_eq!(out.to_bits(), marker.to_bits()),
                         }
                         let saved = detail;
                         // Reuse a dirty detail so a success must clear every field.
