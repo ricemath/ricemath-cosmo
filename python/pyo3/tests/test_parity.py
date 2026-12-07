@@ -5,7 +5,7 @@ import inspect
 import pyrmcosmo
 import pytest
 from pyrmcosmo import _errors, _functions, _model
-from pyrmcosmo import _native_pyo3 as rp
+from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
 SHARED = ("LibraryNotFoundError", "__version__")
 

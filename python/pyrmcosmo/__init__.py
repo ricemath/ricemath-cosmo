@@ -9,7 +9,7 @@ import importlib.util
 from ._missing import LibraryNotFoundError
 
 if importlib.util.find_spec(__name__ + "._native_pyo3") is not None:
-    from ._native_pyo3 import (
+    from ._native_pyo3 import (  # pyright: ignore[reportMissingModuleSource]
         ConstantW,
         CosmoError,
         Cosmology,
@@ -84,7 +84,7 @@ if importlib.util.find_spec(__name__ + "._native_pyo3") is not None:
         transverse_comoving_distance,
         transverse_comoving_distance_f32,
     )
-    from ._native_pyo3 import __version__ as _native_version
+    from ._native_pyo3 import __version__ as _native_version  # pyright: ignore[reportMissingModuleSource]
 
     __version__: str = _native_version
 else:

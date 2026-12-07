@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from pyrmcosmo import _native_pyo3 as rp
+from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
 ROOT = Path(__file__).resolve().parents[1]
 
