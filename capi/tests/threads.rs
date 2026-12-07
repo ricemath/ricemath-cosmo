@@ -1,6 +1,14 @@
 //! Four threads replay calls and compare self-contained codes and value bits.
 
 use core::ptr;
+use ricemath_cosmo_capi::{
+    rm_cosmo_age as ricemath_cosmo_capi_age,
+    rm_cosmo_distance_modulus as ricemath_cosmo_capi_modulus,
+    rm_cosmo_particle_horizon as ricemath_cosmo_capi_horizon,
+    rm_cosmo_age_f32 as ricemath_cosmo_capi_age_f32,
+    rm_cosmo_distance_modulus_f32 as ricemath_cosmo_capi_modulus_f32,
+    rm_cosmo_particle_horizon_f32 as ricemath_cosmo_capi_horizon_f32,
+};
 use std::collections::BTreeMap;
 
 use ricemath_cosmo_capi::{
@@ -390,3 +398,72 @@ fn concurrent_failures_keep_their_own_details() {
         }
     });
 }
+
+macro_rules! public_isolation {
+    ($test:ident, $t:ty, $age:ident, $modulus:ident, $horizon:ident) => {
+        #[test]
+        fn $test() {
+            // Given simultaneous ordinary failures, when every thread then succeeds,
+            // complete per-call details and failed outputs remain independent.
+            let barrier = std::sync::Barrier::new(4);
+            std::thread::scope(|scope| {
+                for case in 0..4 {
+                    let barrier = &barrier;
+                    scope.spawn(move || {
+                        let base = RmCosmoParams {
+                            h0: 70.0, om0: 0.3, ode0: 0.0,
+                            t_cmb0: 0.0, n_eff: 0.0, w0: 0.0,
+                            wa: 0.0, kind: 0, dark_energy: 0,
+                        };
+                        let difficult = RmCosmoParams {
+                            kind: 1, om0: 1e-40, ode0: 0.7, ..base
+                        };
+                        let (p, z, call): (_, _, super_call!($t)) = match case {
+                            0 => (base, -1.0, $age),
+                            1 => (base, 0.0, $modulus),
+                            2 => (difficult, 0.0, $horizon),
+                            _ => (base, 1.0, $age),
+                        };
+                        let model = ricemath_cosmo_capi::build(&p).unwrap();
+                        let core = match case {
+                            1 => ricemath_cosmo::distance_modulus(&model, z),
+                            2 => ricemath_cosmo::transverse::particle_horizon(&model, z),
+                            _ => ricemath_cosmo::age(&model, z),
+                        };
+                        let expected = core.as_ref().err().map_or_else(empty_detail, |error|
+                            ricemath_cosmo_capi::fault_of(error, &["params", "z", "out"]).detail());
+                        let mut out = -12345.5;
+                        let mut detail = empty_detail();
+                        // SAFETY: params, out and detail are live, typed, disjoint locals.
+                        let status = unsafe { call(&p, z, &raw mut out, &raw mut detail) };
+                        barrier.wait();
+                        assert_eq!(detail, expected);
+                        assert_eq!(status, expected.code);
+                        assert_eq!(rm_cosmo_error_kind(status), [1, 2, 3, 0][case]);
+                        match core {
+                            Ok(value) => assert_eq!(out.to_bits(), value.to_bits()),
+                            Err(_) => assert_eq!(out.to_bits(), (-12345.5).to_bits()),
+                        }
+                        let saved = detail;
+                        // Reuse a dirty detail so a success must clear every field.
+                        // SAFETY: params, out and detail are live, typed, disjoint locals.
+                        let status = unsafe { $age(&base, 1.0, &raw mut out, &raw mut detail) };
+                        barrier.wait();
+                        assert_eq!(status, 0);
+                        assert_eq!(detail, empty_detail());
+                        assert_eq!(saved, expected);
+                        let model = ricemath_cosmo_capi::build(&base).unwrap();
+                        assert_eq!(out.to_bits(), ricemath_cosmo::age(&model, 1.0).unwrap().to_bits());
+                    });
+                }
+            });
+        }
+    };
+}
+macro_rules! super_call {
+    ($t:ty) => { unsafe extern "C" fn(*const RmCosmoParams<$t>, $t, *mut $t, *mut RmCosmoErrorDetail) -> i32 };
+}
+public_isolation!(public_failure_isolation_f64, f64,
+    ricemath_cosmo_capi_age, ricemath_cosmo_capi_modulus, ricemath_cosmo_capi_horizon);
+public_isolation!(public_failure_isolation_f32, f32,
+    ricemath_cosmo_capi_age_f32, ricemath_cosmo_capi_modulus_f32, ricemath_cosmo_capi_horizon_f32);
