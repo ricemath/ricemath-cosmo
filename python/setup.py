@@ -19,7 +19,6 @@ except ImportError:  # setuptools older than 70.1
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-CRATE = "ricemath-cosmo-capi"
 LIBRARY = {"darwin": "libricemath_cosmo_capi.dylib", "win32": "ricemath_cosmo_capi.dll"}.get(
     sys.platform, "libricemath_cosmo_capi.so"
 )
@@ -55,9 +54,8 @@ class BuildPyWithLibrary(build_py):
                 "-c",
                 (
                     "import os, subprocess, sys; sys.exit(subprocess.call([os.environ.get('CARGO', "
-                    "'cargo'), 'build', '--release', '--locked', '-p', sys.argv[1]]))"
+                    "'cargo'), 'build', '--release', '--locked', '-p', 'ricemath-cosmo-capi']))"
                 ),
-                CRATE,
             ],
             cwd=ROOT,
             check=True,
