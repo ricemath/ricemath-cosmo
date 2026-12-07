@@ -767,7 +767,14 @@ fn core_models<T: Float>() -> Vec<Cosmology<T>> {
         Cosmology::flat(t(67.0), t(0.31), DarkEnergy::Lambda, Radiation::NONE).unwrap(),
         Cosmology::flat(t(70.0), t(0.27), DarkEnergy::ConstantW { w: t(-0.85) }, rad).unwrap(),
         Cosmology::new(t(67.0), t(0.31), t(0.5), DarkEnergy::Lambda, rad).unwrap(),
-        Cosmology::new(t(72.0), t(0.35), t(0.8), DarkEnergy::Lambda, Radiation::NONE).unwrap(),
+        Cosmology::new(
+            t(72.0),
+            t(0.35),
+            t(0.8),
+            DarkEnergy::Lambda,
+            Radiation::NONE,
+        )
+        .unwrap(),
     ]
 }
 fn g<T: Float>(v: Result<T, Error>) -> f64 {
@@ -810,7 +817,10 @@ fn time_and_volume_identities<T: Float>() {
             let z = t(zf);
             // D4.8: age(0) - lookback(z) = age(z); lookback rises below age(0); age falls.
             let (look, a) = (g(lookback_time(c, z)), g(age(c, z)));
-            assert!((age0 - look - a).abs() <= k * eps * age0, "age split at {zf}");
+            assert!(
+                (age0 - look - a).abs() <= k * eps * age0,
+                "age split at {zf}"
+            );
             assert!(look > prev_look && look < age0, "lookback at {zf}");
             assert!(a < prev_age && a > 0.0, "age at {zf}");
             (prev_look, prev_age) = (look, a);
@@ -819,7 +829,10 @@ fn time_and_volume_identities<T: Float>() {
             if c.is_flat() {
                 let dc = g(comoving_distance(c, z));
                 let pi = std::f64::consts::PI;
-                assert!(rel::<T>(v, 4.0 * pi / 3.0 * dc.powi(3), k), "flat V at {zf}");
+                assert!(
+                    rel::<T>(v, 4.0 * pi / 3.0 * dc.powi(3), k),
+                    "flat V at {zf}"
+                );
             }
             let (zp, zm) = (t(zf * 1.001), t(zf * 0.999));
             let h2 = zp.to_f64() - zm.to_f64();
@@ -928,33 +941,71 @@ fn closed_forms<T: Float>() {
     let t = |v: f64| T::from_f64(v);
     let k = 2e3;
     let eds = Cosmology::flat(t(70.0), t(1.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
-    let milne = Cosmology::new(t(70.0), t(0.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let milne =
+        Cosmology::new(t(70.0), t(0.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
     let ds = Cosmology::flat(t(70.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
     let th = hubble_time(&eds).to_f64();
     let dh = hubble_distance(&eds).to_f64();
-    assert!(rel::<T>(g(age(&eds, t(0.0))), 2.0 / 3.0 * th, k), "EdS age(0)");
+    assert!(
+        rel::<T>(g(age(&eds, t(0.0))), 2.0 / 3.0 * th, k),
+        "EdS age(0)"
+    );
     for zf in [0.023, 0.41, 1.3, 3.7, 11.0] {
         let z = t(zf);
         let zz = z.to_f64();
         let s = (1.0 + zz).sqrt();
         // Einstein-de Sitter.
         let dc = 2.0 * dh * (1.0 - 1.0 / s);
-        assert!(rel::<T>(g(comoving_distance(&eds, z)), dc, k), "EdS D_C {zf}");
-        assert!(rel::<T>(g(luminosity_distance(&eds, z)), dc * (1.0 + zz), k));
-        assert!(rel::<T>(g(angular_diameter_distance(&eds, z)), dc / (1.0 + zz), k));
+        assert!(
+            rel::<T>(g(comoving_distance(&eds, z)), dc, k),
+            "EdS D_C {zf}"
+        );
+        assert!(rel::<T>(
+            g(luminosity_distance(&eds, z)),
+            dc * (1.0 + zz),
+            k
+        ));
+        assert!(rel::<T>(
+            g(angular_diameter_distance(&eds, z)),
+            dc / (1.0 + zz),
+            k
+        ));
         let a = 2.0 / 3.0 * th / (1.0 + zz).powf(1.5);
         assert!(rel::<T>(g(age(&eds, z)), a, k), "EdS age {zf}");
         // Milne: D_C = D_H ln(1+z), D_M = D_H sinh(ln(1+z)) = D_H z (2+z) / (2 (1+z)).
         let dc = dh * zz.ln_1p();
         let dm = dh * zz * (2.0 + zz) / (2.0 * (1.0 + zz));
-        assert!(rel::<T>(g(comoving_distance(&milne, z)), dc, k), "Milne D_C {zf}");
-        assert!(rel::<T>(g(transverse_comoving_distance(&milne, z)), dm, k), "Milne D_M {zf}");
-        assert!(rel::<T>(g(luminosity_distance(&milne, z)), dm * (1.0 + zz), k));
-        assert!(rel::<T>(g(age(&milne, z)), th / (1.0 + zz), k), "Milne age {zf}");
+        assert!(
+            rel::<T>(g(comoving_distance(&milne, z)), dc, k),
+            "Milne D_C {zf}"
+        );
+        assert!(
+            rel::<T>(g(transverse_comoving_distance(&milne, z)), dm, k),
+            "Milne D_M {zf}"
+        );
+        assert!(rel::<T>(
+            g(luminosity_distance(&milne, z)),
+            dm * (1.0 + zz),
+            k
+        ));
+        assert!(
+            rel::<T>(g(age(&milne, z)), th / (1.0 + zz), k),
+            "Milne age {zf}"
+        );
         // de Sitter: D_C = D_H z, lookback = t_H ln(1+z).
-        assert!(rel::<T>(g(comoving_distance(&ds, z)), dh * zz, k), "dS D_C {zf}");
-        assert!(rel::<T>(g(luminosity_distance(&ds, z)), dh * zz * (1.0 + zz), k));
-        assert!(rel::<T>(g(lookback_time(&ds, z)), th * zz.ln_1p(), k), "dS lookback {zf}");
+        assert!(
+            rel::<T>(g(comoving_distance(&ds, z)), dh * zz, k),
+            "dS D_C {zf}"
+        );
+        assert!(rel::<T>(
+            g(luminosity_distance(&ds, z)),
+            dh * zz * (1.0 + zz),
+            k
+        ));
+        assert!(
+            rel::<T>(g(lookback_time(&ds, z)), th * zz.ln_1p(), k),
+            "dS lookback {zf}"
+        );
     }
 }
 #[test]
