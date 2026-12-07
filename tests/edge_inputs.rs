@@ -1,14 +1,10 @@
 //! Special floating-point inputs must return within one second without unwinding.
+use core::{cmp::Ordering, fmt::Debug, panic::UnwindSafe, time::Duration};
 use ricemath_cosmo::*;
-use std::{
-    fmt::Debug,
-    panic::UnwindSafe,
-    sync::mpsc,
-    time::{Duration, Instant},
-};
+use std::{sync::mpsc, time::Instant};
 fn checked<R: Send + 'static>(
     name: &str,
-    input: impl Debug,
+    input: &dyn Debug,
     call: impl FnOnce() -> R + Send + UnwindSafe + 'static,
 ) -> R {
     let start = Instant::now();
@@ -28,11 +24,15 @@ fn checked<R: Send + 'static>(
         Err(error) => panic!("{name}({input:?}) did not finish within 1 s: {error}"),
     }
 }
-fn invalid<R: Debug>(result: Result<R, Error>, expected: &str) {
+fn invalid<R: Debug>(result: &Result<R, Error>, expected: &str) {
     assert!(
-        matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+        matches!(result, Err(Error::InvalidInput { name, .. }) if *name == expected),
         "expected InvalidInput naming {expected}, got {result:?}"
     );
+}
+/// Exact IEEE equality (`-0.0` equals `0.0`, NaN equals nothing), as `==` gives.
+fn same<T: PartialOrd + Copy>(a: T, b: T) -> bool {
+    a.partial_cmp(&b) == Some(Ordering::Equal)
 }
 fn typed<T: Float>(result: Result<T, Error>) {
     match result {
@@ -54,9 +54,9 @@ fn extreme_matter_age_is_bounded() {
         Radiation::new(2.725, 3.046),
     )
     .unwrap();
-    let present = checked("age", (f64::MAX, 0.0), move || age(&c, 0.0));
+    let present = checked("age", &(f64::MAX, 0.0), move || age(&c, 0.0));
     assert!(matches!(present, Err(Error::NoConvergence { .. })));
-    let result = checked("redshift_at_age", (f64::MAX, 0.5), move || {
+    let result = checked("redshift_at_age", &(f64::MAX, 0.5), move || {
         redshift_at_age(&c, 0.5)
     });
     assert_eq!(result, present);
@@ -121,22 +121,20 @@ macro_rules! edge_suite {
             }
             fn exercise(c: Cosmology<$t>, context: (&str, $t, bool)) {
                 for (name, f) in FORWARD.into_iter().chain(INVERSE) {
-                    typed(checked(name, context, move || f(&c, 0.5)));
+                    typed(checked(name, &context, move || f(&c, 0.5)));
                 }
-                for (name, f) in [
-                    (
-                        "comoving_distance_between",
-                        comoving_distance_between::<$t> as Between,
-                    ),
+                let between: [(&str, Between); 2] = [
+                    ("comoving_distance_between", comoving_distance_between::<$t>),
                     (
                         "angular_diameter_distance_between",
                         angular_diameter_distance_between::<$t>,
                     ),
-                ] {
-                    typed(checked(name, context, move || f(&c, 0.0, 0.5)));
+                ];
+                for (name, f) in between {
+                    typed(checked(name, &context, move || f(&c, 0.0, 0.5)));
                 }
-                checked("hubble_time", context, move || hubble_time(&c));
-                checked("hubble_distance", context, move || hubble_distance(&c));
+                checked("hubble_time", &context, move || hubble_time(&c));
+                checked("hubble_distance", &context, move || hubble_distance(&c));
             }
             // Given one replaced parameter, both constructors validate its name before computation.
             #[test]
@@ -147,7 +145,7 @@ macro_rules! edge_suite {
                             if flat && field == "ode0" {
                                 continue;
                             }
-                            let radiation = checked("Radiation::new", (field, x), move || {
+                            let radiation = checked("Radiation::new", &(field, x), move || {
                                 Radiation::new(
                                     if field == "t_cmb0" { x } else { 2.725 },
                                     if field == "n_eff" { x } else { 3.046 },
@@ -155,14 +153,14 @@ macro_rules! edge_suite {
                             });
                             assert_eq!(
                                 radiation.t_cmb0.to_bits(),
-                                (if field == "t_cmb0" { x } else { 2.725 as $t }).to_bits()
+                                (if field == "t_cmb0" { x } else { 2.725 }).to_bits()
                             );
                             assert_eq!(
                                 radiation.n_eff.to_bits(),
-                                (if field == "n_eff" { x } else { 3.046 as $t }).to_bits()
+                                (if field == "n_eff" { x } else { 3.046 }).to_bits()
                             );
                             let result =
-                                checked("Cosmology constructor", (field, x, flat), move || {
+                                checked("Cosmology constructor", &(field, x, flat), move || {
                                     let h = if field == "h0" { x } else { 70.0 };
                                     let m = if field == "om0" { x } else { 0.3 };
                                     let de = match field {
@@ -188,26 +186,26 @@ macro_rules! edge_suite {
                                 || (["om0", "ode0", "t_cmb0", "n_eff"].contains(&field) && x < 0.0)
                                 || (flat && field == "om0" && x > 1.0)
                             {
-                                invalid(result, field);
-                            } else if (field == "h0" && x == $t::from_bits(1))
-                                || (field == "t_cmb0" && x == $t::MAX)
+                                invalid(&result, field);
+                            } else if (field == "h0" && same(x, $t::from_bits(1)))
+                                || (field == "t_cmb0" && same(x, $t::MAX))
                             {
-                                invalid(result, "t_cmb0");
-                            } else if flat && field == "n_eff" && x == $t::MAX {
-                                invalid(result, "om0");
+                                invalid(&result, "t_cmb0");
+                            } else if flat && field == "n_eff" && same(x, $t::MAX) {
+                                invalid(&result, "om0");
                             } else {
                                 exercise(result.unwrap(), (field, x, flat));
                             }
-                            if x == 0.0 && field != "h0" {
+                            if same(x, 0.0) && field != "h0" {
                                 assert!(result.is_ok(), "signed zero {field}: {result:?}");
                             }
                         }
                     }
                 }
                 invalid(
-                    checked("flat", 1.0, || {
-                        Cosmology::flat(
-                            70.0 as $t,
+                    &checked("flat", &1.0, || {
+                        Cosmology::<$t>::flat(
+                            70.0,
                             1.0,
                             DarkEnergy::Lambda,
                             Radiation::new(2.725, 3.046),
@@ -221,14 +219,14 @@ macro_rules! edge_suite {
             fn redshifts() {
                 let c = base();
                 for (name, f) in FORWARD {
-                    let zero = checked(name, 0.0, move || f(&c, 0.0));
+                    let zero = checked(name, &0.0, move || f(&c, 0.0));
                     for z in E {
-                        let result = checked(name, z, move || f(&c, z));
+                        let result = checked(name, &z, move || f(&c, z));
                         if !z.is_finite() || z < 0.0 {
-                            invalid(result, "z");
-                        } else if z == 0.0 {
+                            invalid(&result, "z");
+                        } else if same(z, 0.0) {
                             assert_eq!(result, zero, "{name}({z:?})");
-                        } else if z == $t::MAX {
+                        } else if same(z, $t::MAX) {
                             if [
                                 "e_function",
                                 "hubble_parameter",
@@ -253,13 +251,13 @@ macro_rules! edge_suite {
                     }
                 }
                 assert_eq!(
-                    checked("comoving_distance", -0.0, move || comoving_distance(
+                    checked("comoving_distance", &-0.0, move || comoving_distance(
                         &c, -0.0
                     )),
                     Ok(0.0)
                 );
                 assert!(matches!(
-                    checked("distance_modulus", 0.0, move || distance_modulus(&c, 0.0)),
+                    checked("distance_modulus", &0.0, move || distance_modulus(&c, 0.0)),
                     Err(Error::NoValue { .. })
                 ));
             }
@@ -267,24 +265,22 @@ macro_rules! edge_suite {
             #[test]
             fn between_redshifts() {
                 let c = base();
-                for (name, f) in [
-                    (
-                        "comoving_distance_between",
-                        comoving_distance_between::<$t> as Between,
-                    ),
+                let between: [(&str, Between); 2] = [
+                    ("comoving_distance_between", comoving_distance_between::<$t>),
                     (
                         "angular_diameter_distance_between",
                         angular_diameter_distance_between::<$t>,
                     ),
-                ] {
+                ];
+                for (name, f) in between {
                     for z1 in E {
                         for z2 in E {
-                            let result = checked(name, (z1, z2), move || f(&c, z1, z2));
+                            let result = checked(name, &(z1, z2), move || f(&c, z1, z2));
                             if !z1.is_finite() || z1 < 0.0 {
-                                invalid(result, "z1");
+                                invalid(&result, "z1");
                             } else if !z2.is_finite() || z2 < z1 {
-                                invalid(result, "z2");
-                            } else if z1 == z2 {
+                                invalid(&result, "z2");
+                            } else if same(z1, z2) {
                                 assert_eq!(result, Ok(0.0), "{name}({z1:?}, {z2:?})");
                             } else {
                                 assert!(result.is_ok(), "{name}({z1:?}, {z2:?}): {result:?}");
@@ -299,21 +295,21 @@ macro_rules! edge_suite {
                 let c = base();
                 for (name, f) in INVERSE {
                     for x in E {
-                        let result = checked(name, x, move || f(&c, x));
+                        let result = checked(name, &x, move || f(&c, x));
                         if !x.is_finite()
                             || (name != "redshift_at_distance_modulus"
-                                && (x < 0.0 || (name == "redshift_at_age" && x == 0.0)))
+                                && (x < 0.0 || (name == "redshift_at_age" && same(x, 0.0))))
                         {
-                            invalid(result, "value");
-                        } else if x == $t::MAX
-                            || (name == "redshift_at_age" && x == $t::from_bits(1))
+                            invalid(&result, "value");
+                        } else if same(x, $t::MAX)
+                            || (name == "redshift_at_age" && same(x, $t::from_bits(1)))
                         {
                             assert!(
                                 matches!(result, Err(Error::NoValue { .. })),
                                 "{name}({x:?}): {result:?}"
                             );
                         } else if $t::MANTISSA_DIGITS == 53
-                            && x == $t::from_bits(1)
+                            && same(x, $t::from_bits(1))
                             && [
                                 "redshift_at_comoving_distance",
                                 "redshift_at_luminosity_distance",
@@ -325,18 +321,18 @@ macro_rules! edge_suite {
                                 matches!(result, Err(Error::NoConvergence { .. })),
                                 "{name}: {result:?}"
                             );
-                        } else if x == 0.0 && name != "redshift_at_distance_modulus" {
+                        } else if same(x, 0.0) && name != "redshift_at_distance_modulus" {
                             assert_eq!(result, Ok(0.0), "{name}");
                         } else {
                             assert!(result.is_ok(), "{name}({x:?}): {result:?}");
                         }
                     }
                 }
-                for (name, forward, inverse) in [
+                let pairs: [(&str, Unary, Unary); 5] = [
                     (
                         "distance",
-                        comoving_distance::<$t> as Unary,
-                        redshift_at_comoving_distance::<$t> as Unary,
+                        comoving_distance::<$t>,
+                        redshift_at_comoving_distance::<$t>,
                     ),
                     (
                         "luminosity",
@@ -354,13 +350,14 @@ macro_rules! edge_suite {
                         redshift_at_lookback_time::<$t>,
                     ),
                     ("age", age::<$t>, redshift_at_age::<$t>),
-                ] {
+                ];
+                for (name, forward, inverse) in pairs {
                     let z = if name == "age" { 0.0 } else { 1e12 };
-                    let upper = checked(name, z, move || forward(&c, z)).unwrap();
+                    let upper = checked(name, &z, move || forward(&c, z)).unwrap();
                     let target = upper + upper.abs().max(1.0);
                     assert!(
                         matches!(
-                            checked(name, target, move || inverse(&c, target)),
+                            checked(name, &target, move || inverse(&c, target)),
                             Err(Error::NoValue { .. })
                         ),
                         "{name} target {target:?}"
@@ -371,18 +368,24 @@ macro_rules! edge_suite {
             #[test]
             fn hubble_scales() {
                 for h in [$t::from_bits(1), $t::MAX] {
-                    let c = checked("flat", h, move || {
+                    let c = checked("flat", &h, move || {
                         Cosmology::flat(h, 0.3, DarkEnergy::Lambda, Radiation::NONE)
                     })
                     .unwrap();
-                    let t = checked("hubble_time", h, move || hubble_time(&c));
-                    let d = checked("hubble_distance", h, move || hubble_distance(&c));
-                    if h == $t::from_bits(1) {
+                    let t = checked("hubble_time", &h, move || hubble_time(&c));
+                    let d = checked("hubble_distance", &h, move || hubble_distance(&c));
+                    if same(h, $t::from_bits(1)) {
                         assert_eq!(t, $t::INFINITY);
                         assert_eq!(d, $t::INFINITY);
                     } else {
-                        assert_eq!(t, constants::HUBBLE_TIME_GYR_KM_S_MPC as $t / h);
-                        assert_eq!(d, constants::SPEED_OF_LIGHT_KM_S as $t / h);
+                        assert_eq!(
+                            t,
+                            <$t as Float>::from_f64(constants::HUBBLE_TIME_GYR_KM_S_MPC) / h
+                        );
+                        assert_eq!(
+                            d,
+                            <$t as Float>::from_f64(constants::SPEED_OF_LIGHT_KM_S) / h
+                        );
                         assert!(t > 0.0 && d > 0.0);
                     }
                     exercise(c, ("h0 without radiation", h, true));
