@@ -33,7 +33,7 @@ Current commands: `cargo test --offline --locked -j 2 --test sverif` exits 0: 25
 | D7.1, D7.2 | yes | check_fixtures.py passes in the gate; common::within rejects NaN. |
 | D7.3 | no | F2-core still open: the binding crosswalks are closed (D5), but the core boundary and property regimes of D3/D4 marked no above have no fresh P evidence. |
 | D7.4 | yes | Zero ignored SVERIF tests: F1/F2/F3 are coverage findings, not demonstrated numerical defects with failing correctness tests. No ignore is removed or manufactured. |
-| D7.5 | yes | Recheck 2 gate run: `bash tools/gate.sh > target/gate-run.log 2>&1` at this row's head; result recorded below under Verification evidence. |
+| D7.5 | yes | Recheck 2 gate run: `bash tools/gate.sh > target/gate-run.log 2>&1` at this row's base plus the docs change: exit 0, last line `GATE GREEN`. Stages include C smoke/replay, WebAssembly replay under Node, Go race tests and cross builds, Python 192 passed and pyo3 81 passed, Octave, Excel and the XLL UDF harness under wine. |
 | D7.6 | yes | No new test in this row; existing SVERIF tests finish in 0.28 s together. No task service, Petri, board, logfile reader or migration changed. |
 | D7.7 | yes | Unchanged from recheck 1; no_std and default runs pass in the gate. |
 | D7.8 | yes | dod.md precedes this audit; unchanged. |
@@ -42,5 +42,5 @@ Findings after recheck 2 (lowest grade B):
 - F2 — B — open in part. Closed: all binding subfindings (F2-C, F2-wasm, F2-Go, F2-cgo, F2-Python; D5.1-D5.15) and the core subsets D3.2-D3.7, D3.17, D3.21, D3.22, D4.1-D4.4, D4.6, D4.7. Still open (F2-core): D3.1, D3.8-D3.16, D3.18-D3.20, D3.24, D4.5, D4.8-D4.13, D7.3 — fresh boundary neighbors and remaining property identities. No wrong numeric result is established; there is no ignored failing correctness test to retain.
 - F3 — B — open in part. Closed earlier: D2.1 pinned versions and D7.5 gate. Still SKIPPED with reason: astropy upstream inventory (D1.25, astropy not installed and not authorized by PROVENANCE.md) and standards-text confirmation (D2.22, texts not supplied). Closing needs an owner-approved source; a follow-up row cannot add one by itself.
 Core remains grade B for F2-core and F3. C, wasm, pure Go, cgo, ctypes and pyo3 have no open binding finding; they share the core F3 SKIPPED sources. docs/sverif/followups.md groups the remaining work into three rows.
-Verification evidence: see D7.5; the gate output line is appended below by this row after the run.
+Verification evidence: `bash tools/gate.sh` exits 0 and its last line is GATE GREEN (D7.5); `cargo test --offline --locked -j 2 --test sverif`: 25 passed, 0 ignored.
 SVERIF: B 2026-12-07 9d9739b19f187060191774b5df5a9f4c96bfb8b4
