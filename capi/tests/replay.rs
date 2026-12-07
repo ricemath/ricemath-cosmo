@@ -827,53 +827,44 @@ fresh_abi!(f32, INV_F32;
 
 // Given ordinary public failures, when successes follow, then details match the core,
 // failed calls preserve output, and previously returned details remain independent.
-fn public_errors<T: FreshAbi>(model_text: &'static str) -> Checked<()> {
+fn public_errors<T: FreshAbi>(model_text: &'static str, age: One<T>, modulus: One<T>, horizon: One<T>) -> Checked<()> {
     let models = Table::new("models", model_text)?;
     let by_id = check_models::<T>(&models)?;
     let (base, _) = by_id.get("flat_lcdm_rad").ok_or("missing base")?;
+    // A positive, very small matter component regularizes the horizon, but the
+    // transition lies beyond the integration rule's finite bisection budget.
     let mut extreme = *base;
     extreme.kind = RM_COSMO_KIND_CURVED;
     extreme.ode0 = T::from_f64(0.7);
-    extreme.om0 = T::from_f64(if T::MANTISSA_DIGITS == 53 { f64::MAX } else { f64::from(f32::MAX) });
+    extreme.om0 = T::from_f64(1e-40);
+    extreme.t_cmb0 = T::ZERO;
+    extreme.n_eff = T::ZERO;
     let cases = [
-        (*base, "age", T::from_f64(-1.0), 1),
-        (*base, "distance_modulus", T::ZERO, 2),
-        (extreme, "age", T::ZERO, 3),
+        (*base, "age", age, T::from_f64(-1.0), 1),
+        (*base, "distance_modulus", modulus, T::ZERO, 2),
+        (extreme, "particle_horizon", horizon, T::ZERO, 3),
     ];
-    for (p, name, z, kind) in cases {
+    for (p, name, call, z, kind) in cases {
         let c = build(&p).map_err(|e| e.to_string())?;
         let mut out = T::from_f64(-12345.5);
-        let (core, status) = T::fresh_dispatch(name, &c, &p, [z, T::ZERO, T::ZERO], &mut out)?;
+        let (core, _) = T::fresh_dispatch(name, &c, &p, [z, T::ZERO, T::ZERO], &mut out)?;
+        let (status, saved) = apply_one(call, &p, z, &mut out);
+        check_detail(&core, name, saved);
         assert_eq!(rm_cosmo_error_kind(status), kind, "{core:?}");
         assert!(row_matches(name, &core, status, out));
-        let saved = fault_of(core.as_ref().err().ok_or("expected failure")?, arguments(name)).detail();
-        let before = saved;
         let good = build(base).map_err(|e| e.to_string())?;
-        let (core, status) = T::fresh_dispatch("age", &good, base, [T::ONE, T::ZERO, T::ZERO], &mut out)?;
-        assert!(row_matches("age", &core, status, out));
+        let success = ricemath_cosmo::age(&good, T::ONE);
+        let (status, cleared) = apply_one(age, base, T::ONE, &mut out);
+        assert!(row_matches("age", &success, status, out));
         assert_eq!(status, 0);
-        assert_eq!(saved, before);
+        check_detail(&success, "age", cleared);
+        check_detail(&core, name, saved);
     }
     Ok(())
 }
 
 #[test]
 fn ordinary_public_errors_then_success() -> Checked<()> {
-    public_errors::<f64>(include_str!("../../tests/fixtures/models.tsv"))?;
-    public_errors::<f32>(include_str!("../../tests/fixtures/models_f32.tsv"))
-}
-
-#[test]
-fn find_f32_exhaustion() -> Checked<()> {
-    for power in [-40.0, -30.0, -20.0, -10.0, 10.0, 20.0, 30.0, 38.0] {
-        let p = RmCosmoParams { h0: 70.0_f32, om0: 10.0_f32.powf(power), ode0: 0.7,
-            t_cmb0: 0.0, n_eff: 0.0, w0: 0.0, wa: 0.0, kind: 1, dark_energy: 0 };
-        let c = build(&p).map_err(|e| e.to_string())?;
-        for name in ["age", "particle_horizon", "growth_factor"] {
-            let mut out = 0.0;
-            let (core, status) = f32::fresh_dispatch(name, &c, &p, [0.0; 3], &mut out)?;
-            if rm_cosmo_error_kind(status) == 3 { return Err(format!("witness {power} {name} {core:?}")); }
-        }
-    }
-    Err("no witness".to_string())
+    public_errors::<f64>(include_str!("../../tests/fixtures/models.tsv"), rm_cosmo_age, rm_cosmo_distance_modulus, rm_cosmo_particle_horizon)?;
+    public_errors::<f32>(include_str!("../../tests/fixtures/models_f32.tsv"), rm_cosmo_age_f32, rm_cosmo_distance_modulus_f32, rm_cosmo_particle_horizon_f32)
 }
