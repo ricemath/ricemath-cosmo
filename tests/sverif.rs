@@ -1268,7 +1268,7 @@ fn boundary_neighbors_meet_bounds_f64() {
 fn boundary_neighbors_meet_bounds_f32() {
     boundary_replay::<f32>("f32");
 }
-/// Replays only the OPEN_FINDINGS rows and requires each to meet its spec today.
+/// Replays only the `OPEN_FINDINGS` rows and requires each to meet its spec today.
 fn open_rows_meet_spec<T: Float>(p: &str) {
     let rows: Vec<_> = boundary_rows(p)
         .into_iter()
