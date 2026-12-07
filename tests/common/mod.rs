@@ -29,7 +29,7 @@
 )]
 
 mod check;
-mod fail;
+pub(crate) mod fail;
 mod models;
 mod num;
 mod opt;

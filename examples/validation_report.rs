@@ -39,11 +39,11 @@ fn measured_entry<T: ricemath_cosmo::Float>(name: &str, report: common::Report) 
         .map(|row| {
             common::fld(row, k_col)
                 .parse::<u64>()
-                .unwrap_or_else(|_| common::fail("invalid fixture tolerance"))
+                .unwrap_or_else(|_| common::fail::fail("invalid fixture tolerance"))
         });
     let first = bounds
         .next()
-        .unwrap_or_else(|| common::fail("function has no fixture rows"));
+        .unwrap_or_else(|| common::fail::fail("function has no fixture rows"));
     let (low, high) = bounds.fold((first, first), |(low, high), k| (low.min(k), high.max(k)));
     let precision = if T::MANTISSA_DIGITS == 53 {
         "f64"
