@@ -49,7 +49,7 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 ///
 /// # Precision
 /// The computation type is the caller's type `T`: `f32` gives `f32` precision,
-/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
+/// not `f64` accuracy, without widening.
 /// Unit of the result: dimensionless.
 ///
 /// # Examples
@@ -91,7 +91,7 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Precision
 /// The computation type is the caller's type `T`: `f32` gives `f32` precision,
-/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
+/// not `f64` accuracy, without widening.
 /// Unit of the result: dimensionless.
 ///
 /// # Examples
@@ -130,7 +130,7 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # Precision
 /// The computation type is the caller's type `T`: `f32` gives `f32` precision,
-/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
+/// not `f64` accuracy, without widening.
 /// Unit of the result: km/s/Mpc.
 ///
 /// # Examples
