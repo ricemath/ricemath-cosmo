@@ -782,7 +782,8 @@ fn closed_antipode<T: Float>() {
     assert!(seen_ok && seen_none, "{p}: antipode not bracketed");
 }
 // ---- F2-core fresh boundary neighbors (rows from tools/sverif/fresh_points.py) ----
-/// Boundary rows of one type (tagged `#@` so scalar replays skip them): #@boundary, type, statement, model, function, z, z2, ob0,
+/// Boundary rows of one type, tagged `#@` so scalar replays skip them:
+/// #@boundary, type, statement, model, function, z, z2, ob0,
 /// expected, scale, k.
 fn boundary_rows(precision: &str) -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
