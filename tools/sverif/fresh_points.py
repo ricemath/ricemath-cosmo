@@ -162,7 +162,11 @@ def row(inputs: tuple[str | float, ...], results: tuple[SupportsFloat, SupportsF
 
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
-    upstream = gf.scipy.__version__ if ARGS.upstream_src else "none"
+    # Report the upstream check only when scipy is imported from the approved directory.
+    used = bool(ARGS.upstream_src) and Path(gf.scipy.__file__).resolve().is_relative_to(
+        ARGS.upstream_src.resolve()
+    )
+    upstream = gf.scipy.__version__ if used else "none"
     rows = [
         (
             f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
