@@ -13,9 +13,13 @@ fn check<T: Float + core::fmt::Debug>() {
     let c = Cosmology::flat(f(70.0), f(1.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
     for len in (0..=9).chain([150]) {
         // Alternate 0 and 3 so that a lane taken from the wrong offset gives a wrong value.
-        let z: Vec<T> = (0..len).map(|i| f(if i % 2 == 0 { 0.0 } else { 3.0 })).collect();
+        let z: Vec<T> = (0..len)
+            .map(|i| f(if i % 2 == 0 { 0.0 } else { 3.0 }))
+            .collect();
         let want = |a: f64, b: f64| -> Vec<Result<T, _>> {
-            (0..len).map(|i| Ok(f(if i % 2 == 0 { a } else { b }))).collect()
+            (0..len)
+                .map(|i| Ok(f(if i % 2 == 0 { a } else { b })))
+                .collect()
         };
         let mut out = vec![Ok(f(-1.0)); len];
         e_function_batch(&c, &z, &mut out).unwrap();

@@ -242,7 +242,10 @@ mod tests {
         // the first value is 1 ^ 1 << 13 = 8193, then 8193 ^ 64 = 8257, then 8257 ^ 8257 << 17.
         let mut s = 1_u64;
         let got = [next(&mut s), next(&mut s), next(&mut s)];
-        assert_eq!(got, [0x4082_2041, 0x1000_4106_0C01_1441, 0x9B1E_842F_6E86_2629]);
+        assert_eq!(
+            got,
+            [0x4082_2041, 0x1000_4106_0C01_1441, 0x9B1E_842F_6E86_2629]
+        );
         assert_eq!(s, got[2]);
     }
 
@@ -261,7 +264,10 @@ mod tests {
     #[test]
     fn bits_maps_nan_to_max() {
         let got = bits(&[1.0_f64, 2.0, f64::NAN]);
-        assert_eq!(got, [0x3FF0_0000_0000_0000, 0x4000_0000_0000_0000, u64::MAX]);
+        assert_eq!(
+            got,
+            [0x3FF0_0000_0000_0000, 0x4000_0000_0000_0000, u64::MAX]
+        );
         assert_eq!(bits(&[-0.0_f32]), [0x8000_0000_0000_0000]);
     }
 }
