@@ -878,7 +878,7 @@ fn inverse_round_trips<T: Float>() {
     let t = |v: f64| T::from_f64(v);
     let eps = common::eps::<T>();
     let k = 2e3;
-    let pairs: [(&str, Inv<T>, Inv<T>, [f64; 4], bool); 5] = [
+    let pairs: [RoundTrip<T>; 5] = [
         (
             "comoving_distance",
             redshift_at_comoving_distance,
@@ -1045,8 +1045,7 @@ fn monotonic_regimes<T: Float>() {
             da.push(g(angular_diameter_distance(c, z)));
         }
         // Angular-diameter distance rises, peaks, then falls.
-        let top = da.iter().cloned().fold(0.0, f64::max);
-        let at = da.iter().position(|&v| v == top).unwrap();
+        let at = (0..da.len()).fold(0, |best, i| if da[i] > da[best] { i } else { best });
         assert!(at > 0 && at < da.len() - 1, "D_A turnover {da:?}");
         assert!(da[..=at].windows(2).all(|w| w[1] > w[0]));
         assert!(da[at..].windows(2).all(|w| w[1] < w[0]));
