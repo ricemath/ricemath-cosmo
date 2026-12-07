@@ -48,11 +48,8 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 ///   this redshift), or the result is above the largest value of the type.
 ///
 /// # Precision
-///
-/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
-/// computation and result, not `f64` accuracy. There is no hidden widening.
-/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
-/// `f64` and `1e9` for `f32`.
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
 /// Unit of the result: dimensionless.
 ///
 /// # Examples
@@ -93,11 +90,8 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   Overflow of `E(z)` can yield a zero reciprocal; underflow is not an error.
 ///
 /// # Precision
-///
-/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
-/// computation and result, not `f64` accuracy. There is no hidden widening.
-/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
-/// `f64` and `1e9` for `f32`.
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
 /// Unit of the result: dimensionless.
 ///
 /// # Examples
@@ -135,11 +129,8 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - [`Error::NoValue`]: `P(a)` is not positive, or `H(z)` is not finite.
 ///
 /// # Precision
-///
-/// The computation type is the caller's type `T`: `f32` inputs give an `f32`
-/// computation and result, not `f64` accuracy. There is no hidden widening.
-/// Prefer `f64` for more precision; validation extends to redshift `1e10` for
-/// `f64` and `1e9` for `f32`.
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening. Prefer `f64` for more precision.
 /// Unit of the result: km/s/Mpc.
 ///
 /// # Examples

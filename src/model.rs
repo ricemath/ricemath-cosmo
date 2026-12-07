@@ -79,12 +79,7 @@ pub struct Radiation<T> {
 impl<T: Float> Radiation<T> {
     /// No radiation: temperature 0 K and a dimensionless neutrino count of zero.
     /// Exact for both `f32` and `f64`.
-    ///
-    /// ```
-    /// use ricemath_cosmo::Radiation;
-    /// assert_eq!(Radiation::<f32>::NONE, Radiation::new(0.0_f32, 0.0));
-    /// assert_eq!(Radiation::<f64>::NONE, Radiation::new(0.0_f64, 0.0));
-    /// ```
+    /// See [`Radiation`] for examples in both numeric types.
     pub const NONE: Self = Self {
         t_cmb0: T::ZERO,
         n_eff: T::ZERO,
@@ -100,7 +95,7 @@ impl<T: Float> Radiation<T> {
     /// Common mistake: passing the temperature at a redshift, not the one today.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: temperature in K and dimensionless species count.
     ///
     /// # Examples
@@ -211,7 +206,7 @@ impl<T: Float> Cosmology<T> {
     /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: model parameters: H0 in km/s/Mpc, temperature in K, densities and equation of state dimensionless.
     ///
     /// # Examples
@@ -273,7 +268,7 @@ impl<T: Float> Cosmology<T> {
     /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: model with H0 in km/s/Mpc, temperature in K, other parameters dimensionless.
     ///
     /// # Examples
@@ -321,7 +316,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: reading it as the reduced `h = H0 / 100`.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: km/s/Mpc.
     ///
     /// # Examples
@@ -349,7 +344,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: using it as the value at `z > 0`.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless.
     ///
     /// # Examples
@@ -377,7 +372,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: expecting exactly `1 - om0` when the model has radiation.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless.
     ///
     /// # Examples
@@ -406,7 +401,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: expecting it to be non-zero with [`Radiation::NONE`].
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless.
     ///
     /// # Examples
@@ -438,7 +433,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: expecting massive neutrinos; the model has none.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless.
     ///
     /// # Examples
@@ -468,7 +463,7 @@ impl<T: Float> Cosmology<T> {
     /// part. Dimensionless, at least 0. This is the value today, not at redshift `z`.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless.
     ///
     /// # Examples
@@ -500,7 +495,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: testing a model from [`Cosmology::new`] for `ok0 == 0` despite rounding.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless.
     ///
     /// # Examples
@@ -528,7 +523,7 @@ impl<T: Float> Cosmology<T> {
     /// Common mistake: matching without a wildcard arm; the enum is non-exhaustive.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: dimensionless equation-of-state parameters.
     ///
     /// # Examples
@@ -557,7 +552,7 @@ impl<T: Float> Cosmology<T> {
     /// For density parameters use [`Cosmology::or0`]; this returns inputs, not densities.
     ///
     /// # Precision
-    /// Caller-type `T` computation: no widening; prefer `f64` when `f32` is insufficient.
+    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
     /// Unit of the result: temperature in K and dimensionless species count.
     ///
     /// # Examples
