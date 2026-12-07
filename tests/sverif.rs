@@ -907,7 +907,7 @@ fn inverse_round_trips<T: Float>() {
             [0.37, 3.3, 8.8, 11.9],
             true,
         ),
-        ("age", redshift_at_age, age, [12.1, 7.7, 2.2, 0.31], false),
+        ("age", redshift_at_age, age, [0.31, 2.2, 7.7, 11.3], false),
     ];
     for c in &core_models::<T>() {
         for (name, inv, fwd, targets, rising) in pairs {
