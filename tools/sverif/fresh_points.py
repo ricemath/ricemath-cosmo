@@ -14,8 +14,6 @@ from typing import TYPE_CHECKING, SupportsFloat
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mpmath import mpf
-
     from tools.oracle.models import Oracle
 
 PARSER = argparse.ArgumentParser(description=__doc__)
