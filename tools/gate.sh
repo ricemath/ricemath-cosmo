@@ -355,44 +355,45 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_COSMO_TRANSCRIPT=target/python/fixture_results.tsv PYTHONPATH=python python3 -m pytest -q python/tests
 
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  ROOT=$PWD
-  wheel_dir=target/wheels
-  wheel_venv=target/wheel-venv
-  wheel_run=target/wheel-run
-  [ ! -d target/wheels ] || rm -r target/wheels
-  [ ! -d target/python-wheel-build ] || rm -r target/python-wheel-build
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$wheel_dir" ./python
-  shopt -s nullglob
-  wheels=("$wheel_dir"/*.whl)
-  shopt -u nullglob
-  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir, found ${#wheels[@]}"
-  wheel_file=${wheels[0]}
-  case "$(basename "$wheel_file")" in
-    *-any.whl) fail "the pyrmcosmo wheel is -any, not a platform wheel: $wheel_file" ;;
-    pyrmcosmo-0.1.0-py3-none-*.whl) ;;
-    *) fail "unexpected wheel name: $wheel_file" ;;
+step "Python: wheel build (maturin, pyo3 module inside), install and replay"
+ROOT=$PWD
+wheel_dir=target/wheels
+wheel_venv=target/wheel-venv
+wheel_run=target/wheel-run
+[ ! -d target/wheels ] || rm -r target/wheels
+(cd python && CARGO_TARGET_DIR="$ROOT/target/pyo3" maturin build --offline --locked --release -i python3 -o "$ROOT/$wheel_dir")
+shopt -s nullglob
+wheels=("$wheel_dir"/*.whl)
+shopt -u nullglob
+[ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir, found ${#wheels[@]}"
+wheel_file=${wheels[0]}
+case "$(basename "$wheel_file")" in
+  pyrmcosmo-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "unexpected wheel name: $wheel_file" ;;
+esac
+python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmcosmo/_native_pyo3"
+python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_functions\.py' || fail "the wheel holds no ctypes layer"
+python3 -m venv --clear --system-site-packages "$wheel_venv"
+"$wheel_venv/bin/python" -m pip install -q --no-deps --no-index "$wheel_file"
+mkdir -p "$wheel_run"
+(
+  cd "$wheel_run"
+  unset RICEMATH_COSMO_LIB PYTHONPATH
+  installed=$("$ROOT/$wheel_venv/bin/python" -c 'import pyrmcosmo; assert pyrmcosmo.Cosmology.__module__ == "pyrmcosmo._native_pyo3"; print(pyrmcosmo._native_pyo3.__file__)')
+  case "$installed" in
+    "$ROOT/$wheel_venv"/*) ;;
+    *) fail "pyrmcosmo._native_pyo3 was imported from $installed, not from the wheel" ;;
   esac
-  python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_lib/' || fail "the wheel holds no pyrmcosmo/_lib/"
-  python3 -m venv --clear --system-site-packages "$wheel_venv"
-  "$wheel_venv/bin/python" -m pip install -q --no-deps --no-index "$wheel_file"
-  mkdir -p "$wheel_run"
-  (
-    cd "$wheel_run"
-    unset RICEMATH_COSMO_LIB PYTHONPATH
-    installed=$("$ROOT/$wheel_venv/bin/python" -c 'import pyrmcosmo; print(pyrmcosmo.__file__)')
-    case "$installed" in
-      "$ROOT/$wheel_venv"/*) ;;
-      *) fail "pyrmcosmo was imported from $installed, not from the wheel" ;;
-    esac
-    RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
-      "$ROOT/$wheel_venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$ROOT/$wheel_run" \
-      "$ROOT/python/tests/test_replay.py"
-  )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+  RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
+    "$ROOT/$wheel_venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$ROOT/$wheel_run" \
+    "$ROOT/python/pyo3/tests/test_replay.py"
+  RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" PYTHONDONTWRITEBYTECODE=1 \
+    "$ROOT/$wheel_venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$ROOT/$wheel_run" \
+    "$ROOT/python/pyo3/tests/test_parity.py"
+)
+# The ctypes layer of the source tree (no compiled module) still replays with RICEMATH_COSMO_LIB set.
+RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" \
+  PYTHONPATH="$ROOT/python" PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
 
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pms=$(find perl -type f -name '*.pm' | sort)
@@ -427,9 +428,9 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 rm -rf target/pyo3/wheels target/pyo3/site
-maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
+(cd python && maturin build --offline --locked --release -i python3 -o "$CARGO_TARGET_DIR/wheels")
 python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
-PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+PYTHONPATH="$PWD/target/pyo3/site" PYTHONDONTWRITEBYTECODE=1 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 unset CARGO_TARGET_DIR
 echo "pyo3 step seconds: $((SECONDS - pyo3_started))"
 

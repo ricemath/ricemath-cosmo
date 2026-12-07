@@ -60,5 +60,9 @@ def test_same_errors() -> None:
         caught.append(error.value)
     left, right = caught
     assert type(left).__name__ == type(right).__name__ == "InvalidInputError"
-    assert (left.status, left.status_name, left.name) == (right.status, right.status_name, right.name)
+    assert (left.status, left.status_name, left.name) == (
+        right.status,
+        right.status_name,
+        right.name,
+    )
     assert str(left) == str(right)
