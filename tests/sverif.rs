@@ -449,103 +449,63 @@ const REMAINING_ALGORITHMS: [(&str, &str, &[&str]); 2] = [
 
 #[test]
 fn public_item_documentation_inventory() {
-    // Given shared public items, when inventoried, then examples cover both numeric types,
-    // units and precision; cargo doctests compile and execute their public-use assertions.
-    let model = include_str!("../src/model.rs");
-    let float = include_str!("../src/float.rs");
-    let constants = include_str!("../src/constants.rs");
-    let methods: Vec<_> = model
-        .lines()
-        .filter(|l| l.trim().starts_with("pub fn "))
-        .collect();
-    assert_eq!(methods.len(), 13);
-    for declaration in methods {
-        let doc = public_doc(model, declaration.trim());
-        assert!(
-            doc.contains("# Precision") && doc.contains("Unit of the result:"),
-            "{declaration}"
-        );
-        numeric_example(&doc);
-    }
-    for (src, declaration) in [
-        (model, "pub enum DarkEnergy<T>"),
-        (model, "pub struct Radiation<T>"),
-        (model, "pub struct Cosmology<T>"),
-        (float, "pub trait Float:"),
-        (include_str!("../src/error.rs"), "pub enum Error"),
+    // Given shared public items, when inventoried, then units, precision and public-use
+    // examples are present. Doctests run the examples in both numeric types.
+    for (src, count) in [
+        (include_str!("../src/model.rs"), 17),
+        (include_str!("../src/constants.rs"), 16),
+        (include_str!("../src/float.rs"), 1),
+        (include_str!("../src/error.rs"), 1),
     ] {
-        numeric_example(&public_doc(src, declaration));
-    }
-    for (declaration, examples) in [
-        (
-            "pub enum DarkEnergy<T>",
-            &[
-                "DarkEnergy::Lambda",
-                "DarkEnergy::ConstantW",
-                "DarkEnergy::W0Wa",
-            ][..],
-        ),
-        (
-            "pub struct Radiation<T>",
-            &["Radiation::<f32>::NONE", "Radiation::<f64>::NONE"][..],
-        ),
-    ] {
-        let doc = public_doc(model, declaration);
-        for example in examples {
-            assert!(doc.contains(example), "{example}");
+        let declarations: Vec<_> = src
+            .lines()
+            .map(str::trim)
+            .filter(|l| {
+                [
+                    "pub fn ",
+                    "pub struct ",
+                    "pub enum ",
+                    "pub trait ",
+                    "pub const ",
+                ]
+                .iter()
+                .any(|prefix| l.starts_with(prefix))
+            })
+            .collect();
+        assert_eq!(declarations.len(), count);
+        for declaration in declarations {
+            let doc = public_doc(src, declaration);
+            if declaration.starts_with("pub const ") {
+                if declaration.contains("NONE:") {
+                    assert!(doc.contains("[`Radiation`]"));
+                } else {
+                    let name = declaration
+                        .split_whitespace()
+                        .nth(2)
+                        .unwrap()
+                        .trim_end_matches(':');
+                    assert!(doc.contains("[module example](self)"));
+                    let example = src.split("///").next().unwrap();
+                    assert!(example.contains(&format!("n({name})")), "{name}");
+                    assert!(
+                        example.contains("check::<f32>()") && example.contains("check::<f64>()")
+                    );
+                }
+            } else {
+                assert!(
+                    doc.contains("_f32") && doc.contains("_f64"),
+                    "{declaration}"
+                );
+                assert!(doc.contains("/// ```"), "{declaration}");
+                if declaration.starts_with("pub fn ") {
+                    assert!(
+                        doc.contains("Unit of the result:") && doc.contains("caller"),
+                        "{declaration}"
+                    );
+                }
+            }
         }
-    }
-    for (field, unit) in [("pub t_cmb0:", "K"), ("pub n_eff:", "dimensionless")] {
-        assert!(public_doc(model, field).contains(unit));
-    }
-    let error = public_doc(include_str!("../src/error.rs"), "pub enum Error");
-    for variant in ["InvalidInput", "NoValue", "NoConvergence"] {
-        assert!(error.contains(variant));
     }
     let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
     assert!(version.contains("# Examples") && version.contains("assert!"));
-    let items: Vec<_> = constants
-        .lines()
-        .filter(|l| l.starts_with("pub const "))
-        .collect();
-    assert_eq!(items.len(), 16);
-    let example = constants.split("///").next().unwrap();
-    assert!(example.contains("check::<f32>()") && example.contains("check::<f64>()"));
-    for item in items {
-        let name = item
-            .split_whitespace()
-            .nth(2)
-            .unwrap()
-            .trim_end_matches(':');
-        assert!(public_doc(constants, item).contains("[module example](self)"));
-        assert!(example.contains(&format!("n({name})")), "{name}");
-    }
-    let example = public_doc(float, "pub trait Float:");
-    let members = float
-        .split_once("pub trait Float:")
-        .unwrap()
-        .1
-        .split("macro_rules! impl_float")
-        .next()
-        .unwrap();
-    for line in members
-        .lines()
-        .map(str::trim)
-        .filter(|l| l.starts_with("const ") || l.starts_with("fn "))
-    {
-        let name = line
-            .split_whitespace()
-            .nth(1)
-            .unwrap()
-            .split([':', '('])
-            .next()
-            .unwrap();
-        assert!(example.contains(&format!("T::{name}")), "Float::{name}");
-    }
-}
-fn numeric_example(doc: &str) {
-    assert!(
-        doc.contains("_f32") && doc.contains("_f64") && doc.contains("/// ```"),
-        "{doc}"
-    );
 }

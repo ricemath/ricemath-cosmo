@@ -94,10 +94,7 @@ impl<T: Float> Radiation<T> {
     /// In `f32` and `f64`, a radiation density that overflows the type is rejected there.
     /// Common mistake: passing the temperature at a redshift, not the one today.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: temperature in K and dimensionless species count.
-    ///
+    /// Unit of the result: temperature in K and dimensionless species count. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::Radiation;
@@ -205,10 +202,7 @@ impl<T: Float> Cosmology<T> {
     /// energy density would be below 0).
     /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: model parameters: H0 in km/s/Mpc, temperature in K, densities and equation of state dimensionless.
-    ///
+    /// Unit of the result: model parameters: H0 in km/s/Mpc, temperature in K, densities and equation of state dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -267,10 +261,7 @@ impl<T: Float> Cosmology<T> {
     /// not finite or below 0.
     /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: model with H0 in km/s/Mpc, temperature in K, other parameters dimensionless.
-    ///
+    /// Unit of the result: model with H0 in km/s/Mpc, temperature in K, other parameters dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -315,10 +306,7 @@ impl<T: Float> Cosmology<T> {
     /// For `H(z)` at another redshift use [`hubble_parameter`](crate::hubble_parameter).
     /// Common mistake: reading it as the reduced `h = H0 / 100`.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: km/s/Mpc.
-    ///
+    /// Unit of the result: km/s/Mpc. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -343,10 +331,7 @@ impl<T: Float> Cosmology<T> {
     /// at least 0. At another redshift use [`omega_matter`](crate::omega_matter).
     /// Common mistake: using it as the value at `z > 0`.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless.
-    ///
+    /// Unit of the result: dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -371,10 +356,7 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_dark_energy`](crate::omega_dark_energy).
     /// Common mistake: expecting exactly `1 - om0` when the model has radiation.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless.
-    ///
+    /// Unit of the result: dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -400,10 +382,7 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_photon`](crate::omega_photon).
     /// Common mistake: expecting it to be non-zero with [`Radiation::NONE`].
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless.
-    ///
+    /// Unit of the result: dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -432,10 +411,7 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_neutrino`](crate::omega_neutrino).
     /// Common mistake: expecting massive neutrinos; the model has none.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless.
-    ///
+    /// Unit of the result: dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -462,10 +438,7 @@ impl<T: Float> Cosmology<T> {
     /// Use it for all radiation; use [`Cosmology::ogamma0`] or [`Cosmology::onu0`] for one
     /// part. Dimensionless, at least 0. This is the value today, not at redshift `z`.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless.
-    ///
+    /// Unit of the result: dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -494,10 +467,7 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_curvature`](crate::omega_curvature).
     /// Common mistake: testing a model from [`Cosmology::new`] for `ok0 == 0` despite rounding.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless.
-    ///
+    /// Unit of the result: dimensionless. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -522,10 +492,7 @@ impl<T: Float> Cosmology<T> {
     /// For `w` at a redshift use [`dark_energy_w`](crate::dark_energy_w).
     /// Common mistake: matching without a wildcard arm; the enum is non-exhaustive.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: dimensionless equation-of-state parameters.
-    ///
+    /// Unit of the result: dimensionless equation-of-state parameters. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -551,10 +518,7 @@ impl<T: Float> Cosmology<T> {
     /// Use it to get back `t_cmb0` (K) and `n_eff`, for example to build a second model.
     /// For density parameters use [`Cosmology::or0`]; this returns inputs, not densities.
     ///
-    /// # Precision
-    /// Caller-type `T` computation without widening; see [`Cosmology`]'s precision rule.
-    /// Unit of the result: temperature in K and dimensionless species count.
-    ///
+    /// Unit of the result: temperature in K and dimensionless species count. Computation uses the caller\'s `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};

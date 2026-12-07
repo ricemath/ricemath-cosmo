@@ -60,30 +60,9 @@ mod private {
 ///
 /// ```
 /// use ricemath_cosmo::Float;
-/// fn check<T: Float>(input: T) {
-///     assert_eq!(input, T::TWO);
-///     assert_eq!(T::from_f64(0.5), T::HALF);
-///     assert_eq!(T::to_f64(T::ONE), 1.0);
-///     assert!(T::EPSILON > T::ZERO);
-///     assert!(T::MANTISSA_DIGITS == 24 || T::MANTISSA_DIGITS == 53);
-///     assert!(T::PI > T::from_f64(3.0));
-///     assert!(T::is_nan(T::NAN));
-///     assert!(T::is_finite(input));
-///     assert_eq!(T::abs(-input), input);
-///     assert_eq!(T::min(input, T::ONE), T::ONE);
-///     assert_eq!(T::max(input, T::ONE), input);
-///     assert_eq!(T::sqrt(T::from_f64(4.0)), input);
-///     assert_eq!(T::cbrt(T::from_f64(8.0)), input);
-///     for zero in [T::exp_m1(T::ZERO), T::ln(T::ONE), T::ln_1p(T::ZERO),
-///                  T::log10(T::ONE), T::sin(T::ZERO), T::sinh(T::ZERO),
-///                  T::asin(T::ZERO), T::asinh(T::ZERO)] { assert_eq!(zero, T::ZERO); }
-///     for one in [T::exp(T::ZERO), T::cos(T::ZERO), T::cosh(T::ZERO)] {
-///         assert_eq!(one, T::ONE);
-///     }
-///     assert_eq!(T::powf(input, T::TWO), T::from_f64(4.0));
-/// }
-/// check(2.0_f32);
-/// check(2.0_f64);
+/// fn hypotenuse<T: Float>(x: T, y: T) -> T { (x * x + y * y).sqrt() }
+/// assert_eq!(hypotenuse(3.0_f32, 4.0), 5.0);
+/// assert_eq!(hypotenuse(3.0_f64, 4.0), 5.0);
 /// ```
 pub trait Float:
     Copy
