@@ -3,8 +3,8 @@
 import array
 import os
 import struct
-from collections.abc import Callable
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
 from time import perf_counter
 from unittest.mock import patch
@@ -88,7 +88,9 @@ def replay(row: list[str], models: dict[tuple[str, ...], rp.Cosmology]) -> None:
             else (value,)
         )
         actual = tuple(bits(item, precision) for item in values)
-        expected = tuple(bits(from_bits(item), precision) for item in results.split(","))
+        expected = tuple(
+            bits(from_bits(item), precision) for item in results.split(",")
+        )
         assert actual == expected, f"result bits: {actual} != {expected}"
 
 
@@ -101,9 +103,17 @@ def test_transcript_pyo3() -> None:
     for row in records:
         try:
             replay(row, models)
-        except (AssertionError, AttributeError, TypeError, ValueError, OverflowError) as error:
+        except (
+            AssertionError,
+            AttributeError,
+            TypeError,
+            ValueError,
+            OverflowError,
+        ) as error:
             differences.append(f"{row[1]} {row[2]} {row[3]}: {error}")
-    assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
+    assert not differences, f"{len(differences)} differences:\n" + "\n".join(
+        differences[:10]
+    )
     print(f"pyo3 replay: {len(records)} rows with equal bits")
     assert perf_counter() - started < 60
 
@@ -116,7 +126,9 @@ def test_transcript_batch() -> None:
         if row[2] in BATCH_FUNCTIONS:
             groups[row[1], row[2], tuple(row[4].split(",")[:9])].append(row)
     assert {key[:2] for key in groups} == {
-        (precision, function) for precision in ("f32", "f64") for function in BATCH_FUNCTIONS
+        (precision, function)
+        for precision in ("f32", "f64")
+        for function in BATCH_FUNCTIONS
     }
     differences = []
     for (precision, function, encoded), lanes in groups.items():
@@ -129,11 +141,16 @@ def test_transcript_batch() -> None:
         for row, value, status in zip(lanes, values, codes, strict=True):
             expected_status = int(row[5])
             equal = status == expected_status and (
-                status != 0 or bits(value, precision) == bits(from_bits(row[6]), precision)
+                status != 0
+                or bits(value, precision) == bits(from_bits(row[6]), precision)
             )
             if not equal:
-                differences.append(f"{precision} {function} {row[3]}: status {status}, {value}")
-    assert not differences, f"{len(differences)} differences:\n" + "\n".join(differences[:10])
+                differences.append(
+                    f"{precision} {function} {row[3]}: status {status}, {value}"
+                )
+    assert not differences, f"{len(differences)} differences:\n" + "\n".join(
+        differences[:10]
+    )
     assert perf_counter() - started < 60
 
 
