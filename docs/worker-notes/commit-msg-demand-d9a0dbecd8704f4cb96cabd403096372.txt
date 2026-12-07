@@ -1,0 +1,9 @@
+COSMO-SVERIF-FIX-R3-2-CORE-PROPERTIES: assert remaining core property identities
+
+Add named f32/f64 property tests to tests/sverif.rs: origin limits (D4.5),
+age/lookback split (D4.8), flat volume and dV/dz (D4.9), shell additivity (D4.10),
+five inverse round trips (D4.11), EdS/Milne/de Sitter closed forms (D4.12) and
+monotonic regimes with D_A turnover and curved-to-flat limits (D4.13).
+property_matrix and equivalent_forms are kept. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
