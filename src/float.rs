@@ -43,6 +43,21 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+/// # Precision
+/// The computation type is the caller's type `T`: `f32` operations have `f32`
+/// precision, not `f64` accuracy; there is no hidden widening. Constants are
+/// dimensionless, with `PI` in radians. Trigonometric arguments are in radians;
+/// logarithms, exponentials and their arguments are dimensionless. Other operations
+/// retain the units implied by their operands (a square root halves the unit power).
+/// `from_f64` rounds to `T` and can overflow to infinity; `to_f64` is exact.
+/// Math methods follow IEEE special-value behavior rather than returning `Error`.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::Float;
+/// fn hypotenuse<T: Float>(x: T, y: T) -> T { (x * x + y * y).sqrt() }
+/// assert_eq!(hypotenuse(3.0_f32, 4.0), 5.0);
+/// assert_eq!(hypotenuse(3.0_f64, 4.0), 5.0);
+/// ```
 pub trait Float:
     Copy
     + Debug
@@ -95,13 +110,13 @@ pub trait Float:
     /// `e` raised to the power `self` (libm).
     #[must_use]
     fn exp(self) -> Self;
-    /// `exp(self) - 1`, exact also for small `self` (libm).
+    /// `exp(self) - 1`, avoiding cancellation for small `self` (libm).
     #[must_use]
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
     #[must_use]
     fn ln(self) -> Self;
-    /// `ln(1 + self)`, exact also for small `self` (libm).
+    /// `ln(1 + self)`, avoiding cancellation for small `self` (libm).
     #[must_use]
     fn ln_1p(self) -> Self;
     /// The base-10 logarithm (libm).
