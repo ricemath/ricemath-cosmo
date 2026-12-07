@@ -8,6 +8,22 @@ fn fresh_points_have_generator() {
             .starts_with("# generator: tools/sverif/fresh_points.py")
     );
 }
+#[test]
+fn fresh_points_header_reports_sources_accurately() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let mut lines = text.lines();
+    let (first, second) = (lines.next().unwrap(), lines.next().unwrap());
+    let words: Vec<_> = first.split_whitespace().collect();
+    let at = |key: &str| words[words.iter().position(|w| *w == key).unwrap() + 1];
+    assert!(at("mpmath").chars().next().unwrap().is_ascii_digit());
+    // "none" means the pinned upstream check was skipped; otherwise it names a real version
+    // that must equal the scipy version of the second header line.
+    let upstream = at("upstream");
+    let scipy = second.split("scipy ").nth(1).unwrap().split(';').next().unwrap();
+    assert!(upstream == "none" || upstream == scipy, "{first}");
+    assert!(!first.contains("passed"), "{first}");
+    assert!(second.contains("numpy ") && second.contains("O 60 digits"));
+}
 use ricemath_cosmo::density::{growth_factor, growth_rate};
 use ricemath_cosmo::transverse::{particle_horizon, sound_horizon};
 use ricemath_cosmo::volume::comoving_volume_between;
