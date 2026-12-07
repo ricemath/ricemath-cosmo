@@ -11,15 +11,15 @@ npm install @ricemath/cosmo
 import { load } from '@ricemath/cosmo';
 
 // No argument: load the cosmo.wasm file of the package.
-const cosmo = await load();
-console.log(cosmo.version);
-console.log(cosmo.functionNames.length, 'functions');
 // load(bytes) also accepts module bytes or a compiled WebAssembly.Module.
-const age = cosmo.f64.age;
-console.log(typeof age);
+const cosmo = await load();
+const params = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 };
+const d = cosmo.f64.luminosityDistance(params, 1);
+console.log(`module ${cosmo.version}`);
+console.log(`luminosity distance at z 1: ${d.toPrecision(15)} Mpc`);
 ```
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-cosmo-rust/blob/main/docs/wasm.md) for the
+See [docs/wasm.md](https://github.com/ricemath/ricemath-cosmo-rust/blob/HEAD/docs/wasm.md) for the
 function list, the model inputs, the errors and the f32 calls.
 
 ## Licence
