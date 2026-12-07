@@ -782,13 +782,13 @@ fn closed_antipode<T: Float>() {
     assert!(seen_ok && seen_none, "{p}: antipode not bracketed");
 }
 // ---- F2-core fresh boundary neighbors (rows from tools/sverif/fresh_points.py) ----
-/// Boundary rows of one type: boundary, type, statement, model, function, z, z2, ob0,
+/// Boundary rows of one type (tagged `#@` so scalar replays skip them): #@boundary, type, statement, model, function, z, z2, ob0,
 /// expected, scale, k.
 fn boundary_rows(precision: &str) -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .map(|l| l.split('\t').collect::<Vec<_>>())
-        .filter(|r| r[0] == "boundary" && r[1] == precision)
+        .filter(|r| r[0] == "#@boundary" && r[1] == precision)
         .collect()
 }
 /// The model column: `kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa`.
@@ -979,7 +979,7 @@ fn field_matrix<T: Float>(p: &str) {
     for r in include_str!("sverif/generated/fresh_points.tsv")
         .lines()
         .map(|l| l.split('\t').collect::<Vec<_>>())
-        .filter(|r| r[0] == "field" && r[1] == p)
+        .filter(|r| r[0] == "#@field" && r[1] == p)
     {
         let x = t(common::num(r[3]));
         assert_eq!(x.to_f64(), common::num(r[3]), "{r:?} not exact in {p}");

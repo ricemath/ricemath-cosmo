@@ -182,7 +182,9 @@ def row(
 
 
 # ---- F2-core boundary neighbors (D3.1, D3.8-D3.16, D3.18-D3.20, D3.24) ----------------------
-# Boundary row: boundary, type, statement, model, function, z, z2, ob0, expected, scale, k.
+# Boundary and field rows start with '#@' so scalar replays (C API, wasm) skip them as
+# comments; tests/sverif.rs reads them by that tag.
+# Boundary row: #@boundary, type, statement, model, function, z, z2, ob0, expected, scale, k.
 # The model column is kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa ("-" for none). The expected column
 # is an O value, "NoValue" (the statement's typed error) or "inf" (infallible overflow).
 # Bound: k * eps(type) * scale with the published scale rule (gf.scale_of) and a fixed k:
@@ -268,7 +270,7 @@ def boundary_row(head: tuple[str, str], model: tuple, fn: str, zs: tuple, k: int
     else:
         expected = format(float(o), ".17g")
         scale = max(float(gf.scale_of(fn, o, orc, mp.mpf(z))), NORMAL_MIN[kind])
-    return "\t".join(map(str, ("boundary", kind, stmt, text, fn, z, z2, 0, expected, scale, k)))
+    return "\t".join(map(str, ("#@boundary", kind, stmt, text, fn, z, z2, 0, expected, scale, k)))
 
 
 def root(f: object, lo: mpf, hi: mpf) -> mpf:
@@ -431,7 +433,7 @@ def inverse_boundary(kind: str, m: tuple, fn: str, target: mpf, forward: object)
         derivative = (forward(zr + h) - forward(zr)) / h
         expected = format(float(zr), ".17g")
         scale = float(abs(zr) + abs(mp.mpf(t) / derivative))
-    fields = ("boundary", kind, "D3.18", text, fn, t, 0, 0, expected, scale, 256)
+    fields = ("#@boundary", kind, "D3.18", text, fn, t, 0, 0, expected, scale, 256)
     return "\t".join(map(str, fields))
 
 
@@ -502,7 +504,7 @@ def field_rows(kind: str) -> list[str]:
                 expected = "InvalidInput:t_cmb0" if v > 0 else "InvalidInput:h0"
             else:
                 expected = "ok" if v > 0 else "InvalidInput:" + field
-            rows.append("\t".join(("field", kind, field, format(v, ".17g"), expected)))
+            rows.append("\t".join(("#@field", kind, field, format(v, ".17g"), expected)))
     return rows
 
 
