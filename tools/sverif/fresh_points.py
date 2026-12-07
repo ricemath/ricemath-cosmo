@@ -168,7 +168,7 @@ def main() -> None:
     for kind in ("f64", "f32"):
         tiny = {"f64": 5e-324, "f32": 1e-45}[kind]
         zs = [float(gf.DT[kind](z)) for z in (3.71e-08, 0.731, 7.31)]
-        zs += [tiny, float(np.nextafter(gf.DT[kind](tiny), gf.DT[kind](1)) * 3)]
+        zs += [tiny, float(np.nextafter(gf.DT[kind](NORMAL_MIN[kind]), gf.DT[kind](1)))]
         assert not set(zs) & old_inputs(kind)
         for mid in ("flat_lcdm", "flat_lcdm_rad", "wcdm", "w0wa", "open_lcdm"):
             rows.extend(r for r in emit(kind, mid, zs) if r)
