@@ -133,6 +133,63 @@ if __name__ == "__main__":
     sys.exit(main())
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside the include list of Cargo.toml that a test or the build reads; empty for none.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    print(f"gate: ERROR: crates.io package: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def main():
+    r = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if r.returncode != 0:
+        fail(f"cargo package --list failed (exit {r.returncode}): {r.stderr.strip()}")
+    paths = [p for p in r.stdout.splitlines() if p.strip()]
+    for p in paths:
+        if p not in ALLOWED and not p.startswith(FOLDERS) and p not in EXTRA:
+            fail(f"path not allowed in the package: {p}")
+    for p in REQUIRED:
+        if p not in paths:
+            fail(f"required path missing from the package: {p}")
+    fd, name = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(fd)
+    try:
+        with tarfile.open(name, "w:gz") as tar:
+            for p in paths:
+                if Path(p).is_file():
+                    tar.add(p)
+        size = os.path.getsize(name)
+    finally:
+        os.remove(name)
+    if size > LIMIT:
+        fail(f"archive is {size} bytes, more than {LIMIT}")
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+
+
+main()
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
