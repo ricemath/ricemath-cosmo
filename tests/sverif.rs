@@ -508,30 +508,7 @@ fn public_item_documentation_inventory() {
         assert!(error.contains(variant), "Error::{variant} example");
     }
     assert!(error.contains("_f32") && error.contains("_f64"));
-    let constants = include_str!("../src/constants.rs");
-    let mut count = 0;
-    for line in constants
-        .lines()
-        .filter(|line| line.starts_with("pub const "))
-    {
-        let name = line
-            .split_whitespace()
-            .nth(2)
-            .unwrap()
-            .trim_end_matches(':');
-        let doc = public_doc(constants, line);
-        assert!(doc.contains("# Examples"), "{name}");
-        assert!(
-            doc.contains(&format!("use ricemath_cosmo::constants::{name};")),
-            "{name}"
-        );
-        assert!(
-            doc.contains("<f32 as Float>::from_f64") && doc.contains("let double: f64"),
-            "{name}"
-        );
-        count += 1;
-    }
-    assert_eq!(count, 16);
+    physical_constant_documentation_inventory();
     let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
     assert!(version.contains("# Examples") && version.contains("assert!"));
     let float = public_doc(include_str!("../src/float.rs"), "pub trait Float:");
@@ -557,4 +534,31 @@ fn public_item_documentation_inventory() {
             );
         }
     }
+}
+
+fn physical_constant_documentation_inventory() {
+    let constants = include_str!("../src/constants.rs");
+    let mut count = 0;
+    for line in constants
+        .lines()
+        .filter(|line| line.starts_with("pub const "))
+    {
+        let name = line
+            .split_whitespace()
+            .nth(2)
+            .unwrap()
+            .trim_end_matches(':');
+        let doc = public_doc(constants, line);
+        assert!(doc.contains("# Examples"), "{name}");
+        assert!(
+            doc.contains(&format!("use ricemath_cosmo::constants::{name};")),
+            "{name}"
+        );
+        assert!(
+            doc.contains("<f32 as Float>::from_f64") && doc.contains("let double: f64"),
+            "{name}"
+        );
+        count += 1;
+    }
+    assert_eq!(count, 16);
 }
