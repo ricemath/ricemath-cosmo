@@ -1,0 +1,6 @@
+Fix Go lint findings in replay and error tests
+
+Use errors.Is instead of error comparison, drop error operands from Errorf,
+rename underscore fields, and split replayFresh to stay under the funlen limit.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
