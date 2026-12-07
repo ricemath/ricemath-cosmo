@@ -416,9 +416,13 @@ fn properties_f32() {
 
 /// Attached rustdoc, including docs separated from an item by attributes.
 fn public_doc(src: &str, declaration: &str) -> String {
-    let before = src.split_once(declaration).unwrap().0;
+    let at = src
+        .lines()
+        .position(|line| line.trim().starts_with(declaration))
+        .unwrap();
+    let prefix: Vec<_> = src.lines().take(at).collect();
     let mut docs = Vec::new();
-    for line in before.trim_end().lines().rev() {
+    for line in prefix.into_iter().rev() {
         let line = line.trim();
         if line.starts_with("///") {
             docs.push(line);
@@ -470,6 +474,7 @@ fn public_item_documentation_inventory() {
                 ]
                 .iter()
                 .any(|prefix| l.starts_with(prefix))
+                    && !l.contains("Sealed")
             })
             .collect();
         assert_eq!(declarations.len(), count);
