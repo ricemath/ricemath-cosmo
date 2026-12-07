@@ -1,7 +1,6 @@
 """Given the ctypes layer and the pyo3 module, their public names agree."""
 
 import inspect
-from types import ModuleType
 
 import pyrmcosmo
 import pytest
@@ -13,7 +12,7 @@ SHARED = ("LibraryNotFoundError", "__version__")
 
 def ctypes_object(name: str) -> object:
     """Return the ctypes-layer object of a public name."""
-    layers: tuple[ModuleType, ...] = (_errors, _functions, _model)
+    layers = (_errors, _functions, _model)
     return next(getattr(m, name) for m in layers if hasattr(m, name))
 
 
@@ -55,7 +54,7 @@ def test_same_errors() -> None:
     """Given a bad model, when built through each layer, then the class names and fields agree."""
     caught = []
     for layer in (_model.Cosmology, rp.Cosmology):
-        with pytest.raises(Exception) as error:
+        with pytest.raises((_errors.InvalidInputError, rp.InvalidInputError)) as error:
             layer.flat(-1, 0.3)
         caught.append(error.value)
     left, right = caught
