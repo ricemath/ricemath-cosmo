@@ -11,6 +11,18 @@ use crate::error::{Error, check_finite, check_non_negative, check_positive};
 use crate::float::Float;
 
 /// The equation of state of the dark energy, `w = pressure / (density c^2)`.
+/// # Precision
+/// The parameters are dimensionless and stored in the caller's `T`, `f32` or `f64`.
+/// Constructors validate them; calculations use that type without widening.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::DarkEnergy;
+/// let lambda: DarkEnergy<f32> = DarkEnergy::Lambda;
+/// let constant = DarkEnergy::ConstantW { w: -0.9_f32 };
+/// let evolving = DarkEnergy::W0Wa { w0: -1.0_f64, wa: 0.2 };
+/// assert_ne!(lambda, constant);
+/// assert!(matches!(evolving, DarkEnergy::W0Wa { w0: -1.0, wa: 0.2 }));
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum DarkEnergy<T> {
@@ -18,31 +30,45 @@ pub enum DarkEnergy<T> {
     Lambda,
     /// A constant `w` (wCDM). The density changes as `(1 + z)^(3 (1 + w))`.
     ConstantW {
-        /// The equation of state. Finite.
+        /// The equation of state, dimensionless. Finite.
         w: T,
     },
     /// The linear form `w(a) = w0 + wa (1 - a)` in the scale factor `a = 1 / (1 + z)` (w0wa,
     /// also named CPL). The density changes as
     /// `(1 + z)^(3 (1 + w0 + wa)) exp(-3 wa z / (1 + z))`.
     W0Wa {
-        /// The equation of state today. Finite.
+        /// The equation of state today, dimensionless. Finite.
         w0: T,
-        /// The change of the equation of state with `1 - a`. Finite.
+        /// The dimensionless change of the equation of state with `1 - a`. Finite.
         wa: T,
     },
 }
 
 /// The radiation content: photons of a black body and massless neutrinos.
+/// # Precision
+/// Temperature is in K; the species count is dimensionless. Inputs are stored in the
+/// caller's type `T`, `f32` or `f64`, unchanged; model constructors check them.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::Radiation;
+/// let single = Radiation::new(2.725_f32, 3.046);
+/// let double = Radiation::new(2.725_f64, 3.046);
+/// assert!(single.t_cmb0 > 0.0 && double.n_eff > 0.0);
+/// assert_eq!(Radiation::<f32>::NONE.t_cmb0, 0.0);
+/// assert_eq!(Radiation::<f64>::NONE.n_eff, 0.0);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Radiation<T> {
     /// The temperature of the cosmic microwave background today, in K. Finite and at least 0.
     pub t_cmb0: T,
-    /// The effective number of massless neutrino species. Finite and at least 0.
+    /// The effective number of massless neutrino species, dimensionless. Finite and at least 0.
     pub n_eff: T,
 }
 
 impl<T: Float> Radiation<T> {
-    /// No radiation: temperature 0 and no neutrinos.
+    /// No radiation: temperature 0 K and a dimensionless neutrino count of zero.
+    /// Exact for both `f32` and `f64`.
+    /// See [`Radiation`] for examples in both numeric types.
     pub const NONE: Self = Self {
         t_cmb0: T::ZERO,
         n_eff: T::ZERO,
@@ -57,10 +83,13 @@ impl<T: Float> Radiation<T> {
     /// In `f32` and `f64`, a radiation density that overflows the type is rejected there.
     /// Common mistake: passing the temperature at a redshift, not the one today.
     ///
+    /// Unit of the result: temperature in K and dimensionless species count. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::Radiation;
     /// let r = Radiation::new(2.725_f64, 3.046);
+    /// assert_eq!((r.t_cmb0, r.n_eff), (2.725, 3.046));
+    /// let r = Radiation::new(2.725_f32, 3.046);
     /// assert_eq!((r.t_cmb0, r.n_eff), (2.725, 3.046));
     /// ```
     ///
@@ -83,8 +112,15 @@ impl<T: Float> Radiation<T> {
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(c.ode0(), 0.7);
 /// assert_eq!(c.ok0(), 0.0);
+/// let single = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// assert_eq!(single.ok0(), 0.0);
 /// assert!(Cosmology::flat(-70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).is_err());
 /// ```
+/// # Precision
+/// The computation type is the caller's type `T`, `f32` or `f64`, with no hidden
+/// widening. H0 is in km/s/Mpc, temperature in K; density and equation-of-state
+/// parameters are dimensionless. Derived parameters round in `T`; prefer `f64`
+/// when `f32` precision is insufficient.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Cosmology<T> {
     h0: T,
@@ -152,10 +188,13 @@ impl<T: Float> Cosmology<T> {
     /// energy density would be below 0).
     /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     ///
+    /// Unit of the result: model parameters: H0 in km/s/Mpc, temperature in K, densities and equation of state dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    /// assert_eq!((c.ode0(), c.ok0()), (0.7, 0.0));
+    /// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
     /// assert_eq!((c.ode0(), c.ok0()), (0.7, 0.0));
     /// # Ok::<(), ricemath_cosmo::Error>(())
     /// ```
@@ -208,10 +247,13 @@ impl<T: Float> Cosmology<T> {
     /// not finite or below 0.
     /// Radiation overflow, including at `t_cmb0 = MAX` or subnormal `h0`, names `t_cmb0`.
     ///
+    /// Unit of the result: model with H0 in km/s/Mpc, temperature in K, other parameters dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::new(70.0_f64, 0.25, 0.5, DarkEnergy::Lambda, Radiation::NONE)?;
+    /// assert_eq!(c.ok0(), 0.25); // open
+    /// let c = Cosmology::new(70.0_f32, 0.25, 0.5, DarkEnergy::Lambda, Radiation::NONE)?;
     /// assert_eq!(c.ok0(), 0.25); // open
     /// # Ok::<(), ricemath_cosmo::Error>(())
     /// ```
@@ -250,10 +292,13 @@ impl<T: Float> Cosmology<T> {
     /// For `H(z)` at another redshift use [`hubble_parameter`](crate::hubble_parameter).
     /// Common mistake: reading it as the reduced `h = H0 / 100`.
     ///
+    /// Unit of the result: km/s/Mpc. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert_eq!(c.h0(), 70.0);
+    /// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
     /// assert_eq!(c.h0(), 70.0);
     /// ```
     ///
@@ -272,10 +317,13 @@ impl<T: Float> Cosmology<T> {
     /// at least 0. At another redshift use [`omega_matter`](crate::omega_matter).
     /// Common mistake: using it as the value at `z > 0`.
     ///
+    /// Unit of the result: dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert_eq!(c.om0(), 0.3);
+    /// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
     /// assert_eq!(c.om0(), 0.3);
     /// ```
     ///
@@ -294,10 +342,13 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_dark_energy`](crate::omega_dark_energy).
     /// Common mistake: expecting exactly `1 - om0` when the model has radiation.
     ///
+    /// Unit of the result: dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert_eq!(c.ode0(), 0.7);
+    /// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
     /// assert_eq!(c.ode0(), 0.7);
     /// ```
     ///
@@ -317,11 +368,15 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_photon`](crate::omega_photon).
     /// Common mistake: expecting it to be non-zero with [`Radiation::NONE`].
     ///
+    /// Unit of the result: dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let r = Radiation::new(2.725, 3.046);
     /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert!(c.ogamma0() > 5.3e-5 && c.ogamma0() < 5.5e-5);
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f32, 0.31, DarkEnergy::Lambda, r).unwrap();
     /// assert!(c.ogamma0() > 5.3e-5 && c.ogamma0() < 5.5e-5);
     /// ```
     ///
@@ -342,6 +397,7 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_neutrino`](crate::omega_neutrino).
     /// Common mistake: expecting massive neutrinos; the model has none.
     ///
+    /// Unit of the result: dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
@@ -349,6 +405,9 @@ impl<T: Float> Cosmology<T> {
     /// let r = Radiation::new(2.725, 3.046);
     /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
     /// assert!((c.onu0() / c.ogamma0() - 3.046 * RATIO).abs() < 1e-15);
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f32, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert!((c.onu0() / c.ogamma0() - 3.046 * <f32 as ricemath_cosmo::Float>::from_f64(RATIO)).abs() < 1e-6);
     /// ```
     ///
     /// # See also
@@ -365,11 +424,15 @@ impl<T: Float> Cosmology<T> {
     /// Use it for all radiation; use [`Cosmology::ogamma0`] or [`Cosmology::onu0`] for one
     /// part. Dimensionless, at least 0. This is the value today, not at redshift `z`.
     ///
+    /// Unit of the result: dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let r = Radiation::new(2.725, 3.046);
     /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert_eq!(c.or0(), c.ogamma0() + c.onu0());
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f32, 0.31, DarkEnergy::Lambda, r).unwrap();
     /// assert_eq!(c.or0(), c.ogamma0() + c.onu0());
     /// ```
     ///
@@ -390,10 +453,13 @@ impl<T: Float> Cosmology<T> {
     /// At another redshift use [`omega_curvature`](crate::omega_curvature).
     /// Common mistake: testing a model from [`Cosmology::new`] for `ok0 == 0` despite rounding.
     ///
+    /// Unit of the result: dimensionless. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::new(70.0_f64, 0.25, 0.5, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert_eq!(c.ok0(), 0.25);
+    /// let c = Cosmology::new(70.0_f32, 0.25, 0.5, DarkEnergy::Lambda, Radiation::NONE).unwrap();
     /// assert_eq!(c.ok0(), 0.25);
     /// ```
     ///
@@ -412,11 +478,15 @@ impl<T: Float> Cosmology<T> {
     /// For `w` at a redshift use [`dark_energy_w`](crate::dark_energy_w).
     /// Common mistake: matching without a wildcard arm; the enum is non-exhaustive.
     ///
+    /// Unit of the result: dimensionless equation-of-state parameters. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let de = DarkEnergy::ConstantW { w: -0.9 };
     /// let c = Cosmology::flat(70.0_f64, 0.3, de, Radiation::NONE).unwrap();
+    /// assert_eq!(c.dark_energy(), de);
+    /// let de = DarkEnergy::ConstantW { w: -0.9 };
+    /// let c = Cosmology::flat(70.0_f32, 0.3, de, Radiation::NONE).unwrap();
     /// assert_eq!(c.dark_energy(), de);
     /// ```
     ///
@@ -434,11 +504,15 @@ impl<T: Float> Cosmology<T> {
     /// Use it to get back `t_cmb0` (K) and `n_eff`, for example to build a second model.
     /// For density parameters use [`Cosmology::or0`]; this returns inputs, not densities.
     ///
+    /// Unit of the result: temperature in K and dimensionless species count. Computation uses the caller's `T`; see [`Cosmology`] for precision.
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let r = Radiation::new(2.725, 3.046);
     /// let c = Cosmology::flat(67.5_f64, 0.31, DarkEnergy::Lambda, r).unwrap();
+    /// assert_eq!(c.radiation(), r);
+    /// let r = Radiation::new(2.725, 3.046);
+    /// let c = Cosmology::flat(67.5_f32, 0.31, DarkEnergy::Lambda, r).unwrap();
     /// assert_eq!(c.radiation(), r);
     /// ```
     ///
@@ -457,10 +531,19 @@ impl<T: Float> Cosmology<T> {
     /// For the curvature value use [`Cosmology::ok0`].
     /// Common mistake: expecting `true` from [`Cosmology::new`] when the densities add to 1.
     ///
+    /// # Precision
+    ///
+    /// The computation type is the caller's type `T`: `f32` stays `f32`,
+    /// without hidden widening to `f64`. Prefer `f64` for more precision.
+    /// The boolean records the constructor choice, independently of rounding.
+    /// Unit of the result: boolean.
+    ///
     /// # Examples
     /// ```
     /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
     /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    /// assert!(c.is_flat());
+    /// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
     /// assert!(c.is_flat());
     /// ```
     ///
