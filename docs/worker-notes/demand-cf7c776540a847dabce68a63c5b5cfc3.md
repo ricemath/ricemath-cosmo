@@ -16,3 +16,4 @@ Plan: re-run tools/gate.sh in the background and check for GATE GREEN; fix only 
 - 2026-12-07T20:43:27Z launcher: no commit for 60 s; 707 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-cf7c776540a847dabce68a63c5b5cfc3.md.
 - 2026-12-07T20:44:29Z launcher: no commit for 60 s; 770 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-cf7c776540a847dabce68a63c5b5cfc3.md.
 - 2026-12-07T20:45:30Z launcher: no commit for 60 s; 830 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-cf7c776540a847dabce68a63c5b5cfc3.md.
+- Gate re-run: EXIT 0, last line GATE GREEN; golangci-lint passed (no lock clash). gate.sh left unchanged (row allows only one new step there). Done.
