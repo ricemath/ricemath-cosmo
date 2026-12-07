@@ -135,10 +135,10 @@ def growth_tail(orc: Oracle, b: mpf) -> mpf:
     return mp.quad(lambda t: t**3 / orc.p(t) ** mp.mpf("1.5"), [0, b])
 
 
-def row(inputs: tuple, results: tuple[SupportsFloat, SupportsFloat, float | None], orc: Oracle) -> str:
+def row(inputs: tuple, res: tuple[SupportsFloat, SupportsFloat, float | None], orc: Oracle) -> str:
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
-    o, y, x = results
+    o, y, x = res
     if o is None or y is None:
         return ""
     scale = max(float(gf.scale_of(fn, o, orc, mp.mpf(z))), NORMAL_MIN[kind])
@@ -210,8 +210,7 @@ def value_o(orc: Oracle, fn: str, z: float, z2: float = 0.0) -> mpf:
 def boundary_row(head: tuple[str, str], model: tuple, fn: str, zs: tuple, k: int) -> str:
     """One boundary row with its O value or typed outcome; head is (type, statement).
 
-    An inverse (D3.18) has zs = (target, hi): hi is a redshift above the root, so the
-    bisection bracket is [0, hi], and None means the target is outside the forward range.
+    An inverse (D3.18) has zs = (target, hi): bisection on [0, hi]; None means out of range.
     """
     kind, stmt = head
     orc, text = model
@@ -263,9 +262,7 @@ def boundary_rows(kind: str) -> list[str]:
     D3.8-D3.10 closed bounce with P <= 0 on an inner band; D3.11 zero dark energy with extreme w;
     D3.12 and D3.24 large z, tiny a and extreme h0; D3.13 closed antipode; D3.14 near-flat pairs;
     D3.15 the switch abs(4 ok0 chi^2) = 4; D3.16 D_L = 10 pc; D3.18 search endpoints;
-    D3.19 and D3.20 age and horizon convergence. D3.1 field rows follow the stated ranges:
-    h0 > 0 (a tiny positive h0 overflows the radiation density, which names t_cmb0); om0, ode0,
-    t_cmb0, n_eff and ob0 >= 0; w, w0 and wa finite.
+    D3.19 and D3.20 age and horizon convergence. D3.1 field rows are in field_rows.
     """
     T = gf.DT[kind]
     m = model_of(kind, ("curved", 70.0, 0.1, 2.0, 0.0, 0.0, "w", -1.1, None))
@@ -354,7 +351,7 @@ def boundary_rows(kind: str) -> list[str]:
 
 
 def field_rows(kind: str) -> list[str]:
-    """D3.1 rows: expected outcome of signed subnormal and smallest normal field values."""
+    """D3.1 signed subnormal/normal rows: h0 > 0 (tiny h0 fails t_cmb0), w finite, others >= 0."""
     sub = float(np.nextafter(gf.DT[kind](0), gf.DT[kind](1)))
     # Expected outcome for (positive, negative) values of each field.
     stated = {"h0": ("InvalidInput:t_cmb0", "InvalidInput:h0"), "w": ("ok", "ok")}
