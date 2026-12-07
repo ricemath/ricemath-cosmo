@@ -1268,6 +1268,27 @@ fn boundary_neighbors_meet_bounds_f64() {
 fn boundary_neighbors_meet_bounds_f32() {
     boundary_replay::<f32>("f32");
 }
+/// Replays only the OPEN_FINDINGS rows and requires each to meet its spec today.
+fn open_rows_meet_spec<T: Float>(p: &str) {
+    let rows: Vec<_> = boundary_rows(p).into_iter().filter(|r| is_open(r)).collect();
+    assert!(!rows.is_empty(), "{p}: no open rows");
+    let failing: Vec<_> = rows
+        .iter()
+        .filter(|r| std::panic::catch_unwind(|| replay_boundary::<T>(r)).is_err())
+        .map(|r| (r[2], r[4], r[5]))
+        .collect();
+    assert!(failing.is_empty(), "{p}: {failing:?}");
+}
+#[test]
+#[ignore = "F4 open (D3.12, D3.19, D3.20): f64 age/particle_horizon extreme-z accuracy and NoConvergence on convergent pure dark-energy tails"]
+fn open_finding_f4_rows_meet_spec_f64() {
+    open_rows_meet_spec::<f64>("f64");
+}
+#[test]
+#[ignore = "F4 open (D3.19, D3.20, D3.24): f32 NoConvergence on convergent pure dark-energy tails and premature E overflow"]
+fn open_finding_f4_rows_meet_spec_f32() {
+    open_rows_meet_spec::<f32>("f32");
+}
 #[test]
 fn precision_extremes_f32_overflow_where_f64_succeeds() {
     // D3.24: f32 overflow rows give the typed result (NoValue, or infinity for the infallible
