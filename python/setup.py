@@ -79,7 +79,9 @@ class PlatformWheel(WHEEL_COMMAND.bdist_wheel):
 
 
 # A distribution with a native library, so the wheel is never -any.
-BinaryDistribution = type("BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True})
+BinaryDistribution = type(
+    "BinaryDistribution", (Distribution,), {"has_ext_modules": lambda _: True}
+)
 
 
 setup(
