@@ -4,13 +4,11 @@ use std::collections::HashMap;
 
 use ricemath_cosmo::{Cosmology, Error, Float};
 
-use super::check::{Report, finish, pick};
+use super::check::pick;
 use super::fail::note;
-use super::models::{Model, fld, models};
-use super::num::num;
-use super::table::Table;
 use super::twins::twins;
 use super::values::{ValueColumns, check_row, check_twin};
+use super::{Model, Report, Table, finish, fld, models, num};
 
 /// Replays the rows of `function` (a function of two redshifts, columns `z` and `z2`)
 /// through `f(id, model, z1, z2)`.

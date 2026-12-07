@@ -24,6 +24,10 @@ mod common {
     #[path = "../common/values.rs"]
     mod values;
 
+    use check::{Report, finish};
+    use models::{Model, fld};
+    use table::Table;
+
     pub(crate) use models::models;
     pub(crate) use replay::replay;
     pub(crate) use replay_model_only::replay_model_only;

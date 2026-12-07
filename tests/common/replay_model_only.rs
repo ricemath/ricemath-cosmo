@@ -4,11 +4,10 @@ use std::collections::HashMap;
 
 use ricemath_cosmo::{Cosmology, Float};
 
-use super::check::{Report, finish, pick};
+use super::check::pick;
 use super::fail::note;
-use super::models::{Model, fld, models};
-use super::table::Table;
 use super::values::{ValueColumns, check_row};
+use super::{Model, Report, Table, finish, fld, models};
 
 /// Replays the rows of `function` (a function of the model only: the columns `z` and `z2`
 /// are `-`) through `f(id, model)`. Routes O and X as `common::replay`.
