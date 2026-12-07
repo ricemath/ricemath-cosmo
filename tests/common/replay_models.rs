@@ -84,4 +84,3 @@ pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmolo
     note(&format!("{}: {report:?}", t.name));
     report
 }
-

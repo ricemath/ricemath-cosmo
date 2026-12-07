@@ -1,11 +1,6 @@
 //! The checks and the report that every replay helper shares.
 
-use std::collections::HashMap;
-
 use ricemath_cosmo::Float;
-
-use super::fail::fail;
-use super::models::Model;
 
 /// `err <= bound` (false for NaN): the form of every bound check of the helpers.
 pub(crate) fn within(err: f64, bound: f64) -> bool {
@@ -25,14 +20,6 @@ pub(crate) fn finish(file: &str, failures: &[String]) {
         failures.len(),
         failures.join("\n")
     );
-}
-
-/// The model with `id` in the map, or a stop with a message when there is none.
-pub(crate) fn pick<'a, T>(by_id: &HashMap<&str, &'a Model<T>>, id: &str) -> &'a Model<T> {
-    by_id
-        .get(id)
-        .copied()
-        .unwrap_or_else(|| fail(&format!("no good model {id}")))
 }
 
 /// What a replay did. A test compares the counts with the numbers of the fixture.
