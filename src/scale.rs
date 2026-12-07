@@ -42,6 +42,24 @@ use crate::model::Cosmology;
 ///
 /// The smallest positive subnormal `z` rounds the distance to zero and gives [`Error::NoValue`].
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: magnitudes.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: magnitudes.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
@@ -55,6 +73,30 @@ use crate::model::Cosmology;
 /// let d = ricemath_cosmo::luminosity_distance(&c, 1.0).unwrap();
 /// // Within 4 eps of `5 log10(D_L) + 25` (relative to `mu`).
 /// assert!((mu - (5.0 * d.log10() + 25.0)).abs() <= 4.0 * f64::EPSILON * mu.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::scale::distance_modulus;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = distance_modulus(&c32, 1.0_f32).unwrap();
+/// let double: f64 = distance_modulus(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::scale::distance_modulus;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = distance_modulus(&c32, 1.0_f32).unwrap();
+/// let double: f64 = distance_modulus(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -95,6 +137,24 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   the result is not a finite value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: kpc per arcminute.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: kpc per arcminute.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
@@ -106,6 +166,30 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let want = da * 1000.0 * ricemath_cosmo::constants::ARCMINUTE_RAD;
 /// // Within 4 eps of `D_A * 1000 * ARCMINUTE_RAD` (relative to `span`).
 /// assert!((span - want).abs() <= 4.0 * f64::EPSILON * span.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::scale::proper_kpc_per_arcmin;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = proper_kpc_per_arcmin(&c32, 1.0_f32).unwrap();
+/// let double: f64 = proper_kpc_per_arcmin(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::scale::proper_kpc_per_arcmin;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = proper_kpc_per_arcmin(&c32, 1.0_f32).unwrap();
+/// let double: f64 = proper_kpc_per_arcmin(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
@@ -141,6 +225,24 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 ///   the result is not a finite value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: kpc per arcminute.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
+/// # Precision
+///
+/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
+/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
+/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
+/// Unit of the result: kpc per arcminute.
+/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
+/// prefer `f64` for larger redshifts or more precision.
+///
 /// # Examples
 ///
 /// ```
@@ -155,6 +257,30 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 /// let proper = ricemath_cosmo::proper_kpc_per_arcmin(&c, z).unwrap();
 /// // Within 8 eps of `(1 + z)` times the proper scale (relative to `comoving`).
 /// assert!((comoving - (1.0 + z) * proper).abs() <= 8.0 * f64::EPSILON * comoving.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::scale::comoving_kpc_per_arcmin;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_kpc_per_arcmin(&c32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_kpc_per_arcmin(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
+/// ```
+///
+/// The same call with `f32` (the result is an `f32` that agrees with the `f64` result):
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// use ricemath_cosmo::scale::comoving_kpc_per_arcmin;
+/// let c32 = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let c64 = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let single: f32 = comoving_kpc_per_arcmin(&c32, 1.0_f32).unwrap();
+/// let double: f64 = comoving_kpc_per_arcmin(&c64, 1.0_f64).unwrap();
+/// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
 /// # See also
