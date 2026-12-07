@@ -135,11 +135,7 @@ def growth_tail(orc: Oracle, b: mpf) -> mpf:
     return mp.quad(lambda t: t**3 / orc.p(t) ** mp.mpf("1.5"), [0, b])
 
 
-def row(
-    inputs: tuple[str | float, ...],
-    results: tuple[SupportsFloat, SupportsFloat, float | None],
-    orc: Oracle,
-) -> str:
+def row(inputs: tuple, results: tuple[SupportsFloat, SupportsFloat, float | None], orc: Oracle) -> str:
     """Use the oracle scale and published mirror rule, never crate errors."""
     kind, mid, fn, z, z2, ob = inputs
     o, y, x = results
@@ -155,13 +151,11 @@ def row(
 
 
 # ---- F2-core boundary neighbors (D3.1, D3.8-D3.16, D3.18-D3.20, D3.24) ----------------------
-# Boundary and field rows start with '#@' so scalar replays (C API, wasm) skip them as
-# comments; tests/sverif.rs reads them by that tag.
-# Boundary row: #@boundary, type, statement, model, function, z, z2, ob0, expected, scale, k.
-# The model column is kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa ("-" for none). The expected column
-# is an O value, "NoValue" (the statement's typed error) or "inf" (infallible overflow).
-# Bound: k * eps(type) * scale with the published scale rule (gf.scale_of) and a fixed k:
-# 1024 at points, 4096 for integrals near a P root or the series switch, 256 for inverses.
+# Rows start with '#@' so scalar replays (C API, wasm) skip them; tests/sverif.rs reads the tag.
+# #@boundary, type, statement, model, function, z, z2, ob0, expected, scale, k. The model column
+# is kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa ("-" for none). Expected is an O value, "NoValue"
+# (the statement's typed error) or "inf" (infallible overflow). Bound: k * eps(type) * scale
+# (gf.scale_of): k = 1024 at points, 4096 near a P root or the series switch, 256 for inverses.
 FMAX = {"f64": float(np.finfo(np.float64).max), "f32": float(np.finfo(np.float32).max)}
 FLAT = ("flat", 70.0, 0.3, None, 0.0, 0.0, "lambda", None, None)
 PURE = ("flat", 70.0, 0.0, None, 0.0, 0.0)
@@ -174,10 +168,7 @@ def model_of(kind: str, spec: tuple) -> tuple[Oracle, str]:
 
 
 def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
-    """Integral of t^n / sqrt(P) for t from a1 to a2; NaN across P <= 0.
-
-    From a1 = 0 the tail uses t = s^2, so the integrand is 2 s^(2n+1) / sqrt(P(s^2)).
-    """
+    """Integral of t^n / sqrt(P) on [a1, a2], NaN across P <= 0; from 0 it substitutes t = s^2."""
     if a1 == a2:
         return mp.mpf(0)
     if orc.first_bad_a(a1, a2, 2000) is not None:
@@ -336,25 +327,22 @@ def boundary_rows(kind: str) -> list[str]:
         for fn, target, hi in (
             ("lookback_time", age0 * mp.mpf("1.01"), None),
             ("lookback_time", o.th * mp.mpf("1e-6"), 1),
-            ("age", age0 * mp.mpf("1.01"), None),
-            ("age", age0 * mp.mpf("0.999"), 1),
+            ("age", age0 * mp.mpf("1.01"), None), ("age", age0 * mp.mpf("0.999"), 1),
             ("comoving_distance", chi_inf * mp.mpf("1.01"), None),
             ("comoving_distance", o.dh * mp.mpf("1e-6"), 1),
         )
-    ]
+    ]  # fmt: skip
     # D3.19: pure components on either side of the age divergence; D3.20 the horizon threshold.
     for spec, stmt in (
-        ((*PURE, "lambda", None, None), "D3.19"),
-        ((*PURE, "w", -0.9, None), "D3.19"),
+        ((*PURE, "lambda", None, None), "D3.19"), ((*PURE, "w", -0.9, None), "D3.19"),
         ((*PURE, "w", -1.1, None), "D3.19"),
         (("flat", 70.0, 1.0, None, 0.0, 0.0, "lambda", None, None), "D3.19"),
         (("flat", 70.0, 0.2, None, 20.0, 3.0, "lambda", None, None), "D3.19"),
-        ((*PURE, "w", -0.3, None), "D3.20"),
-        ((*PURE, "w", -0.4, None), "D3.20"),
+        ((*PURE, "w", -0.3, None), "D3.20"), ((*PURE, "w", -0.4, None), "D3.20"),
         (("curved", 70.0, 0.0, 0.0, 0.0, 0.0, "lambda", None, None), "D3.20"),
-    ):
+    ):  # fmt: skip
         fn = "age" if stmt == "D3.19" else "particle_horizon"
-        zs = [float(T(z)) for z in (0.0, 0.53, 1e6)]
+        zs = [float(T(z)) for z in (0, 0.53, 1e6)]
         jobs.append((stmt, model_of(kind, spec), (fn,), zs, 4096))
     rows = [
         boundary_row((kind, s), mm, fn, z if isinstance(z, tuple) else (z, 0.0), k)
@@ -362,18 +350,21 @@ def boundary_rows(kind: str) -> list[str]:
         for z in zs
         for fn in fns
     ]
-    sub = float(np.nextafter(T(0), T(1)))
+    return rows + field_rows(kind)
+
+
+def field_rows(kind: str) -> list[str]:
+    """D3.1 rows: expected outcome of signed subnormal and smallest normal field values."""
+    sub = float(np.nextafter(gf.DT[kind](0), gf.DT[kind](1)))
     # Expected outcome for (positive, negative) values of each field.
-    stated = {"h0": ("InvalidInput:t_cmb0", "InvalidInput:h0")} | dict.fromkeys(
-        ("w", "w0", "wa"), ("ok", "ok")
-    )
-    for field in ("h0", "om0", "ode0", "t_cmb0", "n_eff", "w", "w0", "wa", "ob0"):
-        pair = stated.get(field, ("ok", "InvalidInput:" + field))
-        rows += [
-            "\t".join(("#@field", kind, field, format(v, ".17g"), pair[v < 0]))
-            for v in (sub, -sub, NORMAL_MIN[kind], -NORMAL_MIN[kind])
-        ]
-    return rows
+    stated = {"h0": ("InvalidInput:t_cmb0", "InvalidInput:h0"), "w": ("ok", "ok")}
+    stated |= {"w0": stated["w"], "wa": stated["w"]}
+    return [
+        "\t".join(("#@field", kind, field, format(v, ".17g"), pair[v < 0]))
+        for field in ("h0", "om0", "ode0", "t_cmb0", "n_eff", "w", "w0", "wa", "ob0")
+        for pair in [stated.get(field, ("ok", "InvalidInput:" + field))]
+        for v in (sub, -sub, NORMAL_MIN[kind], -NORMAL_MIN[kind])
+    ]
 
 
 def main() -> None:
