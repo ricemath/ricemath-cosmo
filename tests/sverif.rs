@@ -909,11 +909,12 @@ const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[
 /// True for an open finding; the D3.19 and D3.20 entries are only the pure dark-energy models
 /// with convergent tails (w = -0.9 age, w = -0.3 horizon).
 fn is_open(r: &[&str]) -> bool {
-    let pure = |w: &str| r[3].contains(&format!(",0.0,-,0.0,0.0,w,{w},"));
+    let f: Vec<&str> = r[3].split(',').collect();
+    let pure = |w: f64| f[2] == "0.0" && f[6] == "w" && (common::num(f[7]) - w).abs() < 1e-6;
     OPEN_FINDINGS.contains(&(r[1], r[2], r[4], r[5]))
         && match r[2] {
-            "D3.19" => pure("-0.9"),
-            "D3.20" => pure("-0.3"),
+            "D3.19" => pure(-0.9),
+            "D3.20" => pure(-0.3),
             _ => true,
         }
 }
@@ -950,7 +951,7 @@ fn precision_extremes_f32_overflow_where_f64_succeeds() {
     let (mut overflow, mut values) = (0, 0);
     for r in boundary_rows("f32").iter().filter(|r| r[2] == "D3.24") {
         let replay = std::panic::catch_unwind(|| replay_boundary::<f32>(r));
-        if OPEN_FINDINGS.contains(&(r[1], r[2], r[4], r[5])) {
+        if is_open(r) {
             assert!(replay.is_err(), "open finding now passes: {r:?}");
             continue;
         }
