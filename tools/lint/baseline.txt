@@ -3,8 +3,3 @@ excel-xll/tests/harness.c 1
 src/float.rs 1
 src/lib.rs 1
 tests/common/mod.rs 1
-tests/model.rs 1
-tests/scale.rs 1
-tests/time.rs 1
-tests/transverse.rs 1
-tests/volume.rs 1
