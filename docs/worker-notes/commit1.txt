@@ -1,0 +1,3 @@
+COSMO-SVERIF-FIX-1-PRECISION-DOCS: precision sections and f32 doctests
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
