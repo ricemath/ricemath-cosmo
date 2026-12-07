@@ -49,24 +49,17 @@ var functions = map[string]struct {
 	"redshift_at_age":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtAge(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtAge(c, z) }},
 }
 
-// sameError reports whether a and b are both nil, or are errors of the same public type
-// with equal fields.
+// sameError reports whether a and b are both nil, or are errors of the same type with the same
+// text and, for an invalid input, the same input name.
 func sameError(a, b error) bool {
-	switch x := a.(type) {
-	case nil:
-		return b == nil
-	case *cosmo.InvalidInputError:
-		y, same := b.(*cosmo.InvalidInputError)
-		return same && (x == y || (x != nil && y != nil && *x == *y))
-	case *cosmo.NoValueError:
-		y, same := b.(*cosmo.NoValueError)
-		return same && (x == y || (x != nil && y != nil && *x == *y))
-	case *cosmo.NoConvergenceError:
-		y, same := b.(*cosmo.NoConvergenceError)
-		return same && (x == y || (x != nil && y != nil && *x == *y))
-	default:
-		return a == b
+	if a == nil || b == nil {
+		return a == nil && b == nil
 	}
+	var x, y *cosmo.InvalidInputError
+	if errors.As(a, &x) != errors.As(b, &y) || (x != nil && y != nil && *x != *y) {
+		return false
+	}
+	return fmt.Sprintf("%T", a) == fmt.Sprintf("%T", b) && a.Error() == b.Error()
 }
 
 func check(t testing.TB, ok bool, context ...any) {

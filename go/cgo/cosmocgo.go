@@ -74,10 +74,14 @@ func age(p C.rm_cosmo_params, z float64) (float64, error) {
 }
 
 // EFunction returns the Rust float64 result of cosmo.EFunction.
-func EFunction(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_e_function)) }
+func EFunction(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_e_function))
+}
 
 // InvEFunction returns the Rust float64 result of cosmo.InvEFunction.
-func InvEFunction(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_inv_e_function)) }
+func InvEFunction(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_inv_e_function))
+}
 
 // HubbleParameter returns the Rust float64 result of cosmo.HubbleParameter.
 func HubbleParameter(c *model, z float64) (float64, error) {
@@ -95,7 +99,9 @@ func DarkEnergyDensityScale(c *model, z float64) (float64, error) {
 }
 
 // DarkEnergyW returns the Rust float64 result of cosmo.DarkEnergyW.
-func DarkEnergyW(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_dark_energy_w)) }
+func DarkEnergyW(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_dark_energy_w))
+}
 
 // OmegaCurvature returns the Rust float64 result of cosmo.OmegaCurvature.
 func OmegaCurvature(c *model, z float64) (float64, error) {
@@ -108,13 +114,19 @@ func OmegaDarkEnergy(c *model, z float64) (float64, error) {
 }
 
 // OmegaMatter returns the Rust float64 result of cosmo.OmegaMatter.
-func OmegaMatter(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_omega_matter)) }
+func OmegaMatter(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_omega_matter))
+}
 
 // OmegaNeutrino returns the Rust float64 result of cosmo.OmegaNeutrino.
-func OmegaNeutrino(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_omega_neutrino)) }
+func OmegaNeutrino(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_omega_neutrino))
+}
 
 // OmegaPhoton returns the Rust float64 result of cosmo.OmegaPhoton.
-func OmegaPhoton(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_omega_photon)) }
+func OmegaPhoton(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_omega_photon))
+}
 
 // AngularDiameterDistance returns the Rust float64 result of cosmo.AngularDiameterDistance.
 func AngularDiameterDistance(c *model, z float64) (float64, error) {
@@ -160,7 +172,9 @@ func HubbleTime(c *model) (float64, error) {
 }
 
 // LookbackTime returns the Rust float64 result of cosmo.LookbackTime.
-func LookbackTime(c *model, z float64) (float64, error) { return one(c, z, C.callback(C.rm_cosmo_lookback_time)) }
+func LookbackTime(c *model, z float64) (float64, error) {
+	return one(c, z, C.callback(C.rm_cosmo_lookback_time))
+}
 
 // ComovingKpcPerArcmin returns the Rust float64 result of cosmo.ComovingKpcPerArcmin.
 func ComovingKpcPerArcmin(c *model, z float64) (float64, error) {

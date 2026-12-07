@@ -54,10 +54,12 @@ type Cosmology[T Float] struct {
 }
 
 func checkedRadiation[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (og, on T, err error) {
-	if err := checkPositive("h0", h0); err != nil {
+	err = checkPositive("h0", h0)
+	if err != nil {
 		return 0, 0, err
 	}
-	if err := checkNonNegative("om0", om0); err != nil {
+	err = checkNonNegative("om0", om0)
+	if err != nil {
 		return 0, 0, err
 	}
 	switch de.Kind {
@@ -75,10 +77,12 @@ func checkedRadiation[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (o
 	if err != nil {
 		return 0, 0, err
 	}
-	if err := checkNonNegative("t_cmb0", rad.TCMB0); err != nil {
+	err = checkNonNegative("t_cmb0", rad.TCMB0)
+	if err != nil {
 		return 0, 0, err
 	}
-	if err := checkNonNegative("n_eff", rad.NEff); err != nil {
+	err = checkNonNegative("n_eff", rad.NEff)
+	if err != nil {
 		return 0, 0, err
 	}
 	r := rad.TCMB0 * rad.TCMB0 / h0
