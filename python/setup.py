@@ -48,7 +48,7 @@ class BuildPyWithLibrary(build_py):
         """Run the normal build, then add the native library."""
         super().run()
         cargo = os.environ.get("CARGO", "cargo")
-        subprocess.run(  # noqa: S603
+        subprocess.run(
             [cargo, "build", "--release", "--locked", "-p", CRATE],
             cwd=ROOT,
             check=True,
