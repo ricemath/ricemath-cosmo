@@ -5,3 +5,4 @@ Fix code in place, keep arithmetic order, lower tools/lint/baseline.txt counts, 
 - restored 9 files; wrote NEEDS_OWNER.json (tests/common protected). Running tools/gate.sh.
 - 2026-12-07T15:56:25Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-b5bfe78357324809b1cba6bb81b8fbb4.md, tests/edge_inputs.rs, tools/lint/baseline.txt.
 - 2026-12-07T15:57:26Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-b5bfe78357324809b1cba6bb81b8fbb4.md, tests/edge_inputs.rs, tools/lint/baseline.txt.
+- 2026-12-07T15:58:26Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-b5bfe78357324809b1cba6bb81b8fbb4.md, tests/edge_inputs.rs, tools/lint/baseline.txt.
