@@ -875,14 +875,26 @@ fn boundary_artifact_has_neighbors_for_each_statement() {
     }
     assert!(boundary_rows("f32").iter().any(|r| r[2] == "D3.24"));
 }
+/// Open findings: rows where the crate does not meet its spec today. Each entry is
+/// (type, statement, function, z). The test asserts that each one still fails, so a fix
+/// must remove its entry; every other row must pass.
+const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[];
 fn boundary_replay<T: Float>(p: &str) {
     let mut count = 0;
+    let mut failures = Vec::new();
     for r in boundary_rows(p) {
-        if r[2] != "D3.24" {
-            replay_boundary::<T>(&r);
-            count += 1;
+        if r[2] == "D3.24" {
+            continue;
         }
+        let key = (r[1], r[2], r[4], r[5]);
+        let ok = std::panic::catch_unwind(|| replay_boundary::<T>(&r)).is_ok();
+        let open = OPEN_FINDINGS.contains(&key);
+        if ok == open {
+            failures.push(format!("{key:?} open={open}"));
+        }
+        count += 1;
     }
+    assert!(failures.is_empty(), "{failures:#?}");
     assert!(count > 150, "{p}: {count}");
 }
 #[test]

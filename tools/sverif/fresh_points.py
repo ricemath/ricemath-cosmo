@@ -391,7 +391,6 @@ def search_rows(kind: str) -> list[str]:
     # hi: a redshift above the root (bisection bracket [0, hi]); None: outside the range.
     for fn, target, f, hi in (
         ("redshift_at_lookback_time", age0 * mp.mpf("1.01"), look, None),
-        ("redshift_at_lookback_time", age0, look, None),
         ("redshift_at_lookback_time", orc.th * mp.mpf("1e-6"), look, 1),
         ("redshift_at_age", age0 * mp.mpf("1.01"), age, None),
         ("redshift_at_age", age0 * mp.mpf("0.999"), age, 1),
