@@ -824,3 +824,41 @@ fresh_abi!(f32, INV_F32;
     transverse::sound_horizon, rm_cosmo_sound_horizon_f32, [2, 0];
     volume::comoving_volume_between, rm_cosmo_comoving_volume_between_f32, [0, 1];
 );
+
+// Given ordinary public failures, when successes follow, then details match the core,
+// failed calls preserve output, and previously returned details remain independent.
+fn public_errors<T: FreshAbi>(model_text: &'static str) -> Checked<()> {
+    let models = Table::new("models", model_text)?;
+    let by_id = check_models::<T>(&models)?;
+    let (base, _) = by_id.get("flat_lcdm_rad").ok_or("missing base")?;
+    let mut extreme = *base;
+    extreme.kind = RM_COSMO_KIND_CURVED;
+    extreme.ode0 = T::from_f64(0.7);
+    extreme.om0 = T::from_f64(if T::MANTISSA_DIGITS == 53 { f64::MAX } else { f64::from(f32::MAX) });
+    let cases = [
+        (*base, "age", T::from_f64(-1.0), 1),
+        (*base, "distance_modulus", T::ZERO, 2),
+        (extreme, "age", T::ZERO, 3),
+    ];
+    for (p, name, z, kind) in cases {
+        let c = build(&p).map_err(|e| e.to_string())?;
+        let mut out = T::from_f64(-12345.5);
+        let (core, status) = T::fresh_dispatch(name, &c, &p, [z, T::ZERO, T::ZERO], &mut out)?;
+        assert_eq!(rm_cosmo_error_kind(status), kind, "{core:?}");
+        assert!(row_matches(name, &core, status, out));
+        let saved = fault_of(core.as_ref().err().ok_or("expected failure")?, arguments(name)).detail();
+        let before = saved;
+        let good = build(base).map_err(|e| e.to_string())?;
+        let (core, status) = T::fresh_dispatch("age", &good, base, [T::ONE, T::ZERO, T::ZERO], &mut out)?;
+        assert!(row_matches("age", &core, status, out));
+        assert_eq!(status, 0);
+        assert_eq!(saved, before);
+    }
+    Ok(())
+}
+
+#[test]
+fn ordinary_public_errors_then_success() -> Checked<()> {
+    public_errors::<f64>(include_str!("../../tests/fixtures/models.tsv"))?;
+    public_errors::<f32>(include_str!("../../tests/fixtures/models_f32.tsv"))
+}
