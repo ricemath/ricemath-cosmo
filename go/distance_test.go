@@ -61,7 +61,7 @@ func TestDistanceSmallRedshiftKeepsRelativeAccuracy(t *testing.T) {
 	for _, z := range []float64{1e-12, 1e-10, 1e-8} {
 		d, errD := ComovingDistance(&c, z)
 		if errD != nil || !(math.Abs(d/(dh*z)-1) <= 2*z) {
-			t.Errorf("z=%g: %g %v", z, d, err)
+			t.Errorf("z=%g: %g %v", z, d, errD)
 		}
 	}
 	c32, err := Flat[float32](70, 0.3, Lambda[float32](), NoRadiation[float32]())

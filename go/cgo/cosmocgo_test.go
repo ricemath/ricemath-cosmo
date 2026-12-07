@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"reflect"
 	"sync"
 	"testing"
 
@@ -48,6 +47,26 @@ var functions = map[string]struct {
 	"redshift_at_distance_modulus":      {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtDistanceModulus(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtDistanceModulus(c, z) }},
 	"redshift_at_lookback_time":         {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtLookbackTime(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtLookbackTime(c, z) }},
 	"redshift_at_age":                   {func(c *model, z, _ float64) (float64, error) { return cosmo.RedshiftAtAge(c, z) }, func(c *model, z, _ float64) (float64, error) { return RedshiftAtAge(c, z) }},
+}
+
+// sameError reports whether a and b are both nil, or are errors of the same public type
+// with equal fields.
+func sameError(a, b error) bool {
+	switch x := a.(type) {
+	case nil:
+		return b == nil
+	case *cosmo.InvalidInputError:
+		y, same := b.(*cosmo.InvalidInputError)
+		return same && (x == y || (x != nil && y != nil && *x == *y))
+	case *cosmo.NoValueError:
+		y, same := b.(*cosmo.NoValueError)
+		return same && (x == y || (x != nil && y != nil && *x == *y))
+	case *cosmo.NoConvergenceError:
+		y, same := b.(*cosmo.NoConvergenceError)
+		return same && (x == y || (x != nil && y != nil && *x == *y))
+	default:
+		return a == b
+	}
 }
 
 func check(t testing.TB, ok bool, context ...any) {
@@ -153,7 +172,7 @@ func TestConcurrentDetails(t *testing.T) {
 			}
 			for j := 0; j < 100; j++ {
 				got, err := age(p, z)
-				check(t, reflect.DeepEqual(err, expected) && (err != nil || math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)), "got/want:", got, err, want, expected)
+				check(t, sameError(err, expected) && (err != nil || math.Abs(got-want) <= 128*0x1p-52*math.Abs(want)), "got/want:", got, err, want, expected)
 				var bad *cosmo.InvalidInputError
 				check(t, i%4 != 1 || (errors.As(err, &bad) && bad.Name == "h0"), "invalid model:", err)
 			}
@@ -234,7 +253,7 @@ func TestPublicErrorKindsSuccessiveAndConcurrent(t *testing.T) {
 		if errors.As(wrapped, &invalid) != errors.Is(c.is, cosmo.ErrInvalidInput) || (invalid != nil && invalid.Name != c.field) {
 			return fmt.Sprintf("%s: As wrong for %v", c.name, got)
 		}
-		if !reflect.DeepEqual(got, want) {
+		if !sameError(got, want) {
 			return fmt.Sprintf("%s: cgo %#v, go %#v", c.name, got, want)
 		}
 		return ""
