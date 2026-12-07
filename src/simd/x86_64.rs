@@ -296,7 +296,7 @@ mod tests {
             2.5_f64.to_bits(),
         ];
         assert_eq!(bits(&v), want);
-        assert_eq!(bits::<f64>(&[]), [] as [u64; 0]);
+        assert_eq!(bits::<f64>(&[]).len(), 0);
     }
 
     compare!(double_matches_scalar, double, f64);
