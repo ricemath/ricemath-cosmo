@@ -1,6 +1,41 @@
 //! Replay the transverse distances and check their distance identities (routes O, X and P).
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "../common/check.rs"]
+    mod check;
+    #[path = "../common/fail.rs"]
+    mod fail;
+    #[path = "../common/models.rs"]
+    mod models;
+    #[path = "../common/num.rs"]
+    mod num;
+    #[path = "../common/opt.rs"]
+    mod opt;
+    #[path = "../common/read.rs"]
+    mod read;
+    #[path = "../common/replay.rs"]
+    mod replay;
+    #[path = "../common/replay_between.rs"]
+    mod replay_between;
+    #[path = "../common/replay_model_only.rs"]
+    mod replay_model_only;
+    #[path = "../common/table.rs"]
+    mod table;
+    #[path = "../common/twins.rs"]
+    mod twins;
+    #[path = "../common/values.rs"]
+    mod values;
+
+    use check::{Report, finish};
+    use models::{Model, fld};
+    use num::num;
+    use table::Table;
+
+    pub(crate) use models::models;
+    pub(crate) use replay::replay;
+    pub(crate) use replay_between::replay_between;
+    pub(crate) use replay_model_only::replay_model_only;
+}
 
 use ricemath_cosmo::distance::{angular_diameter_distance, comoving_distance, luminosity_distance};
 use ricemath_cosmo::transverse::{

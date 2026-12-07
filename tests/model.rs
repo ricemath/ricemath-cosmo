@@ -1,8 +1,31 @@
 //! The constructors of `Cosmology` against `tests/fixtures/models.tsv` (the derived
 //! parameters and the input checks; see `tests/common/mod.rs`).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "../common/fail.rs"]
+    mod fail;
+    #[path = "../common/models.rs"]
+    mod models;
+    #[path = "../common/num.rs"]
+    mod num;
+    #[path = "../common/read.rs"]
+    mod read;
+    #[path = "../common/replay_models.rs"]
+    mod replay_models;
+    #[path = "../common/report.rs"]
+    mod report;
+    #[path = "../common/table.rs"]
+    mod table;
+
+    use models::fld;
+    use num::num;
+    use report::{Report, eps, finish, within};
+    use table::Table;
+
+    pub(crate) use models::{build, models};
+    pub(crate) use replay_models::replay_models;
+}
 
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation};
 
