@@ -1,0 +1,62 @@
+name: wheels
+
+# Builds the pyrmcosmo platform wheels (C library inside) and keeps them as an artifact.
+# No publish step and no secret: an upload to PyPI is a separate owner decision.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archs: x86_64
+          - os: ubuntu-24.04-arm
+            archs: aarch64
+          - os: macos-13
+            archs: x86_64
+          - os: macos-14
+            archs: arm64
+          - os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Reference results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --quiet -p ricemath-cosmo-wasm --example fixture_results > target/python/fixture_results.tsv
+      - uses: pypa/cibuildwheel@faf86a6ed7efa889faf6996aa23820831055001a # v2.23.3
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # One py3-none-<platform> wheel per platform: build with one CPython only.
+          CIBW_BUILD: "cp312-*"
+          CIBW_BUILD_FRONTEND: "pip"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR=/tmp/cargo-target'
+          CIBW_BEFORE_ALL_MACOS: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          CIBW_BEFORE_ALL_WINDOWS: rustup target add x86_64-pc-windows-msvc
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test runs against the installed wheel; RICEMATH_COSMO_LIB is never set here.
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+          CIBW_TEST_ENVIRONMENT: >-
+            RICEMATH_COSMO_TRANSCRIPT={project}/target/python/fixture_results.tsv
+          CIBW_TEST_ENVIRONMENT_LINUX: >-
+            RICEMATH_COSMO_TRANSCRIPT=/project/target/python/fixture_results.tsv
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pyrmcosmo-wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
