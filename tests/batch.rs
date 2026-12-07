@@ -1,6 +1,6 @@
 //! Batch lanes preserve the scalar functions' values and errors.
 
-pub mod common;
+mod common;
 
 use ricemath_cosmo::batch::{
     BATCH_CHUNK, BatchError, batch_kernel, e_function_batch, hubble_parameter_batch,

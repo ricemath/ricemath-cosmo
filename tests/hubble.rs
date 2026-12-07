@@ -1,7 +1,6 @@
 //! `e_function`, `inv_e_function` and `hubble_parameter` against every fixture row (routes O,
 //! X and P; see `tests/common/mod.rs`).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::hubble::{e_function, hubble_parameter, inv_e_function};

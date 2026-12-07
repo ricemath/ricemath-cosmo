@@ -1,9 +1,5 @@
 //! The run-time chosen lane kernels give the bits of the scalar functions.
 
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers are used by separate test modules"
-)]
 mod common;
 
 use ricemath_cosmo::batch::{
