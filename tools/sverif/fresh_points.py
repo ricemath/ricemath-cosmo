@@ -158,7 +158,9 @@ def main() -> None:
         "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx\th0",
     ]
     for kind in ("f64", "f32"):
+        tiny = {"f64": 5e-324, "f32": 1e-45}[kind]
         zs = [float(gf.DT[kind](z)) for z in (3.71e-08, 0.731, 7.31)]
+        zs += [tiny, float(np.nextafter(gf.DT[kind](tiny), gf.DT[kind](1)) * 3)]
         assert not set(zs) & old_inputs(kind)
         for mid in ("flat_lcdm", "flat_lcdm_rad", "wcdm", "w0wa", "open_lcdm"):
             rows.extend(emit(kind, mid, zs))
