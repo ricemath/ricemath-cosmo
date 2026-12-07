@@ -268,3 +268,71 @@ test('release files: a filled doi in .zenodo.json fails', () => {
   assert.notEqual(r.status, 0);
   assert.match(r.stderr, /\.zenodo\.json: doi/);
 });
+
+const packageStep = readFileSync(gate, 'utf8')
+  .split('step "crates.io package: file list and size"\n')[1]
+  .split('\nstep ')[0];
+
+const cargoPath = `${process.env.HOME}/.cargo/bin:${process.env.PATH}`;
+const repoList = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+  cwd: root, encoding: 'utf8', env: { ...process.env, PATH: cargoPath },
+}).stdout;
+
+// Runs the step in a temporary folder with a stub `cargo` that prints `list` and exits `code`.
+function packageRun(list, code = 0) {
+  const base = mkdtempSync(join(tmpdir(), 'gate-package-'));
+  try {
+    const bin = join(base, 'bin');
+    mkdirSync(bin);
+    writeFileSync(join(base, 'list.txt'), list);
+    stub(bin, 'cargo', `cat "${join(base, 'list.txt')}"\nexit ${code}`);
+    return spawnSync('/bin/bash', ['-eu', '-c', packageStep], {
+      cwd: base, encoding: 'utf8', timeout: 10000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test('crates.io package: the list of this repository passes', () => {
+  assert.match(repoList, /^src\/lib\.rs$/m);
+  const r = packageRun(repoList);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+});
+
+test('crates.io package: an extra path fails and is named', () => {
+  const r = packageRun(`${repoList}tools/gate.sh\n`);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /not allowed in the package: tools\/gate\.sh/);
+});
+
+test('crates.io package: a list without LICENSE-MIT fails', () => {
+  const r = packageRun(repoList.replace(/^LICENSE-MIT\n/m, ''));
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /missing from the package: LICENSE-MIT/);
+});
+
+test('crates.io package: a failing cargo fails', () => {
+  const r = packageRun(repoList, 1);
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /cargo package --list failed/);
+});
+
+test('release workflow: tag trigger, scoped id-token, pinned actions, no secrets', () => {
+  const text = readFileSync(join(root, '.github', 'workflows', 'release.yml'), 'utf8');
+  assert.match(text, /^name: release$/m);
+  assert.match(text, /^on:\n {2}push:\n {4}tags: \["v\*"\]\n(?!\s{2,}\S)/m);
+  assert.doesNotMatch(text, /pull_request|workflow_dispatch|schedule|branches/);
+  assert.match(text, /^permissions:\n {2}contents: read$/m);
+  assert.equal(text.match(/id-token: write/g).length, 1);
+  const publish = text.split(/^ {2}publish-crate:$/m)[1];
+  assert.ok(publish, 'job publish-crate');
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /^ {4}needs: check$/m);
+  assert.match(publish, /^ {4}environment: crates-io$/m);
+  const uses = text.match(/uses: .*/g);
+  assert.ok(uses.length >= 5);
+  for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d/, line);
+  assert.doesNotMatch(text, /secrets\./);
+});
