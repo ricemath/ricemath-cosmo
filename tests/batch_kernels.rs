@@ -1,10 +1,22 @@
 //! The run-time chosen lane kernels give the bits of the scalar functions.
 
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers are used by separate test modules"
-)]
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "../common/fail.rs"]
+    mod fail;
+    #[path = "../common/models.rs"]
+    mod models;
+    #[path = "../common/num.rs"]
+    mod num;
+    #[path = "../common/read.rs"]
+    mod read;
+    #[path = "../common/table.rs"]
+    mod table;
+
+    pub(crate) use models::models;
+    pub(crate) use num::num;
+    pub(crate) use table::Table;
+}
 
 use ricemath_cosmo::batch::{
     batch_kernel, e_function_batch, hubble_parameter_batch, inv_e_function_batch,
