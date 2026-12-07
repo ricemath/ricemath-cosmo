@@ -3,3 +3,4 @@ The row's code is already committed (include list, .gitignore, gate step, node t
 The review failure was "parallel golangci-lint is running": another golangci-lint run held the lock, not a code fault.
 Plan: re-run tools/gate.sh in the background and check for GATE GREEN; fix only a real failure.
 - Gate re-run started in background; golangci-lint 2.15 has --allow-serial-runners, which waits for the lock instead of exit; will add it after the run ends.
+- 2026-12-07T20:33:10Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-cf7c776540a847dabce68a63c5b5cfc3.md.
