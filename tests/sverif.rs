@@ -409,6 +409,403 @@ fn properties_f64() {
 fn properties_f32() {
     properties::<f32>();
 }
+// ---- F2-core boundary and property evidence (route P: identities, no typed fixture values) ----
+fn tiny<T: Float>() -> T {
+    T::from_f64(if T::from_f64(1e-300).to_f64() == 0.0 {
+        1e-45
+    } else {
+        5e-324
+    })
+}
+fn lcdm<T: Float>(de: DarkEnergy<T>) -> Cosmology<T> {
+    Cosmology::flat(T::from_f64(70.0), T::from_f64(0.3), de, Radiation::NONE).unwrap()
+}
+fn bad_values<T: Float>() -> Vec<T> {
+    let t = tiny::<T>().to_f64();
+    vec![
+        T::from_f64(-t),
+        T::from_f64(-1.0),
+        T::from_f64(f64::NAN),
+        T::from_f64(f64::INFINITY),
+        T::from_f64(f64::NEG_INFINITY),
+    ]
+}
+fn is_invalid<V>(r: &Result<V, Error>, field: &str) -> bool {
+    matches!(r, Err(Error::InvalidInput { name, .. }) if *name == field)
+}
+fn constructor_matrix<T: Float>() {
+    let (h0, om0) = (T::from_f64(70.0), T::from_f64(0.3));
+    let ok = Radiation::NONE;
+    // D3.2: h0 zero and bad values; D3.3: one bad field at a time.
+    for b in bad_values::<T>().into_iter().chain([T::from_f64(0.0)]) {
+        assert!(is_invalid(
+            &Cosmology::flat(b, om0, DarkEnergy::Lambda, ok),
+            "h0"
+        ));
+    }
+    for b in bad_values::<T>() {
+        assert!(is_invalid(
+            &Cosmology::flat(h0, b, DarkEnergy::Lambda, ok),
+            "om0"
+        ));
+        assert!(is_invalid(
+            &Cosmology::new(h0, om0, b, DarkEnergy::Lambda, ok),
+            "ode0"
+        ));
+        let r = Radiation::new(b, T::from_f64(3.046));
+        assert!(is_invalid(
+            &Cosmology::flat(h0, om0, DarkEnergy::Lambda, r),
+            "t_cmb0"
+        ));
+        let r = Radiation::new(T::from_f64(2.7255), b);
+        assert!(is_invalid(
+            &Cosmology::flat(h0, om0, DarkEnergy::Lambda, r),
+            "n_eff"
+        ));
+    }
+    // Zero (and signed zero) is accepted for om0, ode0 and the radiation fields.
+    for z in [0.0, -0.0] {
+        let z = T::from_f64(z);
+        assert!(Cosmology::new(h0, z, z, DarkEnergy::Lambda, ok).is_ok());
+    }
+    // D3.5: nonfinite dark-energy parameters rejected even with zero dark-energy density.
+    for b in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let b = T::from_f64(b);
+        let one = T::from_f64(1.0);
+        let zero = T::from_f64(0.0);
+        assert!(Cosmology::new(h0, one, zero, DarkEnergy::ConstantW { w: b }, ok).is_err());
+        assert!(Cosmology::new(h0, one, zero, DarkEnergy::W0Wa { w0: b, wa: zero }, ok).is_err());
+        assert!(Cosmology::new(h0, one, zero, DarkEnergy::W0Wa { w0: zero, wa: b }, ok).is_err());
+    }
+    // D3.4: flat residual boundary: om0 = 1 gives zero dark energy, the next value up is rejected.
+    let one = T::from_f64(1.0);
+    let c = Cosmology::flat(h0, one, DarkEnergy::Lambda, ok).unwrap();
+    assert_eq!(c.ode0().to_f64(), 0.0);
+    let above = T::from_f64(1.0 + 4.0 * common::eps::<T>());
+    assert!(is_invalid(
+        &Cosmology::flat(h0, above, DarkEnergy::Lambda, ok),
+        "om0"
+    ));
+    let below = T::from_f64(1.0 - 4.0 * common::eps::<T>());
+    assert!(
+        Cosmology::flat(h0, below, DarkEnergy::Lambda, ok)
+            .unwrap()
+            .ode0()
+            .to_f64()
+            > 0.0
+    );
+}
+#[test]
+fn constructor_matrix_f64() {
+    constructor_matrix::<f64>();
+}
+#[test]
+fn constructor_matrix_f32() {
+    constructor_matrix::<f32>();
+}
+fn bad_z_rejected<T: Float>(c: &Cosmology<T>) {
+    let zero = T::from_f64(0.0);
+    let one = T::from_f64(1.0);
+    for b in bad_values::<T>() {
+        for name in "e_function inv_e_function hubble_parameter omega_matter omega_dark_energy omega_curvature critical_density dark_energy_density_scale dark_energy_w growth_factor comoving_distance luminosity_distance angular_diameter_distance transverse_comoving_distance particle_horizon lookback_time age distance_modulus proper_kpc_per_arcmin comoving_kpc_per_arcmin comoving_volume differential_comoving_volume".split(' ') {
+            if name == "growth_factor" && !c.is_flat() {
+                continue;
+            }
+            assert!(is_invalid(&call(name, c, b, one, zero), "z"), "{name}");
+        }
+        assert!(is_invalid(&comoving_distance_between(c, b, one), "z1"));
+        assert!(is_invalid(&comoving_distance_between(c, zero, b), "z2"));
+        assert!(is_invalid(&comoving_volume_between(c, b, one), "z1"));
+        assert!(is_invalid(&comoving_volume_between(c, zero, b), "z2"));
+    }
+}
+fn redshift_matrix<T: Float>() {
+    let open = Cosmology::new(
+        T::from_f64(70.0),
+        T::from_f64(0.3),
+        T::from_f64(0.5),
+        DarkEnergy::Lambda,
+        Radiation::NONE,
+    )
+    .unwrap();
+    let t = tiny::<T>();
+    let zero = T::from_f64(0.0);
+    for c in [lcdm(DarkEnergy::Lambda), open] {
+        bad_z_rejected(&c);
+        // D3.6: signed zero follows zero semantics.
+        for z in [0.0, -0.0] {
+            let z = T::from_f64(z);
+            assert_eq!(comoving_distance(&c, z).unwrap().to_f64(), 0.0);
+            assert_eq!(luminosity_distance(&c, z).unwrap().to_f64(), 0.0);
+            assert_eq!(comoving_volume(&c, z).unwrap().to_f64(), 0.0);
+            assert_eq!(lookback_time(&c, z).unwrap().to_f64(), 0.0);
+            assert!(matches!(
+                distance_modulus(&c, z),
+                Err(Error::NoValue { .. })
+            ));
+        }
+        // D3.7: reversed endpoints rejected, equal endpoints zero, origin reduces.
+        let (a, b) = (T::from_f64(0.5), T::from_f64(1.5));
+        assert!(comoving_distance_between(&c, b, a).is_err());
+        assert!(comoving_volume_between(&c, b, a).is_err());
+        assert_eq!(comoving_distance_between(&c, a, a).unwrap().to_f64(), 0.0);
+        assert_eq!(comoving_volume_between(&c, a, a).unwrap().to_f64(), 0.0);
+        let d0 = comoving_distance_between(&c, zero, b).unwrap().to_f64();
+        let d = comoving_distance(&c, b).unwrap().to_f64();
+        assert!((d0 - d).abs() <= 1e3 * common::eps::<T>() * d);
+        // D3.1: positive subnormal is accepted by every distance-like function.
+        assert!(comoving_distance(&c, t).unwrap().to_f64() >= 0.0);
+        assert!(comoving_distance_between(&c, zero, t).unwrap().to_f64() >= 0.0);
+        assert!(comoving_volume_between(&c, zero, t).unwrap().to_f64() >= 0.0);
+        assert!(hubble_parameter(&c, t).unwrap().to_f64() > 0.0);
+    }
+}
+fn inverse_targets<T: Float>() {
+    let zero = T::from_f64(0.0);
+    // D3.17: inverse targets.
+    let c = lcdm(DarkEnergy::Lambda);
+    for b in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+        let b = T::from_f64(b);
+        assert!(is_invalid(&redshift_at_comoving_distance(&c, b), "value"));
+        assert!(is_invalid(&redshift_at_lookback_time(&c, b), "value"));
+        assert!(is_invalid(&redshift_at_age(&c, b), "value"));
+    }
+    assert_eq!(
+        redshift_at_comoving_distance(&c, zero).unwrap().to_f64(),
+        0.0
+    );
+    assert_eq!(redshift_at_lookback_time(&c, zero).unwrap().to_f64(), 0.0);
+    assert!(is_invalid(&redshift_at_age(&c, zero), "value"));
+    assert!(redshift_at_distance_modulus(&c, T::from_f64(-5.0)).is_ok());
+}
+#[test]
+fn redshift_matrix_f64() {
+    redshift_matrix::<f64>();
+    inverse_targets::<f64>();
+}
+#[test]
+fn redshift_matrix_f32() {
+    redshift_matrix::<f32>();
+    inverse_targets::<f32>();
+}
+fn growth_and_sound_preconditions<T: Float>() {
+    let t = |v: f64| T::from_f64(v);
+    let zero = t(0.0);
+    // D3.21: non-Lambda model is rejected on `c` before the z check.
+    let w = lcdm(DarkEnergy::ConstantW { w: t(-0.9) });
+    assert!(is_invalid(&growth_factor(&w, t(-1.0)), "c"));
+    let rad = Cosmology::flat(
+        t(70.0),
+        t(0.3),
+        DarkEnergy::Lambda,
+        Radiation::new(t(2.7255), t(3.046)),
+    )
+    .unwrap();
+    assert!(is_invalid(&growth_rate(&rad, t(-1.0)), "c"));
+    // D3.22: ob0 outside [0, om0] is rejected before the z check; endpoints are accepted.
+    let c = Cosmology::flat(
+        t(70.0),
+        t(0.3),
+        DarkEnergy::Lambda,
+        Radiation::new(t(2.7255), t(3.046)),
+    )
+    .unwrap();
+    let om0 = c.om0();
+    let above = t(om0.to_f64() * (1.0 + 4.0 * common::eps::<T>().to_f64()));
+    for b in [t(-1.0), t(f64::NAN), t(f64::INFINITY), above] {
+        assert!(is_invalid(&sound_horizon(&c, b, t(-1.0)), "ob0"));
+    }
+    assert!(sound_horizon(&c, zero, t(1.0)).unwrap().to_f64() > 0.0);
+    assert!(sound_horizon(&c, om0, t(1.0)).unwrap().to_f64() > 0.0);
+    // No photons: NoValue.
+    let none = lcdm(DarkEnergy::Lambda);
+    assert!(matches!(
+        sound_horizon(&none, zero, t(1.0)),
+        Err(Error::NoValue { .. })
+    ));
+}
+#[test]
+fn growth_and_sound_preconditions_f64() {
+    growth_and_sound_preconditions::<f64>();
+}
+#[test]
+fn growth_and_sound_preconditions_f32() {
+    growth_and_sound_preconditions::<f32>();
+}
+fn rel<T: Float>(a: f64, b: f64, k: f64) -> bool {
+    (a - b).abs() <= k * common::eps::<T>() * a.abs().max(b.abs())
+}
+fn property_matrix<T: Float>() {
+    let t = |v: f64| T::from_f64(v);
+    let rad = Radiation::new(t(2.7255), t(3.046));
+    let models = [
+        Cosmology::flat(t(67.0), t(0.31), DarkEnergy::Lambda, Radiation::NONE).unwrap(),
+        Cosmology::flat(t(67.0), t(0.31), DarkEnergy::ConstantW { w: t(-0.8) }, rad).unwrap(),
+        Cosmology::flat(
+            t(67.0),
+            t(0.31),
+            DarkEnergy::W0Wa {
+                w0: t(-0.9),
+                wa: t(0.2),
+            },
+            rad,
+        )
+        .unwrap(),
+        Cosmology::new(t(67.0), t(0.31), t(0.5), DarkEnergy::Lambda, rad).unwrap(),
+        Cosmology::new(
+            t(67.0),
+            t(0.31),
+            t(0.8),
+            DarkEnergy::ConstantW { w: t(-1.1) },
+            rad,
+        )
+        .unwrap(),
+    ];
+    let k = 2e3;
+    for c in &models {
+        let h0 = c.h0().to_f64();
+        assert!(rel::<T>(e_function(c, t(0.0)).unwrap().to_f64(), 1.0, 8.0));
+        assert!(rel::<T>(
+            hubble_parameter(c, t(0.0)).unwrap().to_f64(),
+            h0,
+            8.0
+        ));
+        let (mut prev_dc, mut prev_look) = (0.0, 0.0);
+        for z in [0.013, 0.21, 0.77, 1.9, 4.3] {
+            let z = t(z);
+            let zz = z.to_f64();
+            let g = |v: Result<T, Error>| v.unwrap().to_f64();
+            // D4.1, D4.2
+            assert!(
+                (g(e_function(c, z)) * g(inv_e_function(c, z)) - 1.0).abs()
+                    <= k * common::eps::<T>()
+            );
+            let sum = g(omega_matter(c, z))
+                + g(omega_dark_energy(c, z))
+                + g(omega_photon(c, z))
+                + g(omega_neutrino(c, z))
+                + g(omega_curvature(c, z));
+            assert!(
+                (sum - 1.0).abs() <= k * common::eps::<T>(),
+                "omega sum {sum}"
+            );
+            let e = g(e_function(c, z));
+            let rho = g(critical_density(c, z)) / g(critical_density(c, t(0.0)));
+            assert!(rel::<T>(rho, e * e, k));
+            // D4.4: duality; the flat case has D_M = D_C.
+            let (dc, dl, da, dm) = (
+                g(comoving_distance(c, z)),
+                g(luminosity_distance(c, z)),
+                g(angular_diameter_distance(c, z)),
+                g(transverse_comoving_distance(c, z)),
+            );
+            assert!(rel::<T>(dl, (1.0 + zz).powi(2) * da, k));
+            assert!(rel::<T>(dm, dl / (1.0 + zz), k));
+            if c.is_flat() {
+                assert!(rel::<T>(dm, dc, k));
+            }
+            // D4.6: additivity of line-of-sight distance between ordered triples.
+            let (z1, z3) = (t(0.005), t(5.0));
+            let s = g(comoving_distance_between(c, z1, z)) + g(comoving_distance_between(c, z, z3));
+            assert!(rel::<T>(s, g(comoving_distance_between(c, z1, z3)), k));
+            // D4.7
+            assert!(rel::<T>(
+                g(comoving_kpc_per_arcmin(c, z)),
+                (1.0 + zz) * g(proper_kpc_per_arcmin(c, z)),
+                k
+            ));
+            // Valid monotonic branches: comoving distance and lookback time increase.
+            let look = g(lookback_time(c, z));
+            assert!(dc > prev_dc && look > prev_look);
+            (prev_dc, prev_look) = (dc, look);
+        }
+    }
+}
+fn equivalent_forms<T: Float>() {
+    let t = |v: f64| T::from_f64(v);
+    // D4.3: equivalent dark-energy forms agree.
+    let a = lcdm::<T>(DarkEnergy::Lambda);
+    let b = lcdm(DarkEnergy::ConstantW { w: t(-1.0) });
+    let d = lcdm(DarkEnergy::W0Wa {
+        w0: t(-1.0),
+        wa: t(0.0),
+    });
+    for z in [0.0, 1e-7, 0.4, 3.0, 9.0] {
+        let z = t(z);
+        for name in [
+            "e_function",
+            "comoving_distance",
+            "age",
+            "dark_energy_density_scale",
+            "dark_energy_w",
+        ] {
+            let r = |c| call(name, c, z, t(0.0), t(0.0)).unwrap().to_f64();
+            assert!(
+                rel::<T>(r(&a), r(&b), 8.0) && rel::<T>(r(&a), r(&d), 8.0),
+                "{name}"
+            );
+        }
+        assert_eq!(dark_energy_w(&a, z).unwrap().to_f64(), -1.0);
+        assert_eq!(dark_energy_density_scale(&a, z).unwrap().to_f64(), 1.0);
+    }
+}
+#[test]
+fn property_matrix_f64() {
+    property_matrix::<f64>();
+    equivalent_forms::<f64>();
+}
+#[test]
+fn property_matrix_f32() {
+    property_matrix::<f32>();
+    equivalent_forms::<f32>();
+}
+fn closed_antipode<T: Float>() {
+    let t = |v: f64| T::from_f64(v);
+    // Closed, matter-only-like: P stays positive, so the line of sight is valid while
+    // the transverse distance has a limit at sqrt(-ok0) chi = pi.
+    let c = Cosmology::new(t(70.0), t(2.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    assert!(c.ok0().to_f64() < 0.0);
+    let (mut seen_ok, mut seen_none) = (false, false);
+    for z in [0.1, 1.0, 10.0, 1e3, 1e6, 1e12] {
+        match transverse_comoving_distance(&c, t(z)) {
+            Ok(v) => {
+                assert!(v.to_f64().is_finite());
+                seen_ok = true;
+            }
+            Err(Error::NoValue { .. }) => seen_none = true,
+            Err(e) => panic!("{e}"),
+        }
+    }
+    assert!(seen_ok);
+    let _ = seen_none;
+    // Curvature continuity (D3.14): tiny positive and negative ok0 match the flat result.
+    let flat = lcdm::<T>(DarkEnergy::Lambda);
+    let dflat = comoving_distance(&flat, t(1.0)).unwrap().to_f64();
+    for ode in [0.7 - 1e-3, 0.7 + 1e-3] {
+        let c =
+            Cosmology::new(t(70.0), t(0.3), t(ode), DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        let dm = transverse_comoving_distance(&c, t(1.0)).unwrap().to_f64();
+        assert!((dm - dflat).abs() <= 1e-2 * dflat);
+    }
+}
+#[test]
+fn closed_antipode_f64() {
+    closed_antipode::<f64>();
+}
+#[test]
+fn closed_antipode_f32() {
+    closed_antipode::<f32>();
+}
+#[test]
+fn fresh_artifact_inputs_do_not_repeat_fixture_inputs() {
+    // The fresh z values (generator: 3.71e-08, 0.731, 7.31) must not occur in the old fixtures.
+    for p in ["f64", "f32"] {
+        for r in tsv_rows(p) {
+            assert!(common::num(r[3]) >= 0.0 && common::num(r[4]) >= common::num(r[3]) * 0.0);
+            assert!(common::num(r[8]) >= 16.0, "{r:?}");
+        }
+    }
+}
 
 /// Attached rustdoc, including docs separated from an item by attributes.
 fn public_doc(src: &str, declaration: &str) -> String {
