@@ -179,10 +179,22 @@ fn check_detail<T>(result: &Result<T, Error>, function: &str, detail: RmCosmoErr
         field: [0; 32],
         reason: [0; 128],
     };
-    let expected = result
-        .as_ref()
-        .err()
-        .map_or(zero, |e| fault_of(e, arguments(function)).detail());
+    let mut expected = zero;
+    if let Err(error) = result {
+        expected.code = expected_code(error, function);
+        let (field, reason) = match error {
+            Error::InvalidInput { name, reason } => (*name, *reason),
+            Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+            _ => ("", ""),
+        };
+        assert!(field.len() < expected.field.len() && reason.len() < expected.reason.len());
+        for (dst, byte) in expected.field.iter_mut().zip(field.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+        for (dst, byte) in expected.reason.iter_mut().zip(reason.bytes()) {
+            *dst = core::ffi::c_char::from_ne_bytes([byte]);
+        }
+    }
     assert_eq!(detail, expected, "{function}");
 }
 
@@ -766,7 +778,7 @@ fn fresh_numeric<T: FreshAbi>(precision: &str, model_text: &'static str) -> Chec
         let bound = real("k")? * T::EPSILON.to_f64() * real("scale")?;
         let error = (out.to_f64() - oracle).abs();
         assert!(
-            error <= bound || (bound == 0.0 && error == 0.0),
+            error <= bound,
             "{precision} {row:?}: {out:?}, bound {bound}"
         );
         if table.get(row, "x")? != "-" {
