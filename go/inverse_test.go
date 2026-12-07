@@ -191,9 +191,9 @@ func TestForwardRoundTripsAndInputRules(t *testing.T) {
 
 func TestEndpointsAndInputRules(t *testing.T) {
 	for i, c := range inverseModels(t) {
-		t0, err := Age(&c, 0)
-		if err != nil {
-			t.Fatalf("model %d age today: %v", i, err)
+		t0, errAge := Age(&c, 0)
+		if errAge != nil {
+			t.Fatalf("model %d age today: %v", i, errAge)
 		}
 		if z, err := RedshiftAtLookbackTime(&c, 0); z != 0 || err != nil {
 			t.Errorf("model %d lookback 0: %g %v", i, z, err)
