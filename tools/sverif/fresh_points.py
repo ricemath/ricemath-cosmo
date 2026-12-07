@@ -108,7 +108,9 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
         if orc.or0 > 0:
             ob = float(T(0.047))
             r = 3 * mp.mpf(ob) / (4 * orc.ogamma0)
-            o = orc.dh * mp.quad(lambda t, r=r: 1 / mp.sqrt(orc.p(t) * 3 * (1 + r * t)), [0, a / 10, a])
+            o = orc.dh * mp.quad(
+                lambda t, r=r: 1 / mp.sqrt(orc.p(t) * 3 * (1 + r * t)), [0, a / 10, a]
+            )
             rm = T(3) * T(ob) / (T(4) * mir.ogamma0)
             y = mir.dh * mir.integrate(
                 lambda s, rm=rm: (
@@ -120,7 +122,8 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
             rows.append(row((kind, mid, "sound_horizon", z, 0, ob), (o, y, None), orc))
         else:
             os = GROWTH.values(orc, a, mp.mpf, lambda b: growth_tail(orc, b), mp.sqrt)
-            ms = GROWTH.values(mir, T(1) / (T(1) + T(z)), T, lambda b: GROWTH.mirrored(mir, b), np.sqrt)
+            a_t = T(1) / (T(1) + T(z))
+            ms = GROWTH.values(mir, a_t, T, lambda b: GROWTH.mirrored(mir, b), np.sqrt)
             for fn, o, y in zip(("growth_factor", "growth_rate"), os, ms, strict=True):
                 rows.append(row((kind, mid, fn, z, 0, 0), (o, y, None), orc))
         rows.extend(inverse_rows((kind, mid), orc, vals, z, chi[i]))
@@ -311,7 +314,8 @@ def boundary_rows(kind: str) -> list[str]:
         mc = model_of(kind, ("curved", 70.0, om, 0.0, *FLAT[4:]))
         o = mc[0]
         gap = 1 / mp.sqrt(abs(o.ok0))
-        zt = root(lambda z, o=o, g=gap: integral_o(o, 0, 1 / (1 + z), 1) - g, mp.mpf("0.01"), mp.mpf(1e4))
+        bracket = (mp.mpf("0.01"), mp.mpf(1e4))
+        zt = root(lambda z, o=o, g=gap: integral_o(o, 0, 1 / (1 + z), 1) - g, *bracket)
         zs = near(kind, zt, ()) + near(kind, zt, (-1e-3, 1e-3))
         jobs.append(("D3.15", mc, dist[:2], zs, 4096))
     # Closed antipode neighbors: sqrt(-ok0) chi = pi in the closed_antipode inputs.
@@ -380,10 +384,14 @@ def main() -> None:
     )
     upstream = gf.scipy.__version__ if used else "none"
     rows = [
-        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
-        f"mpmath {gf.mpmath.__version__} upstream {upstream}",
-        f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
-        "X scipy quadrature; k mirror-derived; inverse k=256",
+        (
+            f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} "
+            f"mpmath {gf.mpmath.__version__} upstream {upstream}"
+        ),
+        (
+            f"# scipy {gf.scipy.__version__}; numpy {np.__version__}; O 60 digits; "
+            "X scipy quadrature; k mirror-derived; inverse k=256"
+        ),
         "type\tmodel\tfunction\tz\tz2\tob0\to\tscale\tk\tx\th0",
     ]
     for kind in ("f64", "f32"):
