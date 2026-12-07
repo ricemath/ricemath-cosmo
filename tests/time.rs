@@ -1,4 +1,5 @@
 //! Time fixture replay (routes O, X and P) and independent time identities.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::time::{age, hubble_time, lookback_time};

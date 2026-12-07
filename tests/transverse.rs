@@ -1,4 +1,5 @@
 //! Replay the transverse distances and check their distance identities (routes O, X and P).
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_cosmo::distance::{angular_diameter_distance, comoving_distance, luminosity_distance};
