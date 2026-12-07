@@ -1,6 +1,0 @@
-COSMO-REFACTORY-8: #[path] of the common parts resolves under rustfmt
-
-rustfmt read the inline `mod common { #[path = "x.rs"] }` of tests/<name>.rs as
-tests/<name>/x.rs. The path `../common/x.rs` gives tests/common/x.rs for rustc and rustfmt.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
