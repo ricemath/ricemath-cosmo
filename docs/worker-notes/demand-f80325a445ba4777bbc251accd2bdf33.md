@@ -21,3 +21,4 @@ that packs, installs and imports the tarball. Nothing is published.
 - 2026-12-07T23:21:53Z launcher: no commit for 60 s; 1058 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-f80325a445ba4777bbc251accd2bdf33.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/cosmo.d.ts, wasm/js/cosmo.js, wasm/js/package.json, wasm/tests/check-types.mjs, wasm/tests/package.mjs.
 - 2026-12-07T23:22:53Z launcher: no commit for 60 s; 1118 s elapsed. Files changed so far: .github/workflows/npm.yml, .gitignore, docs/worker-notes/demand-f80325a445ba4777bbc251accd2bdf33.md, wasm/build-npm.sh, wasm/js/README.md, wasm/js/cosmo.d.ts, wasm/js/cosmo.js, wasm/js/package.json, wasm/tests/check-types.mjs, wasm/tests/package.mjs.
 - package.mjs passes (3 tests, ~3 s); wasm gate steps passed; waiting for the rest of the gate
+- last: all task files written; gate passed through all wasm/JS steps, later steps (MATLAB, Excel, XLL) still running at stop
