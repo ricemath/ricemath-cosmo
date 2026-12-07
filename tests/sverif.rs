@@ -195,23 +195,17 @@ const F1_EXTENSIONS: [(&str, &str); 5] = [
 ];
 /// The doc comment block (joined lines) above `pub fn name<`.
 fn doc_of(src: &str, name: &str) -> String {
-    let lines: Vec<&str> = src.lines().collect();
-    let at = lines
-        .iter()
-        .position(|l| l.starts_with(&format!("pub fn {name}<")))
-        .unwrap_or_else(|| panic!("no pub fn {name}"));
-    let mut start = at;
-    while start > 0 && lines[start - 1].starts_with("///") {
-        start -= 1;
-    }
-    lines[start..at].join("\n")
+    public_doc(src, &format!("pub fn {name}<"))
 }
 #[test]
 fn scoped_docs_state_type_units_and_f32_rule() {
     // Given every scoped public function, when its docs are read, then the computation type,
     // units and applicable f32 rule are explicit, and an f32 and an f64 example exist.
     let mut seen = 0;
-    for (module, src, names) in F1_MODULES {
+    for (module, src, names) in F1_MODULES.into_iter().chain(REMAINING_ALGORITHMS) {
+        if module == "hubble" {
+            assert_eq!(seen, 25);
+        }
         for name in names {
             let doc = doc_of(src, name);
             let here = format!("{module}::{name}");
@@ -228,16 +222,16 @@ fn scoped_docs_state_type_units_and_f32_rule() {
                 "{here}: no f32 rule"
             );
             assert!(doc.contains("Unit of the result: "), "{here}: no unit");
-            assert!(doc.contains("(70.0_f32,"), "{here}: no f32 example");
-            assert!(doc.contains("(70.0_f64,"), "{here}: no f64 example");
+            assert!(doc.contains("_f32"), "{here}: no f32 example");
+            assert!(doc.contains("_f64"), "{here}: no f64 example");
             assert!(
-                doc.matches("/// ```").count() >= 4,
+                doc.matches("/// ```").count() >= if seen < 25 { 4 } else { 2 },
                 "{here}: fewer than two examples"
             );
             seen += 1;
         }
     }
-    assert_eq!(seen, 25);
+    assert_eq!(seen, 31);
 }
 #[test]
 fn scope_docs_separate_exclusions_from_extensions() {
@@ -811,4 +805,99 @@ fn fresh_artifact_inputs_do_not_repeat_fixture_inputs() {
             assert!(common::num(r[8]) >= 16.0, "{r:?}");
         }
     }
+}
+
+/// Attached rustdoc, including docs separated from an item by attributes.
+fn public_doc(src: &str, declaration: &str) -> String {
+    let mut docs: Vec<_> = src
+        .lines()
+        .rev()
+        .skip_while(|line| !line.trim().starts_with(declaration))
+        .skip(1)
+        .map(str::trim)
+        .take_while(|line| line.starts_with("///") || line.starts_with("#["))
+        .filter(|line| line.starts_with("///"))
+        .collect();
+    docs.reverse();
+    docs.join("\n")
+}
+
+const REMAINING_ALGORITHMS: [(&str, &str, &[&str]); 2] = [
+    (
+        "hubble",
+        include_str!("../src/hubble.rs"),
+        &["e_function", "inv_e_function", "hubble_parameter"],
+    ),
+    (
+        "distance",
+        include_str!("../src/distance.rs"),
+        &[
+            "comoving_distance",
+            "luminosity_distance",
+            "angular_diameter_distance",
+        ],
+    ),
+];
+
+#[test]
+fn public_item_documentation_inventory() {
+    // Given shared public items, when inventoried, then units, precision and public-use
+    // examples are present. Doctests run the examples in both numeric types.
+    for (src, count) in [
+        (include_str!("../src/model.rs"), 17),
+        (include_str!("../src/constants.rs"), 16),
+        (include_str!("../src/float.rs"), 1),
+        (include_str!("../src/error.rs"), 1),
+    ] {
+        let declarations: Vec<_> = src
+            .lines()
+            .map(str::trim)
+            .filter(|l| {
+                [
+                    "pub fn ",
+                    "pub struct ",
+                    "pub enum ",
+                    "pub trait ",
+                    "pub const ",
+                ]
+                .iter()
+                .any(|prefix| l.starts_with(prefix))
+                    && !l.contains("Sealed")
+            })
+            .collect();
+        assert_eq!(declarations.len(), count);
+        for declaration in declarations {
+            let doc = public_doc(src, declaration);
+            if declaration.starts_with("pub const ") {
+                if declaration.contains("NONE:") {
+                    assert!(doc.contains("[`Radiation`]"));
+                } else {
+                    let name = declaration
+                        .split_whitespace()
+                        .nth(2)
+                        .unwrap()
+                        .trim_end_matches(':');
+                    let example = src.split("///").next().unwrap();
+                    assert!(example.contains(&format!("n({name})")), "{name}");
+                    assert!(
+                        example.contains("check::<f32>()") && example.contains("check::<f64>()")
+                    );
+                }
+            } else {
+                assert!(
+                    doc.contains("_f32") && doc.contains("_f64"),
+                    "{declaration}"
+                );
+                assert!(doc.contains("/// ```"), "{declaration}");
+                if declaration.starts_with("pub fn ") {
+                    assert!(
+                        doc.contains("Unit of the result:") && doc.contains("caller"),
+                        "{declaration}"
+                    );
+                }
+            }
+        }
+    }
+    let version = public_doc(include_str!("../src/lib.rs"), "pub const VERSION:");
+    assert!(version.contains("# Examples") && version.contains("assert_eq!"));
 }

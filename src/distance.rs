@@ -87,6 +87,11 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 ///   or the result is not a finite value of the type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
+/// # Precision
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening.
+/// Unit of the result: Mpc.
+///
 /// # Examples
 ///
 /// ```
@@ -95,6 +100,9 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let d = comoving_distance(&c, 3.0).unwrap();
 /// assert!((d - 2997.92458).abs() < 1e-11);
+/// let c = Cosmology::flat(100.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let d = comoving_distance(&c, 3.0).unwrap();
+/// assert!((d - 2997.92458).abs() < 1e-3);
 /// ```
 ///
 /// # See also
@@ -125,6 +133,11 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///   an integrand or result is not finite, or a closed model reaches or passes its antipode.
 /// - [`Error::NoConvergence`]: the integration reaches its bisection or interval limit.
 ///
+/// # Precision
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening.
+/// Unit of the result: Mpc.
+///
 /// # Examples
 ///
 /// ```
@@ -134,6 +147,10 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let dl = luminosity_distance(&c, 1.0).unwrap();
 /// let da = angular_diameter_distance(&c, 1.0).unwrap();
 /// assert!((dl - 4.0 * da).abs() < 1e-11 * dl);
+/// let c = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let dl = luminosity_distance(&c, 1.0).unwrap();
+/// let da = angular_diameter_distance(&c, 1.0).unwrap();
+/// assert!((dl - 4.0 * da).abs() < 1e-3 * dl);
 /// ```
 ///
 /// # See also
@@ -164,6 +181,11 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ///   an integrand or result is not finite, or a closed model reaches or passes its antipode.
 /// - [`Error::NoConvergence`]: the integration reaches its bisection or interval limit.
 ///
+/// # Precision
+/// The computation type is the caller's type `T`: `f32` gives `f32` precision,
+/// not `f64` accuracy, without widening.
+/// Unit of the result: Mpc.
+///
 /// # Examples
 ///
 /// ```
@@ -172,6 +194,9 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// let c = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let da = angular_diameter_distance(&c, 3.0).unwrap();
 /// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f64::EPSILON * da);
+/// let c = Cosmology::flat(100.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let da = angular_diameter_distance(&c, 3.0).unwrap();
+/// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f32::EPSILON * da);
 /// ```
 ///
 /// # See also

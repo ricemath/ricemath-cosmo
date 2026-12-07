@@ -95,6 +95,12 @@ pub use transverse::{
 pub use volume::{comoving_volume, differential_comoving_volume};
 
 /// The crate version, from `Cargo.toml`.
+/// A unitless string, independent of numeric type and precision.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::VERSION;
+/// assert_eq!(VERSION, env!("CARGO_PKG_VERSION"));
+/// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
