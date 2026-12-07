@@ -137,3 +137,108 @@ fn invalid_redshifts_and_origin() {
         Err(Error::InvalidInput { name: "ob0", .. })
     ));
 }
+fn tsv_rows(precision: &str) -> Vec<Vec<&'static str>> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .skip(3)
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|r| r[0] == precision)
+        .collect()
+}
+#[test]
+fn fresh_artifact_has_subnormal_and_adjacent_normal_inputs() {
+    for (p, min_normal) in [
+        ("f64", f64::MIN_POSITIVE),
+        ("f32", f32::MIN_POSITIVE as f64),
+    ] {
+        let zs: Vec<f64> = tsv_rows(p)
+            .iter()
+            .filter(|r| r[2] == "e_function")
+            .map(|r| common::num(r[3]))
+            .collect();
+        assert!(
+            zs.iter().any(|&z| z > 0.0 && z < min_normal),
+            "{p} subnormal"
+        );
+        assert!(
+            zs.iter().any(|&z| z >= min_normal && z < 1e-8),
+            "{p} adjacent"
+        );
+    }
+}
+#[test]
+fn fresh_artifact_rows_are_unique() {
+    for p in ["f64", "f32"] {
+        let mut seen = std::collections::HashSet::new();
+        for r in tsv_rows(p) {
+            assert!(
+                seen.insert((r[1], r[2], r[3], r[4], r[5])),
+                "duplicate {r:?}"
+            );
+        }
+    }
+}
+fn subnormal_boundary<T: Float>() {
+    let c = Cosmology::flat(
+        T::from_f64(70.0),
+        T::from_f64(0.3),
+        DarkEnergy::Lambda,
+        Radiation::NONE,
+    )
+    .unwrap();
+    let tiny = T::from_f64(if T::from_f64(1e-300).to_f64() == 0.0 {
+        1e-45
+    } else {
+        5e-324
+    });
+    assert!(tiny.to_f64() > 0.0);
+    // Positive subnormal: E(z) is exactly 1 and distances are finite and non-negative.
+    assert_eq!(e_function(&c, tiny).unwrap().to_f64(), 1.0);
+    assert!(comoving_distance(&c, tiny).unwrap().to_f64() >= 0.0);
+    // Negative subnormal is a typed error.
+    assert!(matches!(
+        e_function(&c, T::from_f64(-tiny.to_f64())),
+        Err(Error::InvalidInput { name: "z", .. })
+    ));
+}
+#[test]
+fn subnormal_f64() {
+    subnormal_boundary::<f64>();
+}
+#[test]
+fn subnormal_f32() {
+    subnormal_boundary::<f32>();
+}
+fn properties<T: Float>() {
+    let c = Cosmology::flat(
+        T::from_f64(70.0),
+        T::from_f64(0.3),
+        DarkEnergy::Lambda,
+        Radiation::NONE,
+    )
+    .unwrap();
+    let mut last = T::from_f64(0.0).to_f64();
+    for z in [0.01, 0.1, 0.5, 1.0, 3.0, 7.0] {
+        let z = T::from_f64(z);
+        let dc = comoving_distance(&c, z).unwrap().to_f64();
+        let dl = luminosity_distance(&c, z).unwrap().to_f64();
+        let da = angular_diameter_distance(&c, z).unwrap().to_f64();
+        let zz = z.to_f64();
+        let tol = 1e3 * common::eps::<T>();
+        assert!(dc > last, "comoving distance strictly increases");
+        last = dc;
+        assert!((dl - dc * (1.0 + zz)).abs() <= tol * dl, "D_L = (1+z) D_C");
+        assert!((da * (1.0 + zz) - dc).abs() <= tol * dc, "D_A = D_C/(1+z)");
+        let e = e_function(&c, z).unwrap().to_f64();
+        let ie = inv_e_function(&c, z).unwrap().to_f64();
+        assert!((e * ie - 1.0).abs() <= tol, "E * 1/E = 1");
+    }
+}
+#[test]
+fn properties_f64() {
+    properties::<f64>();
+}
+#[test]
+fn properties_f32() {
+    properties::<f32>();
+}
