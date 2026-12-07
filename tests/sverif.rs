@@ -149,7 +149,7 @@ fn tsv_rows(precision: &str) -> Vec<Vec<&'static str>> {
 fn fresh_artifact_has_subnormal_and_adjacent_normal_inputs() {
     for (p, min_normal) in [
         ("f64", f64::MIN_POSITIVE),
-        ("f32", f32::MIN_POSITIVE as f64),
+        ("f32", f64::from(f32::MIN_POSITIVE)),
     ] {
         let zs: Vec<f64> = tsv_rows(p)
             .iter()
