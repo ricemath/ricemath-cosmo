@@ -760,33 +760,209 @@ fn property_matrix_f32() {
     equivalent_forms::<f32>();
 }
 fn closed_antipode<T: Float>() {
-    let t = |v: f64| T::from_f64(v);
-    // Closed, matter-only-like: P stays positive, so the line of sight is valid while
-    // the transverse distance has a limit at sqrt(-ok0) chi = pi.
-    let c = Cosmology::new(t(70.0), t(2.0), t(0.0), DarkEnergy::Lambda, Radiation::NONE).unwrap();
-    assert!(c.ok0().to_f64() < 0.0);
+    // Closed antipode neighbors (closed_antipode inputs, sqrt(-ok0) chi = pi solved by O) and
+    // near-flat curvature pairs (D3.14): every value meets k eps scale against O, and both
+    // sides of the antipode are present (a value below it, NoValue above it).
+    let p = if T::from_f64(1e-300).to_f64() == 0.0 {
+        "f32"
+    } else {
+        "f64"
+    };
     let (mut seen_ok, mut seen_none) = (false, false);
-    for z in [0.1, 1.0, 10.0, 1e3, 1e6, 1e12] {
-        match transverse_comoving_distance(&c, t(z)) {
-            Ok(v) => {
-                assert!(v.to_f64().is_finite());
-                seen_ok = true;
-            }
-            Err(Error::NoValue { .. }) => seen_none = true,
-            Err(e) => panic!("{e}"),
+    for r in boundary_rows(p) {
+        if r[2] != "D3.13" && r[2] != "D3.14" {
+            continue;
+        }
+        match replay_boundary::<T>(&r) {
+            Outcome::Value => seen_ok |= r[2] == "D3.13",
+            Outcome::NoValue => seen_none = true,
+            Outcome::Inf => panic!("{r:?}"),
         }
     }
-    assert!(seen_ok);
-    let _ = seen_none;
-    // Curvature continuity (D3.14): tiny positive and negative ok0 match the flat result.
-    let flat = lcdm::<T>(DarkEnergy::Lambda);
-    let dflat = comoving_distance(&flat, t(1.0)).unwrap().to_f64();
-    for ode in [0.7 - 1e-3, 0.7 + 1e-3] {
-        let c =
-            Cosmology::new(t(70.0), t(0.3), t(ode), DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        let dm = transverse_comoving_distance(&c, t(1.0)).unwrap().to_f64();
-        assert!((dm - dflat).abs() <= 1e-2 * dflat);
+    assert!(seen_ok && seen_none, "{p}: antipode not bracketed");
+}
+// ---- F2-core fresh boundary neighbors (rows from tools/sverif/fresh_points.py) ----
+/// Boundary rows of one type: boundary, type, statement, model, function, z, z2, ob0,
+/// expected, scale, k.
+fn boundary_rows(precision: &str) -> Vec<Vec<&'static str>> {
+    include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|r| r[0] == "boundary" && r[1] == precision)
+        .collect()
+}
+/// The model column: kind,h0,om0,ode0,t_cmb0,n_eff,de,w0,wa.
+fn boundary_model<T: Float>(text: &str) -> Cosmology<T> {
+    let f: Vec<&str> = text.split(',').collect();
+    let v = |i: usize| T::from_f64(f[i].parse::<f64>().unwrap());
+    let de = match f[6] {
+        "lambda" => DarkEnergy::Lambda,
+        "w" => DarkEnergy::ConstantW { w: v(7) },
+        _ => DarkEnergy::W0Wa { w0: v(7), wa: v(8) },
+    };
+    let rad = Radiation::new(v(4), v(5));
+    if f[0] == "flat" {
+        Cosmology::flat(v(1), v(2), de, rad)
+    } else {
+        Cosmology::new(v(1), v(2), v(3), de, rad)
     }
+    .unwrap()
+}
+#[derive(Debug, PartialEq)]
+enum Outcome {
+    Value,
+    NoValue,
+    Inf,
+}
+/// Replay one boundary row: a value within k eps scale of O, the stated NoValue, or an
+/// infinite infallible result.
+fn replay_boundary<T: Float>(r: &[&str]) -> Outcome {
+    let c = boundary_model::<T>(r[3]);
+    let v = |i: usize| T::from_f64(common::num(r[i]));
+    let got = call(r[4], &c, v(5), v(6), v(7));
+    match r[8] {
+        "NoValue" => {
+            assert!(matches!(got, Err(Error::NoValue { .. })), "{r:?}: {got:?}");
+            Outcome::NoValue
+        }
+        "inf" => {
+            let y = got.unwrap().to_f64();
+            assert!(y.is_infinite() && y > 0.0, "{r:?}: {y}");
+            Outcome::Inf
+        }
+        o => {
+            let o = common::num(o);
+            let bound = common::num(r[10]) * common::eps::<T>() * common::num(r[9]);
+            let y = got.unwrap_or_else(|e| panic!("{r:?}: {e}")).to_f64();
+            assert!(
+                common::within((y - o).abs(), bound),
+                "{r:?}: actual {y:.17e}, bound {bound:e}"
+            );
+            Outcome::Value
+        }
+    }
+}
+#[test]
+fn boundary_artifact_has_neighbors_for_each_statement() {
+    // Given the regenerated artifact, each statement has rows in both types, with both a
+    // value and a typed outcome where the statement names an error.
+    for p in ["f64", "f32"] {
+        let rows = boundary_rows(p);
+        for s in [
+            "D3.8", "D3.9", "D3.10", "D3.11", "D3.12", "D3.13", "D3.14", "D3.15", "D3.16", "D3.18",
+            "D3.19", "D3.20",
+        ] {
+            let mine: Vec<_> = rows.iter().filter(|r| r[2] == s).collect();
+            assert!(mine.len() >= 2, "{p} {s}: no neighbors");
+            assert!(
+                mine.iter().any(|r| r[8] != "NoValue"),
+                "{p} {s}: no value row"
+            );
+            if ["D3.8", "D3.13", "D3.16", "D3.18", "D3.19", "D3.20"].contains(&s) {
+                assert!(
+                    mine.iter().any(|r| r[8] == "NoValue"),
+                    "{p} {s}: no NoValue row"
+                );
+            }
+        }
+        // D3.15: the switch point of abs(4 ok0 chi^2) = 4 on both curvature signs.
+        let models: std::collections::HashSet<_> = rows
+            .iter()
+            .filter(|r| r[2] == "D3.15")
+            .map(|r| r[3])
+            .collect();
+        assert_eq!(models.len(), 2, "{p}");
+    }
+    assert!(boundary_rows("f32").iter().any(|r| r[2] == "D3.24"));
+}
+fn boundary_replay<T: Float>(p: &str) {
+    let mut count = 0;
+    for r in boundary_rows(p) {
+        if r[2] != "D3.24" {
+            replay_boundary::<T>(&r);
+            count += 1;
+        }
+    }
+    assert!(count > 150, "{p}: {count}");
+}
+#[test]
+fn boundary_neighbors_meet_bounds_f64() {
+    boundary_replay::<f64>("f64");
+}
+#[test]
+fn boundary_neighbors_meet_bounds_f32() {
+    boundary_replay::<f32>("f32");
+}
+#[test]
+fn precision_extremes_f32_overflow_where_f64_succeeds() {
+    // D3.24: f32 overflow rows give the typed result (NoValue, or infinity for the infallible
+    // Hubble distance and time); the same inputs succeed in f64 above the f32 range.
+    let (mut overflow, mut values) = (0, 0);
+    for r in boundary_rows("f32").iter().filter(|r| r[2] == "D3.24") {
+        match replay_boundary::<f32>(r) {
+            Outcome::Value => values += 1,
+            _ => {
+                overflow += 1;
+                let c = boundary_model::<f64>(r[3]);
+                let y = call(r[4], &c, common::num(r[5]), 0.0, 0.0).unwrap();
+                assert!(y.is_finite() && y > f64::from(f32::MAX), "{r:?}: {y}");
+            }
+        }
+    }
+    assert!(overflow >= 3 && values >= 3, "{overflow} {values}");
+    // The f64 rows at the same h0 stay finite and match O.
+    for r in boundary_rows("f64").iter().filter(|r| r[2] == "D3.24") {
+        assert_eq!(replay_boundary::<f64>(r), Outcome::Value);
+    }
+}
+fn field_matrix<T: Float>(p: &str) {
+    // D3.1: signed smallest subnormal and adjacent normal for each constructor and extension
+    // field, other inputs valid; the expected outcome is the generated range classification.
+    let t = |v: f64| T::from_f64(v);
+    let rad = Radiation::new(t(2.7255), t(3.046));
+    let mut seen = std::collections::HashSet::new();
+    for r in include_str!("sverif/generated/fresh_points.tsv")
+        .lines()
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|r| r[0] == "field" && r[1] == p)
+    {
+        let x = t(common::num(r[3]));
+        assert_eq!(x.to_f64(), common::num(r[3]), "{r:?} not exact in {p}");
+        let (h0, om0, ode0) = (t(70.0), t(0.3), t(0.6));
+        let lambda = DarkEnergy::Lambda;
+        let got = match r[2] {
+            "h0" => Cosmology::new(x, om0, ode0, lambda, rad).map(|_| ()),
+            "om0" => Cosmology::new(h0, x, ode0, lambda, rad).map(|_| ()),
+            "ode0" => Cosmology::new(h0, om0, x, lambda, rad).map(|_| ()),
+            "t_cmb0" => {
+                Cosmology::new(h0, om0, ode0, lambda, Radiation::new(x, t(3.046))).map(|_| ())
+            }
+            "n_eff" => {
+                Cosmology::new(h0, om0, ode0, lambda, Radiation::new(t(2.7255), x)).map(|_| ())
+            }
+            "w" => Cosmology::new(h0, om0, ode0, DarkEnergy::ConstantW { w: x }, rad).map(|_| ()),
+            "w0" => Cosmology::new(h0, om0, ode0, DarkEnergy::W0Wa { w0: x, wa: t(0.1) }, rad)
+                .map(|_| ()),
+            "wa" => Cosmology::new(h0, om0, ode0, DarkEnergy::W0Wa { w0: t(-1.0), wa: x }, rad)
+                .map(|_| ()),
+            "ob0" => {
+                let c = Cosmology::flat(h0, om0, lambda, rad).unwrap();
+                sound_horizon(&c, x, t(1.0)).map(|v| assert!(v.to_f64() > 0.0))
+            }
+            other => panic!("unknown field {other}"),
+        };
+        match r[4].split_once(':') {
+            None => assert!(got.is_ok(), "{r:?}: {got:?}"),
+            Some((_, name)) => assert!(is_invalid(&got, name), "{r:?}: {got:?}"),
+        }
+        seen.insert(r[2]);
+    }
+    assert_eq!(seen.len(), 9, "{p}");
+}
+#[test]
+fn field_matrix_signed_subnormal_and_adjacent_normal() {
+    field_matrix::<f64>("f64");
+    field_matrix::<f32>("f32");
 }
 #[test]
 fn closed_antipode_f64() {
