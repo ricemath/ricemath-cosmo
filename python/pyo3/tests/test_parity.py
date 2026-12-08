@@ -2,10 +2,10 @@
 
 import inspect
 
-import pyrmcosmo
+import pyrmathcosmo
 import pytest
-from pyrmcosmo import _errors, _functions, _model
-from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
+from pyrmathcosmo import _errors, _functions, _model
+from pyrmathcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
 SHARED = ("LibraryNotFoundError", "__version__")
 
@@ -23,14 +23,14 @@ def parameters(item: object) -> list[str]:
 
 
 def test_import_uses_pyo3() -> None:
-    """Given the compiled module, when pyrmcosmo is imported, then its names are pyo3 names."""
-    assert pyrmcosmo.Cosmology is rp.Cosmology
-    assert pyrmcosmo.CosmoError is rp.CosmoError
-    assert pyrmcosmo.Cosmology.__module__ == "pyrmcosmo._native_pyo3"
-    assert pyrmcosmo.__version__ == rp.__version__
+    """Given the compiled module, when pyrmathcosmo is imported, then its names are pyo3 names."""
+    assert pyrmathcosmo.Cosmology is rp.Cosmology
+    assert pyrmathcosmo.CosmoError is rp.CosmoError
+    assert pyrmathcosmo.Cosmology.__module__ == "pyrmathcosmo._native_pyo3"
+    assert pyrmathcosmo.__version__ == rp.__version__
 
 
-@pytest.mark.parametrize("name", [n for n in vars(pyrmcosmo)["__all__"] if n not in SHARED])
+@pytest.mark.parametrize("name", [n for n in vars(pyrmathcosmo)["__all__"] if n not in SHARED])
 def test_same_signature(name: str) -> None:
     """Given a public ctypes name, when compared, then pyo3 has it with the same parameters."""
     assert hasattr(rp, name), name

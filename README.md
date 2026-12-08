@@ -162,9 +162,9 @@ A pure Go port of every function is in `go/` (package `cosmo`, standard library 
 
 ## Python
 
-The package `pyrmcosmo` in `python/` binds the C library with ctypes (standard library only).
+The package `pyrmathcosmo` in `python/` binds the C library with ctypes (standard library only).
 It has every function in f64 and f32, replayed bit for bit against the fixtures. It is not published.
-The PyPI package name is `pyrmcosmo` (platform wheels with the C library inside).
+The PyPI package name is `pyrmathcosmo` (platform wheels with the C library inside).
 See [docs/python.md](docs/python.md).
 
 ## Citations and licence

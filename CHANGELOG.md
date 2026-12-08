@@ -6,7 +6,7 @@
 
 - C library `capi/` (static and shared library, header `capi/include/ricemath_cosmo.h`, every function in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/cosmo`, private, not published); every fixture row replays under Node with the bits of the native build.
-- Python `pyrmcosmo` wheel is built with maturin and uses the pyo3 module `pyrmcosmo._native_pyo3` (abi3, Python 3.11+); the ctypes layer remains as fallback for a self-built C library.
+- Python `pyrmathcosmo` wheel is built with maturin and uses the pyo3 module `pyrmathcosmo._native_pyo3` (abi3, Python 3.11+); the ctypes layer remains as fallback for a self-built C library.
 
 ## 0.1.0 (not yet published)
 

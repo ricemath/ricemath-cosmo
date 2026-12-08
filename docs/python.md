@@ -3,23 +3,23 @@
 ## Status
 
 Parts 1 to 4 of the Python binding are done: the package, every function, the replay of the fixtures
-and the thread test, this document and its example. The package imports as `pyrmcosmo` and is built
-as platform wheels `pyrmcosmo` with the C library inside (owner decision 2026-12-07); it is not
+and the thread test, this document and its example. The package imports as `pyrmathcosmo` and is built
+as platform wheels `pyrmathcosmo` with the C library inside (owner decision 2026-12-07); it is not
 published yet. The pyo3 package is also done: the compiled API, typed errors, buffer batches,
 fixture replay, wheel checks and overhead benchmark. Neither package is published.
 
 ## Install
 
 ```sh
-pip install pyrmcosmo
+pip install pyrmathcosmo
 ```
 
 ```python
-import pyrmcosmo
+import pyrmathcosmo
 ```
 
 The wheel uses the compiled module: it is an abi3 wheel for Python 3.11 and newer, built with
-maturin from `python/pyproject.toml`, and `import pyrmcosmo` loads `pyrmcosmo._native_pyo3` (the pyo3
+maturin from `python/pyproject.toml`, and `import pyrmathcosmo` loads `pyrmathcosmo._native_pyo3` (the pyo3
 package of `python/pyo3/`) with the same names, parameters, error classes and messages as the
 ctypes layer. The ctypes layer remains in the package for a self-built C library: a checkout
 without the compiled module, or with `RICEMATH_COSMO_LIB` set to the C library, uses it. To build
@@ -129,7 +129,7 @@ has the same bits as the Rust core, and each error has the same kind and input n
 
 ## pyo3 package
 
-The compiled package lives in `python/pyo3/` and imports as `pyrmcosmo._native_pyo3`.
+The compiled package lives in `python/pyo3/` and imports as `pyrmathcosmo._native_pyo3`.
 It has its own `Cargo.lock` and is not in the Rust workspace. Build it with:
 
 ```sh

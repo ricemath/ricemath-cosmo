@@ -6,19 +6,19 @@ use ricemath_cosmo::{Cosmology as Core, DarkEnergy, Radiation};
 use crate::errors::to_py;
 
 /// A cosmological constant.
-#[pyclass(frozen, eq, from_py_object, module = "pyrmcosmo._native_pyo3")]
+#[pyclass(frozen, eq, from_py_object, module = "pyrmathcosmo._native_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Lambda;
 
 /// Dark energy with a constant equation of state.
-#[pyclass(frozen, eq, get_all, from_py_object, module = "pyrmcosmo._native_pyo3")]
+#[pyclass(frozen, eq, get_all, from_py_object, module = "pyrmathcosmo._native_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct ConstantW {
     w: f64,
 }
 
 /// Dark energy with `w(a) = w0 + wa (1 - a)`.
-#[pyclass(frozen, eq, get_all, from_py_object, module = "pyrmcosmo._native_pyo3")]
+#[pyclass(frozen, eq, get_all, from_py_object, module = "pyrmathcosmo._native_pyo3")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct W0Wa {
     w0: f64,
@@ -104,7 +104,7 @@ impl Spec {
 }
 
 /// A checked model: it keeps its inputs and the f64 build.
-#[pyclass(frozen, module = "pyrmcosmo._native_pyo3")]
+#[pyclass(frozen, module = "pyrmathcosmo._native_pyo3")]
 #[derive(Debug)]
 pub(crate) struct Cosmology {
     spec: Spec,
@@ -174,7 +174,7 @@ impl Cosmology {
 macro_rules! values {
     ($($name:ident),*) => {
         /// Checked model values, with dimensionless densities and h0 in km/s/Mpc.
-        #[pyclass(frozen, eq, get_all, module = "pyrmcosmo._native_pyo3")]
+        #[pyclass(frozen, eq, get_all, module = "pyrmathcosmo._native_pyo3")]
         #[derive(Debug, PartialEq)]
         pub(crate) struct ModelValues { $( $name: f64, )* flat: bool }
         impl ModelValues {
