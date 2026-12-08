@@ -17,17 +17,18 @@ def test_wheel() -> None:
     with zipfile.ZipFile(wheels[0]) as wheel:
         names = wheel.namelist()
         assert any(
-            Path(name).name.startswith("ricemath_cosmo_pyo3.") and name.endswith((".so", ".pyd"))
+            name.startswith("pyrmcosmo/_native_pyo3.") and name.endswith((".so", ".pyd"))
             for name in names
         )
-        stub = "ricemath_cosmo_pyo3/__init__.pyi"
+        stub = "pyrmcosmo/_native_pyo3.pyi"
         assert stub in names
-        assert wheel.read(stub) == (ROOT / "python/pyo3/ricemath_cosmo_pyo3.pyi").read_bytes()
-        assert "ricemath_cosmo_pyo3/py.typed" in names
+        assert wheel.read(stub) == (ROOT / "python/pyrmcosmo/_native_pyo3.pyi").read_bytes()
+        assert "pyrmcosmo/py.typed" in names
         (metadata_name,) = (name for name in names if name.endswith(".dist-info/METADATA"))
         metadata = Parser().parsestr(wheel.read(metadata_name).decode())
         assert metadata["Version"] == manifest["package"]["version"]
-        assert metadata["Name"] == "ricemath-cosmo-pyo3"
+        assert "pyrmcosmo/_functions.py" in names
+        assert metadata["Name"] == "pyrmcosmo"
         (wheel_name,) = (name for name in names if name.endswith(".dist-info/WHEEL"))
         tags = Parser().parsestr(wheel.read(wheel_name).decode()).get_all("Tag")
         assert tags

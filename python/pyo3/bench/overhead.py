@@ -9,8 +9,8 @@ from collections.abc import Callable
 from functools import partial
 from statistics import median
 
-import ricemath_cosmo as rc
-import ricemath_cosmo_pyo3 as rp
+import pyrmcosmo as rc
+from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
 
 def nanoseconds(call: Callable[[], object], number: int, lanes: int = 1) -> float:

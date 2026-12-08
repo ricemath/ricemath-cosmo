@@ -8,7 +8,7 @@ publish = false
 description = "Compiled Python package of ricemath-cosmo built with pyo3."
 
 [lib]
-name = "ricemath_cosmo_pyo3"
+name = "_native_pyo3"
 crate-type = ["cdylib"]
 
 [dependencies]

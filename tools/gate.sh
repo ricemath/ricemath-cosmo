@@ -133,6 +133,63 @@ if __name__ == "__main__":
     sys.exit(main())
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+ALLOWED = (
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+)
+FOLDERS = ("src/", "tests/", "examples/")
+# Paths outside the include list of Cargo.toml that a test or the build reads; empty for none.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    print(f"gate: ERROR: crates.io package: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def main():
+    r = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if r.returncode != 0:
+        fail(f"cargo package --list failed (exit {r.returncode}): {r.stderr.strip()}")
+    paths = [p for p in r.stdout.splitlines() if p.strip()]
+    for p in paths:
+        if p not in ALLOWED and not p.startswith(FOLDERS) and p not in EXTRA:
+            fail(f"path not allowed in the package: {p}")
+    for p in REQUIRED:
+        if p not in paths:
+            fail(f"required path missing from the package: {p}")
+    fd, name = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(fd)
+    try:
+        with tarfile.open(name, "w:gz") as tar:
+            for p in paths:
+                if Path(p).is_file():
+                    tar.add(p)
+        size = os.path.getsize(name)
+    finally:
+        os.remove(name)
+    if size > LIMIT:
+        fail(f"archive is {size} bytes, more than {LIMIT}")
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+
+
+main()
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -205,6 +262,12 @@ cargo build --offline --locked $J -p ricemath-cosmo --features simd --lib --no-d
 step "SIMD: aarch64 batch tests under qemu-user"
 QEMU=$(command -v qemu-aarch64-static || command -v qemu-aarch64)
 CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU -L /usr/aarch64-linux-gnu" cargo test --offline --locked $J -p ricemath-cosmo --features simd --target aarch64-unknown-linux-gnu --lib --test batch --test batch_kernels
+
+step "riscv64gc: crate tests under qemu-user, release build"
+# Release build on purpose: the debug build of the fixture replays under qemu-user is too slow for the
+# time limit of a cross run. The other targets keep their own profile.
+QEMU_RV=$(command -v qemu-riscv64-static || command -v qemu-riscv64)
+CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER=riscv64-linux-gnu-gcc CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_RV -L /usr/riscv64-linux-gnu" cargo test --offline --locked $J --release -p ricemath-cosmo --target riscv64gc-unknown-linux-gnu
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-cosmo-capi
@@ -298,6 +361,46 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/python/fixture_results.tsv
 RICEMATH_COSMO_TRANSCRIPT=target/python/fixture_results.tsv PYTHONPATH=python python3 -m pytest -q python/tests
 
+step "Python: wheel build (maturin, pyo3 module inside), install and replay"
+ROOT=$PWD
+wheel_dir=target/wheels
+wheel_venv=target/wheel-venv
+wheel_run=target/wheel-run
+[ ! -d target/wheels ] || rm -r target/wheels
+(cd python && CARGO_TARGET_DIR="$ROOT/target/pyo3" maturin build --offline --locked --release -i python3 -o "$ROOT/$wheel_dir")
+shopt -s nullglob
+wheels=("$wheel_dir"/*.whl)
+shopt -u nullglob
+[ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir, found ${#wheels[@]}"
+wheel_file=${wheels[0]}
+case "$(basename "$wheel_file")" in
+  pyrmcosmo-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "unexpected wheel name: $wheel_file" ;;
+esac
+python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmcosmo/_native_pyo3"
+python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_functions\.py' || fail "the wheel holds no ctypes layer"
+python3 -m venv --clear --system-site-packages "$wheel_venv"
+"$wheel_venv/bin/python" -m pip install -q --no-deps --no-index "$wheel_file"
+mkdir -p "$wheel_run"
+(
+  cd "$wheel_run"
+  unset RICEMATH_COSMO_LIB PYTHONPATH
+  installed=$("$ROOT/$wheel_venv/bin/python" -c 'import pyrmcosmo; assert pyrmcosmo.Cosmology.__module__ == "pyrmcosmo._native_pyo3"; print(pyrmcosmo._native_pyo3.__file__)')
+  case "$installed" in
+    "$ROOT/$wheel_venv"/*) ;;
+    *) fail "pyrmcosmo._native_pyo3 was imported from $installed, not from the wheel" ;;
+  esac
+  RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
+    "$ROOT/$wheel_venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$ROOT/$wheel_run" \
+    "$ROOT/python/pyo3/tests/test_replay.py"
+  RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" PYTHONDONTWRITEBYTECODE=1 \
+    "$ROOT/$wheel_venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$ROOT/$wheel_run" \
+    "$ROOT/python/pyo3/tests/test_parity.py"
+)
+# The ctypes layer of the source tree (no compiled module) still replays with RICEMATH_COSMO_LIB set.
+RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" \
+  PYTHONPATH="$ROOT/python" PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pms=$(find perl -type f -name '*.pm' | sort)
 
@@ -331,9 +434,9 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml
 rm -rf target/pyo3/wheels target/pyo3/site
-maturin build --offline --locked --release -m python/pyo3/Cargo.toml -i python3 -o target/pyo3/wheels
+(cd python && maturin build --offline --locked --release -i python3 -o "$CARGO_TARGET_DIR/wheels")
 python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
-PYTHONPATH="$PWD/target/pyo3/site:$PWD/python" PYTHONDONTWRITEBYTECODE=1 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+PYTHONPATH="$PWD/target/pyo3/site" PYTHONDONTWRITEBYTECODE=1 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 unset CARGO_TARGET_DIR
 echo "pyo3 step seconds: $((SECONDS - pyo3_started))"
 

@@ -1,7 +1,24 @@
-/* Included by harness.c so the unchanged gate compiles the replay too. */
+/* Included by harness.c so the unchanged gate compiles the replay too. It also compiles alone. */
+#ifndef RICEMATH_XLL_TEST_REPLAY_C
+#define RICEMATH_XLL_TEST_REPLAY_C
+#include "xll_abi.h"
+#include "ricemath_cosmo.h"
+#include <stddef.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <inttypes.h>
 #include <errno.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#ifndef TYPES_C
+#define TYPES_C L"QQ$"
+#define TYPES_CZ L"QQB$"
+#define TYPES_CZZ L"QQBB$"
+#endif
+/* The harness calls the entry points below; a lone compile of this file does not. */
+#define XLL_TEST_ENTRY __attribute__((unused))
 
 enum Shape { C, CZ, CZZ };
 typedef int32_t (*CoreC)(const rm_cosmo_params *, double *, rm_cosmo_error_detail *);
@@ -95,7 +112,7 @@ static int parse_end(const char *line, unsigned long *count)
     *count = strtoul(line + 4, &end, 10);
     return errno == 0 && end != line + 4 && (*end == '\n' || *end == '\0');
 }
-static int replay(HMODULE dll, const char *path)
+XLL_TEST_ENTRY static int replay(HMODULE dll, const char *path)
 {
     FILE *file = fopen(path, "r");
     if (file == NULL) { fprintf(stderr, "Missing results file: %s\n", path); return 1; }
@@ -126,7 +143,7 @@ static int replay(HMODULE dll, const char *path)
     printf("XLL replay: %u rows, %u unregistered, %u f32, %u differences\n", replayed, skipped, other, differences);
     return bad || differences != 0;
 }
-static int check_coverage(const char *fixtures)
+XLL_TEST_ENTRY static int check_coverage(const char *fixtures)
 {
     char path[4096];
     if (snprintf(path, sizeof path, "%s/../../capi/include/ricemath_cosmo.h", fixtures) >= (int)sizeof path) { return 1; }
@@ -145,3 +162,4 @@ static int check_coverage(const char *fixtures)
     (void)fclose(file);
     return missing != 0 || bad;
 }
+#endif

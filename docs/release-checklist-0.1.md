@@ -117,3 +117,32 @@ The following points from PLAN.md's "Not measured or not done in the seed" remai
 The seed's missing implementations and unmet stub tolerances are resolved: all specs are implemented,
 and the gate replays crate code against the fixtures. The float mirror still uses host C math while
 the crate uses libm; the passing fixture checks validate the existing bounds for the measured cases.
+
+## crates.io package
+
+- Gate step `crates.io package: file list and size`, output on this work tree:
+  `crates.io package: 95 files, archive 587824 bytes`.
+- Extra paths of the `include` list: none (`EXTRA` in the gate step is empty).
+- Left out of the package by `"!/tests/<file>.rs"` entries at the end of `include` (owner decision
+  2026-12-07: the package holds the crate and the tests of its functions, not the tests of the
+  repository). Each file is a test of the repository and reads paths outside the package:
+  - `tests/benchmarks_doc.rs`: reads `docs/benchmarks.md` and `benches/batch.rs`
+  - `tests/doc_examples.rs`: reads `docs/guide/`
+  - `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py`
+  - `tests/generated_table.rs`: reads `tools/oracle/gen_fixtures.py`
+  - `tests/lint_standard.rs`: runs `tools/lint/check_lints.py`
+  - `tests/oracle_density.rs`: reads `tools/oracle/README.md` and `tools/oracle/gen_fixtures.py`
+  - `tests/sverif.rs`: reads `spec/*.yaml` and `PLAN.md`
+  - `tests/validation_pages.rs`: reads `spec/`, `docs/validation/` and `docs/validation-report.json`
+- Trusted publishing, owner steps after the first publish by hand:
+  1. crates.io: crate `ricemath-cosmo`, Settings, Trusted Publishing: add repository
+     `ricemath/ricemath-cosmo-rust`, workflow `release.yml`, environment `crates-io`.
+  2. GitHub: repository settings, Environments: add `crates-io` with required reviewers.
+  3. Later versions: set the version in `Cargo.toml`, push the tag `v<version>`; the workflow
+     `.github/workflows/release.yml` publishes only when that version is not on crates.io.
+- Proof, run once on 2026-12-07 (not a gate step):
+  - `cargo package --allow-dirty --offline`, last line:
+    ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.10s`` (pass).
+  - `cargo test --offline` in a copy of `package/ricemath-cosmo-0.1.0/` in a temporary folder
+    outside the repository (removed after the run), exit 0, last line:
+    `all doctests ran in 1.45s; merged doctests compilation took 1.35s` (pass).

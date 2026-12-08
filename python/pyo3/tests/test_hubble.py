@@ -6,9 +6,9 @@ from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
+import pyrmcosmo as rc
 import pytest
-import ricemath_cosmo as rc
-import ricemath_cosmo_pyo3 as rp
+from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
 FUNCTIONS = (
     "e_function",

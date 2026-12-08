@@ -13,6 +13,10 @@ import tokenize
 import tomllib
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 SKIP = {"target", ".git", "node_modules", ".codegraph", "__pycache__"}
@@ -71,19 +75,27 @@ allow-panic-in-tests = true
 allow-indexing-slicing-in-tests = true
 allow-print-in-tests = true
 """,
-    "tools/lint/ruff.toml": """line-length = 100
-
-[lint]
-select = ["ALL"]
-ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]
-""",
-    "tools/lint/clang-tidy.yaml": """Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'
-WarningsAsErrors: '*'
-HeaderFilterRegex: 'capi/'
-CheckOptions:
-  readability-function-cognitive-complexity.Threshold: 20
-  readability-function-size.LineThreshold: 80
-""",
+    "tools/lint/ruff.toml": (
+        "line-length = 100\n"
+        "\n"
+        "[lint]\n"
+        'select = ["ALL"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004",'
+        ' "CPY001", "INP001", "S101", "T201"]\n'
+    ),
+    "tools/lint/clang-tidy.yaml": (
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,"
+        "readability-*,-bugprone-easily-swappable-parameters,"
+        "-readability-identifier-length,-readability-magic-numbers,"
+        "-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,"
+        "-cert-err33-c,"
+        "-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "WarningsAsErrors: '*'\n"
+        "HeaderFilterRegex: 'capi/'\n"
+        "CheckOptions:\n"
+        "  readability-function-cognitive-complexity.Threshold: 20\n"
+        "  readability-function-size.LineThreshold: 80\n"
+    ),
 }
 OPTIONS = {
     "strict": True,
@@ -104,7 +116,7 @@ OPTIONS = {
 }
 
 
-def files(root: Path):
+def files(root: Path) -> Iterator[Path]:
     """Yield repository files without build, version-control or dependency trees."""
     for child in sorted(root.iterdir()):
         if child.name in SKIP or child.is_symlink():
@@ -132,45 +144,81 @@ def lints_ok(relative: str, lints: object) -> bool:
     return lints == {"workspace": True}
 
 
-def check(root: Path, quiet: bool = False) -> bool:
-    """Report every detected standard violation; return whether the tree passes."""
-    faults = []
+RUST_TOKENS = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
+SOURCE_SUFFIXES = {
+    ".rs",
+    ".c",
+    ".h",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".hpp",
+    ".hxx",
+    ".js",
+    ".mjs",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".go",
+    ".sh",
+}
 
-    def fault(path, message):
-        faults.append((str(path), message))
 
-    def read(path):
+class Report:
+    """Read files of one tree and collect the faults found in them."""
+
+    def __init__(self, root: Path) -> None:
+        """Start an empty report for the tree at root."""
+        self.root = root
+        self.faults: list[tuple[str, str]] = []
+
+    def fault(self, path: str | Path, message: str) -> None:
+        """Record one fault."""
+        self.faults.append((str(path), message))
+
+    def read(self, path: str) -> str:
+        """Return the text of a file, or an empty text and a fault."""
         try:
-            return (root / path).read_text(encoding="utf-8")
+            return (self.root / path).read_text(encoding="utf-8")
         except OSError as error:
-            fault(path, str(error))
+            self.fault(path, str(error))
             return ""
 
-    def toml(path):
+    def toml(self, path: str) -> dict:
+        """Return the parsed TOML of a file, or an empty table and a fault."""
         try:
-            return tomllib.loads(read(path))
+            return tomllib.loads(self.read(path))
         except tomllib.TOMLDecodeError as error:
-            fault(path, str(error))
+            self.fault(path, str(error))
             return {}
 
-    manifest = toml("Cargo.toml")
+
+def check_manifests(report: Report) -> dict:
+    """Check the lint tables of every manifest; return the root manifest."""
+    manifest = report.toml("Cargo.toml")
     tables = manifest.get("workspace", {}).get("lints", {})
     if (
         tables != {"rust": RUST, "clippy": CLIPPY}
         or list(tables.get("rust", {})) != list(RUST)
         or list(tables.get("clippy", {})) != list(CLIPPY)
     ):
-        fault("Cargo.toml", "workspace lint tables differ from standard v1")
-    for path in files(root):
+        report.fault("Cargo.toml", "workspace lint tables differ from standard v1")
+    for path in files(report.root):
         if path.name == "Cargo.toml":
-            relative = path.relative_to(root).as_posix()
-            if not lints_ok(relative, toml(relative).get("lints")):
-                fault(relative, "expected the standard v1 lint tables")
+            relative = path.relative_to(report.root).as_posix()
+            if not lints_ok(relative, report.toml(relative).get("lints")):
+                report.fault(relative, "expected the standard v1 lint tables")
+    return manifest
+
+
+def check_unsafe_policy(report: Report) -> None:
+    """Check the conditional unsafe policy and the opt-in SIMD module of src/lib.rs."""
+    root = report.root
     # Keep feature names in strings, but discard comments before checking policy.
     core_source = re.sub(
         r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/',
         lambda match: match[0] if match[0].startswith('"') else " ",
-        read("src/lib.rs"),
+        report.read("src/lib.rs"),
         flags=re.DOTALL,
     )
     compact = re.sub(r"\s+", "", core_source)
@@ -179,9 +227,7 @@ def check(root: Path, quiet: bool = False) -> bool:
         for path in (root / "src").rglob("*.rs")
         for _ in re.findall(r"expect\s*\(\s*unsafe_code\b", path.read_text(encoding="utf-8"))
     ]
-    on_simd = re.search(
-        r"(?P<attributes>(?:#\[[^\]]*\]\s*)+)mod\s+simd\s*;", core_source
-    )
+    on_simd = re.search(r"(?P<attributes>(?:#\[[^\]]*\]\s*)+)mod\s+simd\s*;", core_source)
     if not (
         '#![cfg_attr(not(feature="simd"),forbid(unsafe_code))]' in compact
         and '#![cfg_attr(feature="simd",deny(unsafe_code))]' in compact
@@ -190,157 +236,181 @@ def check(root: Path, quiet: bool = False) -> bool:
         and '#[cfg(feature="simd")]' in re.sub(r"\s+", "", on_simd["attributes"])
         and re.search(r"expect\s*\(\s*unsafe_code\b", on_simd["attributes"])
     ):
-        fault("src/lib.rs", "expected conditional unsafe policy and opt-in SIMD module")
+        report.fault("src/lib.rs", "expected conditional unsafe policy and opt-in SIMD module")
+
+
+def check_configs(report: Report, manifest: dict) -> None:
+    """Check the features and the fixed configuration files."""
     features = manifest.get("features", {})
     if features.get("default") != ["std"] or features.get("simd") != []:
-        fault("Cargo.toml", 'expected simd = [] and default = ["std"]')
+        report.fault("Cargo.toml", 'expected simd = [] and default = ["std"]')
     for path, expected in TEXTS.items():
-        if normalized(read(path)) != normalized(expected):
-            fault(path, "configuration differs from standard v1")
+        if normalized(report.read(path)) != normalized(expected):
+            report.fault(path, "configuration differs from standard v1")
     try:
-        config = json.loads(read("tools/lint/tsconfig.lint.json"))
+        config = json.loads(report.read("tools/lint/tsconfig.lint.json"))
         if config.get("compilerOptions") != OPTIONS or config.get("include") != [
             "../../wasm/js/*.js",
             "../../wasm/js/*.d.ts",
         ]:
-            fault("tools/lint/tsconfig.lint.json", "configuration differs from standard v1")
+            report.fault("tools/lint/tsconfig.lint.json", "configuration differs from standard v1")
     except json.JSONDecodeError as error:
-        fault("tools/lint/tsconfig.lint.json", str(error))
+        report.fault("tools/lint/tsconfig.lint.json", str(error))
 
-    counts = Counter()
-    # Strip comments before examining Rust attributes, preserving quoted literals.
-    rust_tokens = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/', re.DOTALL)
-    for path in files(root):
-        relative = path.relative_to(root).as_posix()
-        if path.suffix == ".rs":
-            source = rust_tokens.sub(
-                lambda match: '""' if match[0].startswith('"') else " ",
-                path.read_text(encoding="utf-8"),
+
+def count_rust_expects(report: Report, path: Path, relative: str) -> int:
+    """Count the lints named in the expect attributes of a Rust file; fault each allow."""
+    source = RUST_TOKENS.sub(
+        lambda match: '""' if match[0].startswith('"') else " ",
+        path.read_text(encoding="utf-8"),
+    )
+    count = 0
+    for attribute in re.finditer(r"#!?\s*\[(.*?)\]", source, re.DOTALL):
+        body = attribute[1]
+        if re.search(r"\ballow\s*\(", body):
+            report.fault(relative, "allow attribute is forbidden")
+        for expectation in re.finditer(r"\bexpect\s*\((.*?)\)", body, re.DOTALL):
+            before, separator, _ = expectation[1].partition("reason")
+            if not separator or not re.search(r'\breason\s*=\s*"', expectation[1]):
+                report.fault(relative, "expect attribute needs a literal reason")
+            count += len([name for name in before.split(",") if name.strip()])
+    return count
+
+
+def comments_of(report: Report, path: Path, relative: str) -> str:
+    """Return the text in which suppression comments of a file are searched."""
+    if path.suffix == ".py":
+        try:
+            return "\n".join(
+                token.string
+                for token in tokenize.generate_tokens(
+                    io.StringIO(path.read_text(encoding="utf-8")).readline
+                )
+                if token.type == tokenize.COMMENT
             )
-            for attribute in re.finditer(r"#!?\s*\[(.*?)\]", source, re.DOTALL):
-                body = attribute[1]
-                if re.search(r"\ballow\s*\(", body):
-                    fault(relative, "allow attribute is forbidden")
-                for expectation in re.finditer(r"\bexpect\s*\((.*?)\)", body, re.DOTALL):
-                    before, separator, _ = expectation[1].partition("reason")
-                    if not separator or not re.search(r'\breason\s*=\s*"', expectation[1]):
-                        fault(relative, "expect attribute needs a literal reason")
-                    counts[relative] += len([name for name in before.split(",") if name.strip()])
+        except (tokenize.TokenError, IndentationError) as error:
+            report.fault(relative, f"invalid Python source: {error}")
+            return ""
+    if path.suffix in SOURCE_SUFFIXES:
+        try:
+            return path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            return ""
+    return ""
+
+
+def count_exceptions(report: Report) -> Counter:
+    """Count the recorded lint exceptions of each file."""
+    counts: Counter = Counter()
+    for path in files(report.root):
+        relative = path.relative_to(report.root).as_posix()
+        if path.suffix == ".rs":
+            counts[relative] += count_rust_expects(report, path, relative)
         if path.suffix == ".py" and re.search(
             r"#\s*noqa\b", path.read_text(encoding="utf-8"), re.IGNORECASE
         ):
-            fault(relative, "noqa is forbidden")
-        if path.suffix == ".py":
-            try:
-                comments = "\n".join(
-                    token.string
-                    for token in tokenize.generate_tokens(
-                        io.StringIO(path.read_text(encoding="utf-8")).readline
-                    )
-                    if token.type == tokenize.COMMENT
-                )
-            except (tokenize.TokenError, IndentationError) as error:
-                fault(relative, f"invalid Python source: {error}")
-                comments = ""
-        elif path.suffix in {
-            ".rs",
-            ".c",
-            ".h",
-            ".cc",
-            ".cpp",
-            ".cxx",
-            ".hpp",
-            ".hxx",
-            ".js",
-            ".mjs",
-            ".jsx",
-            ".ts",
-            ".tsx",
-            ".go",
-            ".sh",
-        }:
-            try:
-                comments = path.read_text(encoding="utf-8")
-            except UnicodeDecodeError:
-                comments = ""
-        else:
-            comments = ""
+            report.fault(relative, "noqa is forbidden")
+        comments = comments_of(report, path, relative)
         counts[relative] += len(
             re.findall(r"\bNOLINT(?:NEXTLINE)?\b|\bcppcheck-suppress\b|//\s*nolint:", comments)
         )
         if not counts[relative]:
             del counts[relative]
-    baseline = {}
-    for line in read("tools/lint/baseline.txt").splitlines():
+    return counts
+
+
+def baseline_entry(line: str) -> tuple[str, int] | None:
+    """Return the path and count of a baseline line, or None when it is malformed."""
+    parts = line.split()
+    if len(parts) != 2:
+        return None
+    try:
+        return parts[0], int(parts[1])
+    except ValueError:
+        return None
+
+
+def check_baseline(report: Report, counts: Counter) -> None:
+    """Compare the exception counts with tools/lint/baseline.txt."""
+    baseline: dict[str, int] = {}
+    for line in report.read("tools/lint/baseline.txt").splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        try:
-            path, number = line.split()
-            count = int(number)
-            if count <= 0 or path in baseline:
-                raise ValueError("duplicate path or nonpositive count")
-            baseline[path] = count
-        except ValueError:
-            fault("tools/lint/baseline.txt", f"invalid baseline line: {line}")
+        entry = baseline_entry(line)
+        if entry is None or entry[1] <= 0 or entry[0] in baseline:
+            report.fault("tools/lint/baseline.txt", f"invalid baseline line: {line}")
+            continue
+        baseline[entry[0]] = entry[1]
     for path in sorted(counts.keys() | baseline.keys()):
         if counts.get(path, 0) != baseline.get(path, 0):
-            fault(
+            report.fault(
                 path,
                 f"exceptions {counts.get(path, 0)} differ from baseline {baseline.get(path, 0)}",
             )
 
-    ruff_baseline = toml("tools/lint/ruff-baseline.toml")
+
+def check_ruff_baseline(report: Report) -> None:
+    """Compare the ruff findings of tools and tests with tools/lint/ruff-baseline.toml."""
+    root = report.root
+    ruff_baseline = report.toml("tools/lint/ruff-baseline.toml")
     if (
         set(ruff_baseline) != {"extend", "lint"}
         or ruff_baseline.get("extend") != "ruff.toml"
         or set(ruff_baseline.get("lint", {})) != {"extend-per-file-ignores"}
     ):
-        fault(
+        report.fault(
             "tools/lint/ruff-baseline.toml", "expected only extend and lint.extend-per-file-ignores"
         )
     ignored = ruff_baseline.get("lint", {}).get("extend-per-file-ignores", {})
     expected_pairs = {(path, code) for path, codes in ignored.items() for code in codes}
-    if shutil.which("ruff"):
-        python = [
-            str(path.relative_to(root))
-            for path in files(root)
-            if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
-        ]
-        result = subprocess.run(
-            [
-                "ruff",
-                "check",
-                "--config",
-                "tools/lint/ruff.toml",
-                "--output-format",
-                "json",
-                *python,
-            ],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
+    ruff = shutil.which("ruff")
+    if not ruff:
+        return
+    python = [
+        str(path.relative_to(root))
+        for path in files(root)
+        if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
+    ]
+    result = subprocess.run(
+        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *python],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode not in {0, 1}:
+        report.fault("tools/lint/ruff-baseline.toml", f"ruff failed: {result.stderr}")
+        return
+    try:
+        pairs = {
+            (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
+            for item in json.loads(result.stdout)
+        }
+    except (ValueError, KeyError, TypeError) as error:
+        report.fault("tools/lint/ruff-baseline.toml", f"ruff failed: {error}")
+        return
+    if pairs != expected_pairs:
+        report.fault(
+            "tools/lint/ruff-baseline.toml",
+            f"ruff pairs differ: {sorted(pairs ^ expected_pairs)}",
         )
-        try:
-            if result.returncode not in {0, 1}:
-                raise ValueError(result.stderr)
-            pairs = {
-                (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-                for item in json.loads(result.stdout)
-            }
-            if pairs != expected_pairs:
-                fault(
-                    "tools/lint/ruff-baseline.toml",
-                    f"ruff pairs differ: {sorted(pairs ^ expected_pairs)}",
-                )
-        except (ValueError, KeyError, TypeError) as error:
-            fault("tools/lint/ruff-baseline.toml", f"ruff failed: {error}")
+
+
+def check(root: Path, *, quiet: bool = False) -> bool:
+    """Report every detected standard violation; return whether the tree passes."""
+    report = Report(root)
+    manifest = check_manifests(report)
+    check_unsafe_policy(report)
+    check_configs(report, manifest)
+    counts = count_exceptions(report)
+    check_baseline(report, counts)
+    check_ruff_baseline(report)
     if not quiet:
-        for path, message in faults:
+        for path, message in report.faults:
             print(f"check_lints: {path}: {message}")
-        if not faults:
+        if not report.faults:
             print(f"lint standard v1: ok, {sum(counts.values())} baseline exceptions")
-    return not faults
+    return not report.faults
 
 
 def self_test() -> bool:
@@ -401,7 +471,9 @@ def self_test() -> bool:
                 ),
                 (
                     "src/lib.rs",
-                    lambda text: text.replace('#[cfg(feature = "simd")]', '#[cfg(feature = "std")]'),
+                    lambda text: text.replace(
+                        '#[cfg(feature = "simd")]', '#[cfg(feature = "std")]'
+                    ),
                 ),
                 (
                     "Cargo.toml",

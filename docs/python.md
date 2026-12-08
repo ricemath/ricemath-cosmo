@@ -3,9 +3,34 @@
 ## Status
 
 Parts 1 to 4 of the Python binding are done: the package, every function, the replay of the fixtures
-and the thread test, this document and its example. The package is not published and has no wheel.
-The pyo3 package is also done: the compiled API, typed errors, buffer batches, fixture replay,
-wheel checks and overhead benchmark. Neither package is published.
+and the thread test, this document and its example. The package imports as `pyrmcosmo` and is built
+as platform wheels `pyrmcosmo` with the C library inside (owner decision 2026-12-07); it is not
+published yet. The pyo3 package is also done: the compiled API, typed errors, buffer batches,
+fixture replay, wheel checks and overhead benchmark. Neither package is published.
+
+## Install
+
+```sh
+pip install pyrmcosmo
+```
+
+```python
+import pyrmcosmo
+```
+
+The wheel uses the compiled module: it is an abi3 wheel for Python 3.11 and newer, built with
+maturin from `python/pyproject.toml`, and `import pyrmcosmo` loads `pyrmcosmo._native_pyo3` (the pyo3
+package of `python/pyo3/`) with the same names, parameters, error classes and messages as the
+ctypes layer. The ctypes layer remains in the package for a self-built C library: a checkout
+without the compiled module, or with `RICEMATH_COSMO_LIB` set to the C library, uses it. To build
+the wheel from the checkout (needs cargo and maturin):
+
+```sh
+cd python && maturin build --release --locked -o ../target/wheels
+```
+
+`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with maturin-action
+and keeps them as an artifact; it publishes nothing.
 
 ## Why ctypes
 
@@ -22,9 +47,10 @@ cargo build --release -p ricemath-cosmo-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package loads `target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS, `.dll` on Windows) of
-the repository. To use another file, set `RICEMATH_COSMO_LIB=<path>`. If the library cannot be
-loaded, `LibraryNotFoundError` is raised.
+The package loads, in this order, `RICEMATH_COSMO_LIB=<path>` when it is set (then only that file),
+the library in `_lib/` next to `_native.py` (installed wheel), and
+`target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS, `.dll` on Windows) of the
+repository. If the library cannot be loaded, `LibraryNotFoundError` is raised and names all three.
 
 ## API
 
@@ -103,11 +129,11 @@ has the same bits as the Rust core, and each error has the same kind and input n
 
 ## pyo3 package
 
-The compiled package lives in `python/pyo3/` and imports as `ricemath_cosmo_pyo3`.
+The compiled package lives in `python/pyo3/` and imports as `pyrmcosmo._native_pyo3`.
 It has its own `Cargo.lock` and is not in the Rust workspace. Build it with:
 
 ```sh
-maturin build --offline --release -m python/pyo3/Cargo.toml
+cd python && maturin build --offline --release
 ```
 
 This produces an abi3 wheel for Python 3.11 and newer. Install that wheel to use the module.

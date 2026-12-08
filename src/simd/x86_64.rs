@@ -246,6 +246,59 @@ mod tests {
             .collect()
     }
 
+    /// Inverse of `x ^= x << k` (fixed-point iteration; exact after 64 / k rounds).
+    fn unshift_left(y: u64, k: u32) -> u64 {
+        (0..64 / k).fold(y, |x, _| y ^ (x << k))
+    }
+
+    /// Inverse of `x ^= x >> k`.
+    fn unshift_right(y: u64, k: u32) -> u64 {
+        (0..64 / k).fold(y, |x, _| y ^ (x >> k))
+    }
+
+    // Kills mutants of the helpers: a broken generator, input set or bit map would let the
+    // comparison tests above pass on too few or too narrow inputs.
+    #[test]
+    fn next_is_the_invertible_xorshift_step() {
+        let mut s = 0x9E37_79B9_7F4A_7C15_u64;
+        for _ in 0..1000 {
+            let before = s;
+            let out = next(&mut s);
+            assert_eq!(out, s);
+            assert!(out > 1 && out != before);
+            let back = unshift_left(unshift_right(unshift_left(out, 17), 7), 13);
+            assert_eq!(back, before);
+        }
+    }
+
+    #[test]
+    fn inputs_have_the_specials_then_bounded_values() {
+        let v = inputs(2000);
+        assert_eq!(v.len(), 2000);
+        assert!(v[1] == 0.0 && v[1].is_sign_negative());
+        assert_eq!(v[9].to_bits(), f64::MAX.to_bits());
+        let rest = &v[10..];
+        assert!(rest.iter().all(|x| x.is_finite() && *x >= 0.0 && *x < 1e6));
+        assert!(rest.iter().any(|x| *x >= 1.0));
+        let mut b = bits(rest);
+        b.sort_unstable();
+        b.dedup();
+        assert!(b.len() > rest.len() / 2);
+    }
+
+    #[test]
+    fn bits_maps_each_value_and_nan() {
+        let v = [1.0_f64, f64::NAN, -0.0, 2.5];
+        let want = [
+            1.0_f64.to_bits(),
+            u64::MAX,
+            (-0.0_f64).to_bits(),
+            2.5_f64.to_bits(),
+        ];
+        assert_eq!(bits(&v), want);
+        assert_eq!(bits::<f64>(&[]).len(), 0);
+    }
+
     compare!(double_matches_scalar, double, f64);
     compare!(single_matches_scalar, single, f32);
 }
