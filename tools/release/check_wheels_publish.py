@@ -4,7 +4,9 @@ Checks: the triggers are py-v* and workflow_dispatch only; a job `publish` needs
 runs only on a py-v tag, uses environment pypi with the pyrmathcosmo URL, grants id-token: write
 only there, checks the version against the tag and publishes with pypa/gh-action-pypi-publish;
 every `uses:` line is pinned to a 40-hex commit with a version comment.
+No file under .github/workflows may name a retired macOS runner (macos-13, macos-14).
 Usage: check_wheels_publish.py [path]   or   check_wheels_publish.py --self-test
+       check_wheels_publish.py --runners [dir]   (scan every workflow file of a folder)
 """
 
 import re
@@ -14,6 +16,7 @@ from pathlib import Path
 WORKFLOW = ".github/workflows/wheels.yml"
 USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$")
 PIN = re.compile(r"^[\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40}$")
+RETIRED = re.compile(r"macos-1[34]\b")
 URL = "url: https://pypi.org/p/pyrmathcosmo"
 
 
@@ -90,6 +93,23 @@ def check_pins(text: str) -> list[str]:
     return errors
 
 
+def check_runners(text: str) -> list[str]:
+    """Check that no line names a retired macOS runner (macos-13, macos-14)."""
+    return [
+        f"line {lineno}: retired macOS runner (use macos-15-intel or macos-15): {line.strip()}"
+        for lineno, line in enumerate(text.splitlines(), 1)
+        if RETIRED.search(line)
+    ]
+
+
+def check_runner_files(folder: str) -> list[str]:
+    """Check every workflow file of a folder for retired macOS runners."""
+    errors = []
+    for path in sorted([*Path(folder).glob("*.yml"), *Path(folder).glob("*.yaml")]):
+        errors += [f"{path}: {e}" for e in check_runners(path.read_text(encoding="utf-8"))]
+    return errors
+
+
 def check(text: str) -> list[str]:
     """Return the list of faults of one wheels.yml text (empty when it is good)."""
     errors = check_triggers(text)
@@ -104,7 +124,7 @@ def check(text: str) -> list[str]:
         for job, lines in job_map.items()
         if job != "publish" and any("id-token" in line for line in lines)
     ]
-    return errors + check_pins(text)
+    return errors + check_pins(text) + check_runners(text)
 
 
 GOOD = """name: wheels
@@ -152,6 +172,10 @@ def self_test() -> None:
         "  wheels:\n", "  wheels:\n    permissions:\n      id-token: write\n"
     )
     assert any("must not have id-token" in e for e in check(build_token))
+    old = GOOD.replace("  wheels:\n", "  wheels:\n    runs-on: macos-13\n")
+    assert any("retired macOS runner" in e for e in check(old))
+    assert any("retired macOS runner" in e for e in check(old.replace("macos-13", "macos-14")))
+    assert check(GOOD.replace("  wheels:\n", "  wheels:\n    runs-on: macos-15-intel\n")) == []
     print("check_wheels_publish self-test: ok")
 
 
@@ -160,6 +184,11 @@ def main(argv: list[str]) -> int:
     if argv[1:] == ["--self-test"]:
         self_test()
         return 0
+    if argv[1:2] == ["--runners"]:
+        errors = check_runner_files(argv[2] if len(argv) > 2 else ".github/workflows")
+        for error in errors:
+            print(f"check_wheels_publish: {error}", file=sys.stderr)
+        return 1 if errors else 0
     path = argv[1] if len(argv) > 1 else WORKFLOW
     errors = check(Path(path).read_text(encoding="utf-8"))
     for error in errors:
