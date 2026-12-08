@@ -90,8 +90,9 @@ await test("Given the document, when checked, then its source, sections and ever
 
 await test("Given README, when read, then the language bindings contain exactly one Excel link", (): void => {
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
-  const bullet = "- [Excel add-in](docs/excel.md)";
-  assert.equal(readme.split(bullet).length, 2);
-  const section = readme.split("## Use other languages\n")[1]?.split("\n## ")[0];
-  assert.ok(section?.includes(bullet), "Excel link is missing from the language bindings");
+  const link = "[docs/excel.md](docs/excel.md)";
+  assert.equal(readme.split(link).length, 2);
+  const section = readme.split("## Other languages\n")[1]?.split("\n## ")[0];
+  const excel = section?.split("### Excel (Office add-in)\n")[1]?.split("\n### ")[0];
+  assert.ok(excel?.includes(link), "Excel link is missing from the language bindings");
 });
