@@ -56,7 +56,7 @@ Ok::<(), Error>(())
 - [Compute lookback time and universe age](docs/guide/lookback-time-and-universe-age.md): Hubble time, elapsed time, and age at redshift.
 - [Find redshift from distance or time](docs/guide/redshift-from-distance-or-time.md): inverse distance, distance modulus, lookback time, and age.
 
-## Functions
+## Function index: compute cosmological quantities
 
 The [crate root](src/lib.rs) re-exports each function below.
 Each function takes `&Cosmology<T>`. `z`, `z1` and `z2` are dimensionless redshifts.
