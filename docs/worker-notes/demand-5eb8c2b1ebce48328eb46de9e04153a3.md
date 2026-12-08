@@ -16,3 +16,4 @@ keep README example copy in tests/doc_examples.rs in sync, keep gate green.
 - cargo fmt fixed readme_progress.rs; gate rerun in progress
 - 2026-12-08T13:48:11Z launcher: no commit for 60 s; 740 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
 - 2026-12-08T13:49:13Z launcher: no commit for 60 s; 801 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
+- 2026-12-08T13:50:13Z launcher: no commit for 60 s; 862 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
