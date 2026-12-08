@@ -52,9 +52,10 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 bash .github/workflows/check-pins.sh .github/workflows
 
-step "wheels.yml publish job: py-v trigger, pypi environment, id-token only in publish (standard-library check)"
+step "wheels.yml publish job: py-v trigger, pypi environment, id-token only in publish, no retired macOS runner (standard-library check)"
 python3 -I tools/release/check_wheels_publish.py --self-test
 python3 -I tools/release/check_wheels_publish.py .github/workflows/wheels.yml
+python3 -I tools/release/check_wheels_publish.py --runners .github/workflows
 
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
