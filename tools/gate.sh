@@ -226,6 +226,10 @@ JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | 
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -d wasm/js ] && [ -n "$(find wasm/js -name '*.js')" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -374,21 +378,21 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "$(basename "$wheel_file")" in
-  pyrmcosmo-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathcosmo-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $wheel_file" ;;
 esac
-python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmcosmo/_native_pyo3"
-python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmcosmo/_functions\.py' || fail "the wheel holds no ctypes layer"
+python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmathcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmathcosmo/_native_pyo3"
+python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmathcosmo/_functions\.py' || fail "the wheel holds no ctypes layer"
 python3 -m venv --clear --system-site-packages "$wheel_venv"
 "$wheel_venv/bin/python" -m pip install -q --no-deps --no-index "$wheel_file"
 mkdir -p "$wheel_run"
 (
   cd "$wheel_run"
   unset RICEMATH_COSMO_LIB PYTHONPATH
-  installed=$("$ROOT/$wheel_venv/bin/python" -c 'import pyrmcosmo; assert pyrmcosmo.Cosmology.__module__ == "pyrmcosmo._native_pyo3"; print(pyrmcosmo._native_pyo3.__file__)')
+  installed=$("$ROOT/$wheel_venv/bin/python" -c 'import pyrmathcosmo; assert pyrmathcosmo.Cosmology.__module__ == "pyrmathcosmo._native_pyo3"; print(pyrmathcosmo._native_pyo3.__file__)')
   case "$installed" in
     "$ROOT/$wheel_venv"/*) ;;
-    *) fail "pyrmcosmo._native_pyo3 was imported from $installed, not from the wheel" ;;
+    *) fail "pyrmathcosmo._native_pyo3 was imported from $installed, not from the wheel" ;;
   esac
   RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" PYTHONDONTWRITEBYTECODE=1 \
     "$ROOT/$wheel_venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$ROOT/$wheel_run" \
