@@ -4,3 +4,4 @@ Why: PyPI shows the readme as the package page.
 - wrote README, pyproject, docs install, test; filled example output; next: gate
 - tests pass (ctypes and wheel give same output); number types checked; next: gate.sh
 - 2026-12-08T17:31:57Z launcher: no commit for 61 s; 182 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-4f37c8bacee04b8e85d0d447009eba19.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
+- 2026-12-08T17:32:58Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-4f37c8bacee04b8e85d0d447009eba19.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
