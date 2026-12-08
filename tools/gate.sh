@@ -52,6 +52,9 @@ node --test .github/workflows/gate-prerequisites.mjs
 step "workflow actions are pinned by full commit hash"
 bash .github/workflows/check-pins.sh .github/workflows
 
+step "workflow files name no retired macOS runner"
+bash tools/check_runners.sh .github/workflows
+
 step "wheels.yml publish job: py-v trigger, pypi environment, id-token only in publish (standard-library check)"
 python3 -I tools/release/check_wheels_publish.py --self-test
 python3 -I tools/release/check_wheels_publish.py .github/workflows/wheels.yml
