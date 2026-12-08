@@ -13,3 +13,4 @@ Why: PyPI shows the readme as the package page.
 - 2026-12-08T17:39:04Z launcher: no commit for 60 s; 609 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-4f37c8bacee04b8e85d0d447009eba19.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - 2026-12-08T17:40:05Z launcher: no commit for 60 s; 670 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-4f37c8bacee04b8e85d0d447009eba19.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
 - first gate run cut at 590 s (Perl step, no failure seen); rerunning gate in background
+- 2026-12-08T17:42:06Z launcher: no commit for 60 s; 791 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-4f37c8bacee04b8e85d0d447009eba19.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py.
