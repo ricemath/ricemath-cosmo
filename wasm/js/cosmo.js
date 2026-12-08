@@ -99,15 +99,39 @@ const MEMBERS = [
   ["redshiftAtLuminosityDistance", "redshift_at_luminosity_distance", 1],
 ];
 
+/** File name of the module that the npm package holds next to this file. */
+const PACKAGED_WASM = "cosmo.wasm";
+
+/**
+ * Read the packaged module: node:fs in Node (file: URL), fetch in a browser.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_WASM, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers in variables: the wrapper is also typed and used without the Node types.
+    const fsModule = "node:fs/promises";
+    const urlModule = "node:url";
+    const { readFile } = await import(fsModule);
+    const { fileURLToPath } = await import(urlModule);
+    return /** @type {BufferSource} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
 /**
  * Instantiate caller-supplied bytes or a compiled module without imports.
- * @param {BufferSource|WebAssembly.Module} source
+ * With no argument, load the module file packaged next to this file.
+ * @param {BufferSource|WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports,
  * functionNames: ReadonlyArray<string>, f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
+  const input = source === undefined ? await packagedBytes() : source;
   const loaded = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
-    await WebAssembly.instantiate(source, {}));
+    await WebAssembly.instantiate(input, {}));
   const exports = /** @type {CosmoExports} */ (/** @type {unknown} */ (
     (loaded instanceof WebAssembly.Instance ? loaded : loaded.instance).exports));
   const decoder = new TextDecoder();

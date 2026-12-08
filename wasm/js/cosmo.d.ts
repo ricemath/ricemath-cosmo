@@ -87,4 +87,5 @@ export interface Cosmo {
   f32: Functions;
 }
 
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Cosmo>;
+/** With no argument, loads the cosmo.wasm file packaged next to cosmo.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Cosmo>;

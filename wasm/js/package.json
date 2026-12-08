@@ -1,13 +1,28 @@
 {
   "name": "@ricemath/cosmo",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-cosmo WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-cosmo WebAssembly module: cosmological distances, times and volumes.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./cosmo.js",
   "types": "./cosmo.d.ts",
   "exports": {
     ".": { "types": "./cosmo.d.ts", "default": "./cosmo.js" }
-  }
+  },
+  "files": [
+    "cosmo.js",
+    "cosmo.d.ts",
+    "cosmo.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-cosmo-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" }
 }
