@@ -28,6 +28,10 @@ Homepage = "https://github.com/ricemath/ricemath-cosmo"
 Documentation = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python.md"
 Issues = "https://github.com/ricemath/ricemath-cosmo/issues"
 Repository = "https://github.com/ricemath/ricemath-cosmo-rust"
+Install = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md"
 
 [tool.maturin]
 # The wheel holds the compiled module pyrmathcosmo._native_pyo3 and the ctypes layer as fallback.
