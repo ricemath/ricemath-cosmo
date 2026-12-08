@@ -2,3 +2,4 @@
 Plan: rewrite README.md for Rust users (crate page), drop factory text,
 add Other languages section with status per docs/*.md, add tests/readme_for_users.rs,
 keep README example copy in tests/doc_examples.rs in sync, keep gate green.
+- README rewritten, readme_for_users.rs added; readme_progress.rs inverted (it required the removed block). Next: run tests.

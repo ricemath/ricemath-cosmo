@@ -1,16 +1,8 @@
-//! Checks the factory-progress block in README.md: one marker pair, placed after the first heading.
+//! Checks that README.md, the crates.io page, has no factory-progress block.
 
 #[test]
-fn readme_has_one_factory_progress_block_after_first_heading() {
-    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))
-        .expect("README.md readable");
-    let start = "<!-- factory-progress:start -->";
-    let end = "<!-- factory-progress:end -->";
-    assert_eq!(text.matches(start).count(), 1, "one start marker");
-    assert_eq!(text.matches(end).count(), 1, "one end marker");
-    let s = text.find(start).unwrap();
-    let e = text.find(end).unwrap();
-    assert!(s < e, "start marker before end marker");
-    let first_heading = text.find("\n# ").map_or(0, |i| i + 1);
-    assert!(first_heading < s, "block follows the first heading");
+fn readme_has_no_factory_progress_block() {
+    let text = include_str!("../README.md");
+    assert!(!text.contains("<!-- factory-progress:start -->"), "no start marker");
+    assert!(!text.contains("<!-- factory-progress:end -->"), "no end marker");
 }
