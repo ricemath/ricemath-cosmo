@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from time import perf_counter
 from unittest.mock import patch
 
-import pyrmcosmo as rc
+import pyrmathcosmo as rc
 
 TRANSCRIPT_VARIABLE = "RICEMATH_COSMO_TRANSCRIPT"
 

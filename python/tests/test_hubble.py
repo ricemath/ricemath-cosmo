@@ -2,7 +2,7 @@
 
 import struct
 
-import pyrmcosmo as rc
+import pyrmathcosmo as rc
 import pytest
 
 
