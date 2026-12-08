@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathcosmo"
 version = "0.1.0"
-description = "FLRW cosmology distances, ages and densities compiled with pyo3; a ctypes layer for a self-built C library remains."
+description = "Calculate cosmological distances, times, volumes and densities for flat and curved FLRW universes."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
@@ -24,6 +24,9 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-cosmo"
+Documentation = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python.md"
+Issues = "https://github.com/ricemath/ricemath-cosmo/issues"
 Repository = "https://github.com/ricemath/ricemath-cosmo-rust"
 
 [tool.maturin]
