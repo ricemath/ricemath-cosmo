@@ -336,3 +336,34 @@ test('release workflow: tag trigger, scoped id-token, pinned actions, no secrets
   for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d/, line);
   assert.doesNotMatch(text, /secrets\./);
 });
+
+// Regression tests of the retired macOS runner check (tools/check_runners.sh).
+// The retired runner names are split in the literals so that this file does not name them.
+const RETIRED = ['macos-1' + '3', 'macos-1' + '4'];
+const runnersCheck = join(root, 'tools', 'check_runners.sh');
+
+function runnersIn(text) {
+  const dir = mkdtempSync(join(tmpdir(), 'runners-'));
+  try {
+    writeFileSync(join(dir, 'wheels.yml'), text);
+    return spawnSync('bash', [runnersCheck, dir], { encoding: 'utf8' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+for (const name of RETIRED) {
+  test('runner check: a workflow naming a retired runner fails ' + name, () => {
+    assert.notEqual(runnersIn('runs-on: ' + name + '\n').status, 0);
+  });
+}
+
+test('runner check: macos-15 and macos-15-intel pass', () => {
+  const r = runnersIn('runs-on: macos-15-intel\nruns-on: macos-15\n');
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+test('runner check: the workflows of this repository pass', () => {
+  const r = spawnSync('bash', [runnersCheck, join(root, '.github', 'workflows')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
