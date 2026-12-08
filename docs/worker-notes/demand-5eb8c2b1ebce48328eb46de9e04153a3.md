@@ -7,3 +7,4 @@ keep README example copy in tests/doc_examples.rs in sync, keep gate green.
 - 2026-12-08T13:38:23Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
 - 2026-12-08T13:39:24Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
 - 2026-12-08T13:40:24Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
+- 2026-12-08T13:41:25Z launcher: no commit for 60 s; 334 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-5eb8c2b1ebce48328eb46de9e04153a3.md, tests/readme_for_users.rs, tests/readme_progress.rs.
