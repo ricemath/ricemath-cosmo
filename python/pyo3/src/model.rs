@@ -11,14 +11,26 @@ use crate::errors::to_py;
 pub(crate) struct Lambda;
 
 /// Dark energy with a constant equation of state.
-#[pyclass(frozen, eq, get_all, from_py_object, module = "pyrmathcosmo._native_pyo3")]
+#[pyclass(
+    frozen,
+    eq,
+    get_all,
+    from_py_object,
+    module = "pyrmathcosmo._native_pyo3"
+)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct ConstantW {
     w: f64,
 }
 
 /// Dark energy with `w(a) = w0 + wa (1 - a)`.
-#[pyclass(frozen, eq, get_all, from_py_object, module = "pyrmathcosmo._native_pyo3")]
+#[pyclass(
+    frozen,
+    eq,
+    get_all,
+    from_py_object,
+    module = "pyrmathcosmo._native_pyo3"
+)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct W0Wa {
     w0: f64,
