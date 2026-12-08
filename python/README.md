@@ -112,6 +112,8 @@ A `dark_energy` input of an incorrect type causes `TypeError`.
 `LibraryNotFoundError` occurs only in a source checkout that cannot load the C library.
 
 You can give a Python `int` or `float` as a number.
+Other real numbers, for example `Fraction`, are also accepted.
+A string causes `TypeError`.
 The functions calculate in double precision (f64) and return a `float`.
 The `_f32` functions calculate in single precision.
 They also return a Python `float`.
