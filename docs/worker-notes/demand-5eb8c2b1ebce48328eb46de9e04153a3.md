@@ -1,0 +1,4 @@
+# demand-5eb8c2b1 notes
+Plan: rewrite README.md for Rust users (crate page), drop factory text,
+add Other languages section with status per docs/*.md, add tests/readme_for_users.rs,
+keep README example copy in tests/doc_examples.rs in sync, keep gate green.
