@@ -18,7 +18,8 @@ def test_example_prints_the_output_of_the_readme() -> None:
     )
     assert found, "a python block and a text block after it are necessary"
     result = subprocess.run(
-        [sys.executable, "-c", found[1]],
+        [sys.executable, "-"],
+        input=found[1],
         capture_output=True,
         check=False,
         env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},

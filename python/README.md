@@ -37,7 +37,9 @@ print(f"redshift at age 5 Gyr: {pc.redshift_at_age(model, 5.0):.6f}")
 Output:
 
 ```text
-@OUTPUT@
+luminosity distance at z 1: 6811.538511 Mpc
+age at z 1: 5.873639 Gyr
+redshift at age 5 Gyr: 1.243731
 ```
 
 ## What you can calculate
