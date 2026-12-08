@@ -5,7 +5,7 @@ import math
 import struct
 
 import pytest
-from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
+from pyrmathcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 from test_hubble import FUNCTIONS as HUBBLE_FUNCTIONS
 
 FUNCTIONS = (*HUBBLE_FUNCTIONS, "lookback_time", "age", "distance_modulus")

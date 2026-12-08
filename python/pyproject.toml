@@ -3,7 +3,7 @@ requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmcosmo"
+name = "pyrmathcosmo"
 version = "0.1.0"
 description = "FLRW cosmology distances, ages and densities compiled with pyo3; a ctypes layer for a self-built C library remains."
 readme = "README.md"
@@ -27,12 +27,12 @@ classifiers = [
 Repository = "https://github.com/ricemath/ricemath-cosmo-rust"
 
 [tool.maturin]
-# The wheel holds the compiled module pyrmcosmo._native_pyo3 and the ctypes layer as fallback.
+# The wheel holds the compiled module pyrmathcosmo._native_pyo3 and the ctypes layer as fallback.
 manifest-path = "pyo3/Cargo.toml"
 bindings = "pyo3"
-module-name = "pyrmcosmo._native_pyo3"
+module-name = "pyrmathcosmo._native_pyo3"
 python-source = "."
-python-packages = ["pyrmcosmo"]
+python-packages = ["pyrmathcosmo"]
 features = ["pyo3/abi3-py311"]
-include = [{ path = "pyrmcosmo/py.typed", format = "wheel" }]
-exclude = ["pyrmcosmo/_lib/**"]
+include = [{ path = "pyrmathcosmo/py.typed", format = "wheel" }]
+exclude = ["pyrmathcosmo/_lib/**"]

@@ -2,7 +2,7 @@
 
 import sys
 
-import pyrmcosmo as rc
+import pyrmathcosmo as rc
 
 
 def write(text: str) -> None:

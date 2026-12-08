@@ -156,7 +156,9 @@ These numbers are fixture measurements. They are not accuracy guarantees for the
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmcosmo`, ctypes, standard library only), and a pyo3 package.
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathcosmo` in `python/`, ctypes, standard library only), and a pyo3 package.
+It has every function in f64 and f32, replayed bit for bit against the fixtures.
+The PyPI package name is `pyrmathcosmo` (platform wheels with the C library inside).
 Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
 
