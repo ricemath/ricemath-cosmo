@@ -57,6 +57,10 @@ python3 -I tools/release/check_wheels_publish.py --self-test
 python3 -I tools/release/check_wheels_publish.py .github/workflows/wheels.yml
 python3 -I tools/release/check_wheels_publish.py --runners .github/workflows
 
+step "npm.yml publish: tag npm-v* only, environment npm, dry run on manual run, pinned actions (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "python/pyproject.toml has the version of the root Cargo.toml (standard-library check)"
 python3 -I tools/release/check_wheels_publish.py --version .
 
