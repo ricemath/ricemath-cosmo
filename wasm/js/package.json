@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/cosmo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-cosmo WebAssembly module: cosmological distances, times and volumes.",
   "license": "MIT OR Apache-2.0",
   "type": "module",

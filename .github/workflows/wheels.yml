@@ -1,11 +1,11 @@
+# This workflow builds the pyrmathcosmo abi3 wheels with maturin and publishes them on a py-v* tag.
+# The compiled module is pyrmathcosmo._native_pyo3; the ctypes layer is the fallback.
+# Publishing uses PyPI trusted publishing (OIDC): no token and no secret. Release steps: docs/python-release.md.
 name: wheels
 
-# Builds the pyrmathcosmo abi3 wheels with maturin: the compiled module pyrmathcosmo._native_pyo3
-# and the ctypes layer as fallback. No publish step and no secret: an upload to PyPI is a
-# separate owner decision.
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 
 permissions:
@@ -23,9 +23,9 @@ jobs:
             target: x86_64
           - os: ubuntu-24.04-arm
             target: aarch64
-          - os: macos-13
+          - os: macos-15-intel
             target: x86_64
-          - os: macos-14
+          - os: macos-15
             target: aarch64
           - os: windows-2022
             target: x64
@@ -57,5 +57,48 @@ jobs:
           python -m pytest -q -p no:cacheprovider "$GITHUB_WORKSPACE/python/pyo3/tests/test_replay.py"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: pyrmathcosmo-wheels-${{ matrix.os }}-${{ matrix.target }}
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
           path: wheelhouse/*.whl
+
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmathcosmo
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: Check that the package version matches the tag
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          expected="${TAG#py-v}"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)
+          if [ "$version" != "$expected" ]; then
+            echo "python/pyproject.toml version '$version' does not match tag '$TAG'" >&2
+            exit 1
+          fi
+      - name: Check that every file is a pyrmathcosmo distribution
+        shell: bash
+        run: |
+          test -n "$(ls -A dist)" || { echo "no files in dist" >&2; exit 1; }
+          for f in dist/*; do
+            case "$(basename "$f")" in
+              pyrmathcosmo-*) ;;
+              *) echo "unexpected file in dist: $f" >&2; exit 1 ;;
+            esac
+          done
+      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist
