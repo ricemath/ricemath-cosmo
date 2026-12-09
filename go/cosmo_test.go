@@ -31,7 +31,7 @@ func TestVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := regexp.MustCompile(`(?m)^version = "([^"]+)"`).FindSubmatch(text)
-	if m == nil || string(m[1]) != Version {
+	if len(m) < 2 || string(m[1]) != Version {
 		t.Fatalf("Version %q, Cargo.toml %q", Version, m)
 	}
 }

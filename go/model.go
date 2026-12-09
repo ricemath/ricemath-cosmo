@@ -53,14 +53,15 @@ type Cosmology[T Float] struct {
 	flat                              bool
 }
 
-func checkedRadiation[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (T, T, error) {
-	if err := checkPositive("h0", h0); err != nil {
+func checkedRadiation[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (og, on T, err error) {
+	err = checkPositive("h0", h0)
+	if err != nil {
 		return 0, 0, err
 	}
-	if err := checkNonNegative("om0", om0); err != nil {
+	err = checkNonNegative("om0", om0)
+	if err != nil {
 		return 0, 0, err
 	}
-	var err error
 	switch de.Kind {
 	case DarkEnergyLambda:
 	case DarkEnergyConstantW:
@@ -76,15 +77,17 @@ func checkedRadiation[T Float](h0, om0 T, de DarkEnergy[T], rad Radiation[T]) (T
 	if err != nil {
 		return 0, 0, err
 	}
-	if err = checkNonNegative("t_cmb0", rad.TCMB0); err != nil {
+	err = checkNonNegative("t_cmb0", rad.TCMB0)
+	if err != nil {
 		return 0, 0, err
 	}
-	if err = checkNonNegative("n_eff", rad.NEff); err != nil {
+	err = checkNonNegative("n_eff", rad.NEff)
+	if err != nil {
 		return 0, 0, err
 	}
 	r := rad.TCMB0 * rad.TCMB0 / h0
-	og := fromF64[T](PhotonDensityH2PerK4) * r * r
-	on := rad.NEff * fromF64[T](NeutrinoDensityPerPhotonDensity) * og
+	og = fromF64[T](PhotonDensityH2PerK4) * r * r
+	on = rad.NEff * fromF64[T](NeutrinoDensityPerPhotonDensity) * og
 	if !isFinite(og + on) {
 		return 0, 0, &InvalidInputError{Name: "t_cmb0", Reason: "the radiation density is not a finite value of the type"}
 	}
@@ -110,7 +113,7 @@ func NewCosmology[T Float](h0, om0, ode0 T, de DarkEnergy[T], rad Radiation[T]) 
 	if err != nil {
 		return Cosmology[T]{}, err
 	}
-	if err = checkNonNegative("ode0", ode0); err != nil {
+	if err := checkNonNegative("ode0", ode0); err != nil {
 		return Cosmology[T]{}, err
 	}
 	return Cosmology[T]{h0: h0, om0: om0, ode0: ode0, ogamma0: og, onu0: on, ok0: 1 - om0 - ode0 - (og + on), darkEnergy: de, radiation: rad}, nil

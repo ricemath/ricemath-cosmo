@@ -112,22 +112,21 @@ func replayTable[T Float](t *testing.T, base string) *fixture.Table {
 	return read(t, base+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 }
 
-func replayTwins[T Float](t *testing.T) (*fixture.Table, map[string][]string) {
+func replayTwins[T Float](t *testing.T) (table *fixture.Table, rows map[string][]string) {
 	t.Helper()
-	table := replayTable[T](t, "models")
-	rows := make(map[string][]string, len(table.Rows))
+	table = replayTable[T](t, "models")
+	rows = make(map[string][]string, len(table.Rows))
 	for _, row := range table.Rows {
 		rows[row[table.Col("id")]] = row
 	}
 	return table, rows
 }
 
-func replayRedshifts[T Float](t *testing.T, arity int, field func(string) string, n func(string) float64) (T, T) {
+func replayRedshifts[T Float](t *testing.T, arity int, field func(string) string, n func(string) float64) (z1, z2 T) {
 	t.Helper()
 	if (field("z") != "-") != (arity > 0) || (field("z2") != "-") != (arity == 2) {
 		t.Fatalf("wrong replay arity %d", arity)
 	}
-	var z1, z2 T
 	if arity > 0 {
 		z1 = T(n("z"))
 	}
@@ -141,7 +140,7 @@ type replayFunction[T Float] func(string, *Cosmology[T], T, T) (T, error)
 
 // collectReplay shares row validation; arity selects model-only, z, or (z1,z2).
 // Failures are returned so guard tests can prove rejection without failing their parent.
-func collectReplay[T Float](t *testing.T, function string, arity int, f replayFunction[T]) (report, []string) {
+func collectReplay[T Float](t *testing.T, function string, arity int, f replayFunction[T]) (result report, failures []string) {
 	t.Helper()
 	table := replayTable[T](t, "values")
 	models := fixtureModels[T](t)

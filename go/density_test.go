@@ -1,6 +1,7 @@
 package cosmo
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -36,20 +37,24 @@ func TestRoutePSumTodayCriticalDensityAndLambda(t *testing.T) {
 		tt := 1 + c.Om0() + c.Ode0() + c.Or0() + math.Abs(c.Ok0())
 		for _, z := range []float64{0, 0.01, 1, 10, 1100} {
 			if c.DarkEnergy().Kind == DarkEnergyLambda {
-				s, _ := DarkEnergyDensityScale(&c, z)
-				w, _ := DarkEnergyW(&c, z)
-				if s != 1 || w != -1 {
-					t.Errorf("%s z=%v: Lambda scale %v w %v", id, z, s, w)
+				s, errS := DarkEnergyDensityScale(&c, z)
+				w, errW := DarkEnergyW(&c, z)
+				if s != 1 || w != -1 || errS != nil || errW != nil {
+					t.Errorf("%s z=%v: Lambda scale %v w %v: %v", id, z, s, w, errors.Join(errS, errW))
 				}
 			}
 			om, err := OmegaMatter(&c, z)
 			if err != nil {
 				continue
 			}
-			ode, _ := OmegaDarkEnergy(&c, z)
-			og, _ := OmegaPhoton(&c, z)
-			on, _ := OmegaNeutrino(&c, z)
-			ok, _ := OmegaCurvature(&c, z)
+			ode, errDE := OmegaDarkEnergy(&c, z)
+			og, errG := OmegaPhoton(&c, z)
+			on, errNu := OmegaNeutrino(&c, z)
+			ok, errK := OmegaCurvature(&c, z)
+			if err := errors.Join(errDE, errG, errNu, errK); err != nil {
+				t.Errorf("%s z=%v: density parameters: %v", id, z, err)
+				continue
+			}
 			s := math.Abs(om) + math.Abs(ode) + math.Abs(og) + math.Abs(on) + math.Abs(ok)
 			if sum := om + ode + og + on + ok; !(math.Abs(sum-1) <= 64*eps*s) {
 				t.Errorf("%s z=%v: sum %v scale %v", id, z, sum, s)
@@ -65,9 +70,13 @@ func TestRoutePSumTodayCriticalDensityAndLambda(t *testing.T) {
 					}
 				}
 			}
-			rc, _ := CriticalDensity(&c, z)
-			rc0, _ := CriticalDensity(&c, 0)
-			e, _ := EFunction(&c, z)
+			rc, errRC := CriticalDensity(&c, z)
+			rc0, errRC0 := CriticalDensity(&c, 0)
+			e, errE := EFunction(&c, z)
+			if err := errors.Join(errRC, errRC0, errE); err != nil {
+				t.Errorf("%s z=%v: critical density or E: %v", id, z, err)
+				continue
+			}
 			e2 := e * e
 			if ratio := rc / rc0; !(math.Abs(ratio-e2) <= 64*eps*tt*math.Abs(e2)) {
 				t.Errorf("%s z=%v: rho ratio %v, E^2 %v", id, z, ratio, e2)
