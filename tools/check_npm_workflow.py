@@ -98,8 +98,10 @@ def check_publish_lines(
             errors.append(
                 (
                     i,
-                    "npm publish without --dry-run can run on workflow_dispatch: "
-                    f"job {job} has no npm-v tag condition",
+                    (
+                        "npm publish without --dry-run can run on workflow_dispatch: "
+                        f"job {job} has no npm-v tag condition"
+                    ),
                 )
             )
     return errors
@@ -114,8 +116,10 @@ def check_version_check(lines: list[str], tag_line: int) -> list[tuple[int, str]
     return [
         (
             tag_line,
-            "tag/version check is missing: the tag must equal "
-            "npm-v plus the version of wasm/js/package.json",
+            (
+                "tag/version check is missing: the tag must equal "
+                "npm-v plus the version of wasm/js/package.json"
+            ),
         )
     ]
 
@@ -185,8 +189,10 @@ jobs:
 # Each case: (text to replace, replacement, expected message part).
 MUTANTS = [
     (
-        "publish:\n    needs: build\n"
-        "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
+        (
+            "publish:\n    needs: build\n"
+            "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n"
+        ),
         "publish:\n    needs: build\n",
         "can run on workflow_dispatch",
     ),
