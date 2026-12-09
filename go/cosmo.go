@@ -7,7 +7,7 @@
 package cosmo
 
 // Version is the version of the package, the same as the version of the Rust crate.
-const Version = "0.1.0"
+const Version = "0.1.1"
 
 // Float is the set of number types of the package.
 type Float interface{ ~float32 | ~float64 }

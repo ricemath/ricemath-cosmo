@@ -29,7 +29,7 @@ pkg('load', 'ricemath-cosmo');
 ricemath.cosmo.version()
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-cosmo-0.1.0.tar.gz` under `out_dir`. Output must be outside the checkout, including through symlinks. Staging is temporary and removed on return or
+`build_pkg(out_dir, mex_file)` returns `ricemath-cosmo-0.1.1.tar.gz` under `out_dir`. Output must be outside the checkout, including through symlinks. Staging is temporary and removed on return or
 error. The archive contains the wrappers, helper, prebuilt gateway, DESCRIPTION, INDEX, COPYING, LICENSE-MIT, and LICENSE-APACHE. The INDEX uses the gateway's generated inventory, which the tests
 compare with `python3 tools/matlab/gen_mex.py --list`. Python is not needed by the builder. The archive is specific to the platform and Octave MEX ABI used to build it. `pkg('uninstall', '-local',
 'ricemath-cosmo')` removes the installation.

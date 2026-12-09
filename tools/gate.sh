@@ -57,6 +57,9 @@ python3 -I tools/release/check_wheels_publish.py --self-test
 python3 -I tools/release/check_wheels_publish.py .github/workflows/wheels.yml
 python3 -I tools/release/check_wheels_publish.py --runners .github/workflows
 
+step "python/pyproject.toml has the version of the root Cargo.toml (standard-library check)"
+python3 -I tools/release/check_wheels_publish.py --version .
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -383,7 +386,7 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "$(basename "$wheel_file")" in
-  pyrmathcosmo-0.1.0-cp311-abi3-*.whl) ;;
+  pyrmathcosmo-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $wheel_file" ;;
 esac
 python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmathcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmathcosmo/_native_pyo3"
