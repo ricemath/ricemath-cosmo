@@ -18,6 +18,7 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$")
 PIN = re.compile(r"^[\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40}$")
 RETIRED = re.compile(r"macos-1[34]\b")
 URL = "url: https://pypi.org/p/pyrmathcosmo"
+OLD_PYPI_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
 
 
 def jobs(text: str) -> dict[str, list[str]]:
@@ -93,6 +94,15 @@ def check_pins(text: str) -> list[str]:
     return errors
 
 
+def check_known_bad_pins(text: str) -> list[str]:
+    """Reject the pypa/gh-action-pypi-publish pin of commit aef6c9b6, which does not exist upstream."""
+    return [
+        f"line {lineno}: pypa/gh-action-pypi-publish is pinned to a nonexistent commit; use 7245906f (v1.14.3)"
+        for lineno, line in enumerate(text.splitlines(), 1)
+        if OLD_PYPI_PIN in line
+    ]
+
+
 def check_runners(text: str) -> list[str]:
     """Check that no line names a retired macOS runner (macos-13, macos-14)."""
     return [
@@ -124,7 +134,7 @@ def check(text: str) -> list[str]:
         for job, lines in job_map.items()
         if job != "publish" and any("id-token" in line for line in lines)
     ]
-    return errors + check_pins(text) + check_runners(text)
+    return errors + check_pins(text) + check_known_bad_pins(text) + check_runners(text)
 
 
 GOOD = """name: wheels
@@ -155,7 +165,7 @@ jobs:
         run: |
           expected="${TAG#py-v}"
           grep -q "$expected" python/pyproject.toml
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
 """
 
 
@@ -176,6 +186,12 @@ def self_test() -> None:
     assert any("retired macOS runner" in e for e in check(old))
     assert any("retired macOS runner" in e for e in check(old.replace("macos-13", "macos-14")))
     assert check(GOOD.replace("  wheels:\n", "  wheels:\n    runs-on: macos-15-intel\n")) == []
+    bad_pin = GOOD.replace(NEW_PYPI_PIN, OLD_PYPI_PIN)
+    bad = check(bad_pin)
+    assert any("nonexistent commit" in e and "line " in e for e in bad), bad
+    short = GOOD.replace(NEW_PYPI_PIN, "pypa/gh-action-pypi-publish@7245906")
+    assert any("not pinned to a 40-hex" in e for e in check(short)), check(short)
+    assert check(GOOD) == []
     print("check_wheels_publish self-test: ok")
 
 
