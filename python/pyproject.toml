@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathcosmo"
-version = "0.1.0"
+version = "0.1.1"
 description = "Calculate cosmological distances, times, volumes and densities for flat and curved FLRW universes."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-cosmo"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "FLRW cosmology in Rust: LCDM, wCDM and CPL distances, universe age, lookback time, comoving volume, density parameters and redshift inversion; f32, f64 and no_std."

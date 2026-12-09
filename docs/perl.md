@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Cosmo` in `perl/` is a local distribution, version 0.1.0.
+`Math::RiceMath::Cosmo` in `perl/` is a local distribution, version 0.1.1.
 It is not on CPAN. No upload is part of the gate.
 
 ## Why this route

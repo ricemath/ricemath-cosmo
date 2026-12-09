@@ -7,10 +7,13 @@ every `uses:` line is pinned to a 40-hex commit with a version comment.
 No file under .github/workflows may name a retired macOS runner (macos-13, macos-14).
 Usage: check_wheels_publish.py [path]   or   check_wheels_publish.py --self-test
        check_wheels_publish.py --runners [dir]   (scan every workflow file of a folder)
+       check_wheels_publish.py --version [root]  (python/pyproject.toml against Cargo.toml)
+The Python package has the version of the crate: both `version` values must be equal.
 """
 
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 WORKFLOW = ".github/workflows/wheels.yml"
@@ -110,6 +113,25 @@ def check_runner_files(folder: str) -> list[str]:
     return errors
 
 
+def check_version(cargo: str, pyproject: str) -> list[str]:
+    """Check that the version of pyproject.toml equals the version of the root Cargo.toml."""
+    crate = tomllib.loads(cargo).get("package", {}).get("version")
+    python = tomllib.loads(pyproject).get("project", {}).get("version")
+    if crate is None or python is None:
+        return [f"version is missing (Cargo.toml {crate!r}, python/pyproject.toml {python!r})"]
+    if crate != python:
+        return [f"python/pyproject.toml has version {python}, Cargo.toml has {crate}"]
+    return []
+
+
+def check_version_files(root: str) -> list[str]:
+    """Check the versions of the two manifests of a repository folder."""
+    return check_version(
+        Path(root, "Cargo.toml").read_text(encoding="utf-8"),
+        Path(root, "python/pyproject.toml").read_text(encoding="utf-8"),
+    )
+
+
 def check(text: str) -> list[str]:
     """Return the list of faults of one wheels.yml text (empty when it is good)."""
     errors = check_triggers(text)
@@ -176,6 +198,13 @@ def self_test() -> None:
     assert any("retired macOS runner" in e for e in check(old))
     assert any("retired macOS runner" in e for e in check(old.replace("macos-13", "macos-14")))
     assert check(GOOD.replace("  wheels:\n", "  wheels:\n    runs-on: macos-15-intel\n")) == []
+    cargo = '[package]\nversion = "1.2.3"\n[dependencies]\nlibm = { version = "9" }\n'
+    same = '[project]\nversion = "1.2.3"\n'
+    assert check_version(cargo, same) == []
+    other = check_version(cargo, same.replace("1.2.3", "1.2.2"))
+    assert any("has version 1.2.2" in e for e in other)
+    assert any("missing" in e for e in check_version(cargo, "[project]\n"))
+    assert any("missing" in e for e in check_version("[package]\n", same))
     print("check_wheels_publish self-test: ok")
 
 
@@ -186,6 +215,11 @@ def main(argv: list[str]) -> int:
         return 0
     if argv[1:2] == ["--runners"]:
         errors = check_runner_files(argv[2] if len(argv) > 2 else ".github/workflows")
+        for error in errors:
+            print(f"check_wheels_publish: {error}", file=sys.stderr)
+        return 1 if errors else 0
+    if argv[1:2] == ["--version"]:
+        errors = check_version_files(argv[2] if len(argv) > 2 else ".")
         for error in errors:
             print(f"check_wheels_publish: {error}", file=sys.stderr)
         return 1 if errors else 0
