@@ -172,6 +172,12 @@ See [docs/c-api.md](docs/c-api.md).
 
 The repository of this crate also contains a WebAssembly build of this crate with a JavaScript wrapper and type declarations ([wasm/](wasm/)).
 Status: complete, not yet published.
+Install the JavaScript package from npm:
+
+```sh
+npm install @ricemath/cosmo
+```
+
 See [docs/wasm.md](docs/wasm.md).
 
 ### Go
