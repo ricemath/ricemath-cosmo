@@ -2,6 +2,9 @@
   "name": "@ricemath/cosmo",
   "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-cosmo WebAssembly module: cosmological distances, times and volumes.",
+  "homepage": "https://github.com/ricemath/ricemath-cosmo/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-cosmo/issues" },
+  "keywords": ["cosmology", "flrw", "distance", "astronomy", "no-std", "webassembly", "wasm"],
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./cosmo.js",
@@ -21,7 +24,7 @@
   "publishConfig": { "access": "public" },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-cosmo-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-cosmo.git",
     "directory": "wasm/js"
   },
   "engines": { "node": ">=22" }
