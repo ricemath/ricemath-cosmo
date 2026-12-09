@@ -88,7 +88,10 @@ def check_publish_lines(
         _, env = job_field(lines, owner, job, "environment")
         if env != "npm":
             errors.append(
-                (i, f"npm publish without --dry-run in job {job} has no environment: npm")
+                (
+                    i,
+                    f"npm publish without --dry-run in job {job} has no environment: npm",
+                )
             )
         _, cond = job_field(lines, owner, job, "if")
         if cond is None or TAG_CONDITION not in cond or TAG_PREFIX_CONDITION not in cond:
@@ -124,7 +127,10 @@ def check_pins(lines: list[str]) -> list[tuple[int, str]]:
         m = USES.match(line)
         if m and not SHA_PIN.search(m.group(1)):
             errors.append(
-                (i, f"action {m.group(1)} is not pinned by a 40-character commit sha")
+                (
+                    i,
+                    f"action {m.group(1)} is not pinned by a 40-character commit sha",
+                )
             )
     return errors
 
@@ -179,7 +185,8 @@ jobs:
 # Each case: (text to replace, replacement, expected message part).
 MUTANTS = [
     (
-        "publish:\n    needs: build\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
+        "publish:\n    needs: build\n"
+        "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
         "publish:\n    needs: build\n",
         "can run on workflow_dispatch",
     ),
