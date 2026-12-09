@@ -1,6 +1,6 @@
 """Cosmology through the compiled pyo3 module, or the ctypes layer when it is absent.
 
-The wheel holds ``pyrmcosmo._native_pyo3``. A source checkout without it uses the
+The wheel holds ``pyrmathcosmo._native_pyo3``. A source checkout without it uses the
 standard-library ctypes interface to a self-built C library (``RICEMATH_COSMO_LIB``).
 """
 

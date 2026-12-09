@@ -1,42 +1,40 @@
 # Python package
 
-## Status
-
-Parts 1 to 4 of the Python binding are done: the package, every function, the replay of the fixtures
-and the thread test, this document and its example. The package imports as `pyrmcosmo` and is built
-as platform wheels `pyrmcosmo` with the C library inside (owner decision 2026-12-07); it is not
-published yet. The pyo3 package is also done: the compiled API, typed errors, buffer batches,
-fixture replay, wheel checks and overhead benchmark. Neither package is published.
-
 ## Install
 
 ```sh
-pip install pyrmcosmo
+pip install pyrmathcosmo
 ```
 
 ```python
-import pyrmcosmo
+import pyrmathcosmo
 ```
 
-The wheel uses the compiled module: it is an abi3 wheel for Python 3.11 and newer, built with
-maturin from `python/pyproject.toml`, and `import pyrmcosmo` loads `pyrmcosmo._native_pyo3` (the pyo3
-package of `python/pyo3/`) with the same names, parameters, error classes and messages as the
-ctypes layer. The ctypes layer remains in the package for a self-built C library: a checkout
-without the compiled module, or with `RICEMATH_COSMO_LIB` set to the C library, uses it. To build
-the wheel from the checkout (needs cargo and maturin):
+The package needs Python 3.11 or newer. A wheel has no runtime dependency.
+`.github/workflows/wheels.yml` builds wheels with maturin-action for these platforms:
+
+- Linux: x86_64 and aarch64.
+- macOS: x86_64 and aarch64.
+- Windows: x64.
+
+To build a wheel from the source, you need cargo and maturin. Run this command at the repository root:
 
 ```sh
 cd python && maturin build --release --locked -o ../target/wheels
 ```
 
-`.github/workflows/wheels.yml` builds the wheels for Linux, macOS and Windows with maturin-action
-and keeps them as an artifact; it publishes nothing.
+The wheel is an abi3 wheel, built from `python/pyproject.toml`.
+`import pyrmathcosmo` loads the compiled module `pyrmathcosmo._native_pyo3`, from `python/pyo3/`.
+It has the same names, parameters, error classes and messages as the ctypes layer.
+The package keeps the ctypes layer for a C library that you build.
+A checkout without the compiled module uses that layer.
+A set `RICEMATH_COSMO_LIB` selects the C library file that the ctypes layer loads.
 
 ## Why ctypes
 
-Owner decision 2026-12-01: there are two Python packages. This one is pure Python: it uses only the
-standard library (`ctypes`), needs no compiler for the users and changes no Cargo file. It binds the
-C library of [c-api.md](c-api.md).
+There are two Python layers. The ctypes layer is pure Python.
+It uses only the standard library (`ctypes`) and changes no Cargo file.
+It binds the C library of [c-api.md](c-api.md).
 
 ## Setup
 
@@ -129,7 +127,7 @@ has the same bits as the Rust core, and each error has the same kind and input n
 
 ## pyo3 package
 
-The compiled package lives in `python/pyo3/` and imports as `pyrmcosmo._native_pyo3`.
+The compiled package lives in `python/pyo3/` and imports as `pyrmathcosmo._native_pyo3`.
 It has its own `Cargo.lock` and is not in the Rust workspace. Build it with:
 
 ```sh

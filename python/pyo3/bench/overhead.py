@@ -9,8 +9,8 @@ from collections.abc import Callable
 from functools import partial
 from statistics import median
 
-import pyrmcosmo as rc
-from pyrmcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
+import pyrmathcosmo as rc
+from pyrmathcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
 
 def nanoseconds(call: Callable[[], object], number: int, lanes: int = 1) -> float:

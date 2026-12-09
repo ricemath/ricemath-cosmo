@@ -11,16 +11,16 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import FrozenInstanceError
 from pathlib import Path
 
-import pyrmcosmo as rc
+import pyrmathcosmo as rc
 import pytest
-from pyrmcosmo._errors import check
-from pyrmcosmo._native import LIB, PARAMS, ErrorDetail
+from pyrmathcosmo._errors import check
+from pyrmathcosmo._native import LIB, PARAMS, ErrorDetail
 
 
 def test_public_stub() -> None:
     """Given exports, when inspected, then all names and function parameters match."""
     root = Path(__file__).resolve().parents[2]
-    tree = ast.parse((root / "python/pyrmcosmo/__init__.pyi").read_text())
+    tree = ast.parse((root / "python/pyrmathcosmo/__init__.pyi").read_text())
     definitions = {node.name: node for node in tree.body if hasattr(node, "name")}
     for name in vars(rc)["__all__"]:
         if name != "__version__":
@@ -46,7 +46,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing explicit library, when imported, then all locations are named."""
     missing = tmp_path / "missing.so"
     result = subprocess.run(
-        [sys.executable, "-c", "import pyrmcosmo"],
+        [sys.executable, "-c", "import pyrmathcosmo"],
         env={**os.environ, "RICEMATH_COSMO_LIB": str(missing)},
         capture_output=True,
         text=True,
@@ -56,7 +56,7 @@ def test_missing_library(tmp_path: Path) -> None:
     assert "LibraryNotFoundError" in result.stderr
     assert str(missing) in result.stderr
     assert str(Path("target") / "release") in result.stderr
-    assert str(Path("pyrmcosmo") / "_lib") in result.stderr
+    assert str(Path("pyrmathcosmo") / "_lib") in result.stderr
 
 
 def test_models_and_errors() -> None:

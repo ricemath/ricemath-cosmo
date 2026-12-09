@@ -4,7 +4,7 @@ set -euo pipefail
 
 sudo apt-get update
 sudo apt-get install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu gcc-mingw-w64-x86-64 \
-  libc6-dev-arm64-cross libffi-platypus-perl liboctave-dev libperl-critic-perl libtest2-suite-perl octave \
+  libc6-dev-arm64-cross libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave \
   perltidy python3-dev qemu-user wine wine64
 
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu

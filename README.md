@@ -1,52 +1,38 @@
 # ricemath-cosmo
 
-<!-- factory-progress:start -->
-## Factory progress
+`ricemath-cosmo` calculates distances, times and other quantities of the expanding universe.
+It is for engineers and scientists who use Rust.
+It uses the Friedmann–Lemaître–Robertson–Walker (FLRW) model.
+The dark energy can be a cosmological constant (LCDM), a constant w (wCDM) or Chevallier–Polarski–Linder (CPL, w0wa).
+The universe can be flat or curved.
 
-Updated: 2026-12-07 19:03:17 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 123
-Commits to the 500 close: 377
+- `no_std`: disable the default `std` feature.
+- The core allocates no memory.
+- The default build has no unsafe code.
+- `f32` and `f64`.
+- Same bits on every platform: all transcendental math goes through `libm`.
+- Distances in Mpc, times in Gyr (10^9 Julian years), angular scales in kpc/arcmin.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 131 | 5 | 0 | 1 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- `COSMO-REFACTORY-10-COSMO`
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-Compute FLRW cosmology distances in Mpc, times in Gyr, and redshifts in Rust for engineers and scientists using flat or curved LCDM, wCDM, and Chevallier–Polarski–Linder (CPL, w0wa) models.
-
-## What you can compute
-
-The following guide paths are reserved for the next documentation rows; the function index below covers the current API.
-
-- [Compute Hubble expansion and density parameters](docs/guide/hubble-expansion-and-density-parameters.md): E(z), H(z), critical density, and dark energy evolution.
-- [Compute cosmological distances from redshift](docs/guide/cosmological-distances-from-redshift.md): line-of-sight, transverse, luminosity, angular diameter, and between-redshift distances.
-- [Compute distance modulus and angular scale](docs/guide/distance-modulus-and-angular-scale.md): magnitudes and proper or comoving kpc per arcminute.
-- [Compute comoving volume from redshift](docs/guide/comoving-volume-from-redshift.md): whole-sky volume and volume per redshift and steradian.
-- [Compute lookback time and universe age](docs/guide/lookback-time-and-universe-age.md): Hubble time, elapsed time, and age at redshift.
-- [Find redshift from distance or time](docs/guide/redshift-from-distance-or-time.md): inverse distance, distance modulus, lookback time, and age.
-
-## Install and compute luminosity distance
-
-Version 0.1.0 is ready for owner publication; it is not yet on crates.io and keeps `publish = false`.
-For a local checkout, add this dependency to your application's `Cargo.toml`, adjusting the path:
-
-```toml
-[dependencies]
-ricemath-cosmo = { path = "../ricemath-cosmo-rust", version = "0.1.0" }
+```sh
+cargo add ricemath-cosmo
 ```
 
-This example computes luminosity distance at redshift 1 in Mpc. The model uses H0 in km/s/Mpc,
-a dimensionless matter density, CMB temperature in K, and a dimensionless massless-neutrino count.
-The example body runs in a function returning `Result<(), Error>`.
+Or add this line to the `[dependencies]` section of your `Cargo.toml`:
+
+```toml
+ricemath-cosmo = "0.1"
+```
+
+For `no_std`, add `default-features = false` to the dependency entry.
+
+## Example
+
+This example calculates the luminosity distance at redshift 1 in Mpc.
+H0 is in km/s/Mpc and the CMB temperature is in K.
+The matter density and the massless-neutrino count are dimensionless.
+The example body runs in a function that returns `Result<(), Error>`.
 
 ```rust
 use ricemath_cosmo::{
@@ -61,12 +47,21 @@ assert!(distance_mpc > 0.0);
 Ok::<(), Error>(())
 ```
 
+## What you can calculate
+
+- [Compute Hubble expansion and density parameters](docs/guide/hubble-expansion-and-density-parameters.md): E(z), H(z), critical density, and dark energy evolution.
+- [Compute cosmological distances from redshift](docs/guide/cosmological-distances-from-redshift.md): line-of-sight, transverse, luminosity, angular diameter, and between-redshift distances.
+- [Compute distance modulus and angular scale](docs/guide/distance-modulus-and-angular-scale.md): magnitudes and proper or comoving kpc per arcminute.
+- [Compute comoving volume from redshift](docs/guide/comoving-volume-from-redshift.md): whole-sky volume and volume per redshift and steradian.
+- [Compute lookback time and universe age](docs/guide/lookback-time-and-universe-age.md): Hubble time, elapsed time, and age at redshift.
+- [Find redshift from distance or time](docs/guide/redshift-from-distance-or-time.md): inverse distance, distance modulus, lookback time, and age.
+
 ## Function index: compute cosmological quantities
 
-Every free function re-exported by [the crate root](src/lib.rs) is listed below.
-All take `&Cosmology<T>`; `z`, `z1`, and `z2` are dimensionless redshifts.
-The model contains H0 (km/s/Mpc), density fractions (dimensionless), radiation temperature (K),
-and the dimensionless dark energy parameters. See [the specs](spec/) for full domains.
+The [crate root](src/lib.rs) re-exports each function below.
+Each function takes `&Cosmology<T>`. `z`, `z1` and `z2` are dimensionless redshifts.
+The model holds H0 (km/s/Mpc), density fractions (dimensionless), the radiation temperature (K)
+and the dimensionless dark energy parameters. [The specs](spec/) give the full domains.
 
 | Function | Returns (units) | Main inputs beyond model (units) | Note |
 |---|---|---|---|
@@ -102,70 +97,118 @@ and the dimensionless dark energy parameters. See [the specs](spec/) for full do
 | `comoving_volume` | Whole-sky comoving volume (Mpc³) | z (dimensionless) | Enclosed volume to z. |
 | `differential_comoving_volume` | dV / (dz dΩ) (Mpc³/sr) | z (dimensionless) | Per unit redshift and steradian. |
 
-## Handle errors and choose f32, f64, or no_std
+## Errors and number types
 
-Except for `hubble_distance` and `hubble_time`, functions return `Result<T, Error>`.
-[Error](src/error.rs) is non-exhaustive; match it with a fallback arm.
+All functions return `Result<T, Error>`, except `hubble_distance` and `hubble_time`.
+[Error](src/error.rs) is non-exhaustive. Match it with a fallback arm.
 
 - `InvalidInput { name, reason }`: NaN, infinity, or an input outside its domain.
-  H0 must be positive; matter and dark energy densities, temperature, and neutrino count must be nonnegative.
-  The flat constructor also rejects a matter-plus-radiation fraction above 1. Dark energy w, w0, and wa must be finite.
-  Redshifts must be nonnegative; between-redshift calls require z1 ≤ z2.
-  Inverse targets must be nonnegative, except distance modulus accepts any finite value and age requires a positive value.
-- `NoValue { reason }`: valid inputs with no finite physical or representable result.
-  Examples include nonpositive expansion-rate squared, a divergent age, distance modulus at z = 0,
-  or a transverse quantity at or beyond a closed model's antipode.
-  Inverse searches return this error when no solution is found within 0 ≤ z ≤ 1e12; forward errors propagate.
+  H0 must be positive.
+  Matter and dark energy densities, temperature and neutrino count must be nonnegative.
+  The flat constructor rejects a matter-plus-radiation fraction above 1.
+  Dark energy w, w0 and wa must be finite.
+  Redshifts must be nonnegative. Calls between two redshifts require z1 ≤ z2.
+  Inverse targets must be nonnegative. Distance modulus accepts any finite value. Age requires a positive value.
+- `NoValue { reason }`: the inputs are valid, but no finite physical or representable result exists.
+  Examples: a nonpositive expansion-rate squared, a divergent age, distance modulus at z = 0,
+  or a transverse quantity at or beyond the antipode of a closed model.
+  An inverse search returns this error when it finds no solution in 0 ≤ z ≤ 1e12. Forward errors propagate.
 - `NoConvergence { reason }`: integration or inverse refinement reaches its iteration limit.
 
-`Cosmology::flat` derives the dark energy fraction; `Cosmology::new` accepts it and derives curvature.
-`Radiation::new` stores inputs; the cosmology constructor checks them.
-Use `70.0_f64` or `70.0_f32` to choose the model's numeric type; all function inputs share that type.
-The sealed `Float` trait supports these two types. Distances use Mpc, times use Gyr (10^9 Julian years),
-and angular scales use kpc/arcmin. Transcendental operations use `libm`.
-The core allocates nothing. Disable the default `std` feature with `default-features = false` in the dependency entry for `no_std`.
-
-## Check accuracy and validation
-
-[The validation report](docs/validation-report.json) has 62 entries: 31 functions in each of f64 and f32, with 8,687 and 8,677 replayed rows respectively, including 282 expected-error rows per type.
-Route O compares against mpmath at 60 digits; route S cross-checks its integrals using scale-factor integration and closed forms before fixtures are emitted.
-Route X uses SciPy/NumPy float64 references where available; inverse functions use round trips through forward functions with their own X checks, with no separate X inverse fixtures.
-Route P checks identities, limits, monotonicity, and round trips; [PLAN.md](PLAN.md) describes coverage and limitations, including no independent cosmology-package comparison.
-Report `worst` is the largest measured error divided by eps × fixture scale; each bound is k × eps × scale, with conditioning included in scale. These are fixture measurements, not domain-wide accuracy guarantees.
+`Cosmology::flat` derives the dark energy fraction. `Cosmology::new` accepts it and derives the curvature.
+`Radiation::new` stores its inputs. The cosmology constructor checks them.
+Write `70.0_f64` or `70.0_f32` to choose the number type of the model. All function inputs use that type.
+The sealed `Float` trait supports these two types.
 
 ## Batch API and SIMD
 
-`e_function_batch`, `inv_e_function_batch` and `hubble_parameter_batch` compute many
-redshifts of one model in one call: slices in, slices out. Input and output lengths
-must match, or the call returns `BatchError::LengthMismatch`. Each output lane holds
-its own result or error. Results have the same bits as the scalar functions.
+`e_function_batch`, `inv_e_function_batch` and `hubble_parameter_batch` calculate many redshifts of one model in one call.
+They take slices and write slices.
+The input and output lengths must be equal. If not, the call returns `BatchError::LengthMismatch`.
+Each output lane holds its own result or error.
+The results have the same bits as the scalar functions.
 
-The default build uses scalar kernels and forbids unsafe code; enable SIMD with
-`cargo add ricemath-cosmo --features simd`, which compiles the unsafe architecture kernels.
-With this opt-in feature, kernels are x86-64-v3 AVX2 chosen at run time, aarch64 NEON, and scalar elsewhere
-and in `no_std` without the target feature. The `ConstantW` and `W0Wa` dark energy
-terms stay scalar per lane. Set `RICEMATH_COSMO_BATCH_KERNEL=scalar` to force the
-scalar kernel. See [the measured benchmarks](docs/benchmarks.md) for timings and
-the command to rerun them.
+The default build uses scalar kernels and forbids unsafe code.
+To enable SIMD, use `cargo add ricemath-cosmo --features simd`. This feature compiles unsafe architecture kernels.
+The kernels are x86-64-v3 AVX2 (chosen at run time), aarch64 NEON, and scalar on other targets.
+In `no_std` without the target feature, the kernel is scalar.
+The `ConstantW` and `W0Wa` dark energy terms stay scalar in each lane.
+Set `RICEMATH_COSMO_BATCH_KERNEL=scalar` to force the scalar kernel.
+[The measured benchmarks](docs/benchmarks.md) give the timings and the command to run them again.
 
-## Use other languages
+## Accuracy and validation
 
-- [C library](docs/c-api.md): [capi/](capi/) exposes the functions for f64 and f32.
-- [JavaScript and WebAssembly](docs/wasm.md): [wasm/](wasm/) includes a JavaScript wrapper and type declarations.
-- [Go](go/): the API port uses the Go standard library.
-- Perl: `Math::RiceMath::Cosmo` binds the C library with FFI::Platypus; see [docs/perl.md](docs/perl.md).
-- MATLAB/Octave: `ricemath.cosmo` calls the C library; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
-- [Excel add-in](docs/excel.md)
+[The validation report](docs/validation-report.json) has 62 entries: 31 functions in f64 and 31 in f32.
+It replays 8,687 rows in f64 and 8,677 rows in f32. Each type has 282 expected-error rows.
 
-A pure Go port of every function is in `go/` (package `cosmo`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+- Route O compares with mpmath at 60 digits.
+- Route S cross-checks the integrals with scale-factor integration and closed forms before the fixtures are written.
+- Route X uses SciPy/NumPy float64 references where they are available.
+  Inverse functions use round trips through forward functions that have their own X checks. There are no separate X inverse fixtures.
+- Route P checks identities, limits, monotonicity and round trips.
 
-## Python
+[PLAN.md](PLAN.md) describes the coverage and the limits. There is no comparison with an independent cosmology package.
+In the report, `worst` is the largest measured error divided by eps × fixture scale.
+Each bound is k × eps × scale. The scale includes the conditioning.
+These numbers are fixture measurements. They are not accuracy guarantees for the full domain.
 
-The package `pyrmcosmo` in `python/` binds the C library with ctypes (standard library only).
-It has every function in f64 and f32, replayed bit for bit against the fixtures. It is not published.
-The PyPI package name is `pyrmcosmo` (platform wheels with the C library inside).
+## Other languages
+
+### Python
+
+The repository of this crate also contains a binding over the C library for Python (package `pyrmathcosmo` in `python/`, ctypes, standard library only), and a pyo3 package.
+It has every function in f64 and f32, replayed bit for bit against the fixtures.
+The PyPI package name is `pyrmathcosmo` (platform wheels with the C library inside).
+Status: complete, not yet published.
 See [docs/python.md](docs/python.md).
+
+### C
+
+The repository of this crate also contains a C library over this crate for C, in f64 and f32 ([capi/](capi/)).
+Status: complete, not yet published.
+See [docs/c-api.md](docs/c-api.md).
+
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a WebAssembly build of this crate with a JavaScript wrapper and type declarations ([wasm/](wasm/)).
+Status: complete, not yet published.
+Install the JavaScript package from npm:
+
+```sh
+npm install @ricemath/cosmo
+```
+
+See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `cosmo`, standard library only, `float32` and `float64`).
+Status: complete, not yet published.
+See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Cosmo`, FFI::Platypus).
+Status: complete, not yet published.
+See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly build.
+Status: complete, not yet published.
+See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL, 64-bit Excel for Windows only).
+Status: complete, not yet published.
+See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (`ricemath.cosmo`).
+Status: complete, not yet published.
+See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
@@ -178,4 +221,4 @@ See [docs/python.md](docs/python.md).
 - mpmath 1.3.0, SciPy 1.16.3, and NumPy 2.3.5: numerical reference tools, not ported code. SciPy citations record `read: none`, locator `route X values only; source not read`.
 - The defining Friedmann equation and FLRW distance and time integrals: `read: none`, locator `missing`.
 
-Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE) for third-party material and [the release checklist](docs/release-checklist-0.1.md) for publication steps.
+Licence: MIT OR Apache-2.0, as [Cargo.toml](Cargo.toml) declares. [NOTICE](NOTICE) lists the third-party material.

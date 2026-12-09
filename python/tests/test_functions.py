@@ -3,7 +3,7 @@
 import math
 import struct
 
-import pyrmcosmo as rc
+import pyrmathcosmo as rc
 import pytest
 
 # Expected bits copied from one direct Rust core run (f64 flat/curved, f32 flat/curved).
