@@ -1,9 +1,0 @@
-COSMO-PYPI-PUBLISH-ACTION-REAL-PIN: pin pypa/gh-action-pypi-publish to v1.14.3
-
-The old pin (aef6c9b6) does not exist upstream. Pin 7245906f (v1.14.3) instead.
-check_wheels_publish.py now fails on the old pin with the line number, and its
-self-test covers the bad pin, a short sha and a correct file.
-
-actionlint was not run here: the call was refused by a permission prompt.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
