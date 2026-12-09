@@ -16,6 +16,7 @@ Usage: check_npm_workflow.py FILE   or   check_npm_workflow.py --self-test
 
 import re
 import sys
+from pathlib import Path
 
 TAG_PATTERN = "npm-v*"
 PUBLISH = re.compile(r"\bnpm publish\b")
@@ -28,10 +29,10 @@ TAG_CONDITION = "github.ref_type == 'tag'"
 TAG_PREFIX_CONDITION = "startsWith(github.ref_name, 'npm-v')"
 
 
-def jobs_of(lines):
+def jobs_of(lines: list[str]) -> list[str | None]:
     """Return the job name owning each line (None outside the jobs section)."""
-    owner = [None] * len(lines)
-    current = None
+    owner: list[str | None] = [None] * len(lines)
+    current: str | None = None
     in_jobs = False
     for i, line in enumerate(lines):
         if line.startswith("jobs:"):
@@ -48,7 +49,9 @@ def jobs_of(lines):
     return owner
 
 
-def job_field(lines, owner, job, key):
+def job_field(
+    lines: list[str], owner: list[str | None], job: str | None, key: str
+) -> tuple[int | None, str | None]:
     """Return (line number, value) of a job-level key, or (None, None)."""
     pattern = re.compile(rf"^    {key}:\s*(.*?)\s*$")
     for i, line in enumerate(lines):
@@ -59,24 +62,23 @@ def job_field(lines, owner, job, key):
     return None, None
 
 
-def check(text):
-    """Return a list of (line number, message) for the workflow text."""
-    lines = text.splitlines()
-    owner = jobs_of(lines)
-    errors = []
-
-    tag_ok = False
-    tag_line = 1
+def check_tag_pattern(lines: list[str]) -> tuple[int, list[tuple[int, str]]]:
+    """Check on.push.tags; return (line of the tag list, errors)."""
     for i, line in enumerate(lines, 1):
         m = TAG_LIST.match(line)
         if m:
-            tag_line = i
             items = [x.strip().strip("'\"") for x in m.group(1).split(",")]
-            tag_ok = TAG_PATTERN in items
-            break
-    if not tag_ok:
-        errors.append((tag_line, f"tag pattern is not {TAG_PATTERN} (on.push.tags)"))
+            if TAG_PATTERN in items:
+                return i, []
+            return i, [(i, f"tag pattern is not {TAG_PATTERN} (on.push.tags)")]
+    return 1, [(1, f"tag pattern is not {TAG_PATTERN} (on.push.tags)")]
 
+
+def check_publish_lines(
+    lines: list[str], owner: list[str | None]
+) -> list[tuple[int, str]]:
+    """Check every npm publish line that lacks --dry-run."""
+    errors: list[tuple[int, str]] = []
     for i, line in enumerate(lines, 1):
         if line.lstrip().startswith("#") or not PUBLISH.search(line):
             continue
@@ -85,24 +87,56 @@ def check(text):
         job = owner[i - 1]
         _, env = job_field(lines, owner, job, "environment")
         if env != "npm":
-            errors.append((i, f"npm publish without --dry-run in job {job} has no environment: npm"))
+            errors.append(
+                (i, f"npm publish without --dry-run in job {job} has no environment: npm")
+            )
         _, cond = job_field(lines, owner, job, "if")
         if cond is None or TAG_CONDITION not in cond or TAG_PREFIX_CONDITION not in cond:
             errors.append(
-                (i, f"npm publish without --dry-run can run on workflow_dispatch: "
-                    f"job {job} has no npm-v tag condition")
+                (
+                    i,
+                    "npm publish without --dry-run can run on workflow_dispatch: "
+                    f"job {job} has no npm-v tag condition",
+                )
             )
+    return errors
 
-    if not any(VERSION_CHECK.search(line) for line in lines) or not any(
-        "package.json" in line for line in lines
-    ):
-        errors.append((tag_line, "tag/version check is missing: the tag must equal "
-                                 "npm-v plus the version of wasm/js/package.json"))
 
+def check_version_check(lines: list[str], tag_line: int) -> list[tuple[int, str]]:
+    """Check that a tag/version check exists."""
+    has_check = any(VERSION_CHECK.search(line) for line in lines)
+    has_package = any("package.json" in line for line in lines)
+    if has_check and has_package:
+        return []
+    return [
+        (
+            tag_line,
+            "tag/version check is missing: the tag must equal "
+            "npm-v plus the version of wasm/js/package.json",
+        )
+    ]
+
+
+def check_pins(lines: list[str]) -> list[tuple[int, str]]:
+    """Check that every uses: line is pinned by a 40-character commit sha."""
+    errors: list[tuple[int, str]] = []
     for i, line in enumerate(lines, 1):
         m = USES.match(line)
         if m and not SHA_PIN.search(m.group(1)):
-            errors.append((i, f"action {m.group(1)} is not pinned by a 40-character commit sha"))
+            errors.append(
+                (i, f"action {m.group(1)} is not pinned by a 40-character commit sha")
+            )
+    return errors
+
+
+def check(text: str) -> list[tuple[int, str]]:
+    """Return a list of (line number, message) for the workflow text."""
+    lines = text.splitlines()
+    owner = jobs_of(lines)
+    tag_line, errors = check_tag_pattern(lines)
+    errors += check_publish_lines(lines, owner)
+    errors += check_version_check(lines, tag_line)
+    errors += check_pins(lines)
     return errors
 
 
@@ -144,25 +178,34 @@ jobs:
 
 # Each case: (text to replace, replacement, expected message part).
 MUTANTS = [
-    ("publish:\n    needs: build\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
-     "publish:\n    needs: build\n",
-     "can run on workflow_dispatch"),
-    ("    environment: npm\n", "",
-     "has no environment: npm"),
-    ("tags: ['npm-v*']", "tags: ['v*']",
-     "tag pattern is not npm-v*"),
-    ('[ "$TAG" = "npm-v$version" ]', '[ "$TAG" = "$version" ]',
-     "tag/version check is missing"),
-    ("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
-     "actions/checkout@v4",
-     "not pinned by a 40-character commit sha"),
-    ("run: npm publish --dry-run --access public", "run: npm publish --access public",
-     "can run on workflow_dispatch"),
+    (
+        "publish:\n    needs: build\n    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')\n",
+        "publish:\n    needs: build\n",
+        "can run on workflow_dispatch",
+    ),
+    ("    environment: npm\n", "", "has no environment: npm"),
+    ("tags: ['npm-v*']", "tags: ['v*']", "tag pattern is not npm-v*"),
+    (
+        '[ "$TAG" = "npm-v$version" ]',
+        '[ "$TAG" = "$version" ]',
+        "tag/version check is missing",
+    ),
+    (
+        "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+        "actions/checkout@v4",
+        "not pinned by a 40-character commit sha",
+    ),
+    (
+        "run: npm publish --dry-run --access public",
+        "run: npm publish --access public",
+        "can run on workflow_dispatch",
+    ),
 ]
 
 
-def self_test():
-    failures = []
+def self_test() -> int:
+    """Run the good file and each mutant; return 0 when all behave."""
+    failures: list[str] = []
     good_errors = check(GOOD)
     if good_errors:
         failures.append(f"good file reported errors: {good_errors}")
@@ -181,14 +224,18 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the workflow file named on the command line, or run the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     if len(argv) != 2:
-        print("usage: check_npm_workflow.py FILE | check_npm_workflow.py --self-test", file=sys.stderr)
+        print(
+            "usage: check_npm_workflow.py FILE | check_npm_workflow.py --self-test",
+            file=sys.stderr,
+        )
         return 2
     path = argv[1]
-    with open(path, encoding="utf-8") as f:
+    with Path(path).open(encoding="utf-8") as f:
         text = f.read()
     errors = check(text)
     for line, message in errors:
