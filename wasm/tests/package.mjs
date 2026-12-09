@@ -52,7 +52,7 @@ test('package.json: no private key, version of Cargo.toml, files list', () => {
 
 test('package.json: repository, homepage and bugs name the root Cargo.toml repository', () => {
   const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
-  const repository = /^\[package\][^[]*?^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  const repository = /^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
   assert(repository, 'root Cargo.toml has a repository field');
   assert.equal(packageJson.repository?.url, `git+${repository}.git`, 'repository.url is "git+" + Cargo.toml repository + ".git"');
   assert.equal(packageJson.repository?.directory, 'wasm/js', 'repository.directory is wasm/js');
