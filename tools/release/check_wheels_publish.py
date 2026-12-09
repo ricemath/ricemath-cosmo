@@ -19,6 +19,7 @@ PIN = re.compile(r"^[\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40}$")
 RETIRED = re.compile(r"macos-1[34]\b")
 URL = "url: https://pypi.org/p/pyrmathcosmo"
 OLD_PYPI_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
+NEW_PYPI_PIN = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"
 
 
 def jobs(text: str) -> dict[str, list[str]]:
@@ -95,9 +96,10 @@ def check_pins(text: str) -> list[str]:
 
 
 def check_known_bad_pins(text: str) -> list[str]:
-    """Reject the pypa/gh-action-pypi-publish pin of commit aef6c9b6, which does not exist upstream."""
+    """Reject the pypa/gh-action-pypi-publish pin of a commit that does not exist upstream."""
     return [
-        f"line {lineno}: pypa/gh-action-pypi-publish is pinned to a nonexistent commit; use 7245906f (v1.14.3)"
+        f"line {lineno}: pypa/gh-action-pypi-publish is pinned to a nonexistent commit; "
+        "use 7245906f (v1.14.3)"
         for lineno, line in enumerate(text.splitlines(), 1)
         if OLD_PYPI_PIN in line
     ]
