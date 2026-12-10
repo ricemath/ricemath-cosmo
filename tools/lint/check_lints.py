@@ -371,7 +371,7 @@ def check_ruff_baseline(report: Report) -> None:
         for path in files(root)
         if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
     ]
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *python],
         cwd=root,
         capture_output=True,
