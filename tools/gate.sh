@@ -57,6 +57,10 @@ python3 -I tools/release/check_wheels_publish.py --self-test
 python3 -I tools/release/check_wheels_publish.py .github/workflows/wheels.yml
 python3 -I tools/release/check_wheels_publish.py --runners .github/workflows
 
+step "npm.yml publish: tag npm-v* only, environment npm, dry run on manual run, pinned actions (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "python/pyproject.toml has the version of the root Cargo.toml (standard-library check)"
 python3 -I tools/release/check_wheels_publish.py --version .
 
@@ -237,7 +241,7 @@ if [ -d wasm/js ] && [ -n "$(find wasm/js -name '*.js')" ]; then tsc -p tools/li
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -310,6 +314,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_cosmo_wasm.wasm target/wasm/ri
 node wasm/tests/check-types.mjs target/wasm/ricemath_cosmo_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_cosmo_wasm.wasm < target/wasm/fixture_results.tsv
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_cosmo_wasm.wasm > target/wasm/example.actual

@@ -60,9 +60,9 @@ func TestPolynomialsOfDegree15AreExactInOneStep(t *testing.T) {
 		t.Errorf("x^15: %v, %v", y, err)
 	}
 	calls := 0
-	_, _ = integrate(func(x float64) float64 { calls++; return 16 * math.Pow(x, 15) }, 0, 1)
-	if calls != 24 { // whole (8) plus two halves (16): one interval
-		t.Errorf("calls = %d, want 24", calls)
+	_, err = integrate(func(x float64) float64 { calls++; return 16 * math.Pow(x, 15) }, 0, 1)
+	if calls != 24 || err != nil { // whole (8) plus two halves (16): one interval
+		t.Errorf("calls = %d, want 24; err %v", calls, err)
 	}
 }
 
@@ -115,8 +115,8 @@ func TestEmptyIntervalAndErrors(t *testing.T) {
 		t.Errorf("1/x^2: %v", err)
 	}
 	calls := 0
-	_, _ = integrate(func(x float64) float64 { calls++; return math.Floor(3 * x) }, 0, 1)
+	_, err = integrate(func(x float64) float64 { calls++; return math.Floor(3 * x) }, 0, 1)
 	if calls > 16*maxIntervals+8 {
-		t.Errorf("calls = %d", calls)
+		t.Errorf("calls = %d, err %v", calls, err)
 	}
 }

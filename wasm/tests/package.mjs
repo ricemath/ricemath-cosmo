@@ -50,6 +50,23 @@ test('package.json: no private key, version of Cargo.toml, files list', () => {
   assert.equal(packageJson.name, '@ricemath/cosmo');
 });
 
+test('package.json: repository, homepage and bugs name the root Cargo.toml repository', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = /^repository\s*=\s*"([^"]+)"/m.exec(cargo)?.[1];
+  assert(repository, 'root Cargo.toml has a repository field');
+  assert.equal(packageJson.repository?.url, `git+${repository}.git`, 'repository.url is "git+" + Cargo.toml repository + ".git"');
+  assert.equal(packageJson.repository?.directory, 'wasm/js', 'repository.directory is wasm/js');
+  assert(String(packageJson.homepage).startsWith(repository), 'homepage starts with the Cargo.toml repository');
+  assert(String(packageJson.bugs?.url).startsWith(repository), 'bugs.url starts with the Cargo.toml repository');
+});
+
+test('tarball contains no file that names ricemath-cosmo-rust', () => {
+  for (const { path } of packed.files) {
+    const text = readFileSync(join(installedDir, path), 'utf8');
+    assert(!text.includes('ricemath-cosmo-rust'), `packed file ${path} does not name ricemath-cosmo-rust`);
+  }
+});
+
 test('tarball lists the .wasm file and no file outside "files"', () => {
   const names = packed.files.map(f => f.path).sort();
   assert(names.includes('cosmo.wasm'), 'tarball holds cosmo.wasm');
