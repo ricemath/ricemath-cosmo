@@ -95,7 +95,10 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := docText(t)
 	for _, entry := range goFunctions {
-		rust := entry[0].(string)
+		rust, ok := entry[0].(string)
+		if !ok {
+			t.Fatalf("goFunctions entry %v does not start with a string", entry)
+		}
 		var name string
 		for _, word := range strings.Split(rust, "_") {
 			name += strings.ToUpper(word[:1]) + word[1:]

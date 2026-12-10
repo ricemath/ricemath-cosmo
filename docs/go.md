@@ -136,7 +136,10 @@ fmt.Println(errors.Is(err, cosmo.ErrInvalidInput), errors.As(err, &bad))
 fmt.Printf("input %q: %s\n", bad.Name, bad.Reason)
 fmt.Println(err)
 
-c, _ := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
+c, err := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
+if err != nil {
+	fmt.Println(err)
+}
 _, err = cosmo.DistanceModulus(&c, 0)
 fmt.Println(errors.Is(err, cosmo.ErrNoValue), err)
 ```

@@ -74,7 +74,7 @@ func TestInvalidRedshiftsAreCheckedBeforeTheAgeDomain(t *testing.T) {
 	}
 	for _, z := range []float64{-1, math.NaN(), math.Inf(1), math.Inf(-1)} {
 		for _, f := range []func(*Cosmology[float64], float64) (float64, error){Age[float64], LookbackTime[float64]} {
-			_, err := f(&c, z)
+			_, err = f(&c, z)
 			var invalid *InvalidInputError
 			if !errors.As(err, &invalid) || invalid.Name != "z" {
 				t.Errorf("z=%g: %v", z, err)
