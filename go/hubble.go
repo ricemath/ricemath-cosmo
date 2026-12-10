@@ -1,7 +1,7 @@
 package cosmo
 
 // scaled returns (1+z, P(a)) with a=1/(1+z), after checking z and P(a)>0.
-func scaled[T Float](c *Cosmology[T], z T) (T, T, error) {
+func scaled[T Float](c *Cosmology[T], z T) (y, p T, err error) {
 	if err := checkNonNegative("z", z); err != nil {
 		return 0, 0, err
 	}
