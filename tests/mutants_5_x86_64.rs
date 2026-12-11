@@ -1,5 +1,5 @@
 //! Mutation regressions for the lane kernels of `src/simd/x86_64.rs`, seen through the public
-//! batch API. With `simd` on x86_64 these calls run the AVX2 kernels, whose slice helpers
+//! batch API. With `simd` on `x86_64` these calls run the AVX2 kernels, whose slice helpers
 //! `rest` and `rest_mut` pick the lanes of each chunk and of the scalar tail.
 //!
 //! Exact mathematics: in a flat model with matter density 1 and no radiation,
