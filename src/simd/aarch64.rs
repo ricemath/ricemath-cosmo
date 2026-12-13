@@ -328,8 +328,8 @@ mod tests {
     #[test]
     fn bits_preserves_order_length_and_ieee_classes() {
         // The adapter must expose discrepancies rather than compare two constant vectors.
-        assert_eq!(bits::<f64>(&[]), [] as [u64; 0]);
-        assert_eq!(bits::<f32>(&[]), [] as [u64; 0]);
+        assert_eq!(bits::<f64>(&[]), []);
+        assert_eq!(bits::<f32>(&[]), []);
         let expected = [0, 1_u64 << 63, 1, 0x7ff0_0000_0000_0000, u64::MAX];
         let values = expected.map(f64::from_bits);
         assert_eq!(bits(&values), expected);
