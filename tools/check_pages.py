@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
 """Check the user pages: plain-word sections, Languages line, footer, banned text."""
 import glob
 import re
 import sys
+from pathlib import Path
 
 U = "https://github.com/ricemath/ricemath-cosmo/blob/main/"
 UC = U + "docs/pages/under-construction.md#"
@@ -105,10 +105,10 @@ def self_test():
     assert check_page("p.md", ok, names, ref)
     assert check_page("p.md", ok + "Not in this language: pitch\n", names, ref) == []
     assert check_page("p.md", ok.replace("### RafterLength", "### NewRafterLength"), names[:1], ref) == []
-    for bad, what in [(ok.replace("**Languages:**", "x"), "Languages"), (ok.replace("justanyone", "j"), "footer"),
+    for bad, what in ((ok.replace("**Languages:**", "x"), "Languages"), (ok.replace("justanyone", "j"), "footer"),
                       (ok.replace("## Release notes", "## R"), "Release"), (ok + "\nfixture\n", "banned"),
                       (ok.replace("Tells a.", "Tells c."), "differs"),
-                      (ok.replace("### Rafter", "### Raft"), "not documented")]:
+                      (ok.replace("### Rafter", "### Raft"), "not documented")):
         r = check_page("p.md", bad, names[:1], ref)
         assert r and what in " ".join(r), (what, r)
     tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
@@ -125,15 +125,15 @@ def self_test():
 def main():
     if "--self-test" in sys.argv:
         return self_test()
-    names = root_functions(open("src/lib.rs", encoding="utf-8").read())
-    ftext = open("docs/pages/functions.md", encoding="utf-8").read()
+    names = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
+    ftext = Path("docs/pages/functions.md").read_text(encoding="utf-8")
     faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
     ref = {n: plain(b) for h, b in sections(ftext) if h.startswith("### ")
            for n in names if norm(n) == norm(h[4:].strip("` "))}
     count = 0
     for pat in PAGES:
         for path in sorted(glob.glob(pat)):
-            text = open(path, encoding="utf-8").read()
+            text = Path(path).read_text(encoding="utf-8")
             if MARK in text.splitlines():
                 count += 1
                 faults += check_page(path, text, names, ref)
