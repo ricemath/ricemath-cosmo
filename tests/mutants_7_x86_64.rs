@@ -22,7 +22,7 @@ fn check<T: Float + core::fmt::Debug>() {
         e_function_batch(&c, &z, &mut out).unwrap();
         assert_eq!(out, pick(1.0, 64.0), "E, len {len}");
         inv_e_function_batch(&c, &z, &mut out).unwrap();
-        assert_eq!(out, pick(1.0, 0.015625), "1/E, len {len}");
+        assert_eq!(out, pick(1.0, 1.0 / 64.0), "1/E, len {len}");
     }
 }
 
