@@ -73,3 +73,6 @@ Final AArch64 run: 27 tested, 25 caught, 2 unviable, 0 missed and 0 timeouts.
 The default-feature host library-only run reports all 27 missed, as expected from the
 module configuration. Neither compiler rejection nor target exclusion is equivalence.
 All ten AArch64 SIMD tests passed together under QEMU before the assertion-only lint cleanup.
+Final post-cleanup checks: AArch64 clippy with warnings denied passed, and all eight helper
+tests passed under QEMU in 0.10 seconds total. Workspace tests, host no_std tests and
+doctests passed; the full gate had not finished within the session at the last check.
