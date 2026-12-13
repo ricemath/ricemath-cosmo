@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Check the user pages: plain-word sections, Languages line, footer, banned text."""
+import glob
+import re
+import sys
+
+U = "https://github.com/ricemath/ricemath-cosmo/blob/main/"
+UC = U + "docs/pages/under-construction.md#"
+_L = [("Rust", U + "README.md"), ("Go", U + "go/README.md"), ("Python", U + "python/README.md"),
+      ("JavaScript and TypeScript", U + "wasm/js/README.md"), ("C", U + "docs/c-api.md"),
+      ("R (under construction)", UC + "r"), ("Perl", U + "docs/perl.md"),
+      ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
+      ("Kotlin (under construction)", UC + "kotlin"), ("Fortran (under construction)", UC + "fortran"),
+      ("MATLAB and Octave", U + "docs/matlab.md"), ("C# and .NET (under construction)", UC + "csharp"),
+      ("Excel", U + "docs/excel.md"), ("PHP (under construction)", UC + "php"),
+      ("Swift (under construction)", UC + "swift"), ("Visual Basic (under construction)", UC + "vb")]
+LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _L)
+FOOTER = (
+    "---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + U + "LICENSE-MIT) or the "
+    "[Apache Licence 2.0](" + U + "LICENSE-APACHE), at your option.\n\n"
+    "<!-- user-page -->")
+MARK = "<!-- user-page -->"
+BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
+          "route X", "not yet published", "names no overlap"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md", "docs/pages/*.md"]
+LABELS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
+NO_RELEASE = ("functions.md", "under-construction.md")
+
+
+def norm(s):
+    return s.lower().replace("_", "")
+
+
+def root_functions(lib):
+    names = []
+    for block in re.findall(r"pub use [a-z_]+::(\{[^}]*\}|\w+);", lib):
+        names += [n for n in re.findall(r"[A-Za-z_]\w*", block) if n[0].islower()]
+    return names
+
+
+def sections(text):
+    """Return (header line, body) pairs; a body ends at the next header."""
+    parts = re.split(r"(?m)^(#{1,6} .*)$", text)
+    return [(parts[i], parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
+
+
+def plain(body):
+    if "**In plain words:**" not in body:
+        return None
+    para = body.split("**In plain words:**", 1)[1].split("\n\n", 1)[0].strip()
+    return para or None
+
+
+def check_functions(text, names):
+    faults, found = [], {}
+    for head, body in sections(text):
+        if head.startswith("### "):
+            found[norm(head[4:].strip("` "))] = body
+    for n in names:
+        body = found.get(norm(n))
+        if body is None:
+            faults.append(f"no ### header for {n}")
+            continue
+        if plain(body) is None:
+            faults.append(f"{n}: no In plain words paragraph")
+        faults += [f"{n}: no {lab}" for lab in LABELS[1:] if lab not in body]
+    return faults
+
+
+def check_page(name, text, names, ref):
+    faults = []
+    if LANGUAGES not in text:
+        faults.append("Languages line missing or changed")
+    if FOOTER not in text:
+        faults.append("footer missing or changed")
+    if not name.endswith(NO_RELEASE) and "\n## Release notes" not in "\n" + text:
+        faults.append("## Release notes missing")
+    body = text.split("\n## Technical notes")[0]
+    faults += [f"banned text {b!r}" for b in BANNED if b in body]
+    skip = set()
+    for line in text.splitlines():
+        if line.startswith("Not in this language:"):
+            skip |= {norm(w) for w in re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1])}
+    heads = sections(text)
+    for n in names:
+        if norm(n) in skip or name.endswith(NO_RELEASE):
+            continue
+        want = {norm(n), "new" + norm(n)}
+        hit = [b for h, b in heads if any(norm(w) in want for w in re.findall(r"[A-Za-z_]\w*", h))]
+        if not hit:
+            faults.append(f"function {n} not documented and not in a Not in this language line")
+        elif ref.get(n) and not any(ref[n] in b for b in hit):
+            faults.append(f"function {n}: In plain words paragraph differs from functions.md")
+    return [f"{name}: {f}" for f in faults]
+
+
+def self_test():
+    ok = ("# T\n" + LANGUAGES + "\n\n## Release notes\n\nx\n\n### RafterLength\n\n"
+          "**In plain words:** Tells a.\n\n" + FOOTER + "\n")
+    ref = {"rafter_length": "Tells a.", "pitch": "Tells b."}
+    names = ["rafter_length", "pitch"]
+    assert check_page("p.md", ok, names[:1], ref) == []
+    assert check_page("p.md", ok, names, ref)
+    assert check_page("p.md", ok + "Not in this language: pitch\n", names, ref) == []
+    assert check_page("p.md", ok.replace("### RafterLength", "### NewRafterLength"), names[:1], ref) == []
+    for bad, what in [(ok.replace("**Languages:**", "x"), "Languages"), (ok.replace("justanyone", "j"), "footer"),
+                      (ok.replace("## Release notes", "## R"), "Release"), (ok + "\nfixture\n", "banned"),
+                      (ok.replace("Tells a.", "Tells c."), "differs"),
+                      (ok.replace("### Rafter", "### Raft"), "not documented")]:
+        r = check_page("p.md", bad, names[:1], ref)
+        assert r and what in " ".join(r), (what, r)
+    tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
+    assert check_page("p.md", tail, names[:1], ref) == []
+    fn = ("### pitch\n\n**In plain words:** a\n\n**Inputs:** a\n\n**Result:** a\n\n"
+          "**It fails when:** a\n\n**Method:** a\n")
+    assert check_functions(fn, ["pitch"]) == []
+    assert check_functions(fn, ["pitch", "rise"])
+    assert check_functions(fn.replace("**Method:** a", ""), ["pitch"])
+    assert check_functions(fn.replace("**In plain words:** a", ""), ["pitch"])
+    print("self-test ok")
+
+
+def main():
+    if "--self-test" in sys.argv:
+        return self_test()
+    names = root_functions(open("src/lib.rs", encoding="utf-8").read())
+    ftext = open("docs/pages/functions.md", encoding="utf-8").read()
+    faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
+    ref = {n: plain(b) for h, b in sections(ftext) if h.startswith("### ")
+           for n in names if norm(n) == norm(h[4:].strip("` "))}
+    count = 0
+    for pat in PAGES:
+        for path in sorted(glob.glob(pat)):
+            text = open(path, encoding="utf-8").read()
+            if MARK in text.splitlines():
+                count += 1
+                faults += check_page(path, text, names, ref)
+    for f in faults:
+        print("FAIL", f)
+    if faults:
+        sys.exit(1)
+    print(f"check_pages: {len(names)} functions, {count} user pages ok")
+
+
+main()
