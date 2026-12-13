@@ -11,7 +11,8 @@ All helpers are private, so the regression tests belong to the existing test mod
 basis states, input prefixes and bounded varied tails, and IEEE classes independently of
 the comparison adapter. The pre-existing helper checks also remain active.
 
-Each row below is non-equivalent on AArch64; the two generic default-element replacements are rejected by compilation. Locations refer to the supplied list; the helper
+Each row below is non-equivalent on AArch64; the two generic default-element replacements
+are rejected by compilation. Locations refer to the supplied list; the helper
 bodies retain their original line numbers. The reason states the observable distinction.
 
 | Location | Mutation | Reason |
