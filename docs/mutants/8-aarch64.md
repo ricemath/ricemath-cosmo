@@ -11,15 +11,15 @@ All helpers are private, so the regression tests belong to the existing test mod
 basis states, input prefixes and bounded varied tails, and IEEE classes independently of
 the comparison adapter. The pre-existing helper checks also remain active.
 
-Each row below is non-equivalent on AArch64. Locations refer to the supplied list; the helper
+Each row below is non-equivalent on AArch64; the two generic default-element replacements are rejected by compilation. Locations refer to the supplied list; the helper
 bodies retain their original line numbers. The reason states the observable distinction.
 
 | Location | Mutation | Reason |
 | --- | --- | --- |
 | `rest:5` | return empty slice | A nonempty suffix must retain its elements and its original storage address. |
-| `rest:5` | return one default element | The suffix starting at zero has four distinct nondefault elements in the storage test. |
+| `rest:5` | return one default element | The replacement requires `T: Default`, but `rest<T>` has no such bound, so an AArch64 build rejects it. |
 | `rest_mut:9` | return empty slice | The nonempty mutable suffix must retain its original storage address and permit write-through. |
-| `rest_mut:9` | return one default element | Writing the first element must update the corresponding element of the original array. |
+| `rest_mut:9` | return one default element | The replacement requires `T: Default`, but `rest_mut<T>` has no such bound, so an AArch64 build rejects it. |
 | `tests::next:164` | return 0 | A nonzero basis state must have a nonzero image under an invertible xor-shift. |
 | `tests::next:164` | return 1 | Zero must map to zero and the returned value must equal the updated state. |
 | `tests::next:164` | `^=` to `&=` | The exact seed-one sequence differs and a basis state can collapse to zero. |
