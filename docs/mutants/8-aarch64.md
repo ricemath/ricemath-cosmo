@@ -47,3 +47,24 @@ bodies retain their original line numbers. The reason states the observable dist
 There are no equivalent mutants to list. These distinctions concern test infrastructure as
 well as slice helpers; a constant comparison adapter can hide differences between kernels,
 so its output is checked directly against IEEE representations.
+
+Validation uses cargo-mutants 27.1.0 with `--features simd`,
+`--cargo-arg=--target=aarch64-unknown-linux-gnu`, `--cargo-arg=--lib`,
+`--cargo-test-arg=simd::aarch64::tests::`, `--cargo-test-arg=--`,
+`--cargo-test-arg=--skip`, and `--cargo-test-arg=matches_scalar` in addition to the
+supplied package/file filters. The linker is `aarch64-linux-gnu-gcc` and the runner is
+`qemu-aarch64 -L /usr/aarch64-linux-gnu`. Jobs are limited to two by repository policy.
+The full gate separately runs both existing kernel comparisons.
+
+Given distinct array elements, when suffixes at every valid offset and an out-of-range
+index are requested, then storage identity and writes to the original array are preserved
+(`src/simd/aarch64.rs`, `suffix_helpers_borrow_the_original_storage`).
+Given zero and all 64 single-bit states, when the generator advances, then zero is fixed,
+basis images are distinct and nonzero, and return values equal the updated state
+(`src/simd/aarch64.rs`, `next_preserves_zero_and_distinguishes_basis_states`).
+Given prefix lengths and a generated tail, when inputs are requested, then exact prefix bits,
+length and finite bounded varied values are preserved (`src/simd/aarch64.rs`,
+`inputs_keep_special_bits_and_a_finite_bounded_tail`).
+Given empty inputs and IEEE classes, when the bit adapter runs, then it preserves length,
+order and non-NaN representations and canonicalizes NaNs (`src/simd/aarch64.rs`,
+`bits_preserves_order_length_and_ieee_classes`).
