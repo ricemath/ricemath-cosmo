@@ -1,4 +1,4 @@
-Previously not caught: 27; caught on AArch64 at this head: pending validation; equivalent: 0.
+Previously not caught: 27; killed by tests at this head: 25; equivalent: 0; compiler-rejected: 2.
 
 The supplied command uses default features and the host target. The module is compiled only
 with `simd`, `target_arch = "aarch64"` and `target_feature = "neon"`. A host miss is therefore
@@ -68,3 +68,8 @@ length and finite bounded varied values are preserved (`src/simd/aarch64.rs`,
 Given empty inputs and IEEE classes, when the bit adapter runs, then it preserves length,
 order and non-NaN representations and canonicalizes NaNs (`src/simd/aarch64.rs`,
 `bits_preserves_order_length_and_ieee_classes`).
+
+Final AArch64 run: 27 tested, 25 caught, 2 unviable, 0 missed and 0 timeouts.
+The default-feature host library-only run reports all 27 missed, as expected from the
+module configuration. Neither compiler rejection nor target exclusion is equivalence.
+All ten AArch64 SIMD tests passed together under QEMU before the assertion-only lint cleanup.
