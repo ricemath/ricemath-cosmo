@@ -8,3 +8,5 @@ Pure Go tests pass with required repository checks and the module name is correc
 Added tests for missing repository files/folders and the gate fixture comparison, including both diagnostic paths. Replaced self-execution after gosec flagged its variable command path.
 Focused pure Go suite passes, including negative fixture and helper tests. Full gate reached Rust tests; checking the archived standalone module independently while it continues.
 The first archive pipeline failed to extract; an archive written to a temporary tar file is valid and its standalone checks are running. Changed the gate-script regression test to feed Bash via stdin for gosec.
+Archived standalone build, vet, tests and tidy pass; repository checks report SKIP. Go linters pass. The worker git shim truncates piped binary output, so the gate now writes its archive to a temporary tar before extraction.
+Standalone extraction now uses git archive --output and passes all four Go commands without pipeline truncation. Waiting for full gate; no changes to the numerical core or source fixtures.
