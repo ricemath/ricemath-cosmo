@@ -28,3 +28,6 @@ The final gate rerun is still progressing; its current output was checked. Wine 
 The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
 The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
 The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
+The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
+The final gate rerun ended with exit code 1; preparing the final verification summary.
+Final: normalized the package test's expected local-list directory to match Octave's setter. The focused test, MATLAB style/lint/metrics, all MATLAB tests (including test_pkg 1/1 and replay 3/3), and every gate stage through XLL build/lint passed. The full gate cannot print GATE GREEN here because the final Wine harness requires writing /run/user/1000/wine, which is read-only even with environment overrides. No implementation work remains; the XLL Wine harness needs rerunning outside this sandbox.
