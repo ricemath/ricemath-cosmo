@@ -18,7 +18,10 @@ my $doc = <$fh>;
 close $fh or croak "$path: $!";
 
 my @pairs;
-my $pair_re = qr{ - [ ] \*\*Example:\*\*\n\n ```perl\n (.*?) \n``` \n\n ```text\n (.*?) \n``` }xs;
+my $head_re = qr{ - [ ] \*\*Example:\*\* \n\n }x;
+my $perl_re = qr{ ```perl \n (.*?) \n``` \n\n }xs;
+my $text_re = qr{ ```text \n (.*?) \n``` }xs;
+my $pair_re = qr{ $head_re $perl_re $text_re }x;
 while ( $doc =~ m{$pair_re}gx ) {
     push @pairs, [ $1, $2 ];
 }
