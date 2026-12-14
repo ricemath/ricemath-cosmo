@@ -46,14 +46,25 @@ my $workflow = <$wf>;
 close $wf;
 like( $workflow, qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/mx, 'cpan.yml triggers on v* and perl-v* tags' );
 like( $workflow, qr/^\s*workflow_dispatch:/mx,                        'cpan.yml has workflow_dispatch' );
-like( $workflow, qr{cargo build --locked --release -p ricemath-cosmo-capi}, 'cpan.yml builds ricemath-cosmo-capi' );
-like( $workflow, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Cosmo-}, 'cpan.yml checks MetaCPAN for duplicates' );
-like( $workflow, qr/environment:\s*cpan/mx, 'cpan.yml uses environment cpan' );
 like(
     $workflow,
-    qr/^  publish:.*?^    if:\s*github\.event_name == 'push'\s*&&\s*\(startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\).*?\).*?cpan-upload/sx,
-    'cpan-upload is gated on v* or perl-v* tag pushes'
+    qr{ cargo build --locked --release -p ricemath-cosmo-capi }x,
+    'cpan.yml builds ricemath-cosmo-capi'
 );
+like(
+    $workflow,
+    qr{
+        fastapi \. metacpan \. org /v1/release/Math-RiceMath-Cosmo-
+    }x,
+    'cpan.yml checks MetaCPAN for duplicates'
+);
+like( $workflow, qr{ environment: \s* cpan }mx, 'cpan.yml uses environment cpan' );
+
+my ($publish_job) = $workflow =~ /^  publish:\n(.*?)(?=^  \w+:|\z)/msx;
+like( $publish_job, qr{^    if: \s* github\.event_name == 'push' }mx, 'publish requires a tag push' );
+like( $publish_job, qr{ startsWith\( github\.ref, 'refs/tags/v' \) }x, 'publish accepts v* tags' );
+like( $publish_job, qr{ startsWith\( github\.ref, 'refs/tags/perl-v' \) }x, 'publish accepts perl-v* tags' );
+like( $publish_job, qr{ cpan-upload }x, 'tag publish job uploads with cpan-upload' );
 
 require Math::RiceMath::Cosmo;
 require version;
