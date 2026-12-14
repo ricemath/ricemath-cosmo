@@ -538,7 +538,11 @@ fn readme_pairs(readme: &str) -> Vec<(String, String)> {
 #[test]
 fn readme_examples_run_and_print_the_shown_result() {
     let readme = include_str!("../README.md");
-    let compact = |text: &str| text.split_whitespace().collect::<String>();
+    // The formatter adds a comma before a closing bracket. Ignore it in the comparison.
+    let compact = |text: &str| {
+        let text: String = text.split_whitespace().collect();
+        text.replace(",)", ")").replace(",}", "}")
+    };
     let pairs = readme_pairs(readme);
     let tested = tested_examples();
     assert_eq!(pairs.len(), tested.len(), "number of README examples");
