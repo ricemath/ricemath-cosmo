@@ -93,12 +93,12 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           flags=()
-          libs=(-lm)
+          native=$(cargo rustc --offline --locked --release --target "$TARGET" -p ricemath-cosmo-capi --lib -- --print native-static-libs 2>&1)
+          read -r -a libs <<< "$(printf '%s\n' "$native" | sed -n 's/^note: native-static-libs: //p')"
+          test "${#libs[@]}" -gt 0
           if [[ "$TARGET" == *apple-darwin ]]; then
             flags=(-arch "${TARGET%%-*}")
             if [[ "$TARGET" == aarch64-* ]]; then flags=(-arch arm64); fi
-          else
-            libs+=(-ldl -lpthread)
           fi
           stage="$PWD/stage/$ARCHIVE_ROOT"
           cc -std=c99 -Wall -Wextra -Werror "${flags[@]}" -I "$stage/include" smoke.c "$stage/lib/libricemath_cosmo_capi.a" "${libs[@]}" -o smoke-static
