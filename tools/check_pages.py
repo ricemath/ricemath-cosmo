@@ -1,59 +1,96 @@
 """Check the user pages: plain-word sections, Languages line, footer, banned text."""
-import glob
 import re
 import sys
 from pathlib import Path
 
 U = "https://github.com/ricemath/ricemath-cosmo/blob/main/"
 UC = U + "docs/pages/under-construction.md#"
-_L = [("Rust", U + "README.md"), ("Go", U + "go/README.md"), ("Python", U + "python/README.md"),
-      ("JavaScript and TypeScript", U + "wasm/js/README.md"), ("C", U + "docs/c-api.md"),
-      ("R (under construction)", UC + "r"), ("Perl", U + "docs/perl.md"),
-      ("Java (under construction)", UC + "java"), ("Ada (under construction)", UC + "ada"),
-      ("Kotlin (under construction)", UC + "kotlin"), ("Fortran (under construction)", UC + "fortran"),
-      ("MATLAB and Octave", U + "docs/matlab.md"), ("C# and .NET (under construction)", UC + "csharp"),
-      ("Excel", U + "docs/excel.md"), ("PHP (under construction)", UC + "php"),
-      ("Swift (under construction)", UC + "swift"), ("Visual Basic (under construction)", UC + "vb")]
+_L = [
+    ("Rust", U + "README.md"),
+    ("Go", U + "go/README.md"),
+    ("Python", U + "python/README.md"),
+    ("JavaScript and TypeScript", U + "wasm/js/README.md"),
+    ("C", U + "docs/c-api.md"),
+    ("R (under construction)", UC + "r"),
+    ("Perl", U + "docs/perl.md"),
+    ("Java (under construction)", UC + "java"),
+    ("Ada (under construction)", UC + "ada"),
+    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Fortran (under construction)", UC + "fortran"),
+    ("MATLAB and Octave", U + "docs/matlab.md"),
+    ("C# and .NET (under construction)", UC + "csharp"),
+    ("Excel", U + "docs/excel.md"),
+    ("PHP (under construction)", UC + "php"),
+    ("Swift (under construction)", UC + "swift"),
+    ("Visual Basic (under construction)", UC + "vb"),
+]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _L)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](" + U + "LICENSE-MIT) or the "
-    "[Apache Licence 2.0](" + U + "LICENSE-APACHE), at your option.\n\n"
-    "<!-- user-page -->")
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
+    + U
+    + "LICENSE-MIT) or the "
+    "[Apache Licence 2.0]("
+    + U
+    + "LICENSE-APACHE), at your option.\n\n"
+    "<!-- user-page -->"
+)
 MARK = "<!-- user-page -->"
-BANNED = ["factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
-          "route X", "not yet published", "names no overlap"]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "docs/*.md", "docs/pages/*.md"]
+BANNED = [
+    "factory-progress",
+    "dev-0",
+    "PLAN.md",
+    "mutants",
+    "lint standard",
+    "fixture",
+    "route O",
+    "route X",
+    "not yet published",
+    "names no overlap",
+]
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "docs/*.md",
+    "docs/pages/*.md",
+]
 LABELS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 NO_RELEASE = ("functions.md", "under-construction.md")
 
 
-def norm(s):
+def norm(s: str) -> str:
+    """Fold a name: no case, no underscore."""
     return s.lower().replace("_", "")
 
 
-def root_functions(lib):
+def root_functions(lib: str) -> list[str]:
+    """List the functions that the crate root re-exports."""
     names = []
     for block in re.findall(r"pub use [a-z_]+::(\{[^}]*\}|\w+);", lib):
         names += [n for n in re.findall(r"[A-Za-z_]\w*", block) if n[0].islower()]
     return names
 
 
-def sections(text):
+def sections(text: str) -> list[tuple[str, str]]:
     """Return (header line, body) pairs; a body ends at the next header."""
     parts = re.split(r"(?m)^(#{1,6} .*)$", text)
     return [(parts[i], parts[i + 1]) for i in range(1, len(parts) - 1, 2)]
 
 
-def plain(body):
+def plain(body: str) -> str | None:
+    """Return the In plain words paragraph of a section body."""
     if "**In plain words:**" not in body:
         return None
     para = body.split("**In plain words:**", 1)[1].split("\n\n", 1)[0].strip()
     return para or None
 
 
-def check_functions(text, names):
+def check_functions(text: str, names: list[str]) -> list[str]:
+    """Check each function has a section with all five labels."""
     faults, found = [], {}
     for head, body in sections(text):
         if head.startswith("### "):
@@ -69,7 +106,8 @@ def check_functions(text, names):
     return faults
 
 
-def check_page(name, text, names, ref):
+def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
+    """Check one user page."""
     faults = []
     if LANGUAGES not in text:
         faults.append("Languages line missing or changed")
@@ -77,7 +115,7 @@ def check_page(name, text, names, ref):
         faults.append("footer missing or changed")
     if not name.endswith(NO_RELEASE) and "\n## Release notes" not in "\n" + text:
         faults.append("## Release notes missing")
-    body = text.split("\n## Technical notes")[0]
+    body = text.split("\n## Technical notes", maxsplit=1)[0]
     faults += [f"banned text {b!r}" for b in BANNED if b in body]
     skip = set()
     for line in text.splitlines():
@@ -96,21 +134,31 @@ def check_page(name, text, names, ref):
     return [f"{name}: {f}" for f in faults]
 
 
-def self_test():
-    ok = ("# T\n" + LANGUAGES + "\n\n## Release notes\n\nx\n\n### RafterLength\n\n"
-          "**In plain words:** Tells a.\n\n" + FOOTER + "\n")
+def self_test() -> int:
+    """Run the built-in cases."""
+    ok = (
+        "# T\n" + LANGUAGES + "\n\n## Release notes\n\nx\n\n### RafterLength\n\n"
+        "**In plain words:** Tells a.\n\n" + FOOTER + "\n"
+    )
     ref = {"rafter_length": "Tells a.", "pitch": "Tells b."}
     names = ["rafter_length", "pitch"]
     assert check_page("p.md", ok, names[:1], ref) == []
     assert check_page("p.md", ok, names, ref)
     assert check_page("p.md", ok + "Not in this language: pitch\n", names, ref) == []
-    assert check_page("p.md", ok.replace("### RafterLength", "### NewRafterLength"), names[:1], ref) == []
-    for bad, what in ((ok.replace("**Languages:**", "x"), "Languages"), (ok.replace("justanyone", "j"), "footer"),
-                      (ok.replace("## Release notes", "## R"), "Release"), (ok + "\nfixture\n", "banned"),
-                      (ok.replace("Tells a.", "Tells c."), "differs"),
-                      (ok.replace("### Rafter", "### Raft"), "not documented")):
+    new = ok.replace("### RafterLength", "### NewRafterLength")
+    assert check_page("p.md", new, names[:1], ref) == []
+    cases = (
+        (ok.replace("**Languages:**", "x"), "Languages"),
+        (ok.replace("justanyone", "j"), "footer"),
+        (ok.replace("## Release notes", "## R"), "Release"),
+        (ok + "\nfixture\n", "banned"),
+        (ok.replace("Tells a.", "Tells c."), "differs"),
+        (ok.replace("### Rafter", "### Raft"), "not documented"),
+    )
+    for bad, what in cases:
         r = check_page("p.md", bad, names[:1], ref)
-        assert r and what in " ".join(r), (what, r)
+        assert r, what
+        assert what in " ".join(r), (what, r)
     tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
     assert check_page("p.md", tail, names[:1], ref) == []
     fn = ("### pitch\n\n**In plain words:** a\n\n**Inputs:** a\n\n**Result:** a\n\n"
@@ -120,9 +168,11 @@ def self_test():
     assert check_functions(fn.replace("**Method:** a", ""), ["pitch"])
     assert check_functions(fn.replace("**In plain words:** a", ""), ["pitch"])
     print("self-test ok")
+    return 0
 
 
-def main():
+def main() -> int:
+    """Run the page check."""
     if "--self-test" in sys.argv:
         return self_test()
     names = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
@@ -132,7 +182,7 @@ def main():
            for n in names if norm(n) == norm(h[4:].strip("` "))}
     count = 0
     for pat in PAGES:
-        for path in sorted(glob.glob(pat)):
+        for path in sorted(str(q) for q in Path().glob(pat)):
             text = Path(path).read_text(encoding="utf-8")
             if MARK in text.splitlines():
                 count += 1
@@ -140,8 +190,10 @@ def main():
     for f in faults:
         print("FAIL", f)
     if faults:
-        sys.exit(1)
+        return 1
     print(f"check_pages: {len(names)} functions, {count} user pages ok")
+    return 0
 
 
-main()
+if __name__ == "__main__":
+    sys.exit(main())
