@@ -3715,3 +3715,223 @@ values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mon
 test comoving_volume_replays_f32 ... ok
 test differential_comoving_volume_replays_f64 ... ok
 test differential_comoving_volume_replays_f32 ... ok
+test comoving_volume_replays_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+     Running tests/volume_between.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/079445a6ed58345d/out/volume_between-079445a6ed58345d)
+
+running 3 tests
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test shell_volume_f32_routes_o_x_p ... ok
+test shell_volume_f64_routes_o_x_p ... ok
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 13.149876382415323 }
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.9222380104038507 }
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+inverse.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9884615303951633 }
+test shell_reference_helpers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+
+   Doc-tests ricemath_cosmo
+WARNING: No rustdoc doctest environment variable provided so doctests will be run in the same process
+
+running 102 tests
+test src/batch.rs - batch::batch_kernel (line 52) ... ok
+test src/batch.rs - batch::inv_e_function_batch (line 135) ... ok
+test src/batch.rs - batch::hubble_parameter_batch (line 177) ... ok
+test src/constants.rs - constants (line 20) ... ok
+test src/batch.rs - batch::e_function_batch (line 91) ... ok
+test src/density.rs - density::critical_density (line 338) ... ok
+test src/density.rs - density::dark_energy_density_scale (line 396) ... ok
+test src/density.rs - density::critical_density (line 351) ... ok
+test src/density.rs - density::dark_energy_density_scale (line 404) ... ok
+test src/density.rs - density::dark_energy_w (line 455) ... ok
+test src/density.rs - density::dark_energy_w (line 463) ... ok
+test src/density.rs - density::omega_curvature (line 285) ... ok
+test src/density.rs - density::growth_rate (line 570) ... ok
+test src/density.rs - density::growth_factor (line 524) ... ok
+test src/density.rs - density::growth_rate (line 580) ... ok
+test src/density.rs - density::growth_factor (line 534) ... ok
+test src/density.rs - density::omega_curvature (line 293) ... ok
+test src/density.rs - density::omega_dark_energy (line 119) ... ok
+test src/density.rs - density::omega_dark_energy (line 127) ... ok
+test src/density.rs - density::omega_matter (line 66) ... ok
+test src/density.rs - density::omega_neutrino (line 231) ... ok
+test src/density.rs - density::omega_photon (line 177) ... ok
+test src/density.rs - density::omega_photon (line 185) ... ok
+test src/density.rs - density::omega_neutrino (line 239) ... ok
+test src/density.rs - density::omega_matter (line 74) ... ok
+test src/float.rs - float::Float (line 55) ... ok
+test src/hubble.rs - hubble::e_function (line 57) ... ok
+test src/distance.rs - distance::comoving_distance (line 97) ... ok
+test src/distance.rs - distance::luminosity_distance (line 143) ... ok
+test src/distance.rs - distance::angular_diameter_distance (line 191) ... ok
+test src/hubble.rs - hubble::hubble_parameter (line 138) ... ok
+test src/hubble.rs - hubble::inv_e_function (line 99) ... ok
+test src/inverse.rs - inverse::redshift_at_comoving_distance (line 152) ... ok
+test src/inverse.rs - inverse::redshift_at_luminosity_distance (line 194) ... ok
+test src/error.rs - error::Error (line 15) ... ok
+test src/inverse.rs - inverse::redshift_at_distance_modulus (line 235) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/lib.rs - VERSION (line 95) ... ok
+test src/model.rs - model::Cosmology (line 110) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_age (line 98) ... ok
+test src/model.rs - model::Cosmology<T>::dark_energy (line 483) ... ok
+test src/model.rs - model::Cosmology<T>::is_flat (line 542) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_lookback_time (line 55) ... ok
+test src/model.rs - model::Cosmology<T>::flat (line 193) ... ok
+test src/model.rs - model::Cosmology<T>::h0 (line 297) ... ok
+test src/model.rs - model::Cosmology<T>::new (line 252) ... ok
+test src/model.rs - model::Cosmology<T>::ode0 (line 347) ... ok
+test src/model.rs - model::Cosmology<T>::ogamma0 (line 373) ... ok
+test src/model.rs - model::Cosmology<T>::om0 (line 322) ... ok
+test src/model.rs - model::Cosmology<T>::ok0 (line 458) ... ok
+test src/model.rs - model::Cosmology<T>::onu0 (line 402) ... ok
+test src/model.rs - model::Radiation (line 52) ... ok
+test src/model.rs - model::Cosmology<T>::or0 (line 429) ... ok
+test src/model.rs - model::DarkEnergy (line 18) ... ok
+test src/model.rs - model::Cosmology<T>::radiation (line 509) ... ok
+test src/model.rs - model::Radiation<T>::new (line 88) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 248) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 276) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 264) ... ok
+test src/scale.rs - scale::distance_modulus (line 80) ... ok
+test src/scale.rs - scale::distance_modulus (line 65) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 160) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 173) ... ok
+test src/scale.rs - scale::distance_modulus (line 92) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 185) ... ok
+test src/time.rs - time::age (line 249) ... ok
+test src/time.rs - time::hubble_time (line 74) ... ok
+test src/time.rs - time::age (line 271) ... ok
+test src/time.rs - time::hubble_time (line 95) ... ok
+test src/time.rs - time::age (line 259) ... ok
+test src/time.rs - time::hubble_time (line 83) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 341) ... ok
+test src/time.rs - time::lookback_time (line 154) ... ok
+test src/time.rs - time::lookback_time (line 174) ... ok
+test src/time.rs - time::lookback_time (line 162) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 259) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 349) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 78) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 361) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 87) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 267) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 99) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 279) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 159) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 456) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 444) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 434) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 167) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 542) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 179) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 533) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 554) ... ok
+test src/volume.rs - volume::comoving_volume (line 113) ... ok
+test src/volume.rs - volume::comoving_volume (line 121) ... ok
+test src/volume.rs - volume::comoving_volume (line 133) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 311) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 319) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 195) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 331) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 203) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 215) ... ok
+
+test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+
+all doctests ran in 2.45s; merged doctests compilation took 1.96s
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+354 checks
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.03s
+types check: 3 exports, 7 declarations, 43 members match
+wasm independent replay: 3220 numeric and named wrapper checks
+wasm replay: 17452 fixture rows with equal bits (f64 8731, f32 8721), 50 wrapper checks
+TAP version 13
+# Subtest: Node example runs on the built package and prints the output of its comments
+ok 1 - Node example runs on the built package and prints the output of its comments
+  ---
+  duration_ms: 195.712942
+  type: 'test'
+  ...
+# Subtest: sections are in the order of the row
+ok 2 - sections are in the order of the row
+  ---
+  duration_ms: 0.749911
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// and no line names ricemath-cosmo-rust
+ok 3 - every link starts with https:// and no line names ricemath-cosmo-rust
+  ---
+  duration_ms: 0.845406
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 324.015993
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-cosmo-rust/go	6.214s
+ok  	github.com/ricemath/ricemath-cosmo-rust/go/cgo	3.037s
+?   	github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-cosmo-rust/go	0.025s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-cosmo-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkLuminosityDistanceGo-88     	       1	      6497 ns/op
+BenchmarkLuminosityDistanceCgo-88    	       1	     47297 ns/op
+BenchmarkAgeGo-88                    	       1	      7462 ns/op
+BenchmarkAgeCgo-88                   	       1	     15743 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-cosmo-rust/go/cgo	0.035s
+?   	github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: strict ruff lint and format
+All checks passed!
+28 files already formatted
+
+== Python: native reference results and pytest
+........................................................................ [ 35%]
+........................................................................ [ 70%]
+............................................................             [100%]
+204 passed in 2.64s
+
+== Python: wheel build (maturin, pyo3 module inside), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 0.04s
+📦 Including files matching "pyrmathcosmo/py.typed"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/target/wheels/pyrmathcosmo-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
