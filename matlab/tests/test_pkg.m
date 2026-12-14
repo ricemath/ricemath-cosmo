@@ -34,6 +34,9 @@ end
 %! old_path = original_path;
 %! [prefix, archprefix] = pkg('prefix');
 %! list = pkg('local_list');
+%! % The setter resolves the directory, including symlinks, even if the list is absent.
+%! [list_dir, list_name, list_ext] = fileparts(list);
+%! list = fullfile(canonicalize_file_name(list_dir), [list_name list_ext]);
 %! folder = tempname();
 %! mkdir(folder);
 %! pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));
