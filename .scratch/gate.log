@@ -4191,3 +4191,13 @@ Excel steps seconds: 16
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/target/xll/wine'
+COSMO.LUMINOSITY_DISTANCE(c,1) = 6607.65761177 Mpc
+COSMO.AGE(c,0) = 13.4669839471 Gyr
+COSMO.HUBBLE_PARAMETER(c,1) = 123.247718032 km/s/Mpc
+COSMO.DISTANCE_MODULUS(c,0) = #NUM!
+XLL docs: function table and example match
+XLL replay: 8687 rows, 44 unregistered, 8721 f32, 0 differences
+XLL: 36 UDFs, registration and edge cases: 0 failures
+XLL steps seconds: 60
+
+GATE GREEN
