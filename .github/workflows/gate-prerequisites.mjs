@@ -367,7 +367,7 @@ function auditSetup(source) {
   const apt = calls.filter((c) => c[0] === 'sudo' && c[1] === 'apt-get' && c.includes('install')).flat();
   const targets = calls.filter((c) => c[0] === 'rustup' && c[1] === 'target' && c[2] === 'add').flat();
   const requiredTargets = new Set([
-    ...gateSource.matchAll(/--target ([\w-]+)|XLL_TARGET=([\w-]+)/g),
+    ...gateSource.matchAll(/--target (\w+-[\w-]+)|XLL_TARGET=([\w-]+)/g),
   ].map((m) => m[1] ?? m[2]));
   for (const target of requiredTargets) assert.ok(targets.includes(target), `setup misses Rust target ${target}`);
 
