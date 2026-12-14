@@ -11,3 +11,4 @@ The first full gate stopped at staticcheck because its default cache is outside 
 The full gate is rerunning with writable build caches. The standalone MATLAB suite and package test remain green; no mathematical, fixture, test-expectation or lint-policy changes are needed so far.
 The rerun continues through the unchanged gate with writable cache environment variables. All checks completed so far pass; I am retaining only this validation record as new work unless a reproducible source failure appears.
 The rerun passed the host lint-standard mutation tests and aarch64 unit tests, and continues through emulated integration tests. No source regression has appeared.
+The emulated RISC-V tests continue to pass on the rerun. The first-run cache permission failure is handled only through the command environment, with no persisted configuration or weakened checks.
