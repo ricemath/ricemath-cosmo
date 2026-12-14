@@ -20,3 +20,4 @@ Go cross builds and the HEAD archive standalone step passed; tidy printed no cha
 All Go acceptance checks are green. The gate is completing existing Python native and remaining binding checks; no further implementation changes are pending.
 Python, Perl, MATLAB and Office.js gate checks passed. Final XLL cross-build, lint and harness checks are running.
 Full gate reached final Wine harness but Wine could not create its server under read-only /run/user/1000. Restarting with XDG_RUNTIME_DIR under target/; all code checks, including Go standalone, already passed.
+Setting XDG_RUNTIME_DIR did not move the Wine server path; testing an unset runtime variable before accepting the worker environment limitation. The implementation and all Go acceptance tests remain complete.
