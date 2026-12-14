@@ -16,7 +16,26 @@ Words used on this page:
 
 ## Install
 
-The module is in this repository only. It is not on CPAN. Build it from a checkout.
+Install the module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Cosmo
+```
+
+The CPAN page is [https://metacpan.org/pod/Math::RiceMath::Cosmo](https://metacpan.org/pod/Math::RiceMath::Cosmo).
+
+The module needs the C library. Download a prebuilt `libricemath_cosmo_capi.so` (Linux) or `libricemath_cosmo_capi.dylib` (macOS) from [https://github.com/ricemath/ricemath-cosmo/releases](https://github.com/ricemath/ricemath-cosmo/releases). Then do one of these steps:
+
+- Set `RICEMATH_COSMO_LIB` to the absolute path of the library file.
+- Install the library in a system folder that the loader searches.
+
+```sh
+RICEMATH_COSMO_LIB=/absolute/path/libricemath_cosmo_capi.so perl -MMath::RiceMath::Cosmo -e 'print "ok\n"'
+```
+
+To build from source instead, follow the steps below.
+
+Requirements for building from source:
 
 - Perl 5.20 or newer, with the core modules.
 - `FFI::Platypus` 2.00 or newer. It is the only runtime dependency. The tests use `Test2::V0`.
