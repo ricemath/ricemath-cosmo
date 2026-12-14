@@ -46,20 +46,26 @@ is
    type Dark_Energy_Kind is (Lambda, Constant_W, W0_Wa);
 
    --  Public constants of src/constants.rs as Long_Float values (C64 form).
-   package Constants_64 with SPARK_Mode => Off is
+   package Constants_64
+     with SPARK_Mode => Off
+   is
 
-      Speed_Of_Light_M_S                  : constant Long_Float := 299_792_458.0;
+      Speed_Of_Light_M_S                  : constant Long_Float :=
+        299_792_458.0;
       Speed_Of_Light_Km_S                 : constant Long_Float := 299_792.458;
-      Gravitational_Constant              : constant Long_Float := 6.674_30e-11;
+      Gravitational_Constant              : constant Long_Float :=
+        6.674_30e-11;
       Astronomical_Unit_M                 : constant Long_Float :=
         149_597_870_700.0;
       Parsec_M                            : constant Long_Float :=
         3.085_677_581_491_367e16;
       Megaparsec_M                        : constant Long_Float :=
         3.085_677_581_491_367e22;
-      Julian_Year_S                       : constant Long_Float := 31_557_600.0;
+      Julian_Year_S                       : constant Long_Float :=
+        31_557_600.0;
       Gigayear_S                          : constant Long_Float := 3.155_76e16;
-      Boltzmann_Constant                  : constant Long_Float := 1.380_649e-23;
+      Boltzmann_Constant                  : constant Long_Float :=
+        1.380_649e-23;
       Planck_Constant                     : constant Long_Float :=
         6.626_070_15e-34;
       Stefan_Boltzmann_Constant           : constant Long_Float :=
@@ -89,7 +95,8 @@ is
           Value => Gravitational_Constant),
          (Name  => "ASTRONOMICAL_UNIT_M                     ",
           Value => Astronomical_Unit_M),
-         (Name => "PARSEC_M                                ", Value => Parsec_M),
+         (Name  => "PARSEC_M                                ",
+          Value => Parsec_M),
          (Name  => "MEGAPARSEC_M                            ",
           Value => Megaparsec_M),
          (Name  => "JULIAN_YEAR_S                           ",
@@ -126,8 +133,7 @@ is
 
       Speed_Of_Light_M_S : constant Real :=
         Real (Constants_64.Speed_Of_Light_M_S);
-      Megaparsec_M       : constant Real :=
-        Real (Constants_64.Megaparsec_M);
+      Megaparsec_M       : constant Real := Real (Constants_64.Megaparsec_M);
 
       type Radiation is record
          T_Cmb0 : Real := 0.0;
@@ -165,7 +171,9 @@ is
    end Generic_Types;
 
    --  Instances for Float and Long_Float.
-   package Instances with SPARK_Mode => Off is
+   package Instances
+     with SPARK_Mode => Off
+   is
       package Float_Types is new Generic_Types (Float);
       package Long_Float_Types is new Generic_Types (Long_Float);
    end Instances;
