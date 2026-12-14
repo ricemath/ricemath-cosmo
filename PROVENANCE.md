@@ -26,3 +26,16 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of astropy while writing this repository. Nothing was downloaded.
+
+## Citations
+
+Each source that the crate names, with what was read. `none` in the Read column means that no source text was read.
+The value does not mean a direct check against that text.
+
+| Source | Read | Locator | Use |
+|---|---|---|---|
+| Hogg, D. W. (1999), *Distance measures in cosmology* | none | missing | The distance measures. |
+| Chevallier and Polarski (2001); Linder (2003) | none | missing | The form `w(a) = w0 + wa (1 − a)`. |
+| The SI, CODATA 2018, IAU 2012 Resolution B2, IAU 2015 Resolution B2, the IAU Julian year definition | none | none recorded in `src/constants.rs` | The constants, as commonly given. |
+| mpmath 1.3.0, SciPy 1.16.3, NumPy 2.3.5 | none | route X values only; source not read | Reference tools for the tests. They are not ported code. |
+| The Friedmann equation and the FLRW distance and time integrals | none | missing | The formulas of the crate. |

@@ -38,7 +38,7 @@ println!("{distance_mpc:.1} Mpc");
 ```
 
 ```text
-@@0@@
+6607.1 Mpc
 ```
 
 This program shows an error. The Hubble constant must be above 0, so the call fails. The program prints the cause.
@@ -54,7 +54,7 @@ match result {
 ```
 
 ```text
-@@1@@
+bad input h0: must be finite and greater than 0
 ```
 
 ## Functions
@@ -165,7 +165,7 @@ println!("{:.5} {:.5}", model.om0(), model.ode0());
 ```
 
 ```text
-@@2@@
+0.30000 0.69991
 ```
 
 - **Method:** It checks each input and sets the dark energy share to one minus the other shares.
@@ -223,7 +223,7 @@ println!("{:.5} {}", model.ok0(), model.is_flat());
 ```
 
 ```text
-@@3@@
+0.09991 false
 ```
 
 - **Method:** It checks each input and derives the curvature share.
@@ -262,7 +262,7 @@ println!("{} {}", radiation.t_cmb0, radiation.n_eff);
 ```
 
 ```text
-@@4@@
+2.725 3.046
 ```
 
 - **Method:** It stores the two numbers.
@@ -300,7 +300,7 @@ println!("{:.5}", e_function(&model, 1.0)?);
 ```
 
 ```text
-@@5@@
+1.76105
 ```
 
 - **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
@@ -338,7 +338,7 @@ println!("{:.5}", inv_e_function(&model, 1.0)?);
 ```
 
 ```text
-@@6@@
+0.56784
 ```
 
 - **Method:** It computes one divided by `e_function`.
@@ -376,7 +376,7 @@ println!("{:.2}", hubble_parameter(&model, 1.0)?);
 ```
 
 ```text
-@@7@@
+123.27
 ```
 
 - **Method:** It multiplies the Hubble constant of the model by `e_function`.
@@ -414,7 +414,7 @@ println!("{:.5}", omega_matter(&model, 1.0)?);
 ```
 
 ```text
-@@8@@
+0.77387
 ```
 
 - **Method:** It scales the matter density of today to this redshift and divides by the total.
@@ -452,7 +452,7 @@ println!("{:.5}", omega_dark_energy(&model, 1.0)?);
 ```
 
 ```text
-@@9@@
+0.22569
 ```
 
 - **Method:** It scales the dark energy density to this redshift and divides by the total.
@@ -490,7 +490,7 @@ println!("{:.5}", omega_photon(&model, 1.0)?);
 ```
 
 ```text
-@@10@@
+0.00026
 ```
 
 - **Method:** It scales the photon density to this redshift and divides by the total.
@@ -528,7 +528,7 @@ println!("{:.5}", omega_neutrino(&model, 1.0)?);
 ```
 
 ```text
-@@11@@
+0.00018
 ```
 
 - **Method:** It scales the neutrino density to this redshift and divides by the total.
@@ -566,7 +566,7 @@ println!("{:.5}", omega_curvature(&model, 1.0)?);
 ```
 
 ```text
-@@12@@
+0.11751
 ```
 
 - **Method:** It scales the curvature term to this redshift and divides by the total.
@@ -604,7 +604,7 @@ println!("{:.4e}", critical_density(&model, 0.0)?);
 ```
 
 ```text
-@@13@@
+9.2039e-27
 ```
 
 - **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
@@ -642,7 +642,7 @@ println!("{:.5}", dark_energy_density_scale(&model, 1.0)?);
 ```
 
 ```text
-@@14@@
+1.30459
 ```
 
 - **Method:** It uses the closed formula of the dark energy model of `c`.
@@ -679,7 +679,7 @@ println!("{:.5}", dark_energy_w(&model, 1.0)?);
 ```
 
 ```text
-@@15@@
+-0.85000
 ```
 
 - **Method:** It evaluates the `w` rule of the dark energy model of `c`.
@@ -715,7 +715,7 @@ println!("{:.2}", hubble_distance(&model));
 ```
 
 ```text
-@@16@@
+4282.75
 ```
 
 - **Method:** It divides the speed of light by the Hubble constant.
@@ -753,7 +753,7 @@ println!("{:.2}", comoving_distance(&model, 1.0)?);
 ```
 
 ```text
-@@17@@
+3303.53
 ```
 
 - **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
@@ -791,7 +791,7 @@ println!("{:.2}", transverse_comoving_distance(&model, 1.0)?);
 ```
 
 ```text
-@@18@@
+3239.69
 ```
 
 - **Method:** It takes the comoving distance and bends it by the curvature of the model.
@@ -829,7 +829,7 @@ println!("{:.2}", luminosity_distance(&model, 1.0)?);
 ```
 
 ```text
-@@19@@
+6607.05
 ```
 
 - **Method:** It multiplies the transverse comoving distance by one plus `z`.
@@ -867,7 +867,7 @@ println!("{:.2}", angular_diameter_distance(&model, 1.0)?);
 ```
 
 ```text
-@@20@@
+1651.76
 ```
 
 - **Method:** It divides the transverse comoving distance by one plus `z`.
@@ -906,7 +906,7 @@ println!("{:.2}", comoving_distance_between(&model, 0.5, 1.0)?);
 ```
 
 ```text
-@@21@@
+1414.99
 ```
 
 - **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
@@ -945,7 +945,7 @@ println!("{:.2}", angular_diameter_distance_between(&model, 0.5, 1.0)?);
 ```
 
 ```text
-@@22@@
+707.49
 ```
 
 - **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
@@ -983,7 +983,7 @@ println!("{:.3}", distance_modulus(&model, 1.0)?);
 ```
 
 ```text
-@@23@@
+44.100
 ```
 
 - **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
@@ -1021,7 +1021,7 @@ println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
 ```
 
 ```text
-@@24@@
+480.478
 ```
 
 - **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
@@ -1059,7 +1059,7 @@ println!("{:.3}", comoving_kpc_per_arcmin(&model, 1.0)?);
 ```
 
 ```text
-@@25@@
+960.957
 ```
 
 - **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
@@ -1097,7 +1097,7 @@ println!("{:.4e}", comoving_volume(&model, 1.0)?);
 ```
 
 ```text
-@@26@@
+1.5102e11
 ```
 
 - **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
@@ -1135,7 +1135,7 @@ println!("{:.4e}", differential_comoving_volume(&model, 1.0)?);
 ```
 
 ```text
-@@27@@
+2.6540e10
 ```
 
 - **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
@@ -1171,7 +1171,7 @@ println!("{:.3}", hubble_time(&model));
 ```
 
 ```text
-@@28@@
+13.968
 ```
 
 - **Method:** It divides a fixed constant by the Hubble constant.
@@ -1209,7 +1209,7 @@ println!("{:.3}", lookback_time(&model, 1.0)?);
 ```
 
 ```text
-@@29@@
+7.715
 ```
 
 - **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
@@ -1247,7 +1247,7 @@ println!("{:.3}", age(&model, 0.0)?);
 ```
 
 ```text
-@@30@@
+13.462
 ```
 
 - **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
@@ -1286,7 +1286,7 @@ println!("{:.4}", redshift_at_comoving_distance(&model, 3000.0)?);
 ```
 
 ```text
-@@31@@
+0.8795
 ```
 
 - **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
@@ -1325,7 +1325,7 @@ println!("{:.4}", redshift_at_luminosity_distance(&model, 6000.0)?);
 ```
 
 ```text
-@@32@@
+0.9250
 ```
 
 - **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
@@ -1364,7 +1364,7 @@ println!("{:.4}", redshift_at_distance_modulus(&model, 44.0)?);
 ```
 
 ```text
-@@33@@
+0.9634
 ```
 
 - **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
@@ -1403,7 +1403,7 @@ println!("{:.4}", redshift_at_lookback_time(&model, 7.0)?);
 ```
 
 ```text
-@@34@@
+0.8356
 ```
 
 - **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
@@ -1442,7 +1442,7 @@ println!("{:.4}", redshift_at_age(&model, 6.0)?);
 ```
 
 ```text
-@@35@@
+0.9383
 ```
 
 - **Method:** It searches for the redshift with a bracket and bisection on `age`.
@@ -1485,7 +1485,7 @@ println!("{:.4} {:.4} {:.4}", out[0]?, out[1]?, out[2]?);
 ```
 
 ```text
-@@36@@
+1.0000 1.7610 2.9676
 ```
 
 - **Method:** It runs the same formula as `e_function` for each redshift. It uses a SIMD kernel when the `simd` feature is on and the kernel exists. Otherwise it uses the scalar kernel.
@@ -1528,7 +1528,7 @@ println!("{:.4} {:.4} {:.4}", out[0]?, out[1]?, out[2]?);
 ```
 
 ```text
-@@37@@
+1.0000 0.5678 0.3370
 ```
 
 - **Method:** It runs the same formula as `inv_e_function` for each redshift. It uses a SIMD kernel when the `simd` feature is on and the kernel exists. Otherwise it uses the scalar kernel.
@@ -1571,7 +1571,7 @@ println!("{:.4} {:.4} {:.4}", out[0]?, out[1]?, out[2]?);
 ```
 
 ```text
-@@38@@
+70.0000 123.2732 207.7341
 ```
 
 - **Method:** It runs the same formula as `hubble_parameter` for each redshift. It uses a SIMD kernel when the `simd` feature is on and the kernel exists. Otherwise it uses the scalar kernel.
