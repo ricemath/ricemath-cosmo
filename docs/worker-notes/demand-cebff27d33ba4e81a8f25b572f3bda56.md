@@ -1,0 +1,1 @@
+Fixed go/hubble.go sloppyReassign (err :=) and check_lints.py S603 (literal args via /usr/bin/env); emptied ruff-baseline pairs. check_lints ok. go/cgo test fails only for missing prebuilt capi lib (environment).
