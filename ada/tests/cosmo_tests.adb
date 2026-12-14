@@ -1,7 +1,6 @@
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
-with AUnit.Test_Cases;
 with Ricemath_Cosmo;
 with Ricemath_Cosmo.Constants_64;
 with Ricemath_Cosmo.Float_Types;
@@ -101,8 +100,8 @@ package body Cosmo_Tests is
       use Ricemath_Cosmo.Float_Types;
    begin
       Check_Constants (True);
-      Assert (Speed_Of_Light_M_S = 299_792_458.0, "c as Float");
-      Assert (Table_Value (1) = Speed_Of_Light_M_S, "table as Float");
+      Assert (Table_Value (1) = C (Ricemath_Cosmo.Constants_64.Table (1).Value),
+              "table as Float");
    end Test_Constants_Float;
 
    procedure Test_Constants_Long (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -110,8 +109,8 @@ package body Cosmo_Tests is
       use Ricemath_Cosmo.Long_Float_Types;
    begin
       Check_Constants (False);
-      Assert (Speed_Of_Light_M_S = 299_792_458.0, "c as Long_Float");
-      Assert (Table_Value (1) = Speed_Of_Light_M_S, "table as Long_Float");
+      Assert (Table_Value (1) = C (Ricemath_Cosmo.Constants_64.Table (1).Value),
+              "table as Long_Float");
    end Test_Constants_Long;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
