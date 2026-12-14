@@ -10,12 +10,13 @@ URIs: https://snapshot.ubuntu.com/ubuntu/20261201T000000Z/
 Suites: noble noble-updates noble-security
 Components: main restricted universe multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+Check-Valid-Until: no
 APT_SOURCES
 APT_OPTIONS=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
 sudo apt-get "${APT_OPTIONS[@]}" update
 sudo apt-get "${APT_OPTIONS[@]}" install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu gcc-mingw-w64-x86-64 \
   libc6-dev-arm64-cross libc6-dev-riscv64-cross libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave \
-  perltidy python3-dev python3-venv qemu-user wine wine64
+  perltidy python3-dev python3-pip python3-venv qemu-user wine wine64
 
 rustup target add --toolchain 1.100.1 aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 

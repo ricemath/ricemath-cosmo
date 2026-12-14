@@ -401,7 +401,7 @@ function auditSetup(source) {
     } else if (['node', 'go'].includes(tool)) assert.match(ciSource, new RegExp(`${tool}-version: ['"]?\\d+\\.\\d+\\.\\d+`), `setup misses fixed version of ${tool}`);
     else assert.fail(`gate tool ${tool} has no setup provider`);
   }
-  for (const pkg of ['libc6-dev-arm64-cross', 'libc6-dev-riscv64-cross', 'python3-dev', 'python3-venv',
+  for (const pkg of ['libc6-dev-arm64-cross', 'libc6-dev-riscv64-cross', 'python3-dev', 'python3-pip', 'python3-venv',
     'libffi-platypus-perl', 'libtest2-suite-perl']) assert.ok(apt.includes(pkg), `setup misses ${pkg}`);
   for (const pkg of ['pytest', 'ruff', 'maturin', 'miss_hit']) {
     assert.ok(calls.some((c) => c[0] === 'python3' && c.some((a) => new RegExp(`^${pkg}==\\d+\\.\\d+\\.\\d+$`).test(a))), `setup misses pinned Python module ${pkg}`);
@@ -423,6 +423,24 @@ for (const name of ['riscv64gc-unknown-linux-gnu', 'gcc-riscv64-linux-gnu', 'qem
   'python3-venv', 'ruff==0.17.6', 'cargo fetch --locked\n']) {
   test(`setup audit detects removed ${name.trim()}`, () => {
     assert.ok(setupSource.includes(name), `setup must contain ${name}`);
-    assert.throws(() => auditSetup(setupSource.replace(name, '')), /setup misses/);
+    const expected = name === 'gcc-riscv64-linux-gnu' ? 'riscv64-linux-gnu-gcc'
+      : name === 'qemu-user' ? 'qemu-aarch64'
+      : name.startsWith('ruff') ? 'ruff'
+      : name.startsWith('cargo') ? 'Cargo.toml' : name;
+    assert.throws(() => auditSetup(setupSource.replace(name, '')), (error) =>
+      error.message.includes('setup misses') && error.message.includes(expected));
   });
 }
+
+
+test('setup shell syntax is valid', () => {
+  const r = spawnSync('/bin/bash', ['-n', join(root, '.github/workflows/gate-setup.sh')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('setup pins Rust targets to the gate toolchain', () => {
+  const calls = setupCalls(setupSource);
+  const target = calls.find((c) => c[0] === 'rustup' && c[1] === 'target');
+  assert.equal(target[target.indexOf('--toolchain') + 1], '1.100.1');
+  assert.match(ciSource, /toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+});
