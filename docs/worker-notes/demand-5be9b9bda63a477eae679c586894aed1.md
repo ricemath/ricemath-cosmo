@@ -12,3 +12,4 @@ The full gate is rerunning with writable build caches. The standalone MATLAB sui
 The rerun continues through the unchanged gate with writable cache environment variables. All checks completed so far pass; I am retaining only this validation record as new work unless a reproducible source failure appears.
 The rerun passed the host lint-standard mutation tests and aarch64 unit tests, and continues through emulated integration tests. No source regression has appeared.
 The emulated RISC-V tests continue to pass on the rerun. The first-run cache permission failure is handled only through the command environment, with no persisted configuration or weakened checks.
+RISC-V tests passed. The rerun is moving through the C and WebAssembly bindings into Go validation, where the writable cache environment will address the previous stop.
