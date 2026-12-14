@@ -9,3 +9,4 @@ The gate passed host Rust checks and is executing the aarch64 SIMD tests under e
 The aarch64 SIMD tests passed. The gate has moved to RISC-V release tests under emulation; all reported checks still pass. I am leaving the gate and lint configuration intact.
 The first full gate stopped at staticcheck because its default cache is outside the writable sandbox, not because of a code failure. I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE pointing to ignored target caches; gate policy and source remain intact.
 The full gate is rerunning with writable build caches. The standalone MATLAB suite and package test remain green; no mathematical, fixture, test-expectation or lint-policy changes are needed so far.
+The rerun continues through the unchanged gate with writable cache environment variables. All checks completed so far pass; I am retaining only this validation record as new work unless a reproducible source failure appears.
