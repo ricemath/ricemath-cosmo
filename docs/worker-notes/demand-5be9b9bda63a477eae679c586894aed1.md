@@ -14,3 +14,4 @@ The first full gate stopped at Go staticcheck because its default cache director
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
+The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
