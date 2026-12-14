@@ -6,3 +6,4 @@ The verbose package test reproduced a final cleanup assertion: Octave resolves t
 The focused package test now passes, and MISS_HIT style, lint, and metric checks pass for the changed file. The full gate has passed lint checks and is compiling the workspace tests.
 The gate is progressing through Rust verification with no failures so far; no further code changes are needed after the focused test passed.
 The gate passed standard workspace tests and the validation-report comparison, and is now verifying no_std. The change remains limited to the package-test expectation and worker notes.
+The gate passed no_std, SIMD, and aarch64 emulated tests and is proceeding through RISC-V verification. No additional failures have appeared.
