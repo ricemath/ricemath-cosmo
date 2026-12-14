@@ -60,7 +60,7 @@ like( $workflow, qr/^\s*workflow_dispatch:/mx,
     'cpan.yml has workflow_dispatch' );
 like(
     $workflow,
-qr{ cargo \s+ build \s+ --locked \s+ --release \s+ -p \s+ ricemath-cosmo-capi }x,
+    qr{ cargo\ build\ --locked\ --release\ -p\ ricemath-cosmo-capi }x,
     'cpan.yml builds ricemath-cosmo-capi'
 );
 like(
