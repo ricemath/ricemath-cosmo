@@ -11,22 +11,27 @@ PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 
 
-def test_example_prints_the_output_of_the_readme() -> None:
-    """Given the README example, when it runs, then it prints the block after it."""
-    found = re.search(
-        r"^```python\n(.*?)^```\n.*?^```text\n(.*?)^```$", README, re.MULTILINE | re.DOTALL
+def test_every_example_prints_the_output_after_it() -> None:
+    """Given the README examples, when each runs, then it prints the text block after it."""
+    pairs = re.findall(
+        r"^```python\n((?:(?!```)[^\n]*\n)*)```\n\nOutput:\n\n```text\n((?:(?!```)[^\n]*\n)*)```$",
+        README,
+        re.MULTILINE,
     )
-    assert found, "a python block and a text block after it are necessary"
-    result = subprocess.run(
-        [sys.executable, "-"],
-        input=found[1],
-        capture_output=True,
-        check=False,
-        env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},
-        text=True,
-    )
-    assert result.returncode == 0, result.stderr
-    assert result.stdout == found[2]
+    assert len(pairs) >= 35, "every function has an example"
+    assert README.count("```python\n") == len(pairs) + 1, "only the import line has no output"
+    for code, expected in pairs:
+        result = subprocess.run(
+            [sys.executable, "-"],
+            input=code,
+            capture_output=True,
+            check=False,
+            cwd=PYTHON,
+            env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},
+            text=True,
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == expected, code
 
 
 def test_pyproject_metadata() -> None:
@@ -43,26 +48,35 @@ def test_readme_sections_are_in_order() -> None:
     """Given the README, when its headings are read, then they are the sections in order."""
     lines = README.splitlines()
     assert lines[0] == "# pyrmathcosmo"
+    assert README.rstrip().endswith("<!-- user-page -->")
     assert [line for line in lines if line.startswith("## ")] == [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Errors and number types",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
         "## Accuracy",
-        "## Rust core",
-        "## Licence",
+        "## Release notes",
+        "## Help",
     ]
     assert "pip install pyrmathcosmo" in lines
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the README, when its links are read, then each one starts with https."""
+    """Given the README, when its links are read, then each is absolute or inside the page."""
     links = re.findall(r"\]\(\s*([^)\s]*)", README)
     links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     links += re.findall(r"(?:href|src)=[\"']([^\"']*)", README)
     links += re.findall(r"<([a-z]+:[^>\s]+)>", README)
     assert links
-    assert [link for link in links if not link.startswith("https://")] == []
+    anchors = {
+        re.sub(r"[^a-z0-9_ -]", "", line.lstrip("# ").lower()).replace(" ", "-")
+        for line in README.splitlines()
+        if line.startswith("#")
+    }
+    other = [link for link in links if not link.startswith(("https://", "#"))]
+    assert other == []
+    assert [link for link in links if link.startswith("#") and link[1:] not in anchors] == []
 
 
 def test_readme_has_no_text_about_the_repository_work() -> None:
