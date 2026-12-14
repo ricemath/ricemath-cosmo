@@ -3,7 +3,8 @@
     clippy::indexing_slicing,
     clippy::string_slice,
     clippy::format_push_string,
-    clippy::redundant_closure_for_method_calls
+    clippy::redundant_closure_for_method_calls,
+    reason = "a test reads the page it checks"
 )]
 
 use std::fs;
