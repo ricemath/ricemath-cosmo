@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
+	cosmo "ricemath.com/cosmo"
 )
 
 func planck() cosmo.Cosmology[float64] {

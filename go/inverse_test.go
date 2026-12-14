@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -252,10 +251,7 @@ var goFunctions = [][2]any{
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	text, err := os.ReadFile("../src/lib.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "src/lib.rs")
 	skip := map[string]bool{"Error": true, "Float": true, "Cosmology": true, "DarkEnergy": true, "Radiation": true}
 	rust := map[string]bool{}
 	for _, m := range regexp.MustCompile(`pub use \w+::(\{[^}]*\}|\w+);`).FindAllStringSubmatch(string(text), -1) {

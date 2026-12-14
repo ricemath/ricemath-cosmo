@@ -3,7 +3,6 @@ package cosmo
 import (
 	"errors"
 	"math"
-	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -34,10 +33,7 @@ func rustArray(t *testing.T, text, name string) [4]float64 {
 }
 
 func TestGaussNodesMatchTheGeneratedTable(t *testing.T) {
-	data, err := os.ReadFile("../src/generated/gauss.rs")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "src/generated/gauss.rs")
 	for name, got := range map[string][4]float64{"GL8_X": gl8X, "GL8_W": gl8W} {
 		want := rustArray(t, string(data), name)
 		for i := range want {
