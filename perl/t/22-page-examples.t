@@ -18,10 +18,11 @@ my $doc = <$fh>;
 close $fh or croak "$path: $!";
 
 my @pairs;
-while ( $doc =~ m{- \*\*Example:\*\*\n\n```perl\n(.*?)\n```\n\n```text\n(.*?)\n```}gs ) {
+my $pair_re = qr{ - [ ] \*\*Example:\*\*\n\n ```perl\n (.*?) \n``` \n\n ```text\n (.*?) \n``` }xs;
+while ( $doc =~ m{$pair_re}gx ) {
     push @pairs, [ $1, $2 ];
 }
-my $headings = () = $doc =~ /- \*\*Example:\*\*/g;
+my $headings = () = $doc =~ m{ - [ ] \*\*Example:\*\* }gx;
 is( scalar @pairs, $headings, 'each example heading has a perl block and a text block' );
 
 my $script = "use strict;\nuse warnings;\nuse Math::RiceMath::Cosmo;\n"
@@ -36,15 +37,19 @@ open my $out, '>', $file or croak "$file: $!";
 print {$out} $script or croak "$file: $!";
 close $out or croak "$file: $!";
 
-my $text = qx{"$^X" "-I$lib" "$file" 2>&1};
+open my $run, '-|', $^X, "-I$lib", $file or croak "run: $!";
+my $text = <$run>;
+close $run or diag "examples exit status $?";
 is( $? >> 8, 0, 'the examples run' ) or diag $text;
-my @parts = split /^=== \d+\n/m, $text;
+my @parts = split m{ ^ === [ ] \d+ \n }mx, $text;
 shift @parts;
 is( scalar @parts, scalar @pairs, 'every example printed' );
 for my $i ( 0 .. $#pairs ) {
     my $got = defined $parts[$i] ? $parts[$i] : q{};
-    $got =~ s/\n+\z//;
+    $got =~ s{ \n+ \z }{}x;
     is( $got, $pairs[$i][1], "example $i prints the text of the page" );
 }
 
 done_testing;
+
+1;
