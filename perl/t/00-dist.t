@@ -56,22 +56,22 @@ ok( Math::RiceMath::Cosmo->can('import'), 'the module loads' );
 
 # The CPAN publish workflow lives in the repository only.
 my $workflow_file = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
-if ( -f $workflow_file ) {
-    open my $wf, '<', $workflow_file or croak "cpan.yml: $!";
-    local $/ = undef;
-    my $workflow = <$wf>;
-    close $wf;
-    like( $workflow, qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/mx, 'cpan.yml triggers on v* and perl-v* tags' );
-    like( $workflow, qr/^\s*workflow_dispatch:/mx,                        'cpan.yml has workflow_dispatch' );
-    like( $workflow, qr{cargo build --locked --release -p ricemath-cosmo-capi}, 'cpan.yml builds ricemath-cosmo-capi' );
-    like( $workflow, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Cosmo-}, 'cpan.yml checks MetaCPAN for duplicates' );
-    like( $workflow, qr/environment:\s*cpan/mx, 'cpan.yml uses environment cpan' );
-    like(
-        $workflow,
-        qr/publish:.*?if:\s*github\.event_name == 'push'.*?cpan-upload/sx,
-        'cpan-upload is gated on tag pushes'
-    );
-}
+ok( -f $workflow_file, 'the CPAN publish workflow exists' );
+if ( !-f $workflow_file ) { done_testing; exit 1 }
+open my $wf, '<', $workflow_file or croak "cpan.yml: $!";
+local $/ = undef;
+my $workflow = <$wf>;
+close $wf;
+like( $workflow, qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/mx, 'cpan.yml triggers on v* and perl-v* tags' );
+like( $workflow, qr/^\s*workflow_dispatch:/mx,                        'cpan.yml has workflow_dispatch' );
+like( $workflow, qr{cargo build --locked --release -p ricemath-cosmo-capi}, 'cpan.yml builds ricemath-cosmo-capi' );
+like( $workflow, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-Cosmo-}, 'cpan.yml checks MetaCPAN for duplicates' );
+like( $workflow, qr/environment:\s*cpan/mx, 'cpan.yml uses environment cpan' );
+like(
+    $workflow,
+    qr/^\s*publish:.*?^\s+if:\s*github\.event_name == 'push'\s*&&\s*\(startsWith\(github\.ref, 'refs\/tags\/v'\).*?startsWith\(github\.ref, 'refs\/tags\/perl-v'\).*?\).*?cpan-upload/sx,
+    'cpan-upload is gated on v* or perl-v* tag pushes'
+);
 
 done_testing;
 
