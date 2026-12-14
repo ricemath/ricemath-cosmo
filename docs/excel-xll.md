@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page has the install steps and the technical text of the XLL add-in. The [Excel page](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) lists every function with plain words, inputs, errors and examples.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
