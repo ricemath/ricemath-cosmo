@@ -417,6 +417,8 @@ function auditSetup(source) {
       (manifest === 'Cargo.toml' ? !c.includes('--manifest-path') : c[c.indexOf('--manifest-path') + 1] === manifest)), `setup misses fetch for ${manifest}`);
   }
   assert.match(source, /snapshot\.ubuntu\.com\/ubuntu\/\d{8}T\d{6}Z/, 'Ubuntu packages need a fixed snapshot');
+  assert.match(source, /Pin: origin snapshot\.ubuntu\.com\nPin-Priority: 1001/, 'snapshot packages must take precedence over installed versions');
+  assert.match(source, /Check-Valid-Until: no/, 'the fixed archive must remain usable');
 }
 
 test('setup covers gate prerequisites with fixed versions', () => auditSetup(setupSource));

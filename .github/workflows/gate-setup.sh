@@ -12,6 +12,11 @@ Components: main restricted universe multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 Check-Valid-Until: no
 APT_SOURCES
+sudo tee /etc/apt/preferences.d/gate-snapshot >/dev/null <<'APT_PREFERENCES'
+Package: *
+Pin: origin snapshot.ubuntu.com
+Pin-Priority: 1001
+APT_PREFERENCES
 APT_OPTIONS=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
 sudo apt-get "${APT_OPTIONS[@]}" update
 sudo apt-get "${APT_OPTIONS[@]}" install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu gcc-mingw-w64-x86-64 \
