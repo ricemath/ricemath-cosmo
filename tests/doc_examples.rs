@@ -39,7 +39,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
     vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             let distance_mpc = luminosity_distance(&model, 1.0)?;
             println!("{distance_mpc:.1} Mpc");
         }),
@@ -54,12 +59,23 @@ fn tested_examples() -> Vec<(&'static str, String)> {
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5} {:.5}", model.om0(), model.ode0());
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-            let model = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::new(
+                70.0_f64,
+                0.3,
+                0.6,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5} {}", model.ok0(), model.is_flat());
         }),
         example!({
@@ -69,163 +85,332 @@ fn tested_examples() -> Vec<(&'static str, String)> {
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, e_function};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", e_function(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", inv_e_function(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
-            let model = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f32,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", hubble_parameter(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_matter};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", omega_matter(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_dark_energy};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", omega_dark_energy(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_photon};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", omega_photon(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_neutrino};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", omega_neutrino(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_curvature};
-            let model = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::new(
+                70.0_f64,
+                0.3,
+                0.6,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", omega_curvature(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, critical_density};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4e}", critical_density(&model, 0.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_density_scale};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 }, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 },
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", dark_energy_density_scale(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_w};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 }, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 },
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.5}", dark_energy_w(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", hubble_distance(&model));
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", comoving_distance(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, transverse_comoving_distance};
-            let model = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::new(
+                70.0_f64,
+                0.3,
+                0.6,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", transverse_comoving_distance(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", luminosity_distance(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", angular_diameter_distance(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_distance_between};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.2}", comoving_distance_between(&model, 0.5, 1.0)?);
         }),
         example!({
-            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance_between};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
-            println!("{:.2}", angular_diameter_distance_between(&model, 0.5, 1.0)?);
+            use ricemath_cosmo::{
+                Cosmology, DarkEnergy, Radiation, angular_diameter_distance_between,
+            };
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!(
+                "{:.2}",
+                angular_diameter_distance_between(&model, 0.5, 1.0)?
+            );
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, distance_modulus};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3}", distance_modulus(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcmin};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_kpc_per_arcmin};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3}", comoving_kpc_per_arcmin(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_volume};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4e}", comoving_volume(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, differential_comoving_volume};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4e}", differential_comoving_volume(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_time};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3}", hubble_time(&model));
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, lookback_time};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3}", lookback_time(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, age};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3}", age(&model, 0.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_comoving_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4}", redshift_at_comoving_distance(&model, 3000.0)?);
         }),
         example!({
-            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_luminosity_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            use ricemath_cosmo::{
+                Cosmology, DarkEnergy, Radiation, redshift_at_luminosity_distance,
+            };
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4}", redshift_at_luminosity_distance(&model, 6000.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_distance_modulus};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4}", redshift_at_distance_modulus(&model, 44.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_lookback_time};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4}", redshift_at_lookback_time(&model, 7.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_age};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.4}", redshift_at_age(&model, 6.0)?);
         }),
         example!({
             use ricemath_cosmo::batch::e_function_batch;
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             let redshifts = [0.0, 1.0, 2.0];
             let mut out = [Ok(0.0); 3];
             e_function_batch(&model, &redshifts, &mut out)?;
@@ -234,7 +419,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
         example!({
             use ricemath_cosmo::batch::inv_e_function_batch;
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             let redshifts = [0.0, 1.0, 2.0];
             let mut out = [Ok(0.0); 3];
             inv_e_function_batch(&model, &redshifts, &mut out)?;
@@ -243,7 +433,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
         example!({
             use ricemath_cosmo::batch::hubble_parameter_batch;
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             let redshifts = [0.0, 1.0, 2.0];
             let mut out = [Ok(0.0); 3];
             hubble_parameter_batch(&model, &redshifts, &mut out)?;
@@ -315,7 +510,11 @@ fn readme_indexes_every_root_function() {
                     1,
                     "{name}"
                 );
-                assert_eq!(readme.matches(&format!("\n### `{name}`\n")).count(), 1, "{name}");
+                assert_eq!(
+                    readme.matches(&format!("\n### `{name}`\n")).count(),
+                    1,
+                    "{name}"
+                );
             }
         }
     }
