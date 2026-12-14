@@ -13,3 +13,4 @@ Standalone extraction now uses git archive --output and passes all four Go comma
 The full gate passed default and no_std Rust tests and reached documentation and cross-target checks. Standalone Go checks and strict lint remain green.
 Confirmed all seven fixture copies match byte for byte and shell syntax is valid. Full gate is running ARM64 SIMD and remaining binding checks.
 ARM64 tests passed; full gate is running RISC-V tests before binding checks. Reviewed the complete diff against the starting commit; changes stay in the authorized Go, documentation, gate and worker-note paths.
+RISC-V numerical tests have passed so far. No new code changes are needed; continuing the required full gate through binding and packaging checks.
