@@ -1,6 +1,9 @@
 --  Root of the Ada port of the Rust crate ricemath-cosmo.
 --  SPARK_Mode On: this unit has no float arithmetic.
-package Ricemath_Cosmo with SPARK_Mode => On, Pure is
+
+package Ricemath_Cosmo
+  with SPARK_Mode => On, Pure
+is
 
    Version : constant String := "0.1.1";
 
@@ -15,11 +18,13 @@ package Ricemath_Cosmo with SPARK_Mode => On, Pure is
       case Kind is
          when Ok =>
             null;
+
          when Invalid_Input =>
             Name_Last   : Text_Length := 0;
             Name_Text   : String (1 .. Max_Text) := [others => ' '];
             Reason_Last : Text_Length := 0;
             Reason_Text : String (1 .. Max_Text) := [others => ' '];
+
          when No_Value | No_Convergence =>
             Why_Last : Text_Length := 0;
             Why_Text : String (1 .. Max_Text) := [others => ' '];

@@ -1,4 +1,6 @@
-package body Ricemath_Cosmo with SPARK_Mode => On is
+package body Ricemath_Cosmo
+  with SPARK_Mode => On
+is
 
    function Invalid_Input_Error (Name, Reason : String) return Error is
       R : Error (Invalid_Input);
@@ -29,13 +31,19 @@ package body Ricemath_Cosmo with SPARK_Mode => On is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Ok =>
+         when Ok             =>
             return "";
-         when Invalid_Input =>
-            return "invalid input " & E.Name_Text (1 .. E.Name_Last) & ": "
+
+         when Invalid_Input  =>
+            return
+              "invalid input "
+              & E.Name_Text (1 .. E.Name_Last)
+              & ": "
               & E.Reason_Text (1 .. E.Reason_Last);
-         when No_Value =>
+
+         when No_Value       =>
             return "no value: " & E.Why_Text (1 .. E.Why_Last);
+
          when No_Convergence =>
             return "no convergence: " & E.Why_Text (1 .. E.Why_Last);
       end case;
