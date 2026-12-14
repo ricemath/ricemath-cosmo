@@ -9,7 +9,7 @@ use File::Temp qw(tempdir);
 use FindBin    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
-my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
+my $lib  = File::Spec->catdir( $root,         'perl',            'lib' );
 my $path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
 open my $fh, '<', $path or croak "$path: $!";
@@ -31,18 +31,19 @@ is( scalar @pairs, $headings, 'each example heading has a perl block and a text 
 my $script = "use strict;\nuse warnings;\nuse Math::RiceMath::Cosmo;\n"
     . "BEGIN { Math::RiceMath::Cosmo->import(\@Math::RiceMath::Cosmo::EXPORT_OK); }\n";
 for my $i ( 0 .. $#pairs ) {
-    $script .= "{\n    print \"=== $i\\n\";\n    my \$c = { h0 => 70, om0 => 0.3 };\n$pairs[$i][0]\n}\n";
+    $script
+        .= "{\n    print \"=== $i\\n\";\n    my \$c = { h0 => 70, om0 => 0.3 };\n$pairs[$i][0]\n}\n";
 }
 
 my $dir  = tempdir( CLEANUP => 1 );
 my $file = File::Spec->catfile( $dir, 'examples.pl' );
 open my $out, '>', $file or croak "$file: $!";
 print {$out} $script or croak "$file: $!";
-close $out or croak "$file: $!";
+close $out           or croak "$file: $!";
 
 open my $run, '-|', $^X, "-I$lib", $file or croak "run: $!";
 my $text = <$run>;
-close $run or diag "examples exit status $?";
+close $run                           or diag "examples exit status $?";
 is( $? >> 8, 0, 'the examples run' ) or diag $text;
 my @parts = split m{ ^ === [ ] \d+ \n }mx, $text;
 shift @parts;
