@@ -163,3 +163,14 @@ func TestFixtureFloat(t *testing.T) {
 		t.Errorf(`Float("x") = %v, %v`, ok, err)
 	}
 }
+
+// Given the module, when its declaration is read, then it uses the public import path.
+func TestModulePath(t *testing.T) {
+	text, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(text), "module ricemath.com/cosmo\n") {
+		t.Fatalf("unexpected module declaration: %s", text)
+	}
+}
