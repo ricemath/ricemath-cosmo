@@ -142,11 +142,11 @@ def self_test() -> int:
     )
     ref = {"rafter_length": "Tells a.", "pitch": "Tells b."}
     names = ["rafter_length", "pitch"]
-    assert check_page("p.md", ok, names[:1], ref) == []
+    assert not check_page("p.md", ok, names[:1], ref)
     assert check_page("p.md", ok, names, ref)
-    assert check_page("p.md", ok + "Not in this language: pitch\n", names, ref) == []
+    assert not check_page("p.md", ok + "Not in this language: pitch\n", names, ref)
     new = ok.replace("### RafterLength", "### NewRafterLength")
-    assert check_page("p.md", new, names[:1], ref) == []
+    assert not check_page("p.md", new, names[:1], ref)
     cases = (
         (ok.replace("**Languages:**", "x"), "Languages"),
         (ok.replace("justanyone", "j"), "footer"),
@@ -160,10 +160,10 @@ def self_test() -> int:
         assert r, what
         assert what in " ".join(r), (what, r)
     tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
-    assert check_page("p.md", tail, names[:1], ref) == []
+    assert not check_page("p.md", tail, names[:1], ref)
     fn = ("### pitch\n\n**In plain words:** a\n\n**Inputs:** a\n\n**Result:** a\n\n"
           "**It fails when:** a\n\n**Method:** a\n")
-    assert check_functions(fn, ["pitch"]) == []
+    assert not check_functions(fn, ["pitch"])
     assert check_functions(fn, ["pitch", "rise"])
     assert check_functions(fn.replace("**Method:** a", ""), ["pitch"])
     assert check_functions(fn.replace("**In plain words:** a", ""), ["pitch"])
