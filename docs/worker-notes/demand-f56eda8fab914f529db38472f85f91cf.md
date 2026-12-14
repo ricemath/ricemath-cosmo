@@ -18,3 +18,5 @@ Full gate passed RISC-V, C and WebAssembly checks and reached Go build, lint, ra
 Go lint, race tests and benchmark smoke tests passed, including tagged cgo wrappers. Gate continues with Go cross builds and the archived module step.
 Go cross builds and the HEAD archive standalone step passed; tidy printed no changes. Full gate is building and testing the existing Python wheel next. Diff whitespace check passed.
 All Go acceptance checks are green. The gate is completing existing Python native and remaining binding checks; no further implementation changes are pending.
+Python, Perl, MATLAB and Office.js gate checks passed. Final XLL cross-build, lint and harness checks are running.
+Full gate reached final Wine harness but Wine could not create its server under read-only /run/user/1000. Restarting with XDG_RUNTIME_DIR under target/; all code checks, including Go standalone, already passed.
