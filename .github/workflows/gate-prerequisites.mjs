@@ -459,3 +459,10 @@ test('setup creates the Octave package-list parent folder', () => {
   assert.ok(calls.some((c) => c[0] === 'octave' && c.includes('--no-history') &&
     c.includes("mkdir(fileparts(pkg('local_list')));")), 'setup misses Octave package-list folder');
 });
+
+// Given an isolated package list, when Octave runs, then it does not write command history.
+test('gate Octave tests disable command history', () => {
+  const command = gateSource.split('\n').find((line) => line.startsWith('RICEMATH_COSMO_RESULTS=') && line.includes(' octave '));
+  assert.ok(command, 'gate must run the Octave tests');
+  assert.ok(command.includes(' --no-history '), 'Octave must disable command history');
+});
