@@ -3990,3 +3990,32 @@ Result: PASS
    Compiling pyo3-ffi v0.30.1
    Compiling pyo3 v0.30.1
    Compiling ricemath-cosmo-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 18.35s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-cosmo-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 13.28s
+📦 Including files matching "pyrmathcosmo/py.typed"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/target/pyo3/wheels/pyrmathcosmo-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+............                                                             [100%]
+156 passed in 2.35s
+pyo3 step seconds: 37
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.02s
