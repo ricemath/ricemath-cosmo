@@ -134,12 +134,11 @@ sub library_path {
     }
     my $found = find_library();
     return $found if defined $found;
-    Math::RiceMath::Cosmo::Error::LibraryNotFound->throw(
-        {         message => 'C library not found: set RICEMATH_COSMO_LIB to the path of '
-                . join( ' or ', @names )
-                . "; prebuilt archives are at $releases"
-        }
-    );
+    my $text
+        = 'C library not found: set RICEMATH_COSMO_LIB to the path of '
+        . join( ' or ', @names )
+        . "; prebuilt archives are at $releases";
+    return Math::RiceMath::Cosmo::Error::LibraryNotFound->throw( { message => $text } );
 }
 
 sub library {
