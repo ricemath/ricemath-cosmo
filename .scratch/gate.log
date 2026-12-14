@@ -3964,3 +3964,28 @@ perl/lib/Math/RiceMath/Cosmo/FFI.pm source OK
 perl/lib/Math/RiceMath/Cosmo.pm source OK
 perl/Makefile.PL source OK
 perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=544,  3 wallclock secs ( 0.11 usr  0.02 sys +  3.17 cusr  0.41 csys =  3.71 CPU)
+Result: PASS
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.17s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
