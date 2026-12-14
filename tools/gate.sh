@@ -513,7 +513,7 @@ cargo build --offline --locked $J --release -p ricemath-cosmo-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_cosmo_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_COSMO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+RICEMATH_COSMO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-history --no-gui --no-window-system --norc --quiet --eval "pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps seconds: $((SECONDS - matlab_started))"
 
 excel_started=$SECONDS
