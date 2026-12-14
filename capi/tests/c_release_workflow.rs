@@ -22,16 +22,27 @@ fn valid_workflow(text: &str) -> bool {
     let Some((build, release)) = text.split_once("\n  release:\n") else {
         return false;
     };
-    let pins: Vec<_> = text.lines().filter_map(|line| line.split_once("uses:")).collect();
-    let pins_ok = !pins.is_empty() && pins.iter().all(|(_, value)| {
-        value.split_whitespace().next().and_then(|action| action.split_once('@'))
-            .is_some_and(|(_, sha)| sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit()))
-    });
+    let pins: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.split_once("uses:"))
+        .collect();
+    let pins_ok = !pins.is_empty()
+        && pins.iter().all(|(_, value)| {
+            value
+                .split_whitespace()
+                .next()
+                .and_then(|action| action.split_once('@'))
+                .is_some_and(|(_, sha)| {
+                    sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit())
+                })
+        });
     pins_ok
         && build.contains("on:\n  push:\n    tags: ['v*', 'c-v*']\n  workflow_dispatch:")
         && build.contains("permissions:\n  contents: read")
         && build.contains("fail-fast: false")
-        && TARGETS.iter().all(|target| build.contains(&format!("target: {target}")))
+        && TARGETS
+            .iter()
+            .all(|target| build.contains(&format!("target: {target}")))
         && release.lines().any(|line| line == RELEASE_IF)
         && release.contains("    needs: build\n")
         && release.contains("      contents: write")
@@ -64,7 +75,11 @@ fn rejects_manual_release_and_missing_action_pin() {
     }
     let pin = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1";
     assert!(text.contains(pin));
-    for replacement in ["actions/checkout@v7", "actions/checkout", "actions/checkout@123abc"] {
+    for replacement in [
+        "actions/checkout@v7",
+        "actions/checkout",
+        "actions/checkout@123abc",
+    ] {
         assert!(!valid_workflow(&text.replace(pin, replacement)));
     }
 }
@@ -77,8 +92,13 @@ fn page_explains_prebuilt_archives_and_checksum_verification() {
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-cosmo/releases",
         "ricemath-cosmo-capi-<version>-<target>",
-        ".tar.gz", ".zip", "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(TARGETS) {
+        ".tar.gz",
+        ".zip",
+        "sha256sum -c SHA256SUMS.txt",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(page.contains(required), "missing {required}");
     }
 }

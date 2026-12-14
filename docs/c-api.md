@@ -36,6 +36,46 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_cosmo_capi -lm -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+## Prebuilt archives
+
+Download archives from [GitHub Releases](https://github.com/ricemath/ricemath-cosmo/releases).
+Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+You do not need Rust to use these files.
+
+The archive name is `ricemath-cosmo-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-cosmo-capi-<version>-<target>.zip`.
+These targets are supported:
+
+| Target | Libraries | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Shared `.so` and static `.a` | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Shared `.so` and static `.a` | `.tar.gz` |
+| `x86_64-apple-darwin` | Shared `.dylib` and static `.a` | `.tar.gz` |
+| `aarch64-apple-darwin` | Shared `.dylib` and static `.a` | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+
+Download `SHA256SUMS.txt` from the same release.
+Put all five archives and `SHA256SUMS.txt` in one directory.
+Run this command in that directory before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+On Windows, use a shell that provides `sha256sum`, such as Git Bash.
+Extract the archive for your target.
+Use its `include/` path to compile your program.
+Use its `lib/` path to link your program.
+For a shared library, also add its `lib/` path to the runtime library search path.
+Linux archives need glibc from Ubuntu 24.04 or a compatible system.
+
+The C archive workflow builds on `v*` and `c-v*` tag pushes.
+The tag version must match both Cargo package versions.
+A manual workflow run builds archives as workflow artifacts.
+Only a tag push attaches archives and checksums to a GitHub Release.
+
 ## Quick start
 
 This complete program gets results and shows an error. It uses the flat model `h0 = 70`, `om0 = 0.3`, lambda, `t_cmb0 = 2.725`, `n_eff = 3.046`.
