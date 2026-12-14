@@ -15,3 +15,5 @@ Confirmed all seven fixture copies match byte for byte and shell syntax is valid
 ARM64 tests passed; full gate is running RISC-V tests before binding checks. Reviewed the complete diff against the starting commit; changes stay in the authorized Go, documentation, gate and worker-note paths.
 RISC-V numerical tests have passed so far. No new code changes are needed; continuing the required full gate through binding and packaging checks.
 Full gate passed RISC-V, C and WebAssembly checks and reached Go build, lint, race and standalone steps.
+Go lint, race tests and benchmark smoke tests passed, including tagged cgo wrappers. Gate continues with Go cross builds and the archived module step.
+Go cross builds and the HEAD archive standalone step passed; tidy printed no changes. Full gate is building and testing the existing Python wheel next. Diff whitespace check passed.
