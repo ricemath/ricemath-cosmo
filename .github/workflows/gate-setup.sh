@@ -19,7 +19,7 @@ Pin-Priority: 1001
 APT_PREFERENCES
 APT_OPTIONS=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
 sudo apt-get "${APT_OPTIONS[@]}" update
-sudo apt-get "${APT_OPTIONS[@]}" install -y build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu gcc-mingw-w64-x86-64 \
+sudo apt-get "${APT_OPTIONS[@]}" install -y --allow-downgrades build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu gcc-mingw-w64-x86-64 \
   libc6-dev-arm64-cross libc6-dev-riscv64-cross libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave \
   perltidy python3-dev python3-pip python3-venv qemu-user wine wine64
 
