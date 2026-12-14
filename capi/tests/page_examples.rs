@@ -1,11 +1,4 @@
 //! The examples of docs/c-api.md: each one is compiled with the C library, run, and compared with the text of the page.
-#![allow(
-    clippy::indexing_slicing,
-    clippy::string_slice,
-    clippy::format_push_string,
-    clippy::redundant_closure_for_method_calls,
-    reason = "a test reads the page it checks"
-)]
 
 use std::fs;
 use std::path::PathBuf;
@@ -28,21 +21,21 @@ fn part<'a>(text: &'a str, title: &str) -> Checked<Vec<&'a str>> {
         .iter()
         .position(|l| *l == title)
         .ok_or(format!("no section {title}"))?;
-    let end = lines[start + 1..]
+    let rest = lines.get(start + 1..).ok_or("section is empty")?;
+    let end = rest
         .iter()
         .position(|l| l.starts_with("## "))
-        .map_or(lines.len(), |i| start + 1 + i);
-    Ok(lines[start + 1..end].to_vec())
+        .unwrap_or(rest.len());
+    Ok(rest.get(..end).ok_or("bad section end")?.to_vec())
 }
 
 /// Finds the first fenced block after `from` with the info string `info`: (lines, index of the closing fence).
 fn block<'a>(lines: &[&'a str], from: usize, info: &str) -> Option<(Vec<&'a str>, usize)> {
-    let open = from
-        + lines[from..]
-            .iter()
-            .position(|l| *l == format!("```{info}"))?;
-    let close = open + 1 + lines[open + 1..].iter().position(|l| *l == "```")?;
-    Some((lines[open + 1..close].to_vec(), close))
+    let fence = format!("```{info}");
+    let open = from + lines.get(from..)?.iter().position(|l| *l == fence)?;
+    let body = lines.get(open + 1..)?;
+    let close = open + 1 + body.iter().position(|l| *l == "```")?;
+    Some((lines.get(open + 1..close)?.to_vec(), close))
 }
 
 fn library() -> Checked<PathBuf> {
@@ -117,15 +110,20 @@ fn function_examples_print_the_text_of_the_page() -> Checked<()> {
     let mut expected: Vec<String> = Vec::new();
     let mut at = 0;
     let mut count = 0;
-    while let Some(i) = lines[at..].iter().position(|l| *l == "**Example:**") {
+    while let Some(i) = lines
+        .get(at..)
+        .and_then(|r| r.iter().position(|l| *l == "**Example:**"))
+    {
         let from = at + i;
         let Some((code, close)) = block(&lines, from, "c") else {
             at = from + 1; // The model example has no code block of its own.
             continue;
         };
         let (out, end) = block(&lines, close + 1, "text").ok_or("example has no output block")?;
-        source.push_str(&format!("{{\n{}\n}}\n", code.join("\n")));
-        expected.extend(out.iter().map(|s| s.to_string()));
+        source.push_str("{\n");
+        source.push_str(&code.join("\n"));
+        source.push_str("\n}\n");
+        expected.extend(out.iter().map(ToString::to_string));
         count += 1;
         at = end;
     }
