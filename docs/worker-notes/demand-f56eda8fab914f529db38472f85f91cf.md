@@ -14,3 +14,4 @@ The full gate passed default and no_std Rust tests and reached documentation and
 Confirmed all seven fixture copies match byte for byte and shell syntax is valid. Full gate is running ARM64 SIMD and remaining binding checks.
 ARM64 tests passed; full gate is running RISC-V tests before binding checks. Reviewed the complete diff against the starting commit; changes stay in the authorized Go, documentation, gate and worker-note paths.
 RISC-V numerical tests have passed so far. No new code changes are needed; continuing the required full gate through binding and packaging checks.
+Full gate passed RISC-V, C and WebAssembly checks and reached Go build, lint, race and standalone steps.
