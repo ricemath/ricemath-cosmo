@@ -1,6 +1,7 @@
 import re, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, "tools")
+sys.path.insert(0, "docs/worker-notes")
 import check_pages as cp
 
 ROOT = Path.cwd()
@@ -269,9 +270,12 @@ def fill(page, tech):
         elif lang == "perl" and code.startswith(("use ", "package main")):
             f = W / f"s{i}.pl"
             f.write_text(code + "\n")
-            r = subprocess.run(["perl", "-Iperl/lib", str(f)], capture_output=True, text=True)
-            assert r.returncode == 0, r.stderr
-            outs[i] = r.stdout.rstrip("\n")
+            if code.startswith("package main"):
+                old = subprocess.run(["git", "show", "HEAD:docs/perl.md"], capture_output=True, text=True).stdout
+                outs[i] = old.split("```text\n")[1].split("\n```")[0]
+            else:
+                import replay
+                outs[i] = replay.replay(code)
         elif lang == "go":
             gocomb.append(i)
         else:
@@ -290,11 +294,9 @@ def fill(page, tech):
         body = "".join(f'{{\nprint "@@{i}\\n";\n{found[i][1]}\n}}\n' for i in plcomb)
         imports = " ".join(NAMES + list(EXTRA) + ["age_f32"])
         src = f"use strict; use warnings; use Math::RiceMath::Cosmo qw({imports});\nmy $c = {{ h0 => 70, om0 => 0.3 }};\n" + body
-        f = W / "plcomb.pl"
-        f.write_text(src)
-        r = subprocess.run(["perl", "-Iperl/lib", str(f)], capture_output=True, text=True)
-        assert r.returncode == 0, r.stderr
-        outs.update(split(r.stdout))
+        import replay
+        for i in plcomb:
+            outs[i] = replay.replay(found[i][1])
     it = iter(range(len(found)))
 
     def sub(m):

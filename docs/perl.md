@@ -1,162 +1,51 @@
-# Perl binding
+# Math::RiceMath::Cosmo, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
 
-`Math::RiceMath::Cosmo` in `perl/` is a local distribution, version 0.1.1.
-It is not on CPAN. No upload is part of the gate.
+`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronomers use it to plan sky surveys and to read their measurements. Students use it to learn how the universe grows. For example, a galaxy has a redshift of 1. The library tells you its distance in Mpc and the age of the universe when its light left.
 
-## Why this route
+This page is for the Perl module `Math::RiceMath::Cosmo`. It calls the C library of this project, which calls the Rust core. The module has no formulas of its own.
 
-The binding uses FFI::Platypus 2.00 or later to call the shared
-[C library](c-api.md). It contains no cosmology formulas: the C library calls the
-Rust core. FFI::Platypus is its only runtime dependency beyond Perl 5.20 and core
-modules. Tests use Test2::V0. The `_f32` functions call the single precision C
-exports; inputs and outputs are rounded to that precision.
+Words used on this page:
 
-## Setup
+- **Redshift (`z`)**: a number that tells how much the light of an object is stretched. A larger redshift means a farther and older object.
+- **Mpc**: a megaparsec, a length of about 3.26 million light-years.
+- **Gyr**: a gigayear, one billion years.
+- **Hubble constant (`h0`)**: the expansion rate of the universe today, in km/s for each Mpc of distance.
+- **Matter share (`om0`)**: the part of the total density of the universe that is matter.
 
-From the repository root, with the Perl dependencies installed:
+## Install
+
+The module is in this repository only. It is not on CPAN. Build it from a checkout.
+
+- Perl 5.20 or newer, with the core modules.
+- `FFI::Platypus` 2.00 or newer. It is the only runtime dependency. The tests use `Test2::V0`.
+- A C library built from the checkout. It needs a Rust toolchain. Linux uses `.so` files and macOS uses `.dylib` files.
+
+From the root of the checkout:
 
 ```sh
-nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cosmo-capi
+cargo build --offline --locked --release -p ricemath-cosmo-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The default shared library is `target/release/libricemath_cosmo_capi.so`
-(`.dylib` on macOS), resolved relative to the module in the checkout. For an
-installed distribution or a different location, set `RICEMATH_COSMO_LIB` to the
-absolute path of the shared library before the first call:
+The module looks for `target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS) in the checkout. To use another place, set `RICEMATH_COSMO_LIB` to the absolute path of the library before the first call:
 
 ```sh
 RICEMATH_COSMO_LIB=/absolute/path/libricemath_cosmo_capi.so perl -Iperl/lib perl/examples/example.pl
 ```
 
-The loader defers opening the library until the first computing call. A missing
-file throws `Math::RiceMath::Cosmo::Error::LibraryNotFound`. Loading an incompatible
-shared library can also produce an FFI loader or missing-symbol error.
+To install the module, run `perl Makefile.PL`, `make` and `make install` in the `perl/` folder. The C library is not in the module files. Build it separately.
 
-To install the local distribution, run `perl Makefile.PL`, `make`, and
-`make install` from `perl/`, using your usual local Perl installation prefix.
-The C library is built separately and is not bundled in the Perl tarball.
+Import the functions that you need. There are no default exports:
 
-## API
+```sh
+perl -e 'use Math::RiceMath::Cosmo qw(age luminosity_distance); print "ok\n"'
+```
 
-Import functions explicitly with `use Math::RiceMath::Cosmo qw(age model);`.
-There are no default exports. Every name in each table row is a separate function
-with the same argument list; the `_f32` name selects single precision. Scalar
-results are Perl numbers; `model` returns a hash reference.
+## Quick start
 
-`$c` is a hash reference of the C parameter fields. Omitted fields are zero:
-
-| Field | Meaning |
-| --- | --- |
-| `h0` | Hubble constant in km/s/Mpc; finite and positive |
-| `om0` | Matter density fraction today; finite and nonnegative |
-| `ode0` | Dark energy density fraction today for a curved model; flat models derive it |
-| `t_cmb0` | CMB temperature in K; zero means no photons |
-| `n_eff` | Effective massless neutrino count |
-| `kind` | 0 for flat, 1 for curved |
-| `dark_energy` | 0 for Lambda, 1 for constant w, 2 for w0wa |
-| `w0` | Constant w for code 1, or w0 for code 2 |
-| `wa` | Change in equation of state for code 2 |
-
-For example, `{ h0 => 70, om0 => 0.3 }` is a flat Lambda model without radiation.
-For a curved model also set `kind => 1` and `ode0`. For constant w set
-`dark_energy => 1` and `w0`; for CPL set `dark_energy => 2`, `w0`, and `wa`.
-The C library validates the model on each call. Redshifts are finite and
-nonnegative; between-redshift functions require `z1 <= z2`. The baryon fraction
-`ob0` is dimensionless. Inverse targets use the units specified below.
-
-| Functions | Arguments | Result |
-| --- | --- | --- |
-| `model`, `model_f32` | `$c` | Hash reference: `h0`, `om0`, `ode0`, `ogamma0`, `onu0`, `or0`, `ok0`, `flat` |
-| `e_function`, `e_function_f32` | `$c, $z` | E(z), dimensionless |
-| `inv_e_function`, `inv_e_function_f32` | `$c, $z` | 1/E(z), dimensionless |
-| `hubble_parameter`, `hubble_parameter_f32` | `$c, $z` | km/s/Mpc |
-| `omega_matter`, `omega_matter_f32` | `$c, $z` | Matter / critical density |
-| `omega_dark_energy`, `omega_dark_energy_f32` | `$c, $z` | Dark energy / critical density |
-| `omega_photon`, `omega_photon_f32` | `$c, $z` | Photon / critical density |
-| `omega_neutrino`, `omega_neutrino_f32` | `$c, $z` | Massless neutrino / critical density |
-| `omega_curvature`, `omega_curvature_f32` | `$c, $z` | Signed curvature fraction |
-| `critical_density`, `critical_density_f32` | `$c, $z` | kg/m^3 |
-| `dark_energy_density_scale`, `dark_energy_density_scale_f32` | `$c, $z` | Dark energy density relative to today |
-| `dark_energy_w`, `dark_energy_w_f32` | `$c, $z` | Equation of state w(z) |
-| `growth_factor`, `growth_factor_f32` | `$c, $z` | Dimensionless growth, 1 at z=0 |
-| `growth_rate`, `growth_rate_f32` | `$c, $z` | Dimensionless logarithmic growth rate |
-| `comoving_distance`, `comoving_distance_f32` | `$c, $z` | Line-of-sight distance, Mpc |
-| `luminosity_distance`, `luminosity_distance_f32` | `$c, $z` | Mpc |
-| `angular_diameter_distance`, `angular_diameter_distance_f32` | `$c, $z` | Mpc |
-| `transverse_comoving_distance`, `transverse_comoving_distance_f32` | `$c, $z` | Mpc |
-| `hubble_distance`, `hubble_distance_f32` | `$c` | Mpc |
-| `comoving_distance_between`, `comoving_distance_between_f32` | `$c, $z1, $z2` | Line-of-sight distance between redshifts, Mpc |
-| `angular_diameter_distance_between`, `angular_diameter_distance_between_f32` | `$c, $z1, $z2` | Mpc |
-| `particle_horizon`, `particle_horizon_f32` | `$c, $z` | Comoving horizon, Mpc |
-| `sound_horizon`, `sound_horizon_f32` | `$c, $ob0, $z` | Comoving sound horizon, Mpc |
-| `comoving_volume`, `comoving_volume_f32` | `$c, $z` | Whole-sky volume, Mpc^3 |
-| `comoving_volume_between`, `comoving_volume_between_f32` | `$c, $z1, $z2` | Shell volume, Mpc^3 |
-| `differential_comoving_volume`, `differential_comoving_volume_f32` | `$c, $z` | Mpc^3 per redshift per steradian |
-| `distance_modulus`, `distance_modulus_f32` | `$c, $z` | Magnitudes |
-| `proper_kpc_per_arcmin`, `proper_kpc_per_arcmin_f32` | `$c, $z` | Proper kpc/arcmin |
-| `comoving_kpc_per_arcmin`, `comoving_kpc_per_arcmin_f32` | `$c, $z` | Comoving kpc/arcmin |
-| `hubble_time`, `hubble_time_f32` | `$c` | Gyr |
-| `lookback_time`, `lookback_time_f32` | `$c, $z` | Gyr |
-| `age`, `age_f32` | `$c, $z` | Gyr |
-| `redshift_at_comoving_distance`, `redshift_at_comoving_distance_f32` | `$c, $value` (Mpc) | Redshift |
-| `redshift_at_luminosity_distance`, `redshift_at_luminosity_distance_f32` | `$c, $value` (Mpc) | Redshift |
-| `redshift_at_distance_modulus`, `redshift_at_distance_modulus_f32` | `$c, $value` (magnitudes) | Redshift |
-| `redshift_at_lookback_time`, `redshift_at_lookback_time_f32` | `$c, $value` (Gyr) | Redshift |
-| `redshift_at_age`, `redshift_at_age_f32` | `$c, $value` (Gyr) | Redshift |
-
-All density fractions, density scales and equations of state are dimensionless.
-`flat` in the model result is 1 for flat and 0 for curved.
-Growth requires Lambda, no radiation and positive matter. The sound horizon
-requires photons and a valid baryon fraction. See the [specifications](../spec/)
-for the complete function domains and numerical limits.
-
-## Errors
-
-Failures throw objects under `Math::RiceMath::Cosmo::Error`: `InvalidInput`,
-`NoValue`, `NoConvergence`, `NullPointer`, `Panic`, `UnknownError`, and
-`LibraryNotFound`. Catch errors with `eval`, save `$@` immediately, and use `->isa`
-to match the class, as in the example below.
-
-C errors expose `status` (the complete encoded code), `kind` (low byte),
-`kind_name`, `field` (the original core field), `reason`, and `position`
-(zero-based C argument position, or undef). `status` is
-`kind + 256 * (position + 1)` when a position exists. `expected`, `found`,
-`index`, `expected_value`, and `found_value` are undef unless their detail bits
-are set. Stringification gives the error message. `LibraryNotFound` provides a
-message; it has no C detail payload.
-
-Each call has its own detail struct. The C library stores no error state, so a
-later call cannot overwrite the detail of an exception already caught.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh` from the checkout. Its Perl steps check:
-
-- Syntax with `perl -c` and POD with `podchecker -warnings -warnings`.
-- Perl::Critic at severity 3 using `perl/.perlcriticrc`.
-- Perl::Tidy using `perl/.perltidyrc`, requiring no formatting differences.
-- Every `perl/t/` test with Test2::V0 under `prove -I perl/lib -r perl/t`.
-
-A lint exception must name exactly one policy and give a reason, in the form
-`## no critic (Policy::Name) -- reason`. The gate reports skipped checks when
-optional tools or test dependencies are unavailable.
-
-The gate builds the C library and creates the Rust fixture transcript before
-running prove. `10-replay.t` checks every transcript row for equal result bits
-and error details in both precisions. `20-docs.t` compares this document's source
-block and output with the example, checks output by numbered line, and checks
-every export name. `21-dist.t` runs `perl Makefile.PL`, `make distcheck`, and
-`make dist` in a temporary copy outside the checkout, then removes it. It skips
-with a reason if make is unavailable. The tarball excludes this repository-level
-document; the documentation and fixture replay checks run from the checkout.
-
-## Example
-
-[`perl/examples/example.pl`](../perl/examples/example.pl) uses flat Lambda without
-radiation, H0 = 70 km/s/Mpc and om0 = 0.3. The complete script is:
+This program gets results and shows an error. It uses a flat Lambda model with no radiation, `h0` 70 km/s/Mpc and `om0` 0.3. The same file is `perl/examples/example.pl`.
 
 ```perl
 package main;
@@ -194,3 +83,1302 @@ comoving volume at z 1: 1.510571e+11 Mpc^3
 f32 Hubble parameter at z 1: 123.247719 km/s/Mpc
 distance modulus at z 0: no_value: the luminosity distance is not greater than 0
 ```
+
+This shorter program shows how to read the fields of an error:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Cosmo qw(comoving_distance);
+
+my $ok = eval { comoving_distance( { h0 => -70, om0 => 0.3 }, 1 ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    printf "%s: field %s: %s\n", $error->kind_name, $error->field, $error->reason;
+}
+```
+
+```text
+invalid_input: field h0: must be finite and greater than 0
+```
+
+## Functions
+
+Every function takes a model `$c` as its first argument. `$c` is a hash reference. Omitted fields are zero:
+
+
+| Field | Meaning |
+| --- | --- |
+| `h0` | Hubble constant in km/s/Mpc; finite and positive |
+| `om0` | Matter density fraction today; finite and nonnegative |
+| `ode0` | Dark energy density fraction today for a curved model; flat models derive it |
+| `t_cmb0` | CMB temperature in K; zero means no photons |
+| `n_eff` | Effective massless neutrino count |
+| `kind` | 0 for flat, 1 for curved |
+| `dark_energy` | 0 for Lambda, 1 for constant w, 2 for w0wa |
+| `w0` | Constant w for code 1, or w0 for code 2 |
+| `wa` | Change in equation of state for code 2 |
+
+For example, `{ h0 => 70, om0 => 0.3 }` is a flat Lambda model without radiation. For a curved model also set `kind => 1` and `ode0`. For a constant `w` set `dark_energy => 1` and `w0`. For `w0` and `wa` set `dark_energy => 2`, `w0` and `wa`. The C library checks the model on each call.
+
+Units: distances in Mpc, the Hubble parameter in km/s/Mpc, densities in kg/m^3, times in Gyr, volumes in Mpc^3, angular scales in kpc/arcmin and the distance modulus in magnitudes. Other results have no unit. Each function has a `_f32` twin for single precision. The examples below use `my $c = { h0 => 70, om0 => 0.3 };`.
+
+| Function | What it gives |
+| --- | --- |
+| [`critical_density`](#critical_density) | Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. |
+| [`dark_energy_density_scale`](#dark_energy_density_scale) | Tells you how much the dark energy density changed since today, at a redshift. |
+| [`dark_energy_w`](#dark_energy_w) | Tells you the pressure ratio of dark energy at a redshift. |
+| [`omega_curvature`](#omega_curvature) | Tells you what share of the total density comes from the bend of space at a redshift. |
+| [`omega_dark_energy`](#omega_dark_energy) | Tells you what share of the total density is dark energy at a redshift. |
+| [`omega_matter`](#omega_matter) | Tells you what share of the total density is matter at a redshift. |
+| [`omega_neutrino`](#omega_neutrino) | Tells you what share of the total density is neutrinos at a redshift. |
+| [`omega_photon`](#omega_photon) | Tells you what share of the total density is light from the cosmic microwave background at a redshift. |
+| [`angular_diameter_distance`](#angular_diameter_distance) | Tells you the distance that links the size of an object to the angle it covers in the sky. |
+| [`comoving_distance`](#comoving_distance) | Tells you how far away an object is today, along the line of sight, when you know its redshift. |
+| [`luminosity_distance`](#luminosity_distance) | Tells you the distance that links how bright an object looks to how bright it really is. |
+| [`e_function`](#e_function) | Tells you how fast the universe expands at a redshift, compared with now. |
+| [`hubble_parameter`](#hubble_parameter) | Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. |
+| [`inv_e_function`](#inv_e_function) | Tells you the inverse of the expansion ratio at a redshift. |
+| [`redshift_at_comoving_distance`](#redshift_at_comoving_distance) | Tells you the redshift of an object, when you know its comoving distance. |
+| [`redshift_at_distance_modulus`](#redshift_at_distance_modulus) | Tells you the redshift of an object, when you know its distance modulus. |
+| [`redshift_at_luminosity_distance`](#redshift_at_luminosity_distance) | Tells you the redshift of an object, when you know its luminosity distance. |
+| [`redshift_at_age`](#redshift_at_age) | Tells you the redshift at which the universe had a given age. |
+| [`redshift_at_lookback_time`](#redshift_at_lookback_time) | Tells you the redshift of an object, when you know how long ago its light left. |
+| [`comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin) | Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. |
+| [`distance_modulus`](#distance_modulus) | Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. |
+| [`proper_kpc_per_arcmin`](#proper_kpc_per_arcmin) | Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. |
+| [`age`](#age) | Tells you how old the universe was when the light of an object left it. |
+| [`hubble_time`](#hubble_time) | Tells you the basic time scale of the model: one divided by the Hubble constant. |
+| [`lookback_time`](#lookback_time) | Tells you how long ago the light of an object left it, when you know its redshift. |
+| [`angular_diameter_distance_between`](#angular_diameter_distance_between) | Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. |
+| [`comoving_distance_between`](#comoving_distance_between) | Tells you how far apart two objects are along the line of sight, when you know both redshifts. |
+| [`hubble_distance`](#hubble_distance) | Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. |
+| [`transverse_comoving_distance`](#transverse_comoving_distance) | Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. |
+| [`comoving_volume`](#comoving_volume) | Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. |
+| [`differential_comoving_volume`](#differential_comoving_volume) | Tells you how much space lies in a thin slice of redshift, in one patch of sky. |
+| [`model`](#model) | Gives you the checked numbers of a model: the shares of matter, dark energy, light, neutrinos and curvature today. |
+| [`growth_factor`](#growth_factor) | Tells you how much matter clumps at a redshift, compared with now. |
+| [`growth_rate`](#growth_rate) | Tells you how fast matter clumps at a redshift. |
+| [`particle_horizon`](#particle_horizon) | Tells you the farthest distance from which light could have reached us by a redshift. |
+| [`sound_horizon`](#sound_horizon) | Tells you how far a sound wave in the early universe could travel by a redshift. |
+| [`comoving_volume_between`](#comoving_volume_between) | Tells you the volume of the shell of space between two redshifts, over the whole sky. |
+
+### `critical_density`
+
+- **In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
+- **Call:** `critical_density($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The critical density in kg/m^3.
+- **Single precision:** `critical_density_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", critical_density( $c, 1 );
+```
+
+```text
+0.000000
+```
+
+- **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+### `dark_energy_density_scale`
+
+- **In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
+- **Call:** `dark_energy_density_scale($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A number with no unit. It is 1 at redshift 0, and always 1 for a cosmological constant.
+- **Single precision:** `dark_energy_density_scale_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the result does not fit in the number type. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", dark_energy_density_scale( $c, 1 );
+```
+
+```text
+1.000000
+```
+
+- **Method:** It uses the closed formula of the dark energy model of `c`.
+
+### `dark_energy_w`
+
+- **In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
+- **Call:** `dark_energy_w($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The value of `w`, with no unit. It is -1 for a cosmological constant.
+- **Single precision:** `dark_energy_w_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", dark_energy_w( $c, 1 );
+```
+
+```text
+-1.000000
+```
+
+- **Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+### `omega_curvature`
+
+- **In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
+- **Call:** `omega_curvature($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A fraction with no unit. It is above 0 for an open model and below 0 for a closed model.
+- **Single precision:** `omega_curvature_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the total density is not above 0 at this `z`. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", omega_curvature( $c, 1 );
+```
+
+```text
+0.000000
+```
+
+- **Method:** It scales the curvature term to this redshift and divides by the total.
+
+### `omega_dark_energy`
+
+- **In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
+- **Call:** `omega_dark_energy($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A fraction with no unit.
+- **Single precision:** `omega_dark_energy_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the total density is not above 0 at this `z`. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", omega_dark_energy( $c, 1 );
+```
+
+```text
+0.225806
+```
+
+- **Method:** It scales the dark energy density to this redshift and divides by the total.
+
+### `omega_matter`
+
+- **In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
+- **Call:** `omega_matter($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A fraction with no unit.
+- **Single precision:** `omega_matter_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the total density is not above 0 at this `z`. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", omega_matter( $c, 1 );
+```
+
+```text
+0.774194
+```
+
+- **Method:** It scales the matter density of today to this redshift and divides by the total.
+
+### `omega_neutrino`
+
+- **In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
+- **Call:** `omega_neutrino($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A fraction with no unit. It is 0 for a model with no radiation.
+- **Single precision:** `omega_neutrino_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the total density is not above 0 at this `z`. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", omega_neutrino( $c, 1 );
+```
+
+```text
+0.000000
+```
+
+- **Method:** It scales the neutrino density to this redshift and divides by the total.
+
+### `omega_photon`
+
+- **In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
+- **Call:** `omega_photon($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A fraction with no unit. It is 0 for a model with no radiation.
+- **Single precision:** `omega_photon_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the total density is not above 0 at this `z`. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", omega_photon( $c, 1 );
+```
+
+```text
+0.000000
+```
+
+- **Method:** It scales the photon density to this redshift and divides by the total.
+
+### `angular_diameter_distance`
+
+- **In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
+- **Call:** `angular_diameter_distance($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The angular diameter distance in Mpc.
+- **Single precision:** `angular_diameter_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", angular_diameter_distance( $c, 1 );
+```
+
+```text
+1651.914403
+```
+
+- **Method:** It divides the transverse comoving distance by one plus `z`.
+
+### `comoving_distance`
+
+- **In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
+- **Call:** `comoving_distance($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The comoving distance in Mpc.
+- **Single precision:** `comoving_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", comoving_distance( $c, 1 );
+```
+
+```text
+3303.828806
+```
+
+- **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
+
+### `luminosity_distance`
+
+- **In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
+- **Call:** `luminosity_distance($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The luminosity distance in Mpc.
+- **Single precision:** `luminosity_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", luminosity_distance( $c, 1 );
+```
+
+```text
+6607.657612
+```
+
+- **Method:** It multiplies the transverse comoving distance by one plus `z`.
+
+### `e_function`
+
+- **In plain words:** Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
+- **Call:** `e_function($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A number with no unit. It is 1 at redshift 0 and grows with `z`.
+- **Single precision:** `e_function_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", e_function( $c, 1 );
+```
+
+```text
+1.760682
+```
+
+- **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
+
+### `hubble_parameter`
+
+- **In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
+- **Call:** `hubble_parameter($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The Hubble parameter in km/s/Mpc.
+- **Single precision:** `hubble_parameter_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", hubble_parameter( $c, 1 );
+```
+
+```text
+123.247718
+```
+
+- **Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+### `inv_e_function`
+
+- **In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
+- **Call:** `inv_e_function($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A number with no unit. It is 1 at redshift 0 and falls with `z`.
+- **Single precision:** `inv_e_function_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", inv_e_function( $c, 1 );
+```
+
+```text
+0.567962
+```
+
+- **Method:** It computes one divided by `e_function`.
+
+### `redshift_at_comoving_distance`
+
+- **In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
+- **Call:** `redshift_at_comoving_distance($c, $value)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$value` | number | Mpc | the comoving distance to find | finite, at least 0 |
+
+- **Result:** The redshift, no unit.
+- **Single precision:** `redshift_at_comoving_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `value` is not finite or is below 0. Give a value in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the search does not finish in 200 steps. Choose another target or another model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", redshift_at_comoving_distance( $c, 3000 );
+```
+
+```text
+0.879440
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
+
+### `redshift_at_distance_modulus`
+
+- **In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
+- **Call:** `redshift_at_distance_modulus($c, $value)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$value` | number | magnitudes | the distance modulus to find | finite |
+
+- **Result:** The redshift, no unit.
+- **Single precision:** `redshift_at_distance_modulus_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `value` is not finite. Give a value in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the search does not finish in 200 steps. Choose another target or another model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", redshift_at_distance_modulus( $c, 44 );
+```
+
+```text
+0.963339
+```
+
+- **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
+
+### `redshift_at_luminosity_distance`
+
+- **In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+- **Call:** `redshift_at_luminosity_distance($c, $value)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$value` | number | Mpc | the luminosity distance to find | finite, at least 0 |
+
+- **Result:** The redshift, no unit.
+- **Single precision:** `redshift_at_luminosity_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `value` is not finite or is below 0. Give a value in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the search does not finish in 200 steps. Choose another target or another model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", redshift_at_luminosity_distance( $c, 6000 );
+```
+
+```text
+0.924888
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+### `redshift_at_age`
+
+- **In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
+- **Call:** `redshift_at_age($c, $value)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$value` | number | Gyr | the age of the universe to find | finite, above 0 |
+
+- **Result:** The redshift, no unit.
+- **Single precision:** `redshift_at_age_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `value` is not finite or is not above 0. Give a value in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the search does not finish in 200 steps. Choose another target or another model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", redshift_at_age( $c, 5 );
+```
+
+```text
+1.211454
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+### `redshift_at_lookback_time`
+
+- **In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+- **Call:** `redshift_at_lookback_time($c, $value)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$value` | number | Gyr | the lookback time to find | finite, at least 0 |
+
+- **Result:** The redshift, no unit.
+- **Single precision:** `redshift_at_lookback_time_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `value` is not finite or is below 0. Give a value in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the search does not finish in 200 steps. Choose another target or another model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", redshift_at_lookback_time( $c, 5 );
+```
+
+```text
+0.494310
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
+
+### `comoving_kpc_per_arcmin`
+
+- **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+- **Call:** `comoving_kpc_per_arcmin($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A length in comoving kpc for each arcminute.
+- **Single precision:** `comoving_kpc_per_arcmin_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", comoving_kpc_per_arcmin( $c, 1 );
+```
+
+```text
+961.044843
+```
+
+- **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+### `distance_modulus`
+
+- **In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+- **Call:** `distance_modulus($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The distance modulus in magnitudes.
+- **Single precision:** `distance_modulus_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the luminosity distance is 0, which happens at `z` = 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", distance_modulus( $c, 1 );
+```
+
+```text
+44.100238
+```
+
+- **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
+
+### `proper_kpc_per_arcmin`
+
+- **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+- **Call:** `proper_kpc_per_arcmin($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A length in kpc for each arcminute, at the time of emission.
+- **Single precision:** `proper_kpc_per_arcmin_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", proper_kpc_per_arcmin( $c, 1 );
+```
+
+```text
+480.522422
+```
+
+- **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
+
+### `age`
+
+- **In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+- **Call:** `age($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The age in Gyr.
+- **Single precision:** `age_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", age( $c, 1 );
+```
+
+```text
+5.751647
+```
+
+- **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+### `hubble_time`
+
+- **In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
+- **Call:** `hubble_time($c)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+
+- **Result:** The Hubble time in Gyr (one Gyr is one billion years).
+- **Single precision:** `hubble_time_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- None. This function does not fail.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", hubble_time( $c );
+```
+
+```text
+13.968460
+```
+
+- **Method:** It divides a fixed constant by the Hubble constant.
+
+### `lookback_time`
+
+- **In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+- **Call:** `lookback_time($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The lookback time in Gyr.
+- **Single precision:** `lookback_time_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", lookback_time( $c, 1 );
+```
+
+```text
+7.715337
+```
+
+- **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
+
+### `angular_diameter_distance_between`
+
+- **In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
+- **Call:** `angular_diameter_distance_between($c, $z1, $z2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z1` | number | none | the first redshift | finite, at least 0 |
+| `$z2` | number | none | the second redshift | finite, at least `$z1` |
+
+- **Result:** The angular diameter distance in Mpc.
+- **Single precision:** `angular_diameter_distance_between_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", angular_diameter_distance_between( $c, 1, 2 );
+```
+
+```text
+625.344423
+```
+
+- **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
+
+### `comoving_distance_between`
+
+- **In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+- **Call:** `comoving_distance_between($c, $z1, $z2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z1` | number | none | the first redshift | finite, at least 0 |
+| `$z2` | number | none | the second redshift | finite, at least `$z1` |
+
+- **Result:** The comoving distance between the two redshifts in Mpc.
+- **Single precision:** `comoving_distance_between_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", comoving_distance_between( $c, 1, 2 );
+```
+
+```text
+1876.033269
+```
+
+- **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
+
+### `hubble_distance`
+
+- **In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
+- **Call:** `hubble_distance($c)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+
+- **Result:** The Hubble distance in Mpc.
+- **Single precision:** `hubble_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- None. This function does not fail.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", hubble_distance( $c );
+```
+
+```text
+4282.749400
+```
+
+- **Method:** It divides the speed of light by the Hubble constant.
+
+### `transverse_comoving_distance`
+
+- **In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
+- **Call:** `transverse_comoving_distance($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The transverse comoving distance in Mpc.
+- **Single precision:** `transverse_comoving_distance_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", transverse_comoving_distance( $c, 1 );
+```
+
+```text
+3303.828806
+```
+
+- **Method:** It takes the comoving distance and bends it by the curvature of the model.
+
+### `comoving_volume`
+
+- **In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
+- **Call:** `comoving_volume($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The comoving volume in Mpc^3.
+- **Single precision:** `comoving_volume_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", comoving_volume( $c, 1 );
+```
+
+```text
+151057125320.619354
+```
+
+- **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
+
+### `differential_comoving_volume`
+
+- **In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+- **Call:** `differential_comoving_volume($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area).
+- **Single precision:** `differential_comoving_volume_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give finite redshifts in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", differential_comoving_volume( $c, 1 );
+```
+
+```text
+26550755712.253189
+```
+
+- **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
+
+### `model`
+
+- **In plain words:** Gives you the checked numbers of a model: the shares of matter, dark energy, light, neutrinos and curvature today. Use it to see what the library made from your settings.
+- **Call:** `model($c)`, from `Math::RiceMath::Cosmo`. It returns a hash reference.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+
+- **Result:** A hash reference with the keys `h0`, `om0`, `ode0`, `ogamma0`, `onu0`, `or0`, `ok0` and `flat`. `h0` is in km/s/Mpc. The other shares have no unit. `flat` is 1 for a flat model and 0 for a curved model.
+- **Single precision:** `model_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: a field of `$c` is outside its range. Read `field` and correct that field.
+
+- **Example:**
+
+```perl
+my $m = model($c);
+printf "%.1f %.1f %.1f %d\n", $m->{h0}, $m->{om0}, $m->{ode0}, $m->{flat};
+```
+
+```text
+70.0 0.3 0.7 1
+```
+
+- **Method:** It asks the C library to check the model and to give back its numbers.
+
+### `growth_factor`
+
+- **In plain words:** Tells you how much matter clumps at a redshift, compared with now. Use it to follow the growth of galaxies and clusters.
+- **Call:** `growth_factor($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A number with no unit. It is 1 at redshift 0.
+- **Single precision:** `growth_factor_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is not finite or is below 0. Give finite values in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", growth_factor( $c, 1 );
+```
+
+```text
+0.611806
+```
+
+- **Method:** It solves the growth equation of matter for a Lambda model.
+
+### `growth_rate`
+
+- **In plain words:** Tells you how fast matter clumps at a redshift. Use it to compare a model with the motion of galaxies.
+- **Call:** `growth_rate($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A number with no unit: the logarithmic growth rate.
+- **Single precision:** `growth_rate_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is not finite or is below 0. Give finite values in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", growth_rate( $c, 1 );
+```
+
+```text
+0.869285
+```
+
+- **Method:** It takes the logarithmic slope of the growth factor.
+
+### `particle_horizon`
+
+- **In plain words:** Tells you the farthest distance from which light could have reached us by a redshift. Use it to learn how large the visible universe was.
+- **Call:** `particle_horizon($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The comoving particle horizon in Mpc.
+- **Single precision:** `particle_horizon_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is not finite or is below 0. Give finite values in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the model has no finite value here. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", particle_horizon( $c, 1 );
+```
+
+```text
+10850.982715
+```
+
+- **Method:** It integrates the speed of light over the expansion history up to this redshift.
+
+### `sound_horizon`
+
+- **In plain words:** Tells you how far a sound wave in the early universe could travel by a redshift. Use it as a ruler in the pattern of galaxies.
+- **Call:** `sound_horizon($c, $ob0, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$ob0` | number | none | the baryon share of the density | finite, above 0 |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The comoving sound horizon in Mpc.
+- **Single precision:** `sound_horizon_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is not finite or is below 0. Give finite values in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the model has no finite value here. The model must have light (`t_cmb0` above 0) and `$ob0` must be valid.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+my $r = { h0 => 70, om0 => 0.3, t_cmb0 => 2.725, n_eff => 3.046 };
+printf "%.6f Mpc\n", sound_horizon( $r, 0.045, 1100 );
+```
+
+```text
+142.647190 Mpc
+```
+
+- **Method:** It integrates the speed of sound in the matter and light mix over the expansion history.
+
+### `comoving_volume_between`
+
+- **In plain words:** Tells you the volume of the shell of space between two redshifts, over the whole sky. Use it to count how many objects a survey can find.
+- **Call:** `comoving_volume_between($c, $z1, $z2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z1` | number | none | the first redshift | finite, at least 0 |
+| `$z2` | number | none | the second redshift | finite, at least `$z1` |
+
+- **Result:** The comoving volume of the shell in Mpc^3.
+- **Single precision:** `comoving_volume_between_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is not finite or is below 0. Give finite values in the range.
+- `Math::RiceMath::Cosmo::Error::NoValue`: the model has no finite value here. Change the redshift or the model.
+- `Math::RiceMath::Cosmo::Error::NoConvergence`: the integral does not reach its stop rule. Change the model or the redshift.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", comoving_volume_between( $c, 1, 2 );
+```
+
+```text
+431103993782.548645
+```
+
+- **Method:** It takes the difference of the two whole-sky comoving volumes.
+
+## Errors
+
+A failed call throws an object. Its class is under `Math::RiceMath::Cosmo::Error`:
+
+| Class | Meaning |
+| --- | --- |
+| `InvalidInput` | An input is not a number, or is outside its range. |
+| `NoValue` | The inputs are valid, but the result has no finite value there. |
+| `NoConvergence` | A repeated calculation did not finish within its limit. |
+| `NullPointer`, `Panic`, `UnknownError` | A fault in the C library or in the call. |
+| `LibraryNotFound` | The C library file is missing. It has a message and no other field. |
+
+Catch an error with `eval`. Save `$@` at once. Use `->isa` to find the class:
+
+```perl
+my $ok = eval { distance_modulus( { h0 => 70, om0 => 0.3 }, 0 ); 1 };
+my $error = $@;
+print $error->isa('Math::RiceMath::Cosmo::Error::NoValue') ? "no value\n" : "other\n";
+```
+
+```text
+no value
+```
+
+An error from the C library has these fields:
+
+- `status`: the full code. It is `kind + 256 * (position + 1)` when a position exists.
+- `kind`: the low byte of `status`. `kind_name`: its name, for example `no_value`.
+- `field`: the name of the input that failed. `reason`: the cause.
+- `position`: the zero-based place of the argument, or undef.
+- `expected`, `found`, `index`, `expected_value` and `found_value`: undef unless the C library gives them.
+
+Stringifying the object gives the message. Each call has its own detail. A later call cannot change an error that you already caught.
+
+## Number types
+
+Perl numbers are double precision. The names without a suffix compute in double precision. The names with the suffix `_f32` round inputs and results to single precision.
+
+```perl
+printf "%.6f\n", age( { h0 => 70, om0 => 0.3 }, 1 );
+printf "%.6f\n", age_f32( { h0 => 70, om0 => 0.3 }, 1 );
+```
+
+```text
+5.751647
+5.751647
+```
+
+## Accuracy
+
+The tests replay a table of reference values through the module. The reference values come from a computer algebra program that works with 60 digits. Every result must have the same bits as the Rust core, in both precisions. Every error row must give the same error and details.
+
+The largest error of the Rust core in the validation report is 51.04, in the unit `eps * scale`. `eps` is the rounding step of the number type. `scale` is the size of the terms in the sum. The module adds no error of its own, because it uses the same C library. See the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
+
+## Release notes
+
+The Perl module is not in a package registry. The list below has what a Perl user can see.
+
+- Unreleased: a C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The module calls it.
+- Module version 0.1.1: `Math::RiceMath::Cosmo` gives the 31 functions of the Rust crate. It also gives `model`, `growth_factor`, `growth_rate`, `particle_horizon`, `sound_horizon` and `comoving_volume_between`, each with a `_f32` twin.
+
+For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-cosmo/issues).
+
+## Technical notes
+
+The module binds the shared C library with FFI::Platypus 2.00 or later. It contains no formulas. The loader opens the library at the first computing call. A missing file throws `Math::RiceMath::Cosmo::Error::LibraryNotFound`. An incompatible library can also give an FFI loader error or a missing-symbol error. The maintainer document of the C library is [docs/c-api.md](@@U@@docs/c-api.md).
+
+Run `nice -n 10 tools/gate.sh` from the checkout. Its Perl steps check:
+
+- Syntax with `perl -c` and POD with `podchecker -warnings -warnings`.
+- Perl::Critic at severity 3 with `perl/.perlcriticrc`.
+- Perl::Tidy with `perl/.perltidyrc`, with no formatting difference.
+- Every test in `perl/t/` with Test2::V0, under `prove -I perl/lib -r perl/t`.
+
+A lint exception names exactly one policy and a reason: `## no critic (Policy::Name) -- reason`. The gate reports a skipped check when an optional tool is missing.
+
+The gate builds the C library and makes the Rust transcript before it runs `prove`. `10-replay.t` checks every transcript row for equal result bits and error details in both precisions. `20-docs.t` compares the first Perl block of this page and its output with `perl/examples/example.pl`, and checks every export name. `22-pages.t` runs every other example of this page and compares its output with the block after it. `21-dist.t` runs `perl Makefile.PL`, `make distcheck` and `make dist` in a temporary copy, then removes it. The tarball does not hold this page.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
