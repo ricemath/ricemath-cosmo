@@ -11,3 +11,4 @@ The first archive pipeline failed to extract; an archive written to a temporary 
 Archived standalone build, vet, tests and tidy pass; repository checks report SKIP. Go linters pass. The worker git shim truncates piped binary output, so the gate now writes its archive to a temporary tar before extraction.
 Standalone extraction now uses git archive --output and passes all four Go commands without pipeline truncation. Waiting for full gate; no changes to the numerical core or source fixtures.
 The full gate passed default and no_std Rust tests and reached documentation and cross-target checks. Standalone Go checks and strict lint remain green.
+Confirmed all seven fixture copies match byte for byte and shell syntax is valid. Full gate is running ARM64 SIMD and remaining binding checks.
