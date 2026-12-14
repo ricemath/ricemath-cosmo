@@ -115,7 +115,7 @@ jobs:
           $stage = "$env:GITHUB_WORKSPACE\stage\$env:ARCHIVE_ROOT"
           $env:PATH = "$stage\lib;$env:PATH"
           $setup = "$vs\VC\Auxiliary\Build\vcvars64.bat"
-          & cmd /c "`"$setup`" && cl /nologo /W4 /WX /I `"$stage\include`" smoke.c `"$stage\lib\ricemath_cosmo_capi.dll.lib`" /Fe:smoke.exe && smoke.exe"
+          & cmd /c "call `"$setup`" && cl /nologo /W4 /WX /I `"$stage\include`" smoke.c `"$stage\lib\ricemath_cosmo_capi.dll.lib`" /Fe:smoke.exe && smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
       - name: Pack and verify the archive
         run: |
