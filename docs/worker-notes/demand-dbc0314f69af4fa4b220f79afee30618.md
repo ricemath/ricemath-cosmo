@@ -1,2 +1,0 @@
-- Plan: add .github/workflows/cpan.yml, Install section in docs/perl.md, cpanm line in README.md, and a cpan.yml check in perl/t/00-dist.t.
-- Pinned SHAs taken from task text; check against wheels.yml.
