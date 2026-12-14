@@ -18,8 +18,12 @@ thread_local! {
 /// Write to the capture buffer of this thread. It replaces `println!` in this file.
 macro_rules! println {
     ($($arg:tt)*) => {{
-        use std::fmt::Write as _;
-        CAPTURE.with(|buffer| writeln!(buffer.borrow_mut(), $($arg)*).unwrap());
+        let line = format!($($arg)*);
+        CAPTURE.with(|buffer| {
+            let mut buffer = buffer.borrow_mut();
+            buffer.push_str(&line);
+            buffer.push('\\n');
+        });
     }};
 }
 
