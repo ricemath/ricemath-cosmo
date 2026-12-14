@@ -21,3 +21,5 @@ All Go acceptance checks are green. The gate is completing existing Python nativ
 Python, Perl, MATLAB and Office.js gate checks passed. Final XLL cross-build, lint and harness checks are running.
 Full gate reached final Wine harness but Wine could not create its server under read-only /run/user/1000. Restarting with XDG_RUNTIME_DIR under target/; all code checks, including Go standalone, already passed.
 Setting XDG_RUNTIME_DIR did not move the Wine server path; testing an unset runtime variable before accepting the worker environment limitation. The implementation and all Go acceptance tests remain complete.
+Wine keeps the read-only /run/user/1000 server directory even with runtime overrides and with XDG_RUNTIME_DIR unset. Full gate cannot reach GATE GREEN on this worker; no gate skip or out-of-scope fix was added.
+Finished implementation and validation: pure Go tests, tagged cgo race tests, lint, cross builds and archived-module build/vet/test/tidy pass. Full gate reaches the final Wine harness and fails on read-only /run/user/1000; stopped the redundant retry after confirming runtime overrides cannot resolve it.
