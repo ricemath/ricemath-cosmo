@@ -25,10 +25,10 @@ require_target() {
 # Prerequisites: checked before any build.
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 \
-  qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -37,6 +37,7 @@ PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 
 [ -n "$PY_INC" ] && [ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 [ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
+[ -d /usr/riscv64-linux-gnu ] || fail "required sysroot /usr/riscv64-linux-gnu is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
