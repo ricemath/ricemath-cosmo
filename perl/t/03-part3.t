@@ -5,6 +5,12 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::Cosmo ();
+use File::Spec            ();
+use FindBin               ();
+
+# Given no installed C library, when a standalone tester runs, then skip native checks.
+my $library = eval { Math::RiceMath::Cosmo::FFI::library_path() };
+plan( skip_all => "native C library required: $@" ) if !defined $library;
 
 my @models = (
     { h0 => 70, om0 => 0.3, t_cmb0 => 2.725, n_eff => 3.046 },
@@ -112,7 +118,9 @@ for my $single ( 0, 1 ) {
     is( [ $baryons->position, $baryons->field ], [ 1, 'ob0' ], 'baryon argument detail' );
 }
 
-open my $pod, '<', 'perl/lib/Math/RiceMath/Cosmo.pm' or croak "POD: $!";
+my $pod_path
+    = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, qw(lib Math RiceMath Cosmo.pm) );
+open my $pod, '<', $pod_path or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text =~ s/.*__END__//sx;
 close $pod;

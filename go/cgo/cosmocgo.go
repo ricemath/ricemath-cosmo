@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package cosmocgo
 
@@ -21,7 +21,7 @@ import "C"
 import (
 	"fmt"
 
-	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
+	cosmo "ricemath.com/cosmo"
 )
 
 type model = cosmo.Cosmology[float64]

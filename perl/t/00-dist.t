@@ -19,8 +19,9 @@ File::Find::find(
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             $rel =~ s{\\}{/}gx;
             return
-                if $rel =~ m{^(?:blib|_build)/}x
-                || $rel =~ m{^(?:Makefile|pm_to_blib|MYMETA\.\w+)$}x;
+                   if $rel =~ m{^(?:blib|_build)/}x
+                || $rel    =~ m{^(?:Makefile|Makefile\.old|pm_to_blib)$}x
+                || $rel    =~ m{^(?:META\.(?:yml|json)|MYMETA\.\w+)$}x;
             $on_disk{$rel} = 1;
         },
     },
@@ -35,15 +36,22 @@ is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in
 is( [ grep { !-e File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
     [], 'every MANIFEST line exists' );
 
-open my $cargo, '<', File::Spec->catfile( $root, 'Cargo.toml' ) or croak "Cargo.toml: $!";
-my $cargo_version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /^version\s*=\s*"([^"]+)"/x ) { $cargo_version = $1; last }
-}
-close $cargo;
-
 require Math::RiceMath::Cosmo;
-is( $Math::RiceMath::Cosmo::VERSION, $cargo_version, '$VERSION equals Cargo.toml' );
+require version;
+ok( version::is_strict($Math::RiceMath::Cosmo::VERSION), '$VERSION is a strict CPAN version' );
+
+# The version of Cargo.toml is checked only inside the repository.
+my $cargo_file = File::Spec->catfile( $root, 'Cargo.toml' );
+if ( -f $cargo_file ) {
+    open my $cargo, '<', $cargo_file or croak "Cargo.toml: $!";
+    my $cargo_version;
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /^version\s*=\s*"([^"]+)"/x ) { $cargo_version = $1; last }
+    }
+    close $cargo;
+    ( my $perl_version = $Math::RiceMath::Cosmo::VERSION ) =~ s/^v//x;
+    is( $perl_version, $cargo_version, '$VERSION equals Cargo.toml' );
+}
 ok( Math::RiceMath::Cosmo->can('import'), 'the module loads' );
 
 done_testing;

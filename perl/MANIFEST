@@ -1,9 +1,13 @@
 .perlcriticrc
 .perltidyrc
+Changes
+LICENSE
+README.md
 lib/Math/RiceMath/Cosmo.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
+t/01-smoke.t
 lib/Math/RiceMath/Cosmo/FFI.pm
 lib/Math/RiceMath/Cosmo/Error.pm
 t/02-part2.t

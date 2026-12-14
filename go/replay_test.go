@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture"
+	"ricemath.com/cosmo/internal/fixture"
 )
 
 type report struct {
@@ -301,7 +301,10 @@ func freshBounds[T Float](at string, y float64, hasX bool, n func(string) float6
 // the precision of the row, then every supported function meets k*eps*scale of route O and route X.
 func replayFresh[T Float](t *testing.T, precision string) {
 	t.Helper()
-	table := read(t, "../sverif/generated/fresh_points.tsv")
+	table, err := fixture.ReadFS(repoDir(t, "tests/sverif/generated"), "fresh_points.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
 	models := fixtureModels[T](t)
 	count, skipped := 0, 0
 	var failures []string

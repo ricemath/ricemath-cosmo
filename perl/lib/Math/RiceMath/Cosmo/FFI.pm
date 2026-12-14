@@ -48,16 +48,102 @@ package Math::RiceMath::Cosmo::FFI;              ## no critic (Modules::Prohibit
 my $ffi;
 my $root = File::Spec->rel2abs( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
 
+my $releases = 'https://github.com/ricemath/ricemath-cosmo/releases';
+
+# File names of the C library for one operating system name.
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return ( 'ricemath_cosmo_capi.dll', 'libricemath_cosmo_capi.dll' ) if $os eq 'MSWin32';
+    return ('libricemath_cosmo_capi.dylib')                            if $os eq 'darwin';
+    return ('libricemath_cosmo_capi.so');
+}
+
+# Directories named by path-list variables of the environment.
+sub _env_dirs {
+    my ( $os, @names ) = @_;
+    my $sep = $os eq 'MSWin32' ? q{;} : q{:};
+    return grep {length} map { split /\Q$sep\E/x, $ENV{$_} // q{} } @names;
+}
+
+# The first existing file of the names in a list of directories.
+sub _scan {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        for my $name ( @{$names} ) {
+            my $file = File::Spec->catfile( $dir, $name );
+            return $file if -f $file;
+        }
+    }
+    return;
+}
+
+# Optional Alien::RiceMath: use its dynamic library when it is installed.
+sub _alien_path {
+    my $found = eval {
+        require Alien::RiceMath;
+        ( Alien::RiceMath->dynamic_libs )[0];
+    };
+    return $found && -f $found ? $found : undef;
+}
+
+# Optional FFI::CheckLib: ask it when it is installed.
+sub _checklib_path {
+    my $found = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_cosmo_capi' );
+    };
+    return $found && -f $found ? $found : undef;
+}
+
+sub _system_dirs {
+    my ($os) = @_;
+    my @dirs = _env_dirs( $os, 'LD_LIBRARY_PATH', 'DYLD_LIBRARY_PATH' );
+    push @dirs, _env_dirs( $os, 'PATH' ) if $os eq 'MSWin32';
+    return ( @dirs, '/usr/local/lib', '/usr/lib', '/opt/homebrew/lib' );
+}
+
+# Find the C library in a fixed order; return the path or undef.
+sub find_library {
+    my ($os) = @_;
+    $os //= $^O;
+    my @names = library_names($os);
+    my $file  = _alien_path();
+    return $file if defined $file;
+    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-Cosmo) ) } @INC;
+    $file = _scan( \@share, \@names );
+    return $file if defined $file;
+    $file = _checklib_path();
+    return $file if defined $file;
+    $file = _scan( [ _system_dirs($os) ], \@names );
+    return $file if defined $file;
+    return _scan( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+}
+
+# The path of the C library, or a LibraryNotFound error.
+sub library_path {
+    my @names = library_names();
+    my $given = $ENV{RICEMATH_COSMO_LIB};
+    if ( defined $given && length $given ) {
+        return $given if -f $given;
+        Math::RiceMath::Cosmo::Error::LibraryNotFound->throw(
+            {   message => "C library not found: RICEMATH_COSMO_LIB names a missing file ($given);"
+                    . " prebuilt archives are at $releases"
+            }
+        );
+    }
+    my $found = find_library();
+    return $found if defined $found;
+    my $text
+        = 'C library not found: set RICEMATH_COSMO_LIB to the path of '
+        . join( ' or ', @names )
+        . "; prebuilt archives are at $releases";
+    return Math::RiceMath::Cosmo::Error::LibraryNotFound->throw( { message => $text } );
+}
+
 sub library {
     return $ffi if $ffi;
-    my $suffix = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $default
-        = File::Spec->catfile( $root, 'target', 'release', "libricemath_cosmo_capi.$suffix" );
-    my $path = $ENV{RICEMATH_COSMO_LIB} // $default;
-    if ( !-f $path ) {
-        Math::RiceMath::Cosmo::Error::LibraryNotFound->throw(
-            { message => "C library not found: RICEMATH_COSMO_LIB ($path); default $default" } );
-    }
+    my $path   = library_path();
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
     $ffi = $loaded;

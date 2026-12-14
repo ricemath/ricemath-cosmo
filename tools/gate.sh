@@ -7,7 +7,8 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 # Every tool folder of this gate goes on PATH once, here.
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
+export RICEMATH_REPO_TESTS=1
 GATE_DIR="${0%/*}"
 if [ "$GATE_DIR" = "$0" ]; then GATE_DIR=.; fi
 
@@ -331,12 +332,16 @@ test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Go: build, vet, standard library only (go/)"
+for copy in go/testdata/fixtures/*; do
+  original="tests/fixtures/${copy##*/}"
+  cmp -s "$original" "$copy" || fail "fixture copies differ: $original and $copy"
+done
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || { echo "go/go.mod has a require line"; exit 1; }
 (
   cd go
   go build ./...
-  go vet ./...
+  go vet -tags ricemath_capi ./...
 )
 
 step "Go: gofumpt -l and goimports -l print nothing"
@@ -348,18 +353,18 @@ done
 step "Go: staticcheck and golangci-lint"
 (
   cd go
-  staticcheck ./...
+  staticcheck -tags ricemath_capi ./...
 )
 (
   cd go
-  golangci-lint run ./...
+  golangci-lint run --build-tags ricemath_capi ./...
 )
 
 step "Go: tests with the race detector, benchmarks once"
 (
   cd go
-  CGO_ENABLED=1 go test -race -count=1 ./...
-  CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
+  CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./...
+  CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...
 )
 
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -372,6 +377,22 @@ done
 (
   cd go
   CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
+)
+
+step "Go: the module alone (a copy of go/ outside the repository)"
+(
+  tmp=$(mktemp -d)
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
+  git archive --format=tar --output="$tmp/go.tar" HEAD go
+  tar -xf "$tmp/go.tar" -C "$tmp"
+  cd "$tmp/go"
+  unset RICEMATH_REPO_TESTS
+  export CGO_ENABLED=0
+  test "$(go list -m)" = ricemath.com/cosmo
+  go build ./...
+  go vet ./...
+  go test -count=1 ./...
+  go mod tidy -diff
 )
 
 step "Python: strict ruff lint and format"
@@ -449,6 +470,15 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+perl_work=$(mktemp -d)
+trap 'rm -rf "$perl_work"' EXIT
+mkdir "$perl_work/src" "$perl_work/unpacked"
+cp -R perl/. "$perl_work/src/"
+(cd "$perl_work/src" && perl Makefile.PL && make distcheck && make dist && make distmeta)
+tar -xzf "$perl_work/src/Math-RiceMath-Cosmo-v0.1.1.tar.gz" -C "$perl_work/unpacked"
+(cd "$perl_work/unpacked/Math-RiceMath-Cosmo-v0.1.1" && perl Makefile.PL && RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" make test)
+
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 pyo3_started=$SECONDS
 export CARGO_TARGET_DIR="$PWD/target/pyo3"
@@ -483,7 +513,7 @@ cargo build --offline --locked $J --release -p ricemath-cosmo-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_cosmo_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_COSMO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+RICEMATH_COSMO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps seconds: $((SECONDS - matlab_started))"
 
 excel_started=$SECONDS
