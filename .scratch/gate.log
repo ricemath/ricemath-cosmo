@@ -3935,3 +3935,40 @@ All checks passed!
     Finished `release` profile [optimized] target(s) in 0.04s
 📦 Including files matching "pyrmathcosmo/py.typed"
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/target/wheels/pyrmathcosmo-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+.....                                                                    [100%]
+5 passed in 0.44s
+........................................................................ [ 96%]
+...                                                                      [100%]
+75 passed in 0.18s
+....                                                                     [100%]
+4 passed in 0.79s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Cosmo/Error.pm syntax OK
+perl/lib/Math/RiceMath/Cosmo/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Cosmo.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Cosmo/Error.pm source OK
+perl/lib/Math/RiceMath/Cosmo/FFI.pm source OK
+perl/lib/Math/RiceMath/Cosmo.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
