@@ -11,6 +11,7 @@ import (
 
 	cosmo "ricemath.com/cosmo"
 	"ricemath.com/cosmo/internal/fixture"
+	"ricemath.com/cosmo/internal/repotest"
 )
 
 var functions = map[string]struct {
@@ -177,7 +178,7 @@ func TestConcurrentDetails(t *testing.T) {
 // then every function the cgo surface exports meets k*eps*scale of route O and route X.
 func TestFreshReplay(t *testing.T) {
 	ms := models(t)
-	table, err := fixture.ReadFS(repoDir(t, "tests/sverif/generated"), "fresh_points.tsv")
+	table, err := fixture.ReadFS(repotest.Dir(t, "tests/sverif/generated"), "fresh_points.tsv")
 	check(t, err == nil, err)
 	count := 0
 	for _, row := range table.Rows {
