@@ -367,6 +367,7 @@ def check_ruff_baseline(report: Report) -> None:
         return
     result = subprocess.run(
         [
+            "/usr/bin/env",
             "ruff",
             "check",
             "--config",
