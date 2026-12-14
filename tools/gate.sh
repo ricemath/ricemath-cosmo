@@ -381,7 +381,7 @@ done
 step "Go: the module alone (a copy of go/ outside the repository)"
 (
   tmp=$(mktemp -d)
-  trap 'python3 -c '''import shutil, sys; shutil.rmtree(sys.argv[1])''' "$tmp"' EXIT
+  trap 'python3 -c "import shutil, sys; shutil.rmtree(sys.argv[1])" "$tmp"' EXIT
   git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
