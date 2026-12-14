@@ -124,7 +124,7 @@ int main(void)
 ```
 
 ```text
-code 513, kind invalid_input, field z: must be finite and at least 0
+@@ERR2@@
 ```
 
 ## Functions

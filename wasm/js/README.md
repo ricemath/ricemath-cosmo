@@ -160,7 +160,7 @@ console.log(m.ode0.toPrecision(15), m.or0.toPrecision(15), m.ok0, m.flat);
 
 **Result:** A `Float64Array` with the result.
 
-**Errors:** `CosmoError` with code `BAD_CALL` (status 100) when the name is unknown. Other errors are those of the named function.
+**Errors:** `CosmoError` with status 100 (`STATUS.BAD_CALL`) when the name is unknown. Other errors are those of the named function.
 
 **Example:**
 
@@ -191,8 +191,8 @@ console.log(cosmo.f64.call('age', params, [1])[0].toPrecision(15));
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -227,8 +227,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -263,8 +263,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -299,8 +299,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -335,8 +335,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -371,8 +371,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -407,8 +407,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -443,8 +443,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -479,8 +479,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -515,8 +515,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -551,8 +551,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -587,8 +587,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -623,8 +623,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -659,8 +659,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -695,9 +695,9 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
-- `CosmoError` with code `NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
-- `CosmoError` with code `NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+- `CosmoError` with `code` `"invalid_input"`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- `CosmoError` with `code` `"no_value"`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- `CosmoError` with `code` `"no_convergence"`: the search does not finish in 200 steps. Choose another target.
 
 **Example:**
 
@@ -732,9 +732,9 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
-- `CosmoError` with code `NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
-- `CosmoError` with code `NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+- `CosmoError` with `code` `"invalid_input"`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- `CosmoError` with `code` `"no_value"`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- `CosmoError` with `code` `"no_convergence"`: the search does not finish in 200 steps. Choose another target.
 
 **Example:**
 
@@ -769,9 +769,9 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
-- `CosmoError` with code `NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
-- `CosmoError` with code `NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+- `CosmoError` with `code` `"invalid_input"`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- `CosmoError` with `code` `"no_value"`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- `CosmoError` with `code` `"no_convergence"`: the search does not finish in 200 steps. Choose another target.
 
 **Example:**
 
@@ -806,9 +806,9 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
-- `CosmoError` with code `NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
-- `CosmoError` with code `NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+- `CosmoError` with `code` `"invalid_input"`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- `CosmoError` with `code` `"no_value"`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- `CosmoError` with `code` `"no_convergence"`: the search does not finish in 200 steps. Choose another target.
 
 **Example:**
 
@@ -843,9 +843,9 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
-- `CosmoError` with code `NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
-- `CosmoError` with code `NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+- `CosmoError` with `code` `"invalid_input"`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- `CosmoError` with `code` `"no_value"`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- `CosmoError` with `code` `"no_convergence"`: the search does not finish in 200 steps. Choose another target.
 
 **Example:**
 
@@ -880,8 +880,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -916,8 +916,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -952,8 +952,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -988,8 +988,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1023,7 +1023,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: the model is not valid. Correct the model fields. For a valid model this function does not fail.
+- `CosmoError` with `code` `"invalid_input"`: the model is not valid. Correct the model fields. For a valid model this function does not fail.
 
 **Example:**
 
@@ -1058,8 +1058,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1095,8 +1095,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1132,8 +1132,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1167,7 +1167,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: the model is not valid. Correct the model fields. For a valid model this function does not fail.
+- `CosmoError` with `code` `"invalid_input"`: the model is not valid. Correct the model fields. For a valid model this function does not fail.
 
 **Example:**
 
@@ -1202,8 +1202,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1238,8 +1238,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1274,8 +1274,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1310,8 +1310,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `INVALID_INPUT`: the model has radiation, is not a Lambda model, or has no matter. Use a Lambda model with `tCmb0` 0.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"invalid_input"`: the model has radiation, is not a Lambda model, or has no matter. Use a Lambda model with `tCmb0` 0.
 
 **Example:**
 
@@ -1346,8 +1346,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `INVALID_INPUT`: the model has radiation, is not a Lambda model, or has no matter. Use a Lambda model with `tCmb0` 0.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"invalid_input"`: the model has radiation, is not a Lambda model, or has no matter. Use a Lambda model with `tCmb0` 0.
 
 **Example:**
 
@@ -1382,8 +1382,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1419,8 +1419,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `ob0` or `z` is out of range, or the model is not valid. Give a baryon share `ob0` above 0 and a finite `z` of at least 0.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `ob0` or `z` is out of range, or the model is not valid. Give a baryon share `ob0` above 0 and a finite `z` of at least 0.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1456,8 +1456,8 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Errors:**
 
-- `CosmoError` with code `INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
-- `CosmoError` with code `NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+- `CosmoError` with `code` `"invalid_input"`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
+- `CosmoError` with `code` `"no_value"`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
 
 **Example:**
 
@@ -1479,18 +1479,18 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 A call that the module rejects throws `CosmoError`. `CosmoError` extends `Error`. It has these fields: `name` (`"CosmoError"`), `status` (number), `code` (text), `input` (the name of the invalid input, or an empty string) and `reason` (text). The message starts with `code (status N)`.
 
-| Status | Code | Meaning |
-| --- | --- | --- |
-| 0 | `OK` | no error |
-| 1 | `INVALID_INPUT` | an input is not valid |
-| 2 | `NO_VALUE` | the quantity has no value there |
-| 3 | `NO_CONVERGENCE` | an iteration did not converge |
-| 4 | `NULL_POINTER` | a pointer is null |
-| 5 | `PANIC` | the module stopped on a fault |
-| 6 | `UNKNOWN_ERROR` | an error this version does not know |
-| 100 | `BAD_CALL` | an unknown function name or an unknown `darkEnergy` value |
+| `status` | `STATUS` name | `code` text | Meaning |
+| --- | --- | --- | --- |
+| 0 | `OK` | `"ok"` | no error |
+| 1 | `INVALID_INPUT` | `"invalid_input"` | an input is not valid |
+| 2 | `NO_VALUE` | `"no_value"` | the quantity has no value there |
+| 3 | `NO_CONVERGENCE` | `"no_convergence"` | an iteration did not converge |
+| 4 | `NULL_POINTER` | `"null_pointer"` | a pointer is null |
+| 5 | `PANIC` | `"panic"` | the module stopped on a fault |
+| 6 | `UNKNOWN_ERROR` | `"unknown_error"` | an error this version does not know |
+| 100 | `BAD_CALL` | `"bad_call"` | an unknown function name or an unknown `darkEnergy` value |
 
-`STATUS` holds these constants. A `BAD_CALL` is thrown before the module runs. A WebAssembly trap stays a trap and is not a `CosmoError`.
+`STATUS` holds the numbers. A `BAD_CALL` is thrown before the module runs. A WebAssembly trap stays a trap and is not a `CosmoError`.
 
 ## Number types
 
