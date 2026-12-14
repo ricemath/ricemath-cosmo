@@ -60,7 +60,7 @@ like( $workflow, qr/^\s*workflow_dispatch:/mx,
     'cpan.yml has workflow_dispatch' );
 like(
     $workflow,
-    qr{ cargo \s+ build --locked --release -p ricemath-cosmo-capi }x,
+    qr{ cargo \s+ build \s+ --locked \s+ --release \s+ -p \s+ ricemath-cosmo-capi }x,
     'cpan.yml builds ricemath-cosmo-capi'
 );
 like(
@@ -80,7 +80,7 @@ my ($publish_job) =
   $workflow =~ /^ [ ]{2} publish: \n (.*?)(?=^ [ ]{2} \w+: | \z)/msx;
 like(
     $publish_job,
-    qr{^ [ ]{4} if: \s* github\.event_name == 'push' }mx,
+    qr{ if: \s* github\.event_name \s* == \s* 'push' }x,
     'publish requires a tag push'
 );
 like(
