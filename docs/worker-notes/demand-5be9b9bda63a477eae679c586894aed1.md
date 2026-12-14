@@ -15,3 +15,4 @@ The emulated RISC-V tests continue to pass on the rerun. The first-run cache per
 RISC-V tests passed. The rerun is moving through the C and WebAssembly bindings into Go validation, where the writable cache environment will address the previous stop.
 Go lint and tests passed with writable caches, followed by the Python native and wheel tests. The gate is proceeding through the remaining language bindings without source or policy changes.
 Perl passed all 584 tests; pyo3 passed 156 tests. MATLAB generated-file and MISS_HIT checks passed, and the gate is checking the MEX gateway before package replay.
+The rerun passed MATLAB package/replay, all 19 Excel tests, and XLL C lint. Wine then failed to create its server directory under read-only /run/user/1000. I will set XDG_RUNTIME_DIR to a private ignored target directory and rerun the complete gate with both sandbox environment fixes.
