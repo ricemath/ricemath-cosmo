@@ -3362,3 +3362,94 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/lint_standard.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/884b56a8af8b2d72/out/lint_standard-884b56a8af8b2d72)
 
 running 1 test
+test lint_standard_configuration_and_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.40s
+
+     Running tests/model.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/3ca4e20b239469d0/out/model-3ca4e20b239469d0)
+
+running 3 tests
+test the_error_has_a_message_and_is_an_error_type ... ok
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }test the_density_parameters_add_to_one ... ok
+
+models_f32.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test constructors_replay_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/mutants_1_inverse.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/1f188ef06e3b1437/out/mutants_1_inverse-1f188ef06e3b1437)
+
+running 2 tests
+test de_sitter_comoving_roots_and_zero_bits ... ok
+test de_sitter_luminosity_exact_pairs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_2_integrate_time.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/d2e6bc347608b1b3/out/mutants_2_integrate_time-d2e6bc347608b1b3)
+
+running 3 tests
+test zero_expansion_density_reports_the_domain_error ... ok
+test zero_expansion_volume_reports_the_domain_error ... ok
+test pure_dark_energy_age_checks_the_early_equation_of_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mutants_3_aarch64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/6a2e25c033d77295/out/mutants_3_aarch64-6a2e25c033d77295)
+
+running 2 tests
+test mutation_lanes_and_tail_exact_f64 ... ok
+test mutation_lanes_and_tail_exact_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_5_x86_64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/13e0127a07bbdad4/out/mutants_5_x86_64-13e0127a07bbdad4)
+
+running 2 tests
+test mutation_x86_lanes_and_tail_exact_f32 ... ok
+test mutation_x86_lanes_and_tail_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mutants_6_aarch64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/08ca9c267ccf3a20/out/mutants_6_aarch64-08ca9c267ccf3a20)
+
+running 2 tests
+test lanes_and_tail_period_three_f32 ... ok
+test lanes_and_tail_period_three_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mutants_7_x86_64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/73fe8c8f215c01a9/out/mutants_7_x86_64-73fe8c8f215c01a9)
+
+running 2 tests
+test mutation_x86_7_positions_exact_f32 ... ok
+test mutation_x86_7_positions_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/oracle_density.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/08813df7c8ad758e/out/oracle_density-08813df7c8ad758e)
+
+running 3 tests
+test readme_describes_density_and_out ... ok
+test density_above_one_requires_a_folder_other_than_the_fixtures ... ok
+test density_guard_normalizes_parent_components_before_imports ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/properties.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/92c896cc0a2831a4/out/properties-92c896cc0a2831a4)
+
+running 16 tests
+test attempt_cap_scales_with_cases ... ok
+test double::densities_sum_to_one ... ok
+test single::densities_sum_to_one ... ok
+test double::flat_transverse_equals_comoving ... ok
+test single::distance_duality ... ok
+test double::distance_duality ... ok
+test single::flat_transverse_equals_comoving ... ok
+test single::additivity ... ok
+test double::additivity ... ok
+test double::monotonicity ... ok
+test volume_derivative ... ok
+test single::monotonicity ... ok
+test double::h0_scaling ... ok
+test single::h0_scaling ... ok
+test single::inverse_round_trips ... ok
