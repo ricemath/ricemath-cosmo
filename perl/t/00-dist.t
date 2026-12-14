@@ -13,16 +13,15 @@ my $root     = File::Spec->catdir( $perl_dir,     File::Spec->updir );
 
 my %on_disk;
 File::Find::find(
-    {
-        no_chdir => 1,
+    {   no_chdir => 1,
         wanted   => sub {
             return if -d $File::Find::name;
             my $rel = File::Spec->abs2rel( $File::Find::name, $perl_dir );
             $rel =~ s{\\}{/}gx;
             return
-                 if $rel =~ m{^(?:blib|_build)/}x
-              || $rel    =~ m{^(?:Makefile|Makefile\.old|pm_to_blib)$}x
-              || $rel    =~ m{^(?:META\.(?:yml|json)|MYMETA\.\w+)$}x;
+                   if $rel =~ m{^(?:blib|_build)/}x
+                || $rel    =~ m{^(?:Makefile|Makefile\.old|pm_to_blib)$}x
+                || $rel    =~ m{^(?:META\.(?:yml|json)|MYMETA\.\w+)$}x;
             $on_disk{$rel} = 1;
         },
     },
@@ -30,18 +29,16 @@ File::Find::find(
 );
 
 open my $fh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' )
-  or croak "MANIFEST: $!";
-my %listed = map { s/\s+.*//srx => 1 } grep { /\S/x } <$fh>;
+    or croak "MANIFEST: $!";
+my %listed = map { s/\s+.*//srx => 1 } grep {/\S/x} <$fh>;
 close $fh;
 
-is( [ grep { !$listed{$_} } sort keys %on_disk ],
-    [], 'every file of perl/ is in MANIFEST' );
+is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !-e File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
     [], 'every MANIFEST line exists' );
 
 # The CPAN publish workflow lives in the repository only.
-my $workflow_file =
-  File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
+my $workflow_file = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
 ok( -f $workflow_file, 'the CPAN publish workflow exists' );
 if ( !-f $workflow_file ) { done_testing; exit 1 }
 open my $wf, '<', $workflow_file or croak "cpan.yml: $!";
@@ -56,8 +53,7 @@ like(
     qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/mx,
     'cpan.yml triggers on v* and perl-v* tags'
 );
-like( $workflow, qr/^\s*workflow_dispatch:/mx,
-    'cpan.yml has workflow_dispatch' );
+like( $workflow, qr/^\s*workflow_dispatch:/mx, 'cpan.yml has workflow_dispatch' );
 like(
     $workflow,
     qr{ cargo\ build\ --locked\ --release\ -p\ ricemath-cosmo-capi }x,
@@ -70,11 +66,7 @@ like(
     }x,
     'cpan.yml checks MetaCPAN for duplicates'
 );
-like(
-    $workflow,
-    qr{ environment: \s* cpan }mx,
-    'cpan.yml uses environment cpan'
-);
+like( $workflow, qr{ environment: \s* cpan }mx, 'cpan.yml uses environment cpan' );
 
 my $publish_job = '';
 my $in_publish  = 0;
@@ -102,16 +94,11 @@ like(
     qr{ startsWith\( \s* github\.ref, \s* 'refs/tags/perl-v' \s* \) }x,
     'publish accepts perl-v* tags'
 );
-like(
-    $publish_job,
-    qr{ cpan-upload }x,
-    'tag publish job uploads with cpan-upload'
-);
+like( $publish_job, qr{ cpan-upload }x, 'tag publish job uploads with cpan-upload' );
 
 require Math::RiceMath::Cosmo;
 require version;
-ok( version::is_strict($Math::RiceMath::Cosmo::VERSION),
-    '$VERSION is a strict CPAN version' );
+ok( version::is_strict($Math::RiceMath::Cosmo::VERSION), '$VERSION is a strict CPAN version' );
 
 # The version of Cargo.toml is checked only inside the repository.
 my $cargo_file = File::Spec->catfile( $root, 'Cargo.toml' );
