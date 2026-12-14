@@ -76,8 +76,17 @@ like(
     'cpan.yml uses environment cpan'
 );
 
-my ($publish_job) =
-  $workflow =~ /^ [ ]{2} publish: \n (.*?)(?=^ [ ]{2} \w+: | \z)/msx;
+my $publish_job = '';
+my $in_publish  = 0;
+for my $line ( split /\n/x, $workflow ) {
+    if ( $line eq '  publish:' ) {
+        $in_publish = 1;
+    }
+    elsif ( $in_publish && $line =~ /^  \w+:/x ) {
+        last;
+    }
+    $publish_job .= "$line\n" if $in_publish;
+}
 like(
     $publish_job,
     qr{ if: \s* github\.event_name \s* == \s* 'push' }x,
