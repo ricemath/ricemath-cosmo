@@ -2,3 +2,4 @@ I will reproduce the reported gate failure and inspect the package test and lint
 I will keep the existing plan, fixtures, lint policy and gate checks intact.
 I will fix the cause in the authorized checkout and run focused checks followed by tools/gate.sh.
 I will record findings and validation here as the work progresses.
+The isolated Octave package test passes on the merged head; the MEX help warning is nonfatal. The full gate is running, and I will check the complete MATLAB suite for ordering effects.
