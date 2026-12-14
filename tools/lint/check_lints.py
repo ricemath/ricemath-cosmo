@@ -363,16 +363,19 @@ def check_ruff_baseline(report: Report) -> None:
         )
     ignored = ruff_baseline.get("lint", {}).get("extend-per-file-ignores", {})
     expected_pairs = {(path, code) for path, codes in ignored.items() for code in codes}
-    ruff = shutil.which("ruff")
-    if not ruff:
+    if not shutil.which("ruff"):
         return
-    python = [
-        str(path.relative_to(root))
-        for path in files(root)
-        if path.suffix == ".py" and path.relative_to(root).parts[0] in {"tools", "tests"}
-    ]
     result = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *python],
+        [
+            "ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            "tools",
+            "tests",
+        ],
         cwd=root,
         capture_output=True,
         text=True,
