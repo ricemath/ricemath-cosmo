@@ -2733,3 +2733,301 @@ values.tsv hubble_time: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps
 values_f32.tsv hubble_time: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.31384045788708675 }
 values_f32.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 203, mono_steps: 0, twin_rows: 63, worst: 4.965712503130966 }
 inverse_f32.tsv redshift_at_age: Report { rows: 56, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 5.013494552101226 }
+test fresh_f32 ... ok
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+inverse.tsv redshift_at_age: Report { rows: 56, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 2.2020447699781247 }
+test fresh_f64 ... ok
+
+test result: ok. 38 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/time.rs (target/debug/build/ricemath-cosmo/17a07622bb8db482/out/time-17a07622bb8db482)
+
+running 8 tests
+test de_sitter_has_infinite_age_and_logarithmic_lookback_time ... ok
+test invalid_redshifts_are_checked_before_the_age_domain ... ok
+test lookback_time_at_zero_is_exactly_zero ... ok
+test einstein_de_sitter_age_is_two_thirds_of_the_hubble_time ... ok
+test age_and_lookback_time_sum_to_the_present_age ... ok
+values.tsv hubble_time: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.5727188124255892 }
+values.tsv lookback_time: Report { rows: 360, error_rows: 10, x_rows: 327, mono_steps: 326, twin_rows: 105, worst: 2.276447775709198 }
+values.tsv age: Report { rows: 360, error_rows: 25, x_rows: 299, mono_steps: 312, twin_rows: 105, worst: 10.227743449149138 }
+values_f32.tsv age: Report { rows: 360, error_rows: 25, x_rows: 299, mono_steps: 312, twin_rows: 105, worst: 7.4348567510411945 }
+test age_replays_the_fixtures ... values_f32.tsv hubble_time: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.31384045788708675 }ok
+
+values_f32.tsv lookback_time: Report { rows: 360, error_rows: 10, x_rows: 328, mono_steps: 326, twin_rows: 105, worst: 5.33678716959215 }
+test lookback_time_replays_the_fixtures ... ok
+test hubble_time_replays_the_fixtures ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+
+     Running tests/transverse.rs (target/debug/build/ricemath-cosmo/41e6ff0bb5486767/out/transverse-41e6ff0bb5486767)
+
+running 8 tests
+test comoving_intervals_are_additive ... ok
+test between_distances_check_inputs_in_order_and_accept_empty_intervals ... ok
+test transverse_distance_matches_flat_and_luminosity_distances ... ok
+test distances_from_zero_match_the_seed_distances ... ok
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.9222380104038507 }
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+values.tsv angular_diameter_distance_between: Report { rows: 216, error_rows: 6, x_rows: 201, mono_steps: 0, twin_rows: 63, worst: 9.601150590624176 }
+values.tsv transverse_comoving_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 25.728703575334787 }
+values_f32.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 203, mono_steps: 0, twin_rows: 63, worst: 4.965712503130966 }
+values_f32.tsv angular_diameter_distance_between: Report { rows: 216, error_rows: 6, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 5.151350790238615 }
+values_f32.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.6970206560665784 }
+test comoving_distance_between_replays_the_fixtures ... ok
+values_f32.tsv transverse_comoving_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 8.510334353153608 }
+test angular_diameter_distance_between_replays_the_fixtures ... ok
+test hubble_distance_replays_the_fixtures ... ok
+test transverse_comoving_distance_replays_the_fixtures ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/validation_pages.rs (target/debug/build/ricemath-cosmo/cb1abbeb1ededa04/out/validation_pages-cb1abbeb1ededa04)
+
+running 7 tests
+test refresh_preserves_prose_other_functions_and_precisions ... ok
+test routes_are_listed ... ok
+test row_counts_match_the_fixtures ... ok
+test refresh_measured_tolerance_range ... ok
+test citations_are_copied ... ok
+test report_lines_match ... ok
+test every_function_has_a_page ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/volume.rs (target/debug/build/ricemath-cosmo/dfdb0763d87e1c14/out/volume-dfdb0763d87e1c14)
+
+running 7 tests
+test differential_volume_is_the_volume_derivative_per_steradian ... ok
+test volumes_are_zero_at_zero_redshift ... ok
+test flat_volume_is_the_sphere_volume ... ok
+values_f32.tsv comoving_volume: Report { rows: 359, error_rows: 17, x_rows: 322, mono_steps: 318, twin_rows: 105, worst: 23.271820550016294 }
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 13.149876382415323 }
+values_f32.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 17.930128111974938 }
+test comoving_volume_replays_f32 ... ok
+test differential_comoving_volume_replays_f32 ... ok
+values.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 51.04362733346334 }
+test comoving_volume_replays_f64 ... ok
+test differential_comoving_volume_replays_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/volume_between.rs (target/debug/build/ricemath-cosmo/590845bcddf7f637/out/volume_between-590845bcddf7f637)
+
+running 3 tests
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test shell_volume_f32_routes_o_x_p ... ok
+test shell_volume_f64_routes_o_x_p ... ok
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 13.149876382415323 }
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.9222380104038507 }
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+inverse.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9884615303951633 }
+test shell_reference_helpers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+   Doc-tests ricemath_cosmo
+
+running 102 tests
+test src/batch.rs - batch::hubble_parameter_batch (line 177) ... ok
+test src/constants.rs - constants (line 20) ... ok
+test src/batch.rs - batch::inv_e_function_batch (line 135) ... ok
+test src/density.rs - density::critical_density (line 338) ... ok
+test src/density.rs - density::critical_density (line 351) ... ok
+test src/density.rs - density::dark_energy_density_scale (line 404) ... ok
+test src/density.rs - density::dark_energy_w (line 455) ... ok
+test src/density.rs - density::dark_energy_density_scale (line 396) ... ok
+test src/batch.rs - batch::batch_kernel (line 52) ... ok
+test src/density.rs - density::growth_factor (line 524) ... ok
+test src/batch.rs - batch::e_function_batch (line 91) ... ok
+test src/density.rs - density::growth_factor (line 534) ... ok
+test src/density.rs - density::dark_energy_w (line 463) ... ok
+test src/density.rs - density::growth_rate (line 580) ... ok
+test src/density.rs - density::omega_curvature (line 285) ... ok
+test src/density.rs - density::growth_rate (line 570) ... ok
+test src/density.rs - density::omega_matter (line 74) ... ok
+test src/density.rs - density::omega_curvature (line 293) ... ok
+test src/density.rs - density::omega_neutrino (line 231) ... ok
+test src/density.rs - density::omega_matter (line 66) ... ok
+test src/density.rs - density::omega_neutrino (line 239) ... ok
+test src/density.rs - density::omega_dark_energy (line 127) ... ok
+test src/distance.rs - distance::angular_diameter_distance (line 191) ... ok
+test src/distance.rs - distance::comoving_distance (line 97) ... ok
+test src/density.rs - density::omega_photon (line 185) ... ok
+test src/density.rs - density::omega_photon (line 177) ... ok
+test src/error.rs - error::Error (line 15) ... ok
+test src/hubble.rs - hubble::e_function (line 57) ... ok
+test src/distance.rs - distance::luminosity_distance (line 143) ... ok
+test src/float.rs - float::Float (line 55) ... ok
+test src/hubble.rs - hubble::hubble_parameter (line 138) ... ok
+test src/density.rs - density::omega_dark_energy (line 119) ... ok
+test src/hubble.rs - hubble::inv_e_function (line 99) ... ok
+test src/inverse.rs - inverse::redshift_at_distance_modulus (line 235) ... ok
+test src/inverse.rs - inverse::redshift_at_comoving_distance (line 152) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_lookback_time (line 55) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/model.rs - model::Cosmology (line 110) ... ok
+test src/lib.rs - VERSION (line 95) ... ok
+test src/model.rs - model::Cosmology<T>::dark_energy (line 483) ... ok
+test src/inverse.rs - inverse::redshift_at_luminosity_distance (line 194) ... ok
+test src/model.rs - model::Cosmology<T>::h0 (line 297) ... ok
+test src/model.rs - model::Cosmology<T>::ode0 (line 347) ... ok
+test src/model.rs - model::Cosmology<T>::is_flat (line 542) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_age (line 98) ... ok
+test src/model.rs - model::Cosmology<T>::new (line 252) ... ok
+test src/model.rs - model::Cosmology<T>::ogamma0 (line 373) ... ok
+test src/model.rs - model::Cosmology<T>::flat (line 193) ... ok
+test src/model.rs - model::Cosmology<T>::onu0 (line 402) ... ok
+test src/model.rs - model::Cosmology<T>::om0 (line 322) ... ok
+test src/model.rs - model::Cosmology<T>::ok0 (line 458) ... ok
+test src/model.rs - model::Radiation (line 52) ... ok
+test src/model.rs - model::Cosmology<T>::or0 (line 429) ... ok
+test src/model.rs - model::DarkEnergy (line 18) ... ok
+test src/model.rs - model::Radiation<T>::new (line 88) ... ok
+test src/model.rs - model::Cosmology<T>::radiation (line 509) ... ok
+test src/scale.rs - scale::distance_modulus (line 65) ... ok
+test src/scale.rs - scale::distance_modulus (line 80) ... ok
+test src/scale.rs - scale::distance_modulus (line 92) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 276) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 173) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 248) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 160) ... ok
+test src/time.rs - time::age (line 249) ... ok
+test src/time.rs - time::age (line 259) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 185) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 264) ... ok
+test src/time.rs - time::hubble_time (line 74) ... ok
+test src/time.rs - time::hubble_time (line 95) ... ok
+test src/time.rs - time::age (line 271) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 341) ... ok
+test src/time.rs - time::lookback_time (line 162) ... ok
+test src/time.rs - time::lookback_time (line 154) ... ok
+test src/time.rs - time::lookback_time (line 174) ... ok
+test src/time.rs - time::hubble_time (line 83) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 349) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 259) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 267) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 87) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 78) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 279) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 99) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 361) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 444) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 434) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 456) ... ok
+test src/volume.rs - volume::comoving_volume (line 121) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 167) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 159) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 179) ... ok
+test src/volume.rs - volume::comoving_volume (line 113) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 542) ... ok
+test src/volume.rs - volume::comoving_volume (line 133) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 311) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 203) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 554) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 195) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 319) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 533) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 331) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 215) ... ok
+
+test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+all doctests ran in 1.26s; merged doctests compilation took 1.20s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+
+== SIMD: batch tests with the scalar kernel forced
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running tests/batch.rs (target/debug/build/ricemath-cosmo/f3bea82eca75ee21/out/batch-f3bea82eca75ee21)
+
+running 8 tests
+test kernel_name ... ok
+test edge_lanes ... ok
+test length_mismatch ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test tenfold_fixture_lanes_equal_scalar_f32 ... ok
+test tenfold_fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+
+     Running tests/batch_kernels.rs (target/debug/build/ricemath-cosmo/124992a8d45f5fd1/out/batch_kernels-124992a8d45f5fd1)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test batch_paths_bit_equal ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+
+
+== SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.17s
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.61s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.36s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/d410ba99872ce0bb/out/ricemath_cosmo-d410ba99872ce0bb)
+
+running 56 tests
+test distance::tests::curvature_factor_branches ... ok
+test error::tests::finite_checks ... ok
+test distance::tests::zero_expansion_integrand_is_nan ... ok
+test error::tests::non_negative_checks ... ok
+test error::tests::positive_checks ... ok
+test distance::tests::errors ... ok
+test distance::tests::closed_forms ... ok
+test error::tests::errors_display ... ok
+test error::tests::redshift_checks ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test hubble::tests::exact_values_and_errors ... ok
+test float::tests::libm_functions_are_used ... ok
+test integrate::tests::adjacent_endpoints_stop_before_another_bisection ... ok
+test integrate::tests::a_small_interval_keeps_its_relative_accuracy ... ok
+test integrate::tests::an_end_point_with_a_fractional_power_converges ... ok
+test integrate::tests::absolute_budget_accepts_equality_and_rejects_twice_the_budget ... ok
+test integrate::tests::nonfinite_whole_or_halves_is_rejected_before_refinement ... ok
+test integrate::tests::absolute_acceptance_reaches_a_few_epsilon ... ok
+test integrate::tests::singular_endpoint_stops_at_the_exact_stack_capacity ... ok
+test integrate::tests::polynomials_of_degree_15_are_exact_in_one_step ... ok
+test integrate::tests::empty_interval_and_errors ... ok
+test integrate::tests::tolerances_are_powers_of_two ... ok
+test inverse::tests::mutation_exact_bracket_endpoint ... ok
+test integrate::tests::oscillations_stop_at_the_interval_limit ... ok
+test inverse::tests::mutation_bracket_limit_and_work ... ok
+test inverse::tests::mutation_full_width_secant_uses_bisection ... ok
+test inverse::tests::mutation_exact_roots_and_work ... ok
+test inverse::tests::mutation_first_secant_and_residual ... ok
+test inverse::tests::mutation_zero_secant_uses_bisection ... ok
+test inverse::tests::rising_solver_propagates_errors ... ok
+test integrate::tests::smooth_integrands_reach_a_few_epsilon ... ok
+test inverse::tests::mutation_repeated_high_side_work ... ok
+test inverse::tests::rising_solver_roots_and_zero_boundary ... ok
+test integrate::tests::comoving_distance_reaches_a_few_epsilon_for_decaying_integrands ... ok
+test model::tests::flat_and_curved_sums ... ok
+test inverse::tests::mutation_rounding_returns_nearest_endpoint ... ok
+test model::tests::radiation_validation_accepts_large_finite_components ... ok
+test inverse::tests::rising_solver_search_limit ... ok
+test model::tests::radiation_validation_rejects_overflow_of_the_sum ... ok
+test inverse::tests::mutation_narrow_bracket_residual_tie ... ok
+test model::tests::scaled_e2_is_one_today_and_the_models_agree ... ok
+test simd::aarch64::tests::bits_preserves_order_length_and_ieee_classes ... ok
+test simd::aarch64::tests::bits_maps_nan_to_max ... ok
+test simd::aarch64::tests::next_is_xorshift_13_7_17 ... ok
+test simd::aarch64::tests::inputs_shape ... ok
+test simd::aarch64::tests::next_preserves_zero_and_distinguishes_basis_states ... ok
+test simd::aarch64::tests::suffix_helpers_borrow_the_original_storage ... ok
+test tests::version_is_set ... ok
+test simd::aarch64::tests::rest_bounds ... ok
+test simd::aarch64::tests::inputs_keep_special_bits_and_a_finite_bounded_tail ... ok
+test model::tests::bad_inputs_name_the_input ... ok
+test volume::tests::series_matches_closed_forms_at_boundaries ... ok
+test volume::tests::origin_small_curvature_and_antipode ... ok
