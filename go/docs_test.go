@@ -3,7 +3,6 @@ package cosmo
 import (
 	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -110,7 +109,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name) //nolint:gosec // G304: the name is a file of this module, chosen by the test
+	data, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,17 +213,17 @@ func TestChangelogTopVersion(t *testing.T) {
 func TestNoReplaceLine(t *testing.T) {
 	replace := regexp.MustCompile(`replace\s+ricemath\.com/cosmo`)
 	old := "github.com/ricemath/ricemath-cosmo-rust/go"
-	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(os.DirFS("."), ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 		if d.IsDir() && (d.Name() == "testdata" || d.Name() == ".git") {
-			return filepath.SkipDir
+			return fs.SkipDir
 		}
 		if d.IsDir() || strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		data, err := os.ReadFile(path) //nolint:gosec // G304: the path comes from a walk of this module
+		data, err := fs.ReadFile(os.DirFS("."), path)
 		if err != nil {
 			return err
 		}
