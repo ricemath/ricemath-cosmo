@@ -4,3 +4,4 @@ I will fix the cause in the authorized checkout and run focused checks followed 
 I will record findings and validation here as the work progresses.
 The isolated Octave package test passes on the merged head; the MEX help warning is nonfatal. The full gate is running, and I will check the complete MATLAB suite for ordering effects.
 The entire MATLAB suite passes, including package install/uninstall and replay. The existing merged fixes also pass the lint-standard self-test; no source change is justified by the reported warning alone. The full gate is progressing through Rust validation.
+Rust workspace tests, no_std tests and early lint checks are passing. The initial failure list contains successful test reports and warning stack frames, so I am using the actual gate exit status to identify remaining work.
