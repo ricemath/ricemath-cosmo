@@ -3031,3 +3031,28 @@ test simd::aarch64::tests::inputs_keep_special_bits_and_a_finite_bounded_tail ..
 test model::tests::bad_inputs_name_the_input ... ok
 test volume::tests::series_matches_closed_forms_at_boundaries ... ok
 test volume::tests::origin_small_curvature_and_antipode ... ok
+test simd::aarch64::tests::single_matches_scalar ... ok
+test simd::aarch64::tests::double_matches_scalar ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.43s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/d0507ec300aa8c7a/out/batch-d0507ec300aa8c7a)
+
+running 8 tests
+test kernel_name ... ok
+test length_mismatch ... ok
+test edge_lanes ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test tenfold_fixture_lanes_equal_scalar_f32 ... ok
+test tenfold_fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.84s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/1c9840ff0c98754b/out/batch_kernels-1c9840ff0c98754b)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test batch_paths_bit_equal ... ok
