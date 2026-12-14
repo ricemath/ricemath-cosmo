@@ -26,3 +26,4 @@ A focused Wine invocation still uses /run/user/1000 despite XDG_RUNTIME_DIR and 
 Direct Wine execution also requires the read-only runtime path; environment overrides do not resolve it. I will not change system paths or the gate. All requested changes and tests are written; the final XLL harness may need execution in an environment with a writable Wine runtime.
 The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
 The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
+The final gate rerun is still progressing; its current output was checked. Wine remains the known environment limitation.
