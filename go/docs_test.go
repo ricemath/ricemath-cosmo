@@ -110,7 +110,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 func readGoFile(t *testing.T, name string) string {
 	t.Helper()
-	data, err := os.ReadFile(name)
+	data, err := os.ReadFile(name) //nolint:gosec // G304: the name is a file of this module, chosen by the test
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -134,7 +134,7 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 		"Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
 		"Release notes", "Help", "Technical notes",
 	}
-	var have []string
+	have := make([]string, 0, len(want))
 	for _, m := range regexp.MustCompile(`(?m)^## (.+)$`).FindAllStringSubmatch(doc, -1) {
 		have = append(have, m[1])
 	}
@@ -224,7 +224,7 @@ func TestNoReplaceLine(t *testing.T) {
 		if d.IsDir() || strings.HasSuffix(path, ".go") {
 			return nil
 		}
-		data, err := os.ReadFile(path)
+		data, err := os.ReadFile(path) //nolint:gosec // G304: the path comes from a walk of this module
 		if err != nil {
 			return err
 		}
