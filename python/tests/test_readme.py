@@ -14,7 +14,9 @@ README = (PYTHON / "README.md").read_text(encoding="utf-8")
 def test_every_example_prints_the_output_after_it() -> None:
     """Given the README examples, when each runs, then it prints the text block after it."""
     pairs = re.findall(
-        r"^```python\n((?:(?!```).*\n)*)```\n\nOutput:\n\n```text\n((?:(?!```).*\n)*)```$", README, re.MULTILINE | re.DOTALL
+        r"^```python\n((?:(?!```)[^\n]*\n)*)```\n\nOutput:\n\n```text\n((?:(?!```)[^\n]*\n)*)```$",
+        README,
+        re.MULTILINE,
     )
     assert len(pairs) >= 35, "every function has an example"
     assert README.count("```python\n") == len(pairs) + 1, "only the import line has no output"
@@ -61,7 +63,7 @@ def test_readme_sections_are_in_order() -> None:
 
 
 def test_every_link_is_absolute() -> None:
-    """Given the README, when its links are read, then each one starts with https or is a link inside the page."""
+    """Given the README, when its links are read, then each is absolute or inside the page."""
     links = re.findall(r"\]\(\s*([^)\s]*)", README)
     links += re.findall(r"^\s*\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     links += re.findall(r"(?:href|src)=[\"']([^\"']*)", README)
