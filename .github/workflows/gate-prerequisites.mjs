@@ -466,3 +466,39 @@ test('gate Octave tests disable command history', () => {
   assert.ok(command, 'gate must run the Octave tests');
   assert.ok(command.includes(' --no-history '), 'Octave must disable command history');
 });
+
+// Given a fresh home, when the gate starts Octave, then package state stays in the build folder.
+function runOctaveInit(source) {
+  const command = source.split('\n').find((line) => line.startsWith('RICEMATH_COSMO_RESULTS=') && line.includes(' octave '));
+  assert.ok(command, 'gate must run the Octave tests');
+  const base = mkdtempSync(join(tmpdir(), 'gate-octave-'));
+  try {
+    for (const folder of ['home', 'matlab/src', 'matlab/generated', 'matlab/tests', 'target/matlab']) {
+      mkdirSync(join(base, folder), { recursive: true });
+    }
+    writeFileSync(join(base, 'matlab/tests/run_tests.m'), `function failures = run_tests()
+  expected = fullfile(pwd, 'target', 'matlab', 'octave_packages');
+  assert(strcmp(pkg('local_list'), expected), 'gate must isolate the Octave package list');
+  assert(exist(expected, 'file') == 2, 'gate must create the package list');
+  failures = 0;
+end
+`);
+    return spawnSync('/bin/bash', ['-eu', '-c', command], {
+      cwd: base, env: { ...process.env, HOME: join(base, 'home') },
+      encoding: 'utf8', timeout: 10000,
+    });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test('gate isolates Octave package state on a fresh home', () => {
+  const r = runOctaveInit(gateSource);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('Octave isolation check rejects the default package list', () => {
+  const r = runOctaveInit(gateSource.replace("pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); ", ''));
+  assert.notEqual(r.status, 0, r.stderr);
+  assert.match(r.stderr, /gate must isolate the Octave package list/);
+});
