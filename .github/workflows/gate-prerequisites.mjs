@@ -336,3 +336,93 @@ test('release workflow: tag trigger, scoped id-token, pinned actions, no secrets
   for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d/, line);
   assert.doesNotMatch(text, /secrets\./);
 });
+
+// Given the gate commands, when setup runs, then each prerequisite has a provider.
+function setupCalls(source) {
+  const base = mkdtempSync(join(tmpdir(), 'gate-setup-audit-'));
+  try {
+    const bin = join(base, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+      stub(bin, tool, `printf '%s\\t' '${tool}' "$@"; printf '\\n'`);
+    }
+    const script = join(base, 'setup.sh');
+    writeFileSync(script, source);
+    const r = spawnSync('/bin/bash', [script], {
+      cwd: root, env: { HOME: base, PATH: bin }, encoding: 'utf8', timeout: 10000,
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim().split('\n').map((line) => line.trimEnd().split('\t'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+const setupSource = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+const gateSource = readFileSync(gate, 'utf8');
+const ciSource = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+
+function auditSetup(source) {
+  const calls = setupCalls(source);
+  const apt = calls.filter((c) => c[0] === 'sudo' && c[1] === 'apt-get' && c.includes('install')).flat();
+  const targets = calls.filter((c) => c[0] === 'rustup' && c[1] === 'target' && c[2] === 'add').flat();
+  const requiredTargets = new Set([
+    ...gateSource.matchAll(/--target ([\w-]+)|XLL_TARGET=([\w-]+)/g),
+  ].map((m) => m[1] ?? m[2]));
+  for (const target of requiredTargets) assert.ok(targets.includes(target), `setup misses Rust target ${target}`);
+
+  // Shell utilities come from the base image. Compilers and language tools have explicit providers.
+  const image = new Set(['bash', 'git', 'find', 'sort', 'cmp', 'awk', 'diff', 'cp', 'grep', 'sed', 'tail',
+    'mkdir', 'rm', 'basename', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustup', 'cargo']);
+  const packages = {
+    'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
+    'riscv64-linux-gnu-gcc': 'gcc-riscv64-linux-gnu',
+    'cc': 'build-essential', 'c++': 'build-essential', 'gcc': 'build-essential', 'g++': 'build-essential',
+    'clang-tidy': 'clang-tidy', 'cppcheck': 'cppcheck', 'qemu-aarch64': 'qemu-user',
+    'qemu-riscv64': 'qemu-user', 'wine': 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    'mkoctfile': 'octave-dev', 'octave': 'octave', 'perlcritic': 'libperl-critic-perl', 'perltidy': 'perltidy',
+  };
+  const pip = { ruff: 'ruff', maturin: 'maturin', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit' };
+  const go = {
+    gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
+    staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+    'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+  };
+  const requiredTools = gateSource.match(/for tool in ([\s\S]*?); do/)[1].replaceAll('\\', '').split(/\s+/).filter(Boolean);
+  requiredTools.push('riscv64-linux-gnu-gcc', 'qemu-riscv64', 'eslint', 'prettier');
+  for (const tool of requiredTools) {
+    if (image.has(tool)) continue;
+    if (packages[tool]) assert.ok(apt.includes(packages[tool]), `setup misses tool ${tool} (${packages[tool]})`);
+    else if (pip[tool]) assert.ok(calls.some((c) => c[0] === 'python3' && c.includes('install') && c.some((a) => a.startsWith(`${pip[tool]}==`))), `setup misses tool ${tool}`);
+    else if (go[tool]) assert.ok(calls.some((c) => c[0] === 'go' && c[1] === 'install' && c.some((a) => a.startsWith(`${go[tool]}@v`))), `setup misses tool ${tool}`);
+    else if (['tsc', 'eslint', 'prettier'].includes(tool)) {
+      const pkg = tool === 'tsc' ? 'typescript' : tool;
+      assert.ok(calls.some((c) => c[0] === 'npm' && c.some((a) => a.startsWith(`${pkg}@`))), `setup misses tool ${tool}`);
+    } else if (['node', 'go'].includes(tool)) assert.match(ciSource, new RegExp(`${tool}-version: ['"]?\\d+\\.\\d+\\.\\d+`), `setup misses fixed version of ${tool}`);
+    else assert.fail(`gate tool ${tool} has no setup provider`);
+  }
+  for (const pkg of ['libc6-dev-arm64-cross', 'libc6-dev-riscv64-cross', 'python3-dev', 'python3-venv',
+    'libffi-platypus-perl', 'libtest2-suite-perl']) assert.ok(apt.includes(pkg), `setup misses ${pkg}`);
+  for (const pkg of ['pytest', 'ruff', 'maturin', 'miss_hit']) {
+    assert.ok(calls.some((c) => c[0] === 'python3' && c.some((a) => new RegExp(`^${pkg}==\\d+\\.\\d+\\.\\d+$`).test(a))), `setup misses pinned Python module ${pkg}`);
+  }
+  for (const pkg of ['@types/node', 'eslint', 'prettier', 'typescript', 'typescript-eslint']) {
+    assert.ok(calls.some((c) => c[0] === 'npm' && c.some((a) => new RegExp(`^${pkg}@\\d+\\.\\d+\\.\\d+$`).test(a))), `setup misses pinned npm package ${pkg}`);
+  }
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    assert.ok(calls.some((c) => c[0] === 'cargo' && c[1] === 'fetch' && c.includes('--locked') &&
+      (manifest === 'Cargo.toml' ? !c.includes('--manifest-path') : c[c.indexOf('--manifest-path') + 1] === manifest)), `setup misses fetch for ${manifest}`);
+  }
+  assert.match(source, /snapshot\.ubuntu\.com\/ubuntu\/\d{8}T\d{6}Z/, 'Ubuntu packages need a fixed snapshot');
+}
+
+test('setup covers gate prerequisites with fixed versions', () => auditSetup(setupSource));
+
+// Given a removed provider, when the audit runs, then it fails and names the prerequisite.
+for (const name of ['riscv64gc-unknown-linux-gnu', 'gcc-riscv64-linux-gnu', 'qemu-user',
+  'python3-venv', 'ruff==0.17.6', 'cargo fetch --locked\n']) {
+  test(`setup audit detects removed ${name.trim()}`, () => {
+    assert.ok(setupSource.includes(name), `setup must contain ${name}`);
+    assert.throws(() => auditSetup(setupSource.replace(name, '')), /setup misses/);
+  });
+}
