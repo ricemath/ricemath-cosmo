@@ -55,7 +55,7 @@ sub library_names {
     my ($os) = @_;
     $os //= $^O;
     return ( 'ricemath_cosmo_capi.dll', 'libricemath_cosmo_capi.dll' ) if $os eq 'MSWin32';
-    return ('libricemath_cosmo_capi.dylib')                           if $os eq 'darwin';
+    return ('libricemath_cosmo_capi.dylib')                            if $os eq 'darwin';
     return ('libricemath_cosmo_capi.so');
 }
 
@@ -135,7 +135,7 @@ sub library_path {
     my $found = find_library();
     return $found if defined $found;
     Math::RiceMath::Cosmo::Error::LibraryNotFound->throw(
-        {   message => 'C library not found: set RICEMATH_COSMO_LIB to the path of '
+        {         message => 'C library not found: set RICEMATH_COSMO_LIB to the path of '
                 . join( ' or ', @names )
                 . "; prebuilt archives are at $releases"
         }

@@ -448,6 +448,15 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and tests outside the repository"
+perl_work=$(mktemp -d)
+trap 'rm -rf "$perl_work"' EXIT
+mkdir "$perl_work/src" "$perl_work/unpacked"
+cp -R perl/. "$perl_work/src/"
+(cd "$perl_work/src" && perl Makefile.PL && make distcheck && make dist && make distmeta)
+tar -xzf "$perl_work/src/Math-RiceMath-Cosmo-v0.1.1.tar.gz" -C "$perl_work/unpacked"
+(cd "$perl_work/unpacked/Math-RiceMath-Cosmo-v0.1.1" && perl Makefile.PL && RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" make test)
+
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 pyo3_started=$SECONDS
 export CARGO_TARGET_DIR="$PWD/target/pyo3"

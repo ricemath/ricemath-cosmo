@@ -20,7 +20,8 @@ File::Find::find(
             $rel =~ s{\\}{/}gx;
             return
                 if $rel =~ m{^(?:blib|_build)/}x
-                || $rel =~ m{^(?:Makefile|Makefile\.old|pm_to_blib|META\.(?:yml|json)|MYMETA\.\w+)$}x;
+                || $rel
+                =~ m{^(?:Makefile|Makefile\.old|pm_to_blib|META\.(?:yml|json)|MYMETA\.\w+)$}x;
             $on_disk{$rel} = 1;
         },
     },
