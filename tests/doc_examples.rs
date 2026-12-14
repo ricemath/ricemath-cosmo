@@ -5,7 +5,7 @@
 //! `readme_examples_run_and_print_the_shown_result` compares both with the README.
 
 thread_local! {
-    static CAPTURE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static CAPTURE: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
 }
 
 /// Write to the capture buffer of this thread. It replaces `println!` in this file.
@@ -25,7 +25,7 @@ macro_rules! println {
 macro_rules! example {
     ({ $($body:tt)* }) => {{
         CAPTURE.with(|buffer| buffer.borrow_mut().clear());
-        let run = || -> Result<(), Box<dyn std::error::Error>> {
+        let run = || -> Result<(), Box<dyn core::error::Error>> {
             $($body)*
             Ok(())
         };
@@ -36,6 +36,22 @@ macro_rules! example {
 
 /// The tested copies of the README examples, in the order of README.md.
 fn tested_examples() -> Vec<(&'static str, String)> {
+    let mut all = Vec::new();
+    all.extend(group_0());
+    all.extend(group_1());
+    all.extend(group_2());
+    all.extend(group_3());
+    all.extend(group_4());
+    all.extend(group_5());
+    all.extend(group_6());
+    all.extend(group_7());
+    all.extend(group_8());
+    all.extend(group_9());
+    all
+}
+
+/// Tested copies, part 0.
+fn group_0() -> Vec<(&'static str, String)> {
     vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
@@ -78,6 +94,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.5} {}", model.ok0(), model.is_flat());
         }),
+    ]
+}
+
+/// Tested copies, part 1.
+fn group_1() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::Radiation;
             let radiation = Radiation::new(2.725_f64, 3.046);
@@ -113,6 +135,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.2}", hubble_parameter(&model, 1.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 2.
+fn group_2() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_matter};
             let model = Cosmology::flat(
@@ -153,6 +181,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.5}", omega_neutrino(&model, 1.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 3.
+fn group_3() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_curvature};
             let model = Cosmology::new(
@@ -194,6 +228,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.5}", dark_energy_w(&model, 1.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 4.
+fn group_4() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_distance};
             let model = Cosmology::flat(
@@ -235,6 +275,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.2}", luminosity_distance(&model, 1.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 5.
+fn group_5() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance};
             let model = Cosmology::flat(
@@ -280,6 +326,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.3}", distance_modulus(&model, 1.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 6.
+fn group_6() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcmin};
             let model = Cosmology::flat(
@@ -320,6 +372,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.4e}", differential_comoving_volume(&model, 1.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 7.
+fn group_7() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_time};
             let model = Cosmology::flat(
@@ -360,6 +418,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.4}", redshift_at_comoving_distance(&model, 3000.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 8.
+fn group_8() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{
                 Cosmology, DarkEnergy, Radiation, redshift_at_luminosity_distance,
@@ -402,6 +466,12 @@ fn tested_examples() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.4}", redshift_at_age(&model, 6.0)?);
         }),
+    ]
+}
+
+/// Tested copies, part 9.
+fn group_9() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::batch::e_function_batch;
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
