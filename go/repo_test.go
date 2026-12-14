@@ -81,7 +81,8 @@ func TestGateFixtureCopies(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, copyPath), copyData, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		cmd := exec.Command("bash", "-c", "fail() { echo \"$*\"; exit 1; }; for copy in go/testdata/fixtures/*; do\n"+check+"\ndone")
+		cmd := exec.Command("bash")
+		cmd.Stdin = strings.NewReader("fail() { echo \"$*\"; exit 1; }; for copy in go/testdata/fixtures/*; do\n" + check + "\ndone")
 		cmd.Dir = dir
 		out, err := cmd.CombinedOutput()
 		if equal && err != nil {

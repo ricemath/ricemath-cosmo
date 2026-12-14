@@ -6,3 +6,4 @@ Updated imports, cgo tags, fixture copies and repository helpers. The initial re
 Fixed shell quoting in temporary-module cleanup. Focused tests and Go linters are running; full gate has started.
 Pure Go tests pass with required repository checks and the module name is correct. Restarted full gate after syntax fix, with writable tool caches inside target/.
 Added tests for missing repository files/folders and the gate fixture comparison, including both diagnostic paths. Replaced self-execution after gosec flagged its variable command path.
+Focused pure Go suite passes, including negative fixture and helper tests. Full gate reached Rust tests; checking the archived standalone module independently while it continues.
