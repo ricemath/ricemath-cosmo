@@ -10,3 +10,4 @@ Focused pure Go suite passes, including negative fixture and helper tests. Full 
 The first archive pipeline failed to extract; an archive written to a temporary tar file is valid and its standalone checks are running. Changed the gate-script regression test to feed Bash via stdin for gosec.
 Archived standalone build, vet, tests and tidy pass; repository checks report SKIP. Go linters pass. The worker git shim truncates piped binary output, so the gate now writes its archive to a temporary tar before extraction.
 Standalone extraction now uses git archive --output and passes all four Go commands without pipeline truncation. Waiting for full gate; no changes to the numerical core or source fixtures.
+The full gate passed default and no_std Rust tests and reached documentation and cross-target checks. Standalone Go checks and strict lint remain green.
