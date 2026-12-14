@@ -79,6 +79,7 @@
 10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `COSMO`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
 
 11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+12. Ada rows (crate `ada/`, `ricemath_cosmo`) edit only `ada/`, plus `docs/` and `README.md` in the document row; the Ada steps are all in `tools/gate.sh` and are not edited again. Build output goes to `target/ada`, never to the tree. A float unit has `SPARK_Mode => Off` with a one-line reason; the others have `On`. Write a lint exception as `pragma Warnings (Off, "<text>", Reason => "<reason>");` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");` and close it with the matching On or Exempt_Off.
 
 ## 6. Where things are
 

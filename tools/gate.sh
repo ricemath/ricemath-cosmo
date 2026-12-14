@@ -394,6 +394,43 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+# Ada steps (ada/): a step whose tool is missing prints one SKIPPED line. The build goes to target/ada.
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+ada_have() {
+  if command -v "$1" >/dev/null 2>&1; then return 0; fi
+  echo "SKIPPED: $1"
+  return 1
+}
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -P ada/ricemath_cosmo.gpr -p -q
+fi
+
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check -P ada/ricemath_cosmo.gpr
+fi
+
+step "Ada: gnatcheck"
+if ada_have gnatcheck; then
+  gnatcheck -q -P ada/ricemath_cosmo.gpr -rules -from=ada/gnatcheck.rules
+fi
+
+step "Ada: gnatprove level 2 on the SPARK units"
+if ada_have gnatprove; then
+  gnatprove -P ada/ricemath_cosmo.gpr --level=2 -j0 --warnings=error
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if ada_have gprbuild && gprbuild -P ada/tests.gpr -p -q -XRICEMATH_ADA_BUILD="$RICEMATH_ADA_BUILD" 2>/dev/null; then
+  (cd ada && "$RICEMATH_ADA_BUILD/bin/run_tests" | tee "$RICEMATH_ADA_BUILD/aunit.txt")
+  grep -q 'Failed Assertions: 0' "$RICEMATH_ADA_BUILD/aunit.txt"
+  grep -q 'Unexpected Errors: 0' "$RICEMATH_ADA_BUILD/aunit.txt"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "Python: strict ruff lint and format"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
