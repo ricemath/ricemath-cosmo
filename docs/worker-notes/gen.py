@@ -250,7 +250,7 @@ def pl_page():
             .replace("@@FOOTER@@", cp.FOOTER).replace("@@U@@", U))
 
 
-BLOCK = re.compile(r"```(go|perl)\n(.*?)\n```\n\n(<!-- expected output of [^\n]* -->\n)?```text\n(@@OUT@@)\n```", re.S)
+BLOCK = re.compile(r"```(go|perl)\n((?:(?!```).)*?)\n```\n\n(<!-- expected output of [^\n]* -->\n)?```text\n(@@OUT@@)\n```", re.S)
 
 
 def fill(page, tech):
