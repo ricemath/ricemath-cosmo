@@ -7,3 +7,4 @@ The focused package test now passes, and MISS_HIT style, lint, and metric checks
 The gate is progressing through Rust verification with no failures so far; no further code changes are needed after the focused test passed.
 The gate passed standard workspace tests and the validation-report comparison, and is now verifying no_std. The change remains limited to the package-test expectation and worker notes.
 The gate passed no_std, SIMD, and aarch64 emulated tests and is proceeding through RISC-V verification. No additional failures have appeared.
+RISC-V release compilation and all 46 core unit tests passed; the gate continues with integration tests. I am waiting for the complete gate before handing in.
