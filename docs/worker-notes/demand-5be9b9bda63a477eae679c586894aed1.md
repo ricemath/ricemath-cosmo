@@ -23,3 +23,4 @@ The gate rerun with a writable cache is still progressing; its current output wa
 The gate rerun completed with exit code 1; checking the final result before handoff.
 The rerun passed the corrected package test (1/1), all MATLAB replay tests, and Excel checks. Wine then failed to create its server directory under read-only /run/user/1000; I will give the full gate a writable private XDG_RUNTIME_DIR as well.
 A focused Wine invocation still uses /run/user/1000 despite XDG_RUNTIME_DIR and TMPDIR overrides. I am checking available executable paths to find whether an installed launcher overrides those variables; the full gate rerun remains active.
+Direct Wine execution also requires the read-only runtime path; environment overrides do not resolve it. I will not change system paths or the gate. All requested changes and tests are written; the final XLL harness may need execution in an environment with a writable Wine runtime.
