@@ -43,6 +43,7 @@ jobs:
     env:
       TARGET: ${{ matrix.target }}
       SHARED: ${{ matrix.shared }}
+      PYTHON: ${{ runner.os == 'Windows' && 'python' || 'python3' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up the fixed Rust toolchain and target
@@ -57,7 +58,7 @@ jobs:
         run: cargo build --locked --release --target "$TARGET" -p ricemath-cosmo-capi
       - name: Stage the libraries, header and licences
         run: |
-          python - <<'PY'
+          "$PYTHON" - <<'PY'
           import os
           import shutil
           import tomllib
@@ -118,7 +119,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'C DLL smoke check failed' }
       - name: Pack and verify the archive
         run: |
-          python - <<'PY'
+          "$PYTHON" - <<'PY'
           import gzip
           import os
           import tarfile
