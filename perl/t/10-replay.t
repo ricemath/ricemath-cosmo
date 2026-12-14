@@ -17,6 +17,11 @@ use Replay ();
     like( dies { Replay::results_path() }, qr/RICEMATH_COSMO_RESULTS/x, 'unset variable is named' );
 }
 
+# Outside a git clone, with no results file, the replay has nothing to read.
+plan( skip_all => 'RICEMATH_COSMO_RESULTS is unset outside a repository checkout' )
+    if !defined $ENV{RICEMATH_COSMO_RESULTS}
+    && !-e File::Spec->catfile( dirname(__FILE__), File::Spec->updir, File::Spec->updir, '.git' );
+
 # Without the variable the whole file stops here with the same message.
 my $path = Replay::results_path();
 my $data = Replay::read_results($path);

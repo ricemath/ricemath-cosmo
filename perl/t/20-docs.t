@@ -9,7 +9,8 @@ use FindBin               ();
 use Math::RiceMath::Cosmo ();
 
 my $root     = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
-my $doc_path = File::Spec->catfile( $root, 'docs', 'perl.md' );
+plan( skip_all => 'repository checkout required' ) if !-e File::Spec->catfile( $root, '.git' );
+my $doc_path =File::Spec->catfile( $root, 'docs', 'perl.md' );
 my $script   = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
 
 sub read_text {
