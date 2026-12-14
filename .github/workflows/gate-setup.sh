@@ -23,6 +23,10 @@ sudo apt-get "${APT_OPTIONS[@]}" install -y --allow-downgrades build-essential c
   libc6-dev-arm64-cross libc6-dev-riscv64-cross libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave \
   perltidy python3-dev python3-pip python3-venv qemu-user wine wine64
 
+# The package test restores this location. It must resolve to an existing folder.
+octave --no-history --no-gui --no-window-system --norc --quiet \
+  --eval "mkdir(fileparts(pkg('local_list')));"
+
 rustup target add --toolchain 1.100.1 aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"

@@ -176,7 +176,7 @@ test('CI setup installs the Office.js packages required by the gate', () => {
   try {
     const bin = join(base, 'bin');
     mkdirSync(bin);
-    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo']) stub(bin, tool, 'exit 0');
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo', 'octave']) stub(bin, tool, 'exit 0');
     stub(bin, 'npm', 'printf "%s\\n" "$@"');
     for (const prefix of [undefined, join(base, 'custom tools')]) {
       const env = { HOME: base, PATH: bin };
@@ -343,7 +343,7 @@ function setupCalls(source) {
   try {
     const bin = join(base, 'bin');
     mkdirSync(bin);
-    for (const tool of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo']) {
+    for (const tool of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo', 'octave']) {
       stub(bin, tool, `printf '%s\\t' '${tool}' "$@"; printf '\\n'`);
     }
     const script = join(base, 'setup.sh');
@@ -451,4 +451,11 @@ test('setup pins Rust targets to the gate toolchain', () => {
   const target = calls.find((c) => c[0] === 'rustup' && c[1] === 'target');
   assert.equal(target[target.indexOf('--toolchain') + 1], '1.100.1');
   assert.match(ciSource, /toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+});
+
+
+test('setup creates the Octave package-list parent folder', () => {
+  const calls = setupCalls(setupSource);
+  assert.ok(calls.some((c) => c[0] === 'octave' && c.includes('--no-history') &&
+    c.includes("mkdir(fileparts(pkg('local_list')));")), 'setup misses Octave package-list folder');
 });
