@@ -20,20 +20,20 @@ The package is not released today. `go get` does not work yet. Use it from a che
 
 - Go 1.24 or newer. The package uses the Go standard library only.
 - The code is pure Go. It builds on Linux, macOS and Windows, and for `js/wasm`.
-- The module path is `github.com/ricemath/ricemath-cosmo-rust/go` and the package name is `cosmo`.
+- The module path is `ricemath.com/cosmo` and the package name is `cosmo`.
 
 1. Get the repository: `git clone https://github.com/ricemath/ricemath-cosmo`.
 2. Add these two lines to the `go.mod` file of your program. Change the path to your checkout.
 
 ```text
-require github.com/ricemath/ricemath-cosmo-rust/go v0.0.0
-replace github.com/ricemath/ricemath-cosmo-rust/go => ../ricemath-cosmo/go
+require ricemath.com/cosmo v0.0.0
+replace ricemath.com/cosmo => ../ricemath-cosmo/go
 ```
 
 3. Import the package:
 
 ```go
-import cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
+import cosmo "ricemath.com/cosmo"
 ```
 
 ## Quick start
@@ -46,7 +46,7 @@ package main
 import (
 	"fmt"
 
-	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
+	cosmo "ricemath.com/cosmo"
 )
 
 func main() {
@@ -75,7 +75,7 @@ import (
 	"errors"
 	"fmt"
 
-	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
+	cosmo "ricemath.com/cosmo"
 )
 
 func main() {

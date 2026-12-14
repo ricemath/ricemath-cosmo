@@ -18,8 +18,8 @@ func runProgram(t *testing.T, src string) string {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	mod := "module readmecheck\n\ngo 1.24\n\nrequire github.com/ricemath/ricemath-cosmo-rust/go v0.0.0\n\n" +
-		"replace github.com/ricemath/ricemath-cosmo-rust/go => " + root + "\n"
+	mod := "module readmecheck\n\ngo 1.24\n\nrequire ricemath.com/cosmo v0.0.0\n\n" +
+		"replace ricemath.com/cosmo => " + root + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": src} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
@@ -60,7 +60,7 @@ func TestReadmeExamplesRun(t *testing.T) {
 		t.Fatalf("%d example headings but %d complete go and text pairs", want, len(pairs))
 	}
 	var b strings.Builder
-	b.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tcosmo \"github.com/ricemath/ricemath-cosmo-rust/go\"\n)\n\n")
+	b.WriteString("package main\n\nimport (\n\t\"errors\"\n\t\"fmt\"\n\n\tcosmo \"ricemath.com/cosmo\"\n)\n\n")
 	b.WriteString("var _ = errors.Is\n\n")
 	for i, p := range pairs {
 		fmt.Fprintf(&b, "func example%d() {\n\tfmt.Println(\"=== %d\")\n\tc, _ := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())\n\t_ = c\n", i, i)

@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture"
+	"ricemath.com/cosmo/internal/fixture"
 )
 
-const fixtures = "../tests/fixtures/"
+const fixtures = "testdata/fixtures/"
 
 func read(t *testing.T, name string) *fixture.Table {
 	t.Helper()
@@ -26,10 +26,7 @@ func read(t *testing.T, name string) *fixture.Table {
 }
 
 func TestVersion(t *testing.T) {
-	text, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "Cargo.toml")
 	m := regexp.MustCompile(`(?m)^version = "([^"]+)"`).FindSubmatch(text)
 	if len(m) < 2 || string(m[1]) != Version {
 		t.Fatalf("Version %q, Cargo.toml %q", Version, m)

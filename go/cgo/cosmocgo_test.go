@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package cosmocgo
 
@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	cosmo "github.com/ricemath/ricemath-cosmo-rust/go"
-	"github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture"
+	cosmo "ricemath.com/cosmo"
+	"ricemath.com/cosmo/internal/fixture"
 )
 
 var functions = map[string]struct {
@@ -72,7 +72,7 @@ func check(t testing.TB, ok bool, context ...any) {
 // rows centralizes fixture parsing for model construction and both replay tables.
 func rows(t testing.TB, name string, visit func(func(string) string, func(string) float64)) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + name + ".tsv")
+	table, err := fixture.Read("../testdata/fixtures/" + name + ".tsv")
 	check(t, err == nil, err)
 	for _, row := range table.Rows {
 		text := func(key string) string { return row[table.Col(key)] }
@@ -177,7 +177,7 @@ func TestConcurrentDetails(t *testing.T) {
 // then every function the cgo surface exports meets k*eps*scale of route O and route X.
 func TestFreshReplay(t *testing.T) {
 	ms := models(t)
-	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.ReadFS(repoDir(t, "tests/sverif/generated"), "fresh_points.tsv")
 	check(t, err == nil, err)
 	count := 0
 	for _, row := range table.Rows {

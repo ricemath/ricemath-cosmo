@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-cosmo-rust/go
+module ricemath.com/cosmo
 
 go 1.24
