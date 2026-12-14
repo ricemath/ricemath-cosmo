@@ -5,3 +5,4 @@ Found seven required fixture files and additional old imports in README examples
 Updated imports, cgo tags, fixture copies and repository helpers. The initial regression run overlapped edits and failed at compilation; the focused clean run is now in progress.
 Fixed shell quoting in temporary-module cleanup. Focused tests and Go linters are running; full gate has started.
 Pure Go tests pass with required repository checks and the module name is correct. Restarted full gate after syntax fix, with writable tool caches inside target/.
+Added tests for missing repository files/folders and the gate fixture comparison, including both diagnostic paths. Replaced self-execution after gosec flagged its variable command path.

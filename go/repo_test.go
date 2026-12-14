@@ -33,7 +33,7 @@ func TestRepoMissingPaths(t *testing.T) {
 	}
 	for _, kind := range []string{"file", "folder"} {
 		for _, required := range []string{"", "1"} {
-			cmd := exec.Command(os.Args[0], "-test.run=^TestRepoMissingPaths$", "-test.v")
+			cmd := exec.Command("go", "test", "-run=^TestRepoMissingPaths$", "-v", ".")
 			cmd.Env = append(os.Environ(), "RICEMATH_TEST_REPO_CHILD="+kind, "RICEMATH_REPO_TESTS="+required)
 			out, err := cmd.CombinedOutput()
 			if !strings.Contains(string(out), "absent-repository-check/"+kind) {
