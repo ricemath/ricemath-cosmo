@@ -5,13 +5,19 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::Cosmo ();
+use File::Spec            ();
+use FindBin               ();
+
+# Given no installed C library, when a standalone tester runs, then skip native checks.
+my $library = eval { Math::RiceMath::Cosmo::FFI::library_path() };
+plan( skip_all => "native C library required: $@" ) if !defined $library;
 
 # Given no library at the override, when loading, then report both lookup places.
 {
     local $ENV{RICEMATH_COSMO_LIB} = '/missing/ricemath-cosmo.so';
     my $e = dies { Math::RiceMath::Cosmo::FFI::library() };
     isa_ok( $e, ['Math::RiceMath::Cosmo::Error::LibraryNotFound'] );
-    like( "$e", qr{RICEMATH_COSMO_LIB.*missing.*default.*target/release}x, 'lookup places' );
+    like( "$e", qr{RICEMATH_COSMO_LIB.*missing.*ricemath-cosmo/releases}x, 'lookup places' );
 }
 
 # Given two models, when each precision runs, then match bits captured from one
@@ -95,7 +101,9 @@ is( Math::RiceMath::Cosmo::model_f32( { h0 => 70, om0 => 1 } )->{om0}, 1, 'f32 r
 my $held = dies { Math::RiceMath::Cosmo::omega_matter( { h0 => -1 }, 0 ) };
 Math::RiceMath::Cosmo::omega_matter( { h0 => 70, om0 => 1 }, 0 );
 is( [ $held->position, $held->field ], [ 0, 'h0' ], 'model alias and per-call error lifetime' );
-open my $pod, '<', 'perl/lib/Math/RiceMath/Cosmo.pm' or croak "POD: $!";
+my $pod_path
+    = File::Spec->catfile( $FindBin::Bin, File::Spec->updir, qw(lib Math RiceMath Cosmo.pm) );
+open my $pod, '<', $pod_path or croak "POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text =~ s/.*__END__//sx;
 close $pod;

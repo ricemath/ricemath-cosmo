@@ -9,7 +9,8 @@ use File::Temp qw(tempdir);
 use FindBin    ();
 
 my $root = File::Spec->catdir( $FindBin::Bin, File::Spec->updir, File::Spec->updir );
-my $lib  = File::Spec->catdir( $root,         'perl',            'lib' );
+plan( skip_all => 'repository checkout required' ) if !-e File::Spec->catfile( $root, '.git' );
+my $lib  = File::Spec->catdir( $root, 'perl', 'lib' );
 my $path = File::Spec->catfile( $root, 'docs', 'perl.md' );
 
 open my $fh, '<', $path or croak "$path: $!";
