@@ -4047,3 +4047,141 @@ MATLAB steps seconds: 22
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
 Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then registrations match every callable id
+ok 1 - Given JSDoc, when checked, then registrations match every callable id
+  ---
+  duration_ms: 91.013618
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then first difference names its function without writing
+ok 2 - Given changed param text, when checked, then first difference names its function without writing
+  ---
+  duration_ms: 82.933671
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, when generated, then the function is named
+ok 3 - Given missing descriptions, when generated, then the function is named
+  ---
+  duration_ms: 138.649957
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail
+ok 4 - Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail
+  ---
+  duration_ms: 301.476206
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then the repository layout and every browser resource exist
+ok 5 - Given tsc, when built, then the repository layout and every browser resource exist
+  ---
+  duration_ms: 1727.168632
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 2.970668
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper bit for bit
+ok 7 - functions equal the wrapper bit for bit
+  ---
+  duration_ms: 18.831915
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 1.696405
+  type: 'test'
+  ...
+# Subtest: error kinds reach the configured Excel error factory
+ok 9 - error kinds reach the configured Excel error factory
+  ---
+  duration_ms: 1.185684
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output equals the document
+ok 10 - Given the head, when the example runs, then its output equals the document
+  ---
+  duration_ms: 210.2931
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that document line
+ok 11 - Given a changed output line, when compared, then the failure names that document line
+  ---
+  duration_ms: 216.916554
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then its source, sections and every function ID are present
+ok 12 - Given the document, when checked, then its source, sections and every function ID are present
+  ---
+  duration_ms: 2.425929
+  type: 'test'
+  ...
+# Subtest: Given README, when read, then the language bindings contain exactly one Excel link
+ok 13 - Given README, when read, then the language bindings contain exactly one Excel link
+  ---
+  duration_ms: 2.034032
+  type: 'test'
+  ...
+# Subtest: Given part 3 functions, when called with two valid inputs, then wrapper bits match
+ok 14 - Given part 3 functions, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 24.30309
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel errors name the input
+ok 15 - Given invalid inputs in each module, when called, then Excel errors name the input
+  ---
+  duration_ms: 4.08485
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the wrapper member
+ok 16 - Given a missing custom function, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 34.248796
+  type: 'test'
+  ...
+# Excel replay: 8960 f64 rows with equal bits or mapped errors
+# Subtest: Given native results, every bound function returns equal bits or an Excel error
+ok 17 - Given native results, every bound function returns equal bits or an Excel error
+  ---
+  duration_ms: 744.995785
+  type: 'test'
+  ...
+# Subtest: Given optional model codes, reject invalid enums and read ranges row by row
+ok 18 - Given optional model codes, reject invalid enums and read ranges row by row
+  ---
+  duration_ms: 1.362903
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2572.591624
+
+== Excel: add-in build
+Excel steps seconds: 16
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work)
+   Compiling ricemath-cosmo-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.76s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-124807-cf2f45f3e2424c96b2d10c9c696ecf9a/demand-48837ec9d289462d8e090a949b902bca-20261214-032935/work/excel-xll/src/xll.c.
