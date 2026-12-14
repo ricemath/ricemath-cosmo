@@ -48,7 +48,9 @@ end
 %! % Every example block on the page runs and prints the text block that follows it.
 %! root = fullfile(fileparts(which('run_tests')), '..', '..');
 %! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
-%! pairs = regexp(doc, ['<!-- example -->\n```octave\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```'], 'tokens');
+%! pat = ['<!-- example -->\n```octave\n([\s\S]*?)```\n\n', ...
+%!        '```text\n([\s\S]*?)```'];
+%! pairs = regexp(doc, pat, 'tokens');
 %! assert(numel(pairs) >= 36, 'too few example blocks: %d', numel(pairs));
 %! for k = 1:numel(pairs)
 %!   actual = evalc(pairs{k}{1});
