@@ -20,3 +20,5 @@ The gate rerun with a writable cache is still progressing; its current output wa
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
+The gate rerun completed with exit code 1; checking the final result before handoff.
+The rerun passed the corrected package test (1/1), all MATLAB replay tests, and Excel checks. Wine then failed to create its server directory under read-only /run/user/1000; I will give the full gate a writable private XDG_RUNTIME_DIR as well.
