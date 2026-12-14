@@ -17,3 +17,4 @@ RISC-V numerical tests have passed so far. No new code changes are needed; conti
 Full gate passed RISC-V, C and WebAssembly checks and reached Go build, lint, race and standalone steps.
 Go lint, race tests and benchmark smoke tests passed, including tagged cgo wrappers. Gate continues with Go cross builds and the archived module step.
 Go cross builds and the HEAD archive standalone step passed; tidy printed no changes. Full gate is building and testing the existing Python wheel next. Diff whitespace check passed.
+All Go acceptance checks are green. The gate is completing existing Python native and remaining binding checks; no further implementation changes are pending.
