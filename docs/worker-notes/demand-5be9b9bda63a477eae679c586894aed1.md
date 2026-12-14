@@ -13,3 +13,4 @@ Full gate finished with exit code 1; final output checked.
 The first full gate stopped at Go staticcheck because its default cache directory is read-only, after Rust, C, and WebAssembly passed. I am rerunning with XDG_CACHE_HOME in target/ so caches are writable, without changing the gate.
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
 The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
+The gate rerun with a writable cache is still progressing; its current output was checked, and no code changes were made.
