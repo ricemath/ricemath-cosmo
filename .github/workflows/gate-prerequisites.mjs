@@ -389,7 +389,10 @@ function auditSetup(source) {
     'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
   };
   const requiredTools = gateSource.match(/for tool in ([\s\S]*?); do/)[1].replaceAll('\\', '').split(/\s+/).filter(Boolean);
-  requiredTools.push('riscv64-linux-gnu-gcc', 'qemu-riscv64', 'eslint', 'prettier');
+  requiredTools.push(
+    ...[...gateSource.matchAll(/LINKER=([\w-]+)|command -v ([\w-]+)|require_js_tool ([\w-]+)/g)]
+      .map((m) => m[1] ?? m[2] ?? m[3]).filter((tool) => !tool.endsWith('-static')),
+  );
   for (const tool of requiredTools) {
     if (image.has(tool)) continue;
     if (packages[tool]) assert.ok(apt.includes(packages[tool]), `setup misses tool ${tool} (${packages[tool]})`);
@@ -420,13 +423,16 @@ test('setup covers gate prerequisites with fixed versions', () => auditSetup(set
 
 // Given a removed provider, when the audit runs, then it fails and names the prerequisite.
 for (const name of ['riscv64gc-unknown-linux-gnu', 'gcc-riscv64-linux-gnu', 'qemu-user',
-  'python3-venv', 'ruff==0.17.6', 'cargo fetch --locked\n']) {
+  'python3-venv', 'ruff==0.17.6', 'cargo fetch --locked\n', 'typescript-eslint@8.74.0',
+  'mvdan.cc/gofumpt@v0.8.0', 'python/pyo3/Cargo.toml']) {
   test(`setup audit detects removed ${name.trim()}`, () => {
     assert.ok(setupSource.includes(name), `setup must contain ${name}`);
     const expected = name === 'gcc-riscv64-linux-gnu' ? 'riscv64-linux-gnu-gcc'
       : name === 'qemu-user' ? 'qemu-aarch64'
       : name.startsWith('ruff') ? 'ruff'
-      : name.startsWith('cargo') ? 'Cargo.toml' : name;
+      : name.startsWith('cargo') ? 'Cargo.toml'
+      : name.startsWith('typescript-eslint') ? 'typescript-eslint'
+      : name.startsWith('mvdan') ? 'gofumpt' : name;
     assert.throws(() => auditSetup(setupSource.replace(name, '')), (error) =>
       error.message.includes('setup misses') && error.message.includes(expected));
   });
