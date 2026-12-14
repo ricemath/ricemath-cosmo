@@ -3,6 +3,9 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { load } from "../../wasm/js/cosmo.js";
+import { setEngine } from "../src/engine.ts";
+import * as functions from "../src/functions.ts";
 
 const document = new URL("../../docs/excel.md", import.meta.url);
 const example = new URL("../examples/example.ts", import.meta.url);
@@ -66,17 +69,19 @@ await test("Given the document, when checked, then its source, sections and ever
   const source = /```ts\n([\s\S]*?)```/u.exec(text)?.[1];
   assert.equal(source, readFileSync(example, "utf8"), "example source differs");
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(text.includes(`## ${section}\n`), `missing section ${section}`);
   }
-  assert.match(text, /owner steps/u);
+  assert.match(text, /sideload/u);
   assert.ok(!text.includes("TODO"));
   const metadata = JSON.parse(
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
@@ -86,6 +91,37 @@ await test("Given the document, when checked, then its source, sections and ever
   for (const { id } of metadata.functions) {
     assert.ok(text.includes(`| \`COSMO.${id}\` |`), `missing function ${id}`);
   }
+});
+
+await test("Given each formula line of the document, when replayed through the add-in code, then its shown value equals the replay", async (): Promise<void> => {
+  const path = process.env.RICEMATH_COSMO_WASM;
+  assert.ok(path, "RICEMATH_COSMO_WASM is not set");
+  setEngine(await load(readFileSync(path)));
+  const cells = [70, 0.3, 0.7, 2.725, 3.046];
+  const table = functions as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const shown = (v: unknown): string =>
+    typeof v === "boolean" ? (v ? "TRUE" : "FALSE") : String(Number((v as number).toPrecision(12)));
+  let count = 0;
+  for (const line of readDocument().split("\n")) {
+    const m = /^=COSMO\.(\w+)\(A1:([A-Z])1((?:,[^,)]+)*)\) \| (.*)$/u.exec(line);
+    if (!m) continue;
+    const [, id = "", col = "", rest = "", want = ""] = m;
+    const range = [cells.slice(0, col.charCodeAt(0) - 64)];
+    const args = rest === "" ? [] : rest.slice(1).split(",").map(Number);
+    const fn = table[id.toLowerCase()];
+    assert.ok(fn, `unknown function ${id}`);
+    let got: string;
+    try {
+      const v = fn(range, ...args);
+      got = Array.isArray(v) ? (v[0] as unknown[]).map(shown).join(", ") : shown(v);
+    } catch (error) {
+      assert.ok(error instanceof Error);
+      got = error.message;
+    }
+    assert.equal(got, want, line);
+    count += 1;
+  }
+  assert.ok(count >= 36, "too few formula lines");
 });
 
 await test("Given README, when read, then the language bindings contain exactly one Excel link", (): void => {
