@@ -1,0 +1,1 @@
+Plan: generate go/README.md and docs/perl.md from docs/pages/functions.md with a scratch script; examples run through real code; add extraction tests (go/pages_test.go, perl/t/22-pages.t). Old docs/go.md facts go to Technical notes.
