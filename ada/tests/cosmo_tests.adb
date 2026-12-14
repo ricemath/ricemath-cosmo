@@ -3,8 +3,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Cosmo;
 with Ricemath_Cosmo.Constants_64;
-with Ricemath_Cosmo.Float_Types;
-with Ricemath_Cosmo.Long_Float_Types;
+with Ricemath_Cosmo.Instances;
 
 package body Cosmo_Tests is
    use AUnit.Assertions;
@@ -97,7 +96,7 @@ package body Cosmo_Tests is
 
    procedure Test_Constants_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Ricemath_Cosmo.Float_Types;
+      use Ricemath_Cosmo.Instances.Float_Types;
    begin
       Check_Constants (True);
       Assert (Table_Value (1) = C (Ricemath_Cosmo.Constants_64.Table (1).Value),
@@ -106,7 +105,7 @@ package body Cosmo_Tests is
 
    procedure Test_Constants_Long (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Ricemath_Cosmo.Long_Float_Types;
+      use Ricemath_Cosmo.Instances.Long_Float_Types;
    begin
       Check_Constants (False);
       Assert (Table_Value (1) = C (Ricemath_Cosmo.Constants_64.Table (1).Value),
