@@ -4,6 +4,7 @@ package fixture
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -24,6 +25,19 @@ func Read(path string) (*Table, error) {
 	if err != nil {
 		return nil, err
 	}
+	return parse(path, text)
+}
+
+// ReadFS reads a reference file from the supplied filesystem.
+func ReadFS(root fs.FS, path string) (*Table, error) {
+	text, err := fs.ReadFile(root, path)
+	if err != nil {
+		return nil, err
+	}
+	return parse(path, text)
+}
+
+func parse(path string, text []byte) (*Table, error) {
 	var t Table
 	lines := strings.Split(strings.TrimSuffix(string(text), "\n"), "\n")
 	for n, line := range lines {

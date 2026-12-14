@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture"
+	"ricemath.com/cosmo/internal/fixture"
 )
 
-const fixtures = "../tests/fixtures/"
+const fixtures = "testdata/fixtures/"
 
 func read(t *testing.T, name string) *fixture.Table {
 	t.Helper()
@@ -26,10 +26,7 @@ func read(t *testing.T, name string) *fixture.Table {
 }
 
 func TestVersion(t *testing.T) {
-	text, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repoFile(t, "Cargo.toml")
 	m := regexp.MustCompile(`(?m)^version = "([^"]+)"`).FindSubmatch(text)
 	if len(m) < 2 || string(m[1]) != Version {
 		t.Fatalf("Version %q, Cargo.toml %q", Version, m)
@@ -161,5 +158,16 @@ func TestFixtureFloat(t *testing.T) {
 	}
 	if _, ok, err := fixture.Float("x"); ok || err == nil {
 		t.Errorf(`Float("x") = %v, %v`, ok, err)
+	}
+}
+
+// Given the module, when its declaration is read, then it uses the public import path.
+func TestModulePath(t *testing.T) {
+	text, err := os.ReadFile("go.mod")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(text), "module ricemath.com/cosmo\n") {
+		t.Fatalf("unexpected module declaration: %s", text)
 	}
 }
