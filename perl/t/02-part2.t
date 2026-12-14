@@ -11,7 +11,7 @@ use Math::RiceMath::Cosmo ();
     local $ENV{RICEMATH_COSMO_LIB} = '/missing/ricemath-cosmo.so';
     my $e = dies { Math::RiceMath::Cosmo::FFI::library() };
     isa_ok( $e, ['Math::RiceMath::Cosmo::Error::LibraryNotFound'] );
-    like( "$e", qr{RICEMATH_COSMO_LIB.*missing.*default.*target/release}x, 'lookup places' );
+    like( "$e", qr{RICEMATH_COSMO_LIB.*missing.*ricemath-cosmo/releases}x, 'lookup places' );
 }
 
 # Given two models, when each precision runs, then match bits captured from one
