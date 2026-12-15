@@ -15,6 +15,7 @@ with Hubble_Inverse_Tests;
 with Time_Scale_Tests;
 with Transverse_Tests;
 with Volume_Tests;
+with Doc_Tests;
 
 procedure Run_Tests is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
@@ -264,9 +265,15 @@ procedure Run_Tests is
    begin
       Volume_Tests;
    end Test_Volume;
+   procedure Test_Doc (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests;
+   end Test_Doc;
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Doc'Unrestricted_Access, "docs/ada.md equals example and functions");
       Register_Routine (T, Test_Volume'Unrestricted_Access, "volume replay");
       Register_Routine (T, Test_Transverse'Unrestricted_Access, "transverse replay");
       Register_Routine (T, Test_Time_Scale'Unrestricted_Access, "time and scale replay");

@@ -21,7 +21,7 @@ procedure Volume_Tests is
         Read ("../tests/fixtures/values" & Suffix & ".tsv");
       Eps    : constant Real := Real'Model_Epsilon;
       --  Float math functions come from Ada (owner decision D68): a stated slack of 2.
-      Slack  : constant Long_Float := (if Real.Digits < 10 then 2.0 else 1.0);
+      Slack  : constant Long_Float := (if Real'Digits < 10 then 2.0 else 1.0);
       Rows   : array (1 .. 2) of Natural := [0, 0];
       type Reals is array (Positive range <>) of Real;
       function Num (Tab : Table; I : Positive; F : String) return Long_Float is
