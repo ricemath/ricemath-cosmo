@@ -19,3 +19,4 @@ The full gate passed the Rust cross-platform, C, and wasm checks, then exited in
 - 2026-12-15T09:42:03Z launcher: no commit for 60 s; 1092 s elapsed. Files changed so far: ada/src/ricemath_cosmo-hubble.adb, ada/src/ricemath_cosmo-hubble.ads, ada/src/ricemath_cosmo-inverse.adb, ada/src/ricemath_cosmo-inverse.ads, ada/tests/hubble_inverse_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ee7d1d9d09ea468994edc4acaa75b659.md.
 The gate rerun continues with writable temporary caches. Current checks: == gate prerequisite regression tests.
 The gate rerun continues with writable temporary caches. Current checks: == SIMD: aarch64 batch tests under qemu-user.
+The gate rerun continues with writable temporary caches. Current checks: == riscv64gc: crate tests under qemu-user, release build.
