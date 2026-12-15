@@ -4054,3 +4054,77 @@ ok 5 - every link starts with https:// or is a link inside the page, and no line
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/cosmo	9.779s
+ok  	ricemath.com/cosmo/cgo	4.826s
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+PASS
+ok  	ricemath.com/cosmo	0.007s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/cosmo/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkLuminosityDistanceGo-88     	       1	      7890 ns/op
+BenchmarkLuminosityDistanceCgo-88    	       1	     43468 ns/op
+BenchmarkAgeGo-88                    	       1	      7849 ns/op
+BenchmarkAgeCgo-88                   	       1	     17654 ns/op
+PASS
+ok  	ricemath.com/cosmo/cgo	0.013s
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/cosmo	3.637s
+?   	ricemath.com/cosmo/cgo	[no test files]
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (75 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+gprbuild: *** compilation phase failed
+SKIPPED: aunit
+
+== Python: strict ruff lint and format
+All checks passed!
+28 files already formatted
+
+== Python: native reference results and pytest
+........................................................................ [ 35%]
+........................................................................ [ 70%]
+............................................................             [100%]
+204 passed in 5.60s
+
+== Python: wheel build (maturin, pyo3 module inside), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling once_cell v1.21.4
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.10
+   Compiling ricemath-cosmo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
