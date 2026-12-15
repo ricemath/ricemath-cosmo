@@ -3,9 +3,12 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Cosmo;
+with Fixture_Reader;
+with Replay_Rules;
 
 procedure Run_Tests is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
@@ -118,6 +121,76 @@ procedure Run_Tests is
               "table as Long_Float");
    end Test_Constants_Long;
 
+   --  Rows of the Go reader: lines that are not comments, less the column line.
+   function Go_Rows (Path : String) return Natural is
+      F : Ada.Text_IO.File_Type;
+      N : Natural := 0;
+   begin
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            L : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if L'Length = 0 or else L (L'First) /= '#' then
+               N := N + 1;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      return N - 1;
+   end Go_Rows;
+
+   procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      type Name_List is array (1 .. 7) of String (1 .. 15);
+      Names : constant Name_List :=
+        ["constants.tsv  ", "inverse.tsv    ", "inverse_f32.tsv", "models.tsv     ",
+         "models_f32.tsv ", "values.tsv     ", "values_f32.tsv "];
+   begin
+      for Raw of Names loop
+         declare
+            N : constant String := Ada.Strings.Fixed.Trim (Raw, Ada.Strings.Both);
+            Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("../tests/fixtures/" & N);
+         begin
+            Assert (Natural (Tab.Rows.Length) = Go_Rows ("../go/testdata/fixtures/" & N),
+                    "row count of " & N);
+         end;
+      end loop;
+   end Test_Fixture_Rows;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab_Char : constant Character := Character'Val (9);
+      Tab_Rows : Fixture_Reader.Table;
+   begin
+      Tab_Rows := Fixture_Reader.Parse ("x", "# c" & ASCII.LF & "a" & Tab_Char & "b" & ASCII.LF
+                                   & "1" & Tab_Char & "2" & ASCII.LF & "3" & ASCII.LF);
+      Assert (Tab_Rows.Rows.Is_Empty, "no error");
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Assert (Ada.Exceptions.Exception_Message (E) = "x: line 4: bad row ""3""",
+                 Ada.Exceptions.Exception_Message (E));
+   end Test_Bad_Row;
+
+   procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      V : Long_Float;
+      P : Boolean;
+   begin
+      Fixture_Reader.Number ("nan", V, P);
+      Assert (P and then V /= V, "nan");
+      Fixture_Reader.Number ("-inf", V, P);
+      Assert (P and then V < Long_Float'First, "-inf");
+      Fixture_Reader.Number ("-", V, P);
+      Assert (not P, "empty field");
+      Fixture_Reader.Number ("1.5e-3", V, P);
+      Assert (V = 1.5e-3, "decimal");
+      Assert (Replay_Rules.Same_Bits (Long_Float'Copy_Sign (0.0, -1.0), -0.0), "-0");
+      Assert (not Replay_Rules.Same_Bits (0.0, -0.0), "0 and -0 differ");
+      Assert (Replay_Rules.Close (1.0, 1.0 + 1.0e-12, 1.0, 1.0e-12, 2.0), "close");
+      Assert (not Replay_Rules.Close (1.0, 1.1, 1.0, 1.0e-12, 2.0), "far");
+   end Test_Numbers;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -125,6 +198,9 @@ procedure Run_Tests is
       Register_Routine (T, Test_Error_Text'Unrestricted_Access, "error texts equal Rust Display");
       Register_Routine (T, Test_Constants_Float'Unrestricted_Access, "constants, Float");
       Register_Routine (T, Test_Constants_Long'Unrestricted_Access, "constants, Long_Float");
+      Register_Routine (T, Test_Fixture_Rows'Unrestricted_Access, "fixture row counts equal Go");
+      Register_Routine (T, Test_Bad_Row'Unrestricted_Access, "bad row names the line");
+      Register_Routine (T, Test_Numbers'Unrestricted_Access, "number fields and replay rules");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is

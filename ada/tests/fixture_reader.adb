@@ -5,7 +5,9 @@ with Ada.Unchecked_Conversion;
 
 package body Fixture_Reader is
 
+   pragma Validity_Checks (Off);
    use Ada.Strings.Unbounded;
+   use type Ada.Containers.Count_Type;
 
    function Split (Line : String) return Field_Vectors.Vector is
       R     : Field_Vectors.Vector;
