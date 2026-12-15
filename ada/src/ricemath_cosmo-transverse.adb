@@ -40,7 +40,7 @@ is
    function Angular_Diameter_Distance_Between
      (C : Cosmology; Z1, Z2 : Real) return Result
    is
-      X : constant Result := Chi_Between (C, Z1, Z2);
+      X       : constant Result := Chi_Between (C, Z1, Z2);
       U, T, S : Real;
    begin
       if not X.Ok then
@@ -64,8 +64,8 @@ is
       end if;
       return Value (Hubble_Distance (C) * X.Value * S / (1.0 + Z2));
    end Angular_Diameter_Distance_Between;
-   function Horizon (C : Cosmology; Z, Ob0 : Real; Sound : Boolean)
-      return Result
+   function Horizon
+     (C : Cosmology; Z, Ob0 : Real; Sound : Boolean) return Result
    is
       R0 : constant Real :=
         (if Sound then 3.0 * Ob0 / (4.0 * Ogamma0 (C)) else 0.0);
@@ -80,8 +80,7 @@ is
          end if;
          return 2.0 * S / Sqrt (P);
       end F;
-      I : constant Result :=
-        Integrate (F'Access, 0.0, 1.0 / Sqrt (1.0 + Z));
+      I  : constant Result := Integrate (F'Access, 0.0, 1.0 / Sqrt (1.0 + Z));
    begin
       return (if I.Ok then Value (Hubble_Distance (C) * I.Value) else I);
    end Horizon;
@@ -95,7 +94,8 @@ is
    begin
       if E.Kind /= Ok then
          return (False, E);
-      elsif Ogamma0 (C) + Onu0 (C) = 0.0 and then Om0 (C) = 0.0
+      elsif Ogamma0 (C) + Onu0 (C) = 0.0
+        and then Om0 (C) = 0.0
         and then (Ode0 (C) = 0.0 or else 1.0 - 3.0 * W >= 2.0)
       then
          return
@@ -112,13 +112,11 @@ is
       if E1.Kind /= Ok then
          return (False, E1);
       elsif Ob0 > Om0 (C) then
-         return
-           (False, Invalid_Input_Error ("ob0", "must not exceed om0"));
+         return (False, Invalid_Input_Error ("ob0", "must not exceed om0"));
       elsif E2.Kind /= Ok then
          return (False, E2);
       elsif Ogamma0 (C) = 0.0 then
-         return
-           (False, No_Value_Error ("the sound horizon requires photons"));
+         return (False, No_Value_Error ("the sound horizon requires photons"));
       end if;
       return Horizon (C, Z, Ob0, True);
    end Sound_Horizon;
