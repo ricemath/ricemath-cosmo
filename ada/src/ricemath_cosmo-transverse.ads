@@ -25,6 +25,6 @@ is
    --  Invalid_Input names z; No_Value if the integral has no finite value.
    function Particle_Horizon (C : Cosmology; Z : Real) return Result;
    --  Like Particle_Horizon with sound speed c/sqrt(3(1+R)), R=3*ob0*a/(4*og).
-   --  Invalid_Input names ob0 (also above om0), then z; No_Value without photons.
+   --  Invalid_Input names ob0 (or above om0), then z; No_Value if no photons.
    function Sound_Horizon (C : Cosmology; Ob0, Z : Real) return Result;
 end Ricemath_Cosmo.Transverse;

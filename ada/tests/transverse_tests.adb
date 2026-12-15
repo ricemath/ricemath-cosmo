@@ -54,7 +54,7 @@ procedure Transverse_Tests is
       --  Given a cosmology with a bounce, the between functions name z1 then z2 and accept empty intervals.
       procedure Order_Tests is
          C : constant Cosmology := Create (70.0, 0.1, 2.0, (Kind => Lambda), Radiation_None, False).Value;
-         Inf : constant Real := Real'Last * 2.0;
+         Inf : constant Real := -Ln (0.0);
          Zs : constant array (1 .. 5, 1 .. 2) of Real := [[Inf, 0.0], [-Inf, 1.0], [Sqrt (-1.0), -1.0], [1.0, -1.0], [1.0, -Inf]];
          Names : constant array (1 .. 5) of Character := "11122";
          type Reals is array (Positive range <>) of Real;
