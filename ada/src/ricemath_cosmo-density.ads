@@ -1,10 +1,12 @@
 with Ricemath_Cosmo.Model;
+
 generic
    with package M is new Ricemath_Cosmo.Model (<>);
 package Ricemath_Cosmo.Density with
-   SPARK_Mode => Off --  Floating point density formulas.
+    SPARK_Mode => Off --  Floating point density formulas.
 is
-   use M; use M.Types;
+   use M;
+   use M.Types;
    --  Dimensionless Om = Om0*a/P; invalid z or nonpositive P gives an error.
    function Omega_Matter (C : Cosmology; Z : Real) return Result;
    --  Dimensionless Ode = Ode0*d(a)/P; same errors as Omega_Matter.

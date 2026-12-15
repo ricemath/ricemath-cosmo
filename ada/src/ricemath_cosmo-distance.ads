@@ -1,10 +1,12 @@
 with Ricemath_Cosmo.Model;
+
 generic
    with package M is new Ricemath_Cosmo.Model (<>);
 package Ricemath_Cosmo.Distance with
-   SPARK_Mode => Off --  Floating point distance integrals.
+    SPARK_Mode => Off --  Floating point distance integrals.
 is
-   use M; use M.Types;
+   use M;
+   use M.Types;
    --  D_C = (c/H0)*integral dz/E(z), in Mpc.
    --  Invalid z gives Invalid_Input; nonpositive expansion gives No_Value;
    --  quadrature limits give No_Convergence; nonfinite results give No_Value.
