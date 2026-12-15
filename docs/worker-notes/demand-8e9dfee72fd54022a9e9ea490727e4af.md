@@ -1,0 +1,2 @@
+- Plan: fix the 3 perlcritic findings in perl/lib/Math/RiceMath/Cosmo.pm (lines 49, 50, 54), add cpan.yml, docs, and 00-dist.t checks; run gate.
+- Files examined: tools/gate.sh, perl/lib/Math/RiceMath/Cosmo.pm, perl/t/00-dist.t, docs/perl.md.
