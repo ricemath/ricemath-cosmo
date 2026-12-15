@@ -117,15 +117,19 @@ Matter density fraction today. It must be finite and not negative.
 
 C<ode0>:
 
-Dark energy density fraction today for a curved model. Flat models derive it.
+Dark energy density fraction today for a curved model.
+It must be finite and not negative.
+Flat models derive it as C<1 - om0 - or0>.
+For a flat model, C<om0 + or0> must be at most 1.
 
 C<t_cmb0>:
 
-CMB temperature in K. Zero means no photons.
+CMB temperature in K. It must be finite and not negative.
+Zero means no photons.
 
 C<n_eff>:
 
-Effective massless neutrino count.
+Effective massless neutrino count. It must be finite and not negative.
 
 C<kind>:
 
@@ -138,10 +142,12 @@ C<dark_energy>:
 C<w0>:
 
 Constant w for code 1, or w0 for code 2.
+It must be finite when the selected model uses it.
 
 C<wa>:
 
 Change in equation of state for code 2.
+It must be finite when the selected model uses it.
 
 For example, C<< { h0 => 70, om0 => 0.3 } >> is a flat Lambda model without radiation.
 
@@ -180,6 +186,8 @@ All functions can throw L<Math::RiceMath::Cosmo::Error::LibraryNotFound|/ERRORS>
 when the native library is missing.
 Invalid model fields throw C<Math::RiceMath::Cosmo::Error::InvalidInput>.
 The per-function errors below describe additional failures.
+Inverse functions search only through redshift C<1e12>.
+A valid target must also be in the range reached by the selected model.
 
 The examples in this section use C<< my $c = { h0 => 70, om0 => 0.3 }; >>.
 
@@ -767,7 +775,7 @@ Inputs:
 
 C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite and above 0 for a defined modulus.
 
 Returns: The distance modulus in magnitudes.
 
@@ -817,7 +825,7 @@ C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
-Returns: A number with no unit. It is 1 at redshift 0 and grows with C<< z >>.
+Returns: A number with no unit. It is 1 at redshift 0.
 
 C<< e_function_f32 >> takes the same arguments. It rounds inputs and result to single precision.
 
@@ -1599,7 +1607,7 @@ Inputs:
 
 C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-C<< $value >>. Type: number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite, above 0 and at most C<< $c->{om0} >>.
+C<< $value >>. Type: number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite and above 0.
 
 Returns: The redshift, no unit.
 
@@ -1609,7 +1617,7 @@ Errors:
 
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is not above 0. Give a value in the range.
 
-C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is above the age at redshift 0, or below the age at the search limit. Choose a target inside the range of the model.
 
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
 
@@ -1849,9 +1857,11 @@ C<< sound_horizon_f32 >> takes the same arguments. It rounds inputs and result t
 
 Errors:
 
-C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+C<< $ob0 >> must be above 0 and at most C<< $c->{om0} >>.
 
-C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must have light (C<< t_cmb0 >> above 0) and C<< $ob0 >> must be valid.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here.
+The model must have photons (C<< t_cmb0 >> above 0).
 
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
