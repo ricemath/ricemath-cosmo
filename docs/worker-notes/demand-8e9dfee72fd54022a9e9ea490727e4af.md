@@ -7,3 +7,4 @@
 - 2026-12-15T00:23:01Z launcher: no commit for 60 s; 338 s elapsed. Files changed so far: docs/worker-notes/demand-8e9dfee72fd54022a9e9ea490727e4af.md.
 - 2026-12-15T00:24:03Z launcher: no commit for 60 s; 400 s elapsed. Files changed so far: docs/worker-notes/demand-8e9dfee72fd54022a9e9ea490727e4af.md.
 - 2026-12-15T00:25:05Z launcher: no commit for 61 s; 462 s elapsed. Files changed so far: docs/worker-notes/demand-8e9dfee72fd54022a9e9ea490727e4af.md.
+- Fixed 00-dist.t: repo-only cpan.yml checks now skip without .git (tarball failed). perltidy applied.

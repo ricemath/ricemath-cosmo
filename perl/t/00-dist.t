@@ -37,64 +37,66 @@ is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in
 is( [ grep { !-e File::Spec->catfile( $perl_dir, $_ ) } sort keys %listed ],
     [], 'every MANIFEST line exists' );
 
-# The CPAN publish workflow lives in the repository only.
+# The CPAN publish workflow lives in the repository only. A tarball has no .git, so skip there.
 my $workflow_file = File::Spec->catfile( $root, '.github', 'workflows', 'cpan.yml' );
-ok( -f $workflow_file, 'the CPAN publish workflow exists' );
-if ( !-f $workflow_file ) { done_testing; exit 1 }
-open my $wf, '<', $workflow_file or croak "cpan.yml: $!";
-my $workflow;
-{
-    local $/ = undef;
-    $workflow = <$wf>;
-}
-close $wf;
-like(
-    $workflow,
-    qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/mx,
-    'cpan.yml triggers on v* and perl-v* tags'
-);
-like( $workflow, qr/^\s*workflow_dispatch:/mx, 'cpan.yml has workflow_dispatch' );
-like(
-    $workflow,
-    qr{ cargo\ build\ --locked\ --release\ -p\ ricemath-cosmo-capi }x,
-    'cpan.yml builds ricemath-cosmo-capi'
-);
-like(
-    $workflow,
-    qr{
+SKIP: {
+    skip( 'repository checkout required', 1 ) if !-e File::Spec->catfile( $root, '.git' );
+    ok( -f $workflow_file, 'the CPAN publish workflow exists' );
+    open my $wf, '<', $workflow_file or croak "cpan.yml: $!";
+    my $workflow;
+    {
+        local $/ = undef;
+        $workflow = <$wf>;
+    }
+    close $wf;
+    like(
+        $workflow,
+        qr/^\s*tags:\s*\[\s*'v\*'\s*,\s*'perl-v\*'\s*\]/mx,
+        'cpan.yml triggers on v* and perl-v* tags'
+    );
+    like( $workflow, qr/^\s*workflow_dispatch:/mx, 'cpan.yml has workflow_dispatch' );
+    like(
+        $workflow,
+        qr{ cargo\ build\ --locked\ --release\ -p\ ricemath-cosmo-capi }x,
+        'cpan.yml builds ricemath-cosmo-capi'
+    );
+    like(
+        $workflow,
+        qr{
         fastapi \. metacpan \. org /v1/release/Math-RiceMath-Cosmo-
     }x,
-    'cpan.yml checks MetaCPAN for duplicates'
-);
-like( $workflow, qr{ environment: \s* cpan }mx, 'cpan.yml uses environment cpan' );
+        'cpan.yml checks MetaCPAN for duplicates'
+    );
+    like( $workflow, qr{ environment: \s* cpan }mx, 'cpan.yml uses environment cpan' );
 
-my $publish_job = '';
-my $in_publish  = 0;
-for my $line ( split /\n/x, $workflow ) {
-    if ( $line eq '  publish:' ) {
-        $in_publish = 1;
+    my $publish_job = '';
+    my $in_publish  = 0;
+    for my $line ( split /\n/x, $workflow ) {
+        if ( $line eq '  publish:' ) {
+            $in_publish = 1;
+        }
+        elsif ( $in_publish && $line =~ /^  \w+:/x ) {
+            last;
+        }
+        $publish_job .= "$line\n" if $in_publish;
     }
-    elsif ( $in_publish && $line =~ /^  \w+:/x ) {
-        last;
-    }
-    $publish_job .= "$line\n" if $in_publish;
+    like(
+        $publish_job,
+        qr{ if: \s* github\.event_name \s* == \s* 'push' }x,
+        'publish requires a tag push'
+    );
+    like(
+        $publish_job,
+        qr{ startsWith\( \s* github\.ref, \s* 'refs/tags/v' \s* \) }x,
+        'publish accepts v* tags'
+    );
+    like(
+        $publish_job,
+        qr{ startsWith\( \s* github\.ref, \s* 'refs/tags/perl-v' \s* \) }x,
+        'publish accepts perl-v* tags'
+    );
+    like( $publish_job, qr{ cpan-upload }x, 'tag publish job uploads with cpan-upload' );
 }
-like(
-    $publish_job,
-    qr{ if: \s* github\.event_name \s* == \s* 'push' }x,
-    'publish requires a tag push'
-);
-like(
-    $publish_job,
-    qr{ startsWith\( \s* github\.ref, \s* 'refs/tags/v' \s* \) }x,
-    'publish accepts v* tags'
-);
-like(
-    $publish_job,
-    qr{ startsWith\( \s* github\.ref, \s* 'refs/tags/perl-v' \s* \) }x,
-    'publish accepts perl-v* tags'
-);
-like( $publish_job, qr{ cpan-upload }x, 'tag publish job uploads with cpan-upload' );
 
 require Math::RiceMath::Cosmo;
 require version;
