@@ -10,7 +10,7 @@ procedure Volume_Tests is
    procedure Replay;
    procedure Replay is
       package M is new Ricemath_Cosmo.Model (Real);
-      package V is new Ricemath_Cosmo.Volume (M); use M; use M.Types; use M.Ops;
+      package V is new Ricemath_Cosmo.Volume (M); use M; use M.Types;
       pragma Validity_Checks (Off);
       Models : constant Table := Read ("../tests/fixtures/models" & Suffix & ".tsv");
       Values : constant Table := Read ("../tests/fixtures/values" & Suffix & ".tsv");
