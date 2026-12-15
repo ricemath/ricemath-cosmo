@@ -18,6 +18,12 @@ Or add this line to the `[dependencies]` section of your `Cargo.toml`:
 ricemath-cosmo = "0.1"
 ```
 
+For Perl, run this command. See [docs/perl.md](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) for the C library setup:
+
+```sh
+cpanm Math::RiceMath::Cosmo
+```
+
 - Supported Rust: version 1.85 or later (edition 2024).
 - Supported platforms: all platforms that Rust supports. The crate gives the same bits on every platform, because all transcendental math goes through `libm`.
 - `no_std`: add `default-features = false` to the dependency entry. The core allocates no memory.

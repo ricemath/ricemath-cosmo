@@ -1,0 +1,102 @@
+name: cpan
+
+# Builds and tests the Math::RiceMath::Cosmo CPAN tarball.
+# Upload runs only for a pushed v* or perl-v* tag, in the cpan environment.
+
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-cosmo-capi
+      - name: Install Perl dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the CPAN tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_COSMO_LIB: ${{ github.workspace }}/target/release/libricemath_cosmo_capi.so
+        run: |
+          work="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-Cosmo-*.tar.gz -C "$work"
+          cd "$work"/Math-RiceMath-Cosmo-*/
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-tarball
+          path: perl/Math-RiceMath-Cosmo-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-tarball
+          path: dist
+      - name: Verify the tag matches the tarball version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag_ver="${REF_NAME#perl-}"
+          tag_ver="${tag_ver#v}"
+          file="$(ls dist/Math-RiceMath-Cosmo-*.tar.gz)"
+          tar_ver="$(basename "$file" .tar.gz)"
+          tar_ver="${tar_ver#Math-RiceMath-Cosmo-}"
+          tar_ver="${tar_ver#v}"
+          if [ "$tag_ver" != "$tar_ver" ]; then
+            echo "Tag version $tag_ver does not match tarball version $tar_ver" >&2
+            exit 1
+          fi
+          echo "tar_ver=$tar_ver" >> "$GITHUB_OUTPUT"
+        id: version
+      - name: Check MetaCPAN for an existing release
+        id: metacpan
+        env:
+          TAR_VER: ${{ steps.version.outputs.tar_ver }}
+        run: |
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-Cosmo-${TAR_VER}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = "200" ]; then
+            echo "Release Math-RiceMath-Cosmo-${TAR_VER} already exists on MetaCPAN. Skipping upload."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release not found on MetaCPAN (HTTP $code). Upload continues."
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install CPAN::Uploader
+        if: steps.metacpan.outputs.exists == 'false'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists == 'false'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Cosmo-*.tar.gz
