@@ -4167,3 +4167,131 @@ perl/Makefile.PL source OK
 perl/t/00-dist.t source OK
 perl/t/01-smoke.t source OK
 perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-page-examples.t source OK
+perl/t/22-pod.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ........... ok
+perl/t/01-smoke.t .......... ok
+perl/t/02-part2.t .......... ok
+perl/t/03-part3.t .......... ok
+perl/t/10-replay.t ......... ok
+perl/t/20-docs.t ........... ok
+perl/t/21-dist.t ........... ok
+perl/t/22-page-examples.t .. ok
+perl/t/22-pod.t ............ ok
+All tests successful.
+Files=9, Tests=773,  3 wallclock secs ( 0.12 usr  0.02 sys +  3.18 cusr  0.46 csys =  3.78 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and tests outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Cosmo
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Cosmo-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Cosmo-v0.1.1', 'best');"
+mkdir Math-RiceMath-Cosmo-v0.1.1
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo
+mkdir Math-RiceMath-Cosmo-v0.1.1/t
+mkdir Math-RiceMath-Cosmo-v0.1.1/t/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Cosmo-v0.1.1.tar Math-RiceMath-Cosmo-v0.1.1
+Math-RiceMath-Cosmo-v0.1.1/
+Math-RiceMath-Cosmo-v0.1.1/META.json
+Math-RiceMath-Cosmo-v0.1.1/META.yml
+Math-RiceMath-Cosmo-v0.1.1/examples/
+Math-RiceMath-Cosmo-v0.1.1/examples/example.pl
+Math-RiceMath-Cosmo-v0.1.1/.perltidyrc
+Math-RiceMath-Cosmo-v0.1.1/Changes
+Math-RiceMath-Cosmo-v0.1.1/LICENSE
+Math-RiceMath-Cosmo-v0.1.1/MANIFEST
+Math-RiceMath-Cosmo-v0.1.1/README.md
+Math-RiceMath-Cosmo-v0.1.1/t/
+Math-RiceMath-Cosmo-v0.1.1/t/21-dist.t
+Math-RiceMath-Cosmo-v0.1.1/t/22-pod.t
+Math-RiceMath-Cosmo-v0.1.1/t/02-part2.t
+Math-RiceMath-Cosmo-v0.1.1/t/lib/
+Math-RiceMath-Cosmo-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-Cosmo-v0.1.1/t/22-page-examples.t
+Math-RiceMath-Cosmo-v0.1.1/t/00-dist.t
+Math-RiceMath-Cosmo-v0.1.1/t/03-part3.t
+Math-RiceMath-Cosmo-v0.1.1/t/01-smoke.t
+Math-RiceMath-Cosmo-v0.1.1/t/20-docs.t
+Math-RiceMath-Cosmo-v0.1.1/t/10-replay.t
+Math-RiceMath-Cosmo-v0.1.1/.perlcriticrc
+Math-RiceMath-Cosmo-v0.1.1/Makefile.PL
+Math-RiceMath-Cosmo-v0.1.1/lib/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo.pm
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo/FFI.pm
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo/Error.pm
+rm -rf Math-RiceMath-Cosmo-v0.1.1
+gzip --best Math-RiceMath-Cosmo-v0.1.1.tar
+Created Math-RiceMath-Cosmo-v0.1.1.tar.gz
+rm -rf Math-RiceMath-Cosmo-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Cosmo-v0.1.1', 'best');"
+mkdir Math-RiceMath-Cosmo-v0.1.1
+mkdir Math-RiceMath-Cosmo-v0.1.1/examples
+mkdir Math-RiceMath-Cosmo-v0.1.1/t
+mkdir Math-RiceMath-Cosmo-v0.1.1/t/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo
+Generating META.yml
+Generating META.json
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Cosmo
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Cosmo/Error.pm blib/lib/Math/RiceMath/Cosmo/Error.pm
+cp lib/Math/RiceMath/Cosmo/FFI.pm blib/lib/Math/RiceMath/Cosmo/FFI.pm
+cp lib/Math/RiceMath/Cosmo.pm blib/lib/Math/RiceMath/Cosmo.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ........... ok
+t/01-smoke.t .......... ok
+t/02-part2.t .......... ok
+t/03-part3.t .......... ok
+t/10-replay.t ......... skipped: RICEMATH_COSMO_RESULTS is unset outside a repository checkout
+t/20-docs.t ........... skipped: repository checkout required
+t/21-dist.t ........... skipped: repository checkout required
+t/22-page-examples.t .. skipped: repository checkout required
+t/22-pod.t ............ ok
+All tests successful.
+Files=9, Tests=557,  2 wallclock secs ( 0.10 usr  0.02 sys +  1.57 cusr  0.25 csys =  1.94 CPU)
+Result: PASS
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
