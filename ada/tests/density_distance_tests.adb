@@ -30,21 +30,14 @@ procedure Density_Distance_Tests is
                N := N + 1; Start := K + 1; end if; end loop;
          return 14;
       end Index;
-      function Fname (N : Positive) return String is
-         J : Positive := 1; Start : Positive := 1; begin
-         for I in Names'Range loop
-            if Names (I) = '|' then
-               if J = N then return Names (Start .. I - 1); end if;
-               J := J + 1; Start := I + 1; end if; end loop;
-         raise Program_Error;
-      end Fname; function Num (T : Table; I : Positive; F : String) return Long_Float is
+      function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean; begin
          if Field (T, I, F) in "c" | "z" then return 0.0; end if;
          Number (Field (T, I, F), V, P);
          return V;
       end Num;
-      function Call (F : String; C : Cosmology; Z : Real) return Result is begin
-         case Index (F) is
+      function Call (N : Positive; C : Cosmology; Z : Real) return Result is begin
+         case N is
             when 1 => return D.Omega_Matter (C, Z); when 2 => return D.Omega_Dark_Energy (C, Z); when 3 => return D.Omega_Photon (C, Z); when 4 => return D.Omega_Neutrino (C, Z);
             when 5 => return D.Omega_Curvature (C, Z); when 6 => return D.Critical_Density (C, Z); when 7 => return D.Dark_Energy_Density_Scale (C, Z);
             when 8 => return D.Dark_Energy_W (C, Z); when 9 => return R.Comoving_Distance (C, Z); when 10 => return R.Luminosity_Distance (C, Z);
@@ -95,7 +88,7 @@ procedure Density_Distance_Tests is
                Prev := (Y, Bound, True); end if;
             for K in Cs'Range loop
                if Field (Models, J, "twin") = Field (Models, K, "id") then
-                  declare Twin : constant Result := Call (F, Cs (K).Value, Z); begin
+                  declare Twin : constant Result := Call (Index (F), Cs (K).Value, Z); begin
                      if Twin.Ok then
                         Assert (abs (Y - Long_Float (Twin.Value)) <=
                           Num (Models, J, "twin_band") * Num (V, I, "scale") + 2.0 * Bound, At_Row & " twin"); end if;
@@ -113,7 +106,7 @@ procedure Density_Distance_Tests is
                for J in Cs'Range loop
                   if Field (Models, J, "id") = Field (Values, I, "model") then
                      declare
-                        Got : constant Result := Call (F, Cs (J).Value, Real (Num (Values, I, "z")));
+                        Got : constant Result := Call (Index (F), Cs (J).Value, Real (Num (Values, I, "z")));
                         At_Row : constant String := F & " " & Field (Values, I, "model")
                           & " " & Field (Values, I, "z") & Suffix;
                         Bound : constant Long_Float := Num (Values, I, "k") * Eps * Num (Values, I, "scale"); begin Count := Count + 1;
@@ -129,7 +122,7 @@ procedure Density_Distance_Tests is
                C := Cs (J).Value;
                for N in 1 .. 11 loop
                   for Bad of Bads loop
-                     Got := Call (Fname (N), C, Bad);
+                     Got := Call (N, C, Bad);
                      Assert (not Got.Ok and then Got.Err.Kind = Invalid_Input and then
                        Got.Err.Name_Text (1 .. Got.Err.Name_Last) = "z", "invalid z"); end loop; end loop;
                T := 1.0 + Om0 (C) + Ode0 (C) + Ogamma0 (C) + Onu0 (C) + abs Ok0 (C);
@@ -141,7 +134,7 @@ procedure Density_Distance_Tests is
                   if Got.Ok then
                      Sum := 0.0; Scale := 0.0;
                      for N in 1 .. 5 loop
-                        Got := Call (Fname (N), C, Z); Sum := Sum + Got.Value; Scale := Scale + abs Got.Value; end loop;
+                        Got := Call (N, C, Z); Sum := Sum + Got.Value; Scale := Scale + abs Got.Value; end loop;
                      Assert (abs (Sum - 1.0) <= 64.0 * Real'Model_Epsilon * Scale, "density sum");
                      Y := 1.0 + Z; P := Scaled_E2 (C, 1.0 / Y); E := Y * Y * M.Ops.Sqrt (P); Got := D.Critical_Density (C, Z);
                      Assert (abs (Got.Value / D.Critical_Density (C, 0.0).Value - E * E)
@@ -154,7 +147,7 @@ procedure Density_Distance_Tests is
          C := Create (100.0, 1.0, 0.0, (Kind => Lambda), Radiation_None, True).Value; Got := R.Comoving_Distance (C, 3.0);
          Assert (abs (Got.Value - Real (Constants_64.Speed_Of_Light_Km_S) / 100.0)
            <= 8.0 * Real'Model_Epsilon * Got.Value, "EdS closed form");
-         for N in 9 .. 11 loop Assert (Call (Fname (N), C, 0.0).Value = 0.0, "distance zero"); end loop;
+         for N in 9 .. 11 loop Assert (Call (N, C, 0.0).Value = 0.0, "distance zero"); end loop;
          C := Create (70.0, 0.3, 0.0, (Kind => Lambda), Radiation_None, True).Value;
          for Z of Reals'[1.0e-12, 1.0e-10, 1.0e-8] loop
             Got := R.Comoving_Distance (C, Z);
