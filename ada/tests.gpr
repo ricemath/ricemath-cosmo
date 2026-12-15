@@ -3,7 +3,7 @@ with "ricemath_cosmo";
 project Tests is
    Build_Dir := external ("RICEMATH_ADA_BUILD", "../target/ada");
    for Languages use ("Ada");
-   for Source_Dirs use ("tests");
+   for Source_Dirs use ("tests", "examples");
    for Object_Dir use Build_Dir & "/tobj";
    for Exec_Dir use Build_Dir & "/bin";
    for Main use ("run_tests.adb");
