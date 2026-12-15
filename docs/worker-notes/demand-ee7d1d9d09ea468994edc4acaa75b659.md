@@ -26,3 +26,4 @@ The gate rerun continues with writable temporary caches. Current checks: == Pyth
 The gate rerun continues with writable temporary caches. Current checks: == Perl: tests under prove.
 The gate rerun continues with writable temporary caches. Current checks: == MATLAB: mkoctfile --mex build and Octave tests.
 The gate rerun continues with writable temporary caches. Current checks: == XLL: clang-tidy and cppcheck.
+All gate steps through XLL lint passed, including Ada. Wine then failed because its runtime directory is read-only. I will use a private runtime directory in /tmp and rerun the gate.
