@@ -4084,3 +4084,23 @@ ok 5 - every link starts with https:// or is a link inside the page, and no line
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/cosmo	17.394s
+ok  	ricemath.com/cosmo/cgo	3.749s
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+PASS
+ok  	ricemath.com/cosmo	0.005s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/cosmo/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkLuminosityDistanceGo-88     	       1	      4676 ns/op
+BenchmarkLuminosityDistanceCgo-88    	       1	     38969 ns/op
+BenchmarkAgeGo-88                    	       1	      6511 ns/op
+BenchmarkAgeCgo-88                   	       1	     24115 ns/op
+PASS
+ok  	ricemath.com/cosmo/cgo	0.011s
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
