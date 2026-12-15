@@ -536,3 +536,30 @@ function rustdoc sections: ok
 
 == lint standard v1
 lint standard v1: ok, 4 baseline exceptions
+lint standard v1: ok, 4 baseline exceptions
+lint standard v1: self-test ok (23 mutations rejected)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work)
+   Compiling ricemath-cosmo-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.03s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/capi/examples/example.c.
+1693 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/capi/tests/smoke.c.
+5814 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work)
+   Compiling ricemath-cosmo-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/capi)
+   Compiling ricemath-cosmo-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/wasm)
