@@ -107,63 +107,41 @@ C<$c> is a hash reference.
 Omitted fields are zero.
 The C library checks the model on each call.
 
-=over 4
-
-=item *
-
 C<h0>:
 
 Hubble constant in km/s/Mpc. It must be finite and positive.
-
-=item *
 
 C<om0>:
 
 Matter density fraction today. It must be finite and not negative.
 
-=item *
-
 C<ode0>:
 
 Dark energy density fraction today for a curved model. Flat models derive it.
-
-=item *
 
 C<t_cmb0>:
 
 CMB temperature in K. Zero means no photons.
 
-=item *
-
 C<n_eff>:
 
 Effective massless neutrino count.
-
-=item *
 
 C<kind>:
 
 0 for flat, 1 for curved.
 
-=item *
-
 C<dark_energy>:
 
 0 for Lambda, 1 for constant w, 2 for w0wa.
-
-=item *
 
 C<w0>:
 
 Constant w for code 1, or w0 for code 2.
 
-=item *
-
 C<wa>:
 
 Change in equation of state for code 2.
-
-=back
 
 For example, C<< { h0 => 70, om0 => 0.3 } >> is a flat Lambda model without radiation.
 
@@ -198,6 +176,11 @@ Every public function and its C<_f32> twin is in C<@EXPORT_OK>.
 
 =head1 FUNCTIONS
 
+All functions can throw L<Math::RiceMath::Cosmo::Error::LibraryNotFound|/ERRORS>
+when the native library is missing.
+Invalid model fields throw C<Math::RiceMath::Cosmo::Error::InvalidInput>.
+The per-function errors below describe additional failures.
+
 The examples in this section use C<< my $c = { h0 => 70, om0 => 0.3 }; >>.
 
 =head2 age
@@ -208,17 +191,9 @@ Call form: C<< age($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a n
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The age in Gyr.
 
@@ -226,21 +201,11 @@ C<< age_f32 >> takes the same arguments. It rounds inputs and result to single p
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -260,6 +225,12 @@ Call form: C<< age_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns
 
 Errors: The same as for L</age>.
 
+Inputs, limits and return units: see L</age>.
+
+Example:
+
+    printf "%.6f\n", age_f32( $c, 1 );
+
 =head2 angular_diameter_distance
 
 Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
@@ -268,17 +239,9 @@ Call form: C<< angular_diameter_distance($c, $z) >>, from C<< Math::RiceMath::Co
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The angular diameter distance in Mpc.
 
@@ -286,21 +249,11 @@ C<< angular_diameter_distance_f32 >> takes the same arguments. It rounds inputs 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -320,6 +273,12 @@ Call form: C<< angular_diameter_distance_f32($c, $z) >>, from C<< Math::RiceMath
 
 Errors: The same as for L</angular_diameter_distance>.
 
+Inputs, limits and return units: see L</angular_diameter_distance>.
+
+Example:
+
+    printf "%.6f\n", angular_diameter_distance_f32( $c, 1 );
+
 =head2 angular_diameter_distance_between
 
 Tells you the distance that links size and angle for an object at C<< z2 >> seen from an observer at C<< z1 >>. Use it for gravitational lenses.
@@ -328,21 +287,11 @@ Call form: C<< angular_diameter_distance_between($c, $z1, $z2) >>, from C<< Math
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
+C<< $z1 >>. Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z1 >>. Type:number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
-
-=item *
-
-C<< $z2 >>. Type:number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
-
-=back
+C<< $z2 >>. Type: number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
 
 Returns: The angular diameter distance in Mpc.
 
@@ -350,21 +299,11 @@ C<< angular_diameter_distance_between_f32 >> takes the same arguments. It rounds
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z1 >> or C<< z2 >> is not finite or is below 0, or C<< z2 >> is below C<< z1 >>. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -384,6 +323,12 @@ Call form: C<< angular_diameter_distance_between_f32($c, $z1, $z2) >>, from C<< 
 
 Errors: The same as for L</angular_diameter_distance_between>.
 
+Inputs, limits and return units: see L</angular_diameter_distance_between>.
+
+Example:
+
+    printf "%.6f\n", angular_diameter_distance_between_f32( $c, 1, 2 );
+
 =head2 comoving_distance
 
 Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
@@ -392,17 +337,9 @@ Call form: C<< comoving_distance($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The comoving distance in Mpc.
 
@@ -410,21 +347,11 @@ C<< comoving_distance_f32 >> takes the same arguments. It rounds inputs and resu
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -444,6 +371,12 @@ Call form: C<< comoving_distance_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo 
 
 Errors: The same as for L</comoving_distance>.
 
+Inputs, limits and return units: see L</comoving_distance>.
+
+Example:
+
+    printf "%.6f\n", comoving_distance_f32( $c, 1 );
+
 =head2 comoving_distance_between
 
 Tells you how far apart two objects are along the line of sight, when you know both redshifts.
@@ -452,21 +385,11 @@ Call form: C<< comoving_distance_between($c, $z1, $z2) >>, from C<< Math::RiceMa
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
+C<< $z1 >>. Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z1 >>. Type:number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
-
-=item *
-
-C<< $z2 >>. Type:number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
-
-=back
+C<< $z2 >>. Type: number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
 
 Returns: The comoving distance between the two redshifts in Mpc.
 
@@ -474,21 +397,11 @@ C<< comoving_distance_between_f32 >> takes the same arguments. It rounds inputs 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z1 >> or C<< z2 >> is not finite or is below 0, or C<< z2 >> is below C<< z1 >>. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -508,6 +421,12 @@ Call form: C<< comoving_distance_between_f32($c, $z1, $z2) >>, from C<< Math::Ri
 
 Errors: The same as for L</comoving_distance_between>.
 
+Inputs, limits and return units: see L</comoving_distance_between>.
+
+Example:
+
+    printf "%.6f\n", comoving_distance_between_f32( $c, 1, 2 );
+
 =head2 comoving_kpc_per_arcmin
 
 Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
@@ -516,17 +435,9 @@ Call form: C<< comoving_kpc_per_arcmin($c, $z) >>, from C<< Math::RiceMath::Cosm
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A length in comoving kpc for each arcminute.
 
@@ -534,21 +445,11 @@ C<< comoving_kpc_per_arcmin_f32 >> takes the same arguments. It rounds inputs an
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -568,6 +469,12 @@ Call form: C<< comoving_kpc_per_arcmin_f32($c, $z) >>, from C<< Math::RiceMath::
 
 Errors: The same as for L</comoving_kpc_per_arcmin>.
 
+Inputs, limits and return units: see L</comoving_kpc_per_arcmin>.
+
+Example:
+
+    printf "%.6f\n", comoving_kpc_per_arcmin_f32( $c, 1 );
+
 =head2 comoving_volume
 
 Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
@@ -576,17 +483,9 @@ Call form: C<< comoving_volume($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The comoving volume in Mpc^3.
 
@@ -594,21 +493,11 @@ C<< comoving_volume_f32 >> takes the same arguments. It rounds inputs and result
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -628,6 +517,12 @@ Call form: C<< comoving_volume_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>
 
 Errors: The same as for L</comoving_volume>.
 
+Inputs, limits and return units: see L</comoving_volume>.
+
+Example:
+
+    printf "%.6f\n", comoving_volume_f32( $c, 1 );
+
 =head2 comoving_volume_between
 
 Tells you the volume of the shell of space between two redshifts, over the whole sky. Use it to count how many objects a survey can find.
@@ -636,21 +531,11 @@ Call form: C<< comoving_volume_between($c, $z1, $z2) >>, from C<< Math::RiceMath
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
+C<< $z1 >>. Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z1 >>. Type:number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
-
-=item *
-
-C<< $z2 >>. Type:number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
-
-=back
+C<< $z2 >>. Type: number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
 
 Returns: The comoving volume of the shell in Mpc^3.
 
@@ -658,21 +543,11 @@ C<< comoving_volume_between_f32 >> takes the same arguments. It rounds inputs an
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -692,6 +567,12 @@ Call form: C<< comoving_volume_between_f32($c, $z1, $z2) >>, from C<< Math::Rice
 
 Errors: The same as for L</comoving_volume_between>.
 
+Inputs, limits and return units: see L</comoving_volume_between>.
+
+Example:
+
+    printf "%.6f\n", comoving_volume_between_f32( $c, 1, 2 );
+
 =head2 critical_density
 
 Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
@@ -700,17 +581,9 @@ Call form: C<< critical_density($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The critical density in kg/m^3.
 
@@ -718,17 +591,9 @@ C<< critical_density_f32 >> takes the same arguments. It rounds inputs and resul
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -748,6 +613,12 @@ Call form: C<< critical_density_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >
 
 Errors: The same as for L</critical_density>.
 
+Inputs, limits and return units: see L</critical_density>.
+
+Example:
+
+    printf "%.6f\n", critical_density_f32( $c, 1 );
+
 =head2 dark_energy_density_scale
 
 Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
@@ -756,17 +627,9 @@ Call form: C<< dark_energy_density_scale($c, $z) >>, from C<< Math::RiceMath::Co
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A number with no unit. It is 1 at redshift 0, and always 1 for a cosmological constant.
 
@@ -774,17 +637,9 @@ C<< dark_energy_density_scale_f32 >> takes the same arguments. It rounds inputs 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the result does not fit in the number type. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -804,6 +659,12 @@ Call form: C<< dark_energy_density_scale_f32($c, $z) >>, from C<< Math::RiceMath
 
 Errors: The same as for L</dark_energy_density_scale>.
 
+Inputs, limits and return units: see L</dark_energy_density_scale>.
+
+Example:
+
+    printf "%.6f\n", dark_energy_density_scale_f32( $c, 1 );
+
 =head2 dark_energy_w
 
 Tells you the pressure ratio of dark energy at a redshift. This ratio is called C<< w >>. Use it to see how a dark energy model changes with time.
@@ -812,17 +673,9 @@ Call form: C<< dark_energy_w($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It r
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The value of C<< w >>, with no unit. It is -1 for a cosmological constant.
 
@@ -830,13 +683,7 @@ C<< dark_energy_w_f32 >> takes the same arguments. It rounds inputs and result t
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=back
 
 Example:
 
@@ -856,6 +703,12 @@ Call form: C<< dark_energy_w_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Errors: The same as for L</dark_energy_w>.
 
+Inputs, limits and return units: see L</dark_energy_w>.
+
+Example:
+
+    printf "%.6f\n", dark_energy_w_f32( $c, 1 );
+
 =head2 differential_comoving_volume
 
 Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
@@ -864,17 +717,9 @@ Call form: C<< differential_comoving_volume($c, $z) >>, from C<< Math::RiceMath:
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area).
 
@@ -882,21 +727,11 @@ C<< differential_comoving_volume_f32 >> takes the same arguments. It rounds inpu
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -916,6 +751,12 @@ Call form: C<< differential_comoving_volume_f32($c, $z) >>, from C<< Math::RiceM
 
 Errors: The same as for L</differential_comoving_volume>.
 
+Inputs, limits and return units: see L</differential_comoving_volume>.
+
+Example:
+
+    printf "%.6f\n", differential_comoving_volume_f32( $c, 1 );
+
 =head2 distance_modulus
 
 Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
@@ -924,17 +765,9 @@ Call form: C<< distance_modulus($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The distance modulus in magnitudes.
 
@@ -942,21 +775,11 @@ C<< distance_modulus_f32 >> takes the same arguments. It rounds inputs and resul
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the luminosity distance is 0, which happens at C<< z >> = 0. Or C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -976,6 +799,12 @@ Call form: C<< distance_modulus_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >
 
 Errors: The same as for L</distance_modulus>.
 
+Inputs, limits and return units: see L</distance_modulus>.
+
+Example:
+
+    printf "%.6f\n", distance_modulus_f32( $c, 1 );
+
 =head2 e_function
 
 Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
@@ -984,17 +813,9 @@ Call form: C<< e_function($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It retu
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A number with no unit. It is 1 at redshift 0 and grows with C<< z >>.
 
@@ -1002,17 +823,9 @@ C<< e_function_f32 >> takes the same arguments. It rounds inputs and result to s
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1032,6 +845,12 @@ Call form: C<< e_function_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It 
 
 Errors: The same as for L</e_function>.
 
+Inputs, limits and return units: see L</e_function>.
+
+Example:
+
+    printf "%.6f\n", e_function_f32( $c, 1 );
+
 =head2 growth_factor
 
 Tells you how much matter clumps at a redshift, compared with now. Use it to follow the growth of galaxies and clusters.
@@ -1040,17 +859,11 @@ Call form: C<< growth_factor($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It r
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+The model must use Lambda, have no radiation and have positive matter density.
 
 Returns: A number with no unit. It is 1 at redshift 0.
 
@@ -1058,17 +871,11 @@ C<< growth_factor_f32 >> takes the same arguments. It rounds inputs and result t
 
 Errors:
 
-=over 4
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0, or the model does not meet the growth limits. Give finite values in the range.
 
-=item *
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. Change the redshift or the model.
 
-C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
-
-=item *
-
-C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
-
-=back
+C<Math::RiceMath::Cosmo::Error::NoConvergence>: the integral does not reach its stop rule.
 
 Example:
 
@@ -1088,6 +895,12 @@ Call form: C<< growth_factor_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Errors: The same as for L</growth_factor>.
 
+Inputs, limits and return units: see L</growth_factor>.
+
+Example:
+
+    printf "%.6f\n", growth_factor_f32( $c, 1 );
+
 =head2 growth_rate
 
 Tells you how fast matter clumps at a redshift. Use it to compare a model with the motion of galaxies.
@@ -1096,17 +909,11 @@ Call form: C<< growth_rate($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It ret
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+The model must use Lambda, have no radiation and have positive matter density.
 
 Returns: A number with no unit: the logarithmic growth rate.
 
@@ -1114,17 +921,11 @@ C<< growth_rate_f32 >> takes the same arguments. It rounds inputs and result to 
 
 Errors:
 
-=over 4
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0, or the model does not meet the growth limits. Give finite values in the range.
 
-=item *
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. Change the redshift or the model.
 
-C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
-
-=item *
-
-C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
-
-=back
+C<Math::RiceMath::Cosmo::Error::NoConvergence>: the integral does not reach its stop rule.
 
 Example:
 
@@ -1144,6 +945,12 @@ Call form: C<< growth_rate_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It
 
 Errors: The same as for L</growth_rate>.
 
+Inputs, limits and return units: see L</growth_rate>.
+
+Example:
+
+    printf "%.6f\n", growth_rate_f32( $c, 1 );
+
 =head2 hubble_distance
 
 Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
@@ -1152,13 +959,7 @@ Call form: C<< hubble_distance($c) >>, from C<< Math::RiceMath::Cosmo >>. It ret
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=back
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
 Returns: The Hubble distance in Mpc.
 
@@ -1184,6 +985,12 @@ Call form: C<< hubble_distance_f32($c) >>, from C<< Math::RiceMath::Cosmo >>. It
 
 Errors: The same as for L</hubble_distance>.
 
+Inputs, limits and return units: see L</hubble_distance>.
+
+Example:
+
+    printf "%.6f\n", hubble_distance_f32( $c );
+
 =head2 hubble_parameter
 
 Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
@@ -1192,17 +999,9 @@ Call form: C<< hubble_parameter($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The Hubble parameter in km/s/Mpc.
 
@@ -1210,17 +1009,9 @@ C<< hubble_parameter_f32 >> takes the same arguments. It rounds inputs and resul
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1240,6 +1031,12 @@ Call form: C<< hubble_parameter_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >
 
 Errors: The same as for L</hubble_parameter>.
 
+Inputs, limits and return units: see L</hubble_parameter>.
+
+Example:
+
+    printf "%.6f\n", hubble_parameter_f32( $c, 1 );
+
 =head2 hubble_time
 
 Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
@@ -1248,13 +1045,7 @@ Call form: C<< hubble_time($c) >>, from C<< Math::RiceMath::Cosmo >>. It returns
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=back
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
 Returns: The Hubble time in Gyr (one Gyr is one billion years).
 
@@ -1280,6 +1071,12 @@ Call form: C<< hubble_time_f32($c) >>, from C<< Math::RiceMath::Cosmo >>. It ret
 
 Errors: The same as for L</hubble_time>.
 
+Inputs, limits and return units: see L</hubble_time>.
+
+Example:
+
+    printf "%.6f\n", hubble_time_f32( $c );
+
 =head2 inv_e_function
 
 Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
@@ -1288,17 +1085,9 @@ Call form: C<< inv_e_function($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It 
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A number with no unit. It is 1 at redshift 0 and falls with C<< z >>.
 
@@ -1306,17 +1095,9 @@ C<< inv_e_function_f32 >> takes the same arguments. It rounds inputs and result 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1336,6 +1117,12 @@ Call form: C<< inv_e_function_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>.
 
 Errors: The same as for L</inv_e_function>.
 
+Inputs, limits and return units: see L</inv_e_function>.
+
+Example:
+
+    printf "%.6f\n", inv_e_function_f32( $c, 1 );
+
 =head2 lookback_time
 
 Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
@@ -1344,17 +1131,9 @@ Call form: C<< lookback_time($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It r
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The lookback time in Gyr.
 
@@ -1362,21 +1141,11 @@ C<< lookback_time_f32 >> takes the same arguments. It rounds inputs and result t
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -1396,6 +1165,12 @@ Call form: C<< lookback_time_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Errors: The same as for L</lookback_time>.
 
+Inputs, limits and return units: see L</lookback_time>.
+
+Example:
+
+    printf "%.6f\n", lookback_time_f32( $c, 1 );
+
 =head2 luminosity_distance
 
 Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
@@ -1404,17 +1179,9 @@ Call form: C<< luminosity_distance($c, $z) >>, from C<< Math::RiceMath::Cosmo >>
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The luminosity distance in Mpc.
 
@@ -1422,21 +1189,11 @@ C<< luminosity_distance_f32 >> takes the same arguments. It rounds inputs and re
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -1456,6 +1213,12 @@ Call form: C<< luminosity_distance_f32($c, $z) >>, from C<< Math::RiceMath::Cosm
 
 Errors: The same as for L</luminosity_distance>.
 
+Inputs, limits and return units: see L</luminosity_distance>.
+
+Example:
+
+    printf "%.6f\n", luminosity_distance_f32( $c, 1 );
+
 =head2 model
 
 Gives you the checked numbers of a model: the shares of matter, dark energy, light, neutrinos and curvature today. Use it to see what the library made from your settings.
@@ -1464,13 +1227,7 @@ Call form: C<< model($c) >>, from C<< Math::RiceMath::Cosmo >>. It returns a has
 
 Inputs:
 
-=over 4
-
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=back
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
 Returns: A hash reference with the keys C<< h0 >>, C<< om0 >>, C<< ode0 >>, C<< ogamma0 >>, C<< onu0 >>, C<< or0 >>, C<< ok0 >> and C<< flat >>. C<< h0 >> is in km/s/Mpc. The other shares have no unit. C<< flat >> is 1 for a flat model and 0 for a curved model.
 
@@ -1478,13 +1235,7 @@ C<< model_f32 >> takes the same arguments. It rounds inputs and result to single
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: a field of C<< $c >> is outside its range. Read C<< field >> and correct that field.
-
-=back
 
 Example:
 
@@ -1505,6 +1256,13 @@ Call form: C<< model_f32($c) >>, from C<< Math::RiceMath::Cosmo >>. It returns a
 
 Errors: The same as for L</model>.
 
+Inputs, limits and return units: see L</model>.
+
+Example:
+
+    my $m = model_f32($c);
+    printf "%.1f %.1f %.1f %d\n", $m->{h0}, $m->{om0}, $m->{ode0}, $m->{flat};
+
 =head2 omega_curvature
 
 Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
@@ -1513,17 +1271,9 @@ Call form: C<< omega_curvature($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A fraction with no unit. It is above 0 for an open model and below 0 for a closed model.
 
@@ -1531,17 +1281,9 @@ C<< omega_curvature_f32 >> takes the same arguments. It rounds inputs and result
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1561,6 +1303,12 @@ Call form: C<< omega_curvature_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>
 
 Errors: The same as for L</omega_curvature>.
 
+Inputs, limits and return units: see L</omega_curvature>.
+
+Example:
+
+    printf "%.6f\n", omega_curvature_f32( $c, 1 );
+
 =head2 omega_dark_energy
 
 Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
@@ -1569,17 +1317,9 @@ Call form: C<< omega_dark_energy($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A fraction with no unit.
 
@@ -1587,17 +1327,9 @@ C<< omega_dark_energy_f32 >> takes the same arguments. It rounds inputs and resu
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1617,6 +1349,12 @@ Call form: C<< omega_dark_energy_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo 
 
 Errors: The same as for L</omega_dark_energy>.
 
+Inputs, limits and return units: see L</omega_dark_energy>.
+
+Example:
+
+    printf "%.6f\n", omega_dark_energy_f32( $c, 1 );
+
 =head2 omega_matter
 
 Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
@@ -1625,17 +1363,9 @@ Call form: C<< omega_matter($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It re
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A fraction with no unit.
 
@@ -1643,17 +1373,9 @@ C<< omega_matter_f32 >> takes the same arguments. It rounds inputs and result to
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1673,6 +1395,12 @@ Call form: C<< omega_matter_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Errors: The same as for L</omega_matter>.
 
+Inputs, limits and return units: see L</omega_matter>.
+
+Example:
+
+    printf "%.6f\n", omega_matter_f32( $c, 1 );
+
 =head2 omega_neutrino
 
 Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
@@ -1681,17 +1409,9 @@ Call form: C<< omega_neutrino($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It 
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A fraction with no unit. It is 0 for a model with no radiation.
 
@@ -1699,17 +1419,9 @@ C<< omega_neutrino_f32 >> takes the same arguments. It rounds inputs and result 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1729,6 +1441,12 @@ Call form: C<< omega_neutrino_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>.
 
 Errors: The same as for L</omega_neutrino>.
 
+Inputs, limits and return units: see L</omega_neutrino>.
+
+Example:
+
+    printf "%.6f\n", omega_neutrino_f32( $c, 1 );
+
 =head2 omega_photon
 
 Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
@@ -1737,17 +1455,9 @@ Call form: C<< omega_photon($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It re
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A fraction with no unit. It is 0 for a model with no radiation.
 
@@ -1755,17 +1465,9 @@ C<< omega_photon_f32 >> takes the same arguments. It rounds inputs and result to
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
-
-=back
 
 Example:
 
@@ -1785,6 +1487,12 @@ Call form: C<< omega_photon_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Errors: The same as for L</omega_photon>.
 
+Inputs, limits and return units: see L</omega_photon>.
+
+Example:
+
+    printf "%.6f\n", omega_photon_f32( $c, 1 );
+
 =head2 particle_horizon
 
 Tells you the farthest distance from which light could have reached us by a redshift. Use it to learn how large the visible universe was.
@@ -1793,17 +1501,9 @@ Call form: C<< particle_horizon($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The comoving particle horizon in Mpc.
 
@@ -1811,21 +1511,11 @@ C<< particle_horizon_f32 >> takes the same arguments. It rounds inputs and resul
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -1845,6 +1535,12 @@ Call form: C<< particle_horizon_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >
 
 Errors: The same as for L</particle_horizon>.
 
+Inputs, limits and return units: see L</particle_horizon>.
+
+Example:
+
+    printf "%.6f\n", particle_horizon_f32( $c, 1 );
+
 =head2 proper_kpc_per_arcmin
 
 Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
@@ -1853,17 +1549,9 @@ Call form: C<< proper_kpc_per_arcmin($c, $z) >>, from C<< Math::RiceMath::Cosmo 
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: A length in kpc for each arcminute, at the time of emission.
 
@@ -1871,21 +1559,11 @@ C<< proper_kpc_per_arcmin_f32 >> takes the same arguments. It rounds inputs and 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -1905,6 +1583,12 @@ Call form: C<< proper_kpc_per_arcmin_f32($c, $z) >>, from C<< Math::RiceMath::Co
 
 Errors: The same as for L</proper_kpc_per_arcmin>.
 
+Inputs, limits and return units: see L</proper_kpc_per_arcmin>.
+
+Example:
+
+    printf "%.6f\n", proper_kpc_per_arcmin_f32( $c, 1 );
+
 =head2 redshift_at_age
 
 Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
@@ -1913,17 +1597,9 @@ Call form: C<< redshift_at_age($c, $value) >>, from C<< Math::RiceMath::Cosmo >>
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $value >>. Type:number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite, above 0.
-
-=back
+C<< $value >>. Type: number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite, above 0 and at most C<< $c->{om0} >>.
 
 Returns: The redshift, no unit.
 
@@ -1931,21 +1607,11 @@ C<< redshift_at_age_f32 >> takes the same arguments. It rounds inputs and result
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is not above 0. Give a value in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
-
-=back
 
 Example:
 
@@ -1965,6 +1631,12 @@ Call form: C<< redshift_at_age_f32($c, $value) >>, from C<< Math::RiceMath::Cosm
 
 Errors: The same as for L</redshift_at_age>.
 
+Inputs, limits and return units: see L</redshift_at_age>.
+
+Example:
+
+    printf "%.6f\n", redshift_at_age_f32( $c, 5 );
+
 =head2 redshift_at_comoving_distance
 
 Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
@@ -1973,17 +1645,9 @@ Call form: C<< redshift_at_comoving_distance($c, $value) >>, from C<< Math::Rice
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $value >>. Type:number. Unit: Mpc. Meaning: the comoving distance to find. Limits: finite, at least 0.
-
-=back
+C<< $value >>. Type: number. Unit: Mpc. Meaning: the comoving distance to find. Limits: finite, at least 0.
 
 Returns: The redshift, no unit.
 
@@ -1991,21 +1655,11 @@ C<< redshift_at_comoving_distance_f32 >> takes the same arguments. It rounds inp
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is below 0. Give a value in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
-
-=back
 
 Example:
 
@@ -2025,6 +1679,12 @@ Call form: C<< redshift_at_comoving_distance_f32($c, $value) >>, from C<< Math::
 
 Errors: The same as for L</redshift_at_comoving_distance>.
 
+Inputs, limits and return units: see L</redshift_at_comoving_distance>.
+
+Example:
+
+    printf "%.6f\n", redshift_at_comoving_distance_f32( $c, 3000 );
+
 =head2 redshift_at_distance_modulus
 
 Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
@@ -2033,17 +1693,9 @@ Call form: C<< redshift_at_distance_modulus($c, $value) >>, from C<< Math::RiceM
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $value >>. Type:number. Unit: magnitudes. Meaning: the distance modulus to find. Limits: finite.
-
-=back
+C<< $value >>. Type: number. Unit: magnitudes. Meaning: the distance modulus to find. Limits: finite.
 
 Returns: The redshift, no unit.
 
@@ -2051,21 +1703,11 @@ C<< redshift_at_distance_modulus_f32 >> takes the same arguments. It rounds inpu
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite. Give a value in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
-
-=back
 
 Example:
 
@@ -2085,6 +1727,12 @@ Call form: C<< redshift_at_distance_modulus_f32($c, $value) >>, from C<< Math::R
 
 Errors: The same as for L</redshift_at_distance_modulus>.
 
+Inputs, limits and return units: see L</redshift_at_distance_modulus>.
+
+Example:
+
+    printf "%.6f\n", redshift_at_distance_modulus_f32( $c, 44 );
+
 =head2 redshift_at_lookback_time
 
 Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
@@ -2093,17 +1741,9 @@ Call form: C<< redshift_at_lookback_time($c, $value) >>, from C<< Math::RiceMath
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $value >>. Type:number. Unit: Gyr. Meaning: the lookback time to find. Limits: finite, at least 0.
-
-=back
+C<< $value >>. Type: number. Unit: Gyr. Meaning: the lookback time to find. Limits: finite, at least 0.
 
 Returns: The redshift, no unit.
 
@@ -2111,21 +1751,11 @@ C<< redshift_at_lookback_time_f32 >> takes the same arguments. It rounds inputs 
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is below 0. Give a value in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
-
-=back
 
 Example:
 
@@ -2145,6 +1775,12 @@ Call form: C<< redshift_at_lookback_time_f32($c, $value) >>, from C<< Math::Rice
 
 Errors: The same as for L</redshift_at_lookback_time>.
 
+Inputs, limits and return units: see L</redshift_at_lookback_time>.
+
+Example:
+
+    printf "%.6f\n", redshift_at_lookback_time_f32( $c, 5 );
+
 =head2 redshift_at_luminosity_distance
 
 Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
@@ -2153,17 +1789,9 @@ Call form: C<< redshift_at_luminosity_distance($c, $value) >>, from C<< Math::Ri
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $value >>. Type:number. Unit: Mpc. Meaning: the luminosity distance to find. Limits: finite, at least 0.
-
-=back
+C<< $value >>. Type: number. Unit: Mpc. Meaning: the luminosity distance to find. Limits: finite, at least 0.
 
 Returns: The redshift, no unit.
 
@@ -2171,21 +1799,11 @@ C<< redshift_at_luminosity_distance_f32 >> takes the same arguments. It rounds i
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is below 0. Give a value in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
-
-=back
 
 Example:
 
@@ -2205,6 +1823,12 @@ Call form: C<< redshift_at_luminosity_distance_f32($c, $value) >>, from C<< Math
 
 Errors: The same as for L</redshift_at_luminosity_distance>.
 
+Inputs, limits and return units: see L</redshift_at_luminosity_distance>.
+
+Example:
+
+    printf "%.6f\n", redshift_at_luminosity_distance_f32( $c, 6000 );
+
 =head2 sound_horizon
 
 Tells you how far a sound wave in the early universe could travel by a redshift. Use it as a ruler in the pattern of galaxies.
@@ -2213,21 +1837,11 @@ Call form: C<< sound_horizon($c, $ob0, $z) >>, from C<< Math::RiceMath::Cosmo >>
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
+C<< $ob0 >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, above 0 and at most C<< $c->{om0} >>.
 
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $ob0 >>. Type:number. Unit: none. Meaning: the baryon share of the density. Limits: finite, above 0.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The comoving sound horizon in Mpc.
 
@@ -2235,21 +1849,11 @@ C<< sound_horizon_f32 >> takes the same arguments. It rounds inputs and result t
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must have light (C<< t_cmb0 >> above 0) and C<< $ob0 >> must be valid.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -2270,6 +1874,13 @@ Call form: C<< sound_horizon_f32($c, $ob0, $z) >>, from C<< Math::RiceMath::Cosm
 
 Errors: The same as for L</sound_horizon>.
 
+Inputs, limits and return units: see L</sound_horizon>.
+
+Example:
+
+    my $r = { h0 => 70, om0 => 0.3, t_cmb0 => 2.725, n_eff => 3.046 };
+    printf "%.6f Mpc\n", sound_horizon_f32( $r, 0.045, 1100 );
+
 =head2 transverse_comoving_distance
 
 Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
@@ -2278,17 +1889,9 @@ Call form: C<< transverse_comoving_distance($c, $z) >>, from C<< Math::RiceMath:
 
 Inputs:
 
-=over 4
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item *
-
-C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
-
-=item *
-
-C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
-
-=back
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 Returns: The transverse comoving distance in Mpc.
 
@@ -2296,21 +1899,11 @@ C<< transverse_comoving_distance_f32 >> takes the same arguments. It rounds inpu
 
 Errors:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
-
-=item *
 
 C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item *
-
 C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
-
-=back
 
 Example:
 
@@ -2330,104 +1923,74 @@ Call form: C<< transverse_comoving_distance_f32($c, $z) >>, from C<< Math::RiceM
 
 Errors: The same as for L</transverse_comoving_distance>.
 
+Inputs, limits and return units: see L</transverse_comoving_distance>.
+
+Example:
+
+    printf "%.6f\n", transverse_comoving_distance_f32( $c, 1 );
+
 =head1 ERRORS
 
 A failed call throws an object.
 Its class is under C<Math::RiceMath::Cosmo::Error>.
 
-=over 4
-
-=item *
-
 C<Math::RiceMath::Cosmo::Error::InvalidInput>:
 
 An input is not a number, or is outside its range.
-
-=item *
 
 C<Math::RiceMath::Cosmo::Error::NoValue>:
 
 The inputs are valid, but the result has no finite value there.
 
-=item *
-
 C<Math::RiceMath::Cosmo::Error::NoConvergence>:
 
 A repeated calculation did not finish within its limit.
-
-=item *
 
 C<Math::RiceMath::Cosmo::Error::NullPointer>:
 
 A fault in the C library or in the call.
 
-=item *
-
 C<Math::RiceMath::Cosmo::Error::Panic>:
 
 A fault in the C library or in the call.
-
-=item *
 
 C<Math::RiceMath::Cosmo::Error::UnknownError>:
 
 A fault in the C library or in the call.
 
-=item *
-
 C<Math::RiceMath::Cosmo::Error::LibraryNotFound>:
 
 The C library file is missing. It has a message and no other field.
 
-=back
-
 An error from the C library has these methods:
-
-=over 4
-
-=item *
 
 C<status>:
 
 The full code. It is C<kind + 256 * (position + 1)> when a position exists.
 
-=item *
-
 C<kind>:
 
 The low byte of C<status>.
-
-=item *
 
 C<kind_name>:
 
 The name of the kind, for example C<no_value>.
 
-=item *
-
 C<field>:
 
 The name of the input that failed.
-
-=item *
 
 C<reason>:
 
 The cause.
 
-=item *
-
 C<position>:
 
 The zero-based place of the argument, or undef.
 
-=item *
-
 C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>:
 
 Undef unless the C library gives them.
-
-=back
 
 Stringifying the object gives the message.
 Each call has its own detail.
@@ -2447,12 +2010,22 @@ See L<Math::RiceMath::Cosmo::Error>.
 Perl numbers are double precision.
 The names without a suffix compute in double precision.
 The names with the suffix C<_f32> round inputs and results to single precision.
+FFI converts numeric inputs to C C<double> or C<float>.
+Integer inputs and numeric strings use this same conversion.
+The module does not provide arbitrary-precision arithmetic.
+The model codes C<kind> and C<dark_energy> use signed 32-bit integers.
 
 The tests replay a table of reference values through the module.
 The reference values come from a computer algebra program that works with 60 digits.
 Every result must have the same bits as the Rust core, in both precisions.
 Every error row must give the same error and details.
 The module adds no error of its own, because it uses the same C library.
+The largest measured Rust core error in the validation report is 51.04
+in units of C<eps * scale>.
+C<eps> is the rounding step of the number type.
+C<scale> is the size of the terms in the sum.
+This measured bound is not a guarantee for every input.
+See the L<validation report|https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json>.
 
 =head1 SEE ALSO
 
@@ -2471,7 +2044,7 @@ Kevin J. Rice E<lt>info@ricemath.comE<gt>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) Kevin J. Rice. See L<https://justanyone.com>.
+Copyright (c) 2026 Kevin J. Rice. See L<https://justanyone.com>.
 
 This library is licensed under MIT OR Apache-2.0.
 
