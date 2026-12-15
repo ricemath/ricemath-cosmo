@@ -4,17 +4,14 @@ is
    pragma Validity_Checks (Off);
    use Ops;
    function Check
-     (Name : String; X : Real; Positive : Boolean := False) return Error is
-   begin
-      if not Is_Finite (X) then
-         return Invalid_Input_Error (Name, "must be finite");
-      elsif Positive and then X <= 0.0 then
-         return Invalid_Input_Error (Name, "must be greater than 0");
-      elsif not Positive and then X < 0.0 then
-         return Invalid_Input_Error (Name, "must be at least 0");
-      end if;
-      return (Kind => Ok);
-   end Check;
+     (Name : String; X : Real; Positive : Boolean := False) return Error
+   is (if not Is_Finite (X)
+       then Invalid_Input_Error (Name, "must be finite")
+       elsif Positive and then X <= 0.0
+       then Invalid_Input_Error (Name, "must be greater than 0")
+       elsif not Positive and then X < 0.0
+       then Invalid_Input_Error (Name, "must be at least 0")
+       else (Kind => Ok));
    function Value (X : Real) return Result
    is (if Is_Finite (X)
        then (True, X)
@@ -164,8 +161,9 @@ is
          then Real (1.0 / 549_755_813_888.0)
          else Real (1.0 / 131_072.0));
 
-      A, B, Whole, Mid, Left, Right, Halves, Err, Quarters, Ql, Qr : Real;
-      Small                                                        : Boolean;
+      A, B, Whole, Mid, Left, Right, Halves, Err : Real;
+      Quarters, Ql, Qr                           : Real;
+      Small                                      : Boolean;
 
    begin
       if Lo = Hi then

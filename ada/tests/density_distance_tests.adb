@@ -24,8 +24,8 @@ procedure Density_Distance_Tests is
       Count : Natural := 0;
       type History is record Y, Bound : Long_Float := 0.0; Seen : Boolean := False; end record;
       Last : array (1 .. 13, Cs'Range) of History;
+      Names : constant String := "omega_matter|omega_dark_energy|omega_photon|omega_neutrino|omega_curvature|critical_density|dark_energy_density_scale|dark_energy_w|comoving_distance|luminosity_distance|angular_diameter_distance|growth_factor|growth_rate|";
       function Index (F : String) return Positive is
-         Names : constant String := "omega_matter|omega_dark_energy|omega_photon|omega_neutrino|omega_curvature|critical_density|dark_energy_density_scale|dark_energy_w|comoving_distance|luminosity_distance|angular_diameter_distance|growth_factor|growth_rate|";
          N : Positive := 1; Start : Positive := 1;
       begin
          for K in Names'Range loop
@@ -36,6 +36,17 @@ procedure Density_Distance_Tests is
          end loop;
          return 14;
       end Index;
+      function Fname (N : Positive) return String is
+         J : Positive := 1; Start : Positive := 1;
+      begin
+         for I in Names'Range loop
+            if Names (I) = '|' then
+               if J = N then return Names (Start .. I - 1); end if;
+               J := J + 1; Start := I + 1;
+            end if;
+         end loop;
+         raise Program_Error;
+      end Fname;
       function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean;
       begin
@@ -62,8 +73,7 @@ procedure Density_Distance_Tests is
             when others => raise Program_Error;
          end case;
       end Call;
-      procedure Build_Models is
-      begin
+      procedure Build_Models is begin
       for I in Cs'Range loop
          declare
             De : Dark_Energy;
@@ -123,9 +133,7 @@ procedure Density_Distance_Tests is
                         Assert (abs (Y - Long_Float (Twin.Value)) <=
                           Num (Models, J, "twin_band") * Num (V, I, "scale") + 2.0 * Bound, At_Row & " twin");
                      end if;
-                  end;
-               end if;
-            end loop;
+                  end; end if; end loop;
             if F = "growth_factor" and Z = 0.0 then Assert (Got.Value = 1.0, "D(0)"); end if;
             if Field (V, I, "model") = "einstein_de_sitter" and Index (F) >= 12 then
                Assert (abs (Y - (if F = "growth_factor" then 1.0 / (1.0 + Long_Float (Z)) else 1.0))
@@ -133,14 +141,12 @@ procedure Density_Distance_Tests is
             end if;
          end if;
       end Check_Row;
-      procedure Check_Values (Values : Table; Growth : Boolean := False) is
-      begin
+      procedure Check_Values (Values : Table; Growth : Boolean := False) is begin
       for I in 1 .. Natural (Values.Rows.Length) loop
          declare
             F : constant String := Field (Values, I, "function");
          begin
-            if Index (F) <= 11 or Growth
-            then
+            if Index (F) <= 11 or Growth then
                for J in Cs'Range loop
                   if Field (Models, J, "id") = Field (Values, I, "model") then
                      declare
@@ -151,9 +157,7 @@ procedure Density_Distance_Tests is
                      begin
                         Count := Count + 1;
                         Check_Row (Values, I, J, Got, At_Row, Num (Values, I, "o"), Bound);
-                     end;
-                  end if;
-               end loop;
+                     end; end if; end loop;
             end if;
          end;
       end loop;
@@ -162,13 +166,6 @@ procedure Density_Distance_Tests is
          type Reals is array (Positive range <>) of Real;
          Zs : constant Reals := [0.0, 0.01, 1.0, 10.0, 1100.0];
          Bads : constant Reals := [-0.001, -1.0, M.Ops.Sqrt (-1.0), M.Ops.Ln (0.0), -M.Ops.Ln (0.0)];
-         function Fname (N : Positive) return String is
-         begin
-            for I in 1 .. Natural (Values.Rows.Length) loop
-               if Index (Field (Values, I, "function")) = N then return Field (Values, I, "function"); end if;
-            end loop;
-            raise Program_Error;
-         end Fname;
          C : Cosmology;
          Sum, Scale, Y, P, E, T : Real;
          Got, Dl, Da : Result;
@@ -206,8 +203,7 @@ procedure Density_Distance_Tests is
                   if Dl.Ok and Da.Ok then
                      Assert (abs (Dl.Value - (1.0 + Z) * (1.0 + Z) * Da.Value)
                        <= 8.0 * Real'Model_Epsilon * Dl.Value, "distance duality");
-                  end if;
-               end loop;
+                  end if; end loop;
             end if;
          end loop;
          C := Create (100.0, 1.0, 0.0, (Kind => Lambda), Radiation_None, True).Value;
