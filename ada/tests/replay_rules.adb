@@ -1,7 +1,6 @@
 with Ada.Unchecked_Conversion;
 
 package body Replay_Rules is
-
    pragma Validity_Checks (Off);
    type Bits is mod 2 ** 64;
    function To_Bits is new Ada.Unchecked_Conversion (Long_Float, Bits);
@@ -13,5 +12,4 @@ package body Replay_Rules is
    begin
       return Same_Bits (Y, Want) or else Within (abs (Y - Want), K * Eps * Scale);
    end Close;
-
 end Replay_Rules;
