@@ -18,11 +18,9 @@ procedure Density_Distance_Tests is
       use M; use M.Types;
       Models : constant Table := Read ("../tests/fixtures/models" & Suffix & ".tsv");
       Values : constant Table := Read ("../tests/fixtures/values" & Suffix & ".tsv");
-      type Model_Array is array (Positive range <>) of Model_Result;
-      Cs : Model_Array (1 .. Natural (Models.Rows.Length));
+      type Model_Array is array (Positive range <>) of Model_Result; Cs : Model_Array (1 .. Natural (Models.Rows.Length));
       Eps : constant Long_Float := Long_Float (Real'Model_Epsilon); Count : Natural := 0;
-      type History is record Y, Bound : Long_Float := 0.0; Seen : Boolean := False; end record;
-      Last : array (1 .. 13, Cs'Range) of History;
+      type History is record Y, Bound : Long_Float := 0.0; Seen : Boolean := False; end record; Last : array (1 .. 13, Cs'Range) of History;
       Names : constant String := "omega_matter|omega_dark_energy|omega_photon|omega_neutrino|omega_curvature|critical_density|dark_energy_density_scale|dark_energy_w|comoving_distance|luminosity_distance|angular_diameter_distance|growth_factor|growth_rate|";
       function Index (F : String) return Positive is
          N : Positive := 1; Start : Positive := 1; begin
@@ -39,8 +37,7 @@ procedure Density_Distance_Tests is
                if J = N then return Names (Start .. I - 1); end if;
                J := J + 1; Start := I + 1; end if; end loop;
          raise Program_Error;
-      end Fname;
-      function Num (T : Table; I : Positive; F : String) return Long_Float is
+      end Fname; function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean; begin
          if Field (T, I, F) in "c" | "z" then return 0.0; end if;
          Number (Field (T, I, F), V, P);
@@ -48,20 +45,10 @@ procedure Density_Distance_Tests is
       end Num;
       function Call (F : String; C : Cosmology; Z : Real) return Result is begin
          case Index (F) is
-            when 1 => return D.Omega_Matter (C, Z);
-            when 2 => return D.Omega_Dark_Energy (C, Z);
-            when 3 => return D.Omega_Photon (C, Z);
-            when 4 => return D.Omega_Neutrino (C, Z);
-            when 5 => return D.Omega_Curvature (C, Z);
-            when 6 => return D.Critical_Density (C, Z);
-            when 7 => return D.Dark_Energy_Density_Scale (C, Z);
-            when 8 => return D.Dark_Energy_W (C, Z);
-            when 9 => return R.Comoving_Distance (C, Z);
-            when 10 => return R.Luminosity_Distance (C, Z);
-            when 11 => return R.Angular_Diameter_Distance (C, Z);
-            when 12 => return D.Growth_Factor (C, Z);
-            when 13 => return D.Growth_Rate (C, Z);
-            when others => raise Program_Error;
+            when 1 => return D.Omega_Matter (C, Z); when 2 => return D.Omega_Dark_Energy (C, Z); when 3 => return D.Omega_Photon (C, Z); when 4 => return D.Omega_Neutrino (C, Z);
+            when 5 => return D.Omega_Curvature (C, Z); when 6 => return D.Critical_Density (C, Z); when 7 => return D.Dark_Energy_Density_Scale (C, Z);
+            when 8 => return D.Dark_Energy_W (C, Z); when 9 => return R.Comoving_Distance (C, Z); when 10 => return R.Luminosity_Distance (C, Z);
+            when 11 => return R.Angular_Diameter_Distance (C, Z); when 12 => return D.Growth_Factor (C, Z); when 13 => return D.Growth_Rate (C, Z); when others => raise Program_Error;
          end case;
       end Call;
       procedure Build_Models is begin
@@ -136,9 +123,7 @@ procedure Density_Distance_Tests is
       procedure Properties is
          type Reals is array (Positive range <>) of Real;
          Zs : constant Reals := [0.0, 0.01, 1.0, 10.0, 1100.0]; Bads : constant Reals := [-0.001, -1.0, M.Ops.Sqrt (-1.0), M.Ops.Ln (0.0), -M.Ops.Ln (0.0)];
-         C : Cosmology;
-         Sum, Scale, Y, P, E, T : Real;
-         Got, Dl, Da : Result; begin
+         C : Cosmology; Sum, Scale, Y, P, E, T : Real; Got, Dl, Da : Result; begin
          for J in Cs'Range loop
             if Cs (J).Ok then
                C := Cs (J).Value;
@@ -182,8 +167,7 @@ procedure Density_Distance_Tests is
       Check_Values (Read ("../tests/data/growth" & Suffix & ".tsv"), True);
       Properties;
    end Replay;
-   procedure Double_Replay is new Replay (Long_Float, "");
-   procedure Single_Replay is new Replay (Float, "_f32"); begin
+   procedure Double_Replay is new Replay (Long_Float, ""); procedure Single_Replay is new Replay (Float, "_f32"); begin
    Double_Replay;
    Single_Replay;
 end Density_Distance_Tests;
