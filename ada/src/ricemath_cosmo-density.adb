@@ -38,25 +38,17 @@ is
       if E.Kind /= Ok then
          return (False, E);
       end if;
-      case Component is
-         when 1      =>
-            return Value (Om0 (C) * A / P);
-
-         when 2      =>
-            if Ode0 (C) = 0.0 then
-               return Value (0.0);
-            end if;
-            return Value (Ode0 (C) * Dark_Energy_Term (C, A) / P);
-
-         when 3      =>
-            return Value (Ogamma0 (C) / P);
-
-         when 4      =>
-            return Value (Onu0 (C) / P);
-
-         when others =>
-            return Value (Ok0 (C) * A * A / P);
-      end case;
+      return
+        Value
+          (case Component is
+             when 1      => Om0 (C) * A / P,
+             when 2      =>
+               (if Ode0 (C) = 0.0
+                then 0.0
+                else Ode0 (C) * Dark_Energy_Term (C, A) / P),
+             when 3      => Ogamma0 (C) / P,
+             when 4      => Onu0 (C) / P,
+             when others => Ok0 (C) * A * A / P);
    end Omega;
    function Omega_Matter (C : Cosmology; Z : Real) return Result
    is (Omega (C, Z, 1));
@@ -92,19 +84,14 @@ is
          return (False, E);
       end if;
       Y := 1.0 + Z;
-      case D.Kind is
-         when Lambda     =>
-            return Value (1.0);
-
-         when Constant_W =>
-            return Value (Powf (Y, 3.0 * (1.0 + D.W)));
-
-         when W0_Wa      =>
-            return
-              Value
-                (Powf (Y, 3.0 * (1.0 + D.W0 + D.Wa))
-                 * Exp (-3.0 * D.Wa * (Z / Y)));
-      end case;
+      return
+        Value
+          (case D.Kind is
+             when Lambda     => 1.0,
+             when Constant_W => Powf (Y, 3.0 * (1.0 + D.W)),
+             when W0_Wa      =>
+               Powf (Y, 3.0 * (1.0 + D.W0 + D.Wa))
+               * Exp (-3.0 * D.Wa * (Z / Y)));
    end Dark_Energy_Density_Scale;
    function Dark_Energy_W (C : Cosmology; Z : Real) return Result is
       E : constant Error := Check ("z", Z);
@@ -113,16 +100,12 @@ is
       if E.Kind /= Ok then
          return (False, E);
       end if;
-      case D.Kind is
-         when Lambda     =>
-            return (True, -1.0);
-
-         when Constant_W =>
-            return (True, D.W);
-
-         when W0_Wa      =>
-            return (True, D.W0 + D.Wa * (Z / (1.0 + Z)));
-      end case;
+      return
+        (True,
+         (case D.Kind is
+            when Lambda     => -1.0,
+            when Constant_W => D.W,
+            when W0_Wa      => D.W0 + D.Wa * (Z / (1.0 + Z))));
    end Dark_Energy_W;
    function Growth_Integral (C : Cosmology; A : Real) return Result is
       function F (S : Real) return Real is

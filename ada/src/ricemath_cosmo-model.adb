@@ -22,41 +22,30 @@ is
      (H0, Om0, Ode0 : Real; De : Dark_Energy; Rad : Radiation; Flat : Boolean)
       return Model_Result
    is
-      C : Cosmology;
-      E : Error := Check ("h0", H0, True);
-      R : Real;
+      C      : Cosmology;
+      E      : Error;
+      R      : Real;
       function Finite (Name : String; X : Real) return Error
       is (if Is_Finite (X)
           then (Kind => Ok)
           else Invalid_Input_Error (Name, "must be finite"));
+      type Checks is array (Positive range <>) of Error;
+      Inputs : constant Checks :=
+        [Check ("h0", H0, True),
+         Check ("om0", Om0),
+         (case De.Kind is
+            when Lambda     => (Kind => Ok),
+            when Constant_W => Finite ("w", De.W),
+            when W0_Wa      => Finite ("w0", De.W0)),
+         (if De.Kind = W0_Wa then Finite ("wa", De.Wa) else (Kind => Ok)),
+         Check ("t_cmb0", Rad.T_Cmb0),
+         Check ("n_eff", Rad.N_Eff)];
    begin
-      if E.Kind = Ok then
-         E := Check ("om0", Om0);
-      end if;
-      if E.Kind = Ok then
-         case De.Kind is
-            when Lambda     =>
-               null;
-
-            when Constant_W =>
-               E := Finite ("w", De.W);
-
-            when W0_Wa      =>
-               E := Finite ("w0", De.W0);
-               if E.Kind = Ok then
-                  E := Finite ("wa", De.Wa);
-               end if;
-         end case;
-      end if;
-      if E.Kind = Ok then
-         E := Check ("t_cmb0", Rad.T_Cmb0);
-      end if;
-      if E.Kind = Ok then
-         E := Check ("n_eff", Rad.N_Eff);
-      end if;
-      if E.Kind /= Ok then
-         return (False, E);
-      end if;
+      for Input of Inputs loop
+         if Input.Kind /= Ok then
+            return (False, Input);
+         end if;
+      end loop;
       R := Rad.T_Cmb0 * Rad.T_Cmb0 / H0;
       C.Og := Real (Constants_64.Photon_Density_H2_Per_K4) * R * R;
       C.Onu :=
