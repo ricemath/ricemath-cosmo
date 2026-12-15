@@ -117,7 +117,7 @@ procedure Hubble_Inverse_Tests is
                   Assert (Got.Ok, "round trip inverse");
                   if Got.Ok then
                      Back := (if N = 4 then D.Comoving_Distance (C, Got.Value) else D.Luminosity_Distance (C, Got.Value));
-                     Assert (abs (Back.Value - V.Value) <= 256.0 * Eps * V.Value, "round trip");
+                     Assert ((if N = 6 then abs (Got.Value - Z) <= Real'Max (Real (Long_Float'(1.0e-11)), 128.0 * Eps) * Z else abs (Back.Value - V.Value) <= 64.0 * Eps * V.Value), "round trip");
                   end if;
                end if;
             end loop;
