@@ -89,12 +89,17 @@ is
          return Nan;
    end Powf;
 
-   function Sin (X : Real) return Real is (if Is_Finite (X) then EF.Sin (X) else Nan);
-   function Cos (X : Real) return Real is (if Is_Finite (X) then EF.Cos (X) else Nan);
-   function Sinh (X : Real) return Real is (if Is_Nan (X) then X else EF.Sinh (X));
-   function Cosh (X : Real) return Real is (if Is_Nan (X) then X else EF.Cosh (X));
+   function Sin (X : Real) return Real
+   is (if Is_Finite (X) then EF.Sin (X) else Nan);
+   function Cos (X : Real) return Real
+   is (if Is_Finite (X) then EF.Cos (X) else Nan);
+   function Sinh (X : Real) return Real
+   is (if Is_Nan (X) then X else EF.Sinh (X));
+   function Cosh (X : Real) return Real
+   is (if Is_Nan (X) then X else EF.Cosh (X));
    function Asin (X : Real) return Real
    is (if Is_Nan (X) or else abs X > 1.0 then Nan else EF.Arcsin (X));
-   function Asinh (X : Real) return Real is (if Is_Nan (X) then X else EF.Arcsinh (X));
+   function Asinh (X : Real) return Real
+   is (if Is_Nan (X) then X else EF.Arcsinh (X));
 
 end Ricemath_Cosmo.Float_Ops;
