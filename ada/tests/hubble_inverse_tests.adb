@@ -2,10 +2,8 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader; use Fixture_Reader;
 with Replay_Rules;
 with Ricemath_Cosmo; use Ricemath_Cosmo;
-with Ricemath_Cosmo.Model;
-with Ricemath_Cosmo.Distance;
-with Ricemath_Cosmo.Hubble;
-with Ricemath_Cosmo.Inverse;
+with Ricemath_Cosmo.Model, Ricemath_Cosmo.Distance;
+with Ricemath_Cosmo.Hubble, Ricemath_Cosmo.Inverse;
 procedure Hubble_Inverse_Tests is
    generic
       type Real is digits <>;
@@ -54,8 +52,7 @@ procedure Hubble_Inverse_Tests is
                   if Want = "-" then
                      Errors (N) := Errors (N) + 1; Assert (not Got.Ok and then Got.Err.Kind = No_Value, At_Row & " No_Value");
                   else
-                     Assert (Got.Ok, At_Row & " unexpected error");
-                     Assert (Replay_Rules.Within (abs (Long_Float (Got.Value) - Num (T, I, Output)), Bound), At_Row & " O");
+                     Assert (Got.Ok, At_Row & " unexpected error"); Assert (Replay_Rules.Within (abs (Long_Float (Got.Value) - Num (T, I, Output)), Bound), At_Row & " O");
                      if not Inverse and then Field (T, I, "x") /= "-" then
                         Assert (abs (Long_Float (Got.Value) - Num (T, I, "x")) <= Bound + abs (Num (T, I, "x") - Num (T, I, "o")), At_Row & " X");
                      end if;
