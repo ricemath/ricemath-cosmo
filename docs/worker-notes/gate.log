@@ -4077,3 +4077,10 @@ ok 5 - every link starts with https:// or is a link inside the page, and no line
 == WebAssembly: example of docs/wasm.md, output as in the document
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
