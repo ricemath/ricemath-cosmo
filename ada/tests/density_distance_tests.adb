@@ -34,7 +34,7 @@ procedure Density_Distance_Tests is
                N := N + 1; Start := K + 1;
             end if;
          end loop;
-         raise Program_Error;
+         return 14;
       end Index;
       function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean;
@@ -160,11 +160,66 @@ procedure Density_Distance_Tests is
          end;
       end loop;
       end Check_Values;
+      procedure Properties is
+         type Reals is array (Positive range <>) of Real;
+         Zs : constant Reals := [0.0, 0.01, 1.0, 10.0, 1100.0];
+         Bads : constant Reals := [-0.001, -1.0, M.Ops.Sqrt (-1.0), M.Ops.Ln (0.0), -M.Ops.Ln (0.0)];
+         Names : constant array (1 .. 11) of Positive := [1,2,3,4,5,6,7,8,9,10,11];
+         function Fname (N : Positive) return String is
+         begin
+            for I in 1 .. Natural (Values.Rows.Length) loop
+               if Index (Field (Values, I, "function")) = N then return Field (Values, I, "function"); end if;
+            end loop;
+            raise Program_Error;
+         end Fname;
+         C : Cosmology;
+         Sum, Scale, Y, P, E, T : Real;
+         Got, Dl, Da : Result;
+      begin
+         for J in Cs'Range loop
+            if Cs (J).Ok then
+               C := Cs (J).Value;
+               for N of Names loop
+                  for Bad of Bads loop
+                     Got := Call (Fname (N), C, Bad);
+                     Assert (not Got.Ok and then Got.Err.Kind = Invalid_Input and then
+                       Got.Err.Name_Text (1 .. Got.Err.Name_Last) = "z", "invalid z");
+                  end loop;
+               end loop;
+               T := 1.0 + Om0 (C) + Ode0 (C) + Ogamma0 (C) + Onu0 (C) + abs Ok0 (C);
+               for Z of Zs loop
+                  Got := D.Dark_Energy_Density_Scale (C, 0.0); Assert (Got.Value = 1.0, "f(0)");
+                  if De (C).Kind = Lambda then
+                     Got := D.Dark_Energy_Density_Scale (C, Z); Assert (Got.Value = 1.0, "Lambda f");
+                     Got := D.Dark_Energy_W (C, Z); Assert (Got.Value = -1.0, "Lambda w");
+                  end if;
+                  Got := D.Omega_Matter (C, Z);
+                  if Got.Ok then
+                     Sum := 0.0; Scale := 0.0;
+                     for N in 1 .. 5 loop
+                        Got := Call (Fname (N), C, Z); Sum := Sum + Got.Value; Scale := Scale + abs Got.Value;
+                     end loop;
+                     Assert (abs (Sum - 1.0) <= 64.0 * Real'Model_Epsilon * Scale, "density sum");
+                     Y := 1.0 + Z; P := Scaled_E2 (C, 1.0 / Y); E := Y * Y * M.Ops.Sqrt (P);
+                     Got := D.Critical_Density (C, Z);
+                     Assert (abs (Got.Value / D.Critical_Density (C, 0.0).Value - E * E)
+                       <= 64.0 * Real'Model_Epsilon * T * E * E, "critical density ratio");
+                  end if;
+                  Dl := R.Luminosity_Distance (C, Z); Da := R.Angular_Diameter_Distance (C, Z);
+                  if Dl.Ok and Da.Ok then
+                     Assert (abs (Dl.Value - (1.0 + Z) * (1.0 + Z) * Da.Value)
+                       <= 8.0 * Real'Model_Epsilon * Dl.Value, "distance duality");
+                  end if;
+               end loop;
+            end if;
+         end loop;
+      end Properties;
    begin
       Build_Models;
       Check_Values (Values);
       Assert (Count = (if Suffix = "" then 3960 else 3951), "replay count");
       Check_Values (Read ("../tests/data/growth" & Suffix & ".tsv"), True);
+      Properties;
    end Replay;
    procedure Double_Replay is new Replay (Long_Float, "");
    procedure Single_Replay is new Replay (Float, "_f32");

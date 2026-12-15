@@ -30,55 +30,44 @@ is
       end if;
       return No_Value_Error ("P(a) is not greater than 0 at this redshift");
    end Scaled;
-   function Omega_Matter (C : Cosmology; Z : Real) return Result is
+   function Omega (C : Cosmology; Z : Real; Component : Positive) return Result
+   is
       A, P : Real;
       E    : constant Error := Scaled (C, Z, A, P);
    begin
       if E.Kind /= Ok then
          return (False, E);
       end if;
-      return Value (Om0 (C) * A / P);
-   end Omega_Matter;
-   function Omega_Dark_Energy (C : Cosmology; Z : Real) return Result is
-      A, P : Real;
-      E    : constant Error := Scaled (C, Z, A, P);
-   begin
-      if E.Kind /= Ok then
-         return (False, E);
-      end if;
-      return
-        Value
-          ((if Ode0 (C) = 0.0
-            then 0.0
-            else Ode0 (C) * Dark_Energy_Term (C, A) / P));
-   end Omega_Dark_Energy;
-   function Omega_Photon (C : Cosmology; Z : Real) return Result is
-      A, P : Real;
-      E    : constant Error := Scaled (C, Z, A, P);
-   begin
-      if E.Kind /= Ok then
-         return (False, E);
-      end if;
-      return Value (Ogamma0 (C) / P);
-   end Omega_Photon;
-   function Omega_Neutrino (C : Cosmology; Z : Real) return Result is
-      A, P : Real;
-      E    : constant Error := Scaled (C, Z, A, P);
-   begin
-      if E.Kind /= Ok then
-         return (False, E);
-      end if;
-      return Value (Onu0 (C) / P);
-   end Omega_Neutrino;
-   function Omega_Curvature (C : Cosmology; Z : Real) return Result is
-      A, P : Real;
-      E    : constant Error := Scaled (C, Z, A, P);
-   begin
-      if E.Kind /= Ok then
-         return (False, E);
-      end if;
-      return Value (Ok0 (C) * A * A / P);
-   end Omega_Curvature;
+      case Component is
+         when 1      =>
+            return Value (Om0 (C) * A / P);
+
+         when 2      =>
+            if Ode0 (C) = 0.0 then
+               return Value (0.0);
+            end if;
+            return Value (Ode0 (C) * Dark_Energy_Term (C, A) / P);
+
+         when 3      =>
+            return Value (Ogamma0 (C) / P);
+
+         when 4      =>
+            return Value (Onu0 (C) / P);
+
+         when others =>
+            return Value (Ok0 (C) * A * A / P);
+      end case;
+   end Omega;
+   function Omega_Matter (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 1));
+   function Omega_Dark_Energy (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 2));
+   function Omega_Photon (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 3));
+   function Omega_Neutrino (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 4));
+   function Omega_Curvature (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 5));
    function Critical_Density (C : Cosmology; Z : Real) return Result is
       A, P, E, H : Real;
       Err        : constant Error := Scaled (C, Z, A, P);

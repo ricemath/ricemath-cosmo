@@ -152,26 +152,24 @@ is
       type Interval is record
          A, B, Whole : Real;
       end record;
-      Stack                                                        :
-        array (1 .. 31) of Interval;
-      Len                                                          : Natural :=
-        1;
-      Count                                                        : Natural :=
-        0;
-      First, Total                                                 : Real :=
-        0.0;
-      Tol                                                          :
-        constant Real :=
-          (if Real'Machine_Mantissa = 53
-           then Real (1.0 / 549_755_813_888.0)
-           else Real (1.0 / 131_072.0));
+      Stack : array (1 .. 31) of Interval;
+
+      Len          : Natural := 1;
+      Count        : Natural := 0;
+      First, Total : Real := 0.0;
+
+      Tol : constant Real :=
+        (if Real'Machine_Mantissa = 53
+         then Real (1.0 / 549_755_813_888.0)
+         else Real (1.0 / 131_072.0));
+
       A, B, Whole, Mid, Left, Right, Halves, Err, Quarters, Ql, Qr : Real;
       Small                                                        : Boolean;
-      Limit                                                        :
-        constant Result :=
-          (False,
-           No_Convergence_Error
-             ("the integration rule reached its bisection or interval limit"));
+
+      Limit : constant Result :=
+        (False,
+         No_Convergence_Error
+           ("the integration rule reached its bisection or interval limit"));
    begin
       if Lo = Hi then
          return (True, 0.0);
