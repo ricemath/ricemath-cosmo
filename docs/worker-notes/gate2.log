@@ -3506,3 +3506,180 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/lint_standard.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/884b56a8af8b2d72/out/lint_standard-884b56a8af8b2d72)
 
 running 1 test
+test lint_standard_configuration_and_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.67s
+
+     Running tests/model.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/3ca4e20b239469d0/out/model-3ca4e20b239469d0)
+
+running 3 tests
+test the_error_has_a_message_and_is_an_error_type ... ok
+test the_density_parameters_add_to_one ... ok
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+models_f32.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test constructors_replay_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mutants_1_inverse.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/1f188ef06e3b1437/out/mutants_1_inverse-1f188ef06e3b1437)
+
+running 2 tests
+test de_sitter_luminosity_exact_pairs ... ok
+test de_sitter_comoving_roots_and_zero_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mutants_2_integrate_time.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/d2e6bc347608b1b3/out/mutants_2_integrate_time-d2e6bc347608b1b3)
+
+running 3 tests
+test zero_expansion_density_reports_the_domain_error ... ok
+test zero_expansion_volume_reports_the_domain_error ... ok
+test pure_dark_energy_age_checks_the_early_equation_of_state ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mutants_3_aarch64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/6a2e25c033d77295/out/mutants_3_aarch64-6a2e25c033d77295)
+
+running 2 tests
+test mutation_lanes_and_tail_exact_f32 ... ok
+test mutation_lanes_and_tail_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mutants_5_x86_64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/13e0127a07bbdad4/out/mutants_5_x86_64-13e0127a07bbdad4)
+
+running 2 tests
+test mutation_x86_lanes_and_tail_exact_f32 ... ok
+test mutation_x86_lanes_and_tail_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mutants_6_aarch64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/08ca9c267ccf3a20/out/mutants_6_aarch64-08ca9c267ccf3a20)
+
+running 2 tests
+test lanes_and_tail_period_three_f64 ... ok
+test lanes_and_tail_period_three_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mutants_7_x86_64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/73fe8c8f215c01a9/out/mutants_7_x86_64-73fe8c8f215c01a9)
+
+running 2 tests
+test mutation_x86_7_positions_exact_f32 ... ok
+test mutation_x86_7_positions_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/oracle_density.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/08813df7c8ad758e/out/oracle_density-08813df7c8ad758e)
+
+running 3 tests
+test readme_describes_density_and_out ... ok
+test density_above_one_requires_a_folder_other_than_the_fixtures ... ok
+test density_guard_normalizes_parent_components_before_imports ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+
+     Running tests/properties.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/92c896cc0a2831a4/out/properties-92c896cc0a2831a4)
+
+running 16 tests
+test attempt_cap_scales_with_cases ... ok
+test double::densities_sum_to_one ... ok
+test single::densities_sum_to_one ... ok
+test double::distance_duality ... ok
+test single::distance_duality ... ok
+test double::flat_transverse_equals_comoving ... ok
+test single::flat_transverse_equals_comoving ... ok
+test single::additivity ... ok
+test double::additivity ... ok
+test volume_derivative ... ok
+test double::monotonicity ... ok
+test single::monotonicity ... ok
+test double::h0_scaling ... ok
+test single::h0_scaling ... ok
+test single::inverse_round_trips ... ok
+test double::inverse_round_trips ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 16.05s
+
+     Running tests/readme_for_users.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/61c15add7bafb12b/out/readme_for_users-61c15add7bafb12b)
+
+running 7 tests
+test readme_first_line_is_crate_name ... ok
+test readme_languages_line_and_description_come_before_install ... ok
+test readme_has_no_factory_text ... ok
+test readme_has_release_notes_and_footer ... ok
+test readme_each_function_section_has_all_parts ... ok
+test readme_links_are_absolute_or_in_page ... ok
+test readme_sections_are_in_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/readme_progress.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/1de3a880e4b62d9e/out/readme_progress-1de3a880e4b62d9e)
+
+running 1 test
+test readme_has_no_factory_progress_block ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/regressions.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/0656665e9d7fde9a/out/regressions-0656665e9d7fde9a)
+
+running 1 test
+test split_comoving_distance_case_44238 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/replay_guard.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/798a165a62aebf74/out/replay_guard-798a165a62aebf74)
+
+running 9 tests
+test replay_models_rejects_a_missing_check - should panic ... ok
+test replay_models_rejects_a_wrong_derived_parameter - should panic ... ok
+test replay_rejects_an_error_where_there_is_a_value - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_value_where_there_is_none - should panic ... ok
+values.tsv e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.0 }
+values_f32.tsv e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.4904393708250799 }
+values_f32.tsv inv_e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.47642920541751077 }
+values.tsv inv_e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.0 }
+values_f32.tsv hubble_parameter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.4534615595371561 }
+values.tsv hubble_parameter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.0 }
+values_f32.tsv omega_matter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 112, twin_rows: 105, worst: 0.48541700622862133 }
+values.tsv omega_matter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 112, twin_rows: 105, worst: 0.0 }
+values_f32.tsv omega_dark_energy: Report { rows: 352, error_rows: 5, x_rows: 347, mono_steps: 244, twin_rows: 103, worst: 0.4599484439802657 }
+values.tsv omega_dark_energy: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 252, twin_rows: 105, worst: 0.0 }
+values.tsv omega_photon: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 126, twin_rows: 105, worst: 0.0 }
+values_f32.tsv omega_photon: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 126, twin_rows: 105, worst: 0.4132213499093333 }
+values.tsv omega_neutrino: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 126, twin_rows: 105, worst: 0.0 }
+values_f32.tsv omega_neutrino: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 126, twin_rows: 105, worst: 0.3580927853336979 }
+values.tsv omega_curvature: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 28, twin_rows: 105, worst: 0.0 }
+values_f32.tsv omega_curvature: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 28, twin_rows: 105, worst: 0.4101352693381308 }
+values.tsv critical_density: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.0 }
+values_f32.tsv critical_density: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 0.46607439576621945 }
+values.tsv dark_energy_density_scale: Report { rows: 360, error_rows: 0, x_rows: 360, mono_steps: 84, twin_rows: 105, worst: 0.0 }
+values_f32.tsv dark_energy_density_scale: Report { rows: 359, error_rows: 0, x_rows: 359, mono_steps: 83, twin_rows: 105, worst: 0.4451817320431795 }
+values.tsv dark_energy_w: Report { rows: 360, error_rows: 0, x_rows: 360, mono_steps: 28, twin_rows: 105, worst: 0.0 }
+values_f32.tsv dark_energy_w: Report { rows: 360, error_rows: 0, x_rows: 360, mono_steps: 28, twin_rows: 105, worst: 0.37373281134878067 }
+values.tsv comoving_distance: Report { rows: 360, error_rows: 10, x_rows: 329, mono_steps: 326, twin_rows: 105, worst: 0.0 }
+values_f32.tsv comoving_distance: Report { rows: 360, error_rows: 10, x_rows: 330, mono_steps: 326, twin_rows: 105, worst: 0.4691899508046527 }
+values.tsv transverse_comoving_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 0.0 }
+values_f32.tsv transverse_comoving_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 0.4607529741546372 }
+values.tsv luminosity_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 312, twin_rows: 105, worst: 0.0 }
+values_f32.tsv luminosity_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 312, twin_rows: 105, worst: 0.46373199722530534 }
+values.tsv angular_diameter_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 0.0 }
+values_f32.tsv angular_diameter_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 0.4697812110101425 }
+values.tsv lookback_time: Report { rows: 360, error_rows: 10, x_rows: 327, mono_steps: 326, twin_rows: 105, worst: 0.0 }
+values_f32.tsv lookback_time: Report { rows: 360, error_rows: 10, x_rows: 328, mono_steps: 326, twin_rows: 105, worst: 0.4234973845560117 }
+values_f32.tsv age: Report { rows: 360, error_rows: 25, x_rows: 299, mono_steps: 312, twin_rows: 105, worst: 0.47245769248893105 }
+values.tsv age: Report { rows: 360, error_rows: 25, x_rows: 299, mono_steps: 312, twin_rows: 105, worst: 0.0 }
+values_f32.tsv comoving_volume: Report { rows: 359, error_rows: 17, x_rows: 322, mono_steps: 318, twin_rows: 105, worst: 0.4646306336758433 }
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 0.0 }
+values.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 0.0 }
+values_f32.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 0.43980073551861676 }
+values.tsv distance_modulus: Report { rows: 360, error_rows: 41, x_rows: 299, mono_steps: 289, twin_rows: 98, worst: 0.0 }
+values_f32.tsv distance_modulus: Report { rows: 360, error_rows: 41, x_rows: 299, mono_steps: 289, twin_rows: 98, worst: 0.47065514659908775 }
+values.tsv proper_kpc_per_arcmin: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 0.0 }
+values_f32.tsv proper_kpc_per_arcmin: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 0.4417902370866675 }
+values.tsv comoving_kpc_per_arcmin: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 0.0 }
+values_f32.tsv comoving_kpc_per_arcmin: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 0.4268315248403766 }
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.0 }
