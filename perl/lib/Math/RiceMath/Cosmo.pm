@@ -109,39 +109,57 @@ The C library checks the model on each call.
 
 =over 4
 
-=item C<h0>
+=item *
+
+C<h0>:
 
 Hubble constant in km/s/Mpc. It must be finite and positive.
 
-=item C<om0>
+=item *
+
+C<om0>:
 
 Matter density fraction today. It must be finite and not negative.
 
-=item C<ode0>
+=item *
+
+C<ode0>:
 
 Dark energy density fraction today for a curved model. Flat models derive it.
 
-=item C<t_cmb0>
+=item *
+
+C<t_cmb0>:
 
 CMB temperature in K. Zero means no photons.
 
-=item C<n_eff>
+=item *
+
+C<n_eff>:
 
 Effective massless neutrino count.
 
-=item C<kind>
+=item *
+
+C<kind>:
 
 0 for flat, 1 for curved.
 
-=item C<dark_energy>
+=item *
+
+C<dark_energy>:
 
 0 for Lambda, 1 for constant w, 2 for w0wa.
 
-=item C<w0>
+=item *
+
+C<w0>:
 
 Constant w for code 1, or w0 for code 2.
 
-=item C<wa>
+=item *
+
+C<wa>:
 
 Change in equation of state for code 2.
 
@@ -192,13 +210,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -210,17 +228,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -252,13 +270,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -270,17 +288,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -312,17 +330,17 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z1 >>
+=item *
 
-Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
+C<< $z1 >>. Type:number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
-=item C<< $z2 >>
+=item *
 
-Type: number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
+C<< $z2 >>. Type:number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
 
 =back
 
@@ -334,17 +352,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z1 >> or C<< z2 >> is not finite or is below 0, or C<< z2 >> is below C<< z1 >>. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z1 >> or C<< z2 >> is not finite or is below 0, or C<< z2 >> is below C<< z1 >>. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -376,13 +394,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -394,17 +412,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -436,17 +454,17 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z1 >>
+=item *
 
-Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
+C<< $z1 >>. Type:number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
-=item C<< $z2 >>
+=item *
 
-Type: number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
+C<< $z2 >>. Type:number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
 
 =back
 
@@ -458,17 +476,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z1 >> or C<< z2 >> is not finite or is below 0, or C<< z2 >> is below C<< z1 >>. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z1 >> or C<< z2 >> is not finite or is below 0, or C<< z2 >> is below C<< z1 >>. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -500,13 +518,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -518,17 +536,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -560,13 +578,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -578,17 +596,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -620,17 +638,17 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z1 >>
+=item *
 
-Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
+C<< $z1 >>. Type:number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
-=item C<< $z2 >>
+=item *
 
-Type: number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
+C<< $z2 >>. Type:number. Unit: none. Meaning: the second redshift. Limits: finite, at least C<< $z1 >>.
 
 =back
 
@@ -642,17 +660,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-an input is not finite or is below 0. Give finite values in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the model has no finite value here. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -684,13 +702,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -702,13 +720,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
 =back
 
@@ -740,13 +758,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -758,13 +776,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the result does not fit in the number type. Change the redshift or the model.
 
 =back
 
@@ -796,13 +814,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -814,9 +832,9 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
 =back
 
@@ -848,13 +866,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -866,17 +884,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -908,13 +926,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -926,17 +944,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the luminosity distance is 0, which happens at C<< z >> = 0. Or C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the luminosity distance is 0, which happens at C<< z >> = 0. Or C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -968,13 +986,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -986,13 +1004,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
 =back
 
@@ -1024,13 +1042,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1042,13 +1060,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-an input is not finite or is below 0. Give finite values in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
 
 =back
 
@@ -1080,13 +1098,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1098,13 +1116,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-an input is not finite or is below 0. Give finite values in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must use Lambda, have no radiation and have matter above 0.
 
 =back
 
@@ -1136,9 +1154,9 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
 =back
 
@@ -1176,13 +1194,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1194,13 +1212,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
 =back
 
@@ -1232,9 +1250,9 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
 =back
 
@@ -1272,13 +1290,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1290,13 +1308,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
 =back
 
@@ -1328,13 +1346,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1346,17 +1364,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -1388,13 +1406,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1406,17 +1424,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -1448,9 +1466,9 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
 =back
 
@@ -1462,9 +1480,9 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-a field of C<< $c >> is outside its range. Read C<< field >> and correct that field.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: a field of C<< $c >> is outside its range. Read C<< field >> and correct that field.
 
 =back
 
@@ -1497,13 +1515,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1515,13 +1533,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the total density is not above 0 at this C<< z >>. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
 
 =back
 
@@ -1553,13 +1571,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1571,13 +1589,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the total density is not above 0 at this C<< z >>. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
 
 =back
 
@@ -1609,13 +1627,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1627,13 +1645,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the total density is not above 0 at this C<< z >>. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
 
 =back
 
@@ -1665,13 +1683,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1683,13 +1701,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the total density is not above 0 at this C<< z >>. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
 
 =back
 
@@ -1721,13 +1739,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1739,13 +1757,13 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the total density is not above 0 at this C<< z >>. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the total density is not above 0 at this C<< z >>. Change the redshift or the model.
 
 =back
 
@@ -1777,13 +1795,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1795,17 +1813,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-an input is not finite or is below 0. Give finite values in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the model has no finite value here. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -1837,13 +1855,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -1855,17 +1873,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -1897,13 +1915,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $value >>
+=item *
 
-Type: number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite, above 0.
+C<< $value >>. Type:number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite, above 0.
 
 =back
 
@@ -1915,17 +1933,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< value >> is not finite or is not above 0. Give a value in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is not above 0. Give a value in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the search does not finish in 200 steps. Choose another target or another model.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
 
 =back
 
@@ -1957,13 +1975,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $value >>
+=item *
 
-Type: number. Unit: Mpc. Meaning: the comoving distance to find. Limits: finite, at least 0.
+C<< $value >>. Type:number. Unit: Mpc. Meaning: the comoving distance to find. Limits: finite, at least 0.
 
 =back
 
@@ -1975,17 +1993,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< value >> is not finite or is below 0. Give a value in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is below 0. Give a value in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the search does not finish in 200 steps. Choose another target or another model.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
 
 =back
 
@@ -2017,13 +2035,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $value >>
+=item *
 
-Type: number. Unit: magnitudes. Meaning: the distance modulus to find. Limits: finite.
+C<< $value >>. Type:number. Unit: magnitudes. Meaning: the distance modulus to find. Limits: finite.
 
 =back
 
@@ -2035,17 +2053,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< value >> is not finite. Give a value in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite. Give a value in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the search does not finish in 200 steps. Choose another target or another model.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
 
 =back
 
@@ -2077,13 +2095,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $value >>
+=item *
 
-Type: number. Unit: Gyr. Meaning: the lookback time to find. Limits: finite, at least 0.
+C<< $value >>. Type:number. Unit: Gyr. Meaning: the lookback time to find. Limits: finite, at least 0.
 
 =back
 
@@ -2095,17 +2113,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< value >> is not finite or is below 0. Give a value in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is below 0. Give a value in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the search does not finish in 200 steps. Choose another target or another model.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
 
 =back
 
@@ -2137,13 +2155,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $value >>
+=item *
 
-Type: number. Unit: Mpc. Meaning: the luminosity distance to find. Limits: finite, at least 0.
+C<< $value >>. Type:number. Unit: Mpc. Meaning: the luminosity distance to find. Limits: finite, at least 0.
 
 =back
 
@@ -2155,17 +2173,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< value >> is not finite or is below 0. Give a value in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< value >> is not finite or is below 0. Give a value in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside the range of the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the search does not finish in 200 steps. Choose another target or another model.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the search does not finish in 200 steps. Choose another target or another model.
 
 =back
 
@@ -2197,17 +2215,17 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $ob0 >>
+=item *
 
-Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, above 0.
+C<< $ob0 >>. Type:number. Unit: none. Meaning: the baryon share of the density. Limits: finite, above 0.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -2219,17 +2237,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-an input is not finite or is below 0. Give finite values in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite or is below 0. Give finite values in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-the model has no finite value here. The model must have light (C<< t_cmb0 >> above 0) and C<< $ob0 >> must be valid.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: the model has no finite value here. The model must have light (C<< t_cmb0 >> above 0) and C<< $ob0 >> must be valid.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -2262,13 +2280,13 @@ Inputs:
 
 =over 4
 
-=item C<< $c >>
+=item *
 
-Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type:hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
 
-=item C<< $z >>
+=item *
 
-Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+C<< $z >>. Type:number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
 =back
 
@@ -2280,17 +2298,17 @@ Errors:
 
 =over 4
 
-=item C<< Math::RiceMath::Cosmo::Error::InvalidInput >>
+=item *
 
-C<< z >> is not finite or is below 0. Give finite redshifts in the range.
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give finite redshifts in the range.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoValue >>
+=item *
 
-C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
+C<< Math::RiceMath::Cosmo::Error::NoValue >>: C<< E(z) >> squared is not above 0 at this C<< z >>, or the result does not fit in the number type. Change the redshift or the model.
 
-=item C<< Math::RiceMath::Cosmo::Error::NoConvergence >>
+=item *
 
-the integral does not reach its stop rule. Change the model or the redshift.
+C<< Math::RiceMath::Cosmo::Error::NoConvergence >>: the integral does not reach its stop rule. Change the model or the redshift.
 
 =back
 
@@ -2319,31 +2337,45 @@ Its class is under C<Math::RiceMath::Cosmo::Error>.
 
 =over 4
 
-=item C<Math::RiceMath::Cosmo::Error::InvalidInput>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::InvalidInput>:
 
 An input is not a number, or is outside its range.
 
-=item C<Math::RiceMath::Cosmo::Error::NoValue>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::NoValue>:
 
 The inputs are valid, but the result has no finite value there.
 
-=item C<Math::RiceMath::Cosmo::Error::NoConvergence>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::NoConvergence>:
 
 A repeated calculation did not finish within its limit.
 
-=item C<Math::RiceMath::Cosmo::Error::NullPointer>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::NullPointer>:
 
 A fault in the C library or in the call.
 
-=item C<Math::RiceMath::Cosmo::Error::Panic>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::Panic>:
 
 A fault in the C library or in the call.
 
-=item C<Math::RiceMath::Cosmo::Error::UnknownError>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::UnknownError>:
 
 A fault in the C library or in the call.
 
-=item C<Math::RiceMath::Cosmo::Error::LibraryNotFound>
+=item *
+
+C<Math::RiceMath::Cosmo::Error::LibraryNotFound>:
 
 The C library file is missing. It has a message and no other field.
 
@@ -2353,31 +2385,45 @@ An error from the C library has these methods:
 
 =over 4
 
-=item C<status>
+=item *
+
+C<status>:
 
 The full code. It is C<kind + 256 * (position + 1)> when a position exists.
 
-=item C<kind>
+=item *
+
+C<kind>:
 
 The low byte of C<status>.
 
-=item C<kind_name>
+=item *
+
+C<kind_name>:
 
 The name of the kind, for example C<no_value>.
 
-=item C<field>
+=item *
+
+C<field>:
 
 The name of the input that failed.
 
-=item C<reason>
+=item *
+
+C<reason>:
 
 The cause.
 
-=item C<position>
+=item *
+
+C<position>:
 
 The zero-based place of the argument, or undef.
 
-=item C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>
+=item *
+
+C<expected>, C<found>, C<index>, C<expected_value>, C<found_value>:
 
 Undef unless the C library gives them.
 

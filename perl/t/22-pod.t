@@ -49,7 +49,7 @@ is(
 like( $source, qr{https://justanyone\.com}x, 'the license section links to the author site' );
 
 # POD coverage of every exported function.
-require_ok('Math::RiceMath::Cosmo') or BAIL_OUT('cannot load the module');
+ok( eval { require Math::RiceMath::Cosmo; 1 }, 'the module loads' ) or BAIL_OUT('cannot load the module');
 my %doc;
 for my $block ( split /^(?==head[12][ ])/mx, $source ) {
     next if $block !~ /\A=head2[ ]+(\S+)[^\n]*\n(.*)\z/sx;
