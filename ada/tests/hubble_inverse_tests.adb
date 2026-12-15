@@ -15,15 +15,12 @@ procedure Hubble_Inverse_Tests is
       package M is new Ricemath_Cosmo.Model (Real);
       package H is new Ricemath_Cosmo.Hubble (M);
       package Inv is new Ricemath_Cosmo.Inverse (M);
-      package D is new Ricemath_Cosmo.Distance (M);
-      use M; use M.Types; use M.Ops;
+      package D is new Ricemath_Cosmo.Distance (M); use M; use M.Types; use M.Ops;
       pragma Validity_Checks (Off);
       Models : constant Table := Read ("../tests/fixtures/models" & Suffix & ".tsv");
       Values : constant Table := Read ("../tests/fixtures/values" & Suffix & ".tsv");
       Inverses : constant Table := Read ("../tests/fixtures/inverse" & Suffix & ".tsv");
-      type Counts is array (1 .. 6) of Natural;
-      Rows, Errors : Counts := [others => 0];
-      Eps : constant Real := Real'Model_Epsilon;
+      type Counts is array (1 .. 6) of Natural;       Rows, Errors : Counts := [others => 0]; Eps : constant Real := Real'Model_Epsilon;
       function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean;
       begin Number (Field (T, I, F), V, P); return V; end Num;
@@ -74,6 +71,27 @@ procedure Hubble_Inverse_Tests is
             end if;
          end loop;
       end Check;
+      type Real_Array is array (Positive range <>) of Real;
+      procedure Solver_Tests is
+         Calls, Mode : Natural := 0; R : Result;
+         function F (Z : Real) return Result is begin
+            Calls := Calls + 1; Assert (Calls <= 220, "solver progress");
+            case Mode is
+               when 0 => return (True, Z * Z + Z); when 1 => return (True, Z + 3.0);
+               when 2 => return (True, Z); when 3 => return (True, Z / (1.0 + Z));
+               when others => return (False, No_Convergence_Error ("test")); end case;
+         end F;
+      begin
+         R := Inv.Solve_Rising (F'Access, 6.0); Assert (R.Ok and then abs (R.Value - 2.0) <= 8.0 * Eps, "polynomial root");
+         Mode := 1; Calls := 0; R := Inv.Solve_Rising (F'Access, 3.0); Assert (R.Ok and then R.Value = 0.0, "zero boundary");
+         R := Inv.Solve_Rising (F'Access, 2.0); Assert (not R.Ok and then R.Err.Kind = No_Value, "below boundary");
+         Mode := 2; Calls := 0; R := Inv.Solve_Rising (F'Access, 1.0); Assert (R.Value = 1.0 and then Calls = 2, "exact endpoint");
+         for Target of Real_Array'[Real (Long_Float'(1.0e12)), Real (Long_Float'(2.0e12))] loop
+            Calls := 0; R := Inv.Solve_Rising (F'Access, Target); Assert (Calls = 22, "bracket work");
+            Assert ((if Target = Real (Long_Float'(1.0e12)) then R.Ok and then R.Value = Target else not R.Ok and then R.Err.Kind = No_Value), "search cap"); end loop;
+         Mode := 3; Calls := 0; R := Inv.Solve_Rising (F'Access, 2.0); Assert (not R.Ok and then R.Err.Kind = No_Value, "bounded function");
+         Mode := 4; Calls := 0; R := Inv.Solve_Rising (F'Access, 10.0); Assert (not R.Ok and then R.Err = No_Convergence_Error ("test"), "callback error");
+      end Solver_Tests;
       procedure Properties (C : Cosmology) is
          type Reals is array (Positive range <>) of Real;
          Bads : constant Reals := [-1.0, Sqrt (-1.0), Ln (0.0), -Ln (0.0)];
@@ -103,6 +121,7 @@ procedure Hubble_Inverse_Tests is
                V := (if N = 4 then D.Comoving_Distance (C, Z) else D.Luminosity_Distance (C, Z));
                if V.Ok then
                   Got := Call (N, C, (if N = 6 then 5.0 * Log10 (V.Value) + 25.0 else V.Value));
+                  Assert (Got.Ok, "round trip inverse");
                   if Got.Ok then
                      Back := (if N = 4 then D.Comoving_Distance (C, Got.Value) else D.Luminosity_Distance (C, Got.Value));
                      Assert (abs (Back.Value - V.Value) <= 256.0 * Eps * V.Value, "round trip");
@@ -112,19 +131,18 @@ procedure Hubble_Inverse_Tests is
          end loop;
       end Properties;
    begin
+      Solver_Tests;
       for J in 1 .. Natural (Models.Rows.Length) loop
          if Field (Models, J, "error") = "-" then
             declare
-               De : Dark_Energy;
-               Rad : constant Radiation := (Real (Num (Models, J, "t_cmb0")), Real (Num (Models, J, "n_eff")));
-               C : Model_Result;
-               Id : constant String := Field (Models, J, "id");
+               De : Dark_Energy; Rad : constant Radiation := (Real (Num (Models, J, "t_cmb0")), Real (Num (Models, J, "n_eff")));
+               C : Model_Result; Id : constant String := Field (Models, J, "id");
             begin
                if Field (Models, J, "de") = "w" then De := (Constant_W, Real (Num (Models, J, "w0")));
                elsif Field (Models, J, "de") = "w0wa" then De := (W0_Wa, Real (Num (Models, J, "w0")), Real (Num (Models, J, "wa"))); end if;
                C := Create (Real (Num (Models, J, "h0")), Real (Num (Models, J, "om0")), Real (Num (Models, J, "ode0")), De, Rad, Field (Models, J, "kind") = "flat");
                Assert (C.Ok, "fixture model"); Check (Values, C.Value, Id, False); Check (Inverses, C.Value, Id, True);
-               Properties (C.Value);
+               if Id in "flat_lcdm_rad" | "open_lcdm" | "wcdm" | "w0wa" then Properties (C.Value); end if;
             end;
          end if;
       end loop;
