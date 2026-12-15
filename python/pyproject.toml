@@ -4,22 +4,28 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathcosmo"
-version = "0.1.1"
-description = "Calculate cosmological distances, times, volumes and densities for flat and curved FLRW universes."
+version = "0.1.2"
+description = "Calculate distances, times, volumes and densities of the expanding universe from a redshift."
 readme = "README.md"
+keywords = ["cosmology", "astronomy", "astrophysics", "redshift", "luminosity distance", "lookback time", "hubble", "flrw", "lcdm"]
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
 
@@ -27,7 +33,7 @@ classifiers = [
 Homepage = "https://github.com/ricemath/ricemath-cosmo"
 Documentation = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python.md"
 Issues = "https://github.com/ricemath/ricemath-cosmo/issues"
-Repository = "https://github.com/ricemath/ricemath-cosmo-rust"
+Repository = "https://github.com/ricemath/ricemath-cosmo"
 Install = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-notes.md"

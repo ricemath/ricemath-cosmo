@@ -18,15 +18,16 @@ The Go port has nine parts. All nine parts are done.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-cosmo-rust/go` and the package is `cosmo`. It needs Go 1.24
+The module path is `ricemath.com/cosmo` and the package is `cosmo`. It needs Go 1.24
 or newer. It uses the standard library only.
 
-The package is not published. Use it from a clone: add a `replace` line to your `go.mod`.
+Install the package from the module proxy:
 
 ```text
-require github.com/ricemath/ricemath-cosmo-rust/go v0.0.0
-replace github.com/ricemath/ricemath-cosmo-rust/go => ../ricemath-cosmo-rust/go
+go get ricemath.com/cosmo@latest
 ```
+
+The user page is [go/README.md](../go/README.md). The package page is https://pkg.go.dev/ricemath.com/cosmo.
 
 ## API
 
@@ -136,7 +137,10 @@ fmt.Println(errors.Is(err, cosmo.ErrInvalidInput), errors.As(err, &bad))
 fmt.Printf("input %q: %s\n", bad.Name, bad.Reason)
 fmt.Println(err)
 
-c, _ := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
+c, err := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
+if err != nil {
+	fmt.Println(err)
+}
 _, err = cosmo.DistanceModulus(&c, 0)
 fmt.Println(errors.Is(err, cosmo.ErrNoValue), err)
 ```
@@ -156,7 +160,7 @@ true no value: the luminosity distance is not greater than 0
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-cosmo-rust/go/cgo` as `cosmocgo`; first run `cargo build --release -p ricemath-cosmo-capi` at the repository root;
+Import `ricemath.com/cosmo/cgo` as `cosmocgo`; first run `cargo build --release -p ricemath-cosmo-capi` at the repository root;
 cgo and a C compiler link `target/release/libricemath_cosmo_capi.a` for exact Rust `float64` bits.
 Models and errors come from `cosmo`; all wrappers return `(float64, error)` and own their C error detail.
 With `CGO_ENABLED=0` only the package doc builds. Use pure Go by default and for `float32` or cross compilation; choose cgo when exact Rust `float64` bits justify the C build requirements.

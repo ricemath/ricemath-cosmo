@@ -34,6 +34,12 @@ end
 %! old_path = original_path;
 %! [prefix, archprefix] = pkg('prefix');
 %! list = pkg('local_list');
+%! % Resolve symlinks only when the package-list directory exists.
+%! [list_dir, list_name, list_ext] = fileparts(list);
+%! resolved_dir = canonicalize_file_name(list_dir);
+%! if !isempty(resolved_dir)
+%!   list = fullfile(resolved_dir, [list_name list_ext]);
+%! end
 %! folder = tempname();
 %! mkdir(folder);
 %! pkg('prefix', fullfile(folder, 'install'), fullfile(folder, 'arch'));

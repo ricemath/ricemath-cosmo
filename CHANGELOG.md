@@ -1,16 +1,24 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- SIMD kernels require the opt-in `simd` feature; default builds use scalar kernels and forbid unsafe code.
+- The SIMD kernels need the opt-in `simd` feature. A default build uses the scalar kernels and has no unsafe code.
+- A C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The header is `capi/include/ricemath_cosmo.h`. Build it from a checkout.
 
-- C library `capi/` (static and shared library, header `capi/include/ricemath_cosmo.h`, every function in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/cosmo`, private, not published); every fixture row replays under Node with the bits of the native build.
-- Python `pyrmathcosmo` wheel is built with maturin and uses the pyo3 module `pyrmathcosmo._native_pyo3` (abi3, Python 3.11+); the ctypes layer remains as fallback for a self-built C library.
+## 0.1.2 (Rust and Python, 2026-12-14)
 
-## 0.1.0 (not yet published)
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- Hubble function: `e_function`, `inv_e_function`, `hubble_parameter`.
+## 0.1.1 (Rust 2026-12-08, JavaScript 2026-12-10, Python 2026-12-11)
+
+- Rust: crate `ricemath-cosmo` 0.1.1.
+- Python: package `pyrmathcosmo` 0.1.1. It uses a compiled module that works with Python 3.11 and later. A fallback loads a C library that you build yourself.
+- JavaScript and TypeScript: package `@ricemath/cosmo` 0.1.1. It runs a WebAssembly module and gives the same bits as the native build.
+
+## 0.1.0 (Rust, 2026-12-07)
+
+- Expansion: `e_function`, `inv_e_function`, `hubble_parameter`.
 - Density and dark energy: `omega_matter`, `omega_dark_energy`, `omega_photon`, `omega_neutrino`,
   `omega_curvature`, `critical_density`, `dark_energy_density_scale`, `dark_energy_w`.
 - Distances and angular scales: `hubble_distance`, `comoving_distance`, `luminosity_distance`,
@@ -21,10 +29,7 @@
 - Times: `hubble_time`, `lookback_time`, `age`.
 - Inverse functions: `redshift_at_comoving_distance`, `redshift_at_luminosity_distance`,
   `redshift_at_distance_modulus`, `redshift_at_lookback_time`, `redshift_at_age`.
-- Checked flat and curved LCDM, wCDM and w0wa models with radiation and massless neutrinos;
-  f32 and f64, no_std, no allocation, and libm as the only dependency.
-- All 31 functions re-exported at the crate root, with implemented specifications and fixture tests.
-- [Validation report](docs/validation-report.json): route O maxima for every function and float
-  type;
-  oracle, scipy and property checks through the shared replay helpers. The gate checks report agreement.
-- [Owner release checklist](docs/release-checklist-0.1.md); publishing remains disabled.
+- Models: flat and curved LCDM, wCDM and w0wa, with radiation and massless neutrinos.
+- Number types: `f32` and `f64`. The crate works with `no_std`, allocates nothing and needs only `libm`.
+- All 31 functions are at the crate root.
+- A [validation report](docs/validation-report.json) gives the largest error of each function and number type.

@@ -270,4 +270,73 @@ mod tests {
         );
         assert_eq!(bits(&[-0.0_f32]), [0x8000_0000_0000_0000]);
     }
+
+    #[test]
+    fn suffix_helpers_borrow_the_original_storage() {
+        // Given distinct elements, every valid suffix must retain its offset and storage.
+        let mut values = [11_u64, 23, 47, 89];
+        for offset in 0..=values.len() {
+            let suffix = super::rest(&values, offset);
+            assert_eq!(suffix, values.get(offset..).unwrap());
+            assert_eq!(suffix.as_ptr(), values.as_ptr().wrapping_add(offset));
+            let original = values.as_mut_ptr().wrapping_add(offset);
+            let suffix = super::rest_mut(&mut values, offset);
+            assert_eq!(suffix.as_mut_ptr(), original);
+            if let Some(first) = suffix.first_mut() {
+                *first = 100;
+                assert_eq!(values.get(offset), Some(&100));
+            }
+        }
+        assert_eq!(super::rest(&values, usize::MAX), []);
+        assert_eq!(super::rest_mut(&mut values, usize::MAX), []);
+    }
+
+    #[test]
+    fn next_preserves_zero_and_distinguishes_basis_states() {
+        // Each xor-shift is an invertible linear map over bits, fixing zero.
+        let mut zero = 0;
+        assert_eq!(next(&mut zero), 0);
+        assert_eq!(zero, 0);
+        let mut seen = Vec::new();
+        for bit in 0..64 {
+            let mut state = 1_u64 << bit;
+            let output = next(&mut state);
+            assert_eq!(output, state);
+            assert_ne!(output, 0);
+            assert!(!seen.contains(&output));
+            seen.push(output);
+        }
+    }
+
+    #[test]
+    fn inputs_keep_special_bits_and_a_finite_bounded_tail() {
+        // Given requested prefixes, preserve signed zero and the smallest subnormal exactly.
+        for len in 0..=12 {
+            let values = inputs(len);
+            assert_eq!(values.len(), len);
+            for (value, expected) in values.iter().zip([0, 1_u64 << 63, 1]) {
+                assert_eq!(value.to_bits(), expected);
+            }
+        }
+        let values = inputs(1024);
+        let tail = values.get(10..).unwrap();
+        assert!(tail.iter().all(|x| x.is_finite() && *x >= 0.0 && *x < 1e6));
+        assert!(tail.iter().any(|x| *x > 1.0));
+        assert!(tail.windows(2).any(|pair| pair.first() != pair.last()));
+    }
+
+    #[test]
+    fn bits_preserves_order_length_and_ieee_classes() {
+        // The adapter must expose discrepancies rather than compare two constant vectors.
+        assert_eq!(bits::<f64>(&[]), []);
+        assert_eq!(bits::<f32>(&[]), []);
+        let expected = [0, 1_u64 << 63, 1, 0x7ff0_0000_0000_0000, u64::MAX];
+        let values = expected.map(f64::from_bits);
+        assert_eq!(bits(&values), expected);
+        assert_eq!(
+            bits(&[f32::INFINITY, f32::NEG_INFINITY]),
+            [0x7ff0_0000_0000_0000, 0xfff0_0000_0000_0000,]
+        );
+        assert_eq!(bits(&[f64::from_bits(0x7ff0_0000_0000_0001)]), [u64::MAX]);
+    }
 }

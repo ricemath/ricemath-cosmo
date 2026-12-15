@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-cosmo-rust/go/internal/fixture"
+	"ricemath.com/cosmo/internal/fixture"
 )
 
 func rowNumber(t *testing.T, table *fixture.Table, row []string, name string) float64 {

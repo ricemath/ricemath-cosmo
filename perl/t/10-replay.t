@@ -10,6 +10,11 @@ use lib File::Spec->catdir( dirname(__FILE__), 'lib' );
 use Test2::V0;
 use Replay ();
 
+# Outside a git clone, with no results file, the replay has nothing to read.
+plan( skip_all => 'RICEMATH_COSMO_RESULTS is unset outside a repository checkout' )
+    if !length( $ENV{RICEMATH_COSMO_RESULTS} // q{} )
+    && !-e File::Spec->catfile( dirname(__FILE__), File::Spec->updir, File::Spec->updir, '.git' );
+
 # Given RICEMATH_COSMO_RESULTS unset, when the path is read, then it dies naming the variable.
 {
     local $ENV{RICEMATH_COSMO_RESULTS} = q{};

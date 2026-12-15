@@ -11,6 +11,8 @@ use File::Spec ();
 use File::Temp qw(tempdir);
 use FindBin    ();
 
+plan( skip_all => 'repository checkout required' )
+    if !-e File::Spec->catfile( $FindBin::Bin, File::Spec->updir, File::Spec->updir, '.git' );
 my $make      = 'make';
 my @path      = File::Spec->path;
 my $available = grep { -x File::Spec->catfile( $_, $make ) } @path;
@@ -54,7 +56,7 @@ command_ok( 'perl Makefile.PL', $^X,   'Makefile.PL' );
 command_ok( 'make distcheck',   $make, 'distcheck' );
 command_ok( 'make dist',        $make, 'dist' );
 my @archives = glob 'Math-RiceMath-Cosmo-*.tar.gz';
-is( scalar @archives, 1, 'make dist creates one distribution tarball' );
+is( \@archives, ['Math-RiceMath-Cosmo-v0.1.2.tar.gz'], 'make dist creates the v0.1.2 tarball' );
 ok( -s $archives[0], 'the distribution tarball is nonempty' ) if @archives;
 chdir $original or croak "restore directory: $!";
 alarm 0;

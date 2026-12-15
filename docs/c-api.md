@@ -1,24 +1,28 @@
-# The C library
+# ricemath-cosmo C library, for C
 
-## What it is
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
 
-The C library `capi/` is a thin layer over the Rust crate `ricemath-cosmo`. It has no formula of its own:
-each function builds the model from a C struct and calls the Rust function, so each result has the bits of
-the Rust result. The header is [`capi/include/ricemath_cosmo.h`](../capi/include/ricemath_cosmo.h). The
-library is not published.
+`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronomers use it to plan sky surveys and to read their measurements. Students use it to learn how the universe grows. For example, a galaxy has a redshift of 1. The library tells you that its luminosity distance is about 6600 Mpc for a flat model with a Hubble constant of 70 and a matter share of 0.3. The answers are the same on every computer.
 
-## Build
+The C library `capi/` gives you that library from C. It is a thin layer over the Rust crate `ricemath-cosmo`. It has no formula of its own, so each result has the bits of the Rust result.
+
+## Install
+
+The library is not in a package registry. Build it from a checkout of the repository. You need a Rust toolchain (version 1.85 or later) and a C99 compiler. The build is tested on Linux.
 
 ```sh
 cargo build --release -p ricemath-cosmo-capi
 ```
 
-This makes the static library `target/release/libricemath_cosmo_capi.a` and the shared library in
-`target/release`. A `no_std` build of the C library is not made yet.
+This makes the static library `target/release/libricemath_cosmo_capi.a` and the shared library in `target/release`. The header is [`capi/include/ricemath_cosmo.h`](https://github.com/ricemath/ricemath-cosmo/blob/main/capi/include/ricemath_cosmo.h). Add this line to your program:
 
-## Compile and link on Linux
+```c
+#include "ricemath_cosmo.h"
+```
 
-Run these commands in the repository root. With the static library:
+The header also works in C++ (C++11 and later).
+
+Compile and link on Linux. Run these commands in the repository root. With the static library:
 
 ```sh
 cc -std=c99 -I capi/include prog.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o prog
@@ -32,18 +36,1864 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_cosmo_capi -lm -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
-## Names and arguments
+## Prebuilt archives
 
-The f64 function is `rm_cosmo_<function>`, where `<function>` is the name of the Rust function. The f32
-function has the suffix `_f32`; it takes `rm_cosmo_params_f32` and `float`. The arguments are, in this
-order: `params`; then the redshift `z`, the two redshifts `z1` and `z2`, or the `value` of the Rust
-function (none for `hubble_time` and `hubble_distance`); then `out`; then the optional `detail` pointer. Each function returns an `int32_t`
-status.
+Download archives from [GitHub Releases](https://github.com/ricemath/ricemath-cosmo/releases).
+Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
+You do not need Rust to use these files.
+
+The archive name is `ricemath-cosmo-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-cosmo-capi-<version>-<target>.zip`.
+These targets are supported:
+
+| Target | Libraries | Archive |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Shared `.so` and static `.a` | `.tar.gz` |
+| `aarch64-unknown-linux-gnu` | Shared `.so` and static `.a` | `.tar.gz` |
+| `x86_64-apple-darwin` | Shared `.dylib` and static `.a` | `.tar.gz` |
+| `aarch64-apple-darwin` | Shared `.dylib` and static `.a` | `.tar.gz` |
+| `x86_64-pc-windows-msvc` | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+
+Download `SHA256SUMS.txt` from the same release.
+Put all five archives and `SHA256SUMS.txt` in one directory.
+Run this command in that directory before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+On Windows, use a shell that provides `sha256sum`, such as Git Bash.
+Extract the archive for your target.
+Use its `include/` path to compile your program.
+Use its `lib/` path to link your program.
+For a shared library, also add its `lib/` path to the runtime library search path.
+Linux archives need glibc from Ubuntu 24.04 or a compatible system.
+
+The C archive workflow builds on `v*` and `c-v*` tag pushes.
+The tag version must match both Cargo package versions.
+A manual workflow run builds archives as workflow artifacts.
+Only a tag push attaches archives and checksums to a GitHub Release.
+
+## Quick start
+
+This complete program gets results and shows an error. It uses the flat model `h0 = 70`, `om0 = 0.3`, lambda, `t_cmb0 = 2.725`, `n_eff = 3.046`.
+
+```c
+/* The example of docs/c-api.md. The gate compares its output with the document. */
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "ricemath_cosmo.h"
+
+/* Ends the program when a call that must succeed does not. */
+static void check(int32_t status)
+{
+    if (status != RM_COSMO_OK) {
+        (void)fprintf(stderr, "%s\n", rm_cosmo_error_kind_name(status));
+        exit(EXIT_FAILURE);
+    }
+}
+
+int main(void)
+{
+    /* h0, om0, ode0 (not read when flat), t_cmb0, n_eff, w0, wa, kind, dark_energy */
+    const rm_cosmo_params p = {70.0, 0.3, 0.0, 2.725, 3.046, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+    const rm_cosmo_params_f32 q = {70.0F, 0.3F, 0.0F, 2.725F, 3.046F, 0.0F, 0.0F, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+    rm_cosmo_model_values m;
+    double dl = 0.0;
+    double x = 0.0;
+    float y = 0.0F;
+    int32_t status;
+    rm_cosmo_error_detail d;
+
+    check(rm_cosmo_model(&p, &m, NULL));
+    printf("model: ode0 %.15g, or0 %.15g, ok0 %.15g\n", m.ode0, m.or0, m.ok0);
+    check(rm_cosmo_luminosity_distance(&p, 1.0, &dl, NULL));
+    printf("luminosity distance at z 1: %.15g Mpc\n", dl);
+    check(rm_cosmo_age(&p, 0.0, &x, NULL));
+    printf("age at z 0: %.15g Gyr\n", x);
+    check(rm_cosmo_distance_modulus(&p, 0.1, &x, NULL));
+    printf("distance modulus at z 0.1: %.15g mag\n", x);
+    check(rm_cosmo_redshift_at_luminosity_distance(&p, dl, &x, NULL));
+    printf("redshift at that luminosity distance: %.15g\n", x);
+    check(rm_cosmo_luminosity_distance_f32(&q, 1.0F, &y, NULL));
+    printf("f32 luminosity distance at z 1: %.6g Mpc\n", (double)y);
+
+    /* The distance modulus has no value at z 0: x is not written. */
+    status = rm_cosmo_distance_modulus(&p, 0.0, &x, &d);
+    printf("distance modulus at z 0: status %d (%s)", (int)rm_cosmo_error_kind(status), rm_cosmo_error_kind_name(status));
+    if ((status >> 8) != 0) {
+        printf(" argument %d", (int)((status >> 8) - 1));
+    }
+    printf(": %s\n", d.reason);
+    return 0;
+}
+```
+
+Its output:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+model: ode0 0.699914680948442, or0 8.53190515584357e-05, ok0 0
+luminosity distance at z 1: 6607.05237686707 Mpc
+age at z 0: 13.4616971036152 Gyr
+distance modulus at z 0.1: 38.3151855031058 mag
+redshift at that luminosity distance: 1
+f32 luminosity distance at z 1: 6607.05 Mpc
+distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
+```
+
+This second program shows only the error. Pointers that are `NULL` or invalid inputs give a status that is not 0:
+
+```c
+#include <stdio.h>
+
+#include "ricemath_cosmo.h"
+
+int main(void)
+{
+    const rm_cosmo_params p = {70.0, 0.3, 0.0, 2.725, 3.046, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+    double x = 0.0;
+    rm_cosmo_error_detail d;
+    int32_t status = rm_cosmo_age(&p, -1.0, &x, &d);
+    printf("code %d, kind %s, field %s: %s\n", (int)status, rm_cosmo_error_kind_name(status), d.field, d.reason);
+    return 0;
+}
+```
 
 ```text
+code 513, kind invalid_input, field z: must be finite and at least 0
+```
+
+## Functions
+
+Each C function is `rm_cosmo_<name>` for `double` and `rm_cosmo_<name>_f32` for `float`. The arguments are, in this order: `params`; then the redshift `z`, the two redshifts `z1` and `z2`, or the `value` of the inverse function (none for `hubble_time` and `hubble_distance`; `sound_horizon` takes `ob0` before `z`); then `out`; then the optional `detail` pointer. Each function returns an `int32_t` status. A redshift is a number that tells how much the light of an object is stretched.
+
+Memory: you own `params`, `out` and `detail`. The library only reads `params` and writes `out` and `detail` during the call. It keeps no pointer and allocates nothing for you. `params` and `out` must not be `NULL`. `detail` may be `NULL`. The strings from `rm_cosmo_status_name`, `rm_cosmo_error_kind_name` and `rm_cosmo_version` are static: do not free them.
+
+| Function | In plain words |
+| --- | --- |
+| [`rm_cosmo_critical_density`](#critical_density-rm_cosmo_critical_density) | Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. |
+| [`rm_cosmo_dark_energy_density_scale`](#dark_energy_density_scale-rm_cosmo_dark_energy_density_scale) | Tells you how much the dark energy density changed since today, at a redshift. |
+| [`rm_cosmo_dark_energy_w`](#dark_energy_w-rm_cosmo_dark_energy_w) | Tells you the pressure ratio of dark energy at a redshift. |
+| [`rm_cosmo_omega_curvature`](#omega_curvature-rm_cosmo_omega_curvature) | Tells you what share of the total density comes from the bend of space at a redshift. |
+| [`rm_cosmo_omega_dark_energy`](#omega_dark_energy-rm_cosmo_omega_dark_energy) | Tells you what share of the total density is dark energy at a redshift. |
+| [`rm_cosmo_omega_matter`](#omega_matter-rm_cosmo_omega_matter) | Tells you what share of the total density is matter at a redshift. |
+| [`rm_cosmo_omega_neutrino`](#omega_neutrino-rm_cosmo_omega_neutrino) | Tells you what share of the total density is neutrinos at a redshift. |
+| [`rm_cosmo_omega_photon`](#omega_photon-rm_cosmo_omega_photon) | Tells you what share of the total density is light from the cosmic microwave background at a redshift. |
+| [`rm_cosmo_angular_diameter_distance`](#angular_diameter_distance-rm_cosmo_angular_diameter_distance) | Tells you the distance that links the size of an object to the angle it covers in the sky. |
+| [`rm_cosmo_comoving_distance`](#comoving_distance-rm_cosmo_comoving_distance) | Tells you how far away an object is today, along the line of sight, when you know its redshift. |
+| [`rm_cosmo_luminosity_distance`](#luminosity_distance-rm_cosmo_luminosity_distance) | Tells you the distance that links how bright an object looks to how bright it really is. |
+| [`rm_cosmo_e_function`](#e_function-rm_cosmo_e_function) | Tells you how fast the universe expands at a redshift, compared with now. |
+| [`rm_cosmo_hubble_parameter`](#hubble_parameter-rm_cosmo_hubble_parameter) | Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. |
+| [`rm_cosmo_inv_e_function`](#inv_e_function-rm_cosmo_inv_e_function) | Tells you the inverse of the expansion ratio at a redshift. |
+| [`rm_cosmo_redshift_at_comoving_distance`](#redshift_at_comoving_distance-rm_cosmo_redshift_at_comoving_distance) | Tells you the redshift of an object, when you know its comoving distance. |
+| [`rm_cosmo_redshift_at_distance_modulus`](#redshift_at_distance_modulus-rm_cosmo_redshift_at_distance_modulus) | Tells you the redshift of an object, when you know its distance modulus. |
+| [`rm_cosmo_redshift_at_luminosity_distance`](#redshift_at_luminosity_distance-rm_cosmo_redshift_at_luminosity_distance) | Tells you the redshift of an object, when you know its luminosity distance. |
+| [`rm_cosmo_redshift_at_age`](#redshift_at_age-rm_cosmo_redshift_at_age) | Tells you the redshift at which the universe had a given age. |
+| [`rm_cosmo_redshift_at_lookback_time`](#redshift_at_lookback_time-rm_cosmo_redshift_at_lookback_time) | Tells you the redshift of an object, when you know how long ago its light left. |
+| [`rm_cosmo_comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin-rm_cosmo_comoving_kpc_per_arcmin) | Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. |
+| [`rm_cosmo_distance_modulus`](#distance_modulus-rm_cosmo_distance_modulus) | Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. |
+| [`rm_cosmo_proper_kpc_per_arcmin`](#proper_kpc_per_arcmin-rm_cosmo_proper_kpc_per_arcmin) | Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. |
+| [`rm_cosmo_age`](#age-rm_cosmo_age) | Tells you how old the universe was when the light of an object left it. |
+| [`rm_cosmo_hubble_time`](#hubble_time-rm_cosmo_hubble_time) | Tells you the basic time scale of the model: one divided by the Hubble constant. |
+| [`rm_cosmo_lookback_time`](#lookback_time-rm_cosmo_lookback_time) | Tells you how long ago the light of an object left it, when you know its redshift. |
+| [`rm_cosmo_angular_diameter_distance_between`](#angular_diameter_distance_between-rm_cosmo_angular_diameter_distance_between) | Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. |
+| [`rm_cosmo_comoving_distance_between`](#comoving_distance_between-rm_cosmo_comoving_distance_between) | Tells you how far apart two objects are along the line of sight, when you know both redshifts. |
+| [`rm_cosmo_hubble_distance`](#hubble_distance-rm_cosmo_hubble_distance) | Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. |
+| [`rm_cosmo_transverse_comoving_distance`](#transverse_comoving_distance-rm_cosmo_transverse_comoving_distance) | Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. |
+| [`rm_cosmo_comoving_volume`](#comoving_volume-rm_cosmo_comoving_volume) | Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. |
+| [`rm_cosmo_differential_comoving_volume`](#differential_comoving_volume-rm_cosmo_differential_comoving_volume) | Tells you how much space lies in a thin slice of redshift, in one patch of sky. |
+| [`rm_cosmo_growth_factor`](#growth_factor-rm_cosmo_growth_factor) | Tells you how much the clumps of matter have grown at a redshift, compared with now. |
+| [`rm_cosmo_growth_rate`](#growth_rate-rm_cosmo_growth_rate) | Tells you how fast the clumps of matter grow at a redshift. |
+| [`rm_cosmo_particle_horizon`](#particle_horizon-rm_cosmo_particle_horizon) | Tells you how far light could travel from the start of the universe to a redshift. |
+| [`rm_cosmo_sound_horizon`](#sound_horizon-rm_cosmo_sound_horizon) | Tells you how far a sound wave could travel in the early hot gas before a redshift. |
+| [`rm_cosmo_comoving_volume_between`](#comoving_volume_between-rm_cosmo_comoving_volume_between) | Tells you the volume of space between two redshifts, for the whole sky. |
+
+The examples below use `p` (and `pf` for `f32`) with `h0 = 70`, `om0 = 0.3`, `t_cmb0 = 2.725`, `n_eff = 3.046`. The growth examples use `g` and `gf` with no radiation. Each example prints the `double` result with 15 digits and the `float` result with 6 digits. The helper `check` ends the program when a status is not 0.
+
+### model (`rm_cosmo_model`)
+
+**In plain words:** Builds the model from `params` and gives you its derived numbers: the dark energy share, the radiation shares and the curvature.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `params` (not null), `out` (not null) and `detail` (may be null). See [the model](#the-model-rm_cosmo_params).
+
+**Result:** `rm_cosmo_model_values`: each field is in the table in [the model values](#the-model-values-rm_cosmo_model_values). `rm_cosmo_model_f32` writes `rm_cosmo_model_values_f32`.
+
+**Errors:** status `RM_COSMO_INVALID_INPUT` when a model field is out of range. Correct that field. The detail names the field.
+
+**Example:** See the first program in [Quick start](#quick-start).
+
+**Method:** It checks the inputs and derives the dark energy share from the flat condition, and the radiation shares from the temperature of the cosmic microwave background.
+
+### critical_density (`rm_cosmo_critical_density`)
+
+**In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_critical_density(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_critical_density_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The critical density in kg/m^3. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_critical_density(&p, 1.0, &x, NULL));
+check(rm_cosmo_critical_density_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+2.85437881481214e-26
+2.85438e-26
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+### dark_energy_density_scale (`rm_cosmo_dark_energy_density_scale`)
+
+**In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_dark_energy_density_scale(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_density_scale_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A number with no unit. It is 1 at redshift 0, and always 1 for a cosmological constant. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_dark_energy_density_scale(&p, 1.0, &x, NULL));
+check(rm_cosmo_dark_energy_density_scale_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1
+1
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It uses the closed formula of the dark energy model of `c`.
+
+### dark_energy_w (`rm_cosmo_dark_energy_w`)
+
+**In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_dark_energy_w(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_w_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The value of `w`, with no unit. It is -1 for a cosmological constant. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_dark_energy_w(&p, 1.0, &x, NULL));
+check(rm_cosmo_dark_energy_w_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+-1
+-1
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+### omega_curvature (`rm_cosmo_omega_curvature`)
+
+**In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_curvature(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_curvature_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A fraction with no unit. It is above 0 for an open model and below 0 for a closed model. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_omega_curvature(&p, 1.0, &x, NULL));
+check(rm_cosmo_omega_curvature_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0
+0
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It scales the curvature term to this redshift and divides by the total.
+
+### omega_dark_energy (`rm_cosmo_omega_dark_energy`)
+
+**In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_dark_energy(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_dark_energy_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A fraction with no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_omega_dark_energy(&p, 1.0, &x, NULL));
+check(rm_cosmo_omega_dark_energy_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.225685758556577
+0.225686
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It scales the dark energy density to this redshift and divides by the total.
+
+### omega_matter (`rm_cosmo_omega_matter`)
+
+**In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_matter(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_matter_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A fraction with no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_omega_matter(&p, 1.0, &x, NULL));
+check(rm_cosmo_omega_matter_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.773874066767408
+0.773874
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It scales the matter density of today to this redshift and divides by the total.
+
+### omega_neutrino (`rm_cosmo_omega_neutrino`)
+
+**In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_neutrino(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_neutrino_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A fraction with no unit. It is 0 for a model with no radiation. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_omega_neutrino(&p, 1.0, &x, NULL));
+check(rm_cosmo_omega_neutrino_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.000179988619442696
+0.000179989
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It scales the neutrino density to this redshift and divides by the total.
+
+### omega_photon (`rm_cosmo_omega_photon`)
+
+**In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_photon(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_photon_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A fraction with no unit. It is 0 for a model with no radiation. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_omega_photon(&p, 1.0, &x, NULL));
+check(rm_cosmo_omega_photon_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.000260186056572403
+0.000260186
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It scales the photon density to this redshift and divides by the total.
+
+### angular_diameter_distance (`rm_cosmo_angular_diameter_distance`)
+
+**In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_angular_diameter_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The angular diameter distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_angular_diameter_distance(&p, 1.0, &x, NULL));
+check(rm_cosmo_angular_diameter_distance_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1651.76309421677
+1651.76
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It divides the transverse comoving distance by one plus `z`.
+
+### comoving_distance (`rm_cosmo_comoving_distance`)
+
+**In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_comoving_distance(&p, 1.0, &x, NULL));
+check(rm_cosmo_comoving_distance_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+3303.52618843354
+3303.53
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
+
+### luminosity_distance (`rm_cosmo_luminosity_distance`)
+
+**In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_luminosity_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The luminosity distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_luminosity_distance(&p, 1.0, &x, NULL));
+check(rm_cosmo_luminosity_distance_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+6607.05237686707
+6607.05
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies the transverse comoving distance by one plus `z`.
+
+### e_function (`rm_cosmo_e_function`)
+
+**In plain words:** Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A number with no unit. It is 1 at redshift 0 and grows with `z`. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_e_function(&p, 1.0, &x, NULL));
+check(rm_cosmo_e_function_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1.76104508340172
+1.76105
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
+
+### hubble_parameter (`rm_cosmo_hubble_parameter`)
+
+**In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_parameter(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_parameter_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The Hubble parameter in km/s/Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_hubble_parameter(&p, 1.0, &x, NULL));
+check(rm_cosmo_hubble_parameter_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+123.273155838121
+123.273
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+### inv_e_function (`rm_cosmo_inv_e_function`)
+
+**In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_inv_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_inv_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A number with no unit. It is 1 at redshift 0 and falls with `z`. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_inv_e_function(&p, 1.0, &x, NULL));
+check(rm_cosmo_inv_e_function_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.567844633522017
+0.567845
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It computes one divided by `e_function`.
+
+### redshift_at_comoving_distance (`rm_cosmo_redshift_at_comoving_distance`)
+
+**In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_comoving_distance(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_comoving_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `value` | `double` | Mpc | the target value | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- status `RM_COSMO_NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- status `RM_COSMO_NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_redshift_at_comoving_distance(&p, 3000.0, &x, NULL));
+check(rm_cosmo_redshift_at_comoving_distance_f32(&pf, 3000.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.879533378819956
+0.879533
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
+
+### redshift_at_distance_modulus (`rm_cosmo_redshift_at_distance_modulus`)
+
+**In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_distance_modulus(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_distance_modulus_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `value` | `double` | mag | the target value | finite |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- status `RM_COSMO_NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- status `RM_COSMO_NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_redshift_at_distance_modulus(&p, 44.0, &x, NULL));
+check(rm_cosmo_redshift_at_distance_modulus_f32(&pf, 44.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.963407987608379
+0.963408
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It turns the modulus into a luminosity distance and searches for the redshift.
+
+### redshift_at_luminosity_distance (`rm_cosmo_redshift_at_luminosity_distance`)
+
+**In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_luminosity_distance(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `value` | `double` | Mpc | the target value | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- status `RM_COSMO_NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- status `RM_COSMO_NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_redshift_at_luminosity_distance(&p, 6000.0, &x, NULL));
+check(rm_cosmo_redshift_at_luminosity_distance_f32(&pf, 6000.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.924951762506034
+0.924952
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+### redshift_at_age (`rm_cosmo_redshift_at_age`)
+
+**In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_age(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_age_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `value` | `double` | Gyr | the target value | finite, above 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- status `RM_COSMO_NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- status `RM_COSMO_NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_redshift_at_age(&p, 5.0, &x, NULL));
+check(rm_cosmo_redshift_at_age_f32(&pf, 5.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1.210039469699
+1.21004
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+### redshift_at_lookback_time (`rm_cosmo_redshift_at_lookback_time`)
+
+**In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_lookback_time(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_lookback_time_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `value` | `double` | Gyr | the target value | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, no unit. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `value` is not finite or is out of its range. Give a finite value in the unit of the target.
+- status `RM_COSMO_NO_VALUE`: the target is below the value at redshift 0, or above the value at the search limit. Choose a target inside that range.
+- status `RM_COSMO_NO_CONVERGENCE`: the search does not finish in 200 steps. Choose another target.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_redshift_at_lookback_time(&p, 5.0, &x, NULL));
+check(rm_cosmo_redshift_at_lookback_time_f32(&pf, 5.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.494339421929506
+0.494339
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
+
+### comoving_kpc_per_arcmin (`rm_cosmo_comoving_kpc_per_arcmin`)
+
+**In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A length in comoving kpc for each arcminute. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_comoving_kpc_per_arcmin(&p, 1.0, &x, NULL));
+check(rm_cosmo_comoving_kpc_per_arcmin_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+960.95681523373
+960.957
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+### distance_modulus (`rm_cosmo_distance_modulus`)
+
+**In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_distance_modulus(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_distance_modulus_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The distance modulus in magnitudes. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_distance_modulus(&p, 1.0, &x, NULL));
+check(rm_cosmo_distance_modulus_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+44.1000387482797
+44.1
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
+
+### proper_kpc_per_arcmin (`rm_cosmo_proper_kpc_per_arcmin`)
+
+**In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_proper_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A length in kpc for each arcminute, at the time of emission. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_proper_kpc_per_arcmin(&p, 1.0, &x, NULL));
+check(rm_cosmo_proper_kpc_per_arcmin_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+480.478407616865
+480.478
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies the angular diameter distance by the angle of one arcminute.
+
+### age (`rm_cosmo_age`)
+
+**In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+
+**Call:**
+
+```c
 int32_t rm_cosmo_age(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
 ```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The age in Gyr. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_age(&p, 1.0, &x, NULL));
+check(rm_cosmo_age_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+5.74697651456171
+5.74698
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+### hubble_time (`rm_cosmo_hubble_time`)
+
+**In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_time(const rm_cosmo_params *params, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_f32(const rm_cosmo_params_f32 *params, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The Hubble time in Gyr (one Gyr is one billion years). It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: the model is not valid. Correct the model fields. For a valid model this function does not fail.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_hubble_time(&p, &x, NULL));
+check(rm_cosmo_hubble_time_f32(&pf, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+13.9684603097256
+13.9685
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It divides a fixed constant by the Hubble constant.
+
+### lookback_time (`rm_cosmo_lookback_time`)
+
+**In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_lookback_time(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The lookback time in Gyr. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_lookback_time(&p, 1.0, &x, NULL));
+check(rm_cosmo_lookback_time_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+7.71472058905346
+7.71472
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the time step of the expansion from redshift 0 to `z`.
+
+### angular_diameter_distance_between (`rm_cosmo_angular_diameter_distance_between`)
+
+**In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_angular_diameter_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z1` | `double` | no unit | the first redshift | finite, at least 0, not above z2 |
+| `z2` | `double` | no unit | the second redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The angular diameter distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_angular_diameter_distance_between(&p, 0.5, 1.0, &x, NULL));
+check(rm_cosmo_angular_diameter_distance_between_f32(&pf, 0.5F, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+707.494242854218
+707.494
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
+
+### comoving_distance_between (`rm_cosmo_comoving_distance_between`)
+
+**In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z1` | `double` | no unit | the first redshift | finite, at least 0, not above z2 |
+| `z2` | `double` | no unit | the second redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving distance between the two redshifts in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_comoving_distance_between(&p, 0.5, 1.0, &x, NULL));
+check(rm_cosmo_comoving_distance_between_f32(&pf, 0.5F, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1414.98848570844
+1414.99
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
+
+### hubble_distance (`rm_cosmo_hubble_distance`)
+
+**In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_distance(const rm_cosmo_params *params, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_f32(const rm_cosmo_params_f32 *params, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The Hubble distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: the model is not valid. Correct the model fields. For a valid model this function does not fail.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_hubble_distance(&p, &x, NULL));
+check(rm_cosmo_hubble_distance_f32(&pf, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+4282.7494
+4282.75
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It divides the speed of light by the Hubble constant.
+
+### transverse_comoving_distance (`rm_cosmo_transverse_comoving_distance`)
+
+**In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_transverse_comoving_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transverse_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The transverse comoving distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_transverse_comoving_distance(&p, 1.0, &x, NULL));
+check(rm_cosmo_transverse_comoving_distance_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+3303.52618843354
+3303.53
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It takes the comoving distance and bends it by the curvature of the model.
+
+### comoving_volume (`rm_cosmo_comoving_volume`)
+
+**In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_volume(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving volume in Mpc^3. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_comoving_volume(&p, 1.0, &x, NULL));
+check(rm_cosmo_comoving_volume_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+151015620443.951
+1.51016e+11
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
+
+### differential_comoving_volume (`rm_cosmo_differential_comoving_volume`)
+
+**In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_differential_comoving_volume(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_differential_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area). It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_differential_comoving_volume(&p, 1.0, &x, NULL));
+check(rm_cosmo_differential_comoving_volume_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+26540414220.7823
+2.65404e+10
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
+
+### growth_factor (`rm_cosmo_growth_factor`)
+
+**In plain words:** Tells you how much the clumps of matter have grown at a redshift, compared with now. Use it to scale the size of structure from one time to another.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_growth_factor(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_factor_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A number with no unit. It is 1 at redshift 0 and gets smaller as `z` grows. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_INVALID_INPUT`: the model has radiation, is not a Lambda model, or has no matter. Use a Lambda model with `t_cmb0` 0.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_growth_factor(&g, 1.0, &x, NULL));
+check(rm_cosmo_growth_factor_f32(&gf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.611805753300607
+0.611806
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It solves the equation for the growth of small density changes in matter.
+
+### growth_rate (`rm_cosmo_growth_rate`)
+
+**In plain words:** Tells you how fast the clumps of matter grow at a redshift. Use it to model how galaxies move toward each other.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_growth_rate(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_rate_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A number with no unit: the logarithmic growth rate. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_INVALID_INPUT`: the model has radiation, is not a Lambda model, or has no matter. Use a Lambda model with `t_cmb0` 0.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_growth_rate(&g, 1.0, &x, NULL));
+check(rm_cosmo_growth_rate_f32(&gf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.869285121185007
+0.869285
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It takes the logarithmic change of the growth factor with the scale of the universe.
+
+### particle_horizon (`rm_cosmo_particle_horizon`)
+
+**In plain words:** Tells you how far light could travel from the start of the universe to a redshift. Use it to know which regions could have talked to each other.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_particle_horizon(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_particle_horizon_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_particle_horizon(&p, 1.0, &x, NULL));
+check(rm_cosmo_particle_horizon_f32(&pf, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+10590.6603828169
+10590.7
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the speed of light over the expansion history, from the start of the universe to `z`.
+
+### sound_horizon (`rm_cosmo_sound_horizon`)
+
+**In plain words:** Tells you how far a sound wave could travel in the early hot gas before a redshift. Use it as a ruler for large patterns in the sky.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_sound_horizon(const rm_cosmo_params *params, double ob0, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sound_horizon_f32(const rm_cosmo_params_f32 *params, float ob0, float z, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `ob0` | `double` | no unit | the baryon share of the density today | above 0 |
+| `z` | `double` | no unit | the redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving distance in Mpc. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `ob0` or `z` is out of range, or the model is not valid. Give a baryon share `ob0` above 0 and a finite `z` of at least 0.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_sound_horizon(&p, 0.05, 1.0, &x, NULL));
+check(rm_cosmo_sound_horizon_f32(&pf, 0.05F, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1077.04070809122
+1077.04
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the speed of sound in the gas of photons and baryons over the expansion history.
+
+### comoving_volume_between (`rm_cosmo_comoving_volume_between`)
+
+**In plain words:** Tells you the volume of space between two redshifts, for the whole sky. Use it to count how many objects a survey can hold.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_volume_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `const rm_cosmo_params *` | none | the model of the universe. Not null | h0 above 0; om0 at least 0; om0 plus the radiation share at most 1 |
+| `z1` | `double` | no unit | the first redshift | finite, at least 0, not above z2 |
+| `z2` | `double` | no unit | the second redshift | finite, at least 0 |
+| `out` | `double *` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving volume in Mpc^3. It goes to `*out` as a `double`. The `_f32` call takes `rm_cosmo_params_f32` and `float` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`, or the model is not valid. Give finite redshifts with `z1` not above `z2`.
+- status `RM_COSMO_NO_VALUE`: the result has no value at this redshift, for example when a density is not above 0 or the result does not fit in the number type. Choose another redshift or model.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_comoving_volume_between(&p, 0.5, 1.0, &x, NULL));
+check(rm_cosmo_comoving_volume_between_f32(&pf, 0.5F, 1.0F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+122801560300.336
+1.22802e+11
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It takes the difference of the two comoving volumes.
 
 ## The model: `rm_cosmo_params`
 
@@ -92,53 +1942,9 @@ among the 33 functions of the table below. The f32 struct is `rm_cosmo_model_val
 | `ok0` | `double` | curvature density parameter |
 | `flat` | `int32_t` | 1 for a flat model, else 0 |
 
-## Functions
+## Errors
 
-Each name in the table stands for `rm_cosmo_<name>` and `rm_cosmo_<name>_f32`.
-
-| Module | Function | Arguments between `params` and `out` | Unit of the result |
-|---|---|---|---|
-| `hubble` | `e_function` | `z` | dimensionless |
-| `hubble` | `inv_e_function` | `z` | dimensionless |
-| `hubble` | `hubble_parameter` | `z` | km/s/Mpc |
-| `distance` | `comoving_distance` | `z` | Mpc |
-| `distance` | `luminosity_distance` | `z` | Mpc |
-| `distance` | `angular_diameter_distance` | `z` | Mpc |
-| `density` | `omega_matter` | `z` | dimensionless |
-| `density` | `omega_dark_energy` | `z` | dimensionless |
-| `density` | `omega_photon` | `z` | dimensionless |
-| `density` | `omega_neutrino` | `z` | dimensionless |
-| `density` | `omega_curvature` | `z` | dimensionless |
-| `density` | `dark_energy_density_scale` | `z` | dimensionless |
-| `density` | `dark_energy_w` | `z` | dimensionless |
-| `density` | `critical_density` | `z` | kg/m^3 |
-| `time` | `hubble_time` | none | Gyr |
-| `time` | `lookback_time` | `z` | Gyr |
-| `time` | `age` | `z` | Gyr |
-| `transverse` | `hubble_distance` | none | Mpc |
-| `transverse` | `transverse_comoving_distance` | `z` | Mpc |
-| `transverse` | `comoving_distance_between` | `z1`, `z2` | Mpc |
-| `transverse` | `angular_diameter_distance_between` | `z1`, `z2` | Mpc |
-| `volume` | `comoving_volume` | `z` | Mpc^3 |
-| `volume` | `differential_comoving_volume` | `z` | Mpc^3 per unit redshift per steradian |
-| `scale` | `distance_modulus` | `z` | magnitudes |
-| `scale` | `proper_kpc_per_arcmin` | `z` | kpc per arcminute |
-| `scale` | `comoving_kpc_per_arcmin` | `z` | kpc per arcminute |
-| `inverse` | `redshift_at_comoving_distance` | `value` (Mpc) | redshift, dimensionless |
-| `inverse` | `redshift_at_luminosity_distance` | `value` (Mpc) | redshift, dimensionless |
-| `inverse` | `redshift_at_distance_modulus` | `value` (magnitudes) | redshift, dimensionless |
-| `inverse_time` | `redshift_at_lookback_time` | `value` (Gyr) | redshift, dimensionless |
-| `inverse_time` | `redshift_at_age` | `value` (Gyr) | redshift, dimensionless |
-
-| `density` | `growth_factor` | `z` | dimensionless, normalized to 1 at z=0 |
-| `density` | `growth_rate` | `z` | dimensionless logarithmic growth rate |
-| `transverse` | `particle_horizon` | `z` | Mpc |
-| `transverse` | `sound_horizon` | `ob0`, `z` | Mpc |
-| `volume` | `comoving_volume_between` | `z1`, `z2` | Mpc^3 |
-
-Growth requires Lambda dark energy, no radiation and positive matter.
-
-## Status codes
+A function returns 0 on success. The 7 kinds are the status codes below. The code that a function returns holds the kind and the position of the argument.
 
 | Code | Name in C | Text of `rm_cosmo_status_name` | Meaning |
 |---:|---|---|---|
@@ -152,16 +1958,6 @@ Growth requires Lambda dark energy, no radiation and positive matter.
 
 `rm_cosmo_status_name` gives `unknown` for any other number. It and `rm_cosmo_version` return static
 strings; do not free them.
-
-## Output, null, panic and thread rules
-
-- Output: status 0 writes `*out`. Another status does not write it.
-- Null: a null `params` or `out` gives kind `RM_COSMO_NULL_POINTER` with its position. A pointer that is not null must be valid
-  for the read or the write.
-- Panic: a panic in the calculation is caught at the boundary and gives `RM_COSMO_PANIC`.
-- Thread: there is no stored error state. Decode a code on any thread.
-
-## Error codes
 
 A computing function returns 0 on success, otherwise `kind + 256 * (position + 1)`.
 The position is zero-based among all C arguments, including output pointers. With no applicable
@@ -185,8 +1981,6 @@ the kind and its static name. If `code >> 8` is nonzero, `(code >> 8) - 1` is th
 For example, 513 means invalid input at argument 1. The library stores no error state, so another
 call cannot change this information and a code can be passed to another thread for decoding.
 `rm_cosmo_status_name` continues to accept a kind, rather than an encoded code.
-
-## Error details
 
 All 68 computing functions take `rm_cosmo_error_detail *detail` as their last argument.
 `NULL` is allowed and never changes the returned code. The four functions without this
@@ -222,19 +2016,44 @@ on success, then returns the code. It never reads the struct, so no initializati
 needed. Supply one aligned, writable struct per call in progress; it must not overlap
 another argument. The library stores no error state.
 
-## Example
+- Output: status 0 writes `*out`. Another status does not write it.
+- Null: a null `params` or `out` gives kind `RM_COSMO_NULL_POINTER` with its position. A pointer that is not null must be valid
+  for the read or the write.
+- Panic: a panic in the calculation is caught at the boundary and gives `RM_COSMO_PANIC`.
+- Thread: there is no stored error state. Decode a code on any thread.
 
-[`capi/examples/example.c`](../capi/examples/example.c) uses the flat model `h0 = 70`, `om0 = 0.3`, lambda,
-`t_cmb0 = 2.725`, `n_eff = 3.046`. The gate builds it with the static and with the shared library and
-compares each output with the block below.
+## Number types
 
-<!-- expected output of capi/examples/example.c -->
-```text
-model: ode0 0.699914680948442, or0 8.53190515584357e-05, ok0 0
-luminosity distance at z 1: 6607.05237686707 Mpc
-age at z 0: 13.4616971036152 Gyr
-distance modulus at z 0.1: 38.3151855031058 mag
-redshift at that luminosity distance: 1
-f32 luminosity distance at z 1: 6607.05 Mpc
-distance modulus at z 0: status 2 (no_value): the luminosity distance is not greater than 0
-```
+The `double` functions take `rm_cosmo_params` and `double`. The `_f32` functions take `rm_cosmo_params_f32` and `float`. Units: km/s/Mpc for `h0` and the Hubble parameter, Mpc for distances, Gyr for times, kg/m^3 for densities, K for `t_cmb0`, Mpc^3 for volumes. Other values have no unit.
+
+## Accuracy
+
+Every function was compared with reference values from mpmath, a Python library that does maths with 60 digits. The check uses 8,687 rows for `f64` and 8,677 rows for `f32`, for all 31 functions of the Rust crate.
+
+- The largest error for `f64` is 51.04 times the machine epsilon, times the scale of the test value. The machine epsilon is the smallest step between two numbers of the type.
+- The largest error for `f32` is 23.27 times the machine epsilon, times the scale of the test value.
+- These numbers come from test rows. They are not a promise for the full range of inputs.
+- The full list of each function is in the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
+
+## Release notes
+
+- **Unreleased:** the C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The header is `capi/include/ricemath_cosmo.h`. Build it from a checkout.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-cosmo/issues).
+
+## Technical notes
+
+- The library is the crate `capi/` with the crate types `staticlib`, `cdylib` and `rlib`. A `no_std` build of the C library is not made yet.
+- Each call builds the model again from `params`; the library keeps no model.
+- Each example of the Functions section is compiled and run by the test `capi/tests/page_examples.rs`, which compares the output with the page. The gate also builds `capi/examples/example.c` with the static and the shared library and compares its output with the block in Quick start.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -12,19 +12,46 @@ fn readme_first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-cosmo"));
 }
 
-// Given README.md, when its headings are read, then Install, Example and Citations come in order.
+// Given README.md, when its start is read, then the Languages line comes before Install.
+#[test]
+fn readme_languages_line_and_description_come_before_install() {
+    let languages = README
+        .lines()
+        .position(|line| line.starts_with("**Languages:** "));
+    let install = heading_at("## Install");
+    assert!(languages.is_some() && install.is_some());
+    assert!(languages < install, "Languages before Install");
+    let description = README
+        .split("## Install")
+        .next()
+        .unwrap_or_default()
+        .contains("`ricemath-cosmo` is a library");
+    assert!(description, "plain description before Install");
+}
+
+// Given README.md, when its headings are read, then the sections come in the planned order.
 #[test]
 fn readme_sections_are_in_order() {
-    let install = heading_at("## Install");
-    let example = heading_at("## Example");
-    let citations = heading_at("## Citations and licence");
-    assert!(install.is_some() && example.is_some() && citations.is_some());
-    assert!(install < example, "Install before Example");
-    assert!(example < citations, "Example before Citations and licence");
-    if let Some(other) = heading_at("## Other languages") {
-        assert!(example < Some(other), "Other languages after Example");
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = None;
+    for heading in order {
+        let at = heading_at(heading);
+        assert!(at.is_some(), "{heading} missing");
+        assert!(at > last, "{heading} out of order");
+        last = at;
     }
     assert!(README.contains("cargo add ricemath-cosmo"));
+    assert!(heading_at("## Other languages").is_none());
 }
 
 // Given README.md, when it is searched, then it has no text about the work on the repository.
@@ -45,34 +72,52 @@ fn readme_has_no_factory_text() {
     }
 }
 
-// Given README.md, when Other languages is read, then each language has a header, status and link.
+// Given README.md, when it is searched, then it has release notes with dates and the footer.
 #[test]
-fn readme_lists_each_language_with_status_and_link() {
-    let other = README.split("## Other languages").nth(1);
-    assert!(other.is_some());
-    let other = other.unwrap_or_default();
-    let other = other.split("\n## ").next().unwrap_or_default();
-    for (header, doc) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let section = other
-            .split(&format!("{header}\n"))
-            .nth(1)
-            .and_then(|text| text.split("\n### ").next());
-        assert!(section.is_some(), "{header}");
-        let section = section.unwrap_or_default();
+fn readme_has_release_notes_and_footer() {
+    assert!(README.contains("### 0.1.0 (2026-12-07)"));
+    assert!(README.contains("### 0.1.2 (2026-12-14)"));
+    assert!(README.contains("### 0.1.1 (2026-12-08)"));
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice"));
+    assert!(README.contains("LICENSE-MIT") && README.contains("LICENSE-APACHE"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+}
+
+// Given each function section, when it is read, then it has the seven labelled parts.
+#[test]
+fn readme_each_function_section_has_all_parts() {
+    let functions = README
+        .split("\n## Functions\n")
+        .nth(1)
+        .and_then(|text| text.split("\n## Errors\n").next())
+        .unwrap_or_default();
+    let sections: Vec<_> = functions.split("\n### `").skip(1).collect();
+    assert!(sections.len() >= 34, "found {} sections", sections.len());
+    for section in sections {
+        let name = section.split('`').next().unwrap_or_default();
+        for label in [
+            "- **In plain words:** ",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:** ",
+        ] {
+            assert!(section.contains(label), "{name}: {label}");
+        }
+    }
+}
+
+// Given README.md, when its links are read, then each link is absolute or stays in the page.
+#[test]
+fn readme_links_are_absolute_or_in_page() {
+    for part in README.split("](").skip(1) {
+        let target = part.split(')').next().unwrap_or_default();
         assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "{header} status"
+            target.starts_with("https://") || target.starts_with('#'),
+            "link {target:?}"
         );
-        assert!(section.contains(&format!("]({doc})")), "{header} link");
     }
 }

@@ -43,3 +43,17 @@ end
 %!   assert(!isempty(strfind(doc, ['`rm_cosmo_' names{k} '`'])), names{k});
 %!   assert(!isempty(strfind(doc, ['ricemath.cosmo.' names{k} '('])), names{k});
 %! end
+
+%!test
+%! % Every example block on the page runs and prints the text block that follows it.
+%! root = fullfile(fileparts(which('run_tests')), '..', '..');
+%! doc = fileread(fullfile(root, 'docs', 'matlab.md'));
+%! pat = ['<!-- example -->\n```octave\n([\s\S]*?)```\n\n', ...
+%!        '```text\n([\s\S]*?)```'];
+%! pairs = regexp(doc, pat, 'tokens');
+%! assert(numel(pairs) >= 36, 'too few example blocks: %d', numel(pairs));
+%! for k = 1:numel(pairs)
+%!   actual = evalc(pairs{k}{1});
+%!   assert(strcmp(actual, pairs{k}{2}), 'page example %d: expected "%s", got "%s"', ...
+%!          k, pairs{k}{2}, actual);
+%! end
