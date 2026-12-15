@@ -86,7 +86,8 @@ is
               (False,
                Invalid_Input_Error
                  ("om0",
-                  "flat model: om0 plus the radiation density must be at most 1"));
+                  "flat model: om0 plus the radiation density"
+                  & " must be at most 1"));
          end if;
       else
          E := Check ("ode0", Ode0);

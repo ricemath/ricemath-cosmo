@@ -25,7 +25,8 @@ is
    --  Dimensionless w = w0+wa*z/(1+z); invalid z gives Invalid_Input.
    function Dark_Energy_W (C : Cosmology; Z : Real) return Result;
    --  Dimensionless D = sqrt(P)*I(a)/a^2, normalized at a=1.
-   --  Requires Lambda, no radiation, positive matter; integration errors propagate.
+   --  Requires Lambda, no radiation, positive matter.
+   --  Integration errors propagate.
    function Growth_Factor (C : Cosmology; Z : Real) return Result;
    --  Dimensionless f = a*P'/(2*P)-2+a^4/(P*sqrt(P)*I(a)).
    --  Same model restrictions and errors as Growth_Factor.

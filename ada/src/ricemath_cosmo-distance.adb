@@ -35,7 +35,8 @@ is
                return
                  (False,
                   No_Value_Error
-                    ("the point is at or beyond the antipode of the closed model"));
+                    ("the point is at or beyond the antipode"
+                     & " of the closed model"));
             end if;
             S := Sin (T) / T;
          end if;
