@@ -27,3 +27,6 @@ The gate rerun continues with writable temporary caches. Current checks: == Perl
 The gate rerun continues with writable temporary caches. Current checks: == MATLAB: mkoctfile --mex build and Octave tests.
 The gate rerun continues with writable temporary caches. Current checks: == XLL: clang-tidy and cppcheck.
 All gate steps through XLL lint passed, including Ada. Wine then failed because its runtime directory is read-only. I will use a private runtime directory in /tmp and rerun the gate.
+Wine ignores the writable runtime settings and still fails under read-only /run/user/1000. I stopped the redundant gate rerun. The last full run passed every earlier step; it did not print GATE GREEN.
+Continuation: port the inverse solver secant, rounding, tie, Illinois weighting, and polynomial work tests. Add the remaining Milne exact-value, negative modulus, luminosity monotonicity, and Hubble twin-property tests. Keep the existing fixture bounds.
+Final: six public functions and the shared solver are implemented. Both precision replays and primary Rust test ports pass. Ada build, formatting, AUnit, and all 75 proof checks pass. The row remains partial for the remaining test ports and the blocked Wine gate step.
