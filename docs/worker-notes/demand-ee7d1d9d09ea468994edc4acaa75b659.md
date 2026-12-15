@@ -20,3 +20,4 @@ The full gate passed the Rust cross-platform, C, and wasm checks, then exited in
 The gate rerun continues with writable temporary caches. Current checks: == gate prerequisite regression tests.
 The gate rerun continues with writable temporary caches. Current checks: == SIMD: aarch64 batch tests under qemu-user.
 The gate rerun continues with writable temporary caches. Current checks: == riscv64gc: crate tests under qemu-user, release build.
+The gate rerun continues with writable temporary caches. Current checks: == C library: C99 smoke test.
