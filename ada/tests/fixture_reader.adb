@@ -23,22 +23,19 @@ package body Fixture_Reader is
       Line : constant String :=
         (if Raw'Length > 0 and then Raw (Raw'Last) = Ada.Characters.Latin_1.CR
          then Raw (Raw'First .. Raw'Last - 1) else Raw);
+      F : constant Field_Vectors.Vector := Split (Line);
    begin
       if Line'Length > 0 and then Line (Line'First) = '#' then
          return;
       end if;
       if T.Columns.Is_Empty and then Line /= "" then
-         T.Columns := Split (Line);
+         T.Columns := F;
       else
-         declare
-            F : constant Field_Vectors.Vector := Split (Line);
-         begin
-            if F.Length /= T.Columns.Length then
-               raise Fixture_Error
-                 with Name & ": line" & N'Image & ": bad row """ & Line & """";
-            end if;
-            T.Rows.Append (F);
-         end;
+         if F.Length /= T.Columns.Length then
+            raise Fixture_Error
+              with Name & ": line" & N'Image & ": bad row """ & Line & """";
+         end if;
+         T.Rows.Append (F);
       end if;
    end Add_Line;
    function Parse (Name, Text : String) return Table is
@@ -77,14 +74,7 @@ package body Fixture_Reader is
       return Parse (Path, To_String (Text));
    end Read;
    function Col (T : Table; Name : String) return Natural is
-   begin
-      for I in 1 .. Natural (T.Columns.Length) loop
-         if To_String (T.Columns (I)) = Name then
-            return I;
-         end if;
-      end loop;
-      return 0;
-   end Col;
+     (T.Columns.Find_Index (To_Unbounded_String (Name)));
    function Field (T : Table; Row : Positive; Column : String) return String is
       C : constant Natural := Col (T, Column);
    begin

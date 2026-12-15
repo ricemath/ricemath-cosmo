@@ -1,6 +1,4 @@
---  Float helpers of the Rust Float trait (src/float.rs) for any Real.
---  Math functions come from Ada.Numerics.Generic_Elementary_Functions, so
---  results agree with Rust within fixture tolerances, not bit for bit.
+--  Float helpers use Ada elementary functions and fixture tolerances.
 
 generic
    type Real is digits <>;

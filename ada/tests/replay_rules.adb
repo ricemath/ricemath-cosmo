@@ -6,7 +6,5 @@ package body Replay_Rules is
    function Same_Bits (A, B : Long_Float) return Boolean is
      ((A /= A and then B /= B) or else To_Bits (A) = To_Bits (B));
    function Close (Y, Want, K, Eps, Scale : Long_Float) return Boolean is
-   begin
-      return Same_Bits (Y, Want) or else Within (abs (Y - Want), K * Eps * Scale);
-   end Close;
+     (Same_Bits (Y, Want) or else Within (abs (Y - Want), K * Eps * Scale));
 end Replay_Rules;

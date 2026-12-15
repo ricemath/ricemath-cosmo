@@ -11,8 +11,7 @@ package Fixture_Reader is
       Columns : Field_Vectors.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
-   --  Lines that start with '#' are skipped. The first other line holds the column names.
-   --  A row with another number of fields raises Fixture_Error; the message names the line.
+   --  Skip comments; read columns, then rows. Bad row errors name the line.
    function Parse (Name, Text : String) return Table;
    function Read (Path : String) return Table;
    --  Index of a column, or 0 when it is absent.

@@ -7,7 +7,6 @@ is
 
    pragma Validity_Checks (Off);
    package EF is new Ada.Numerics.Generic_Elementary_Functions (Real);
-
    type Bits is mod 2**64;
    function Decode is new Ada.Unchecked_Conversion (Bits, Long_Float);
    Nan      : constant Real := Real (Decode (16#7FF8_0000_0000_0000#));
@@ -22,7 +21,6 @@ is
    is (X = X and then X >= Real'First and then X <= Real'Last);
    function Abs_Of (X : Real) return Real
    is (abs X);
-
    --  Rust min and max return the other operand when one is NaN.
    function Min (X, Y : Real) return Real
    is (if Is_Nan (X) then Y elsif Is_Nan (Y) then X elsif X < Y then X else Y);
@@ -104,5 +102,4 @@ is
    is (if Is_Nan (X) or else abs X > 1.0 then Nan else EF.Arcsin (X));
    function Asinh (X : Real) return Real
    is (if Is_Nan (X) then X else EF.Arcsinh (X));
-
 end Ricemath_Cosmo.Float_Ops;
