@@ -137,45 +137,40 @@ is
    begin
       return Integrate (F'Access, 0.0, Sqrt (A));
    end Growth_Integral;
-   function Growth_Factor (C : Cosmology; Z : Real) return Result is
-      A, P  : Real;
-      E     : constant Error := Scaled (C, Z, A, P, True);
-      I0, I : Result;
-   begin
-      if E.Kind /= Ok then
-         return (False, E);
-      end if;
-      I0 := Growth_Integral (C, 1.0);
-      if not I0.Ok then
-         return I0;
-      end if;
-      if Z = 0.0 then
-         return Value (1.0);
-      end if;
-      I := Growth_Integral (C, A);
-      if not I.Ok then
-         return I;
-      end if;
-      return
-        Value
-          ((Sqrt (P) * I.Value / (A * A))
-           / (Sqrt (Scaled_E2 (C, 1.0)) * I0.Value));
-   end Growth_Factor;
-   function Growth_Rate (C : Cosmology; Z : Real) return Result is
+   function Growth (C : Cosmology; Z : Real; Rate : Boolean) return Result is
       A, P, A2, Dp : Real;
       E            : constant Error := Scaled (C, Z, A, P, True);
-      I            : Result;
+      I0, I        : Result;
    begin
       if E.Kind /= Ok then
          return (False, E);
+      end if;
+      if not Rate then
+         I0 := Growth_Integral (C, 1.0);
+         if not I0.Ok then
+            return I0;
+         end if;
+         if Z = 0.0 then
+            return Value (1.0);
+         end if;
       end if;
       I := Growth_Integral (C, A);
       if not I.Ok then
          return I;
       end if;
       A2 := A * A;
-      Dp := Om0 (C) + 2.0 * Ok0 (C) * A + 4.0 * Ode0 (C) * A2 * A;
+      if Rate then
+         Dp := Om0 (C) + 2.0 * Ok0 (C) * A + 4.0 * Ode0 (C) * A2 * A;
+         return
+           Value
+             (A * Dp / (2.0 * P) - 2.0 + A2 * A2 / (P * Sqrt (P) * I.Value));
+      end if;
       return
-        Value (A * Dp / (2.0 * P) - 2.0 + A2 * A2 / (P * Sqrt (P) * I.Value));
-   end Growth_Rate;
+        Value
+          ((Sqrt (P) * I.Value / A2) / (Sqrt (Scaled_E2 (C, 1.0)) * I0.Value));
+   end Growth;
+   function Growth_Factor (C : Cosmology; Z : Real) return Result
+   is (Growth (C, Z, False));
+   function Growth_Rate (C : Cosmology; Z : Real) return Result
+   is (Growth (C, Z, True));
 end Ricemath_Cosmo.Density;
