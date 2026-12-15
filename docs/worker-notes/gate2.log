@@ -1,0 +1,534 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool aarch64-linux-gnu-gcc
+ok 1 - missing tool aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 13.57831
+  type: 'test'
+  ...
+# Subtest: missing tool c++
+ok 2 - missing tool c++
+  ---
+  duration_ms: 6.418164
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 3 - missing tool cargo
+  ---
+  duration_ms: 9.256499
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 4 - missing tool cc
+  ---
+  duration_ms: 5.591905
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 5 - missing tool clang-tidy
+  ---
+  duration_ms: 5.156877
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 6 - missing tool cppcheck
+  ---
+  duration_ms: 5.423002
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 7 - missing tool g++
+  ---
+  duration_ms: 6.407746
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 8 - missing tool gcc
+  ---
+  duration_ms: 7.001972
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 9 - missing tool go
+  ---
+  duration_ms: 9.287761
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 10 - missing tool gofumpt
+  ---
+  duration_ms: 7.489667
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 11 - missing tool goimports
+  ---
+  duration_ms: 7.596741
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 12 - missing tool golangci-lint
+  ---
+  duration_ms: 7.548466
+  type: 'test'
+  ...
+# Subtest: missing tool maturin
+ok 13 - missing tool maturin
+  ---
+  duration_ms: 7.103174
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint
+ok 14 - missing tool mh_lint
+  ---
+  duration_ms: 9.485435
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric
+ok 15 - missing tool mh_metric
+  ---
+  duration_ms: 11.02689
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style
+ok 16 - missing tool mh_style
+  ---
+  duration_ms: 8.765309
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile
+ok 17 - missing tool mkoctfile
+  ---
+  duration_ms: 10.980771
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 18 - missing tool node
+  ---
+  duration_ms: 8.780325
+  type: 'test'
+  ...
+# Subtest: missing tool octave
+ok 19 - missing tool octave
+  ---
+  duration_ms: 8.733894
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 20 - missing tool perl
+  ---
+  duration_ms: 9.88293
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 21 - missing tool perlcritic
+  ---
+  duration_ms: 8.687009
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 22 - missing tool perltidy
+  ---
+  duration_ms: 8.37295
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker
+ok 23 - missing tool podchecker
+  ---
+  duration_ms: 11.05924
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 24 - missing tool prove
+  ---
+  duration_ms: 9.341984
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 25 - missing tool python3
+  ---
+  duration_ms: 7.19002
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64
+ok 26 - missing tool qemu-aarch64
+  ---
+  duration_ms: 7.081067
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-riscv64
+ok 27 - missing tool qemu-riscv64
+  ---
+  duration_ms: 6.945369
+  type: 'test'
+  ...
+# Subtest: missing tool riscv64-linux-gnu-gcc
+ok 28 - missing tool riscv64-linux-gnu-gcc
+  ---
+  duration_ms: 8.224601
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 29 - missing tool ruff
+  ---
+  duration_ms: 9.451807
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 30 - missing tool rustup
+  ---
+  duration_ms: 10.253579
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 31 - missing tool staticcheck
+  ---
+  duration_ms: 7.760119
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 32 - missing tool tsc
+  ---
+  duration_ms: 11.612588
+  type: 'test'
+  ...
+# Subtest: missing tool wine
+ok 33 - missing tool wine
+  ---
+  duration_ms: 11.579915
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc
+ok 34 - missing tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 7.591699
+  type: 'test'
+  ...
+# Subtest: missing Rust target aarch64-unknown-linux-gnu
+ok 35 - missing Rust target aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 13.857389
+  type: 'test'
+  ...
+# Subtest: missing Rust target riscv64gc-unknown-linux-gnu
+ok 36 - missing Rust target riscv64gc-unknown-linux-gnu
+  ---
+  duration_ms: 14.621831
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 37 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 15.671578
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 38 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 18.487232
+  type: 'test'
+  ...
+# Subtest: missing Rust target x86_64-pc-windows-gnu
+ok 39 - missing Rust target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 25.978625
+  type: 'test'
+  ...
+# Subtest: failing rustup
+ok 40 - failing rustup
+  ---
+  duration_ms: 15.409986
+  type: 'test'
+  ...
+# Subtest: missing Perl module FFI::Platypus
+ok 41 - missing Perl module FFI::Platypus
+  ---
+  duration_ms: 24.995154
+  type: 'test'
+  ...
+# Subtest: missing Perl module Test2::V0
+ok 42 - missing Perl module Test2::V0
+  ---
+  duration_ms: 24.669101
+  type: 'test'
+  ...
+# Subtest: missing Python.h
+ok 43 - missing Python.h
+  ---
+  duration_ms: 28.201926
+  type: 'test'
+  ...
+# Subtest: missing Python module pytest
+ok 44 - missing Python module pytest
+  ---
+  duration_ms: 31.034679
+  type: 'test'
+  ...
+# Subtest: missing rustfmt component
+ok 45 - missing rustfmt component
+  ---
+  duration_ms: 28.932379
+  type: 'test'
+  ...
+# Subtest: missing clippy component
+ok 46 - missing clippy component
+  ---
+  duration_ms: 37.373994
+  type: 'test'
+  ...
+# Subtest: sysroot check is in the gate
+ok 47 - sysroot check is in the gate
+  ---
+  duration_ms: 0.496462
+  type: 'test'
+  ...
+# Subtest: pin check: an unpinned uses line fails
+ok 48 - pin check: an unpinned uses line fails
+  ---
+  duration_ms: 12.845415
+  type: 'test'
+  ...
+# Subtest: pin check: a pinned uses line passes
+ok 49 - pin check: a pinned uses line passes
+  ---
+  duration_ms: 12.273717
+  type: 'test'
+  ...
+# Subtest: pin check: a hash without a tag comment fails
+ok 50 - pin check: a hash without a tag comment fails
+  ---
+  duration_ms: 10.932038
+  type: 'test'
+  ...
+# Subtest: pin check: a folder without a workflow passes
+ok 51 - pin check: a folder without a workflow passes
+  ---
+  duration_ms: 5.641388
+  type: 'test'
+  ...
+# Subtest: pin check: the workflows of this repository pass
+ok 52 - pin check: the workflows of this repository pass
+  ---
+  duration_ms: 174.543398
+  type: 'test'
+  ...
+# Subtest: CI setup installs the Office.js packages required by the gate
+ok 53 - CI setup installs the Office.js packages required by the gate
+  ---
+  duration_ms: 55.438214
+  type: 'test'
+  ...
+# Subtest: XLL cross builds do not need MinGW runtime DLLs
+ok 54 - XLL cross builds do not need MinGW runtime DLLs
+  ---
+  duration_ms: 156.77378
+  type: 'test'
+  ...
+# Subtest: gate shell syntax is valid
+ok 55 - gate shell syntax is valid
+  ---
+  duration_ms: 5.724534
+  type: 'test'
+  ...
+# Subtest: release files: the real files pass
+ok 56 - release files: the real files pass
+  ---
+  duration_ms: 53.236534
+  type: 'test'
+  ...
+# Subtest: release files: a filled doi in CITATION.cff fails
+ok 57 - release files: a filled doi in CITATION.cff fails
+  ---
+  duration_ms: 56.741202
+  type: 'test'
+  ...
+# Subtest: release files: a filled doi in .zenodo.json fails
+ok 58 - release files: a filled doi in .zenodo.json fails
+  ---
+  duration_ms: 76.120783
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 59 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 122.742618
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 60 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 83.455383
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 61 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 90.141988
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 62 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 96.7879
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, scoped organization token, pinned actions
+ok 63 - release workflow: tag trigger, scoped organization token, pinned actions
+  ---
+  duration_ms: 1.720779
+  type: 'test'
+  ...
+# Subtest: release workflow: token at job level fails
+ok 64 - release workflow: token at job level fails
+  ---
+  duration_ms: 1.911368
+  type: 'test'
+  ...
+# Subtest: release workflow: token at second step level fails
+ok 65 - release workflow: token at second step level fails
+  ---
+  duration_ms: 0.479464
+  type: 'test'
+  ...
+# Subtest: setup covers gate prerequisites with fixed versions
+ok 66 - setup covers gate prerequisites with fixed versions
+  ---
+  duration_ms: 31.392955
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed riscv64gc-unknown-linux-gnu
+ok 67 - setup audit detects removed riscv64gc-unknown-linux-gnu
+  ---
+  duration_ms: 24.804702
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed gcc-riscv64-linux-gnu
+ok 68 - setup audit detects removed gcc-riscv64-linux-gnu
+  ---
+  duration_ms: 30.372863
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed qemu-user
+ok 69 - setup audit detects removed qemu-user
+  ---
+  duration_ms: 27.677643
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed python3-venv
+ok 70 - setup audit detects removed python3-venv
+  ---
+  duration_ms: 26.495438
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed ruff==0.17.6
+ok 71 - setup audit detects removed ruff==0.17.6
+  ---
+  duration_ms: 32.065223
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed cargo fetch --locked
+ok 72 - setup audit detects removed cargo fetch --locked
+  ---
+  duration_ms: 29.292007
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed typescript-eslint@8.74.0
+ok 73 - setup audit detects removed typescript-eslint@8.74.0
+  ---
+  duration_ms: 26.973659
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed mvdan.cc/gofumpt@v0.8.0
+ok 74 - setup audit detects removed mvdan.cc/gofumpt@v0.8.0
+  ---
+  duration_ms: 30.744314
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed python/pyo3/Cargo.toml
+ok 75 - setup audit detects removed python/pyo3/Cargo.toml
+  ---
+  duration_ms: 38.99092
+  type: 'test'
+  ...
+# Subtest: setup shell syntax is valid
+ok 76 - setup shell syntax is valid
+  ---
+  duration_ms: 4.914132
+  type: 'test'
+  ...
+# Subtest: setup pins Rust targets to the gate toolchain
+ok 77 - setup pins Rust targets to the gate toolchain
+  ---
+  duration_ms: 31.790897
+  type: 'test'
+  ...
+# Subtest: setup creates the Octave package-list parent folder
+ok 78 - setup creates the Octave package-list parent folder
+  ---
+  duration_ms: 28.288225
+  type: 'test'
+  ...
+# Subtest: gate Octave tests disable command history
+ok 79 - gate Octave tests disable command history
+  ---
+  duration_ms: 0.508577
+  type: 'test'
+  ...
+# Subtest: gate isolates Octave package state on a fresh home
+ok 80 - gate isolates Octave package state on a fresh home
+  ---
+  duration_ms: 380.871371
+  type: 'test'
+  ...
+# Subtest: Octave isolation check rejects the default package list
+ok 81 - Octave isolation check rejects the default package list
+  ---
+  duration_ms: 490.087083
+  type: 'test'
+  ...
+1..81
+# tests 81
+# suites 0
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3135.634707
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml publish job: py-v trigger, pypi environment, id-token only in publish, no retired macOS runner (standard-library check)
+check_wheels_publish self-test: ok
+
+== npm.yml publish: tag npm-v* only, environment npm, dry run on manual run, pinned actions (standard-library check)
+check_npm_workflow self-test: 6 failure cases and 1 good file: ok
+
+== python/pyproject.toml has the version of the root Cargo.toml (standard-library check)
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 99 files, archive 597914 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 11 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 19 specs, 36 functions, 36 implemented, all consistent
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test ok
+check_pages: 31 functions, 10 user pages ok
+
+== public function rustdoc sections (standard-library check)
+function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.10s
+
+== lint standard v1
+lint standard v1: ok, 4 baseline exceptions

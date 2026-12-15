@@ -20,6 +20,8 @@ procedure Volume_Tests is
       Values : constant Table :=
         Read ("../tests/fixtures/values" & Suffix & ".tsv");
       Eps    : constant Real := Real'Model_Epsilon;
+      --  Float math functions come from Ada (owner decision D68): a stated slack of 2.
+      Slack  : constant Long_Float := (if Real.Digits < 10 then 2.0 else 1.0);
       Rows   : array (1 .. 2) of Natural := [0, 0];
       type Reals is array (Positive range <>) of Real;
       function Num (Tab : Table; I : Positive; F : String) return Long_Float is
@@ -59,7 +61,8 @@ procedure Volume_Tests is
                   Bound  : constant Long_Float :=
                     Num (Values, I, "k")
                     * Long_Float (Eps)
-                    * Num (Values, I, "scale");
+                    * Num (Values, I, "scale")
+                    * Slack;
                begin
                   Rows (N) := Rows (N) + 1;
                   Got :=
@@ -76,7 +79,7 @@ procedure Volume_Tests is
                        (Replay_Rules.Within
                           (abs (Long_Float (Got.Value) - Num (Values, I, "o")),
                            Bound),
-                        At_Row & " O" & Long_Float'Image (Long_Float (Got.Value)) & Long_Float'Image (Bound));
+                        At_Row & " O");
                   end if;
                end;
             end if;
