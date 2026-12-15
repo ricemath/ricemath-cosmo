@@ -2,52 +2,23 @@ package body Ricemath_Cosmo.Inverse
   with SPARK_Mode => Off --  Floating point bracket refinement.
 is
    use M.Ops;
-   function Solve_Rising
-     (F : not null access function (Z : Real) return Result; Target : Real)
-      return Result
+   function Refine
+     (F                                                 :
+        not null access function (Z : Real) return Result;
+      Target, Lower, Upper, Low_Residual, High_Residual : Real) return Result
    is
-      R                                              : Result := F (0.0);
-      Limit                                          : constant Real :=
-        Real (Long_Float'(1.0e12));
-      Lo                                             : Real := 0.0;
-      Hi                                             : Real := 1.0;
-      Fl, Fh, Wl, Wh, Width, Secant, Dx, Z, Residual : Real;
-      Side                                           : Integer := 0;
+      Lo                             : Real := Lower;
+      Hi                             : Real := Upper;
+      Fl                             : Real := Low_Residual;
+      Fh                             : Real := High_Residual;
+      Wl                             : Real := Fl;
+      Wh                             : Real := Fh;
+      Width, Secant, Dx, Z, Residual : Real;
+      Side                           : Integer := 0;
+      R                              : Result;
       function Nearer return Result
       is ((True, (if abs Fl <= abs Fh then Lo else Hi)));
    begin
-      if not R.Ok then
-         return R;
-      end if;
-      if Target < R.Value then
-         return (False, No_Value_Error ("target is below the value at zero"));
-      elsif Target = R.Value then
-         return (True, 0.0);
-      end if;
-      Fl := R.Value - Target;
-      R := F (Hi);
-      if not R.Ok then
-         return R;
-      end if;
-      Fh := R.Value - Target;
-      while Fh < 0.0 loop
-         if Hi = Limit then
-            return
-              (False,
-               No_Value_Error
-                 ("target is above the value at the search limit"));
-         end if;
-         Lo := Hi;
-         Fl := Fh;
-         Hi := Min (4.0 * Hi + 3.0, Limit);
-         R := F (Hi);
-         if not R.Ok then
-            return R;
-         end if;
-         Fh := R.Value - Target;
-      end loop;
-      Wl := Fl;
-      Wh := Fh;
       for Step in 0 .. 199 loop
          if Fh = 0.0 then
             return (True, Hi);
@@ -91,6 +62,48 @@ is
         (False,
          No_Convergence_Error
            ("the inverse solver reached 200 refinement steps"));
+   end Refine;
+   function Solve_Rising
+     (F : not null access function (Z : Real) return Result; Target : Real)
+      return Result
+   is
+      R      : Result := F (0.0);
+      Limit  : constant Real := Real (Long_Float'(1.0e12));
+      Lo     : Real := 0.0;
+      Hi     : Real := 1.0;
+      Fl, Fh : Real;
+   begin
+      if not R.Ok then
+         return R;
+      end if;
+      if Target < R.Value then
+         return (False, No_Value_Error ("target is below the value at zero"));
+      elsif Target = R.Value then
+         return (True, 0.0);
+      end if;
+      Fl := R.Value - Target;
+      R := F (Hi);
+      if not R.Ok then
+         return R;
+      end if;
+      Fh := R.Value - Target;
+      while Fh < 0.0 loop
+         if Hi = Limit then
+            return
+              (False,
+               No_Value_Error
+                 ("target is above the value at the search limit"));
+         end if;
+         Lo := Hi;
+         Fl := Fh;
+         Hi := Min (4.0 * Hi + 3.0, Limit);
+         R := F (Hi);
+         if not R.Ok then
+            return R;
+         end if;
+         Fh := R.Value - Target;
+      end loop;
+      return Refine (F, Target, Lo, Hi, Fl, Fh);
    end Solve_Rising;
    function Redshift_At_Comoving_Distance
      (C : Cosmology; V : Real) return Result

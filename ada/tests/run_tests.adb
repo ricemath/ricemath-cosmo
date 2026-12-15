@@ -238,12 +238,18 @@ procedure Run_Tests is
       pragma Unreferenced (T);
    begin
       Density_Distance_Tests;
-      Hubble_Inverse_Tests;
+
    end Test_Density_Distance;
 
+   procedure Test_Hubble_Inverse (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Hubble_Inverse_Tests;
+   end Test_Hubble_Inverse;
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Hubble_Inverse'Unrestricted_Access, "Hubble and inverse replay");
       Register_Routine (T, Test_Density_Distance'Unrestricted_Access, "density and distance replay");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Error_Text'Unrestricted_Access, "error texts equal Rust Display");
