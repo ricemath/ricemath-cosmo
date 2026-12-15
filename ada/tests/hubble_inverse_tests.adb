@@ -26,13 +26,8 @@ procedure Hubble_Inverse_Tests is
         (if F = "e_function" then 1 elsif F = "inv_e_function" then 2 elsif F = "hubble_parameter" then 3
          elsif F = "redshift_at_comoving_distance" then 4 elsif F = "redshift_at_luminosity_distance" then 5 elsif F = "redshift_at_distance_modulus" then 6 else 0);
       function Call (N : Positive; C : Cosmology; X : Real) return Result is
-      begin
-         case N is
-            when 1 => return H.E_Function (C, X); when 2 => return H.Inv_E_Function (C, X);
-            when 3 => return H.Hubble_Parameter (C, X); when 4 => return Inv.Redshift_At_Comoving_Distance (C, X);
-            when 5 => return Inv.Redshift_At_Luminosity_Distance (C, X); when others => return Inv.Redshift_At_Distance_Modulus (C, X);
-         end case;
-      end Call;
+        (case N is when 1 => H.E_Function (C, X), when 2 => H.Inv_E_Function (C, X), when 3 => H.Hubble_Parameter (C, X),
+         when 4 => Inv.Redshift_At_Comoving_Distance (C, X), when 5 => Inv.Redshift_At_Luminosity_Distance (C, X), when others => Inv.Redshift_At_Distance_Modulus (C, X));
       procedure Check (T : Table; C : Cosmology; Id : String; Inverse : Boolean) is
          N : Natural; Got : Result; Prev, Prev_Bound : Long_Float := 0.0; Seen : Boolean := False;
       begin
@@ -56,8 +51,7 @@ procedure Hubble_Inverse_Tests is
                         if Seen then Assert ((if Field (T, I, "mono") = "up" then Prev - Long_Float (Got.Value) else Long_Float (Got.Value) - Prev) <= 2.0 * Long_Float'Max (Bound, Prev_Bound), At_Row & " monotonic"); end if;
                         Prev := Long_Float (Got.Value); Prev_Bound := Bound; Seen := True;
                      end if;
-                  end if;
-               end; end if; end loop;
+                  end if; end; end if; end loop;
       end Check;
       type Real_Array is array (Positive range <>) of Real;
       procedure Solver_Tests is
@@ -96,16 +90,14 @@ procedure Hubble_Inverse_Tests is
                if N /= 6 or else Bad /= -1.0 then
                   Got := Call (N, C, Bad);
                   Assert (not Got.Ok and then Got.Err.Kind = Invalid_Input and then Got.Err.Name_Text (1 .. Got.Err.Name_Last) = (if N <= 3 then "z" else "value"), "invalid input");
-               end if;
-            end loop;
+               end if; end loop;
          end loop;
          for Z of Reals'[1.0e-8, 0.01, 0.3, 1.0, 5.0, 100.0, 1100.0, 1.0e6] loop
             E := H.E_Function (C, Z); I := H.Inv_E_Function (C, Z);
             if E.Ok and then I.Ok then
                Hh := H.Hubble_Parameter (C, Z);
                Assert (abs (E.Value * I.Value - 1.0) <= 4.0 * Eps and then abs (Hh.Value - H0 (C) * E.Value) <= 2.0 * Eps * Hh.Value, "Hubble identities");
-            end if;
-         end loop;
+            end if; end loop;
          Got := Inv.Redshift_At_Distance_Modulus (C, Real'Last);
          Assert (not Got.Ok and then Got.Err.Kind = No_Value, "modulus overflow");
          if not Round_Trips then return; end if;
@@ -119,8 +111,7 @@ procedure Hubble_Inverse_Tests is
                      Back := (if N = 4 then D.Comoving_Distance (C, Got.Value) else D.Luminosity_Distance (C, Got.Value));
                      Assert ((if N = 6 then abs (Got.Value - Z) <= Real'Max (Real (Long_Float'(1.0e-11)), 128.0 * Eps) * Z else abs (Back.Value - V.Value) <= 64.0 * Eps * V.Value), "round trip");
                   end if;
-               end if;
-            end loop;
+               end if; end loop;
          end loop;
       end Properties;
    begin
