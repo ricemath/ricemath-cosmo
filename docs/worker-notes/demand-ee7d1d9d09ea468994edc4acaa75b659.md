@@ -3,3 +3,4 @@ I will read the plan, provenance, Rust definitions, and existing Ada test suppor
 I will write fixture replay tests before implementation, retain the Rust checks, and run the project gate.
 I will keep changes within the Ada row limits and record any scope left for a continuation.
 The new fixture test failed because the Hubble and inverse packages were absent. I added the generic packages using the existing model and distance helpers; next I compile and replay both precisions.
+The first replay caught an incorrect test assumption that E always rises; I corrected it to use the fixture monotonicity marker. Both new packages compile with warnings as errors and have been formatted.
