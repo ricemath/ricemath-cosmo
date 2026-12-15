@@ -4112,3 +4112,39 @@ ok  	ricemath.com/cosmo	3.772s
 ?   	ricemath.com/cosmo/internal/repotest	[no test files]
 
 == Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (75 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-132444-a837103e374c44c98383cd9dae3b247a/demand-c4b9c30435754bf095f197ad8679fb33-20261215-082618/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
+
+OK ricemath_cosmo : transverse replay
+OK ricemath_cosmo : time and scale replay
+OK ricemath_cosmo : Hubble and inverse replay
+OK ricemath_cosmo : density and distance replay
+OK ricemath_cosmo : Version equals Cargo.toml
+OK ricemath_cosmo : error texts equal Rust Display
+OK ricemath_cosmo : constants, Float
+OK ricemath_cosmo : constants, Long_Float
+OK ricemath_cosmo : fixture row counts equal Go
+OK ricemath_cosmo : bad row names the line
+OK ricemath_cosmo : float helpers equal Go
+OK ricemath_cosmo : number fields and replay rules
+
+FAIL ricemath_cosmo : volume replay
+    comoving_volume de_sitter 100000.0_f32 O
+    at volume_tests.adb:75
+
+Total Tests Run:   13
+Successful Tests:  12
+Failed Assertions: 1
+Unexpected Errors: 0
