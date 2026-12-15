@@ -38,8 +38,15 @@ cpanm Math::RiceMath::Cosmo
 This program calculates the luminosity distance at redshift 1. H0 is in km/s/Mpc and the CMB temperature is in K. The matter density and the massless-neutrino count have no unit. The distance is in Mpc. Each example in this page runs in a function that returns `Result<(), Box<dyn std::error::Error>>`.
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, luminosity_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 let distance_mpc = luminosity_distance(&model, 1.0)?;
 println!("{distance_mpc:.1} Mpc");
 ```
@@ -52,10 +59,17 @@ This program shows an error. The Hubble constant must be above 0, so the call fa
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation};
-let result = Cosmology::flat(-70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE);
+let result = Cosmology::flat(
+    -70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::NONE,
+);
 match result {
     Ok(_) => println!("model made"),
-    Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+    Err(Error::InvalidInput { name, reason }) => {
+        println!("bad input {name}: {reason}");
+    }
     Err(other) => println!("other error: {other}"),
 }
 ```
@@ -96,39 +110,37 @@ Each function takes `&Cosmology<T>`. `z`, `z1` and `z2` are dimensionless redshi
 
 The index below links to the section of each function.
 
-| Function | Returns (units) | Main inputs beyond model (units) | Note |
-|---|---|---|---|
-| [`e_function`](#e_function) | E(z) = H(z) / H0 (dimensionless) | z (dimensionless) | Normalized expansion rate. |
-| [`inv_e_function`](#inv_e_function) | 1 / E(z) (dimensionless) | z (dimensionless) | Can underflow to zero. |
-| [`hubble_parameter`](#hubble_parameter) | H(z) (km/s/Mpc) | z (dimensionless) | Expansion rate at z. |
-| [`omega_matter`](#omega_matter) | Matter / critical density (dimensionless) | z (dimensionless) | Matter density parameter at z. |
-| [`omega_dark_energy`](#omega_dark_energy) | Dark energy / critical density (dimensionless) | z (dimensionless) | Includes the chosen dark energy evolution. |
-| [`omega_photon`](#omega_photon) | Photon / critical density (dimensionless) | z (dimensionless) | CMB photons. |
-| [`omega_neutrino`](#omega_neutrino) | Neutrino / critical density (dimensionless) | z (dimensionless) | Massless neutrinos only. |
-| [`omega_curvature`](#omega_curvature) | Curvature parameter (dimensionless) | z (dimensionless) | Signed curvature contribution. |
-| [`critical_density`](#critical_density) | Critical density (kg/m³) | z (dimensionless) | Uses H(z). |
-| [`dark_energy_density_scale`](#dark_energy_density_scale) | Dark energy density / density today (dimensionless) | z (dimensionless) | Does not require a positive E(z)². |
-| [`dark_energy_w`](#dark_energy_w) | Equation of state w(z) (dimensionless) | z (dimensionless) | Lambda, constant w, or CPL. |
-| [`hubble_distance`](#hubble_distance) | c / H0 (Mpc) | None | Returns T directly; can overflow to infinity. |
-| [`comoving_distance`](#comoving_distance) | Line-of-sight comoving distance (Mpc) | z (dimensionless) | Integrates from today to z. |
-| [`transverse_comoving_distance`](#transverse_comoving_distance) | Transverse comoving distance (Mpc) | z (dimensionless) | Includes curvature. |
-| [`luminosity_distance`](#luminosity_distance) | Luminosity distance (Mpc) | z (dimensionless) | D_L = (1 + z)² D_A. |
-| [`angular_diameter_distance`](#angular_diameter_distance) | Angular diameter distance (Mpc) | z (dimensionless) | Converts angle to proper size. |
-| [`comoving_distance_between`](#comoving_distance_between) | Line-of-sight comoving separation (Mpc) | z1, z2 (dimensionless) | Ordered endpoints; equal gives zero. |
-| [`angular_diameter_distance_between`](#angular_diameter_distance_between) | Angular diameter separation (Mpc) | z1, z2 (dimensionless) | Includes curvature and the far-end scale factor. |
-| [`distance_modulus`](#distance_modulus) | m − M (magnitudes) | z (dimensionless) | Requires z > 0. |
-| [`proper_kpc_per_arcmin`](#proper_kpc_per_arcmin) | Proper angular scale (kpc/arcmin) | z (dimensionless) | Uses angular diameter distance. |
-| [`comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin) | Comoving angular scale (kpc/arcmin) | z (dimensionless) | Uses transverse comoving distance. |
-| [`comoving_volume`](#comoving_volume) | Whole-sky comoving volume (Mpc³) | z (dimensionless) | Enclosed volume to z. |
-| [`differential_comoving_volume`](#differential_comoving_volume) | dV / (dz dΩ) (Mpc³/sr) | z (dimensionless) | Per unit redshift and steradian. |
-| [`hubble_time`](#hubble_time) | 1 / H0 (Gyr) | None | Returns T directly; can overflow to infinity. |
-| [`lookback_time`](#lookback_time) | Lookback time (Gyr) | z (dimensionless) | Time elapsed since emission at z. |
-| [`age`](#age) | Universe age at z (Gyr) | z (dimensionless) | Requires a finite age integral. |
-| [`redshift_at_comoving_distance`](#redshift_at_comoving_distance) | Redshift (dimensionless) | value (Mpc) | Inverts line-of-sight distance. |
-| [`redshift_at_luminosity_distance`](#redshift_at_luminosity_distance) | Redshift (dimensionless) | value (Mpc) | Inverts luminosity distance. |
-| [`redshift_at_distance_modulus`](#redshift_at_distance_modulus) | Redshift (dimensionless) | value (magnitudes) | Finite negative moduli are accepted. |
-| [`redshift_at_lookback_time`](#redshift_at_lookback_time) | Redshift (dimensionless) | value (Gyr) | Zero lookback gives zero redshift. |
-| [`redshift_at_age`](#redshift_at_age) | Redshift (dimensionless) | value (Gyr) | Age must be positive. |
+- [`e_function`](#e_function): returns E(z) = H(z) / H0 (dimensionless); inputs z (dimensionless). Normalized expansion rate.
+- [`inv_e_function`](#inv_e_function): returns 1 / E(z) (dimensionless); inputs z (dimensionless). Can underflow to zero.
+- [`hubble_parameter`](#hubble_parameter): returns H(z) (km/s/Mpc); inputs z (dimensionless). Expansion rate at z.
+- [`omega_matter`](#omega_matter): returns Matter / critical density (dimensionless); inputs z (dimensionless). Matter density parameter at z.
+- [`omega_dark_energy`](#omega_dark_energy): returns Dark energy / critical density (dimensionless); inputs z (dimensionless). Includes the chosen dark energy evolution.
+- [`omega_photon`](#omega_photon): returns Photon / critical density (dimensionless); inputs z (dimensionless). CMB photons.
+- [`omega_neutrino`](#omega_neutrino): returns Neutrino / critical density (dimensionless); inputs z (dimensionless). Massless neutrinos only.
+- [`omega_curvature`](#omega_curvature): returns Curvature parameter (dimensionless); inputs z (dimensionless). Signed curvature contribution.
+- [`critical_density`](#critical_density): returns Critical density (kg/m³); inputs z (dimensionless). Uses H(z).
+- [`dark_energy_density_scale`](#dark_energy_density_scale): returns Dark energy density / density today (dimensionless); inputs z (dimensionless). Does not require a positive E(z)².
+- [`dark_energy_w`](#dark_energy_w): returns Equation of state w(z) (dimensionless); inputs z (dimensionless). Lambda, constant w, or CPL.
+- [`hubble_distance`](#hubble_distance): returns c / H0 (Mpc); inputs None. Returns T directly; can overflow to infinity.
+- [`comoving_distance`](#comoving_distance): returns Line-of-sight comoving distance (Mpc); inputs z (dimensionless). Integrates from today to z.
+- [`transverse_comoving_distance`](#transverse_comoving_distance): returns Transverse comoving distance (Mpc); inputs z (dimensionless). Includes curvature.
+- [`luminosity_distance`](#luminosity_distance): returns Luminosity distance (Mpc); inputs z (dimensionless). D_L = (1 + z)² D_A.
+- [`angular_diameter_distance`](#angular_diameter_distance): returns Angular diameter distance (Mpc); inputs z (dimensionless). Converts angle to proper size.
+- [`comoving_distance_between`](#comoving_distance_between): returns Line-of-sight comoving separation (Mpc); inputs z1, z2 (dimensionless). Ordered endpoints; equal gives zero.
+- [`angular_diameter_distance_between`](#angular_diameter_distance_between): returns Angular diameter separation (Mpc); inputs z1, z2 (dimensionless). Includes curvature and the far-end scale factor.
+- [`distance_modulus`](#distance_modulus): returns m − M (magnitudes); inputs z (dimensionless). Requires z > 0.
+- [`proper_kpc_per_arcmin`](#proper_kpc_per_arcmin): returns Proper angular scale (kpc/arcmin); inputs z (dimensionless). Uses angular diameter distance.
+- [`comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin): returns Comoving angular scale (kpc/arcmin); inputs z (dimensionless). Uses transverse comoving distance.
+- [`comoving_volume`](#comoving_volume): returns Whole-sky comoving volume (Mpc³); inputs z (dimensionless). Enclosed volume to z.
+- [`differential_comoving_volume`](#differential_comoving_volume): returns dV / (dz dΩ) (Mpc³/sr); inputs z (dimensionless). Per unit redshift and steradian.
+- [`hubble_time`](#hubble_time): returns 1 / H0 (Gyr); inputs None. Returns T directly; can overflow to infinity.
+- [`lookback_time`](#lookback_time): returns Lookback time (Gyr); inputs z (dimensionless). Time elapsed since emission at z.
+- [`age`](#age): returns Universe age at z (Gyr); inputs z (dimensionless). Requires a finite age integral.
+- [`redshift_at_comoving_distance`](#redshift_at_comoving_distance): returns Redshift (dimensionless); inputs value (Mpc). Inverts line-of-sight distance.
+- [`redshift_at_luminosity_distance`](#redshift_at_luminosity_distance): returns Redshift (dimensionless); inputs value (Mpc). Inverts luminosity distance.
+- [`redshift_at_distance_modulus`](#redshift_at_distance_modulus): returns Redshift (dimensionless); inputs value (magnitudes). Finite negative moduli are accepted.
+- [`redshift_at_lookback_time`](#redshift_at_lookback_time): returns Redshift (dimensionless); inputs value (Gyr). Zero lookback gives zero redshift.
+- [`redshift_at_age`](#redshift_at_age): returns Redshift (dimensionless); inputs value (Gyr). Age must be positive.
 
 ### `Cosmology::flat`
 
@@ -149,12 +161,10 @@ impl<T: Float> Cosmology<T> {
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `h0` | `T` | km/s/Mpc | The Hubble constant. | Finite and above 0. |
-| `om0` | `T` | no unit | The matter share of the density today. | Finite and at least 0. With the radiation share it must be at most 1. |
-| `dark_energy` | `DarkEnergy<T>` | none | The dark energy model. | `w`, `w0` and `wa` are finite. |
-| `radiation` | `Radiation<T>` | none | The light and neutrino settings. | `t_cmb0` and `n_eff` are finite and at least 0. |
+- `h0`: type `T`; unit km/s/Mpc. The Hubble constant. Limits: Finite and above 0.
+- `om0`: type `T`; unit no unit. The matter share of the density today. Limits: Finite and at least 0. With the radiation share it must be at most 1.
+- `dark_energy`: type `DarkEnergy<T>`; unit none. The dark energy model. Limits: `w`, `w0` and `wa` are finite.
+- `radiation`: type `Radiation<T>`; unit none. The light and neutrino settings. Limits: `t_cmb0` and `n_eff` are finite and at least 0.
 
 - **Result:** `Cosmology<T>` in `Result<Cosmology<T>, Error>`. It is a checked model. No unit. Its dark energy share `ode0` is one minus the other shares and its curvature share is 0.
 
@@ -167,7 +177,12 @@ impl<T: Float> Cosmology<T> {
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5} {:.5}", model.om0(), model.ode0());
 ```
 
@@ -206,13 +221,11 @@ impl<T: Float> Cosmology<T> {
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `h0` | `T` | km/s/Mpc | The Hubble constant. | Finite and above 0. |
-| `om0` | `T` | no unit | The matter share of the density today. | Finite and at least 0. |
-| `ode0` | `T` | no unit | The dark energy share of the density today. | Finite and at least 0. |
-| `dark_energy` | `DarkEnergy<T>` | none | The dark energy model. | As in `Cosmology::flat`. |
-| `radiation` | `Radiation<T>` | none | The light and neutrino settings. | As in `Cosmology::flat`. |
+- `h0`: type `T`; unit km/s/Mpc. The Hubble constant. Limits: Finite and above 0.
+- `om0`: type `T`; unit no unit. The matter share of the density today. Limits: Finite and at least 0.
+- `ode0`: type `T`; unit no unit. The dark energy share of the density today. Limits: Finite and at least 0.
+- `dark_energy`: type `DarkEnergy<T>`; unit none. The dark energy model. Limits: As in `Cosmology::flat`.
+- `radiation`: type `Radiation<T>`; unit none. The light and neutrino settings. Limits: As in `Cosmology::flat`.
 
 - **Result:** `Cosmology<T>` in `Result<Cosmology<T>, Error>`. It is a checked model. No unit. Its curvature share `ok0` is one minus all other shares.
 
@@ -225,7 +238,13 @@ impl<T: Float> Cosmology<T> {
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-let model = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::new(
+    70.0_f64,
+    0.3,
+    0.6,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5} {}", model.ok0(), model.is_flat());
 ```
 
@@ -249,10 +268,8 @@ impl<T: Float> Radiation<T> {
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_cmb0` | `T` | K | The temperature of the cosmic microwave background today. | Use 2.725 for our universe. |
-| `n_eff` | `T` | no unit | The number of neutrino kinds. | Use 3.046 for our universe. |
+- `t_cmb0`: type `T`; unit K. The temperature of the cosmic microwave background today. Limits: Use 2.725 for our universe.
+- `n_eff`: type `T`; unit no unit. The number of neutrino kinds. Limits: Use 3.046 for our universe.
 
 - **Result:** `Radiation<T>` with the fields `t_cmb0` (K) and `n_eff` (no unit).
 
@@ -286,10 +303,8 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: E(z) = H(z) / H0. It comes in `Result<T, Error>`.
 
@@ -302,7 +317,12 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, e_function};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", e_function(&model, 1.0)?);
 ```
 
@@ -319,15 +339,16 @@ println!("{:.5}", e_function(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn inv_e_function<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: 1 / E(z). It comes in `Result<T, Error>`.
 
@@ -340,7 +361,12 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, inv_e_function};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", inv_e_function(&model, 1.0)?);
 ```
 
@@ -357,15 +383,16 @@ println!("{:.5}", inv_e_function(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn hubble_parameter<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: km/s/Mpc. Meaning: H(z). It comes in `Result<T, Error>`.
 
@@ -377,8 +404,15 @@ pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_parameter};
-let model = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, hubble_parameter,
+};
+let model = Cosmology::flat(
+    70.0_f32,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", hubble_parameter(&model, 1.0)?);
 ```
 
@@ -395,15 +429,16 @@ println!("{:.2}", hubble_parameter(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn omega_matter<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Matter / critical density. It comes in `Result<T, Error>`.
 
@@ -416,7 +451,12 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_matter};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", omega_matter(&model, 1.0)?);
 ```
 
@@ -433,15 +473,16 @@ println!("{:.5}", omega_matter(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn omega_dark_energy<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Dark energy / critical density. It comes in `Result<T, Error>`.
 
@@ -453,8 +494,15 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_dark_energy};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, omega_dark_energy,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", omega_dark_energy(&model, 1.0)?);
 ```
 
@@ -471,15 +519,16 @@ println!("{:.5}", omega_dark_energy(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn omega_photon<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Photon / critical density. It comes in `Result<T, Error>`.
 
@@ -492,7 +541,12 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_photon};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", omega_photon(&model, 1.0)?);
 ```
 
@@ -509,15 +563,16 @@ println!("{:.5}", omega_photon(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn omega_neutrino<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Neutrino / critical density. It comes in `Result<T, Error>`.
 
@@ -530,7 +585,12 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_neutrino};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", omega_neutrino(&model, 1.0)?);
 ```
 
@@ -547,15 +607,16 @@ println!("{:.5}", omega_neutrino(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn omega_curvature<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Curvature parameter. It comes in `Result<T, Error>`.
 
@@ -567,8 +628,16 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, omega_curvature};
-let model = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, omega_curvature,
+};
+let model = Cosmology::new(
+    70.0_f64,
+    0.3,
+    0.6,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", omega_curvature(&model, 1.0)?);
 ```
 
@@ -585,15 +654,16 @@ println!("{:.5}", omega_curvature(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn critical_density<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: kg/m³. Meaning: Critical density. It comes in `Result<T, Error>`.
 
@@ -605,8 +675,15 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, critical_density};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, critical_density,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4e}", critical_density(&model, 0.0)?);
 ```
 
@@ -623,15 +700,16 @@ println!("{:.4e}", critical_density(&model, 0.0)?);
 - **Call:**
 
 ```rust
-pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn dark_energy_density_scale<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Dark energy density / density today. It comes in `Result<T, Error>`.
 
@@ -643,8 +721,15 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_density_scale};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 }, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, dark_energy_density_scale,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 },
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", dark_energy_density_scale(&model, 1.0)?);
 ```
 
@@ -661,15 +746,16 @@ println!("{:.5}", dark_energy_density_scale(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn dark_energy_w<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Equation of state w(z). It comes in `Result<T, Error>`.
 
@@ -681,7 +767,12 @@ pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, dark_energy_w};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 }, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::W0Wa { w0: -0.9, wa: 0.1 },
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.5}", dark_energy_w(&model, 1.0)?);
 ```
 
@@ -703,9 +794,7 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: c / H0.
 
@@ -716,8 +805,15 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, hubble_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", hubble_distance(&model));
 ```
 
@@ -734,15 +830,16 @@ println!("{:.2}", hubble_distance(&model));
 - **Call:**
 
 ```rust
-pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn comoving_distance<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: Line-of-sight comoving distance. It comes in `Result<T, Error>`.
 
@@ -754,8 +851,15 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, comoving_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", comoving_distance(&model, 1.0)?);
 ```
 
@@ -772,15 +876,16 @@ println!("{:.2}", comoving_distance(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn transverse_comoving_distance<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: Transverse comoving distance. It comes in `Result<T, Error>`.
 
@@ -792,8 +897,16 @@ pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, transverse_comoving_distance};
-let model = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, transverse_comoving_distance,
+};
+let model = Cosmology::new(
+    70.0_f64,
+    0.3,
+    0.6,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", transverse_comoving_distance(&model, 1.0)?);
 ```
 
@@ -810,15 +923,16 @@ println!("{:.2}", transverse_comoving_distance(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn luminosity_distance<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: Luminosity distance. It comes in `Result<T, Error>`.
 
@@ -830,8 +944,15 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, luminosity_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", luminosity_distance(&model, 1.0)?);
 ```
 
@@ -848,15 +969,16 @@ println!("{:.2}", luminosity_distance(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn angular_diameter_distance<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: Angular diameter distance. It comes in `Result<T, Error>`.
 
@@ -868,8 +990,15 @@ pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, angular_diameter_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", angular_diameter_distance(&model, 1.0)?);
 ```
 
@@ -886,16 +1015,18 @@ println!("{:.2}", angular_diameter_distance(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+pub fn comoving_distance_between<T: Float>(
+    c: &Cosmology<T>,
+    z1: T,
+    z2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z1` | `T` | no unit | two redshifts, no unit | Both finite and at least 0. `z2` must be at least `z1`. |
-| `z2` | `T` | no unit | two redshifts, no unit | Both finite and at least 0. `z2` must be at least `z1`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z1`: type `T`; unit no unit. two redshifts, no unit Limits: Both finite and at least 0. `z2` must be at least `z1`.
+- `z2`: type `T`; unit no unit. two redshifts, no unit Limits: Both finite and at least 0. `z2` must be at least `z1`.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: Line-of-sight comoving separation. It comes in `Result<T, Error>`.
 
@@ -907,8 +1038,15 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_distance_between};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, comoving_distance_between,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.2}", comoving_distance_between(&model, 0.5, 1.0)?);
 ```
 
@@ -925,16 +1063,18 @@ println!("{:.2}", comoving_distance_between(&model, 0.5, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn angular_diameter_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+pub fn angular_diameter_distance_between<T: Float>(
+    c: &Cosmology<T>,
+    z1: T,
+    z2: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z1` | `T` | no unit | two redshifts, no unit | Both finite and at least 0. `z2` must be at least `z1`. |
-| `z2` | `T` | no unit | two redshifts, no unit | Both finite and at least 0. `z2` must be at least `z1`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z1`: type `T`; unit no unit. two redshifts, no unit Limits: Both finite and at least 0. `z2` must be at least `z1`.
+- `z2`: type `T`; unit no unit. two redshifts, no unit Limits: Both finite and at least 0. `z2` must be at least `z1`.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc. Meaning: Angular diameter separation. It comes in `Result<T, Error>`.
 
@@ -946,9 +1086,20 @@ pub fn angular_diameter_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: 
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, angular_diameter_distance_between};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
-println!("{:.2}", angular_diameter_distance_between(&model, 0.5, 1.0)?);
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation,
+    angular_diameter_distance_between,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!(
+    "{:.2}",
+    angular_diameter_distance_between(&model, 0.5, 1.0)?
+);
 ```
 
 ```text
@@ -964,15 +1115,16 @@ println!("{:.2}", angular_diameter_distance_between(&model, 0.5, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn distance_modulus<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: magnitudes. Meaning: m − M. It comes in `Result<T, Error>`.
 
@@ -984,8 +1136,15 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, distance_modulus};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, distance_modulus,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.3}", distance_modulus(&model, 1.0)?);
 ```
 
@@ -1002,15 +1161,16 @@ println!("{:.3}", distance_modulus(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn proper_kpc_per_arcmin<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: kpc/arcmin. Meaning: Proper angular scale. It comes in `Result<T, Error>`.
 
@@ -1022,8 +1182,15 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcmin};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcmin,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
 ```
 
@@ -1040,15 +1207,16 @@ println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn comoving_kpc_per_arcmin<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: kpc/arcmin. Meaning: Comoving angular scale. It comes in `Result<T, Error>`.
 
@@ -1060,8 +1228,15 @@ pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_kpc_per_arcmin};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, comoving_kpc_per_arcmin,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.3}", comoving_kpc_per_arcmin(&model, 1.0)?);
 ```
 
@@ -1078,15 +1253,16 @@ println!("{:.3}", comoving_kpc_per_arcmin(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn comoving_volume<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc³. Meaning: Whole-sky comoving volume. It comes in `Result<T, Error>`.
 
@@ -1098,8 +1274,15 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_volume};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, comoving_volume,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4e}", comoving_volume(&model, 1.0)?);
 ```
 
@@ -1116,15 +1299,16 @@ println!("{:.4e}", comoving_volume(&model, 1.0)?);
 - **Call:**
 
 ```rust
-pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn differential_comoving_volume<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Mpc³/sr. Meaning: dV / (dz dΩ). It comes in `Result<T, Error>`.
 
@@ -1136,8 +1320,15 @@ pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, differential_comoving_volume};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, differential_comoving_volume,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4e}", differential_comoving_volume(&model, 1.0)?);
 ```
 
@@ -1159,9 +1350,7 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
 
 - **Result:** `T` (the number type of the model). Unit: Gyr. Meaning: 1 / H0.
 
@@ -1173,7 +1362,12 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble_time};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.3}", hubble_time(&model));
 ```
 
@@ -1190,15 +1384,16 @@ println!("{:.3}", hubble_time(&model));
 - **Call:**
 
 ```rust
-pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+pub fn lookback_time<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Gyr. Meaning: Lookback time. It comes in `Result<T, Error>`.
 
@@ -1211,7 +1406,12 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, lookback_time};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.3}", lookback_time(&model, 1.0)?);
 ```
 
@@ -1233,10 +1433,8 @@ pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `T` | no unit | the redshift, no unit | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `T`; unit no unit. the redshift, no unit Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: Gyr. Meaning: Universe age at z. It comes in `Result<T, Error>`.
 
@@ -1249,7 +1447,12 @@ pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 
 ```rust
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, age};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.3}", age(&model, 0.0)?);
 ```
 
@@ -1266,15 +1469,16 @@ println!("{:.3}", age(&model, 0.0)?);
 - **Call:**
 
 ```rust
-pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+pub fn redshift_at_comoving_distance<T: Float>(
+    c: &Cosmology<T>,
+    value: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `value` | `T` | Mpc | the comoving distance in Mpc | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `value`: type `T`; unit Mpc. the comoving distance in Mpc Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Redshift. It comes in `Result<T, Error>`.
 
@@ -1287,8 +1491,15 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_comoving_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, redshift_at_comoving_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4}", redshift_at_comoving_distance(&model, 3000.0)?);
 ```
 
@@ -1305,15 +1516,16 @@ println!("{:.4}", redshift_at_comoving_distance(&model, 3000.0)?);
 - **Call:**
 
 ```rust
-pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+pub fn redshift_at_luminosity_distance<T: Float>(
+    c: &Cosmology<T>,
+    value: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `value` | `T` | Mpc | the luminosity distance in Mpc | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `value`: type `T`; unit Mpc. the luminosity distance in Mpc Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Redshift. It comes in `Result<T, Error>`.
 
@@ -1326,8 +1538,16 @@ pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> 
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_luminosity_distance};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation,
+    redshift_at_luminosity_distance,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4}", redshift_at_luminosity_distance(&model, 6000.0)?);
 ```
 
@@ -1344,15 +1564,16 @@ println!("{:.4}", redshift_at_luminosity_distance(&model, 6000.0)?);
 - **Call:**
 
 ```rust
-pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+pub fn redshift_at_distance_modulus<T: Float>(
+    c: &Cosmology<T>,
+    value: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `value` | `T` | magnitudes | the distance modulus in magnitudes | Finite. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `value`: type `T`; unit magnitudes. the distance modulus in magnitudes Limits: Finite.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Redshift. It comes in `Result<T, Error>`.
 
@@ -1365,8 +1586,15 @@ pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Res
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_distance_modulus};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, redshift_at_distance_modulus,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4}", redshift_at_distance_modulus(&model, 44.0)?);
 ```
 
@@ -1383,15 +1611,16 @@ println!("{:.4}", redshift_at_distance_modulus(&model, 44.0)?);
 - **Call:**
 
 ```rust
-pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+pub fn redshift_at_lookback_time<T: Float>(
+    c: &Cosmology<T>,
+    value: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `value` | `T` | Gyr | the lookback time in Gyr | Finite and at least 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `value`: type `T`; unit Gyr. the lookback time in Gyr Limits: Finite and at least 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Redshift. It comes in `Result<T, Error>`.
 
@@ -1404,8 +1633,15 @@ pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_lookback_time};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, redshift_at_lookback_time,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4}", redshift_at_lookback_time(&model, 7.0)?);
 ```
 
@@ -1422,15 +1658,16 @@ println!("{:.4}", redshift_at_lookback_time(&model, 7.0)?);
 - **Call:**
 
 ```rust
-pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+pub fn redshift_at_age<T: Float>(
+    c: &Cosmology<T>,
+    value: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `value` | `T` | Gyr | the age in Gyr | Finite and above 0. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `value`: type `T`; unit Gyr. the age in Gyr Limits: Finite and above 0.
 
 - **Result:** `T` (the number type of the model). Unit: dimensionless. Meaning: Redshift. It comes in `Result<T, Error>`.
 
@@ -1443,8 +1680,15 @@ pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, redshift_at_age};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, redshift_at_age,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 println!("{:.4}", redshift_at_age(&model, 6.0)?);
 ```
 
@@ -1461,16 +1705,18 @@ println!("{:.4}", redshift_at_age(&model, 6.0)?);
 - **Call:**
 
 ```rust
-pub fn e_function_batch<T: Float>(c: &Cosmology<T>, z: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn e_function_batch<T: Float>(
+    c: &Cosmology<T>,
+    z: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `&[T]` | no unit | The redshifts. | Each is finite and at least 0. |
-| `out` | `&mut [Result<T, Error>]` | no unit | The place for the results. | It has the same length as `z`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `&[T]`; unit no unit. The redshifts. Limits: Each is finite and at least 0.
+- `out`: type `&mut [Result<T, Error>]`; unit no unit. The place for the results. Limits: It has the same length as `z`.
 
 - **Result:** `Result<(), BatchError>`. The call writes one `Result<T, Error>` for each redshift to `out`. Each value is E(z) (unit: no unit), with the same bits as `e_function`.
 
@@ -1484,7 +1730,12 @@ pub fn e_function_batch<T: Float>(c: &Cosmology<T>, z: &[T], out: &mut [Result<T
 ```rust
 use ricemath_cosmo::batch::e_function_batch;
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 let redshifts = [0.0, 1.0, 2.0];
 let mut out = [Ok(0.0); 3];
 e_function_batch(&model, &redshifts, &mut out)?;
@@ -1504,16 +1755,18 @@ println!("{:.4} {:.4} {:.4}", out[0]?, out[1]?, out[2]?);
 - **Call:**
 
 ```rust
-pub fn inv_e_function_batch<T: Float>(c: &Cosmology<T>, z: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn inv_e_function_batch<T: Float>(
+    c: &Cosmology<T>,
+    z: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `&[T]` | no unit | The redshifts. | Each is finite and at least 0. |
-| `out` | `&mut [Result<T, Error>]` | no unit | The place for the results. | It has the same length as `z`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `&[T]`; unit no unit. The redshifts. Limits: Each is finite and at least 0.
+- `out`: type `&mut [Result<T, Error>]`; unit no unit. The place for the results. Limits: It has the same length as `z`.
 
 - **Result:** `Result<(), BatchError>`. The call writes one `Result<T, Error>` for each redshift to `out`. Each value is 1 / E(z) (unit: no unit), with the same bits as `inv_e_function`.
 
@@ -1527,7 +1780,12 @@ pub fn inv_e_function_batch<T: Float>(c: &Cosmology<T>, z: &[T], out: &mut [Resu
 ```rust
 use ricemath_cosmo::batch::inv_e_function_batch;
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 let redshifts = [0.0, 1.0, 2.0];
 let mut out = [Ok(0.0); 3];
 inv_e_function_batch(&model, &redshifts, &mut out)?;
@@ -1547,16 +1805,18 @@ println!("{:.4} {:.4} {:.4}", out[0]?, out[1]?, out[2]?);
 - **Call:**
 
 ```rust
-pub fn hubble_parameter_batch<T: Float>(c: &Cosmology<T>, z: &[T], out: &mut [Result<T, Error>]) -> Result<(), BatchError>
+pub fn hubble_parameter_batch<T: Float>(
+    c: &Cosmology<T>,
+    z: &[T],
+    out: &mut [Result<T, Error>],
+) -> Result<(), BatchError>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&Cosmology<T>` | none | The universe model. | Made with `Cosmology::flat` or `Cosmology::new`. |
-| `z` | `&[T]` | no unit | The redshifts. | Each is finite and at least 0. |
-| `out` | `&mut [Result<T, Error>]` | km/s/Mpc | The place for the results. | It has the same length as `z`. |
+- `c`: type `&Cosmology<T>`; unit none. The universe model. Limits: Made with `Cosmology::flat` or `Cosmology::new`.
+- `z`: type `&[T]`; unit no unit. The redshifts. Limits: Each is finite and at least 0.
+- `out`: type `&mut [Result<T, Error>]`; unit km/s/Mpc. The place for the results. Limits: It has the same length as `z`.
 
 - **Result:** `Result<(), BatchError>`. The call writes one `Result<T, Error>` for each redshift to `out`. Each value is H(z) (unit: km/s/Mpc), with the same bits as `hubble_parameter`.
 
@@ -1570,7 +1830,12 @@ pub fn hubble_parameter_batch<T: Float>(c: &Cosmology<T>, z: &[T], out: &mut [Re
 ```rust
 use ricemath_cosmo::batch::hubble_parameter_batch;
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
-let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
 let redshifts = [0.0, 1.0, 2.0];
 let mut out = [Ok(0.0); 3];
 hubble_parameter_batch(&model, &redshifts, &mut out)?;
