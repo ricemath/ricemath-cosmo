@@ -26,10 +26,10 @@ require_target() {
 # Prerequisites: checked before any build.
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 \
-  qemu-aarch64 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+  qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -38,6 +38,7 @@ PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 
 [ -n "$PY_INC" ] && [ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 [ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
+[ -d /usr/riscv64-linux-gnu ] || fail "required sysroot /usr/riscv64-linux-gnu is missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 
@@ -394,6 +395,43 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
+# Ada steps (ada/): a step whose tool is missing prints one SKIPPED line. The build goes to target/ada.
+export RICEMATH_ADA_BUILD="$PWD/target/ada"
+ada_have() {
+  if command -v "$1" >/dev/null 2>&1; then return 0; fi
+  echo "SKIPPED: $1"
+  return 1
+}
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -P ada/ricemath_cosmo.gpr -p -q
+fi
+
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check -P ada/ricemath_cosmo.gpr
+fi
+
+step "Ada: gnatcheck"
+if ada_have gnatcheck; then
+  gnatcheck -q -P ada/ricemath_cosmo.gpr -rules -from=ada/gnatcheck.rules
+fi
+
+step "Ada: gnatprove level 2 on the SPARK units"
+if ada_have gnatprove; then
+  gnatprove -P ada/ricemath_cosmo.gpr --level=2 -j0 --warnings=error
+fi
+
+step "Ada: AUnit tests (Float and Long_Float)"
+if ada_have gprbuild && gprbuild -P ada/tests.gpr -p -q -XRICEMATH_ADA_BUILD="$RICEMATH_ADA_BUILD" 2>/dev/null; then
+  (cd ada && "$RICEMATH_ADA_BUILD/bin/run_tests" | tee "$RICEMATH_ADA_BUILD/aunit.txt")
+  grep -q 'Failed Assertions: 0' "$RICEMATH_ADA_BUILD/aunit.txt"
+  grep -q 'Unexpected Errors: 0' "$RICEMATH_ADA_BUILD/aunit.txt"
+else
+  echo "SKIPPED: aunit"
+fi
+
 step "Python: strict ruff lint and format"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
@@ -512,7 +550,7 @@ cargo build --offline --locked $J --release -p ricemath-cosmo-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_cosmo_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_COSMO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+RICEMATH_COSMO_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-history --no-gui --no-window-system --norc --quiet --eval "pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 echo "MATLAB steps seconds: $((SECONDS - matlab_started))"
 
 excel_started=$SECONDS

@@ -16,21 +16,18 @@ Words used on this page:
 
 ## Install
 
-The package is not released today. `go get` does not work yet. Use it from a checkout of the repository.
-
-- Go 1.24 or newer. The package uses the Go standard library only.
-- The code is pure Go. It builds on Linux, macOS and Windows, and for `js/wasm`.
-- The module path is `ricemath.com/cosmo` and the package name is `cosmo`.
-
-1. Get the repository: `git clone https://github.com/ricemath/ricemath-cosmo`.
-2. Add these two lines to the `go.mod` file of your program. Change the path to your checkout.
+Install the package from the module proxy:
 
 ```text
-require ricemath.com/cosmo v0.0.0
-replace ricemath.com/cosmo => ../ricemath-cosmo/go
+go get ricemath.com/cosmo@latest
 ```
 
-3. Import the package:
+- Go 1.24 or newer. The package uses the Go standard library only.
+- The code is pure Go. It needs no cgo and no other module. It builds on Linux, macOS and Windows, and for `js/wasm`.
+- The module path is `ricemath.com/cosmo` and the package name is `cosmo`.
+- For more steps, read [INSTALL.md](INSTALL.md).
+
+Import the package:
 
 ```go
 import cosmo "ricemath.com/cosmo"
@@ -90,6 +87,27 @@ func main() {
 ```text
 true true
 no value: the luminosity distance is not greater than 0
+```
+
+This part shows two redshifts. It uses a flat model with radiation.
+
+```go
+c, err := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NewRadiation(2.725, 3.046))
+if err != nil {
+	panic(err)
+}
+for _, z := range []float64{1, 1100} {
+	d, err := cosmo.LuminosityDistance(&c, z)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("z = %g: luminosity distance = %.10g Mpc\n", z, d)
+}
+```
+
+```text
+z = 1: luminosity distance = 6607.052377 Mpc
+z = 1100: luminosity distance = 14993244.72 Mpc
 ```
 
 ## Functions
@@ -1250,11 +1268,10 @@ The largest error of the Rust core in the validation report is 51.04, in the uni
 
 ## Release notes
 
-The Go package is not released. The list below has what a Go user can see.
+Each release of the Go package is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. The constant `cosmo.Version` holds it. Version 0 makes no promise of a stable API. The list below has what a Go user can see. The file [CHANGELOG.md](CHANGELOG.md) has the full list.
 
-- Unreleased: the package `cosmo` has the same 31 functions as the Rust crate, for `float32` and `float64`. Build it from a checkout.
-- Unreleased: the package uses the standard library only. The optional cgo package `cosmo/cgo` calls the C library.
-- The constant `cosmo.Version` is "0.1.1", the same as the Rust crate.
+- 0.1.1: the package `cosmo` has the same 31 functions as the Rust crate, for `float32` and `float64`.
+- 0.1.1: the package uses the standard library only. The optional cgo package `cosmo/cgo` calls the C library.
 
 For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
 

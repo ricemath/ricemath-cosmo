@@ -1,0 +1,149 @@
+with AUnit.Assertions;
+with AUnit.Reporter.Text;
+with AUnit.Run;
+with AUnit.Test_Cases;
+with AUnit.Test_Suites;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with Ricemath_Cosmo;
+
+procedure Run_Tests is
+   type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
+   overriding procedure Register_Tests (T : in out Test_Case);
+   overriding function Name (T : Test_Case) return AUnit.Message_String;
+
+   use AUnit.Assertions;
+   use Ricemath_Cosmo;
+
+   --  The Rust sources are the reference; the tests read them from the repository.
+   function Rust_File (Name : String) return String is ("../src/" & Name);
+
+   function Strip (S : String) return String is
+      R : String (1 .. S'Length);
+      N : Natural := 0;
+   begin
+      for Ch of S loop
+         if Ch /= '_' then
+            N := N + 1;
+            R (N) := Ch;
+         end if;
+      end loop;
+      return R (1 .. N);
+   end Strip;
+
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F : Ada.Text_IO.File_Type;
+   begin
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, "../Cargo.toml");
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            L : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if L'Length > 10 and then L (1 .. 10) = "version = " then
+               Assert (L (12 .. L'Last - 1) = Version, "Version differs from Cargo.toml");
+               Ada.Text_IO.Close (F);
+               return;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      Assert (False, "no version line");
+   end Test_Version;
+
+   procedure Test_Error_Text (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Message (Invalid_Input_Error ("z", "must be finite")) = "invalid input z: must be finite",
+              "invalid input text");
+      Assert (Message (No_Value_Error ("the result is not a finite value of the type"))
+              = "no value: the result is not a finite value of the type", "no value text");
+      Assert (Message (No_Convergence_Error ("iteration limit")) = "no convergence: iteration limit",
+              "no convergence text");
+   end Test_Error_Text;
+
+   procedure Check_Constants (Float_Type : Boolean) is
+      F     : Ada.Text_IO.File_Type;
+      Count : Natural := 0;
+      Prefix : constant String := "pub const ";
+   begin
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, Rust_File ("constants.rs"));
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            L : constant String := Ada.Text_IO.Get_Line (F);
+            Colon : constant Natural := Ada.Strings.Fixed.Index (L, ": f64 = ");
+         begin
+            if L'Length > Prefix'Length and then L (1 .. Prefix'Length) = Prefix and then Colon > 0 then
+               declare
+                  Name : constant String := L (Prefix'Length + 1 .. Colon - 1);
+                  Text : constant String := Strip (L (Colon + 8 .. L'Last - 1));
+                  Want : constant Long_Float := Long_Float'Value (Text);
+                  Found : Boolean := False;
+               begin
+                  for E of Ricemath_Cosmo.Constants_64.Table loop
+                     if Ada.Strings.Fixed.Trim (E.Name, Ada.Strings.Both) = Name then
+                        Found := True;
+                        Count := Count + 1;
+                        if Float_Type then
+                           Assert (Float (E.Value) = Float (Want), Name & " (Float)");
+                        else
+                           Assert (E.Value = Want, Name & " (Long_Float)");
+                        end if;
+                     end if;
+                  end loop;
+                  Assert (Found, "missing " & Name);
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      Assert (Count = Ricemath_Cosmo.Constants_64.Table'Length, "constant count");
+   end Check_Constants;
+
+   procedure Test_Constants_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Cosmo.Instances.Float_Types;
+   begin
+      Check_Constants (True);
+      Assert (Table_Value (1) = C (Ricemath_Cosmo.Constants_64.Table (1).Value),
+              "table as Float");
+   end Test_Constants_Float;
+
+   procedure Test_Constants_Long (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Cosmo.Instances.Long_Float_Types;
+   begin
+      Check_Constants (False);
+      Assert (Table_Value (1) = C (Ricemath_Cosmo.Constants_64.Table (1).Value),
+              "table as Long_Float");
+   end Test_Constants_Long;
+
+   overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases.Registration;
+   begin
+      Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine (T, Test_Error_Text'Unrestricted_Access, "error texts equal Rust Display");
+      Register_Routine (T, Test_Constants_Float'Unrestricted_Access, "constants, Float");
+      Register_Routine (T, Test_Constants_Long'Unrestricted_Access, "constants, Long_Float");
+   end Register_Tests;
+
+   overriding function Name (T : Test_Case) return AUnit.Message_String is
+      pragma Unreferenced (T);
+   begin
+      return AUnit.Format ("ricemath_cosmo");
+   end Name;
+   The_Case : aliased Test_Case;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+      S : constant AUnit.Test_Suites.Access_Test_Suite :=
+        new AUnit.Test_Suites.Test_Suite;
+   begin
+      S.Add_Test (The_Case'Unrestricted_Access);
+      return S;
+   end Suite;
+
+   procedure Runner is new AUnit.Run.Test_Runner (Suite);
+   Reporter : AUnit.Reporter.Text.Text_Reporter;
+begin
+   Runner (Reporter);
+end Run_Tests;
