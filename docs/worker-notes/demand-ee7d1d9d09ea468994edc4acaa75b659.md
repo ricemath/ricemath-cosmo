@@ -4,3 +4,4 @@ I will write fixture replay tests before implementation, retain the Rust checks,
 I will keep changes within the Ada row limits and record any scope left for a continuation.
 The new fixture test failed because the Hubble and inverse packages were absent. I added the generic packages using the existing model and distance helpers; next I compile and replay both precisions.
 The first replay caught an incorrect test assumption that E always rises; I corrected it to use the fixture monotonicity marker. Both new packages compile with warnings as errors and have been formatted.
+Both precisions pass all fixture rows and the solver root, zero, exact endpoint, search cap, bounded-function, and callback-error checks. The full gate is running; I am reviewing remaining edge cases against the 400-line row limit.

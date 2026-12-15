@@ -20,7 +20,7 @@ procedure Hubble_Inverse_Tests is
       Models : constant Table := Read ("../tests/fixtures/models" & Suffix & ".tsv");
       Values : constant Table := Read ("../tests/fixtures/values" & Suffix & ".tsv");
       Inverses : constant Table := Read ("../tests/fixtures/inverse" & Suffix & ".tsv");
-      type Counts is array (1 .. 6) of Natural;       Rows, Errors : Counts := [others => 0]; Eps : constant Real := Real'Model_Epsilon;
+      type Counts is array (1 .. 6) of Natural; Rows, Errors : Counts := [others => 0]; Eps : constant Real := Real'Model_Epsilon;
       function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean;
       begin Number (Field (T, I, F), V, P); return V; end Num;
@@ -46,16 +46,13 @@ procedure Hubble_Inverse_Tests is
             N := Index (Field (T, I, "function"));
             if N > 0 and then Field (T, I, "model") = Id then
                declare
-                  Input : constant String := (if Inverse then "value" else "z");
-                  Output : constant String := (if Inverse then "z" else "o");
+                  Input : constant String := (if Inverse then "value" else "z"); Output : constant String := (if Inverse then "z" else "o");
                   At_Row : constant String := Field (T, I, "function") & " " & Id & " " & Field (T, I, Input) & Suffix;
-                  Want : constant String := Field (T, I, Output);
-                  Bound : constant Long_Float := Num (T, I, "k") * Long_Float (Eps) * Num (T, I, "scale");
+                  Want : constant String := Field (T, I, Output); Bound : constant Long_Float := Num (T, I, "k") * Long_Float (Eps) * Num (T, I, "scale");
                begin
                   Rows (N) := Rows (N) + 1; Got := Call (N, C, Real (Num (T, I, Input)));
                   if Want = "-" then
-                     Errors (N) := Errors (N) + 1;
-                     Assert (not Got.Ok and then Got.Err.Kind = No_Value, At_Row & " No_Value");
+                     Errors (N) := Errors (N) + 1; Assert (not Got.Ok and then Got.Err.Kind = No_Value, At_Row & " No_Value");
                   else
                      Assert (Got.Ok, At_Row & " unexpected error");
                      Assert (Replay_Rules.Within (abs (Long_Float (Got.Value) - Num (T, I, Output)), Bound), At_Row & " O");
@@ -67,9 +64,7 @@ procedure Hubble_Inverse_Tests is
                         Prev := Long_Float (Got.Value); Prev_Bound := Bound; Seen := True;
                      end if;
                   end if;
-               end;
-            end if;
-         end loop;
+               end; end if; end loop;
       end Check;
       type Real_Array is array (Positive range <>) of Real;
       procedure Solver_Tests is
@@ -92,7 +87,7 @@ procedure Hubble_Inverse_Tests is
          Mode := 3; Calls := 0; R := Inv.Solve_Rising (F'Access, 2.0); Assert (not R.Ok and then R.Err.Kind = No_Value, "bounded function");
          Mode := 4; Calls := 0; R := Inv.Solve_Rising (F'Access, 10.0); Assert (not R.Ok and then R.Err = No_Convergence_Error ("test"), "callback error");
       end Solver_Tests;
-      procedure Properties (C : Cosmology) is
+      procedure Properties (C : Cosmology; Round_Trips : Boolean) is
          type Reals is array (Positive range <>) of Real;
          Bads : constant Reals := [-1.0, Sqrt (-1.0), Ln (0.0), -Ln (0.0)];
          E, I, Hh, Got, V, Back : Result;
@@ -116,6 +111,7 @@ procedure Hubble_Inverse_Tests is
          end loop;
          Got := Inv.Redshift_At_Distance_Modulus (C, Real'Last);
          Assert (not Got.Ok and then Got.Err.Kind = No_Value, "modulus overflow");
+         if not Round_Trips then return; end if;
          for Z of Reals'[1.0e-6, 0.3, 2.5, 50.0] loop
             for N in 4 .. 6 loop
                V := (if N = 4 then D.Comoving_Distance (C, Z) else D.Luminosity_Distance (C, Z));
@@ -142,10 +138,8 @@ procedure Hubble_Inverse_Tests is
                elsif Field (Models, J, "de") = "w0wa" then De := (W0_Wa, Real (Num (Models, J, "w0")), Real (Num (Models, J, "wa"))); end if;
                C := Create (Real (Num (Models, J, "h0")), Real (Num (Models, J, "om0")), Real (Num (Models, J, "ode0")), De, Rad, Field (Models, J, "kind") = "flat");
                Assert (C.Ok, "fixture model"); Check (Values, C.Value, Id, False); Check (Inverses, C.Value, Id, True);
-               if Id in "flat_lcdm_rad" | "open_lcdm" | "wcdm" | "w0wa" then Properties (C.Value); end if;
-            end;
-         end if;
-      end loop;
+               Properties (C.Value, Id in "flat_lcdm_rad" | "open_lcdm" | "wcdm" | "w0wa");
+            end; end if; end loop;
       Assert (Rows = Counts'[360, 360, 360, 63, 56, 49], "all fixture rows");
       Assert (Errors = Counts'[5, 5, 5, 7, 0, 0], "all error rows");
    end Replay;
