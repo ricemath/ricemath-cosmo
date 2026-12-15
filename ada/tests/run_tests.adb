@@ -174,6 +174,7 @@ procedure Run_Tests is
 
    procedure Test_Numbers (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
+      pragma Validity_Checks (Off);
       V : Long_Float;
       P : Boolean;
    begin
