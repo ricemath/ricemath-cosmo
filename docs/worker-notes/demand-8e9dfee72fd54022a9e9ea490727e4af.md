@@ -10,3 +10,4 @@
 - Fixed 00-dist.t: repo-only cpan.yml checks now skip without .git (tarball failed). perltidy applied.
 - 2026-12-15T00:26:40Z launcher: no commit for 63 s; 557 s elapsed. Files changed so far: docs/worker-notes/demand-8e9dfee72fd54022a9e9ea490727e4af.md, perl/t/00-dist.t.
 - 2026-12-15T00:27:40Z launcher: no commit for 60 s; 617 s elapsed. Files changed so far: docs/worker-notes/demand-8e9dfee72fd54022a9e9ea490727e4af.md, perl/t/00-dist.t.
+- 2026-12-15T00:28:41Z launcher: no commit for 60 s; 678 s elapsed. Files changed so far: docs/worker-notes/demand-8e9dfee72fd54022a9e9ea490727e4af.md, perl/t/00-dist.t.
