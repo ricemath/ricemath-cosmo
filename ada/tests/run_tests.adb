@@ -13,6 +13,7 @@ with Replay_Rules;
 with Density_Distance_Tests;
 with Hubble_Inverse_Tests;
 with Time_Scale_Tests;
+with Transverse_Tests;
 
 procedure Run_Tests is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
@@ -252,9 +253,15 @@ procedure Run_Tests is
    begin
       Time_Scale_Tests;
    end Test_Time_Scale;
+   procedure Test_Transverse (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Transverse_Tests;
+   end Test_Transverse;
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Transverse'Unrestricted_Access, "transverse replay");
       Register_Routine (T, Test_Time_Scale'Unrestricted_Access, "time and scale replay");
       Register_Routine (T, Test_Hubble_Inverse'Unrestricted_Access, "Hubble and inverse replay");
       Register_Routine (T, Test_Density_Distance'Unrestricted_Access, "density and distance replay");
