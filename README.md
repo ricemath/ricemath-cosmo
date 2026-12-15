@@ -68,7 +68,7 @@ let result = Cosmology::flat(
 match result {
     Ok(_) => println!("model made"),
     Err(Error::InvalidInput { name, reason }) => {
-        println!("bad input {name}: {reason}")
+        println!("bad input {name}: {reason}");
     }
     Err(other) => println!("other error: {other}"),
 }
