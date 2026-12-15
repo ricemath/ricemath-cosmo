@@ -1,10 +1,11 @@
 --  Float helpers of the Rust Float trait (src/float.rs) for any Real.
 --  Math functions come from Ada.Numerics.Generic_Elementary_Functions, so
 --  results agree with Rust within fixture tolerances, not bit for bit.
+
 generic
    type Real is digits <>;
-package Ricemath_Cosmo.Float_Ops
-  with SPARK_Mode => Off  --  float arithmetic and elementary functions
+package Ricemath_Cosmo.Float_Ops with
+    SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
 
    function From_F64 (V : Long_Float) return Real;

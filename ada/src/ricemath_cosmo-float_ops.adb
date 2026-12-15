@@ -9,14 +9,18 @@ is
    Nan : constant Real := Real'Base (0.0) / Real'Base (0.0)
    with Warnings => Off;
 
-   function From_F64 (V : Long_Float) return Real is (Real (V));
-   function To_F64 (X : Real) return Long_Float is (Long_Float (X));
-   function Is_Nan (X : Real) return Boolean is (X /= X);
+   function From_F64 (V : Long_Float) return Real
+   is (Real (V));
+   function To_F64 (X : Real) return Long_Float
+   is (Long_Float (X));
+   function Is_Nan (X : Real) return Boolean
+   is (X /= X);
 
    function Is_Finite (X : Real) return Boolean
    is (X = X and then X >= Real'First and then X <= Real'Last);
 
-   function Abs_Of (X : Real) return Real is (abs X);
+   function Abs_Of (X : Real) return Real
+   is (abs X);
 
    --  Rust min and max return the other operand when one is NaN.
    function Min (X, Y : Real) return Real
@@ -41,8 +45,14 @@ is
 
    function Exp (X : Real) return Real is
    begin
-      return (if Is_Nan (X) then X elsif X > 709.0 then Real'Last * 2.0
-              elsif X < -745.0 then 0.0 else EF.Exp (X));
+      return
+        (if Is_Nan (X)
+         then X
+         elsif X > 709.0
+         then Real'Last * 2.0
+         elsif X < -745.0
+         then 0.0
+         else EF.Exp (X));
    exception
       when Constraint_Error =>
          return (if X > 0.0 then Real'Last * 2.0 else 0.0);
@@ -61,18 +71,27 @@ is
    end Exp_M1;
 
    function Ln (X : Real) return Real
-   is (if Is_Nan (X) or else X < 0.0 then Nan
-       elsif X = 0.0 then -(Real'Last * 2.0) else EF.Log (X));
+   is (if Is_Nan (X) or else X < 0.0
+       then Nan
+       elsif X = 0.0
+       then -(Real'Last * 2.0)
+       else EF.Log (X));
 
    function Ln_1P (X : Real) return Real
-   is (if Is_Nan (X) or else X < -1.0 then Nan
-       elsif 1.0 + X = 1.0 then X
-       elsif X = -1.0 then -(Real'Last * 2.0)
+   is (if Is_Nan (X) or else X < -1.0
+       then Nan
+       elsif 1.0 + X = 1.0
+       then X
+       elsif X = -1.0
+       then -(Real'Last * 2.0)
        else EF.Log (1.0 + X) * X / (1.0 + X - 1.0));
 
    function Log10 (X : Real) return Real
-   is (if Is_Nan (X) or else X < 0.0 then Nan
-       elsif X = 0.0 then -(Real'Last * 2.0) else EF.Log (X, 10.0));
+   is (if Is_Nan (X) or else X < 0.0
+       then Nan
+       elsif X = 0.0
+       then -(Real'Last * 2.0)
+       else EF.Log (X, 10.0));
 
    function Powf (X, E : Real) return Real is
    begin
