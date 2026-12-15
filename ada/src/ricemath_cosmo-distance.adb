@@ -56,4 +56,7 @@ is
    is (Compute (C, Z, 1));
    function Angular_Diameter_Distance (C : Cosmology; Z : Real) return Result
    is (Compute (C, Z, 2));
+   function Transverse_Comoving_Distance
+     (C : Cosmology; Z : Real) return Result
+   is (Compute (C, Z, 3));
 end Ricemath_Cosmo.Distance;

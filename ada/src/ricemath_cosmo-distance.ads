@@ -16,4 +16,7 @@ is
    function Luminosity_Distance (C : Cosmology; Z : Real) return Result;
    --  D_A = D_M/(1+z), in Mpc. Same errors as Luminosity_Distance.
    function Angular_Diameter_Distance (C : Cosmology; Z : Real) return Result;
+   --  D_M = D_H*chi*S(Ok0*chi^2), in Mpc. Same errors as D_L.
+   function Transverse_Comoving_Distance
+     (C : Cosmology; Z : Real) return Result;
 end Ricemath_Cosmo.Distance;
