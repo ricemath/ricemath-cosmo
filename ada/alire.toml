@@ -1,0 +1,8 @@
+name = "ricemath_cosmo"
+version = "0.1.1"
+description = "Cosmology distances, ages and densities (Ada 2022 port)"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_cosmo.gpr"]
+authors = ["Kevin J. Rice"]
+maintainers = ["Kevin J. Rice"]
+maintainers-logins = ["kevinjrice"]
