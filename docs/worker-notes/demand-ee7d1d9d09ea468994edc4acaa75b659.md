@@ -23,3 +23,4 @@ The gate rerun continues with writable temporary caches. Current checks: == risc
 The gate rerun continues with writable temporary caches. Current checks: == C library: C99 smoke test.
 The gate rerun continues with writable temporary caches. Current checks: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x.
 The gate rerun continues with writable temporary caches. Current checks: == Python: wheel build (maturin, pyo3 module inside), install and replay.
+The gate rerun continues with writable temporary caches. Current checks: == Perl: tests under prove.
