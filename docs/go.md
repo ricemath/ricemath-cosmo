@@ -21,12 +21,13 @@ The Go port has nine parts. All nine parts are done.
 The module path is `ricemath.com/cosmo` and the package is `cosmo`. It needs Go 1.24
 or newer. It uses the standard library only.
 
-The package is not published. Use it from a clone: add a `replace` line to your `go.mod`.
+Install the package from the module proxy:
 
 ```text
-require ricemath.com/cosmo v0.0.0
-replace ricemath.com/cosmo => ../ricemath-cosmo-rust/go
+go get ricemath.com/cosmo@latest
 ```
+
+The user page is [go/README.md](../go/README.md). The package page is https://pkg.go.dev/ricemath.com/cosmo.
 
 ## API
 

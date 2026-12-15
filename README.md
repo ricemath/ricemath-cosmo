@@ -24,6 +24,7 @@ ricemath-cosmo = "0.1"
 - The default build has no unsafe code.
 - SIMD: add `--features simd` to `cargo add`. This feature compiles unsafe architecture kernels.
 - Number types: `f32` and `f64`.
+- Go: run `go get ricemath.com/cosmo@latest`. The package page is https://pkg.go.dev/ricemath.com/cosmo.
 - Import line: `use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};`. Import each function by its name. The crate root re-exports every function. The batch functions are in `ricemath_cosmo::batch`.
 
 ## Quick start
