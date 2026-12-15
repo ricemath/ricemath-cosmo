@@ -82,16 +82,16 @@ is
    function Comoving_Volume_Between
      (C : Cosmology; Z1, Z2 : Real) return Result
    is
-      E1  : constant Error := Check ("z1", Z1);
-      E2  : constant Error := Check ("z2", Z2);
+      E1           : constant Error := Check ("z1", Z1);
+      E2           : constant Error := Check ("z2", Z2);
       function F (X : Real) return Real is
          R : constant Real := X * Shell_Factor (Ok0 (C) * X * X);
       begin
          return R * R;
       end F;
-      D_H : constant Real := T.Hubble_Distance (C);
+      D_H          : constant Real := T.Hubble_Distance (C);
       X1, B, Shell : Result;
-      Dx  : Real;
+      Dx           : Real;
    begin
       if E1.Kind /= Ok then
          return (False, E1);
@@ -122,9 +122,9 @@ is
    function Differential_Comoving_Volume
      (C : Cosmology; Z : Real) return Result
    is
-      E             : constant Error := Check ("z", Z);
+      E              : constant Error := Check ("z", Z);
       Y, P, U, M_Mpc : Real;
-      R             : Result;
+      R              : Result;
    begin
       if E.Kind /= Ok then
          return (False, E);
@@ -145,7 +145,6 @@ is
       M_Mpc := T.Hubble_Distance (C) * (R.Value * Shell_Factor (U));
       return
         Value
-          (T.Hubble_Distance (C) * M_Mpc * M_Mpc
-           * (1.0 / (Y * Y * Sqrt (P))));
+          (T.Hubble_Distance (C) * M_Mpc * M_Mpc * (1.0 / (Y * Y * Sqrt (P))));
    end Differential_Comoving_Volume;
 end Ricemath_Cosmo.Volume;
