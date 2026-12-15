@@ -215,6 +215,12 @@ procedure Run_Tests is
               "conversion and absolute value");
       Assert (Min (1.0, 2.0) = 1.0 and then Max (2.0, 1.0) = 2.0
               and then Is_Finite (0.0) and then not Is_Nan (0.0), "float predicates");
+      Assert (Is_Nan (Sqrt (-1.0)) and then not Is_Finite (Ln (0.0)), "special values");
+      Assert (Min (Sqrt (-1.0), 2.0) = 2.0 and then Max (2.0, Sqrt (-1.0)) = 2.0,
+              "NaN operands");
+      Assert (Exp_M1 (Real'Model_Epsilon / 4.0) = Real'Model_Epsilon / 4.0
+              and then Ln_1P (Real'Model_Epsilon / 4.0) = Real'Model_Epsilon / 4.0,
+              "small arguments retain precision");
    end Check_Float_Helpers;
 
    procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is

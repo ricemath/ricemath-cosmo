@@ -7,7 +7,6 @@ generic
 package Ricemath_Cosmo.Float_Ops with
     SPARK_Mode => Off  --  float arithmetic and elementary functions
 is
-
    function From_F64 (V : Long_Float) return Real;
    function To_F64 (X : Real) return Long_Float;
    function Is_Nan (X : Real) return Boolean;
@@ -29,5 +28,4 @@ is
    function Cosh (X : Real) return Real;
    function Asin (X : Real) return Real;
    function Asinh (X : Real) return Real;
-
 end Ricemath_Cosmo.Float_Ops;

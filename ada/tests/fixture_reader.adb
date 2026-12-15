@@ -2,13 +2,10 @@ with Ada.Characters.Latin_1;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
-
 package body Fixture_Reader is
-
    pragma Validity_Checks (Off);
    use Ada.Strings.Unbounded;
    use type Ada.Containers.Count_Type;
-
    function Split (Line : String) return Field_Vectors.Vector is
       R     : Field_Vectors.Vector;
       Start : Positive := Line'First;
@@ -22,7 +19,6 @@ package body Fixture_Reader is
       R.Append (To_Unbounded_String (Line (Start .. Line'Last)));
       return R;
    end Split;
-
    procedure Add_Line (T : in out Table; Name : String; N : Positive; Raw : String) is
       Line : constant String :=
         (if Raw'Length > 0 and then Raw (Raw'Last) = Ada.Characters.Latin_1.CR
@@ -45,7 +41,6 @@ package body Fixture_Reader is
          end;
       end if;
    end Add_Line;
-
    function Parse (Name, Text : String) return Table is
       T     : Table;
       Start : Positive := Text'First;
@@ -70,7 +65,6 @@ package body Fixture_Reader is
       end if;
       return T;
    end Parse;
-
    function Read (Path : String) return Table is
       F    : Ada.Text_IO.File_Type;
       Text : Unbounded_String;
@@ -82,7 +76,6 @@ package body Fixture_Reader is
       Ada.Text_IO.Close (F);
       return Parse (Path, To_String (Text));
    end Read;
-
    function Col (T : Table; Name : String) return Natural is
    begin
       for I in 1 .. Natural (T.Columns.Length) loop
@@ -92,7 +85,6 @@ package body Fixture_Reader is
       end loop;
       return 0;
    end Col;
-
    function Field (T : Table; Row : Positive; Column : String) return String is
       C : constant Natural := Col (T, Column);
    begin
@@ -101,7 +93,6 @@ package body Fixture_Reader is
       end if;
       return To_String (T.Rows (Row) (C));
    end Field;
-
    procedure Number (Text : String; Value : out Long_Float; Present : out Boolean) is
       type Bits is mod 2 ** 64;
       function To_Float is new Ada.Unchecked_Conversion (Bits, Long_Float);
@@ -123,5 +114,4 @@ package body Fixture_Reader is
       when Constraint_Error =>
          raise Fixture_Error with "bad number """ & Text & """";
    end Number;
-
 end Fixture_Reader;

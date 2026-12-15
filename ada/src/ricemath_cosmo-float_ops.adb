@@ -8,9 +8,9 @@ is
    pragma Validity_Checks (Off);
    package EF is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   type Bits is mod 2 ** 64;
+   type Bits is mod 2**64;
    function Decode is new Ada.Unchecked_Conversion (Bits, Long_Float);
-   Nan : constant Real := Real (Decode (16#7FF8_0000_0000_0000#));
+   Nan      : constant Real := Real (Decode (16#7FF8_0000_0000_0000#));
    Infinity : constant Real := Real (Decode (16#7FF0_0000_0000_0000#));
    function From_F64 (V : Long_Float) return Real
    is (Real (V));
