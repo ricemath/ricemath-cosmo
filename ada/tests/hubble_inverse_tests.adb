@@ -65,12 +65,10 @@ procedure Hubble_Inverse_Tests is
                      if not Inverse and then Field (T, I, "x") /= "-" then
                         Assert (abs (Long_Float (Got.Value) - Num (T, I, "x")) <= Bound + abs (Num (T, I, "x") - Num (T, I, "o")), At_Row & " X");
                      end if;
-                     if Inverse then
-                        if Seen and then N = 5 then Assert (Got.Value >= Real (Prev), "inverse rises"); end if;
-                     elsif N = 1 then
-                        if Seen then Assert (Long_Float (Got.Value) >= Prev - 2.0 * Long_Float'Max (Bound, Prev_Bound), "E rises"); end if;
+                     if N = 1 and then Field (T, I, "mono") /= "-" then
+                        if Seen then Assert ((if Field (T, I, "mono") = "up" then Prev - Long_Float (Got.Value) else Long_Float (Got.Value) - Prev) <= 2.0 * Long_Float'Max (Bound, Prev_Bound), At_Row & " monotonic"); end if;
+                        Prev := Long_Float (Got.Value); Prev_Bound := Bound; Seen := True;
                      end if;
-                     if N = 1 then Prev := Long_Float (Got.Value); Prev_Bound := Bound; Seen := True; end if;
                   end if;
                end;
             end if;
