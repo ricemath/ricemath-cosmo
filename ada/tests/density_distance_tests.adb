@@ -45,19 +45,22 @@ procedure Density_Distance_Tests is
       end Num;
       function Call (F : String; C : Cosmology; Z : Real) return Result is
       begin
-         if F = "omega_matter" then return D.Omega_Matter (C, Z);
-         elsif F = "omega_dark_energy" then return D.Omega_Dark_Energy (C, Z);
-         elsif F = "omega_photon" then return D.Omega_Photon (C, Z);
-         elsif F = "omega_neutrino" then return D.Omega_Neutrino (C, Z);
-         elsif F = "omega_curvature" then return D.Omega_Curvature (C, Z);
-         elsif F = "critical_density" then return D.Critical_Density (C, Z);
-         elsif F = "dark_energy_density_scale" then return D.Dark_Energy_Density_Scale (C, Z);
-         elsif F = "dark_energy_w" then return D.Dark_Energy_W (C, Z);
-         elsif F = "comoving_distance" then return R.Comoving_Distance (C, Z);
-         elsif F = "luminosity_distance" then return R.Luminosity_Distance (C, Z);
-         elsif F = "angular_diameter_distance" then return R.Angular_Diameter_Distance (C, Z);
-         elsif F = "growth_factor" then return D.Growth_Factor (C, Z);
-         else return D.Growth_Rate (C, Z); end if;
+         case Index (F) is
+            when 1 => return D.Omega_Matter (C, Z);
+            when 2 => return D.Omega_Dark_Energy (C, Z);
+            when 3 => return D.Omega_Photon (C, Z);
+            when 4 => return D.Omega_Neutrino (C, Z);
+            when 5 => return D.Omega_Curvature (C, Z);
+            when 6 => return D.Critical_Density (C, Z);
+            when 7 => return D.Dark_Energy_Density_Scale (C, Z);
+            when 8 => return D.Dark_Energy_W (C, Z);
+            when 9 => return R.Comoving_Distance (C, Z);
+            when 10 => return R.Luminosity_Distance (C, Z);
+            when 11 => return R.Angular_Diameter_Distance (C, Z);
+            when 12 => return D.Growth_Factor (C, Z);
+            when 13 => return D.Growth_Rate (C, Z);
+            when others => raise Program_Error;
+         end case;
       end Call;
       procedure Build_Models is
       begin
@@ -136,11 +139,7 @@ procedure Density_Distance_Tests is
          declare
             F : constant String := Field (Values, I, "function");
          begin
-            if F = "omega_matter" or F = "omega_dark_energy" or F = "omega_photon"
-              or F = "omega_neutrino" or F = "omega_curvature" or F = "critical_density"
-              or F = "dark_energy_density_scale" or F = "dark_energy_w"
-              or F = "comoving_distance" or F = "luminosity_distance"
-              or F = "angular_diameter_distance" or Growth
+            if Index (F) <= 11 or Growth
             then
                for J in Cs'Range loop
                   if Field (Models, J, "id") = Field (Values, I, "model") then
@@ -148,11 +147,10 @@ procedure Density_Distance_Tests is
                         Got : constant Result := Call (F, Cs (J).Value, Real (Num (Values, I, "z")));
                         At_Row : constant String := F & " " & Field (Values, I, "model")
                           & " " & Field (Values, I, "z") & Suffix;
-                        O : constant Long_Float := Num (Values, I, "o");
                         Bound : constant Long_Float := Num (Values, I, "k") * Eps * Num (Values, I, "scale");
                      begin
                         Count := Count + 1;
-                        Check_Row (Values, I, J, Got, At_Row, O, Bound);
+                        Check_Row (Values, I, J, Got, At_Row, Num (Values, I, "o"), Bound);
                      end;
                   end if;
                end loop;
@@ -164,7 +162,6 @@ procedure Density_Distance_Tests is
          type Reals is array (Positive range <>) of Real;
          Zs : constant Reals := [0.0, 0.01, 1.0, 10.0, 1100.0];
          Bads : constant Reals := [-0.001, -1.0, M.Ops.Sqrt (-1.0), M.Ops.Ln (0.0), -M.Ops.Ln (0.0)];
-         Names : constant array (1 .. 11) of Positive := [1,2,3,4,5,6,7,8,9,10,11];
          function Fname (N : Positive) return String is
          begin
             for I in 1 .. Natural (Values.Rows.Length) loop
@@ -179,7 +176,7 @@ procedure Density_Distance_Tests is
          for J in Cs'Range loop
             if Cs (J).Ok then
                C := Cs (J).Value;
-               for N of Names loop
+               for N in 1 .. 11 loop
                   for Bad of Bads loop
                      Got := Call (Fname (N), C, Bad);
                      Assert (not Got.Ok and then Got.Err.Kind = Invalid_Input and then
@@ -212,6 +209,17 @@ procedure Density_Distance_Tests is
                   end if;
                end loop;
             end if;
+         end loop;
+         C := Create (100.0, 1.0, 0.0, (Kind => Lambda), Radiation_None, True).Value;
+         Got := R.Comoving_Distance (C, 3.0);
+         Assert (abs (Got.Value - Real (Constants_64.Speed_Of_Light_Km_S) / 100.0)
+           <= 8.0 * Real'Model_Epsilon * Got.Value, "EdS closed form");
+         for N in 9 .. 11 loop Assert (Call (Fname (N), C, 0.0).Value = 0.0, "distance zero"); end loop;
+         C := Create (70.0, 0.3, 0.0, (Kind => Lambda), Radiation_None, True).Value;
+         for Z of Reals'[1.0e-12, 1.0e-10, 1.0e-8] loop
+            Got := R.Comoving_Distance (C, Z);
+            Assert (abs (Got.Value / ((Real (Constants_64.Speed_Of_Light_Km_S) / 70.0) * Z) - 1.0)
+              <= Real'Max (2.0 * Z, 8.0 * Real'Model_Epsilon), "small redshift");
          end loop;
       end Properties;
    begin

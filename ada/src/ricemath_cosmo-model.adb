@@ -15,15 +15,12 @@ is
       end if;
       return (Kind => Ok);
    end Check;
-   function Value (X : Real) return Result is
-   begin
-      if Is_Finite (X) then
-         return (True, X);
-      end if;
-      return
-        (False,
-         No_Value_Error ("the result is not a finite value of the type"));
-   end Value;
+   function Value (X : Real) return Result
+   is (if Is_Finite (X)
+       then (True, X)
+       else
+         (False,
+          No_Value_Error ("the result is not a finite value of the type")));
    function Create
      (H0, Om0, Ode0 : Real; De : Dark_Energy; Rad : Radiation; Flat : Boolean)
       return Model_Result
@@ -120,12 +117,12 @@ is
    begin
       return (if C.Ode = 0.0 then P else P + C.Ode * Dark_Energy_Term (C, A));
    end Scaled_E2;
-   Xs : constant array (1 .. 4) of Long_Float :=
+   Xs    : constant array (1 .. 4) of Long_Float :=
      [0.183_434_642_495_649_8,
       0.525_532_409_916_329,
       0.796_666_477_413_626_7,
       0.960_289_856_497_536_3];
-   Ws : constant array (1 .. 4) of Long_Float :=
+   Ws    : constant array (1 .. 4) of Long_Float :=
      [0.362_683_783_378_362,
       0.313_706_645_877_887_27,
       0.222_381_034_453_374_48,
@@ -145,13 +142,17 @@ is
       end loop;
       return Sum * Half;
    end Gl8;
+   type Interval is record
+      A, B, Whole : Real;
+   end record;
+   Limit : constant Result :=
+     (False,
+      No_Convergence_Error
+        ("the integration rule reached its bisection or interval limit"));
    function Integrate
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result
    is
-      type Interval is record
-         A, B, Whole : Real;
-      end record;
       Stack : array (1 .. 31) of Interval;
 
       Len          : Natural := 1;
@@ -166,10 +167,6 @@ is
       A, B, Whole, Mid, Left, Right, Halves, Err, Quarters, Ql, Qr : Real;
       Small                                                        : Boolean;
 
-      Limit : constant Result :=
-        (False,
-         No_Convergence_Error
-           ("the integration rule reached its bisection or interval limit"));
    begin
       if Lo = Hi then
          return (True, 0.0);
