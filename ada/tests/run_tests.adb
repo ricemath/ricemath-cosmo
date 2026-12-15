@@ -7,6 +7,7 @@ with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Cosmo;
+with Ricemath_Cosmo.Float_Ops;
 with Fixture_Reader;
 with Replay_Rules;
 
@@ -192,6 +193,39 @@ procedure Run_Tests is
       Assert (not Replay_Rules.Close (1.0, 1.1, 1.0, 1.0e-12, 2.0), "far");
    end Test_Numbers;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Float_Helpers;
+   procedure Check_Float_Helpers is
+      package Ops is new Ricemath_Cosmo.Float_Ops (Real);
+      use Ops;
+      type Values is array (Positive range <>) of Real;
+      --  Inputs and expected results from go/model_test.go, TestModelFloatHelpers.
+      Actual : constant Values :=
+        [Sqrt (4.0), Cbrt (8.0), Exp (0.0), Exp_M1 (0.0), Ln (1.0),
+         Ln_1P (0.0), Log10 (100.0), Powf (2.0, 3.0), Sin (0.0), Cos (0.0),
+         Sinh (0.0), Cosh (0.0), Asin (0.0), Asinh (0.0)];
+      Want : constant Values :=
+        [2.0, 2.0, 1.0, 0.0, 0.0, 0.0, 2.0, 8.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0];
+   begin
+      for I in Actual'Range loop
+         Assert (Actual (I) = Want (I), "Go float helper" & I'Image);
+      end loop;
+      Assert (To_F64 (From_F64 (1.5)) = 1.5 and then Abs_Of (-2.0) = 2.0,
+              "conversion and absolute value");
+      Assert (Min (1.0, 2.0) = 1.0 and then Max (2.0, 1.0) = 2.0
+              and then Is_Finite (0.0) and then not Is_Nan (0.0), "float predicates");
+   end Check_Float_Helpers;
+
+   procedure Test_Float_Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Check_Float is new Check_Float_Helpers (Float);
+      procedure Check_Long is new Check_Float_Helpers (Long_Float);
+   begin
+      Check_Float;
+      Check_Long;
+   end Test_Float_Helpers;
+
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
@@ -201,6 +235,7 @@ procedure Run_Tests is
       Register_Routine (T, Test_Constants_Long'Unrestricted_Access, "constants, Long_Float");
       Register_Routine (T, Test_Fixture_Rows'Unrestricted_Access, "fixture row counts equal Go");
       Register_Routine (T, Test_Bad_Row'Unrestricted_Access, "bad row names the line");
+      Register_Routine (T, Test_Float_Helpers'Unrestricted_Access, "float helpers equal Go");
       Register_Routine (T, Test_Numbers'Unrestricted_Access, "number fields and replay rules");
    end Register_Tests;
 
