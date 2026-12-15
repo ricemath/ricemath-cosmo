@@ -76,7 +76,7 @@ procedure Volume_Tests is
                        (Replay_Rules.Within
                           (abs (Long_Float (Got.Value) - Num (Values, I, "o")),
                            Bound),
-                        At_Row & " O");
+                        At_Row & " O " & Long_Float'Image (Long_Float (Got.Value)) & " " & Long_Float'Image (Num (Values, I, "o")) & " " & Long_Float'Image (Bound));
                   end if;
                end;
             end if;
