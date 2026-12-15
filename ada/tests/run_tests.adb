@@ -11,6 +11,7 @@ with Ricemath_Cosmo.Float_Ops;
 with Fixture_Reader;
 with Replay_Rules;
 with Density_Distance_Tests;
+with Hubble_Inverse_Tests;
 
 procedure Run_Tests is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
@@ -237,6 +238,7 @@ procedure Run_Tests is
       pragma Unreferenced (T);
    begin
       Density_Distance_Tests;
+      Hubble_Inverse_Tests;
    end Test_Density_Distance;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
