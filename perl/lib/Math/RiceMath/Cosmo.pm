@@ -199,7 +199,7 @@ Call form: C<< age($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a n
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -247,7 +247,7 @@ Call form: C<< angular_diameter_distance($c, $z) >>, from C<< Math::RiceMath::Co
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -295,7 +295,7 @@ Call form: C<< angular_diameter_distance_between($c, $z1, $z2) >>, from C<< Math
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z1 >>. Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
@@ -345,7 +345,7 @@ Call form: C<< comoving_distance($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -393,7 +393,7 @@ Call form: C<< comoving_distance_between($c, $z1, $z2) >>, from C<< Math::RiceMa
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z1 >>. Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
@@ -443,7 +443,7 @@ Call form: C<< comoving_kpc_per_arcmin($c, $z) >>, from C<< Math::RiceMath::Cosm
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -491,7 +491,7 @@ Call form: C<< comoving_volume($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -539,7 +539,7 @@ Call form: C<< comoving_volume_between($c, $z1, $z2) >>, from C<< Math::RiceMath
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z1 >>. Type: number. Unit: none. Meaning: the first redshift. Limits: finite, at least 0.
 
@@ -589,7 +589,7 @@ Call form: C<< critical_density($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -635,7 +635,7 @@ Call form: C<< dark_energy_density_scale($c, $z) >>, from C<< Math::RiceMath::Co
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -681,7 +681,7 @@ Call form: C<< dark_energy_w($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It r
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -725,7 +725,7 @@ Call form: C<< differential_comoving_volume($c, $z) >>, from C<< Math::RiceMath:
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -773,7 +773,7 @@ Call form: C<< distance_modulus($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite and above 0 for a defined modulus.
 
@@ -821,7 +821,7 @@ Call form: C<< e_function($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It retu
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -867,7 +867,7 @@ Call form: C<< growth_factor($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It r
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -917,7 +917,7 @@ Call form: C<< growth_rate($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It ret
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -967,7 +967,7 @@ Call form: C<< hubble_distance($c) >>, from C<< Math::RiceMath::Cosmo >>. It ret
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 Returns: The Hubble distance in Mpc.
 
@@ -1007,7 +1007,7 @@ Call form: C<< hubble_parameter($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1053,7 +1053,7 @@ Call form: C<< hubble_time($c) >>, from C<< Math::RiceMath::Cosmo >>. It returns
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 Returns: The Hubble time in Gyr (one Gyr is one billion years).
 
@@ -1093,7 +1093,7 @@ Call form: C<< inv_e_function($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It 
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1139,7 +1139,7 @@ Call form: C<< lookback_time($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It r
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1187,7 +1187,7 @@ Call form: C<< luminosity_distance($c, $z) >>, from C<< Math::RiceMath::Cosmo >>
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1235,7 +1235,7 @@ Call form: C<< model($c) >>, from C<< Math::RiceMath::Cosmo >>. It returns a has
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 Returns: A hash reference with the keys C<< h0 >>, C<< om0 >>, C<< ode0 >>, C<< ogamma0 >>, C<< onu0 >>, C<< or0 >>, C<< ok0 >> and C<< flat >>. C<< h0 >> is in km/s/Mpc. The other shares have no unit. C<< flat >> is 1 for a flat model and 0 for a curved model.
 
@@ -1279,7 +1279,7 @@ Call form: C<< omega_curvature($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1325,7 +1325,7 @@ Call form: C<< omega_dark_energy($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. 
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1371,7 +1371,7 @@ Call form: C<< omega_matter($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It re
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1417,7 +1417,7 @@ Call form: C<< omega_neutrino($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It 
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1463,7 +1463,7 @@ Call form: C<< omega_photon($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It re
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1509,7 +1509,7 @@ Call form: C<< particle_horizon($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. I
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1557,7 +1557,7 @@ Call form: C<< proper_kpc_per_arcmin($c, $z) >>, from C<< Math::RiceMath::Cosmo 
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
@@ -1605,7 +1605,7 @@ Call form: C<< redshift_at_age($c, $value) >>, from C<< Math::RiceMath::Cosmo >>
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $value >>. Type: number. Unit: Gyr. Meaning: the age of the universe to find. Limits: finite and above 0.
 
@@ -1653,7 +1653,7 @@ Call form: C<< redshift_at_comoving_distance($c, $value) >>, from C<< Math::Rice
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $value >>. Type: number. Unit: Mpc. Meaning: the comoving distance to find. Limits: finite, at least 0.
 
@@ -1701,7 +1701,7 @@ Call form: C<< redshift_at_distance_modulus($c, $value) >>, from C<< Math::RiceM
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $value >>. Type: number. Unit: magnitudes. Meaning: the distance modulus to find. Limits: finite.
 
@@ -1749,7 +1749,7 @@ Call form: C<< redshift_at_lookback_time($c, $value) >>, from C<< Math::RiceMath
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $value >>. Type: number. Unit: Gyr. Meaning: the lookback time to find. Limits: finite, at least 0.
 
@@ -1797,7 +1797,7 @@ Call form: C<< redshift_at_luminosity_distance($c, $value) >>, from C<< Math::Ri
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $value >>. Type: number. Unit: Mpc. Meaning: the luminosity distance to find. Limits: finite, at least 0.
 
@@ -1845,7 +1845,7 @@ Call form: C<< sound_horizon($c, $ob0, $z) >>, from C<< Math::RiceMath::Cosmo >>
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $ob0 >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, above 0 and at most C<< $c->{om0} >>.
 
@@ -1899,7 +1899,7 @@ Call form: C<< transverse_comoving_distance($c, $z) >>, from C<< Math::RiceMath:
 
 Inputs:
 
-C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: fields as in the table of model fields; checked on each call.
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
 
 C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
 
