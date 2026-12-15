@@ -85,12 +85,13 @@ is
    function Dark_Energy_Density_Scale (C : Cosmology; Z : Real) return Result
    is
       E : constant Error := Check ("z", Z);
-      Y : constant Real := 1.0 + Z;
+      Y : Real;
       D : constant Dark_Energy := De (C);
    begin
       if E.Kind /= Ok then
          return (False, E);
       end if;
+      Y := 1.0 + Z;
       case D.Kind is
          when Lambda     =>
             return Value (1.0);
