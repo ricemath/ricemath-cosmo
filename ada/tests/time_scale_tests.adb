@@ -19,16 +19,18 @@ procedure Time_Scale_Tests is
       Models : constant Table := Read ("../tests/fixtures/models" & Suffix & ".tsv");
       Values : constant Table := Read ("../tests/fixtures/values" & Suffix & ".tsv");
       Inverses : constant Table := Read ("../tests/fixtures/inverse" & Suffix & ".tsv");
-      type Counts is array (1 .. 5) of Natural; Rows, Errors : Counts := [others => 0]; Eps : constant Real := Real'Model_Epsilon;
+      type Counts is array (1 .. 8) of Natural; Rows, Errors : Counts := [others => 0]; Eps : constant Real := Real'Model_Epsilon;
       function Num (T : Table; I : Positive; F : String) return Long_Float is
          V : Long_Float; P : Boolean;
-      begin Number (Field (T, I, F), V, P); return V; end Num;
+      begin
+         if Field (T, I, F) = "-" then return 0.0; end if;
+         Number (Field (T, I, F), V, P); return V; end Num;
       function Index (F : String) return Natural is
         (if F = "distance_modulus" then 1 elsif F = "proper_kpc_per_arcmin" then 2 elsif F = "comoving_kpc_per_arcmin" then 3
-         elsif F = "redshift_at_lookback_time" then 4 elsif F = "redshift_at_age" then 5 else 0);
+         elsif F = "redshift_at_lookback_time" then 4 elsif F = "redshift_at_age" then 5 elsif F = "lookback_time" then 6 elsif F = "age" then 7 elsif F = "hubble_time" then 8 else 0);
       function Call (N : Positive; C : Cosmology; X : Real) return Result is
         (case N is when 1 => S.Distance_Modulus (C, X), when 2 => S.Proper_Kpc_Per_Arcmin (C, X), when 3 => S.Comoving_Kpc_Per_Arcmin (C, X),
-         when 4 => Inv.Redshift_At_Lookback_Time (C, X), when others => Inv.Redshift_At_Age (C, X));
+         when 4 => Inv.Redshift_At_Lookback_Time (C, X), when 5 => Inv.Redshift_At_Age (C, X), when 6 => Tm.Lookback_Time (C, X), when 7 => Tm.Age (C, X), when others => (True, Tm.Hubble_Time (C)));
       procedure Check (T : Table; C : Cosmology; Id : String; Inverse : Boolean) is
          N : Natural; Got : Result; Prev, Prev_Bound : Long_Float := 0.0; Seen : Boolean := False;
       begin
@@ -54,6 +56,21 @@ procedure Time_Scale_Tests is
                      end if;
                   end if; end; end if; end loop;
       end Check;
+      --  Given both fixture precisions, Check replays every target row.
+      --  When evaluated, values meet row bounds and errors retain their kind.
+      procedure Boundary_Tests is
+         Eds : constant Cosmology := Create (70.0, 1.0, 0.0, (Kind => Lambda), Radiation_None, True).Value;
+         Ds : constant Cosmology := Create (70.0, 0.0, 0.0, (Kind => Lambda), Radiation_None, True).Value;
+         R : Result;
+         Th : constant Real := Tm.Hubble_Time (Eds);
+      begin
+         R := Tm.Age (Eds, 0.0); Assert (R.Ok and then abs (R.Value - 2.0 / 3.0 * Th) <= 16.0 * Eps * Th, "EdS age");
+         R := Tm.Age (Ds, 0.0); Assert (not R.Ok and then R.Err = No_Value_Error ("the age integral has no finite value"), "infinite age text");
+         R := Tm.Lookback_Time (Ds, 3.0); Assert (R.Ok and then abs (R.Value - Th * Ln_1P (3.0)) <= 16.0 * Eps * R.Value, "de Sitter lookback");
+         R := Inv.Redshift_At_Age (Ds, 1.0); Assert (not R.Ok and then R.Err = No_Value_Error ("the age integral has no finite value"), "forward error");
+         R := Inv.Redshift_At_Age (Ds, -1.0); Assert (not R.Ok and then R.Err = Invalid_Input_Error ("value", "must be greater than 0"), "input before age domain");
+         R := Tm.Age (Ds, -1.0); Assert (not R.Ok and then R.Err = Invalid_Input_Error ("z", "must be at least 0"), "redshift before age domain");
+      end Boundary_Tests;
       procedure Properties (C : Cosmology; Round_Trips : Boolean) is
          type Reals is array (Positive range <>) of Real;
          Got, Proper, Comoving, Da, V, Back, Mu1, Mu2, D1, D2 : Result;
@@ -98,6 +115,7 @@ procedure Time_Scale_Tests is
          end loop;
       end Properties;
    begin
+      Boundary_Tests;
       for J in 1 .. Natural (Models.Rows.Length) loop
          if Field (Models, J, "error") = "-" then
             declare
@@ -112,8 +130,8 @@ procedure Time_Scale_Tests is
             end;
          end if;
       end loop;
-      Assert (Rows = Counts'[360, 360, 360, 63, 56], "all fixture rows");
-      Assert (Errors = Counts'[41, 17, 17, 7, 7], "all error rows");
+      Assert (Rows = Counts'[360, 360, 360, 63, 56, 360, 360, 24], "all fixture rows");
+      Assert (Errors = Counts'[41, 17, 17, 7, 7, 10, 25, 0], "all error rows");
    end Replay;
    procedure F32 is new Replay (Float, "_f32");
    procedure F64 is new Replay (Long_Float, "");
