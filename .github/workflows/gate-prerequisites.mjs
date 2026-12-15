@@ -15,10 +15,10 @@ const pins = join(root, '.github', 'workflows', 'check-pins.sh');
 const TOOLS = [
   'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'node', 'octave',
-  'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'qemu-aarch64', 'ruff', 'rustup',
+  'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'qemu-aarch64', 'qemu-riscv64', 'riscv64-linux-gnu-gcc', 'ruff', 'rustup',
   'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
 ];
-const TARGETS = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const TARGETS = ['aarch64-unknown-linux-gnu', 'riscv64gc-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function stub(bin, name, body) {
   const p = join(bin, name);
@@ -176,7 +176,7 @@ test('CI setup installs the Office.js packages required by the gate', () => {
   try {
     const bin = join(base, 'bin');
     mkdirSync(bin);
-    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo']) stub(bin, tool, 'exit 0');
+    for (const tool of ['sudo', 'rustup', 'python3', 'go', 'cargo', 'octave']) stub(bin, tool, 'exit 0');
     stub(bin, 'npm', 'printf "%s\\n" "$@"');
     for (const prefix of [undefined, join(base, 'custom tools')]) {
       const env = { HOME: base, PATH: bin };
@@ -335,4 +335,170 @@ test('release workflow: tag trigger, scoped id-token, pinned actions, no secrets
   assert.ok(uses.length >= 5);
   for (const line of uses) assert.match(line, /^uses: [\w./-]+@[0-9a-f]{40} # v\d/, line);
   assert.doesNotMatch(text, /secrets\./);
+});
+
+// Given the gate commands, when setup runs, then each prerequisite has a provider.
+function setupCalls(source) {
+  const base = mkdtempSync(join(tmpdir(), 'gate-setup-audit-'));
+  try {
+    const bin = join(base, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo', 'octave']) {
+      stub(bin, tool, `printf '%s\\t' '${tool}' "$@"; printf '\\n'`);
+    }
+    const script = join(base, 'setup.sh');
+    writeFileSync(script, source);
+    const r = spawnSync('/bin/bash', [script], {
+      cwd: root, env: { HOME: base, PATH: bin }, encoding: 'utf8', timeout: 10000,
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim().split('\n').map((line) => line.trimEnd().split('\t'));
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+const setupSource = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+const gateSource = readFileSync(gate, 'utf8');
+const ciSource = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+
+function auditSetup(source) {
+  const calls = setupCalls(source);
+  const apt = calls.filter((c) => c[0] === 'sudo' && c[1] === 'apt-get' && c.includes('install')).flat();
+  const targets = calls.filter((c) => c[0] === 'rustup' && c[1] === 'target' && c[2] === 'add').flat();
+  const requiredTargets = new Set([
+    ...gateSource.matchAll(/--target (\w+-[\w-]+)|XLL_TARGET=([\w-]+)/g),
+  ].map((m) => m[1] ?? m[2]));
+  for (const target of requiredTargets) assert.ok(targets.includes(target), `setup misses Rust target ${target}`);
+
+  // Shell utilities come from the base image. Compilers and language tools have explicit providers.
+  const image = new Set(['bash', 'git', 'find', 'sort', 'cmp', 'awk', 'diff', 'cp', 'grep', 'sed', 'tail',
+    'mkdir', 'rm', 'basename', 'nice', 'perl', 'podchecker', 'prove', 'python3', 'rustup', 'cargo']);
+  const packages = {
+    'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
+    'riscv64-linux-gnu-gcc': 'gcc-riscv64-linux-gnu',
+    'cc': 'build-essential', 'c++': 'build-essential', 'gcc': 'build-essential', 'g++': 'build-essential',
+    'clang-tidy': 'clang-tidy', 'cppcheck': 'cppcheck', 'qemu-aarch64': 'qemu-user',
+    'qemu-riscv64': 'qemu-user', 'wine': 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+    'mkoctfile': 'octave-dev', 'octave': 'octave', 'perlcritic': 'libperl-critic-perl', 'perltidy': 'perltidy',
+  };
+  const pip = { ruff: 'ruff', maturin: 'maturin', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit' };
+  const go = {
+    gofumpt: 'mvdan.cc/gofumpt', goimports: 'golang.org/x/tools/cmd/goimports',
+    staticcheck: 'honnef.co/go/tools/cmd/staticcheck',
+    'golangci-lint': 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint',
+  };
+  const requiredTools = gateSource.match(/for tool in ([\s\S]*?); do/)[1].replaceAll('\\', '').split(/\s+/).filter(Boolean);
+  requiredTools.push(
+    ...[...gateSource.matchAll(/LINKER=([\w-]+)|command -v ([\w-]+)|require_js_tool ([\w-]+)/g)]
+      .map((m) => m[1] ?? m[2] ?? m[3]).filter((tool) => !tool.endsWith('-static')),
+  );
+  for (const tool of requiredTools) {
+    if (image.has(tool)) continue;
+    if (packages[tool]) assert.ok(apt.includes(packages[tool]), `setup misses tool ${tool} (${packages[tool]})`);
+    else if (pip[tool]) assert.ok(calls.some((c) => c[0] === 'python3' && c.includes('install') && c.some((a) => a.startsWith(`${pip[tool]}==`))), `setup misses tool ${tool}`);
+    else if (go[tool]) assert.ok(calls.some((c) => c[0] === 'go' && c[1] === 'install' && c.some((a) => a.startsWith(`${go[tool]}@v`))), `setup misses tool ${tool}`);
+    else if (['tsc', 'eslint', 'prettier'].includes(tool)) {
+      const pkg = tool === 'tsc' ? 'typescript' : tool;
+      assert.ok(calls.some((c) => c[0] === 'npm' && c.some((a) => a.startsWith(`${pkg}@`))), `setup misses tool ${tool}`);
+    } else if (['node', 'go'].includes(tool)) assert.match(ciSource, new RegExp(`${tool}-version: ['"]?\\d+\\.\\d+\\.\\d+`), `setup misses fixed version of ${tool}`);
+    else assert.fail(`gate tool ${tool} has no setup provider`);
+  }
+  for (const pkg of ['libc6-dev-arm64-cross', 'libc6-dev-riscv64-cross', 'python3-dev', 'python3-pip', 'python3-venv',
+    'libffi-platypus-perl', 'libtest2-suite-perl']) assert.ok(apt.includes(pkg), `setup misses ${pkg}`);
+  for (const pkg of ['pytest', 'ruff', 'maturin', 'miss_hit']) {
+    assert.ok(calls.some((c) => c[0] === 'python3' && c.some((a) => new RegExp(`^${pkg}==\\d+\\.\\d+\\.\\d+$`).test(a))), `setup misses pinned Python module ${pkg}`);
+  }
+  for (const pkg of ['@types/node', 'eslint', 'prettier', 'typescript', 'typescript-eslint']) {
+    assert.ok(calls.some((c) => c[0] === 'npm' && c.some((a) => new RegExp(`^${pkg}@\\d+\\.\\d+\\.\\d+$`).test(a))), `setup misses pinned npm package ${pkg}`);
+  }
+  for (const manifest of ['Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    assert.ok(calls.some((c) => c[0] === 'cargo' && c[1] === 'fetch' && c.includes('--locked') &&
+      (manifest === 'Cargo.toml' ? !c.includes('--manifest-path') : c[c.indexOf('--manifest-path') + 1] === manifest)), `setup misses fetch for ${manifest}`);
+  }
+  assert.match(source, /snapshot\.ubuntu\.com\/ubuntu\/\d{8}T\d{6}Z/, 'Ubuntu packages need a fixed snapshot');
+  assert.match(source, /Pin: origin snapshot\.ubuntu\.com\nPin-Priority: 1001/, 'snapshot packages must take precedence over installed versions');
+  assert.match(source, /Check-Valid-Until: no/, 'the fixed archive must remain usable');
+}
+
+test('setup covers gate prerequisites with fixed versions', () => auditSetup(setupSource));
+
+// Given a removed provider, when the audit runs, then it fails and names the prerequisite.
+for (const name of ['riscv64gc-unknown-linux-gnu', 'gcc-riscv64-linux-gnu', 'qemu-user',
+  'python3-venv', 'ruff==0.17.6', 'cargo fetch --locked\n', 'typescript-eslint@8.74.0',
+  'mvdan.cc/gofumpt@v0.8.0', 'python/pyo3/Cargo.toml']) {
+  test(`setup audit detects removed ${name.trim()}`, () => {
+    assert.ok(setupSource.includes(name), `setup must contain ${name}`);
+    const expected = name === 'gcc-riscv64-linux-gnu' ? 'riscv64-linux-gnu-gcc'
+      : name === 'qemu-user' ? 'qemu-aarch64'
+      : name.startsWith('ruff') ? 'ruff'
+      : name.startsWith('cargo') ? 'Cargo.toml'
+      : name.startsWith('typescript-eslint') ? 'typescript-eslint'
+      : name.startsWith('mvdan') ? 'gofumpt' : name;
+    assert.throws(() => auditSetup(setupSource.replace(name, '')), (error) =>
+      error.message.includes('setup misses') && error.message.includes(expected));
+  });
+}
+
+
+test('setup shell syntax is valid', () => {
+  const r = spawnSync('/bin/bash', ['-n', join(root, '.github/workflows/gate-setup.sh')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('setup pins Rust targets to the gate toolchain', () => {
+  const calls = setupCalls(setupSource);
+  const target = calls.find((c) => c[0] === 'rustup' && c[1] === 'target');
+  assert.equal(target[target.indexOf('--toolchain') + 1], '1.100.1');
+  assert.match(ciSource, /toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt/);
+});
+
+
+test('setup creates the Octave package-list parent folder', () => {
+  const calls = setupCalls(setupSource);
+  assert.ok(calls.some((c) => c[0] === 'octave' && c.includes('--no-history') &&
+    c.includes("mkdir(fileparts(pkg('local_list')));")), 'setup misses Octave package-list folder');
+});
+
+// Given an isolated package list, when Octave runs, then it does not write command history.
+test('gate Octave tests disable command history', () => {
+  const command = gateSource.split('\n').find((line) => line.startsWith('RICEMATH_COSMO_RESULTS=') && line.includes(' octave '));
+  assert.ok(command, 'gate must run the Octave tests');
+  assert.ok(command.includes(' --no-history '), 'Octave must disable command history');
+});
+
+// Given a fresh home, when the gate starts Octave, then package state stays in the build folder.
+function runOctaveInit(source) {
+  const command = source.split('\n').find((line) => line.startsWith('RICEMATH_COSMO_RESULTS=') && line.includes(' octave '));
+  assert.ok(command, 'gate must run the Octave tests');
+  const base = mkdtempSync(join(tmpdir(), 'gate-octave-'));
+  try {
+    for (const folder of ['home', 'matlab/src', 'matlab/generated', 'matlab/tests', 'target/matlab']) {
+      mkdirSync(join(base, folder), { recursive: true });
+    }
+    writeFileSync(join(base, 'matlab/tests/run_tests.m'), `function failures = run_tests()
+  expected = fullfile(pwd, 'target', 'matlab', 'octave_packages');
+  assert(strcmp(pkg('local_list'), expected), 'gate must isolate the Octave package list');
+  assert(exist(expected, 'file') == 2, 'gate must create the package list');
+  failures = 0;
+end
+`);
+    return spawnSync('/bin/bash', ['-eu', '-c', command], {
+      cwd: base, env: { ...process.env, HOME: join(base, 'home') },
+      encoding: 'utf8', timeout: 10000,
+    });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+}
+
+test('gate isolates Octave package state on a fresh home', () => {
+  const r = runOctaveInit(gateSource);
+  assert.equal(r.status, 0, r.stderr);
+});
+
+test('Octave isolation check rejects the default package list', () => {
+  const r = runOctaveInit(gateSource.replace("pkg('local_list', fullfile(pwd, 'target', 'matlab', 'octave_packages')); ", ''));
+  assert.notEqual(r.status, 0, r.stderr);
+  assert.match(r.stderr, /gate must isolate the Octave package list/);
 });
