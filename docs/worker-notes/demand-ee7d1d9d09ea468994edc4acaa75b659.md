@@ -24,3 +24,4 @@ The gate rerun continues with writable temporary caches. Current checks: == C li
 The gate rerun continues with writable temporary caches. Current checks: == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x.
 The gate rerun continues with writable temporary caches. Current checks: == Python: wheel build (maturin, pyo3 module inside), install and replay.
 The gate rerun continues with writable temporary caches. Current checks: == Perl: tests under prove.
+The gate rerun continues with writable temporary caches. Current checks: == MATLAB: mkoctfile --mex build and Octave tests.
