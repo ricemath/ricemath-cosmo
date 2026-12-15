@@ -23,12 +23,8 @@ procedure Hubble_Inverse_Tests is
          V : Long_Float; P : Boolean;
       begin Number (Field (T, I, F), V, P); return V; end Num;
       function Index (F : String) return Natural is
-      begin
-         if F = "e_function" then return 1; elsif F = "inv_e_function" then return 2;
-         elsif F = "hubble_parameter" then return 3; elsif F = "redshift_at_comoving_distance" then return 4;
-         elsif F = "redshift_at_luminosity_distance" then return 5; elsif F = "redshift_at_distance_modulus" then return 6;
-         else return 0; end if;
-      end Index;
+        (if F = "e_function" then 1 elsif F = "inv_e_function" then 2 elsif F = "hubble_parameter" then 3
+         elsif F = "redshift_at_comoving_distance" then 4 elsif F = "redshift_at_luminosity_distance" then 5 elsif F = "redshift_at_distance_modulus" then 6 else 0);
       function Call (N : Positive; C : Cosmology; X : Real) return Result is
       begin
          case N is
@@ -66,6 +62,7 @@ procedure Hubble_Inverse_Tests is
       type Real_Array is array (Positive range <>) of Real;
       procedure Solver_Tests is
          Calls, Mode : Natural := 0; R : Result;
+         Eds : constant Model_Result := Create (70.0, 1.0, 0.0, (Kind => Lambda), Radiation_None, True);
          function F (Z : Real) return Result is begin
             Calls := Calls + 1; Assert (Calls <= 220, "solver progress");
             case Mode is
@@ -74,6 +71,9 @@ procedure Hubble_Inverse_Tests is
                when others => return (False, No_Convergence_Error ("test")); end case;
          end F;
       begin
+         R := H.E_Function (Eds.Value, 3.0); Assert (R.Ok and then R.Value = 8.0, "exact E");
+         R := H.E_Function (Eds.Value, Real'Last / 2.0); Assert (not R.Ok and then R.Err.Kind = No_Value, "Hubble overflow");
+         R := H.Inv_E_Function (Eds.Value, Real'Last / 2.0); Assert (R.Ok and then R.Value = 0.0, "inverse underflow");
          R := Inv.Solve_Rising (F'Access, 6.0); Assert (R.Ok and then abs (R.Value - 2.0) <= 8.0 * Eps, "polynomial root");
          Mode := 1; Calls := 0; R := Inv.Solve_Rising (F'Access, 3.0); Assert (R.Ok and then R.Value = 0.0, "zero boundary");
          R := Inv.Solve_Rising (F'Access, 2.0); Assert (not R.Ok and then R.Err.Kind = No_Value, "below boundary");
