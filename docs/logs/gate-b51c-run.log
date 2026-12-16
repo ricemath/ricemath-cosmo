@@ -4469,3 +4469,18 @@ Excel steps seconds: 10
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-134980-267ea9f112434588842b75541d65b838/demand-b51c226db8794d47ae1c3fe3ca3f1ee2-20261216-004355/work/excel-xll/src/xll.c.
+80265 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-134980-267ea9f112434588842b75541d65b838/demand-b51c226db8794d47ae1c3fe3ca3f1ee2-20261216-004355/work/excel-xll/tests/harness.c.
+162541 warnings generated.
+
+== XLL: UDF harness under wine
+COSMO.LUMINOSITY_DISTANCE(c,1) = 6607.65761177 Mpc
+COSMO.AGE(c,0) = 13.4669839471 Gyr
+COSMO.HUBBLE_PARAMETER(c,1) = 123.247718032 km/s/Mpc
+COSMO.DISTANCE_MODULUS(c,0) = #NUM!
+XLL docs: function table and example match
+XLL replay: 8687 rows, 44 unregistered, 8721 f32, 0 differences
+XLL: 36 UDFs, registration and edge cases: 0 failures
+XLL steps seconds: 24
+
+GATE GREEN
