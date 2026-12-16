@@ -4,6 +4,8 @@ Status: nothing built. Both items are left out, with the reasons below. No sourc
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (2026-12-15): no exports added, because this file lists no function as built.
 
+Python (ctypes and pyo3) (2026-12-16): no bindings added, because this file lists no function as built.
+
 ## Search result (2026-12-15)
 
 - `src/` has no power spectrum, no `sigma8` and no recombination redshift. A name search for `sigma8`, `power_spec`, `transfer`, `recomb` and `z_star` finds only a comment in `src/transverse.rs` (line 505) and the `range_note` of `spec/sound_horizon.yaml`. Both say "no drag/recombination fit".
