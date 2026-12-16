@@ -1,0 +1,8 @@
+COSMO-X11-NEGATIVE-REDSHIFT-FUTURE-TIM-PY: record worker notes; no Python binding built
+
+The expansion doc lists no public function of this part as built, so no
+Python (ctypes or pyo3) binding is added. Its Python section (line 37) already
+says so. This commit adds the worker notes for the run. tools/gate.sh was not
+run: the shell call was refused for approval.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
