@@ -4163,3 +4163,133 @@ perl/t/lib/Replay.pm source OK
 
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ........... ok
+perl/t/01-smoke.t .......... ok
+perl/t/02-part2.t .......... ok
+perl/t/03-part3.t .......... ok
+perl/t/10-replay.t ......... ok
+perl/t/20-docs.t ........... ok
+perl/t/21-dist.t ........... ok
+perl/t/22-page-examples.t .. ok
+perl/t/22-pod.t ............ ok
+All tests successful.
+Files=9, Tests=773,  3 wallclock secs ( 0.11 usr  0.02 sys +  2.81 cusr  0.41 csys =  3.35 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and tests outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Cosmo
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Cosmo-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Cosmo-v0.1.1', 'best');"
+mkdir Math-RiceMath-Cosmo-v0.1.1
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Cosmo-v0.1.1/t
+mkdir Math-RiceMath-Cosmo-v0.1.1/t/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo
+mkdir Math-RiceMath-Cosmo-v0.1.1/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Cosmo-v0.1.1.tar Math-RiceMath-Cosmo-v0.1.1
+Math-RiceMath-Cosmo-v0.1.1/
+Math-RiceMath-Cosmo-v0.1.1/META.json
+Math-RiceMath-Cosmo-v0.1.1/META.yml
+Math-RiceMath-Cosmo-v0.1.1/Changes
+Math-RiceMath-Cosmo-v0.1.1/README.md
+Math-RiceMath-Cosmo-v0.1.1/examples/
+Math-RiceMath-Cosmo-v0.1.1/examples/example.pl
+Math-RiceMath-Cosmo-v0.1.1/.perltidyrc
+Math-RiceMath-Cosmo-v0.1.1/Makefile.PL
+Math-RiceMath-Cosmo-v0.1.1/.perlcriticrc
+Math-RiceMath-Cosmo-v0.1.1/LICENSE
+Math-RiceMath-Cosmo-v0.1.1/MANIFEST
+Math-RiceMath-Cosmo-v0.1.1/t/
+Math-RiceMath-Cosmo-v0.1.1/t/02-part2.t
+Math-RiceMath-Cosmo-v0.1.1/t/22-page-examples.t
+Math-RiceMath-Cosmo-v0.1.1/t/03-part3.t
+Math-RiceMath-Cosmo-v0.1.1/t/10-replay.t
+Math-RiceMath-Cosmo-v0.1.1/t/21-dist.t
+Math-RiceMath-Cosmo-v0.1.1/t/lib/
+Math-RiceMath-Cosmo-v0.1.1/t/lib/Replay.pm
+Math-RiceMath-Cosmo-v0.1.1/t/22-pod.t
+Math-RiceMath-Cosmo-v0.1.1/t/20-docs.t
+Math-RiceMath-Cosmo-v0.1.1/t/00-dist.t
+Math-RiceMath-Cosmo-v0.1.1/t/01-smoke.t
+Math-RiceMath-Cosmo-v0.1.1/lib/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo/
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo/FFI.pm
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo/Error.pm
+Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo.pm
+rm -rf Math-RiceMath-Cosmo-v0.1.1
+gzip --best Math-RiceMath-Cosmo-v0.1.1.tar
+Created Math-RiceMath-Cosmo-v0.1.1.tar.gz
+rm -rf Math-RiceMath-Cosmo-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Cosmo-v0.1.1', 'best');"
+mkdir Math-RiceMath-Cosmo-v0.1.1
+mkdir Math-RiceMath-Cosmo-v0.1.1/t
+mkdir Math-RiceMath-Cosmo-v0.1.1/t/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Cosmo-v0.1.1/lib/Math/RiceMath/Cosmo
+mkdir Math-RiceMath-Cosmo-v0.1.1/examples
+Generating META.yml
+Generating META.json
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Cosmo
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Cosmo.pm blib/lib/Math/RiceMath/Cosmo.pm
+cp lib/Math/RiceMath/Cosmo/Error.pm blib/lib/Math/RiceMath/Cosmo/Error.pm
+cp lib/Math/RiceMath/Cosmo/FFI.pm blib/lib/Math/RiceMath/Cosmo/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ........... ok
+t/01-smoke.t .......... ok
+t/02-part2.t .......... ok
+t/03-part3.t .......... ok
+t/10-replay.t ......... skipped: RICEMATH_COSMO_RESULTS is unset outside a repository checkout
+t/20-docs.t ........... skipped: repository checkout required
+t/21-dist.t ........... skipped: repository checkout required
+t/22-page-examples.t .. skipped: repository checkout required
+t/22-pod.t ............ ok
+All tests successful.
+Files=9, Tests=557,  2 wallclock secs ( 0.11 usr  0.02 sys +  1.53 cusr  0.25 csys =  1.91 CPU)
+Result: PASS
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.37s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-cosmo-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134980-267ea9f112434588842b75541d65b838/demand-b51c226db8794d47ae1c3fe3ca3f1ee2-20261216-004355/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 10.59s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-cosmo-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-134980-267ea9f112434588842b75541d65b838/demand-b51c226db8794d47ae1c3fe3ca3f1ee2-20261216-004355/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 7.45s
+📦 Including files matching "pyrmathcosmo/py.typed"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-134980-267ea9f112434588842b75541d65b838/demand-b51c226db8794d47ae1c3fe3ca3f1ee2-20261216-004355/work/target/pyo3/wheels/pyrmathcosmo-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+............                                                             [100%]
+156 passed in 1.40s
+pyo3 step seconds: 22
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 39 file(s) excluded from analysis
