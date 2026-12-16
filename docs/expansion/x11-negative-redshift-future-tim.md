@@ -29,3 +29,5 @@ None. Nothing was added to `src/`, `tests/`, `spec/` or `Cargo.toml`.
   read source listed in `PROVENANCE.md` before any code is written.
 - Unit types need an owner decision that changes design point C2. The Python package and the other language
   bindings would have to follow the same decision.
+
+C ABI and wasm/TypeScript: no function of this part is listed as built, so no C or wasm export was added.
