@@ -1,0 +1,5 @@
+COSMO-X10-STRUCTURE-FUNCTIONS-POWER-SP-C: note that no C/wasm export is added
+
+The X10 expansion file lists nothing built, so there is nothing to export.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
