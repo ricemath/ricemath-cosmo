@@ -20,13 +20,8 @@ APT_PREFERENCES
 APT_OPTIONS=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
 sudo apt-get "${APT_OPTIONS[@]}" update
 sudo apt-get "${APT_OPTIONS[@]}" install -y --allow-downgrades build-essential clang-tidy cppcheck gcc-aarch64-linux-gnu gcc-riscv64-linux-gnu gcc-mingw-w64-x86-64 \
-<<<<<<< HEAD
-  libc6-dev-arm64-cross libc6-dev-riscv64-cross libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave \
-  gnucobol3 perltidy python3-dev python3-pip python3-venv qemu-user r-base r-cran-testthat wine wine64
-=======
   libc6-dev-arm64-cross libc6-dev-riscv64-cross fortran-fpm gfortran libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave \
-  perltidy python3-dev python3-pip python3-venv qemu-user r-base r-cran-testthat wine wine64
->>>>>>> origin/dev-002
+  gnucobol3 perltidy python3-dev python3-pip python3-venv qemu-user r-base r-cran-testthat wine wine64
 
 # The package test restores this location. It must resolve to an existing folder.
 octave --no-history --no-gui --no-window-system --norc --quiet \
