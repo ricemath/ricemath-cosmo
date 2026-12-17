@@ -428,7 +428,8 @@ for n, (sc, unit, sym) in base.items():
         "",
         (
             "- **Result:** `Result<(), BatchError>`. The call writes one `Result<T, Error>` for "
-            f"each redshift to `out`. Each value is {sym} (unit: {unit}), with the same bits as `{sc}`."
+            f"each redshift to `out`. Each value is {sym} (unit: {unit}), "
+            f"with the same bits as `{sc}`."
         ),
         "",
         "- **Errors:**",
