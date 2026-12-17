@@ -37,4 +37,6 @@ Status for the C ABI (capi/) and wasm/TypeScript part: nothing of this task is l
 Status for the Python part (ctypes and pyo3): nothing of this task is listed as built, so no Python binding was added there.
 Status for the Go part (go/): nothing of this task is listed as built, so no Go function was added there.
 
+Status for the MATLAB/Octave part (`matlab/`) and the Excel parts (Office.js in `excel/`, XLL in `excel-xll/`): nothing of this task is listed as built, so no MATLAB, Octave, Office.js or XLL function was added there.
+
 Status for the Ada part (crate `ada/`) and the Perl part (`perl/`): nothing of this task is listed as built, so no Ada or Perl binding was added there.
