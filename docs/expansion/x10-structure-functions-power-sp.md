@@ -6,6 +6,8 @@ C ABI (`capi/`) and wasm/JavaScript/TypeScript (2026-12-15): no exports added, b
 
 Python (ctypes and pyo3) (2026-12-16): no bindings added, because this file lists no function as built.
 
+Ada and Perl (2026-12-16): no Ada port and no Perl binding added, because this file lists no function as built.
+
 Go (`go/`) (2026-12-16): no port added, because this file lists no function as built.
 
 ## Search result (2026-12-15)
