@@ -2,7 +2,7 @@ Package: ricemathcosmo
 Type: Package
 Title: Distances, Ages, Volumes and Growth in an Expanding Universe
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Cosmology calculations for a model of the universe: Hubble
     function, density parameters, distances, times, volumes, angular scales,
     growth, horizons and inverse functions. The package calls the ricemath
