@@ -69,7 +69,9 @@ fn group_0() -> Vec<(&'static str, String)> {
             let result = Cosmology::flat(-70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE);
             match result {
                 Ok(_) => println!("model made"),
-                Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+                Err(Error::InvalidInput { name, reason }) => {
+                    println!("bad input {name}: {reason}");
+                }
                 Err(other) => println!("other error: {other}"),
             }
         }),
@@ -580,7 +582,9 @@ fn readme_indexes_every_root_function() {
             let name = name.trim();
             if !name.is_empty() {
                 assert_eq!(
-                    readme.matches(&format!("| [`{name}`](#{name}) | ")).count(),
+                    readme
+                        .matches(&format!("- [`{name}`](#{name}): returns "))
+                        .count(),
                     1,
                     "{name}"
                 );

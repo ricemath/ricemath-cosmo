@@ -5,7 +5,7 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 # Every tool folder of this gate goes on PATH once, here.
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
@@ -25,13 +25,14 @@ require_target() {
 
 # Prerequisites: checked before any build.
 for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 \
+  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript \
   qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 2>/dev/null) || PY_INC=""
@@ -530,6 +531,20 @@ unset CARGO_TARGET_DIR
 echo "pyo3 step seconds: $((SECONDS - pyo3_started))"
 
 matlab_started=$SECONDS
+step "R: package build, install and testthat replay (r/)"
+r_work=$(mktemp -d)
+trap 'rm -rf "$r_work"' EXIT
+mkdir "$r_work/lib" "$r_work/src"
+cp -R r/. "$r_work/src/"
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_COSMO_INCLUDE_DIR="$PWD/capi/include" RICEMATH_COSMO_LIB_DIR="$PWD/target/release" \
+  R CMD INSTALL --no-docs --library="$r_work/lib" "$r_work/src"
+(
+  cd r/tests
+  R_LIBS="$r_work/lib" RICEMATH_COSMO_RESULTS="$PWD/../../target/r/fixture_results.tsv" Rscript testthat.R
+)
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
