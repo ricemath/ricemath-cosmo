@@ -11,6 +11,7 @@ _L = [
     ("Python", U + "python/README.md"),
     ("JavaScript and TypeScript", U + "wasm/js/README.md"),
     ("C", U + "docs/c-api.md"),
+    ("COBOL", U + "cobol/README.md"),
     ("R", U + "r/README.md"),
     ("Perl", U + "docs/perl.md"),
     ("Java (under construction)", UC + "java"),
@@ -56,6 +57,7 @@ PAGES = [
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
+    "cobol/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 ]
