@@ -1,0 +1,175 @@
+# R layer of ricemathcosmo. Every calculation is done by the C library through .Call.
+
+.de_codes <- c(lambda = 0, constant_w = 1, w0wa = 2)
+
+.make_cosmology <- function(kind, h0, om0, ode0, dark_energy, w0, wa, t_cmb0, n_eff) {
+  de <- match.arg(dark_energy, names(.de_codes))
+  p <- as.numeric(c(kind, .de_codes[[de]], h0, om0, ode0, t_cmb0, n_eff, w0, wa))
+  stopifnot(length(p) == 9L)
+  structure(list(params = p), class = "ricemath_cosmology")
+}
+
+#' Make a model of a flat universe.
+#' @export
+cosmology_flat <- function(h0, om0, dark_energy = "lambda", w0 = -1, wa = 0,
+                           t_cmb0 = 0, n_eff = 0) {
+  cosmo <- .make_cosmology(0, h0, om0, 0, dark_energy, w0, wa, t_cmb0, n_eff)
+  .check_model(cosmo)
+  cosmo
+}
+
+#' Make a model of a curved universe.
+#' @export
+cosmology_curved <- function(h0, om0, ode0, dark_energy = "lambda", w0 = -1, wa = 0,
+                             t_cmb0 = 0, n_eff = 0) {
+  cosmo <- .make_cosmology(1, h0, om0, ode0, dark_energy, w0, wa, t_cmb0, n_eff)
+  .check_model(cosmo)
+  cosmo
+}
+
+.signal <- function(fn, res) {
+  kind <- bitwAnd(res$code, 255L)
+  name <- .Call(C_rm_kind_name, kind)
+  field <- if (kind == 1L && nzchar(res$field)) res$field else NA_character_
+  msg <- if (is.na(field)) {
+    sprintf("%s: %s", fn, name)
+  } else {
+    sprintf("%s: %s: %s", fn, name, field)
+  }
+  stop(structure(
+    class = c("ricemath_cosmo_error", name, "error", "condition"),
+    list(message = msg, call = NULL, code = res$code, kind = kind, kind_name = name, field = field)
+  ))
+}
+
+.check_model <- function(cosmo) {
+  res <- .Call(C_rm_model, cosmo$params, FALSE)
+  if (res$code != 0L) .signal("cosmology", res)
+  invisible(cosmo)
+}
+
+#' Read the checked values of a model.
+#' @export
+model_values <- function(cosmo, single = FALSE) {
+  res <- .Call(C_rm_model, .params(cosmo), isTRUE(single))
+  if (res$code != 0L) .signal("model_values", res)
+  setNames(as.list(res$values), c("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat"))
+}
+
+.params <- function(cosmo) {
+  if (!inherits(cosmo, "ricemath_cosmology")) {
+    stop("cosmo must be made with cosmology_flat or cosmology_curved", call. = FALSE)
+  }
+  cosmo$params
+}
+
+#' Call one C function without raising an error. Returns list(code, values, field).
+#' @export
+cosmo_call <- function(name, params, args = numeric(0), single = FALSE) {
+  .Call(C_rm_call, name, as.numeric(params), as.numeric(args), isTRUE(single))
+}
+
+#' The version string of the C library.
+#' @export
+cosmo_version <- function() .Call(C_rm_version)
+
+.call_vec <- function(fn, cosmo, ..., single = FALSE) {
+  p <- .params(cosmo)
+  args <- list(...)
+  n <- if (length(args)) max(lengths(args)) else 1L
+  if (length(args) && any(lengths(args) == 0L)) return(numeric(0))
+  out <- numeric(n)
+  for (i in seq_len(n)) {
+    a <- vapply(args, function(v) as.numeric(v[[(i - 1L) %% length(v) + 1L]]), numeric(1))
+    res <- cosmo_call(fn, p, a, single)
+    if (res$code != 0L) .signal(fn, res)
+    out[i] <- res$values
+  }
+  out
+}
+
+.one <- function(fn) {
+  force(fn)
+  function(cosmo, z, single = FALSE) .call_vec(fn, cosmo, z, single = single)
+}
+.none <- function(fn) {
+  force(fn)
+  function(cosmo, single = FALSE) .call_vec(fn, cosmo, single = single)
+}
+.two <- function(fn) {
+  force(fn)
+  function(cosmo, z1, z2, single = FALSE) .call_vec(fn, cosmo, z1, z2, single = single)
+}
+
+#' @export
+e_function <- .one("e_function")
+#' @export
+inv_e_function <- .one("inv_e_function")
+#' @export
+hubble_parameter <- .one("hubble_parameter")
+#' @export
+omega_matter <- .one("omega_matter")
+#' @export
+omega_dark_energy <- .one("omega_dark_energy")
+#' @export
+omega_photon <- .one("omega_photon")
+#' @export
+omega_neutrino <- .one("omega_neutrino")
+#' @export
+omega_curvature <- .one("omega_curvature")
+#' @export
+critical_density <- .one("critical_density")
+#' @export
+dark_energy_density_scale <- .one("dark_energy_density_scale")
+#' @export
+dark_energy_w <- .one("dark_energy_w")
+#' @export
+hubble_distance <- .none("hubble_distance")
+#' @export
+hubble_time <- .none("hubble_time")
+#' @export
+comoving_distance <- .one("comoving_distance")
+#' @export
+transverse_comoving_distance <- .one("transverse_comoving_distance")
+#' @export
+luminosity_distance <- .one("luminosity_distance")
+#' @export
+angular_diameter_distance <- .one("angular_diameter_distance")
+#' @export
+comoving_distance_between <- .two("comoving_distance_between")
+#' @export
+angular_diameter_distance_between <- .two("angular_diameter_distance_between")
+#' @export
+distance_modulus <- .one("distance_modulus")
+#' @export
+proper_kpc_per_arcmin <- .one("proper_kpc_per_arcmin")
+#' @export
+comoving_kpc_per_arcmin <- .one("comoving_kpc_per_arcmin")
+#' @export
+comoving_volume <- .one("comoving_volume")
+#' @export
+differential_comoving_volume <- .one("differential_comoving_volume")
+#' @export
+lookback_time <- .one("lookback_time")
+#' @export
+age <- .one("age")
+#' @export
+redshift_at_comoving_distance <- .one("redshift_at_comoving_distance")
+#' @export
+redshift_at_luminosity_distance <- .one("redshift_at_luminosity_distance")
+#' @export
+redshift_at_distance_modulus <- .one("redshift_at_distance_modulus")
+#' @export
+redshift_at_lookback_time <- .one("redshift_at_lookback_time")
+#' @export
+redshift_at_age <- .one("redshift_at_age")
+#' @export
+growth_factor <- .one("growth_factor")
+#' @export
+growth_rate <- .one("growth_rate")
+#' @export
+particle_horizon <- .one("particle_horizon")
+#' @export
+sound_horizon <- function(cosmo, ob0, z, single = FALSE) .call_vec("sound_horizon", cosmo, ob0, z, single = single)
+#' @export
+comoving_volume_between <- .two("comoving_volume_between")
