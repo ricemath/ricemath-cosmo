@@ -1,11 +1,18 @@
-import json, re
-ex = json.load(open(".scratch/examples.json"))
-src = open("tests/doc_examples.rs").read()
-tail = src[src.index("// Given the six guide pages"):]
-entries = []
-for code in ex:
-    entries.append("        example!({\n" + "\n".join("            " + l for l in code.splitlines()) + "\n        }),")
-head = '''//! Executable README examples and checks for the documented public function index.
+"""Write tests/doc_examples.rs from the examples in .scratch/examples.json."""
+
+import json
+from pathlib import Path
+
+ex = json.loads(Path(".scratch/examples.json").read_text())
+src = Path("tests/doc_examples.rs").read_text()
+tail = src[src.index("// Given the six guide pages") :]
+entries = [
+    "        example!({\n"
+    + "\n".join("            " + line for line in code.splitlines())
+    + "\n        }),"
+    for code in ex
+]
+head = """//! Executable README examples and checks for the documented public function index.
 //!
 //! Each example block of README.md is a tested copy: the macro `example!` holds the same code,
 //! runs it, captures what `println!` writes and gives the code text and the output.
@@ -44,7 +51,7 @@ macro_rules! example {
 /// The tested copies of the README examples, in the order of README.md.
 fn tested_examples() -> Vec<(&'static str, String)> {
     vec![
-''' + "\n".join(entries) + '''
+""" + "\n".join(entries) + """
     ]
 }
 
@@ -65,7 +72,8 @@ fn readme_pairs(readme: &str) -> Vec<(String, String)> {
     pairs
 }
 
-// Given the README examples, when the tests run, then each example runs and gives the printed result.
+// Given the README examples, when the tests run, then each example runs and gives the \
+printed result.
 #[test]
 fn readme_examples_run_and_print_the_shown_result() {
     let readme = include_str!("../README.md");
@@ -85,7 +93,8 @@ fn readme_examples_run_and_print_the_shown_result() {
     assert!(faults.is_empty(), "{faults:#?}");
 }
 
-// Given the crate root, when its function re-exports are read, then each has one index row with a link.
+// Given the crate root, when its function re-exports are read, then each has one index row \
+with a link.
 #[test]
 fn readme_indexes_every_root_function() {
     let root = include_str!("../src/lib.rs");
@@ -117,5 +126,5 @@ fn readme_indexes_every_root_function() {
     }
 }
 
-'''
-open("tests/doc_examples.rs", "w").write(head + tail)
+"""
+Path("tests/doc_examples.rs").write_text(head + tail)
