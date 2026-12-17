@@ -16,7 +16,7 @@ _L = [
     ("Java (under construction)", UC + "java"),
     ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
+    ("Fortran", U + "fortran/README.md"),
     ("MATLAB and Octave", U + "docs/matlab.md"),
     ("C# and .NET (under construction)", UC + "csharp"),
     ("Excel", U + "docs/excel.md"),
@@ -56,6 +56,7 @@ PAGES = [
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
+    "fortran/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 ]
