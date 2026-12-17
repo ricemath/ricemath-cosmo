@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-// Given the module folder, when each licence file is read, then it exists and is not empty.
+// Given the module folder, when each license file is read, then it exists and is not empty.
 func TestLicenceFiles(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
 		t.Run(name, func(t *testing.T) {
@@ -22,7 +22,7 @@ func TestLicenceFiles(t *testing.T) {
 	}
 }
 
-// Given a clone, when the licence copies are compared, then each equals its root file.
+// Given a clone, when the license copies are compared, then each equals its root file.
 // Outside a clone, the repository helper skips each comparison.
 func TestLicenceCopiesEqualRoot(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
