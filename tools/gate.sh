@@ -205,6 +205,11 @@ def main():
 main()
 PY_PACKAGE
 
+step "COBOL: build and fixture replay (cobol/)"
+cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
+cargo build --offline --locked $J --release -p ricemath-cosmo-capi
+bash cobol/tests/run.sh
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
