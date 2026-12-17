@@ -1,1 +1,2 @@
 Replaced the placeholder expect reason in tests/common/mod.rs with a specific one; other exceptions already have reasons.
+- 2026-12-17T15:41:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-b286a2cf4b164430be6102a9c6b8ffbd.md, tests/common/mod.rs.
