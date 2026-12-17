@@ -10,14 +10,11 @@ for mode in "" --excel; do
   cargo run --offline --locked -j 2 --quiet -p ricemath-cosmo-wasm --example fixture_results -- $mode >> "$OUT/results.tsv"
 done
 
-# The header gives the C compiler the prototypes. Without them a COMP-1 value
-# passed BY VALUE reaches C as a double.
-PROTO=(-A "-I$ROOT/capi/include -include ricemath_cosmo.h -Wno-incompatible-pointer-types")
-cobc -x -free -Wall -fstatic-call "${PROTO[@]}" -I cobol/copy -I cobol/tests -o "$OUT/replay" cobol/tests/replay.cob \
+cobc -x -free -Wall -fstatic-call -A "-I$ROOT/capi/include" -I cobol/copy -I cobol/tests -o "$OUT/replay" cobol/tests/replay.cob cobol/c/rmcosmo_f32.c \
   -L target/release -lricemath_cosmo_capi
 RMC_RESULTS="$OUT/results.tsv" LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/replay"
 
-cobc -x -free -Wall -fstatic-call "${PROTO[@]}" -I cobol/copy -I cobol/tests -o "$OUT/example" cobol/examples/example.cob \
+cobc -x -free -Wall -fstatic-call -A "-I$ROOT/capi/include" -I cobol/copy -I cobol/tests -o "$OUT/example" cobol/examples/example.cob \
   -L target/release -lricemath_cosmo_capi
 LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/example" > "$OUT/example.actual"
 cat "$OUT/example.actual"
