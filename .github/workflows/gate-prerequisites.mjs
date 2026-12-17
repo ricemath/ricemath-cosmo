@@ -411,7 +411,7 @@ function auditSetup(source) {
     'cc': 'build-essential', 'c++': 'build-essential', 'gcc': 'build-essential', 'g++': 'build-essential',
     'clang-tidy': 'clang-tidy', 'cppcheck': 'cppcheck', 'qemu-aarch64': 'qemu-user',
     'qemu-riscv64': 'qemu-user', 'wine': 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    'mkoctfile': 'octave-dev', 'octave': 'octave', 'perlcritic': 'libperl-critic-perl', 'perltidy': 'perltidy',
+    'mkoctfile': 'octave-dev', 'R': 'r-base', 'Rscript': 'r-base', 'octave': 'octave', 'perlcritic': 'libperl-critic-perl', 'perltidy': 'perltidy',
   };
   const pip = { ruff: 'ruff', maturin: 'maturin', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit' };
   const go = {
