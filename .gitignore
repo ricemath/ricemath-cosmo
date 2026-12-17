@@ -13,3 +13,7 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+
+# Run logs and scratch output; never committed.
+/.scratch/
+/docs/logs/
