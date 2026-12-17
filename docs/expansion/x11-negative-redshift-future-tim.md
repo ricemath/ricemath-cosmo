@@ -35,4 +35,6 @@ C ABI and wasm/TypeScript: no function of this part is listed as built, so no C 
 Status for the C ABI (capi/) and wasm/TypeScript part: nothing of this task is listed as built, so no export was added there.
 
 Status for the Python part (ctypes and pyo3): nothing of this task is listed as built, so no Python binding was added there.
-- Go part (go/): nothing of this task is listed as built, so no Go function was added there.
+Status for the Go part (go/): nothing of this task is listed as built, so no Go function was added there.
+
+Status for the Ada part (crate `ada/`) and the Perl part (`perl/`): nothing of this task is listed as built, so no Ada or Perl binding was added there.
