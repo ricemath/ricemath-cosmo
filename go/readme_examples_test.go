@@ -21,8 +21,8 @@ func runProgram(t *testing.T, src string) string {
 	mod := "module readmecheck\n\ngo 1.24\n\nrequire ricemath.com/cosmo v0.0.0\n\n" +
 		"replace ricemath.com/cosmo => " + root + "\n"
 	for name, text := range map[string]string{"go.mod": mod, "main.go": src} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		if writeErr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); writeErr != nil {
+			t.Fatal(writeErr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")
