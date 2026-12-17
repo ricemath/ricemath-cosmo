@@ -1,6 +1,5 @@
 //! The lint standard is exercised through its standard-library checker.
 
-
 /// Tests of the repository tools need Python. Without it they skip and say why.
 fn skip_without_python() -> bool {
     let found = std::process::Command::new("python3")

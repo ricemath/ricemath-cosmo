@@ -2,10 +2,9 @@
 
 use std::process::Command;
 
-
 /// Tests of the repository tools need Python. Without it they skip and say why.
 fn skip_without_python() -> bool {
-    let found = std::process::Command::new("python3")
+    let found = Command::new("python3")
         .arg("--version")
         .output()
         .is_ok_and(|out| out.status.success());
