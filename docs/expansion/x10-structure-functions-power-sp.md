@@ -10,6 +10,8 @@ Ada and Perl (2026-12-16): no Ada port and no Perl binding added, because this f
 
 Go (`go/`) (2026-12-16): no port added, because this file lists no function as built.
 
+MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no function added, because this file lists no function as built.
+
 ## Search result (2026-12-15)
 
 - `src/` has no power spectrum, no `sigma8` and no recombination redshift. A name search for `sigma8`, `power_spec`, `transfer`, `recomb` and `z_star` finds only a comment in `src/transverse.rs` (line 505) and the `range_note` of `spec/sound_horizon.yaml`. Both say "no drag/recombination fit".
