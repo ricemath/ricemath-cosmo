@@ -15,3 +15,4 @@ Added R providers to gate-prerequisites.mjs/gate-setup.sh; R stubs in TOOLS. Rer
 - 2026-12-17T06:23:20Z launcher: no commit for 60 s; 858 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .scratch/gen.py, docs/worker-notes/demand-5b68ca2d52aa4d7189efb399ab6d7e47.md.
 Fixed DESCRIPTION email; rerunning gate.
 - 2026-12-17T06:25:21Z launcher: no commit for 60 s; 979 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .scratch/gen.py, docs/worker-notes/demand-5b68ca2d52aa4d7189efb399ab6d7e47.md, r/DESCRIPTION.
+- 2026-12-17T06:26:22Z launcher: no commit for 60 s; 1040 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .scratch/gen.py, docs/worker-notes/demand-5b68ca2d52aa4d7189efb399ab6d7e47.md, r/DESCRIPTION.
