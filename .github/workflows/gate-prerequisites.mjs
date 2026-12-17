@@ -13,7 +13,7 @@ const gate = join(root, 'tools', 'gate.sh');
 const pins = join(root, '.github', 'workflows', 'check-pins.sh');
 
 const TOOLS = [
-  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc', 'go', 'gofumpt',
+  'aarch64-linux-gnu-gcc', 'c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'fpm', 'g++', 'gcc', 'gfortran', 'go', 'gofumpt',
   'goimports', 'golangci-lint', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'node', 'octave',
   'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'R', 'Rscript', 'qemu-aarch64', 'qemu-riscv64', 'riscv64-linux-gnu-gcc', 'ruff', 'rustup',
   'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
@@ -411,7 +411,7 @@ function auditSetup(source) {
     'cc': 'build-essential', 'c++': 'build-essential', 'gcc': 'build-essential', 'g++': 'build-essential',
     'clang-tidy': 'clang-tidy', 'cppcheck': 'cppcheck', 'qemu-aarch64': 'qemu-user',
     'qemu-riscv64': 'qemu-user', 'wine': 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-    'mkoctfile': 'octave-dev', 'R': 'r-base', 'Rscript': 'r-base', 'octave': 'octave', 'perlcritic': 'libperl-critic-perl', 'perltidy': 'perltidy',
+    'mkoctfile': 'octave-dev', 'gfortran': 'gfortran', 'fpm': 'fortran-fpm', 'R': 'r-base', 'Rscript': 'r-base', 'octave': 'octave', 'perlcritic': 'libperl-critic-perl', 'perltidy': 'perltidy',
   };
   const pip = { ruff: 'ruff', maturin: 'maturin', mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit' };
   const go = {
