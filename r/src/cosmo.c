@@ -159,10 +159,10 @@ SEXP C_rm_version(void) { return mkString(rm_cosmo_version()); }
 SEXP C_rm_kind_name(SEXP code) { return mkString(rm_cosmo_error_kind_name(asInteger(code))); }
 
 static const R_CallMethodDef calls[] = {
-    {"C_rm_call", (DL_FUNC)&C_rm_call, 4},
-    {"C_rm_model", (DL_FUNC)&C_rm_model, 2},
-    {"C_rm_version", (DL_FUNC)&C_rm_version, 0},
-    {"C_rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
+    {"rm_call", (DL_FUNC)&C_rm_call, 4},
+    {"rm_model", (DL_FUNC)&C_rm_model, 2},
+    {"rm_version", (DL_FUNC)&C_rm_version, 0},
+    {"rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
     {NULL, NULL, 0}};
 
 void R_init_ricemathcosmo(DllInfo *dll) {
