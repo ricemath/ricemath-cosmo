@@ -12,6 +12,19 @@ fn python(args: &[&str]) -> std::process::Output {
         .unwrap_or_else(|err| panic!("python3: {err}"))
 }
 
+
+/// Tests of the repository tools need Python. Without it they skip and say why.
+fn skip_without_python() -> bool {
+    let found = std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success());
+    if !found {
+        eprintln!("skipped: python3 is not available in this environment");
+    }
+    !found
+}
+
 /// Given tools/oracle/README.md, when it is read, then it describes `--density` and `--out`.
 #[test]
 fn readme_describes_density_and_out() {
@@ -23,6 +36,9 @@ fn readme_describes_density_and_out() {
 /// Given `--density 10` without `--out`, or with `--out` of `tests/fixtures`, the generator stops.
 #[test]
 fn density_above_one_requires_a_folder_other_than_the_fixtures() {
+    if skip_without_python() {
+        return;
+    }
     let missing = python(&[
         "tools/oracle/gen_fixtures.py",
         "--density",
@@ -51,6 +67,9 @@ fn density_above_one_requires_a_folder_other_than_the_fixtures() {
 /// Given aliased fixture paths, when density is greater than one, then reject before imports.
 #[test]
 fn density_guard_normalizes_parent_components_before_imports() {
+    if skip_without_python() {
+        return;
+    }
     for destination in [
         "tests/../tests/fixtures",
         "tests/../tests/fixtures/nested",

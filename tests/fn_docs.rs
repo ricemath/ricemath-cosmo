@@ -25,8 +25,24 @@ fn check(source: &str) -> std::process::Output {
     child.wait_with_output().expect("checker must finish")
 }
 
+
+/// Tests of the repository tools need Python. Without it they skip and say why.
+fn skip_without_python() -> bool {
+    let found = std::process::Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success());
+    if !found {
+        eprintln!("skipped: python3 is not available in this environment");
+    }
+    !found
+}
+
 #[test]
 fn missing_sections_are_reported_at_the_function_line() {
+    if skip_without_python() {
+        return;
+    }
     // Given an undocumented public function, when checked, then all missing sections are named.
     let output = check("pub fn probe() -> Result<(), Error> { Ok(()) }\n");
     assert!(!output.status.success());
@@ -59,6 +75,9 @@ fn missing_sections_are_reported_at_the_function_line() {
 
 #[test]
 fn documented_functions_and_internal_items_pass() {
+    if skip_without_python() {
+        return;
+    }
     // Given docs above attributes and multiline functions, when checked, then valid items pass.
     let output = check(
         r##"
@@ -95,6 +114,9 @@ pub fn string_contents() {}
 
 #[test]
 fn unrelated_docs_and_fenced_headings_do_not_satisfy_sections() {
+    if skip_without_python() {
+        return;
+    }
     // Given detached or example-only headings, when checked, then public functions fail.
     for source in [
         "/// # Usage\n/// # Examples\n/// # See also\nfn private() {}\npub fn probe() {}",
@@ -109,6 +131,9 @@ fn unrelated_docs_and_fenced_headings_do_not_satisfy_sections() {
 
 #[test]
 fn crate_public_functions_have_required_sections() {
+    if skip_without_python() {
+        return;
+    }
     // Given the crate, when scanned recursively, then every public function has its sections.
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
