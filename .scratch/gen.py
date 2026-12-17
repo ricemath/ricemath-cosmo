@@ -257,8 +257,7 @@ model_sigs = {
 H = ["| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
 H0_ROW = "| `h0` | `T` | km/s/Mpc | The Hubble constant. | Finite and above 0. |"
 OM0_ROW = (
-    "| `om0` | `T` | no unit | The matter share of the density today. "
-    "| Finite and at least 0."
+    "| `om0` | `T` | no unit | The matter share of the density today. | Finite and at least 0."
 )
 flat_inputs = [
     *H,
@@ -428,8 +427,8 @@ for n, (sc, unit, sym) in base.items():
         tbl,
         "",
         (
-            "- **Result:** `Result<(), BatchError>`. The call writes one `Result<T, Error>` for each "
-            f"redshift to `out`. Each value is {sym} (unit: {unit}), with the same bits as `{sc}`."
+            "- **Result:** `Result<(), BatchError>`. The call writes one `Result<T, Error>` for "
+            f"each redshift to `out`. Each value is {sym} (unit: {unit}), with the same bits as `{sc}`."
         ),
         "",
         "- **Errors:**",
