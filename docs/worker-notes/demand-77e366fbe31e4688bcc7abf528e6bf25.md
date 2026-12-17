@@ -5,3 +5,4 @@ Will add a GnuCOBOL binding under cobol/ over capi/include/ricemath_cosmo.h, mat
 Next: read AGENTS.md, PLAN.md, the C header, and one language directory so the layout matches.
 - 2026-12-17T14:14:48Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-77e366fbe31e4688bcc7abf528e6bf25.md.
 - 2026-12-17T14:15:48Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-77e366fbe31e4688bcc7abf528e6bf25.md.
+- 2026-12-17T14:16:49Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-77e366fbe31e4688bcc7abf528e6bf25.md.
