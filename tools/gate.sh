@@ -24,7 +24,7 @@ require_target() {
 }
 
 # Prerequisites: checked before any build.
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript \
   qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -313,6 +313,11 @@ awk '$0 == "<!-- expected output of capi/examples/example.c -->" { m = 1; next }
 test -s target/capi/example.expected
 target/capi/example | diff -u target/capi/example.expected -
 LD_LIBRARY_PATH=target/release target/capi/example-shared | diff -u target/capi/example.expected -
+
+step "COBOL: build and fixture replay (cobol/)"
+cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
+cargo build --offline --locked $J --release -p ricemath-cosmo-capi
+bash cobol/tests/run.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cosmo-wasm
