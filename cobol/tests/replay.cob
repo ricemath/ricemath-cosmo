@@ -124,32 +124,7 @@ replay-row.
         MOVE arg(11) TO x2
     END-IF
     PERFORM note-seen
-    EVALUATE TRUE
-        WHEN fn-name = "model" AND prec = "f64"
-            CALL c-name USING RM-COSMO-PARAMS RM-COSMO-MODEL-VALUES
-                RM-COSMO-ERROR-DETAIL RETURNING code-value
-        WHEN fn-name = "model"
-            CALL c-name USING RM-COSMO-PARAMS-F32 RM-COSMO-MODEL-VALUES-F32
-                RM-COSMO-ERROR-DETAIL RETURNING code-value
-        WHEN arg-count = 9 AND prec = "f64"
-            CALL c-name USING RM-COSMO-PARAMS y RM-COSMO-ERROR-DETAIL
-                RETURNING code-value
-        WHEN arg-count = 9
-            CALL c-name USING RM-COSMO-PARAMS-F32 fy RM-COSMO-ERROR-DETAIL
-                RETURNING code-value
-        WHEN arg-count = 10 AND prec = "f64"
-            CALL c-name USING RM-COSMO-PARAMS BY VALUE x1
-                BY REFERENCE y RM-COSMO-ERROR-DETAIL RETURNING code-value
-        WHEN arg-count = 10
-            CALL c-name USING RM-COSMO-PARAMS-F32 BY VALUE f1
-                BY REFERENCE fy RM-COSMO-ERROR-DETAIL RETURNING code-value
-        WHEN prec = "f64"
-            CALL c-name USING RM-COSMO-PARAMS BY VALUE x1 x2
-                BY REFERENCE y RM-COSMO-ERROR-DETAIL RETURNING code-value
-        WHEN OTHER
-            CALL c-name USING RM-COSMO-PARAMS-F32 BY VALUE f1 f2
-                BY REFERENCE fy RM-COSMO-ERROR-DETAIL RETURNING code-value
-    END-EVALUATE
+    COPY "calls.cpy".
     ADD 1 TO rows-run
     CALL "rm_cosmo_error_kind" USING BY VALUE code-value RETURNING status-value
     IF status-value NOT = want-status
