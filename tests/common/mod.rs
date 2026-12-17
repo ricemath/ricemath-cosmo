@@ -26,7 +26,10 @@
 
 #![cfg_attr(
     not(test),
-    expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")
+    expect(
+        dead_code,
+        reason = "each test crate includes this module and uses a different subset of its items"
+    )
 )]
 
 mod check;

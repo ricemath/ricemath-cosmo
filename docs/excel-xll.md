@@ -163,7 +163,7 @@ mingw system includes. It runs cppcheck with `--platform=win64`,
 `--inline-suppr`, `--std=c11` and `-D_WIN64`. A justified exception must use
 `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
-The harness includes `replay.c` and `docs.c` in its translation unit. It verifies
+The harness includes `replay.h` and `docs.h` in its translation unit. It verifies
 each registered function, replays f64 fixture results against the exported UDFs,
 and checks every function-table ID and the example below. The fixture results
 come from the existing fixture replay program, without hand-entered values:
