@@ -54,13 +54,13 @@ class Example(NamedTuple):
 E = {}
 
 
-for n in ["omega_matter", "omega_dark_energy", "omega_photon", "omega_neutrino"]:
+for n in ("omega_matter", "omega_dark_energy", "omega_photon", "omega_neutrino"):
     E[n] = Example(fmt="{:.5}")
 E["omega_curvature"] = Example(model="curved", fmt="{:.5}")
 E["critical_density"] = Example(args="0.0", fmt="{:.4e}")
 E["dark_energy_density_scale"] = Example(model="cpl", fmt="{:.5}")
 E["dark_energy_w"] = Example(model="cpl", fmt="{:.5}")
-for n in ["comoving_distance", "luminosity_distance", "angular_diameter_distance"]:
+for n in ("comoving_distance", "luminosity_distance", "angular_diameter_distance"):
     E[n] = Example(fmt="{:.2}")
 E["transverse_comoving_distance"] = Example(model="curved", fmt="{:.2}")
 E["e_function"] = Example(fmt="{:.5}")
@@ -114,11 +114,6 @@ def sentences(s: str) -> list[str]:
     return [x.strip() for x in re.split(r"(?<=\.)\s+", s.strip()) if x.strip()]
 
 
-def plain(body: str) -> str:
-    """Return the plain-words text of a section."""
-    return field(body, "In plain words")
-
-
 def inputs_table(body: str) -> str:
     """Return the Markdown table of the inputs of a section."""
     out = ["| Name | Type | Unit | Meaning | Limits |", "|---|---|---|---|---|"]
@@ -155,28 +150,36 @@ def errors_text(name: str, body: str) -> str:
         parts = f.split(", or the target", 1)
         tgt = parts[1].split(", or the search")[0]
         first = parts[0].rstrip(".")
-        out.append(
-            f"- `Error::InvalidInput`: {first}. "
-            "Correct the input: give a finite number in the limits."
-        )
-        out.append(
-            f"- `Error::NoValue`: the target{tgt}. Give a target between the value at "
-            "redshift 0 and the value at the search limit."
-        )
-        out.append(
-            "- `Error::NoConvergence`: the search does not finish in 200 steps. "
-            "Use a target that is not at the edge of the range."
+        out.extend(
+            (
+                (
+                    f"- `Error::InvalidInput`: {first}. "
+                    "Correct the input: give a finite number in the limits."
+                ),
+                (
+                    f"- `Error::NoValue`: the target{tgt}. Give a target between the value at "
+                    "redshift 0 and the value at the search limit."
+                ),
+                (
+                    "- `Error::NoConvergence`: the search does not finish in 200 steps. "
+                    "Use a target that is not at the edge of the range."
+                ),
+            )
         )
         return "\n".join(out)
     if name.startswith("Cosmology::"):
         extra = ", or `om0` plus the radiation share is above 1" if "flat" in name else ""
-        out.append(
-            f"- `Error::InvalidInput`: an input is outside its limits{extra}. "
-            "Correct the input value."
-        )
-        out.append(
-            "- `Error::NoValue`: the radiation density does not fit in the number type. "
-            "Use smaller radiation values or `f64`."
+        out.extend(
+            (
+                (
+                    f"- `Error::InvalidInput`: an input is outside its limits{extra}. "
+                    "Correct the input value."
+                ),
+                (
+                    "- `Error::NoValue`: the radiation density does not fit in the number type. "
+                    "Use smaller radiation values or `f64`."
+                ),
+            )
         )
         return "\n".join(out)
     first, _, rest = f.partition(" Or ")
@@ -213,7 +216,7 @@ def section(name: str, body: str) -> str:
     s = [
         f"### `{name}`",
         "",
-        f"- **In plain words:** {plain(body)}",
+        f"- **In plain words:** {field(body, 'In plain words')}",
         "",
         "- **Call:**",
         "",
@@ -330,7 +333,7 @@ def mk(name: str, inputs: list[str], resulttext: str, exc: str) -> str:
     parts = [
         f"### `{name}`",
         "",
-        f"- **In plain words:** {plain(b)}",
+        f"- **In plain words:** {field(b, 'In plain words')}",
         "",
         "- **Call:**",
         "",
