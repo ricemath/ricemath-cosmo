@@ -14,6 +14,12 @@ permissions:
 jobs:
   wheels:
     uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # v1 shared workflow
+    with:
+      python-package: pyrmathcosmo
+      c-library-package: ricemath-cosmo-capi
+      replay-package: ricemath-cosmo-wasm
+      replay-results-variable: RICEMATH_COSMO_TRANSCRIPT
+      library-stem: ricemath_cosmo_capi
 
   publish:
     name: publish to PyPI
