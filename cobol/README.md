@@ -28,7 +28,9 @@ The program is `cobol/examples/example.cob`. It uses a flat model with a Hubble 
 
 <!-- expected output of cobol/examples/example.cob -->
 ```text
-TO BE FILLED
+luminosity distance (Mpc): 6607.657611
+age (Gyr): 5.751646
+error: invalid_input
 ```
 
 ## How to call a function

@@ -205,11 +205,6 @@ def main():
 main()
 PY_PACKAGE
 
-step "COBOL: build and fixture replay (cobol/)"
-cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
-cargo build --offline --locked $J --release -p ricemath-cosmo-capi
-bash cobol/tests/run.sh
-
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -318,6 +313,11 @@ awk '$0 == "<!-- expected output of capi/examples/example.c -->" { m = 1; next }
 test -s target/capi/example.expected
 target/capi/example | diff -u target/capi/example.expected -
 LD_LIBRARY_PATH=target/release target/capi/example-shared | diff -u target/capi/example.expected -
+
+step "COBOL: build and fixture replay (cobol/)"
+cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
+cargo build --offline --locked $J --release -p ricemath-cosmo-capi
+bash cobol/tests/run.sh
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)"
 cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-cosmo-wasm

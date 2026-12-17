@@ -12,6 +12,7 @@ COPY "rmcosmo-types.cpy".
 01 status-value BINARY-LONG SIGNED.
 01 shown        PIC -(8)9.999999.
 01 name-ptr     USAGE POINTER.
+01 status-name  PIC X(32).
 LINKAGE SECTION.
 01 c-text       PIC X(64).
 PROCEDURE DIVISION.
@@ -42,7 +43,7 @@ PROCEDURE DIVISION.
     CALL "rm_cosmo_error_kind" USING BY VALUE code-value RETURNING status-value
     CALL "rm_cosmo_status_name" USING BY VALUE status-value RETURNING name-ptr
     SET ADDRESS OF c-text TO name-ptr
-    DISPLAY "error: " FUNCTION TRIM(c-text(1:FUNCTION LENGTH(c-text)))
-        WITH NO ADVANCING
-    DISPLAY " "
+    MOVE SPACES TO status-name
+    UNSTRING c-text DELIMITED BY X"00" INTO status-name
+    DISPLAY "error: " FUNCTION TRIM(status-name)
     STOP RUN.
