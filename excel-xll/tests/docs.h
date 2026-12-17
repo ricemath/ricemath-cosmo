@@ -1,13 +1,10 @@
-/* Included by harness.c: check the guide against registered IDs and live exports. It also compiles alone. */
-#ifndef RICEMATH_XLL_TEST_DOCS_C
-#define RICEMATH_XLL_TEST_DOCS_C
+/* Part of the harness translation unit: check the guide against registered IDs and live exports. */
+#ifndef RICEMATH_XLL_TEST_DOCS_H
+#define RICEMATH_XLL_TEST_DOCS_H
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#ifndef RICEMATH_XLL_TEST_REPLAY_C
-#define XLL_DOCS_SOURCE(file) #file
-#include XLL_DOCS_SOURCE(replay.c) /* rows and invoke come from the replay source */
-#endif
+#include "replay.h" /* rows and invoke */
 static int docs_example(HMODULE dll, char output[4][256])
 {
     const double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
@@ -77,7 +74,7 @@ static int docs_read(FILE *file, const char *const *expected, unsigned *covered)
     if (next != 6) { return docs_difference(number + 1, "complete marked example block", "end of document"); }
     return 0;
 }
-XLL_TEST_ENTRY static int check_docs(HMODULE dll)
+static int check_docs(HMODULE dll)
 {
     char output[4][256];
     if (docs_example(dll, output) != 0) { return 1; }

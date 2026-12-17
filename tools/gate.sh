@@ -24,7 +24,7 @@ require_target() {
 }
 
 # Prerequisites: checked before any build.
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
   maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript \
   qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -534,6 +534,31 @@ python3 -I -m zipfile -e target/pyo3/wheels/*.whl target/pyo3/site
 PYTHONPATH="$PWD/target/pyo3/site" PYTHONDONTWRITEBYTECODE=1 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 unset CARGO_TARGET_DIR
 echo "pyo3 step seconds: $((SECONDS - pyo3_started))"
+
+step "Fortran: fpm build and tests (fortran/), results of the native library"
+cargo build --offline --locked $J --release -p ricemath-cosmo-capi
+rm -rf target/fortran
+mkdir -p target/fortran/package
+cp -R fortran/. target/fortran/package/
+rm -rf target/fortran/package/build
+cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/fortran/results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results -- --excel > target/fortran/more.tsv
+cat target/fortran/more.tsv >> target/fortran/results.tsv
+F_FLAGS="-Wall -Wextra -Werror -std=f2018"
+F_LINK_DIR="$PWD/target/release"
+F_LINK="-L$F_LINK_DIR"
+(
+  cd target/fortran/package
+  export OMP_NUM_THREADS=2 LD_LIBRARY_PATH="$F_LINK_DIR"
+  RICEMATH_COSMO_RESULTS="$PWD/../results.tsv" fpm test --flag "$F_FLAGS" --link-flag "$F_LINK"
+  fpm run --example distances --flag "$F_FLAGS" --link-flag "$F_LINK" | tail -n 4 > ../example.actual
+)
+awk '$0 == "<!-- expected output of fortran/example/distances.f90 -->" { m = 1; next }
+     m && !b && $0 == "```text" { b = 1; next }
+     b && $0 == "```" { exit }
+     b' fortran/README.md > target/fortran/example.expected
+test -s target/fortran/example.expected
+diff -u target/fortran/example.expected target/fortran/example.actual
 
 matlab_started=$SECONDS
 step "R: package build, install and testthat replay (r/)"
