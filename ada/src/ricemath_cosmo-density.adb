@@ -1,0 +1,159 @@
+package body Ricemath_Cosmo.Density
+  with SPARK_Mode => Off --  Floating point density formulas.
+is
+   use M.Ops;
+   function Scaled
+     (C : Cosmology; Z : Real; A, P : out Real; Growth : Boolean := False)
+      return Error
+   is
+      E : Error;
+   begin
+      A := 0.0;
+      P := 0.0;
+      if Growth
+        and then (De (C).Kind /= Lambda
+                  or else Ogamma0 (C) + Onu0 (C) /= 0.0
+                  or else Om0 (C) <= 0.0)
+      then
+         return
+           Invalid_Input_Error
+             ("c", "growth requires Lambda, no radiation and positive matter");
+      end if;
+      E := Check ("z", Z);
+      if E.Kind /= Ok then
+         return E;
+      end if;
+      A := 1.0 / (1.0 + Z);
+      P := Scaled_E2 (C, A);
+      if P > 0.0 then
+         return (Kind => Ok);
+      end if;
+      return No_Value_Error ("P(a) is not greater than 0 at this redshift");
+   end Scaled;
+   function Omega (C : Cosmology; Z : Real; Component : Positive) return Result
+   is
+      A, P : Real;
+      E    : constant Error := Scaled (C, Z, A, P);
+   begin
+      if E.Kind /= Ok then
+         return (False, E);
+      end if;
+      return
+        Value
+          (case Component is
+             when 1      => Om0 (C) * A / P,
+             when 2      =>
+               (if Ode0 (C) = 0.0
+                then 0.0
+                else Ode0 (C) * Dark_Energy_Term (C, A) / P),
+             when 3      => Ogamma0 (C) / P,
+             when 4      => Onu0 (C) / P,
+             when others => Ok0 (C) * A * A / P);
+   end Omega;
+   function Omega_Matter (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 1));
+   function Omega_Dark_Energy (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 2));
+   function Omega_Photon (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 3));
+   function Omega_Neutrino (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 4));
+   function Omega_Curvature (C : Cosmology; Z : Real) return Result
+   is (Omega (C, Z, 5));
+   function Critical_Density (C : Cosmology; Z : Real) return Result is
+      A, P, E, H : Real;
+      Err        : constant Error := Scaled (C, Z, A, P);
+   begin
+      if Err.Kind /= Ok then
+         return (False, Err);
+      end if;
+      E := (1.0 + Z) * (1.0 + Z) * Sqrt (P);
+      H := H0 (C) * E;
+      return
+        Value
+          ((Real (Constants_64.Critical_Density_Kg_M3_Per_H2) * H0 (C) * E)
+           * H);
+   end Critical_Density;
+   function Dark_Energy_Density_Scale (C : Cosmology; Z : Real) return Result
+   is
+      E : constant Error := Check ("z", Z);
+      Y : Real;
+      D : constant Dark_Energy := De (C);
+   begin
+      if E.Kind /= Ok then
+         return (False, E);
+      end if;
+      Y := 1.0 + Z;
+      return
+        Value
+          (case D.Kind is
+             when Lambda     => 1.0,
+             when Constant_W => Powf (Y, 3.0 * (1.0 + D.W)),
+             when W0_Wa      =>
+               Powf (Y, 3.0 * (1.0 + D.W0 + D.Wa))
+               * Exp (-3.0 * D.Wa * (Z / Y)));
+   end Dark_Energy_Density_Scale;
+   function Dark_Energy_W (C : Cosmology; Z : Real) return Result is
+      E : constant Error := Check ("z", Z);
+      D : constant Dark_Energy := De (C);
+   begin
+      if E.Kind /= Ok then
+         return (False, E);
+      end if;
+      return
+        (True,
+         (case D.Kind is
+            when Lambda     => -1.0,
+            when Constant_W => D.W,
+            when W0_Wa      => D.W0 + D.Wa * (Z / (1.0 + Z))));
+   end Dark_Energy_W;
+   function Growth_Integral (C : Cosmology; A : Real) return Result is
+      function F (S : Real) return Real is
+         S2 : constant Real := S * S;
+         P  : constant Real := Scaled_E2 (C, S2);
+      begin
+         return
+           (if P > 0.0
+            then 2.0 * S2 * S2 * S2 * S / (P * Sqrt (P))
+            else Sqrt (-1.0));
+      end F;
+   begin
+      return Integrate (F'Access, 0.0, Sqrt (A));
+   end Growth_Integral;
+   function Growth (C : Cosmology; Z : Real; Rate : Boolean) return Result is
+      A, P, A2, Dp : Real;
+      E            : constant Error := Scaled (C, Z, A, P, True);
+      I0, I        : Result;
+   begin
+      if E.Kind /= Ok then
+         return (False, E);
+      end if;
+      if not Rate then
+         I0 := Growth_Integral (C, 1.0);
+         if not I0.Ok then
+            return I0;
+         end if;
+         if Z = 0.0 then
+            return Value (1.0);
+         end if;
+      end if;
+      I := Growth_Integral (C, A);
+      if not I.Ok then
+         return I;
+      end if;
+      A2 := A * A;
+      if Rate then
+         Dp := Om0 (C) + 2.0 * Ok0 (C) * A + 4.0 * Ode0 (C) * A2 * A;
+         return
+           Value
+             (A * Dp / (2.0 * P) - 2.0 + A2 * A2 / (P * Sqrt (P) * I.Value));
+      end if;
+      return
+        Value
+          ((Sqrt (P) * I.Value / A2) / (Sqrt (Scaled_E2 (C, 1.0)) * I0.Value));
+   end Growth;
+   function Growth_Factor (C : Cosmology; Z : Real) return Result
+   is (Growth (C, Z, False));
+   function Growth_Rate (C : Cosmology; Z : Real) return Result
+   is (Growth (C, Z, True));
+end Ricemath_Cosmo.Density;
