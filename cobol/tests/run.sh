@@ -12,7 +12,7 @@ done
 
 # The header gives the C compiler the prototypes. Without them a COMP-1 value
 # passed BY VALUE reaches C as a double.
-PROTO=(-fno-gen-c-decl-static-call --include=ricemath_cosmo.h -A "-I$ROOT/capi/include -Wno-incompatible-pointer-types")
+PROTO=(-A "-I$ROOT/capi/include -include ricemath_cosmo.h -Wno-incompatible-pointer-types")
 cobc -x -free -Wall -fstatic-call "${PROTO[@]}" -I cobol/copy -I cobol/tests -o "$OUT/replay" cobol/tests/replay.cob \
   -L target/release -lricemath_cosmo_capi
 RMC_RESULTS="$OUT/results.tsv" LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/replay"
