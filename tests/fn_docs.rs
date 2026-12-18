@@ -3,6 +3,15 @@
 use std::io::Write;
 use std::process::{Command, Stdio};
 
+/// Tell whether `python3` runs. A repository-tool test skips with a reason when it does not.
+fn python_available() -> bool {
+    let found = Command::new("python3").arg("--version").output().is_ok();
+    if !found {
+        eprintln!("skipped: python3 is not installed; this test checks a repository tool");
+    }
+    found
+}
+
 fn check(source: &str) -> std::process::Output {
     let mut child = Command::new("python3")
         .args([
@@ -27,6 +36,9 @@ fn check(source: &str) -> std::process::Output {
 
 #[test]
 fn missing_sections_are_reported_at_the_function_line() {
+    if !python_available() {
+        return;
+    }
     // Given an undocumented public function, when checked, then all missing sections are named.
     let output = check("pub fn probe() -> Result<(), Error> { Ok(()) }\n");
     assert!(!output.status.success());
@@ -59,6 +71,9 @@ fn missing_sections_are_reported_at_the_function_line() {
 
 #[test]
 fn documented_functions_and_internal_items_pass() {
+    if !python_available() {
+        return;
+    }
     // Given docs above attributes and multiline functions, when checked, then valid items pass.
     let output = check(
         r##"
@@ -95,6 +110,9 @@ pub fn string_contents() {}
 
 #[test]
 fn unrelated_docs_and_fenced_headings_do_not_satisfy_sections() {
+    if !python_available() {
+        return;
+    }
     // Given detached or example-only headings, when checked, then public functions fail.
     for source in [
         "/// # Usage\n/// # Examples\n/// # See also\nfn private() {}\npub fn probe() {}",
@@ -109,6 +127,9 @@ fn unrelated_docs_and_fenced_headings_do_not_satisfy_sections() {
 
 #[test]
 fn crate_public_functions_have_required_sections() {
+    if !python_available() {
+        return;
+    }
     // Given the crate, when scanned recursively, then every public function has its sections.
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
