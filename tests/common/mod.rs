@@ -21,16 +21,8 @@
 //! uses only some of them includes those files with `#[path]` in an inline `mod common`, so
 //! its test crate compiles only what it uses. This module includes all of them.
 //!
-//! Items here are used by some test files and not by others, so dead-code warnings are
-//! switched off for this module only.
-
-#![cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "each test crate includes this module and uses a different subset of its items; removing it makes clippy fail in every crate that skips some helpers, so it stays"
-    )
-)]
+//! Items used only by integration tests (`opt`, `build`, `replay_models`) are gated with
+//! `#[cfg(test)]` so example binaries that include this module do not compile unused helpers.
 
 mod check;
 pub(crate) mod fail;
@@ -42,6 +34,7 @@ mod replay;
 mod replay_between;
 mod replay_inverse;
 mod replay_model_only;
+#[cfg(test)]
 mod replay_models;
 mod table;
 mod twins;
@@ -49,7 +42,9 @@ mod values;
 
 use ricemath_cosmo::{Cosmology, Error, Float};
 
-pub(crate) use check::{Report, eps, finish, within};
+pub(crate) use check::{Report, finish};
+#[cfg(test)]
+pub(crate) use check::{eps, within};
 pub(crate) use models::{Model, fld, models};
 pub(crate) use num::num;
 pub(crate) use table::Table;
@@ -59,11 +54,13 @@ pub(crate) use table::Table;
 // unused-import finding.
 
 /// An optional number field (`-` is none).
+#[cfg(test)]
 pub(crate) fn opt(field: &str) -> Option<f64> {
     opt::opt(field)
 }
 
 /// The model of one row of `models.tsv`, made by the constructor that the row names.
+#[cfg(test)]
 pub(crate) fn build<T: Float>(t: &Table, r: &[String]) -> Result<Cosmology<T>, Error> {
     models::build(t, r)
 }
@@ -87,6 +84,7 @@ pub(crate) fn replay_inverse<T: Float, F: Fn(&str, &Cosmology<T>, T) -> Result<T
 
 /// Replays `models.tsv` through `make` (a test gives [`build`]); see
 /// [`replay_models::replay_models`].
+#[cfg(test)]
 pub(crate) fn replay_models<T: Float, F: Fn(&Table, &[String]) -> Result<Cosmology<T>, Error>>(
     make: F,
 ) -> Report {
