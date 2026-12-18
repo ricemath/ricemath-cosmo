@@ -28,7 +28,7 @@
     not(test),
     expect(
         dead_code,
-        reason = "each test crate includes this module and uses a different subset of its items"
+        reason = "each test crate includes this module and uses a different subset of its items; removing it makes clippy fail in every crate that skips some helpers, so it stays"
     )
 )]
 
