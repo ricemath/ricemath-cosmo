@@ -24,14 +24,6 @@
 //! Items here are used by some test files and not by others, so dead-code warnings are
 //! switched off for this module only.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "each test crate includes this module and uses a different subset of its items; removing it makes clippy fail in every crate that skips some helpers, so it stays"
-    )
-)]
-
 mod check;
 pub(crate) mod fail;
 mod models;
