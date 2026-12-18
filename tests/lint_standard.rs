@@ -1,5 +1,7 @@
 //! The lint standard is exercised through its standard-library checker.
 
+use std::process::Command;
+
 /// Tell whether `python3` runs. A repository-tool test skips with a reason when it does not.
 fn python_available() -> bool {
     let found = Command::new("python3").arg("--version").output().is_ok();
