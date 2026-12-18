@@ -2,10 +2,7 @@
 
 /// Tell whether `python3` runs. A repository-tool test skips with a reason when it does not.
 fn python_available() -> bool {
-    let found = std::process::Command::new("python3")
-        .arg("--version")
-        .output()
-        .is_ok();
+    let found = Command::new("python3").arg("--version").output().is_ok();
     if !found {
         eprintln!("skipped: python3 is not installed; this test checks a repository tool");
     }
@@ -18,7 +15,7 @@ fn lint_standard_configuration_and_mutations() {
         return;
     }
     // Given the checkout, when the checker tests valid and mutated copies, then only valid copies pass.
-    let output = std::process::Command::new("python3")
+    let output = Command::new("python3")
         .args(["-I", "tools/lint/check_lints.py", "--self-test"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
