@@ -2,9 +2,21 @@
 
 use std::process::Command;
 
+/// Tell whether `python3` runs. A repository-tool test skips with a reason when it does not.
+fn python_available() -> bool {
+    let found = std::process::Command::new("python3").arg("--version").output().is_ok();
+    if !found {
+        eprintln!("skipped: python3 is not installed; this test checks a repository tool");
+    }
+    found
+}
+
 /// Given existing table values, when emitted, then formatting preserves both precisions.
 #[test]
 fn table_emitter_preserves_bits_and_emits_lint_clean_source() {
+    if !python_available() {
+        return;
+    }
     let result = Command::new("python3")
         .args([
             "-I",
