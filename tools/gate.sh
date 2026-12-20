@@ -460,7 +460,7 @@ shopt -u nullglob
 [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one wheel in $wheel_dir, found ${#wheels[@]}"
 wheel_file=${wheels[0]}
 case "$(basename "$wheel_file")" in
-  pyrmathcosmo-0.1.1-cp311-abi3-*.whl) ;;
+  pyrmathcosmo-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name: $wheel_file" ;;
 esac
 python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmathcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmathcosmo/_native_pyo3"
@@ -519,8 +519,8 @@ trap 'rm -rf "$perl_work"' EXIT
 mkdir "$perl_work/src" "$perl_work/unpacked"
 cp -R perl/. "$perl_work/src/"
 (cd "$perl_work/src" && perl Makefile.PL && make distcheck && make dist && make distmeta)
-tar -xzf "$perl_work/src/Math-RiceMath-Cosmo-v0.1.1.tar.gz" -C "$perl_work/unpacked"
-(cd "$perl_work/unpacked/Math-RiceMath-Cosmo-v0.1.1" && perl Makefile.PL && RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" make test)
+tar -xzf "$perl_work/src/Math-RiceMath-Cosmo-v0.1.2.tar.gz" -C "$perl_work/unpacked"
+(cd "$perl_work/unpacked/Math-RiceMath-Cosmo-v0.1.2" && perl Makefile.PL && RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" make test)
 
 step "Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests"
 pyo3_started=$SECONDS
