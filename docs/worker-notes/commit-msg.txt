@@ -1,6 +1,0 @@
-cosmo: bring release 0.1.2 state of main onto dev-002
-
-Remove the publish guard in Cargo.toml and bump 0.1.1 to 0.1.2 in the listed files.
-All listed lines were found as described.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
