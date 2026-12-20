@@ -56,7 +56,7 @@ command_ok( 'perl Makefile.PL', $^X,   'Makefile.PL' );
 command_ok( 'make distcheck',   $make, 'distcheck' );
 command_ok( 'make dist',        $make, 'dist' );
 my @archives = glob 'Math-RiceMath-Cosmo-*.tar.gz';
-is( \@archives, ['Math-RiceMath-Cosmo-v0.1.1.tar.gz'], 'make dist creates the v0.1.1 tarball' );
+is( \@archives, ['Math-RiceMath-Cosmo-v0.1.2.tar.gz'], 'make dist creates the v0.1.2 tarball' );
 ok( -s $archives[0], 'the distribution tarball is nonempty' ) if @archives;
 chdir $original or croak "restore directory: $!";
 alarm 0;

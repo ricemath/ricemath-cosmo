@@ -1268,10 +1268,10 @@ The largest error of the Rust core in the validation report is 51.04, in the uni
 
 ## Release notes
 
-Each release of the Go package is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. The version is the version of the Rust crate. The constant `cosmo.Version` holds it. Version 0 makes no promise of a stable API. The list below has what a Go user can see. The file [CHANGELOG.md](CHANGELOG.md) has the full list.
+Each release of the Go package is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. The constant `cosmo.Version` holds it. Version 0 makes no promise of a stable API. The list below has what a Go user can see. The file [CHANGELOG.md](CHANGELOG.md) has the full list.
 
-- 0.1.1: the package `cosmo` has the same 31 functions as the Rust crate, for `float32` and `float64`.
-- 0.1.1: the package uses the standard library only. The optional cgo package `cosmo/cgo` calls the C library.
+- 0.1.2: the package `cosmo` has the same 31 functions as the Rust crate, for `float32` and `float64`.
+- 0.1.2: the package uses the standard library only. The optional cgo package `cosmo/cgo` calls the C library.
 
 For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
 

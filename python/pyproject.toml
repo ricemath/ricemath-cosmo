@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathcosmo"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate distances, times, volumes and densities of the expanding universe from a redshift."
 readme = "README.md"
 keywords = ["cosmology", "astronomy", "astrophysics", "redshift", "luminosity distance", "lookback time", "hubble", "flrw", "lcdm"]
