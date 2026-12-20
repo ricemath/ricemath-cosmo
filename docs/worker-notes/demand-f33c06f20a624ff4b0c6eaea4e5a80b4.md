@@ -17,3 +17,4 @@ SIMD and forced-scalar tests passed. The gate has reached the aarch64 builds and
 ARM builds and emulated tests passed. The gate is building the RISC-V release test profile, then will validate the bindings.
 The RISC-V release build passed. Its emulated tests are running and passing so far; the remaining gate checks are unchanged.
 - 2026-12-20T18:18:26Z launcher: no commit for 60 s; 796 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/npm.yml, .github/workflows/release-ci.yml, .github/workflows/release.yml, .github/workflows/wheels.yml, docs/ci-template.md, docs/worker-notes/demand-f33c06f20a624ff4b0c6eaea4e5a80b4.md, tests/fn_docs.rs, tests/generated_table.rs, tests/lint_standard.rs.
+RISC-V emulated test groups continue to pass. The workflow implementation and documentation are complete, with no fixture or generator edits.
