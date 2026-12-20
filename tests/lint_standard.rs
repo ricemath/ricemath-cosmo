@@ -6,7 +6,7 @@ use std::process::Command;
 fn python_available() -> bool {
     let found = Command::new("python3").arg("--version").output().is_ok();
     if !found {
-        eprintln!("skipped: python3 is not installed; this test checks a repository tool");
+        eprintln!("SKIP: python3 cannot start; this test checks a repository tool");
     }
     found
 }
