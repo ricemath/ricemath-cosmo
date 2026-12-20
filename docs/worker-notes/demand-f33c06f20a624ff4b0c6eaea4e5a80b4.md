@@ -20,3 +20,4 @@ The RISC-V release build passed. Its emulated tests are running and passing so f
 RISC-V emulated test groups continue to pass. The workflow implementation and documentation are complete, with no fixture or generator edits.
 RISC-V, C, COBOL, and wasm checks passed. The wasm replay checked bad_call text and 17,452 fixture rows. The gate is now checking Go and remaining bindings.
 The gate stopped at Go staticcheck because its cache under the home directory is read-only. I will rerun the unchanged gate with XDG_CACHE_HOME inside target/, preserving the existing Go build cache.
+The gate rerun uses a writable target/cache directory for staticcheck. The existing Go build cache is already in the task temporary directory. Cached Rust checks are passing again.
