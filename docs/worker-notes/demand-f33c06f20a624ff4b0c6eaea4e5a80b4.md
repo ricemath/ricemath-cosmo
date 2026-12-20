@@ -25,3 +25,4 @@ The gate rerun uses a writable target/cache directory for staticcheck. The exist
 The gate rerun passed host, no_std, SIMD, and ARM checks again. RISC-V emulated tests are running from the cached release build.
 - 2026-12-20T18:23:31Z launcher: no commit for 60 s; 1101 s elapsed. Files changed so far: .github/workflows/c-release.yml, .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/npm.yml, .github/workflows/release-ci.yml, .github/workflows/release.yml, .github/workflows/wheels.yml, docs/ci-template.md, docs/worker-notes/demand-f33c06f20a624ff4b0c6eaea4e5a80b4.md, tests/fn_docs.rs, tests/generated_table.rs, tests/lint_standard.rs.
 The rerun passed RISC-V again and is moving through C, COBOL, wasm, and Go. The writable-cache override is the only change to the test invocation.
+Go lint and race tests passed with the writable cache. The gate is checking Go cross builds before Python and the remaining bindings.
