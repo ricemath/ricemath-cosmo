@@ -5,6 +5,11 @@
 - The SIMD kernels need the opt-in `simd` feature. A default build uses the scalar kernels and has no unsafe code.
 - A C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The header is `capi/include/ricemath_cosmo.h`. Build it from a checkout.
 
+## 0.1.2 (Rust and Python, 2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ## 0.1.1 (Rust 2026-12-08, JavaScript 2026-12-10, Python 2026-12-11)
 
 - Rust: crate `ricemath-cosmo` 0.1.1.
