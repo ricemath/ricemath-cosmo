@@ -533,3 +533,42 @@ test('Octave isolation check rejects the default package list', () => {
   assert.notEqual(r.status, 0, r.stderr);
   assert.match(r.stderr, /gate must isolate the Octave package list/);
 });
+
+// Given local workflows, when checked, then each workflow owns its jobs and uses portable runners.
+test('platform workflows own their jobs and use portable runners', () => {
+  for (const name of ['ci', 'release', 'release-ci', 'wheels', 'c-release', 'npm', 'cpan']) {
+    const text = readFileSync(join(root, '.github/workflows', `${name}.yml`), 'utf8');
+    assert.doesNotMatch(text, /uses:\s*[^\s]+\/\.github\/workflows\//);
+    assert.doesNotMatch(text, /macos-1[34]\b|-march=native|target-cpu=native/);
+  }
+});
+
+// Given the supplied templates, when adapted, then the platform matrices and LF settings stay intact.
+test('platform workflows retain template matrices and library values', () => {
+  for (const name of ['release-ci', 'wheels', 'c-release']) {
+    const text = readFileSync(join(root, '.github/workflows', `${name}.yml`), 'utf8');
+    const source = readFileSync(join(root, 'docs/sources/ci-template', `${name}.yml`), 'utf8');
+    const matrices = value => [...value.matchAll(/      matrix:\n([\s\S]*?)(?=    [a-z])/g)].map(m => m[0]);
+    assert.deepEqual(matrices(text), matrices(source), `${name} matrix`);
+    for (const setting of ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_KEY_1', 'GIT_CONFIG_VALUE_1']) {
+      assert.equal(text.match(new RegExp(`^  ${setting}:.*$`, 'm'))?.[0], source.match(new RegExp(`^  ${setting}:.*$`, 'm'))?.[0]);
+    }
+    assert.match(text, /  LIB_CAPI_PACKAGE: ricemath-cosmo-capi\n/);
+    assert.doesNotMatch(text, /ricemath[-_]roots|pyrmathroots|catalog/);
+    if (name !== 'c-release') {
+      assert.match(text, /  LIB_WASM_PACKAGE: ricemath-cosmo-wasm\n/);
+      assert.match(text, /  LIB_PYTHON_PACKAGE: pyrmathcosmo\n/);
+    } else {
+      assert.match(text, /  LIB_CAPI_FILE: ricemath_cosmo_capi\n/);
+      assert.match(text, /  LIB_HEADER: ricemath_cosmo\.h\n/);
+    }
+  }
+  const release = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
+  for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:\n`));
+  assert.match(release, /tags: \['v\*'\]\n  workflow_dispatch:/);
+  const wheels = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
+  assert.equal((wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? []).length, 2);
+  assert.equal((wheels.match(/python\/pyo3\/tests\/test_replay.py/g) ?? []).length, 2);
+  assert.equal((wheels.match(/RICEMATH_COSMO_TRANSCRIPT=/g) ?? []).length, 2);
+  assert.equal((wheels.match(/unset PYTHONPATH RICEMATH_COSMO_LIB/g) ?? []).length, 2);
+});

@@ -16,6 +16,7 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_HEADER` | `ricemath_cosmo.h` | `c-release.yml` |
 | `LIB_WASM_PACKAGE` | `ricemath-cosmo-wasm` | `release-ci.yml`, `wheels.yml` |
 | `LIB_PYTHON_PACKAGE` | `pyrmathcosmo` | `release-ci.yml`, `wheels.yml` |
+
 The wheel tests use `wasm/examples/fixture_results.rs` and
 `python/pyo3/tests/test_replay.py`. They set `RICEMATH_COSMO_TRANSCRIPT`
 to the result file. They run outside the source package.
@@ -43,7 +44,7 @@ The job `check` runs the tests and a package check. The job `publish-crate` runs
 
 Values to change in the `env` block of `release.yml`:
 
-- `LIB_CRATE_INDEX_PATH`: the crates.io index path of the crate, for example `ri/ce/ricemath-roots`.
+- `LIB_CRATE_INDEX_PATH`: the crates.io index path of the crate, for example `ri/ce/ricemath-cosmo`.
 - `LIB_TOOLCHAIN`: the pinned Rust toolchain.
 
 Steps the owner does by hand:

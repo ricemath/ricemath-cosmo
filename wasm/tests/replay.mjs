@@ -8,6 +8,9 @@ try {
   assert.deepEqual(WebAssembly.Module.imports(module), [], 'module imports');
   const m = await load(module);
   const e = m.exports;
+  // Given the bad-call status, when decoded from linear memory, then its text matches.
+  const statusBytes = new Uint8Array(e.memory.buffer, e.rm_cosmo_wasm_status_name(100));
+  assert.equal(new TextDecoder().decode(statusBytes.subarray(0, statusBytes.indexOf(0))), 'bad_call');
   const scratch = new DataView(new ArrayBuffer(8));
   const fromBits = hex => {
     assert.match(hex, /^[0-9a-f]{16}$/, 'f64 hex encoding');
