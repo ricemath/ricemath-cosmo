@@ -6,21 +6,41 @@
 
 ## Install
 
-Use JDK 22 or newer. There is no third-party Java dependency and no JNI.
-Build the Java classes and jar from the [Java source directory](https://github.com/ricemath/ricemath-cosmo/tree/main/java):
+Use JDK 22 or newer. There is no third-party Java dependency and no JNI. The jar holds the C library for each platform, so you install no C library.
 
-```sh
-mkdir -p target/java/classes
-javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/cosmo/*.java
-jar --create --file target/java/ricemath-cosmo.jar -C target/java/classes .
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-cosmo</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Use the C shared library for your operating system and architecture. You can build it from this source distribution with `cargo build --offline --locked -j 2 --release -p ricemath-cosmo-capi`.
-The file is `libricemath_cosmo_capi.so` on Linux, `libricemath_cosmo_capi.dylib` on macOS, or `ricemath_cosmo_capi.dll` on Windows.
+Gradle:
 
-The loader tries the file named by `-Dricemath.cosmo.lib`, then `RICEMATH_COSMO_LIB`, then a library inside the jar, then `java.library.path`.
-A jar may hold the file at its root or at `/native/<os.name in lowercase with spaces replaced by hyphens>-<os.arch>/<file>`.
-If loading fails, the message names the property and the expected file. It includes each loader failure as a suppressed exception.
+```groovy
+implementation 'com.ricemath:ricemath-cosmo:0.1.2'
+```
+
+Run Java with `--enable-native-access=ALL-UNNAMED`.
+
+Platforms (the jar holds `native/<os>-<arch>/<file>`):
+
+| Platform | File |
+| --- | --- |
+| linux-x86_64 | `libricemath_cosmo_capi.so` |
+| linux-aarch64 | `libricemath_cosmo_capi.so` |
+| macos-x86_64 | `libricemath_cosmo_capi.dylib` |
+| macos-aarch64 | `libricemath_cosmo_capi.dylib` |
+| windows-x86_64 | `ricemath_cosmo_capi.dll` |
+
+The loader tries the file named by `-Dricemath.cosmo.lib`, then `RICEMATH_COSMO_LIB`, then the file for your platform inside the jar, then `java.library.path`.
+It writes the jar file to a private temporary folder of the process, loads it, and removes it when the process ends.
+If your platform is not in the jar, the message names the platform and the property `ricemath.cosmo.lib`. It includes each loader failure as a suppressed exception.
+
+To build the jar from source for this platform, run `tools/gate.sh`, or compile the classes with `javac --release 22` and add the library with the `jar` tool under `native/<os>-<arch>/`.
 
 ## Complete example
 
