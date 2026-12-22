@@ -13,6 +13,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "recombination",
     "hubble",
     "distance",
     "density",

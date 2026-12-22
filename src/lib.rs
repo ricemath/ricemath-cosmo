@@ -61,6 +61,7 @@ pub mod distance;
 pub mod hubble;
 pub mod inverse;
 pub mod inverse_time;
+pub mod recombination;
 pub mod scale;
 pub mod time;
 pub mod transverse;

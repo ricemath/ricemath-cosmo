@@ -518,6 +518,65 @@ Every function above needs a model of the universe. Make it with these functions
 
 **Method:** It stores the two numbers.
 
+
+## Recombination and baryon drag (Rust)
+
+### recombination_redshift_hs96
+
+**In plain words:** Estimates when the oldest freely travelling light was last scattered.
+
+**Inputs:** Unitless physical densities `baryon_h2 = Omega_b h^2` and
+`matter_h2 = Omega_m h^2`, where `h = H0 / (100 km/s/Mpc)`. The inclusive ranges
+are [0.0025, 0.25] for baryons and [0.025, 0.64] for total matter. Baryons must
+not exceed total matter. Bounds are rounded to the caller's float type.
+
+**Result:** A unitless last-scattering redshift.
+
+**It fails when:** Either input is nonfinite or outside its range, or baryons
+exceed total matter. The function returns `Error::InvalidInput`.
+
+**Method:** Evaluates Hu and Sugiyama equation (E–1) under the fixed recombination
+assumptions listed below.
+
+```rust
+use ricemath_cosmo::recombination::recombination_redshift_hs96;
+let z = recombination_redshift_hs96(0.0224_f64, 0.143)?;
+assert!(z > 1000.0 && z < 1200.0);
+# Ok::<(), ricemath_cosmo::Error>(())
+```
+
+### drag_redshift_eh98
+
+**In plain words:** Estimates when matter stops being dragged along by light.
+
+**Inputs:** The same unitless physical densities. The inclusive baryon range is
+[0.0025, 0.25], the total matter range is [0.025, 0.25], and baryons must not
+exceed total matter. Bounds are rounded to the caller's float type.
+
+**Result:** A unitless baryon-drag redshift.
+
+**It fails when:** Either input is nonfinite or outside its range, or baryons
+exceed total matter. The function returns `Error::InvalidInput`.
+
+**Method:** Evaluates Eisenstein and Hu equation (4), including their 1291
+normalization. The conservative API range intersects the HS96 range with EH98's
+transfer-function matter range; it is not a separate drag accuracy claim from
+that paper.
+
+```rust
+use ricemath_cosmo::recombination::drag_redshift_eh98;
+let z = drag_redshift_eh98(0.0224_f32, 0.143)?;
+assert!(z > 900.0 && z < 1100.0);
+# Ok::<(), ricemath_cosmo::Error>(())
+```
+
+Both fits use the standard recombination assumptions of the sources, including
+HS96's fixed CMB temperature 2.726 K, neutrino radiation fraction 0.405 and helium
+mass fraction about 0.23. They have no integration options. Numeric agreement
+with the fit is distinct from physical accuracy. These functions are currently
+available in Rust; other language bindings are separate tasks.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
