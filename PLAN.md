@@ -44,7 +44,7 @@ Adjustments to the recommended scope (2026-11-30):
    astropy values when a session with that package makes them.
 6. The redshift from a time (lookback time, age) is a row of its own after the time row and the solver row.
 
-Later, not in 0.1: massive neutrinos, the growth factor and structure functions, the
+Later, not in 0.1: massive neutrinos, the
 sound horizon, named parameter sets of published surveys (their terms and values need a source that was
 read), a redshift below 0 (future times), unit types, the Python package (its own repository), calculator
 pages, other languages, a comparison with astropy values, the platform matrix of the owner
@@ -138,3 +138,12 @@ Rust now provides `recombination_redshift_hs96(baryon_h2, matter_h2)` and
 `Result<T, Error>`. These dimensionless physical-density fits are an approved
 post-0.1 expansion. Sources, assumptions and domains are in `spec/recombination.yaml`.
 Other language bindings remain later tasks; see the X10 expansion note.
+
+
+## Matter power spectrum (2026-12-22)
+
+Rust now provides the EH98 baryonic and smooth transfer functions in
+`transfer_eh98`, and linear power, sigma8 from amplitude and amplitude from sigma8
+in `power_spectrum`. These approved post-0.1 functions use public module paths.
+Signatures, units and the finite-band sigma8 limitation are recorded in
+`docs/expansion/x10-structure-functions-power-sp.md` and their specs.

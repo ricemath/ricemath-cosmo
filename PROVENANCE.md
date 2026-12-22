@@ -60,3 +60,12 @@ The Cargo include list excludes `docs/sources/`, including both PDFs.
 | Hu and Sugiyama, Small Scale Cosmological Perturbations: An Analytic Approach | https://arxiv.org/pdf/astro-ph/9510117 | 2026-12-22 | 75240619e2b558d7a16dc16a5b1c26e9d145bc74a0e465813515740bb364e5e5 | arXiv non-exclusive; read and cite, no text republication | read: direct; Appendix E introduction (range and fixed assumptions), equation (E–1), all recombination coefficients |
 | Eisenstein and Hu, Baryonic Features in the Matter Transfer Function | https://arxiv.org/pdf/astro-ph/9709112 | 2026-12-22 | 1d283b1a416be45c684eb18adf78983ced73b449e80ec3caed2897842e20fa59 | arXiv non-exclusive; read and cite, no text republication | read: direct; equation (4), all drag coefficients; section 3.3 (transfer-function range, not a separate drag accuracy guarantee) |
 
+
+## Matter transfer functions (2026-12-22)
+
+The Eisenstein and Hu document listed above is also used for the matter transfer
+fits. Read directly: section 2 (temperature and h conventions), equations
+(2)-(7), (10)-(12), (14)-(24), (26), (28)-(31), including their numerical
+coefficients, and section 3.3 (calibrated parameter range). Section 2 following
+(1) specifies power proportional to the primordial power law times T squared.
+The same recorded terms and SHA256 apply; no paper text or tables are republished.

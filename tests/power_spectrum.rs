@@ -148,7 +148,11 @@ fn invalid_inputs_name_the_argument() {
 fn agrees_with_independent_scipy() {
     let data = include_str!("data/eh98_float.tsv");
     let mut count = 0;
-    for line in data.lines().skip(2).filter(|line| !line.starts_with("transfer")) {
+    for line in data
+        .lines()
+        .skip(2)
+        .filter(|line| !line.starts_with("transfer"))
+    {
         let fields: Vec<_> = line.split('\t').collect();
         let p = |i: usize| fields[i].parse::<f64>().unwrap();
         let c = model::<f64>(fields[1], fields[3]);
@@ -157,7 +161,8 @@ fn agrees_with_independent_scipy() {
             "sigma8" => sigma8_from_amplitude(&c, p(5), p(6), p(2), p(4)),
             "amplitude" => amplitude_from_sigma8(&c, p(5), p(6), p(2), p(4)),
             other => panic!("unknown row {other}"),
-        }.unwrap();
+        }
+        .unwrap();
         assert!((got - p(8)).abs() <= 1e-8 * p(8).abs(), "{line}: {got}");
         count += 1;
     }

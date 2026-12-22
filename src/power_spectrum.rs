@@ -7,7 +7,8 @@
 //! `sigma8` is the root mean square of the linear density contrast in a top-hat sphere of
 //! radius 8 Mpc/h at `z = 0`: `sigma^2 = 1/(2 pi^2) * integral k^2 P(k) W(8 k)^2 dk` with
 //! `W(x) = 3 (sin x - x cos x) / x^3`, with `k` in h/Mpc. The integral runs over `ln k` from
-//! `1e-5` to `30` h/Mpc; the rest of the integral is below `1e-8` of the whole.
+//! `1e-5` to `30` h/Mpc. Reference tolerances are tested near `n_s = 1`; omitted
+//! tails are not bounded for arbitrary spectral indices or extreme densities.
 //!
 //! Units: `k` in h/Mpc, `P` in (Mpc/h)^3, `amplitude` in `(Mpc/h)^(3 + n_s)` (the factor `A`),
 //! `omega_b` is dimensionless, `t_cmb` in K, the Hubble constant and the matter density of

@@ -11,8 +11,9 @@ import scipy
 from scipy.integrate import quad
 
 
-def transfer(k, om, ob, h, temp, smooth=False):
+def transfer(k: float, params: tuple[float, float, float, float], *, smooth: bool = False) -> float:
     """Evaluate EH98 in float64 with density fractions and k in h/Mpc."""
+    om, ob, h, temp = params
     wm, wb, fb, theta = om * h * h, ob * h * h, ob / om, temp / 2.7
     if smooth:
         sound = 44.5 * math.log(9.83 / wm) / math.sqrt(1 + 10 * wb**0.75)
@@ -40,7 +41,7 @@ def transfer(k, om, ob, h, temp, smooth=False):
     beta = 0.5 + fb + (3 - 2 * fb) * math.sqrt((17.2 * wm)**2 + 1)
     q, ks = k * h / (13.41 * keq), k * h * sound
 
-    def pressureless(alpha, shift):
+    def pressureless(alpha: float, shift: float) -> float:
         log_term = math.log(math.e + 1.8 * shift * q)
         return log_term / (log_term + (14.2 / alpha + 386 / (1 + 69.9 * q**1.08)) * q**2)
 
@@ -52,44 +53,45 @@ def transfer(k, om, ob, h, temp, smooth=False):
     return fb * baryon * math.sin(phase) / phase + (1 - fb) * cold
 
 
-def variance(om, ob, h, temp, ns):
+def variance(om: float, ob: float, h: float, temp: float, ns: float) -> float:
     """Integrate in k with scipy, independently of the logarithmic route O."""
-    def integrand(k):
+    def integrand(k: float) -> float:
         x = 8 * k
         window = 3 * (math.sin(x) - x * math.cos(x)) / x**3
-        return k**(ns + 2) * transfer(k, om, ob, h, temp)**2 * window**2
+        return k**(ns + 2) * transfer(k, (om, ob, h, temp))**2 * window**2
     return quad(integrand, 1e-5, 30, epsabs=1e-16, epsrel=1e-10, limit=1000)[0] / (2 * math.pi**2)
 
 
-def growth(om, z):
+def growth(om: float, z: float) -> float:
     """Integrate the flat Lambda growth solution with scipy in scale factor."""
-    def unnormalized(a):
+    def unnormalized(a: float) -> float:
         integral = quad(lambda x: (x / (om + (1 - om) * x**3))**1.5,
                         0, a, epsabs=1e-13, epsrel=1e-12)[0]
         return math.sqrt(om / a**3 + 1 - om) * integral
     return unnormalized(1 / (1 + z)) / unnormalized(1)
 
 
-def main():
+def main() -> None:
     """Write X values for every existing O input without modifying the O tables."""
     folder = Path(__file__).resolve().parents[2] / "tests" / "data"
     rows = [f"# gen_eh98_float.py 1.0; {sys.argv[2]}; scipy {scipy.__version__}; float64",
             "function\tomega_m\tomega_b\th\tt_cmb\tns\targ1\targ2\tx"]
     for line in (folder / "transfer_eh98.tsv").read_text().splitlines()[2:]:
-        name, om, ob, h, temp, k, _, _ = line.split('\t')
-        result = transfer(*map(float, [k, om, ob, h, temp]), smooth=name.endswith('nowiggle'))
-        rows.append('\t'.join([name, om, ob, h, temp, '0', k, '0', repr(result)]))
+        name, om, ob, h, temp, k, _, _ = line.split("\t")
+        params = (float(om), float(ob), float(h), float(temp))
+        result = transfer(float(k), params, smooth=name.endswith("nowiggle"))
+        rows.append("\t".join([name, om, ob, h, temp, "0", k, "0", repr(result)]))
     for line in (folder / "power_spectrum.tsv").read_text().splitlines()[2:]:
-        name, om, ob, h, temp, ns, arg1, arg2, _, _ = line.split('\t')
+        name, om, ob, h, temp, ns, arg1, arg2, _, _ = line.split("\t")
         m, b, hub, t, n, a, z = map(float, [om, ob, h, temp, ns, arg1, arg2])
-        if name == 'power':
-            result = 25000 * a**n * transfer(a, m, b, hub, t)**2 * growth(m, z)**2
+        if name == "power":
+            result = 25000 * a**n * transfer(a, (m, b, hub, t))**2 * growth(m, z)**2
         else:
             unit = variance(m, b, hub, t, n)
-            result = math.sqrt(a * unit) if name == 'sigma8' else a * a / unit
-        rows.append('\t'.join([name, om, ob, h, temp, ns, arg1, arg2, repr(result)]))
-    (folder / 'eh98_float.tsv').write_text('\n'.join(rows) + '\n')
+            result = math.sqrt(a * unit) if name == "sigma8" else a * a / unit
+        rows.append("\t".join([name, om, ob, h, temp, ns, arg1, arg2, repr(result)]))
+    (folder / "eh98_float.tsv").write_text("\n".join(rows) + "\n")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

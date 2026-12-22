@@ -11,9 +11,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import mpmath
-
 import gen_transfer_eh98 as eh
+import mpmath
 
 HERE = Path(__file__).resolve().parent
 

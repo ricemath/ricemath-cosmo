@@ -1893,7 +1893,7 @@ The crate is written new from the mathematical definitions: the Friedmann equati
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-cosmo/blob/main/PROVENANCE.md) holds the table of each source with its "Read" column. The value `none` in that column means that no source text was read.
 
-Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+Rust expansion functions use public module paths; see [the power-spectrum API](docs/expansion/x10-structure-functions-power-sp.md#rust-power-spectrum-api-2026-12-22).
 
 ## Release notes
 
