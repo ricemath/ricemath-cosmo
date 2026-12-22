@@ -21,7 +21,7 @@ MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no fu
 
 | Function | Result | Reason |
 |---|---|---|
-| matter power spectrum `P(k)` | left out | Needs a transfer function (a published fit such as Eisenstein and Hu, or BBKS). The formula must come from a paper that was read. `PROVENANCE.md` has no such source, and AGENTS.md section 4 forbids a locator that was not read. The formulas of these fits are long and may not be written from memory. |
+| matter power spectrum `P(k)` | left out | Outside this task: a transfer-function implementation, normalization convention, cited spec and independent validation need a separate task. The EH98 paper is now available, but no transfer function is implemented here. |
 | `sigma8` (rms mass variance in 8 Mpc/h spheres) | left out | Depends on `P(k)` (an integral of `P(k)` with a top-hat window) and on its normalisation. Left out for the same reason. |
 | recombination redshift `z_*` (and drag redshift) | implemented in Rust | HS96 Appendix E equation (E–1) and EH98 equation (4), read directly from the supplied papers; see signatures below. |
 
@@ -30,7 +30,7 @@ MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no fu
 - AGENTS.md section 2.2 forbids a row to change `tests/fixtures/`, `src/generated/`, `tools/` or `tests/common/`. Independent reference values (route O, mpmath) need the generator in `tools/oracle`. A row for these functions cannot make its fixtures.
 - AGENTS.md section 3.1 forbids a row to edit `src/lib.rs`, so a new module cannot be exported. The task scope also lists no `tests/` or `spec/` path.
 
-## What an owner needs to give for a later row
+## Historical requirements before the recombination source input
 
 1. A row in `PROVENANCE.md` for each paper to read (transfer function fit; recombination fit), after a licence check.
 2. A generator row in `tools/oracle` that makes the fixtures for `P(k)`, `sigma8` and `z_*` with mpmath.
