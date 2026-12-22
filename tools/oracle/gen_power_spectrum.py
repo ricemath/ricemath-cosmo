@@ -15,7 +15,7 @@ import mpmath
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import gen_transfer_eh98 as eh  # noqa: E402
+import gen_transfer_eh98 as eh
 
 mp = mpmath.mp
 mp.dps = 30
@@ -48,6 +48,7 @@ def variance(om: str, ob: str, h: str, tc: str, ns: str) -> mpmath.mpf:
 
 
 def main() -> None:
+    """Write the independently evaluated reference rows."""
     date = sys.argv[2]
     head = (f"# gen_power_spectrum.py 1.0; {date}; Python {sys.version.split()[0]}; "
             f"mpmath {mpmath.__version__}; O: flat Lambda; P = A k^ns T^2 D^2, sigma8^2 = "
@@ -61,8 +62,10 @@ def main() -> None:
         pr = eh.common(om, ob, h, tc)
         for k, z in [("0.01", "0"), ("0.1", "0"), ("0.1", "1"), ("1", "2.5")]:
             t = eh.transfer(pr, k)
-            val = mp.mpf("2.5e4") * mp.mpf(k) ** mp.mpf(ns) * t * t * growth(mp.mpf(om), mp.mpf(z)) ** 2
-            rows.append(f"power\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{k}\t{z}\t{mpmath.nstr(val, 20)}\t1e-10")
+            d = growth(mp.mpf(om), mp.mpf(z))
+            val = mp.mpf("2.5e4") * mp.mpf(k) ** mp.mpf(ns) * t * t * d ** 2
+            rows.append(f"power\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{k}\t{z}\t"
+                        f"{mpmath.nstr(val, 20)}\t1e-10")
         mp.dps = 30
         v = variance(om, ob, h, tc, ns)
         for a in ("2.5e4", "1e5"):
@@ -70,7 +73,8 @@ def main() -> None:
             rows.append(f"sigma8\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{a}\t0\t{mpmath.nstr(s, 20)}\t1e-8")
         for s8 in ("0.8", "0.9"):
             amp = mp.mpf(s8) ** 2 / v
-            rows.append(f"amplitude\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{s8}\t0\t{mpmath.nstr(amp, 20)}\t1e-8")
+            rows.append(f"amplitude\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{s8}\t0\t"
+                        f"{mpmath.nstr(amp, 20)}\t1e-8")
     (HERE.parent.parent / "tests" / "data" / "power_spectrum.tsv").write_text(
         head + "\n".join(rows) + "\n", encoding="utf-8")
 

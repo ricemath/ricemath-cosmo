@@ -55,15 +55,16 @@ def common(om: str, ob: str, h: str, tcmb: str) -> dict:
     ab = mpf("2.07") * keq * s * (1 + rd) ** mpf("-0.75") * g
     bnode = mpf("8.41") * wm ** mpf("0.435")
     bbar = mpf("0.5") + fb + (3 - 2 * fb) * mpmath.sqrt((mpf("17.2") * wm) ** 2 + 1)
-    return dict(om=om, ob=ob, h=h, th=th, wm=wm, wb=wb, fb=fb, keq=keq, s=s, ksilk=ksilk,
-                ac=ac, bc=bc, ab=ab, bnode=bnode, bbar=bbar)
+    return {"om": om, "ob": ob, "h": h, "th": th, "wm": wm, "wb": wb, "fb": fb,
+            "keq": keq, "s": s, "ksilk": ksilk, "ac": ac, "bc": bc, "ab": ab,
+            "bnode": bnode, "bbar": bbar}
 
 
 def t0(q: mpmath.mpf, alpha: mpmath.mpf, beta: mpmath.mpf) -> mpmath.mpf:
     """Equations 19 and 20."""
-    l = mpmath.log(mpmath.e + mpf("1.8") * beta * q)
+    log_term = mpmath.log(mpmath.e + mpf("1.8") * beta * q)
     cc = mpf("14.2") / alpha + 386 / (1 + mpf("69.9") * q ** mpf("1.08"))
-    return l / (l + cc * q * q)
+    return log_term / (log_term + cc * q * q)
 
 
 def transfer(p: dict, kh: str) -> mpmath.mpf:
@@ -100,6 +101,7 @@ KS = ["1e-6", "1e-4", "0.001", "0.01", "0.03", "0.1", "0.3", "1", "3", "10"]
 
 
 def main() -> None:
+    """Write both transfer-function reference grids."""
     date = sys.argv[2]
     head = (f"# gen_transfer_eh98.py 1.0; {date}; Python {sys.version.split()[0]}; "
             f"mpmath {mpmath.__version__}; O: astro-ph/9709112 eqs 2-24 and 26-31 again in mpmath, "

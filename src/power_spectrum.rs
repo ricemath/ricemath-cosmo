@@ -108,7 +108,7 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
         n_s.to_f64(),
     );
     let f = |u: f64| {
-        let k = u.exp();
+        let k = Float::exp(u);
         let x = k * RADIUS;
         let w = if x < 0.5 {
             // Series of the window: the closed form loses digits for small x.
@@ -119,13 +119,13 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
                         - y * (1.0 / 15120.0
                             - y * (1.0 / 1_330_560.0 - y * (1.0 / 172_972_800.0)))))
         } else {
-            3.0 * (x.sin() - x * x.cos()) / (x * x * x)
+            3.0 * (Float::sin(x) - x * Float::cos(x)) / (x * x * x)
         };
         let t = transfer_eh98(k, om, ob, h, tc).unwrap_or(f64::NAN);
-        k.powf(ns + 3.0) * t * t * w * w
+        Float::powf(k, ns + 3.0) * t * t * w * w
     };
     // The window oscillates for large k: 512 equal pieces in ln k keep each call in its limits.
-    let (lo, hi) = (K_MIN.ln(), K_MAX.ln());
+    let (lo, hi) = (Float::ln(K_MIN), Float::ln(K_MAX));
     let step = (hi - lo) / f64::from(PIECES);
     let mut sum = 0.0_f64;
     let mut a = lo;
