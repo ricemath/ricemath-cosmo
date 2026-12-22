@@ -44,7 +44,7 @@ Adjustments to the recommended scope (2026-11-30):
    astropy values when a session with that package makes them.
 6. The redshift from a time (lookback time, age) is a row of its own after the time row and the solver row.
 
-Later, not in 0.1: massive neutrinos, the
+Later, not in 0.1: massive neutrinos, the growth factor and structure functions, the
 sound horizon, named parameter sets of published surveys (their terms and values need a source that was
 read), a redshift below 0 (future times), unit types, the Python package (its own repository), calculator
 pages, other languages, a comparison with astropy values, the platform matrix of the owner
