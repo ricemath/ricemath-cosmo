@@ -1,10 +1,10 @@
 # ricemath-cosmo for Fortran
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md <<cut 1485 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-cosmo/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-cosmo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cosmo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cosmo/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-`ricemath_cosmo` is a Fortran module that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Th <<cut 86 chars by kit>>
+`ricemath_cosmo` is a Fortran module that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. The module calls the same C library as the other languages, so the results are the same.
 
 ## Install
 
@@ -297,5 +297,196 @@ Each function takes `params` first, then the inputs below, then the optional `st
 
 ### comoving_distance_between
 
-**In plain words:** Tells you how far apart two objects are along the line of sight, when you know both reds
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 9773 bytes)
+**In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z1` and `z2`: two redshifts, no unit. Both finite and at least 0. `z2` must be at least `z1`.
+
+**Result:** The comoving distance between the two redshifts in Mpc.
+
+**It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### angular_diameter_distance_between
+
+**In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z1` and `z2`: two redshifts, no unit. Both finite and at least 0. `z2` must be at least `z1`.
+
+**Result:** The angular diameter distance in Mpc.
+
+**It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### distance_modulus
+
+**In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The distance modulus in magnitudes.
+
+**It fails when:** `z` is not finite or is below 0. Or the luminosity distance is 0, which happens at `z` = 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### proper_kpc_per_arcmin
+
+**In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A length in kpc for each arcminute, at the time of emission.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### comoving_kpc_per_arcmin
+
+**In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A length in comoving kpc for each arcminute.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### comoving_volume
+
+**In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The comoving volume in Mpc^3.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### differential_comoving_volume
+
+**In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area).
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### hubble_time
+
+**In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+
+**Result:** The Hubble time in Gyr (one Gyr is one billion years).
+
+**It fails when:** It does not fail. The model is checked when you make it.
+
+### lookback_time
+
+**In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The lookback time in Gyr.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### age
+
+**In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The age in Gyr.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+### redshift_at_comoving_distance
+
+**In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `value`: the comoving distance in Mpc. Finite and at least 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+### redshift_at_luminosity_distance
+
+**In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `value`: the luminosity distance in Mpc. Finite and at least 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+### redshift_at_distance_modulus
+
+**In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `value`: the distance modulus in magnitudes. Finite.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite, or the distance it gives is not a finite number, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+### redshift_at_lookback_time
+
+**In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `value`: the lookback time in Gyr. Finite and at least 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+### redshift_at_age
+
+**In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
+
+**Inputs:**
+- `params`: the universe model, a `cosmo_params` value.
+- `value`: the age in Gyr. Finite and above 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+## Release notes
+
+### 0.1.1
+
+First Fortran module, with all the functions of the C library.
+
+## Source
+
+[The source folder](https://github.com/ricemath/ricemath-cosmo/tree/main/fortran)
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

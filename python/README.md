@@ -1,8 +1,8 @@
 # pyrmathcosmo
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md <<cut 1485 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-cosmo/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-cosmo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cosmo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cosmo/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
 
-`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronome <<cut 339 chars by kit>>
+`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronomers use it to plan sky surveys and to read their measurements. Students use it to learn how the universe grows. For example, a galaxy has a redshift of 1. The library tells you that its luminosity distance is about 6600 Mpc for a flat model with a Hubble constant of 70 and a matter share of 0.3. The answers are the same on every computer.
 
 `pyrmathcosmo` is the Python package of this library. It calls the Rust crate [ricemath-cosmo](https://crates.io/crates/ricemath-cosmo), so you do not need to know Rust.
 
@@ -25,7 +25,7 @@ A wheel has no runtime dependency. Then import the package:
 import pyrmathcosmo as pc
 ```
 
-Read the [install guide](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/r <<cut 200 chars by kit>>
+Read the [install guide](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-notes.md). The [Python document](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python.md) has the details of how the package loads its library.
 
 ## Quick start
 
@@ -68,7 +68,7 @@ invalid_input: z: must be finite and at least 0
 
 ## Functions
 
-Each function takes a `Cosmology` as its first input. Each function also has an `_f32` form (for example `age_f32`) that calculates in single precision. `z`, `z1` and `z2` are redshifts. Mpc is a megaparsec, and Gyr is one billion years. Ea <<cut 42 chars by kit>>
+Each function takes a `Cosmology` as its first input. Each function also has an `_f32` form (for example `age_f32`) that calculates in single precision. `z`, `z1` and `z2` are redshifts. Mpc is a megaparsec, and Gyr is one billion years. Each name in the index links to its section.
 
 | Function | What it does |
 | --- | --- |
@@ -107,7 +107,7 @@ Each function takes a `Cosmology` as its first input. Each function also has an 
 | [`redshift_at_lookback_time`](#redshift_at_lookback_time) | Tells you the redshift of an object, when you know how long ago its light left. |
 | [`redshift_at_age`](#redshift_at_age) | Tells you the redshift at which the universe had a given age. |
 
-Every function needs a model of the universe, so the model functions come first. The dark energy is `Lambda()` (a constant), `ConstantW(w)` or `W0Wa(w0, wa)`. The radiation of the model comes from `t_cmb0` (K) and `n_eff` (a count). Use 2.7 <<cut 30 chars by kit>>
+Every function needs a model of the universe, so the model functions come first. The dark energy is `Lambda()` (a constant), `ConstantW(w)` or `W0Wa(w0, wa)`. The radiation of the model comes from `t_cmb0` (K) and `n_eff` (a count). Use 2.725 and 3.046 for our universe.
 
 ### `Cosmology.flat`
 
@@ -194,7 +194,7 @@ curvature share: 0.099908
 | --- | --- | --- | --- | --- |
 | `model` | `Cosmology` | none | The universe model. | A model that was checked when you made it. |
 
-- **Result:** A `ModelValues` object with these fields: `h0` (km/s/Mpc, the expansion rate today), `om0` (matter share), `ode0` (dark energy share), `ogamma0` (photon share), `onu0` (neutrino share), `or0` (radiation share, the sum of the p <<cut 135 chars by kit>>
+- **Result:** A `ModelValues` object with these fields: `h0` (km/s/Mpc, the expansion rate today), `om0` (matter share), `ode0` (dark energy share), `ogamma0` (photon share), `onu0` (neutrino share), `or0` (radiation share, the sum of the photon and neutrino shares), `ok0` (curvature share) and `flat` (`True` for a flat model). All shares have no unit and are values today.
 - **Errors:** None. The model is checked when you make it.
 - **Example:**
 
@@ -203,5 +203,1111 @@ import pyrmathcosmo as pc
 
 model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
 values = pc.model_values(model)
-pr
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 49963 bytes)
+print(f"ode0: {values.ode0:.6f}")
+print(f"or0: {values.or0:.8f}")
+```
+
+Output:
+
+```text
+ode0: 0.689908
+or0: 0.00009176
+```
+
+- **Method:** It reads the checked values of the model. The dark energy share of a flat model is one minus the other shares.
+
+### `e_function`
+
+- **In plain words:** Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
+- **Call:** `e_function(model: Cosmology, z: float) -> float`; the single precision form is `e_function_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A number with no unit. It is 1 at redshift 0 and grows with `z`.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.e_function(model, 1.0)
+print(f"e_function at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+e_function at z 1: 1.780836
+```
+
+- **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
+
+### `inv_e_function`
+
+- **In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
+- **Call:** `inv_e_function(model: Cosmology, z: float) -> float`; the single precision form is `inv_e_function_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A number with no unit. It is 1 at redshift 0 and falls with `z`.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.inv_e_function(model, 1.0)
+print(f"inv_e_function at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+inv_e_function at z 1: 0.561534
+```
+
+- **Method:** It computes one divided by `e_function`.
+
+### `hubble_parameter`
+
+- **In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
+- **Call:** `hubble_parameter(model: Cosmology, z: float) -> float`; the single precision form is `hubble_parameter_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The Hubble parameter in km/s/Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.hubble_parameter(model, 1.0)
+print(f"hubble_parameter at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+hubble_parameter at z 1: 120.206420
+```
+
+- **Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+### `omega_matter`
+
+- **In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
+- **Call:** `omega_matter(model: Cosmology, z: float) -> float`; the single precision form is `omega_matter_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A fraction with no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The total density is not above 0 at this `z`. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.omega_matter(model, 1.0)
+print(f"omega_matter at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+omega_matter at z 1: 0.781995
+```
+
+- **Method:** It scales the matter density of today to this redshift and divides by the total.
+
+### `omega_dark_energy`
+
+- **In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
+- **Call:** `omega_dark_energy(model: Cosmology, z: float) -> float`; the single precision form is `omega_dark_energy_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A fraction with no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The total density is not above 0 at this `z`. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.omega_dark_energy(model, 1.0)
+print(f"omega_dark_energy at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+omega_dark_energy at z 1: 0.217542
+```
+
+- **Method:** It scales the dark energy density to this redshift and divides by the total.
+
+### `omega_photon`
+
+- **In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
+- **Call:** `omega_photon(model: Cosmology, z: float) -> float`; the single precision form is `omega_photon_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A fraction with no unit. It is 0 for a model with no radiation.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The total density is not above 0 at this `z`. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.omega_photon(model, 1.0)
+print(f"omega_photon at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+omega_photon at z 1: 0.000274
+```
+
+- **Method:** It scales the photon density to this redshift and divides by the total.
+
+### `omega_neutrino`
+
+- **In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
+- **Call:** `omega_neutrino(model: Cosmology, z: float) -> float`; the single precision form is `omega_neutrino_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A fraction with no unit. It is 0 for a model with no radiation.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The total density is not above 0 at this `z`. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.omega_neutrino(model, 1.0)
+print(f"omega_neutrino at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+omega_neutrino at z 1: 0.000189
+```
+
+- **Method:** It scales the neutrino density to this redshift and divides by the total.
+
+### `omega_curvature`
+
+- **In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
+- **Call:** `omega_curvature(model: Cosmology, z: float) -> float`; the single precision form is `omega_curvature_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A fraction with no unit. It is above 0 for an open model and below 0 for a closed model.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The total density is not above 0 at this `z`. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.omega_curvature(model, 1.0)
+print(f"omega_curvature at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+omega_curvature at z 1: 0.000000
+```
+
+- **Method:** It scales the curvature term to this redshift and divides by the total.
+
+### `critical_density`
+
+- **In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
+- **Call:** `critical_density(model: Cosmology, z: float) -> float`; the single precision form is `critical_density_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The critical density in kg/m^3.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.critical_density(model, 1.0)
+print(f"critical_density at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+critical_density at z 1: 0.000000
+```
+
+- **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+### `dark_energy_density_scale`
+
+- **In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
+- **Call:** `dark_energy_density_scale(model: Cosmology, z: float) -> float`; the single precision form is `dark_energy_density_scale_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A number with no unit. It is 1 at redshift 0, and always 1 for a cosmological constant.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.dark_energy_density_scale(model, 1.0)
+print(f"dark_energy_density_scale at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+dark_energy_density_scale at z 1: 1.000000
+```
+
+- **Method:** It uses the closed formula of the dark energy model of `c`.
+
+### `dark_energy_w`
+
+- **In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
+- **Call:** `dark_energy_w(model: Cosmology, z: float) -> float`; the single precision form is `dark_energy_w_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The value of `w`, with no unit. It is -1 for a cosmological constant.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.dark_energy_w(model, 1.0)
+print(f"dark_energy_w at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+dark_energy_w at z 1: -1.000000
+```
+
+- **Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+### `hubble_distance`
+
+- **In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
+- **Call:** `hubble_distance(model: Cosmology) -> float`; the single precision form is `hubble_distance_f32(model: Cosmology) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+
+- **Result:** `float`. The Hubble distance in Mpc.
+- **Errors:**
+- None. A model error occurs when you make the model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.hubble_distance(model)
+print(f"hubble_distance: {result:.6f}")
+```
+
+Output:
+
+```text
+hubble_distance: 4441.369748
+```
+
+- **Method:** It divides the speed of light by the Hubble constant.
+
+### `comoving_distance`
+
+- **In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
+- **Call:** `comoving_distance(model: Cosmology, z: float) -> float`; the single precision form is `comoving_distance_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The comoving distance in Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.comoving_distance(model, 1.0)
+print(f"comoving_distance at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+comoving_distance at z 1: 3405.769255
+```
+
+- **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
+
+### `transverse_comoving_distance`
+
+- **In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
+- **Call:** `transverse_comoving_distance(model: Cosmology, z: float) -> float`; the single precision form is `transverse_comoving_distance_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The transverse comoving distance in Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.transverse_comoving_distance(model, 1.0)
+print(f"transverse_comoving_distance at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+transverse_comoving_distance at z 1: 3405.769255
+```
+
+- **Method:** It takes the comoving distance and bends it by the curvature of the model.
+
+### `luminosity_distance`
+
+- **In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
+- **Call:** `luminosity_distance(model: Cosmology, z: float) -> float`; the single precision form is `luminosity_distance_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The luminosity distance in Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.luminosity_distance(model, 1.0)
+print(f"luminosity_distance at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+luminosity_distance at z 1: 6811.538511
+```
+
+- **Method:** It multiplies the transverse comoving distance by one plus `z`.
+
+### `angular_diameter_distance`
+
+- **In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
+- **Call:** `angular_diameter_distance(model: Cosmology, z: float) -> float`; the single precision form is `angular_diameter_distance_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The angular diameter distance in Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.angular_diameter_distance(model, 1.0)
+print(f"angular_diameter_distance at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+angular_diameter_distance at z 1: 1702.884628
+```
+
+- **Method:** It divides the transverse comoving distance by one plus `z`.
+
+### `comoving_distance_between`
+
+- **In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+- **Call:** `comoving_distance_between(model: Cosmology, z1: float, z2: float) -> float`; the single precision form is `comoving_distance_between_f32(model: Cosmology, z1: float, z2: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z1` | `float` | none | The first redshift. | Finite and at least 0. |
+| `z2` | `float` | none | The second redshift. | Finite, at least 0 and at least `z1`. |
+
+- **Result:** `float`. The comoving distance between the two redshifts in Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.comoving_distance_between(model, 0.5, 1.0)
+print(f"comoving_distance_between: {result:.6f}")
+```
+
+Output:
+
+```text
+comoving_distance_between: 1454.033297
+```
+
+- **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
+
+### `angular_diameter_distance_between`
+
+- **In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
+- **Call:** `angular_diameter_distance_between(model: Cosmology, z1: float, z2: float) -> float`; the single precision form is `angular_diameter_distance_between_f32(model: Cosmology, z1: float, z2: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z1` | `float` | none | The first redshift. | Finite and at least 0. |
+| `z2` | `float` | none | The second redshift. | Finite, at least 0 and at least `z1`. |
+
+- **Result:** `float`. The angular diameter distance in Mpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.angular_diameter_distance_between(model, 0.5, 1.0)
+print(f"angular_diameter_distance_between: {result:.6f}")
+```
+
+Output:
+
+```text
+angular_diameter_distance_between: 727.016649
+```
+
+- **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
+
+### `distance_modulus`
+
+- **In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+- **Call:** `distance_modulus(model: Cosmology, z: float) -> float`; the single precision form is `distance_modulus_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The distance modulus in magnitudes.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The luminosity distance is 0, which happens at `z` = 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.distance_modulus(model, 1.0)
+print(f"distance_modulus at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+distance_modulus at z 1: 44.166226
+```
+
+- **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
+
+### `proper_kpc_per_arcmin`
+
+- **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+- **Call:** `proper_kpc_per_arcmin(model: Cosmology, z: float) -> float`; the single precision form is `proper_kpc_per_arcmin_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A length in kpc for each arcminute, at the time of emission.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.proper_kpc_per_arcmin(model, 1.0)
+print(f"proper_kpc_per_arcmin at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+proper_kpc_per_arcmin at z 1: 495.349059
+```
+
+- **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
+
+### `comoving_kpc_per_arcmin`
+
+- **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+- **Call:** `comoving_kpc_per_arcmin(model: Cosmology, z: float) -> float`; the single precision form is `comoving_kpc_per_arcmin_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. A length in comoving kpc for each arcminute.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.comoving_kpc_per_arcmin(model, 1.0)
+print(f"comoving_kpc_per_arcmin at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+comoving_kpc_per_arcmin at z 1: 990.698118
+```
+
+- **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+### `comoving_volume`
+
+- **In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
+- **Call:** `comoving_volume(model: Cosmology, z: float) -> float`; the single precision form is `comoving_volume_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The comoving volume in Mpc^3.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.comoving_volume(model, 1.0)
+print(f"comoving_volume at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+comoving_volume at z 1: 165475716919.473938
+```
+
+- **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
+
+### `differential_comoving_volume`
+
+- **In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+- **Call:** `differential_comoving_volume(model: Cosmology, z: float) -> float`; the single precision form is `differential_comoving_volume_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area).
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.differential_comoving_volume(model, 1.0)
+print(f"differential_comoving_volume at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+differential_comoving_volume at z 1: 28928337825.637608
+```
+
+- **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
+
+### `hubble_time`
+
+- **In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
+- **Call:** `hubble_time(model: Cosmology) -> float`; the single precision form is `hubble_time_f32(model: Cosmology) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+
+- **Result:** `float`. The Hubble time in Gyr (one Gyr is one billion years).
+- **Errors:**
+- None. A model error occurs when you make the model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.hubble_time(model)
+print(f"hubble_time: {result:.6f}")
+```
+
+Output:
+
+```text
+hubble_time: 14.485811
+```
+
+- **Method:** It divides a fixed constant by the Hubble constant.
+
+### `lookback_time`
+
+- **In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+- **Call:** `lookback_time(model: Cosmology, z: float) -> float`; the single precision form is `lookback_time_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The lookback time in Gyr.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.lookback_time(model, 1.0)
+print(f"lookback_time at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+lookback_time at z 1: 7.958689
+```
+
+- **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
+
+### `age`
+
+- **In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+- **Call:** `age(model: Cosmology, z: float) -> float`; the single precision form is `age_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The redshift. | Finite and at least 0. |
+
+- **Result:** `float`. The age in Gyr.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Use another input or another model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.age(model, 1.0)
+print(f"age at z 1: {result:.6f}")
+```
+
+Output:
+
+```text
+age at z 1: 5.873639
+```
+
+- **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+### `redshift_at_comoving_distance`
+
+- **In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
+- **Call:** `redshift_at_comoving_distance(model: Cosmology, value: float) -> float`; the single precision form is `redshift_at_comoving_distance_f32(model: Cosmology, value: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `value` | `float` | Mpc | The comoving distance in Mpc. | Finite and at least 0. |
+
+- **Result:** `float`. The redshift, no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `value` is not finite or is below 0. Give `value` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The target is below the value at redshift 0, or above the value at the search limit. Use another input or another model.
+- `NoConvergenceError` (a `CosmoError` and an `Exception`): the search does not finish in 200 steps. Check that `value` is a plausible number for this model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.redshift_at_comoving_distance(model, 3000.0)
+print(f"redshift for 3000.0 Mpc: {result:.6f}")
+```
+
+Output:
+
+```text
+redshift for 3000.0 Mpc: 0.844666
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
+
+### `redshift_at_luminosity_distance`
+
+- **In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+- **Call:** `redshift_at_luminosity_distance(model: Cosmology, value: float) -> float`; the single precision form is `redshift_at_luminosity_distance_f32(model: Cosmology, value: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `value` | `float` | Mpc | The luminosity distance in Mpc. | Finite and at least 0. |
+
+- **Result:** `float`. The redshift, no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `value` is not finite or is below 0. Give `value` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The target is below the value at redshift 0, or above the value at the search limit. Use another input or another model.
+- `NoConvergenceError` (a `CosmoError` and an `Exception`): the search does not finish in 200 steps. Check that `value` is a plausible number for this model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.redshift_at_luminosity_distance(model, 6811.5)
+print(f"redshift for 6811.5 Mpc: {result:.6f}")
+```
+
+Output:
+
+```text
+redshift for 6811.5 Mpc: 0.999995
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+### `redshift_at_distance_modulus`
+
+- **In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
+- **Call:** `redshift_at_distance_modulus(model: Cosmology, value: float) -> float`; the single precision form is `redshift_at_distance_modulus_f32(model: Cosmology, value: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `value` | `float` | mag | The distance modulus in magnitudes. | Finite. |
+
+- **Result:** `float`. The redshift, no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `value` is not finite, or the distance it gives is not a finite number. Give `value` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The target is below the value at redshift 0, or above the value at the search limit. Use another input or another model.
+- `NoConvergenceError` (a `CosmoError` and an `Exception`): the search does not finish in 200 steps. Check that `value` is a plausible number for this model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.redshift_at_distance_modulus(model, 44.0)
+print(f"redshift for 44.0 mag: {result:.6f}")
+```
+
+Output:
+
+```text
+redshift for 44.0 mag: 0.939742
+```
+
+- **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
+
+### `redshift_at_lookback_time`
+
+- **In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+- **Call:** `redshift_at_lookback_time(model: Cosmology, value: float) -> float`; the single precision form is `redshift_at_lookback_time_f32(model: Cosmology, value: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `value` | `float` | Gyr | The lookback time in Gyr. | Finite and at least 0. |
+
+- **Result:** `float`. The redshift, no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `value` is not finite or is below 0. Give `value` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The target is below the value at redshift 0, or above the value at the search limit. Use another input or another model.
+- `NoConvergenceError` (a `CosmoError` and an `Exception`): the search does not finish in 200 steps. Check that `value` is a plausible number for this model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.redshift_at_lookback_time(model, 8.0)
+print(f"redshift for 8.0 Gyr: {result:.6f}")
+```
+
+Output:
+
+```text
+redshift for 8.0 Gyr: 1.010214
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
+
+### `redshift_at_age`
+
+- **In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
+- **Call:** `redshift_at_age(model: Cosmology, value: float) -> float`; the single precision form is `redshift_at_age_f32(model: Cosmology, value: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `value` | `float` | Gyr | The age in Gyr. | Finite and above 0. |
+
+- **Result:** `float`. The redshift, no unit.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `value` is not finite or is not above 0. Give `value` in its limits; `error.name` names the input.
+- `NoValueError` (a `CosmoError` and an `Exception`): The target is below the value at redshift 0, or above the value at the search limit. Use another input or another model.
+- `NoConvergenceError` (a `CosmoError` and an `Exception`): the search does not finish in 200 steps. Check that `value` is a plausible number for this model.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.redshift_at_age(model, 5.0)
+print(f"redshift for 5.0 Gyr: {result:.6f}")
+```
+
+Output:
+
+```text
+redshift for 5.0 Gyr: 1.243731
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+## Errors
+
+`CosmoError` is the base class of the calculation errors. It is a subclass of `Exception`. It has three subclasses:
+
+- `InvalidInputError` (status 1): an input is not valid. Correct the input that `name` gives.
+- `NoValueError` (status 2): the inputs are valid, but there is no result.
+- `NoConvergenceError` (status 3): an iteration reached its limit.
+
+Each error has the fields `status`, `status_name`, `name` and `reason`. `name` is the model field or the function input that failed. A `dark_energy` input of an incorrect type causes `TypeError`. `LibraryNotFoundError` (an `OSError`) occurs only in a source checkout that cannot load the C library.
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+try:
+    pc.redshift_at_age(model, 100.0)
+except pc.NoValueError as error:
+    print(error.status, error.status_name, repr(error.name), error.reason)
+try:
+    pc.redshift_at_age(model, 0.0)
+except pc.CosmoError as error:
+    print(error.status, error.status_name, repr(error.name), error.reason)
+```
+
+Output:
+
+```text
+2 no_value '' target is below the value at zero
+1 invalid_input 'value' must be finite and greater than 0
+```
+
+Catch `CosmoError` to catch all three kinds.
+
+## Number types
+
+You can give a Python `int` or `float` as a number. Other real numbers, for example `Fraction`, are also accepted. A string causes `TypeError`. The functions calculate in double precision (f64) and return a `float`. The `_f32` functions calculate in single precision. They also return a Python `float`.
+
+## Accuracy
+
+The test suite compared the results with reference values. The reference values come from mpmath at 60 digits, with cross-checks that include SciPy and NumPy. It checks 62 entries: 31 functions in f64 and 31 in f32. It replays 8,687 rows in f64 and 8,677 rows in f32, with 282 rows for each type that must give an error.
+
+The report gives the largest error as a multiple of the smallest step of the number type, scaled by the size of the test values. The largest error in f64 is 51.04 steps, for `differential_comoving_volume`. The largest error in f32 is 23.27 steps, for `comoving_volume`. These numbers are test measurements, not accuracy guarantees for the full domain.
+
+Read the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
+
+## Release notes
+
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+### 0.1.1 (2026-12-11)
+
+- First release of `pyrmathcosmo` on PyPI.
+- It has all 31 functions, each with an `_f32` form, the `Cosmology` model and the error classes.
+- It uses a compiled module that works with Python 3.11 and later.
+
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-cosmo/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

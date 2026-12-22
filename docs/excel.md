@@ -1,10 +1,10 @@
 # COSMO, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md <<cut 1485 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-cosmo/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-cosmo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cosmo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cosmo/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
 
-`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronome <<cut 339 chars by kit>>
+`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronomers use it to plan sky surveys and to read their measurements. Students use it to learn how the universe grows. For example, a galaxy has a redshift of 1. The library tells you that its luminosity distance is about 6600 Mpc for a flat model with a Hubble constant of 70 and a matter share of 0.3. The answers are the same on every computer.
 
-This page is for Excel. The functions have the prefix `COSMO.`. Type them in a cell, for example `=COSMO.AGE(A1:C1, 1)`. This page lists every function. The page for the [XLL add-in](https://github.com/ricemath/ricemath-cosmo/blob/main/docs <<cut 76 chars by kit>>
+This page is for Excel. The functions have the prefix `COSMO.`. Type them in a cell, for example `=COSMO.AGE(A1:C1, 1)`. This page lists every function. The page for the [XLL add-in](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel-xll.md) has the install steps and technical text of the native route.
 
 ## Install
 
@@ -15,7 +15,7 @@ Two add-ins give the same functions. Load only one of them.
 
 **Which one:** on Mac or Excel for the web, choose the Office add-in. On Windows desktop Excel with no web server, choose the XLL.
 
-Neither add-in is in a store or a registry. You build the Office add-in from a checkout of this repository. You need Node 22 or newer, the Rust toolchain, and an Excel that supports custom functions with a shared runtime. There is no import <<cut 75 chars by kit>>
+Neither add-in is in a store or a registry. You build the Office add-in from a checkout of this repository. You need Node 22 or newer, the Rust toolchain, and an Excel that supports custom functions with a shared runtime. There is no import line: after the add-in loads, every `COSMO.` function works in every cell.
 
 These are owner steps from the repository root, requiring Excel with custom functions and shared
 runtime support. The gate does not sideload or start a server.
@@ -52,7 +52,7 @@ runtime support. The gate does not sideload or start a server.
 
 ## Quick start
 
-Set the cells `A1:C1` to `70, 0.3, 0.7`. These are the Hubble constant in km/s/Mpc, the matter share and the dark energy share. Type a formula in another cell. The next block shows each formula and the value that Excel shows. The last two l <<cut 128 chars by kit>>
+Set the cells `A1:C1` to `70, 0.3, 0.7`. These are the Hubble constant in km/s/Mpc, the matter share and the dark energy share. Type a formula in another cell. The next block shows each formula and the value that Excel shows. The last two lines show errors with their hover messages. The last formula uses the smallest positive double, `5E-324`, to make a solver fail.
 
 <!-- expected output of excel/examples/example.ts -->
 ```text
@@ -149,5 +149,977 @@ Each function takes `c`, the model range, first. All results are numbers in doub
 | `COSMO.COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3. | `comoving_volume` |
 | `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `differential_comoving_volume` |
-| `COSMO.MO
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 55144 bytes)
+| `COSMO.MODEL` | c | One row: h0 (km/s/Mpc), om0, ode0, ogamma0, onu0, or0, ok0 (dimensionless), flat (TRUE/FALSE). | `Cosmology::flat` / `Cosmology::new`, getters |
+
+`GROWTH_FACTOR` and `GROWTH_RATE` require Lambda dark energy, no radiation and positive matter
+density. `SOUND_HORIZON` requires photons (`tCmb0 > 0`) and `0 <= ob0 <= om0`. `DISTANCE_MODULUS`
+has no finite value at `z=0`. Inverse functions search through `z=1e12`; a target must lie in the
+attainable range. Inverse luminosity distance and distance modulus use the rising branch; closed
+models whose luminosity distance does not rise up to the answer are outside their contract. `MODEL`
+returns `h0, om0, ode0, ogamma0, onu0, or0, ok0, flat`, with a Boolean in the final cell. Keep the
+spill cells empty.
+
+### `COSMO.MODEL`
+
+- **In plain words:** Checks a model and tells you its derived density shares. Use it to see what the library computes from your numbers.
+- **Call:** `=COSMO.MODEL(A1:C1)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+
+- **Result:** One row of 8 cells (a spill): `h0` (km/s/Mpc), `om0`, `ode0`, `ogamma0`, `onu0`, `or0`, `ok0` (no unit) and `flat` (TRUE or FALSE). Keep the cells to the right empty.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: A model field is outside its range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.MODEL(A1:C1) | 70, 0.3, 0.7, 0, 0, 0, 0, FALSE
+```
+
+- **Method:** It checks each input and derives the density shares.
+
+### `COSMO.E_FUNCTION`
+
+- **In plain words:** Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
+- **Call:** `=COSMO.E_FUNCTION(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A number with no unit. It is 1 at redshift 0 and grows with `z`.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.E_FUNCTION(A1:C1,1) | 1.76068168617
+```
+
+- **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
+
+### `COSMO.INV_E_FUNCTION`
+
+- **In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
+- **Call:** `=COSMO.INV_E_FUNCTION(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A number with no unit. It is 1 at redshift 0 and falls with `z`.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.INV_E_FUNCTION(A1:C1,1) | 0.567961834247
+```
+
+- **Method:** It computes one divided by `e_function`.
+
+### `COSMO.HUBBLE_PARAMETER`
+
+- **In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
+- **Call:** `=COSMO.HUBBLE_PARAMETER(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: km/s/Mpc. The Hubble parameter in km/s/Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HUBBLE_PARAMETER(A1:C1,1) | 123.247718032
+```
+
+- **Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+### `COSMO.COMOVING_DISTANCE`
+
+- **In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
+- **Call:** `=COSMO.COMOVING_DISTANCE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc. The comoving distance in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.COMOVING_DISTANCE(A1:C1,1) | 3303.82880589
+```
+
+- **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
+
+### `COSMO.LUMINOSITY_DISTANCE`
+
+- **In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
+- **Call:** `=COSMO.LUMINOSITY_DISTANCE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc. The luminosity distance in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.LUMINOSITY_DISTANCE(A1:C1,1) | 6607.65761177
+```
+
+- **Method:** It multiplies the transverse comoving distance by one plus `z`.
+
+### `COSMO.ANGULAR_DIAMETER_DISTANCE`
+
+- **In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
+- **Call:** `=COSMO.ANGULAR_DIAMETER_DISTANCE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc. The angular diameter distance in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.ANGULAR_DIAMETER_DISTANCE(A1:C1,1) | 1651.91440294
+```
+
+- **Method:** It divides the transverse comoving distance by one plus `z`.
+
+### `COSMO.OMEGA_MATTER`
+
+- **In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
+- **Call:** `=COSMO.OMEGA_MATTER(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A fraction with no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the total density is not above 0 at this `z`. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.OMEGA_MATTER(A1:C1,1) | 0.774193548387
+```
+
+- **Method:** It scales the matter density of today to this redshift and divides by the total.
+
+### `COSMO.OMEGA_DARK_ENERGY`
+
+- **In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
+- **Call:** `=COSMO.OMEGA_DARK_ENERGY(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A fraction with no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the total density is not above 0 at this `z`. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.OMEGA_DARK_ENERGY(A1:C1,1) | 0.225806451613
+```
+
+- **Method:** It scales the dark energy density to this redshift and divides by the total.
+
+### `COSMO.OMEGA_PHOTON`
+
+- **In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
+- **Call:** `=COSMO.OMEGA_PHOTON(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A fraction with no unit. It is 0 for a model with no radiation.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the total density is not above 0 at this `z`. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.OMEGA_PHOTON(A1:C1,1) | 0
+```
+
+- **Method:** It scales the photon density to this redshift and divides by the total.
+
+### `COSMO.OMEGA_NEUTRINO`
+
+- **In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
+- **Call:** `=COSMO.OMEGA_NEUTRINO(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A fraction with no unit. It is 0 for a model with no radiation.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the total density is not above 0 at this `z`. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.OMEGA_NEUTRINO(A1:C1,1) | 0
+```
+
+- **Method:** It scales the neutrino density to this redshift and divides by the total.
+
+### `COSMO.OMEGA_CURVATURE`
+
+- **In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
+- **Call:** `=COSMO.OMEGA_CURVATURE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A fraction with no unit. It is above 0 for an open model and below 0 for a closed model.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the total density is not above 0 at this `z`. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.OMEGA_CURVATURE(A1:C1,1) | 0
+```
+
+- **Method:** It scales the curvature term to this redshift and divides by the total.
+
+### `COSMO.DARK_ENERGY_DENSITY_SCALE`
+
+- **In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
+- **Call:** `=COSMO.DARK_ENERGY_DENSITY_SCALE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. A number with no unit. It is 1 at redshift 0, and always 1 for a cosmological constant.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.DARK_ENERGY_DENSITY_SCALE(A1:C1,1) | 1
+```
+
+- **Method:** It uses the closed formula of the dark energy model of `c`.
+
+### `COSMO.DARK_ENERGY_W`
+
+- **In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
+- **Call:** `=COSMO.DARK_ENERGY_W(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. The value of `w`, with no unit. It is -1 for a cosmological constant.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.DARK_ENERGY_W(A1:C1,1) | -1
+```
+
+- **Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+### `COSMO.CRITICAL_DENSITY`
+
+- **In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
+- **Call:** `=COSMO.CRITICAL_DENSITY(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: kg/m^3. The critical density in kg/m^3.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.CRITICAL_DENSITY(A1:C1,1) | 2.85320091612e-26
+```
+
+- **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+### `COSMO.LOOKBACK_TIME`
+
+- **In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+- **Call:** `=COSMO.LOOKBACK_TIME(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Gyr. The lookback time in Gyr.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.LOOKBACK_TIME(A1:C1,1) | 7.71533700361
+```
+
+- **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
+
+### `COSMO.AGE`
+
+- **In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+- **Call:** `=COSMO.AGE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Gyr. The age in Gyr.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.AGE(A1:C1,1) | 5.75164694345
+```
+
+- **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+### `COSMO.TRANSVERSE_COMOVING_DISTANCE`
+
+- **In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
+- **Call:** `=COSMO.TRANSVERSE_COMOVING_DISTANCE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc. The transverse comoving distance in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.TRANSVERSE_COMOVING_DISTANCE(A1:C1,1) | 3303.82880589
+```
+
+- **Method:** It takes the comoving distance and bends it by the curvature of the model.
+
+### `COSMO.COMOVING_VOLUME`
+
+- **In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
+- **Call:** `=COSMO.COMOVING_VOLUME(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc^3. The comoving volume in Mpc^3.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.COMOVING_VOLUME(A1:C1,1) | 151057125321
+```
+
+- **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
+
+### `COSMO.DIFFERENTIAL_COMOVING_VOLUME`
+
+- **In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+- **Call:** `=COSMO.DIFFERENTIAL_COMOVING_VOLUME(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc^3 per unit redshift per steradian. The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area).
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.DIFFERENTIAL_COMOVING_VOLUME(A1:C1,1) | 26550755712.3
+```
+
+- **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
+
+### `COSMO.DISTANCE_MODULUS`
+
+- **In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+- **Call:** `=COSMO.DISTANCE_MODULUS(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: mag. The distance modulus in magnitudes.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or the luminosity distance is 0, which happens at `z` = 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.DISTANCE_MODULUS(A1:C1,1) | 44.1002376555
+```
+
+- **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
+
+### `COSMO.PROPER_KPC_PER_ARCMIN`
+
+- **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+- **Call:** `=COSMO.PROPER_KPC_PER_ARCMIN(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: kpc per arcminute. A length in kpc for each arcminute, at the time of emission.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.PROPER_KPC_PER_ARCMIN(A1:C1,1) | 480.522421541
+```
+
+- **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
+
+### `COSMO.COMOVING_KPC_PER_ARCMIN`
+
+- **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+- **Call:** `=COSMO.COMOVING_KPC_PER_ARCMIN(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: kpc per arcminute. A length in comoving kpc for each arcminute.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.COMOVING_KPC_PER_ARCMIN(A1:C1,1) | 961.044843083
+```
+
+- **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+### `COSMO.HUBBLE_TIME`
+
+- **In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
+- **Call:** `=COSMO.HUBBLE_TIME(A1:C1)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+
+- **Result:** A number. Unit: Gyr. The Hubble time in Gyr (one Gyr is one billion years).
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: It does not fail. The model is checked when you make it. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HUBBLE_TIME(A1:C1) | 13.9684603097
+```
+
+- **Method:** It divides a fixed constant by the Hubble constant.
+
+### `COSMO.HUBBLE_DISTANCE`
+
+- **In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
+- **Call:** `=COSMO.HUBBLE_DISTANCE(A1:C1)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+
+- **Result:** A number. Unit: Mpc. The Hubble distance in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: It does not fail. The model is checked when you make it. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HUBBLE_DISTANCE(A1:C1) | 4282.7494
+```
+
+- **Method:** It divides the speed of light by the Hubble constant.
+
+### `COSMO.COMOVING_DISTANCE_BETWEEN`
+
+- **In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+- **Call:** `=COSMO.COMOVING_DISTANCE_BETWEEN(A1:C1,z1,z2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z1` | number or one cell | none | Near redshift. | Finite and at least 0. |
+| `z2` | number or one cell | none | Far redshift. | Finite and at least `z1`. |
+
+- **Result:** A number. Unit: Mpc. The comoving distance between the two redshifts in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.COMOVING_DISTANCE_BETWEEN(A1:C1,0.5,1.5) | 2475.2303703
+```
+
+- **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
+
+### `COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN`
+
+- **In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
+- **Call:** `=COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN(A1:C1,z1,z2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z1` | number or one cell | none | Near redshift. | Finite and at least 0. |
+| `z2` | number or one cell | none | Far redshift. | Finite and at least `z1`. |
+
+- **Result:** A number. Unit: Mpc. The angular diameter distance in Mpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN(A1:C1,0.5,1.5) | 990.09214812
+```
+
+- **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
+
+### `COSMO.REDSHIFT_AT_COMOVING_DISTANCE`
+
+- **In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
+- **Call:** `=COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `value` | number or one cell | Mpc | Comoving distance. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. The redshift, no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,3000) | 0.879440014912
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
+
+### `COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE`
+
+- **In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+- **Call:** `=COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE(A1:C1,value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `value` | number or one cell | Mpc | Luminosity distance. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. The redshift, no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE(A1:C1,6000) | 0.9248879439
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+### `COSMO.REDSHIFT_AT_DISTANCE_MODULUS`
+
+- **In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
+- **Call:** `=COSMO.REDSHIFT_AT_DISTANCE_MODULUS(A1:C1,value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `value` | number or one cell | mag | Distance modulus. | Finite. |
+
+- **Result:** A number. Unit: dimensionless. The redshift, no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `value` is not finite, or the distance it gives is not a finite number, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.REDSHIFT_AT_DISTANCE_MODULUS(A1:C1,44) | 0.963338989932
+```
+
+- **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
+
+### `COSMO.REDSHIFT_AT_LOOKBACK_TIME`
+
+- **In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+- **Call:** `=COSMO.REDSHIFT_AT_LOOKBACK_TIME(A1:C1,value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `value` | number or one cell | Gyr | Lookback time. | Finite, at least 0 and below the age today. |
+
+- **Result:** A number. Unit: dimensionless. The redshift, no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.REDSHIFT_AT_LOOKBACK_TIME(A1:C1,5) | 0.494309721609
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
+
+### `COSMO.REDSHIFT_AT_AGE`
+
+- **In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
+- **Call:** `=COSMO.REDSHIFT_AT_AGE(A1:C1,value)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `value` | number or one cell | Gyr | Age of the universe. | Finite, above 0 and at most the age today. |
+
+- **Result:** A number. Unit: dimensionless. The redshift, no unit.
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.REDSHIFT_AT_AGE(A1:C1,5) | 1.21145382529
+```
+
+- **Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+### `COSMO.GROWTH_FACTOR`
+
+- **In plain words:** Tells you how much matter clumps have grown at a redshift, compared with today. Use it to follow how galaxies form.
+- **Call:** `=COSMO.GROWTH_FACTOR(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. 
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: The model has no Lambda dark energy, or it has radiation, or matter is not positive. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.GROWTH_FACTOR(A1:C1,1) | 0.611805753301
+```
+
+- **Method:** It solves the growth equation of matter in a Lambda universe with no radiation.
+
+### `COSMO.GROWTH_RATE`
+
+- **In plain words:** Tells you how fast matter clumps grow at a redshift. Use it to test models of gravity.
+- **Call:** `=COSMO.GROWTH_RATE(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless. 
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: The model has no Lambda dark energy, or it has radiation, or matter is not positive. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.GROWTH_RATE(A1:C1,1) | 0.869285121185
+```
+
+- **Method:** It takes the logarithmic slope of the growth factor.
+
+### `COSMO.PARTICLE_HORIZON`
+
+- **In plain words:** Tells you the farthest distance from which light could have reached us up to a redshift. It is a comoving distance.
+- **Call:** `=COSMO.PARTICLE_HORIZON(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc. 
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z` is not finite or is below 0, or the integral does not finish. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.PARTICLE_HORIZON(A1:C1,1) | 10850.9827154
+```
+
+- **Method:** It integrates the comoving distance from redshift z to the earliest time.
+
+### `COSMO.SOUND_HORIZON`
+
+- **In plain words:** Tells you how far sound waves travelled in the early universe, as a comoving distance. Use it as a standard ruler.
+- **Call:** `=COSMO.SOUND_HORIZON(A1:E1,ob0,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `ob0` | number or one cell | none | Baryon share of the density today. | Finite, from 0 to `om0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: Mpc. 
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `ob0` is outside 0 to `om0`, or the model has no photons (`t_cmb0` is 0), or `z` is not finite or is below 0. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.SOUND_HORIZON(A1:E1,0.049,1) | 1085.67213549
+```
+
+- **Method:** It integrates the sound speed of the photon and baryon fluid from redshift z to the earliest time.
+
+### `COSMO.COMOVING_VOLUME_BETWEEN`
+
+- **In plain words:** Tells you how much space lies between two redshifts, over the whole sky.
+- **Call:** `=COSMO.COMOVING_VOLUME_BETWEEN(A1:C1,z1,z2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z1` | number or one cell | none | Near redshift. | Finite and at least 0. |
+| `z2` | number or one cell | none | Far redshift. | Finite and at least `z1`. |
+
+- **Result:** A number. Unit: Mpc^3. 
+- **Errors:** The cell shows `#NUM!` when an input is out of range or there is no finite result. It shows `#VALUE!` when a search or an integral does not finish, or when a cell cannot be read as a number. Cause for this function: `z1` is below 0, or `z2` is below `z1`, or a value is not finite. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.COMOVING_VOLUME_BETWEEN(A1:C1,0.5,1.5) | 319878602629
+```
+
+- **Method:** It takes the difference of the two comoving volumes.
+
+## Errors
+
+| Failure | Excel cell | Hover message |
+| --- | --- | --- |
+| Invalid input (`INVALID_INPUT`) | `#NUM!` | Input name, when present, followed by the core reason |
+| No finite value (`NO_VALUE`) | `#NUM!` | Core reason, with input name when present |
+| Solver or integration failure (`NO_CONVERGENCE`) | `#VALUE!` | Core reason |
+| Other `CosmoError` statuses, including bad calls | `#VALUE!` | Error reason |
+
+Select or hover over an error cell to inspect its `CustomFunctions.Error` message. An invalid
+redshift names `z`; distance modulus at zero explains that the luminosity distance is not greater
+than zero. No current core status maps to `#N/A`. Exceptions other than `CosmoError`, including
+WebAssembly traps and an unloaded runtime, pass through without this mapping.
+
+- `#NUM!`: an input is out of range, or the result has no finite value. Correct the input that the hover message names.
+- `#VALUE!`: a search or an integral did not finish, a cell has text, or another failure happened. Move the inputs into the range of the model.
+
+## Number types
+
+Excel gives only double precision (`f64`). Single precision (`f32`) is not in this language.
+
+## Accuracy
+
+The test replays each result through the add-in code and compares it with the Rust library, bit for bit. The Rust library is compared with values that mpmath computes at 60 digits. The largest measured error is 51.04 times the machine epsilon, scaled by the size of the test values, in double precision. These are test measurements, not a guarantee for the whole domain. Read the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json). Excel may show fewer digits than the cell holds.
+
+## Release notes
+
+Newest first. Only changes that an Excel user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has all changes.
+
+- **Unreleased:** a C library is in the `capi/` folder. The XLL add-in calls it. You build both add-ins from a checkout.
+- **0.1.1:** the Office add-in and the XLL add-in are not in a registry or a store. Rust, Python and JavaScript have their releases.
+- **0.1.0:** the Rust crate has the 31 functions that the add-ins give, in double precision.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-cosmo/issues).
+
+## Technical notes
+
+This part is for maintainers.
+
+### How it works
+
+The manifest selects namespace `COSMO` and the long-lived shared runtime page
+`excel/src/functions.html`. That page loads Office.js and `register.js`. After `Office.onReady`, the
+runtime fetches the wasm module, calls `setEngine`, installs the Excel error factory, and associates
+every ID with its TypeScript function. `excel/generated/functions.json` is generated from the JSDoc
+in `excel/src/`; it supplies Excel's names, argument help and result shapes. The gate checks that it
+matches the source. Do not edit it by hand.
+
+Each function reads the cosmology range and calls the JavaScript wrapper's `f64` member. The Rust
+wasm dispatcher constructs and validates the model and calls the core calculation; TypeScript
+computes no cosmological values. The core transcendental operations use `libm`. There are no runtime
+npm dependencies. See [the wasm document](wasm.md) for the ABI, wrapper and module build.
+
+### Lint and tests
+
+Install host tools separately as an owner step; the gate never runs npm install:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+```
+
+`RICEMATH_JS_TOOLS` can select another tool prefix. `tools/gate.sh` uses that prefix, defaulting to
+the path above. Run the gate with `nice -n 10 tools/gate.sh`. Its Excel steps check:
+
+- `functions-json --check`: generated metadata agrees with JSDoc.
+- Strict TypeScript checking of the runtime and Node tests, including erasable syntax.
+- ESLint with strict type-aware rules, warnings as errors, and Prettier over `excel/`.
+- `check-manifest`: XML structure, namespace, resources and placeholder URLs.
+- Every `excel/tests/*.test.ts` under Node, over the built wasm module: dispatch,
+  native result replay with equal bits, errors, registration, build and this document.
+- The add-in build into `target/excel/dist`.
+
+Missing host tools or wasm artifacts produce `SKIPPED:` messages; they do not prove those checks
+passed. No Excel installation is needed for the Node tests. A lint exception uses only `//
+eslint-disable-next-line <rule> -- <reason>`.
+
+To run just the documentation tests after staging the module:
+
+```sh
+RICEMATH_COSMO_WASM="$PWD/target/wasm/ricemath_cosmo_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
+```
+
+`docs.test.ts` checks output and mismatch line numbers, source equality, function IDs and required
+sections. Child processes time out after 10 seconds; tests run in under a minute.
+
+### Example source
+
+Set `A1:C1` to `70, 0.3, 0.7`. Values use 12 significant digits and the units above; Excel may
+display fewer digits. Errors include their hover messages. The final formula uses the smallest
+positive double (`5E-324`) to exercise solver failure.
+
+Run the source with Node 22's TypeScript stripping:
+
+```sh
+node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_cosmo_wasm.wasm
+```
+
+```ts
+import { readFileSync } from "node:fs";
+import { load } from "../../wasm/js/cosmo.js";
+import { setEngine } from "../src/engine.ts";
+import {
+  age,
+  comoving_distance,
+  comoving_volume,
+  distance_modulus,
+  e_function,
+  omega_matter,
+  redshift_at_comoving_distance,
+} from "../src/functions.ts";
+
+const path = process.argv[2];
+if (!path) throw new Error("usage: example.ts <module.wasm>");
+setEngine(await load(readFileSync(path)));
+const c = [[70, 0.3, 0.7]];
+const rows: [string, () => number][] = [
+  ["=COSMO.E_FUNCTION(A1:C1,1)", (): number => e_function(c, 1)],
+  ["=COSMO.OMEGA_MATTER(A1:C1,1)", (): number => omega_matter(c, 1)],
+  ["=COSMO.COMOVING_DISTANCE(A1:C1,1)", (): number => comoving_distance(c, 1)],
+  ["=COSMO.AGE(A1:C1,1)", (): number => age(c, 1)],
+  ["=COSMO.COMOVING_VOLUME(A1:C1,1)", (): number => comoving_volume(c, 1)],
+  ["=COSMO.DISTANCE_MODULUS(A1:C1,0)", (): number => distance_modulus(c, 0)],
+  [
+    "=COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,5E-324)",
+    (): number => redshift_at_comoving_distance(c, Number.MIN_VALUE),
+  ],
+];
+console.log("Formula | Cell value / hover message");
+for (const [formula, evaluate] of rows) {
+  let cell: string;
+  try {
+    cell = evaluate().toPrecision(12);
+  } catch (error) {
+    if (!(error instanceof Error) || !/^#(?:NUM!|VALUE!)/u.test(error.message)) throw error;
+    cell = error.message;
+  }
+  console.log(`${formula} | ${cell}`);
+}
+```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -469,6 +469,46 @@
 
 **Method:** It searches for the redshift with a bracket and bisection on `age`.
 
+### transfer_eh98
+
+**In plain words:** Tells you how early pressure and gravity changed the strength of matter clumping across scales, including baryon oscillations.
+
+**Inputs:** `k` in h/Mpc, finite and at least 0; density fractions `omega_m > 0`
+and `0 < omega_b <= omega_m`; `h > 0`, dimensionless; `t_cmb > 0` in K.
+All inputs must be finite. Call through `ricemath_cosmo::transfer_eh98`.
+
+**Result:** A dimensionless transfer function, tending to 1 at small `k`.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Method:** The baryonic and cold dark matter fits of Eisenstein and Hu (1998),
+including the sound horizon and Silk damping.
+
+```rust
+use ricemath_cosmo::transfer_eh98::transfer_eh98;
+let t = transfer_eh98(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
+assert!(t > 0.0 && t < 1.0);
+```
+
+### transfer_eh98_nowiggle
+
+**In plain words:** Tells you the smooth change in matter clumping across scales, with the baryon oscillations removed.
+
+**Inputs:** The same as `transfer_eh98`, with zero baryon density also allowed.
+Call through `ricemath_cosmo::transfer_eh98`.
+
+**Result:** A dimensionless smooth transfer function, tending to 1 at small `k`.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Method:** The effective shape parameter and smooth fit of Eisenstein and Hu (1998).
+
+```rust
+use ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle;
+let t = transfer_eh98_nowiggle(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
+assert!(t > 0.0 && t < 1.0);
+```
+
 ### power_spectrum_eh98
 
 **In plain words:** Tells you how strongly matter clumps at a given size scale and redshift. Use it to compare a model with galaxy surveys.
@@ -503,7 +543,8 @@
 
 **It fails when:** an input is outside its range, or the integral does not converge or is not finite.
 
-**Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h.
+**Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h
+over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral indices.
 
 ### amplitude_from_sigma8
 
