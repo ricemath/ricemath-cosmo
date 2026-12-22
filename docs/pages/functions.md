@@ -529,15 +529,18 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### recombination_redshift_hs96
 
-Estimates the redshift of photon last scattering with Hu and Sugiyama equation
-(E–1). Inputs `omega_b_h2 = Omega_b h^2` and `omega_m_h2 = Omega_m h^2` are
-unitless physical densities, where `h = H0 / (100 km/s/Mpc)`. The result is a
-unitless redshift. The inclusive ranges are [0.0025, 0.25] for baryons and
+**In plain words:** Estimates when the oldest freely travelling light was last scattered.
+
+**Inputs:** Hu and Sugiyama equation
+(E–1). Inputs `baryon_h2 = Omega_b h^2` and `matter_h2 = Omega_m h^2` are
+unitless physical densities, where `h = H0 / (100 km/s/Mpc)`. **Result:** A unitless redshift. The inclusive ranges are [0.0025, 0.25] for baryons and
 [0.025, 0.64] for total matter; baryons must not exceed total matter.
-Nonfinite inputs and values outside these limits give `Error::InvalidInput`.
+**It fails when:** Nonfinite inputs and values outside these limits give `Error::InvalidInput`.
+
+**Method:** Evaluates the published fit under its fixed recombination assumptions.
 
 ```rust
-use ricemath_cosmo::recombination_redshift_hs96;
+use ricemath_cosmo::recombination::recombination_redshift_hs96;
 let z = recombination_redshift_hs96(0.0224_f64, 0.143)?;
 assert!(z > 1000.0 && z < 1200.0);
 # Ok::<(), ricemath_cosmo::Error>(())
@@ -545,16 +548,24 @@ assert!(z > 1000.0 && z < 1200.0);
 
 ### drag_redshift_eh98
 
-Estimates when baryons cease to be dragged by photons, using Eisenstein and Hu
-equation (4), including their 1291 normalization. Inputs and output have no units.
+**In plain words:** Estimates when matter stops being dragged along by light.
+
+**Inputs:** The baryon and total matter physical densities, both unitless.
+
+**Method:** Uses Eisenstein and Hu
+equation (4), including their 1291 normalization.
+
+**Result:** A unitless redshift.
 The baryon range is [0.0025, 0.25], the total matter range is [0.025, 0.25], and
-baryons must not exceed total matter. Nonfinite or out-of-range inputs give
+baryons must not exceed total matter.
+
+**It fails when:** Nonfinite or out-of-range inputs give
 `Error::InvalidInput`. This conservative API range intersects the HS96 range
 with EH98's transfer-function matter range; it is not a separate drag accuracy
 claim from that paper.
 
 ```rust
-use ricemath_cosmo::drag_redshift_eh98;
+use ricemath_cosmo::recombination::drag_redshift_eh98;
 let z = drag_redshift_eh98(0.0224_f32, 0.143)?;
 assert!(z > 900.0 && z < 1100.0);
 # Ok::<(), ricemath_cosmo::Error>(())

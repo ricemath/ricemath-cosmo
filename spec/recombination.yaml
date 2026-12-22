@@ -4,9 +4,9 @@ status: implemented
 row: COSMO-RECOMBINATION-RS
 functions: [recombination_redshift_hs96, drag_redshift_eh98]
 signatures: |
-  pub fn recombination_redshift_hs96<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Result<T, Error>
-  pub fn drag_redshift_eh98<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Result<T, Error>
-summary: "dimensionless last-scattering and baryon-drag redshifts from dimensionless physical densities"
+  pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
+  pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
+summary: "module-path-only dimensionless last-scattering and baryon-drag redshifts from dimensionless physical densities"
 fixture: ../data/recombination.tsv all
 formula: |
   wb = Omega_b h^2; wm = Omega_m h^2; h = H0 / (100 km/s/Mpc).
@@ -20,7 +20,7 @@ range_note: |
   Appendix E range with EH98 section 3.3's transfer-function matter range.
   That section gives no separate drag-redshift accuracy guarantee.
   Inclusive endpoints rounded to T. Check wb range, wm range, then wb <= wm;
-  InvalidInput names omega_b_h2 and omega_m_h2, respectively.
+  InvalidInput names baryon_h2 and matter_h2, respectively.
   Assumptions: standard recombination history, HS96 Appendix E T0=2.726 K,
   neutrino radiation fraction 0.405, helium mass fraction about 0.23.
   HS96 describes percent-level fits; numeric tolerance is not physical accuracy.

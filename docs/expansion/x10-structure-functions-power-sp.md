@@ -40,11 +40,11 @@ Then the functions can follow the crate conventions: `Float` generic, `Result<T,
 
 ## Rust signatures (2026-12-22)
 
-Exported from `ricemath_cosmo::recombination` and the crate root:
+Exported from `ricemath_cosmo::recombination` (module path only, as with the other expansion functions):
 
 ```rust
-pub fn recombination_redshift_hs96<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Result<T, Error>
-pub fn drag_redshift_eh98<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Result<T, Error>
+pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
+pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
 ```
 
 Inputs and results are dimensionless. Inputs are physical densities, not density
@@ -55,7 +55,7 @@ HS96 accepts baryons in [0.0025, 0.25], matter in [0.025, 0.64]. EH98 uses the
 same baryon range and a conservative matter range [0.025, 0.25]; see the spec
 for the distinction between this API limit and a physical accuracy guarantee.
 Both require baryons <= matter, check baryon range first, then matter range,
-then ordering, and return `InvalidInput` with `omega_b_h2` or `omega_m_h2`.
+then ordering, and return `InvalidInput` with `baryon_h2` or `matter_h2`.
 Endpoints are inclusive and rounded to the caller's float type.
 
 Nothing from the requested two Rust fits is left out. Power spectra and sigma8

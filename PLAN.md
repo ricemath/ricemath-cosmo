@@ -133,8 +133,8 @@ rows without a dependency run in parallel without conflicts.
 
 ## Recombination fits (2026-12-22)
 
-Rust now provides `recombination_redshift_hs96(omega_b_h2, omega_m_h2)` and
-`drag_redshift_eh98(omega_b_h2, omega_m_h2)`, generic over `Float`, returning
+Rust now provides `recombination_redshift_hs96(baryon_h2, matter_h2)` and
+`drag_redshift_eh98(baryon_h2, matter_h2)`, generic over `Float`, returning
 `Result<T, Error>`. These dimensionless physical-density fits are an approved
 post-0.1 expansion. Sources, assumptions and domains are in `spec/recombination.yaml`.
 Other language bindings remain later tasks; see the X10 expansion note.

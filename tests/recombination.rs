@@ -1,7 +1,8 @@
 //! Independent fit references, input domains, and physical properties.
 mod common;
 
-use ricemath_cosmo::{Error, Float, drag_redshift_eh98, recombination_redshift_hs96};
+use ricemath_cosmo::recombination::{drag_redshift_eh98, recombination_redshift_hs96};
+use ricemath_cosmo::{Error, Float};
 
 fn replay<T: Float>(kind: &str) {
     let mut count = 0;
@@ -24,7 +25,7 @@ fn replay<T: Float>(kind: &str) {
         .unwrap()
         .to_f64();
         let oracle = common::num(fields[4]);
-        let cross = common::num(fields[5]);
+        let cross = common::opt(fields[5]).unwrap();
         let bound = common::num(fields[6]) * common::eps::<T>() * oracle.abs();
         assert!(common::within((got - oracle).abs(), bound), "{line}: {got}");
         assert!(common::within(
@@ -41,6 +42,20 @@ fn replay<T: Float>(kind: &str) {
 fn independent_references_both_types() {
     replay::<f64>("f64");
     replay::<f32>("f32");
+    // Retain coverage of the shared replay routes against unchanged seed references.
+    assert!(common::replay_models::<f64, _>(common::build).rows > 0);
+    common::replay::<f64, _>("comoving_distance", |_, c, z| {
+        ricemath_cosmo::comoving_distance(c, z)
+    });
+    common::replay_model_only::<f64, _>("hubble_distance", |_, c| {
+        ricemath_cosmo::hubble_distance(c)
+    });
+    common::replay_between::<f64, _>("comoving_distance_between", |_, c, a, b| {
+        ricemath_cosmo::comoving_distance_between(c, a, b)
+    });
+    common::replay_inverse::<f64, _>("redshift_at_comoving_distance", |_, c, d| {
+        ricemath_cosmo::redshift_at_comoving_distance(c, d)
+    });
 }
 
 fn invalid_inputs<T: Float>() {
@@ -57,7 +72,7 @@ fn invalid_inputs<T: Float>() {
             assert!(matches!(
                 fit(T::from_f64(bad), T::from_f64(0.14)),
                 Err(Error::InvalidInput {
-                    name: "omega_b_h2",
+                    name: "baryon_h2",
                     ..
                 })
             ));
@@ -74,7 +89,7 @@ fn invalid_inputs<T: Float>() {
             assert!(matches!(
                 fit(T::from_f64(0.022), T::from_f64(bad)),
                 Err(Error::InvalidInput {
-                    name: "omega_m_h2",
+                    name: "matter_h2",
                     ..
                 })
             ));
@@ -82,7 +97,7 @@ fn invalid_inputs<T: Float>() {
         assert!(matches!(
             fit(T::from_f64(0.1), T::from_f64(0.05)),
             Err(Error::InvalidInput {
-                name: "omega_b_h2",
+                name: "baryon_h2",
                 ..
             })
         ));
@@ -93,7 +108,7 @@ fn invalid_inputs<T: Float>() {
     assert!(matches!(
         drag_redshift_eh98(T::from_f64(0.022), T::from_f64(0.251)),
         Err(Error::InvalidInput {
-            name: "omega_m_h2",
+            name: "matter_h2",
             ..
         })
     ));

@@ -20,13 +20,13 @@ def oracle(wb: mp.mpf, wm: mp.mpf, *, drag: bool) -> mp.mpf:
     """Evaluate the published equations independently at the active precision."""
     d = mp.mpf
     if drag:
-        b1 = d('0.313') * wm ** d('-0.419') * (1 + d('0.607') * wm ** d('0.674'))
-        b2 = d('0.238') * wm ** d('0.223')
-        return d(1291) * wm ** d('0.251') / (1 + d('0.659') * wm ** d('0.828')) * (
+        b1 = d("0.313") * wm ** d("-0.419") * (1 + d("0.607") * wm ** d("0.674"))
+        b2 = d("0.238") * wm ** d("0.223")
+        return d(1291) * wm ** d("0.251") / (1 + d("0.659") * wm ** d("0.828")) * (
             1 + b1 * wb ** b2)
-    g1 = d('0.0783') * wb ** d('-0.238') / (1 + d('39.5') * wb ** d('0.763'))
-    g2 = d('0.560') / (1 + d('21.1') * wb ** d('1.81'))
-    return d(1048) * (1 + d('0.00124') * wb ** d('-0.738')) * (1 + g1 * wm ** g2)
+    g1 = d("0.0783") * wb ** d("-0.238") / (1 + d("39.5") * wb ** d("0.763"))
+    g2 = d("0.560") / (1 + d("21.1") * wb ** d("1.81"))
+    return d(1048) * (1 + d("0.00124") * wb ** d("-0.738")) * (1 + g1 * wm ** g2)
 
 
 def crosscheck(wb: float, wm: float, *, drag: bool) -> float:
@@ -55,14 +55,14 @@ def rows() -> list[str]:
                     o = float(oracle(mp.mpf(wb), mp.mpf(wm), drag=drag))
                     x = crosscheck(wb, wm, drag=drag)
                     assert abs(x - o) <= 16 * np.finfo(np.float64).eps * abs(o)
-                    result.append('\t'.join(map(str, (name, kind, wb, wm, o, x, 64))))
+                    result.append("\t".join(map(str, (name, kind, wb, wm, o, x, 64))))
     return result
 
 
 def main() -> None:
     """Write reproducible references with provenance and an a priori error bound."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--date', required=True)
+    parser.add_argument("--date", required=True)
     args = parser.parse_args()
     source = Path(__file__).resolve()
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
@@ -74,15 +74,15 @@ def main() -> None:
         "# O: published equations, exact type-rounded binary inputs; output nearest binary64.\n"
         "# X: separate numpy float64 exp/log evaluation; no code under test called.\n"
         "# bound: |y-O| <= k eps |O|; eps=2^-52 (f64), 2^-23 (f32).\n"
-        "# k=64 a priori allowance for powers, rounded coefficients and arithmetic; no cancellation.\n"
+        "# k=64: powers, rounded coefficients and arithmetic; no cancellation.\n"
         "# X bound: |y-X| <= k eps |O| + |X-O|. P: trends tested in tests/recombination.rs.\n"
-        "function\ttype\tomega_b_h2\tomega_m_h2\to\tx\tk\n"
+        "function\ttype\tbaryon_h2\tmatter_h2\to\tx\tk\n"
     )
     with mp.workdps(60):
         body = rows()
-    dest = source.parents[2] / 'tests/data/recombination.tsv'
-    dest.write_text(header + '\n'.join(body) + '\n', encoding='utf-8')
+    dest = source.parents[2] / "tests/data/recombination.tsv"
+    dest.write_text(header + "\n".join(body) + "\n", encoding="utf-8")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
