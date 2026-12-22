@@ -469,6 +469,59 @@
 
 **Method:** It searches for the redshift with a bracket and bisection on `age`.
 
+### power_spectrum_eh98
+
+**In plain words:** Tells you how strongly matter clumps at a given size scale and redshift. Use it to compare a model with galaxy surveys.
+
+**Inputs:**
+- `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
+- `k`: the wave number in h/Mpc. Finite and at least 0.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `n_s`: the spectral index, no unit. Finite.
+- `amplitude`: the amplitude in (Mpc/h)^(3 + n_s). At least 0.
+- `omega_b`: the baryon density fraction, no unit. Above 0 and at most `om0`.
+- `t_cmb`: the temperature of the background light in kelvin. Above 0.
+
+**Result:** The linear matter power spectrum in (Mpc/h)^3.
+
+**It fails when:** an input is outside its range, the model has no growth factor, or the result is not finite.
+
+**Method:** It multiplies the amplitude, `k` to the power `n_s`, the square of the transfer function of Eisenstein and Hu (1998) and the square of the growth factor.
+
+### sigma8_from_amplitude
+
+**In plain words:** Tells you how lumpy matter is inside spheres of 8 Mpc/h, for a given amplitude. Use it to check the amplitude against the usual sigma8 number.
+
+**Inputs:**
+- `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
+- `n_s`: the spectral index, no unit. Finite.
+- `amplitude`: the amplitude in (Mpc/h)^(3 + n_s). At least 0.
+- `omega_b`: the baryon density fraction, no unit. Above 0 and at most `om0`.
+- `t_cmb`: the temperature of the background light in kelvin. Above 0.
+
+**Result:** sigma8, no unit.
+
+**It fails when:** an input is outside its range, or the integral does not converge or is not finite.
+
+**Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h.
+
+### amplitude_from_sigma8
+
+**In plain words:** Tells you which amplitude gives a chosen sigma8. Use it to fix the size of the power spectrum from a measured sigma8.
+
+**Inputs:**
+- `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
+- `n_s`: the spectral index, no unit. Finite.
+- `sigma8`: the target sigma8, no unit. Above 0.
+- `omega_b`: the baryon density fraction, no unit. Above 0 and at most `om0`.
+- `t_cmb`: the temperature of the background light in kelvin. Above 0.
+
+**Result:** The amplitude in (Mpc/h)^(3 + n_s).
+
+**It fails when:** an input is outside its range, or the integral does not converge or is not positive.
+
+**Method:** It computes the variance for amplitude 1 and scales it to the target sigma8.
+
 ## Make a model
 
 Every function above needs a model of the universe. Make it with these functions.
