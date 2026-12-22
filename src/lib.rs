@@ -61,8 +61,10 @@ pub mod distance;
 pub mod hubble;
 pub mod inverse;
 pub mod inverse_time;
+pub mod power_spectrum;
 pub mod scale;
 pub mod time;
+pub mod transfer_eh98;
 pub mod transverse;
 pub mod volume;
 
@@ -82,7 +84,9 @@ pub use inverse::{
 };
 pub use inverse_time::{redshift_at_age, redshift_at_lookback_time};
 pub use scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
+pub use power_spectrum::{amplitude_from_sigma8, power_spectrum_eh98, sigma8_from_amplitude};
 pub use time::{age, hubble_time, lookback_time};
+pub use transfer_eh98::{transfer_eh98, transfer_eh98_nowiggle};
 pub use transverse::{
     angular_diameter_distance_between, comoving_distance_between, hubble_distance,
     transverse_comoving_distance,
