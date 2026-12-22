@@ -68,6 +68,10 @@ final class NativeLibrary {
         catch (Throwable ex) { throw new AssertionError("Native invocation failed", ex); }
     }
 
+    static int integer(String name, int value) {
+        return (int) invoke(handle(name, FunctionDescriptor.of(JAVA_INT, JAVA_INT)), value);
+    }
+
     static String text(String name, Object... arguments) {
         MemoryLayout[] layouts = arguments.length == 0 ? new MemoryLayout[0] : new MemoryLayout[] {JAVA_INT};
         MemorySegment pointer = (MemorySegment) invoke(handle(name, FunctionDescriptor.of(ADDRESS, layouts)), arguments);

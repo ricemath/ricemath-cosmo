@@ -686,7 +686,7 @@ public final class Cosmo {
      * @param code C error code
      * @return error kind enum
      */
-    public static CosmoException.Kind errorKind(int code) { return CosmoException.Kind.of(code); }
+    public static CosmoException.Kind errorKind(int code) { return CosmoException.Kind.of(NativeLibrary.integer("error_kind", code)); }
     /** Names the kind in a C error code.
      * @param code C error code
      * @return readable kind name

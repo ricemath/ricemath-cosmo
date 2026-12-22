@@ -19,7 +19,7 @@ public final class CoverageTest {
     public static void main(String[] args) throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_cosmo.h"));
         String page = Files.readString(Path.of("java/README.md"));
-        var declarations = Pattern.compile("(?:int32_t|const char \\*) (rm_cosmo_\\w+)\\(([^;]+)\\);").matcher(header);
+        var declarations = Pattern.compile("(?:int32_t\\s+|const char \\*\\s*)(rm_cosmo_\\w+)\\(([^;]+)\\);").matcher(header);
         int count = 0;
         while (declarations.find()) {
             String c = declarations.group(1);
