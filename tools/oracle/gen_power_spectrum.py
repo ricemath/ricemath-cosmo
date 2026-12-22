@@ -25,7 +25,7 @@ def growth(om: eh.Mp, z: eh.Mp) -> eh.Mp:
     def d(a: eh.Mp) -> eh.Mp:
         e = mpmath.sqrt(om / a**3 + 1 - om)
         return e * mpmath.quad(lambda x: 1 / (x * mpmath.sqrt(om / x**3 + 1 - om)) ** 3, [0, a])
-    return d(1 / (1 + z)) / d(eh.Mp(1))
+    return d(1 / (1 + z)) / d(mpmath.mpf(1))
 
 
 def variance(om: str, ob: str, h: str, tc: str, ns: str) -> eh.Mp:
@@ -67,7 +67,7 @@ def main() -> None:
                 val = mp.mpf("2.5e4") * mp.mpf(k) ** mp.mpf(ns) * t * t * d ** 2
                 rows.append(f"power\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{k}\t{z}\t"
                             f"{mpmath.nstr(val, 20)}\t1e-10")
-                v = variance(om, ob, h, tc, ns)
+        v = variance(om, ob, h, tc, ns)
         for a in ("2.5e4", "1e5"):
             s = mpmath.sqrt(mp.mpf(a) * v)
             rows.append(f"sigma8\t{om}\t{ob}\t{h}\t{tc}\t{ns}\t{a}\t0\t{mpmath.nstr(s, 20)}\t1e-8")
