@@ -15,6 +15,8 @@ import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import static java.lang.foreign.ValueLayout.*;
 
+// Restricted FFM calls are confined here; runtime requires --enable-native-access=ALL-UNNAMED.
+@SuppressWarnings("restricted")
 final class NativeLibrary {
     private static final Linker LINKER = Linker.nativeLinker();
     // The library and handles live for the process; only call data uses a confined arena.

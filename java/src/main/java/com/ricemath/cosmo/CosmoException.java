@@ -22,6 +22,8 @@ public final class CosmoException extends RuntimeException {
             return kind < values().length ? values()[kind] : UNKNOWN_ERROR;
         }
     }
+    /** Original C error detail code; computing methods throw rather than return it. */
+    public final int code;
     /** Error category. */
     public final Kind kind;
     /** Presence bitmask: expected=1, found=2, index=4, expectedValue=8, foundValue=16. */
@@ -45,6 +47,7 @@ public final class CosmoException extends RuntimeException {
 
     CosmoException(int code, MemorySegment detail) {
         super(Kind.of(code) + " field=" + detail.getString(48) + ": " + detail.getString(80));
+        this.code = detail.get(JAVA_INT, 0);
         kind = Kind.of(code);
         argumentPosition = (code >>> 8) - 1;
         set = detail.get(JAVA_INT, 4);
