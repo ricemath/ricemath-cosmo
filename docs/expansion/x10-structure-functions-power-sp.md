@@ -1,6 +1,6 @@
 # X10: structure functions (power spectrum, sigma8) and recombination redshift
 
-Status (2026-12-22): Rust recombination and drag redshift fits are implemented. Matter power spectrum and sigma8 remain left out. The earlier language notes below describe the state on their stated dates.
+Status (2026-12-22): Rust recombination and drag redshift fits are implemented. Rust EH98 transfer functions, linear power spectrum and sigma8 conversions are implemented. The earlier language notes below describe the state on their stated dates.
 
 C ABI (`capi/`) and wasm/JavaScript/TypeScript (2026-12-15): no exports added, because this file lists no function as built.
 
@@ -21,8 +21,8 @@ MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no fu
 
 | Function | Result | Reason |
 |---|---|---|
-| matter power spectrum `P(k)` | left out | Outside this task: a transfer-function implementation, normalization convention, cited spec and independent validation need a separate task. The EH98 paper is now available, but no transfer function is implemented here. |
-| `sigma8` (rms mass variance in 8 Mpc/h spheres) | left out | Depends on `P(k)` (an integral of `P(k)` with a top-hat window) and on its normalisation. Left out for the same reason. |
+| matter power spectrum `P(k)` | implemented in Rust | EH98 baryonic transfer multiplied by the caller power law and the present growth factor squared. |
+| `sigma8` (rms mass variance in 8 Mpc/h spheres) | implemented in Rust | Finite-band top-hat integral and inverse amplitude conversion; limits below. |
 | recombination redshift `z_*` (and drag redshift) | implemented in Rust | HS96 Appendix E equation (E–1) and EH98 equation (4), read directly from the supplied papers; see signatures below. |
 
 ## Historical rule conflict (resolved for the recombination task)
@@ -58,8 +58,37 @@ Both require baryons <= matter, check baryon range first, then matter range,
 then ordering, and return `InvalidInput` with `baryon_h2` or `matter_h2`.
 Endpoints are inclusive and rounded to the caller's float type.
 
-Nothing from the requested two Rust fits is left out. Power spectra and sigma8
-remain outside this task: they require transfer-function and normalization work.
+Nothing from the requested two Rust recombination fits is left out.
 Other language bindings are deferred to their own tasks; no C ABI changes are
 made here. The earlier rule conflict does not apply to this task's expressly
 allowed source, generator, spec and module-export changes.
+
+
+## Rust power-spectrum API (2026-12-22)
+
+Public module paths, consistent with the other expansion APIs:
+
+```rust
+// ricemath_cosmo::transfer_eh98
+pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error>
+pub fn transfer_eh98_nowiggle<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error>
+// ricemath_cosmo::power_spectrum
+pub fn power_spectrum_eh98<T: Float>(c: &Cosmology<T>, k: T, z: T, n_s: T, amplitude: T, omega_b: T, t_cmb: T) -> Result<T, Error>
+pub fn sigma8_from_amplitude<T: Float>(c: &Cosmology<T>, n_s: T, amplitude: T, omega_b: T, t_cmb: T) -> Result<T, Error>
+pub fn amplitude_from_sigma8<T: Float>(c: &Cosmology<T>, n_s: T, sigma8: T, omega_b: T, t_cmb: T) -> Result<T, Error>
+```
+
+Wave number is in h/Mpc, transfer is dimensionless, power is in (Mpc/h)^3,
+amplitude is in (Mpc/h)^(3+n_s), temperature is in K, and density fractions,
+h and sigma8 are dimensionless. sigma8 refers to z=0 and radius 8 Mpc/h.
+All five functions have mpmath reference tests and independent float64 checks.
+The latter integrate with scipy in k, whereas mpmath integrates in ln(k).
+Existing reference tables and their values are unchanged.
+
+Left out: an infinite-band sigma8 integral and a uniform omitted-tail error bound
+for arbitrary spectral indices and densities. The implemented integral uses
+[1e-5, 30] h/Mpc and its stated tolerance is tested near n_s=1 for the reference
+models; it is not an accuracy guarantee for every accepted finite n_s.
+Massive-neutrino corrections, nonlinear power and other language bindings remain
+outside this task. The baryonic fit requires positive baryon density; the smooth
+fit supports zero baryons. No requested public function is left out.

@@ -469,6 +469,100 @@
 
 **Method:** It searches for the redshift with a bracket and bisection on `age`.
 
+### transfer_eh98
+
+**In plain words:** Tells you how early pressure and gravity changed the strength of matter clumping across scales, including baryon oscillations.
+
+**Inputs:** `k` in h/Mpc, finite and at least 0; density fractions `omega_m > 0`
+and `0 < omega_b <= omega_m`; `h > 0`, dimensionless; `t_cmb > 0` in K.
+All inputs must be finite. Call through `ricemath_cosmo::transfer_eh98`.
+
+**Result:** A dimensionless transfer function, tending to 1 at small `k`.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Method:** The baryonic and cold dark matter fits of Eisenstein and Hu (1998),
+including the sound horizon and Silk damping.
+
+```rust
+use ricemath_cosmo::transfer_eh98::transfer_eh98;
+let t = transfer_eh98(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
+assert!(t > 0.0 && t < 1.0);
+```
+
+### transfer_eh98_nowiggle
+
+**In plain words:** Tells you the smooth change in matter clumping across scales, with the baryon oscillations removed.
+
+**Inputs:** The same as `transfer_eh98`, with zero baryon density also allowed.
+Call through `ricemath_cosmo::transfer_eh98`.
+
+**Result:** A dimensionless smooth transfer function, tending to 1 at small `k`.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Method:** The effective shape parameter and smooth fit of Eisenstein and Hu (1998).
+
+```rust
+use ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle;
+let t = transfer_eh98_nowiggle(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
+assert!(t > 0.0 && t < 1.0);
+```
+
+### power_spectrum_eh98
+
+**In plain words:** Tells you how strongly matter clumps at a given size scale and redshift. Use it to compare a model with galaxy surveys.
+
+**Inputs:**
+- `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
+- `k`: the wave number in h/Mpc. Finite and at least 0.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `n_s`: the spectral index, no unit. Finite.
+- `amplitude`: the amplitude in (Mpc/h)^(3 + n_s). At least 0.
+- `omega_b`: the baryon density fraction, no unit. Above 0 and at most `om0`.
+- `t_cmb`: the temperature of the background light in kelvin. Above 0.
+
+**Result:** The linear matter power spectrum in (Mpc/h)^3.
+
+**It fails when:** an input is outside its range, the model has no growth factor, or the result is not finite.
+
+**Method:** It multiplies the amplitude, `k` to the power `n_s`, the square of the transfer function of Eisenstein and Hu (1998) and the square of the growth factor.
+
+### sigma8_from_amplitude
+
+**In plain words:** Tells you how lumpy matter is inside spheres of 8 Mpc/h, for a given amplitude. Use it to check the amplitude against the usual sigma8 number.
+
+**Inputs:**
+- `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
+- `n_s`: the spectral index, no unit. Finite.
+- `amplitude`: the amplitude in (Mpc/h)^(3 + n_s). At least 0.
+- `omega_b`: the baryon density fraction, no unit. Above 0 and at most `om0`.
+- `t_cmb`: the temperature of the background light in kelvin. Above 0.
+
+**Result:** sigma8, no unit.
+
+**It fails when:** an input is outside its range, or the integral does not converge or is not finite.
+
+**Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h
+over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral indices.
+
+### amplitude_from_sigma8
+
+**In plain words:** Tells you which amplitude gives a chosen sigma8. Use it to fix the size of the power spectrum from a measured sigma8.
+
+**Inputs:**
+- `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
+- `n_s`: the spectral index, no unit. Finite.
+- `sigma8`: the target sigma8, no unit. Above 0.
+- `omega_b`: the baryon density fraction, no unit. Above 0 and at most `om0`.
+- `t_cmb`: the temperature of the background light in kelvin. Above 0.
+
+**Result:** The amplitude in (Mpc/h)^(3 + n_s).
+
+**It fails when:** an input is outside its range, or the integral does not converge or is not positive.
+
+**Method:** It computes the variance for amplitude 1 and scales it to the target sigma8.
+
 ## Make a model
 
 Every function above needs a model of the universe. Make it with these functions.

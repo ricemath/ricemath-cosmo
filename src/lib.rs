@@ -61,9 +61,11 @@ pub mod distance;
 pub mod hubble;
 pub mod inverse;
 pub mod inverse_time;
+pub mod power_spectrum;
 pub mod recombination;
 pub mod scale;
 pub mod time;
+pub mod transfer_eh98;
 pub mod transverse;
 pub mod volume;
 
