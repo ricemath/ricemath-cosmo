@@ -30,6 +30,7 @@ use crate::{Cosmology, Error, Float};
 const K_MIN: f64 = 1e-5;
 const K_MAX: f64 = 1e2;
 const RADIUS: f64 = 8.0;
+const PIECES: f64 = 512.0;
 
 fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
     c.h0() / T::from_f64(100.0)
@@ -99,8 +100,17 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
         let t = transfer_eh98(k, om, omega_b, h, t_cmb).unwrap_or(T::NAN);
         k.powf(n_s + three) * t * t * w * w
     };
-    let i = integrate(f, T::from_f64(K_MIN).ln(), T::from_f64(K_MAX).ln())?;
-    value(i / (T::TWO * T::PI * T::PI))
+    // The window oscillates for large k: 512 equal pieces in ln k keep each call in its limits.
+    let (lo, hi) = (T::from_f64(K_MIN).ln(), T::from_f64(K_MAX).ln());
+    let step = (hi - lo) / T::from_f64(PIECES);
+    let mut sum = T::ZERO;
+    let mut a = lo;
+    for i in 1..=(PIECES as u32) {
+        let b = if i == PIECES as u32 { hi } else { lo + step * T::from_f64(f64::from(i)) };
+        sum = sum + integrate(&f, a, b)?;
+        a = b;
+    }
+    value(sum / (T::TWO * T::PI * T::PI))
 }
 
 /// `sigma8` for a power spectrum with the given `amplitude` (see the module description).
