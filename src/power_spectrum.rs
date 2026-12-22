@@ -9,7 +9,7 @@
 //! `W(x) = 3 (sin x - x cos x) / x^3`, with `k` in h/Mpc. The integral runs over `ln k` from
 //! `1e-5` to `30` h/Mpc; the rest of the integral is below `1e-8` of the whole.
 //!
-//! Units: `k` in h/Mpc, `P` in (Mpc/h)^3, `amplitude` in (Mpc/h)^(3 + n_s) (the factor `A`),
+//! Units: `k` in h/Mpc, `P` in (Mpc/h)^3, `amplitude` in `(Mpc/h)^(3 + n_s)` (the factor `A`),
 //! `omega_b` is dimensionless, `t_cmb` in K, the Hubble constant and the matter density of
 //! `c` give `h` and `omega_m`.
 //!
@@ -30,7 +30,7 @@ use crate::{Cosmology, Error, Float};
 const K_MIN: f64 = 1e-5;
 const K_MAX: f64 = 30.0;
 const RADIUS: f64 = 8.0;
-const PIECES: f64 = 512.0;
+const PIECES: u32 = 512;
 
 fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
     c.h0() / T::from_f64(100.0)
@@ -38,7 +38,7 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 
 /// The linear matter power spectrum at wave number `k` and redshift `z`.
 ///
-/// Units: `k` in h/Mpc, result in (Mpc/h)^3 when `amplitude` is in (Mpc/h)^(3 + n_s).
+/// Units: `k` in h/Mpc, result in (Mpc/h)^3 when `amplitude` is in `(Mpc/h)^(3 + n_s)`.
 /// Valid range: `k >= 0`, `z >= 0`, `amplitude >= 0`, finite `n_s`, a model with a growth
 /// factor (see [`crate::density::growth_factor`]); `omega_b` in `(0, om0]`, `t_cmb > 0`.
 ///
@@ -46,7 +46,7 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 ///
 /// Use for `P(k)` at one redshift; call [`sigma8_from_amplitude`] to check the
 /// normalisation. `c` is a checked cosmology, `k` is in h/Mpc and `amplitude` is in
-/// (Mpc/h)^(3 + n_s). Do not pass `k` in 1/Mpc. At `k = 0` the result is 0 for `n_s > 0`.
+/// `(Mpc/h)^(3 + n_s)`. Do not pass `k` in 1/Mpc. At `k = 0` the result is 0 for `n_s > 0`.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `k`, `z`, `n_s`, `amplitude`, `omega_b` or `t_cmb`;
@@ -126,16 +126,16 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
     };
     // The window oscillates for large k: 512 equal pieces in ln k keep each call in its limits.
     let (lo, hi) = (K_MIN.ln(), K_MAX.ln());
-    let step = (hi - lo) / PIECES;
+    let step = (hi - lo) / f64::from(PIECES);
     let mut sum = 0.0_f64;
     let mut a = lo;
-    for i in 1..=(PIECES as u32) {
-        let b = if i == PIECES as u32 {
+    for i in 1..=PIECES {
+        let b = if i == PIECES {
             hi
         } else {
             lo + step * f64::from(i)
         };
-        sum += integrate(&f, a, b)?;
+        sum += integrate(f, a, b)?;
         a = b;
     }
     value(T::from_f64(
@@ -145,14 +145,14 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
 
 /// `sigma8` for a power spectrum with the given `amplitude` (see the module description).
 ///
-/// Units: `amplitude` in (Mpc/h)^(3 + n_s); the result is dimensionless.
+/// Units: `amplitude` in `(Mpc/h)^(3 + n_s)`; the result is dimensionless.
 /// Valid range: `amplitude >= 0`, finite `n_s`, `omega_b` in `(0, om0]`, `t_cmb > 0`.
 ///
 /// # Usage
 ///
 /// Use to check the normalisation of a spectrum; use [`amplitude_from_sigma8`] to go the
 /// other way. `c` is a checked cosmology; the result is dimensionless and refers to
-/// `z = 0`. Do not pass an amplitude in other units than (Mpc/h)^(3 + n_s).
+/// `z = 0`. Do not pass an amplitude in other units than `(Mpc/h)^(3 + n_s)`.
 ///
 /// # See also
 ///
@@ -187,14 +187,14 @@ pub fn sigma8_from_amplitude<T: Float>(
 /// The `amplitude` for which `sigma8` has the given value (inverse of
 /// [`sigma8_from_amplitude`]).
 ///
-/// Units: result in (Mpc/h)^(3 + n_s); `sigma8` dimensionless.
+/// Units: result in `(Mpc/h)^(3 + n_s)`; `sigma8` dimensionless.
 /// Valid range: `sigma8 > 0`, others as for [`sigma8_from_amplitude`].
 ///
 /// # Usage
 ///
 /// Use to fix the amplitude from a measured `sigma8`, then pass it to
 /// [`power_spectrum_eh98`]. `c` is a checked cosmology; `sigma8` is dimensionless and
-/// above 0. The result is in (Mpc/h)^(3 + n_s), not a dimensionless number.
+/// above 0. The result is in `(Mpc/h)^(3 + n_s)`, not a dimensionless number.
 ///
 /// # See also
 ///

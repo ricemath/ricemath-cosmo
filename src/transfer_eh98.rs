@@ -1,7 +1,7 @@
 //! Matter transfer function of Eisenstein and Hu (1998), with baryons and without wiggles.
 //!
 //! Equation numbers refer to Eisenstein and Hu, "Baryonic Features in the Matter Transfer
-//! Function", ApJ 496, 605 (1998), arXiv:astro-ph/9709112 (`PROVENANCE.md`).
+//! Function", `ApJ` 496, 605 (1998), arXiv:astro-ph/9709112 (`PROVENANCE.md`).
 //!
 //! Units: the wave number `k` is in h/Mpc (comoving), `h = H0 / (100 km/s/Mpc)` is
 //! dimensionless, `omega_m` and `omega_b` are density parameters (dimensionless), `t_cmb` is
