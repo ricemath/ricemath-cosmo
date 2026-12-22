@@ -9,23 +9,24 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath
 
 mp = mpmath.mp
-mp.dps = 40
+Mp: TypeAlias = Any  # an mpmath.mpf value (mpmath exposes mpf dynamically)
 HERE = Path(__file__).resolve().parent
 DATA = HERE.parent.parent / "tests" / "data"
 
 
-def mpf(x: float | str) -> mpmath.mpf:
+def mpf(x: float | str) -> Mp:
     """Exact value of a decimal string or float."""
     return mp.mpf(x)
 
 
-def common(om: str, ob: str, h: str, tcmb: str) -> dict:
+def common(om_text: str, ob_text: str, h_text: str, tcmb: str) -> dict[str, Mp]:
     """Quantities that do not depend on k (equations 2 to 7, 11, 12, 14, 23, 24)."""
-    om, ob, h, th = mpf(om), mpf(ob), mpf(h), mpf(tcmb) / mpf("2.7")
+    om, ob, h, th = mpf(om_text), mpf(ob_text), mpf(h_text), mpf(tcmb) / mpf("2.7")
     wm, wb = om * h**2, ob * h**2
     fb = ob / om
     zeq = mpf("2.50e4") * wm * th**-4
@@ -35,7 +36,7 @@ def common(om: str, ob: str, h: str, tcmb: str) -> dict:
     zd = (mpf(1291) * wm ** mpf("0.251") / (1 + mpf("0.659") * wm ** mpf("0.828"))
           * (1 + b1 * wb**b2))
 
-    def rr(z: mpmath.mpf) -> mpmath.mpf:
+    def rr(z: Mp) -> Mp:
         return mpf("31.5") * wb * th**-4 * 1000 / z
 
     rd, req = rr(zd), rr(zeq)
@@ -60,14 +61,14 @@ def common(om: str, ob: str, h: str, tcmb: str) -> dict:
             "bnode": bnode, "bbar": bbar}
 
 
-def t0(q: mpmath.mpf, alpha: mpmath.mpf, beta: mpmath.mpf) -> mpmath.mpf:
+def t0(q: Mp, alpha: Mp, beta: Mp) -> Mp:
     """Equations 19 and 20."""
     log_term = mpmath.log(mpmath.e + mpf("1.8") * beta * q)
     cc = mpf("14.2") / alpha + 386 / (1 + mpf("69.9") * q ** mpf("1.08"))
     return log_term / (log_term + cc * q * q)
 
 
-def transfer(p: dict, kh: str) -> mpmath.mpf:
+def transfer(p: dict[str, Mp], kh: str) -> Mp:
     """Equation 16 with 17, 18, 21, 22 (k in h/Mpc)."""
     k = mpf(kh) * p["h"]
     q = k / (mpf("13.41") * p["keq"])
@@ -81,9 +82,9 @@ def transfer(p: dict, kh: str) -> mpmath.mpf:
     return p["fb"] * tb + (1 - p["fb"]) * tc
 
 
-def nowiggle(om: str, ob: str, h: str, tcmb: str, kh: str) -> mpmath.mpf:
+def nowiggle(om_text: str, ob_text: str, h_text: str, tcmb: str, kh: str) -> Mp:
     """Equations 26, 28, 29, 30, 31."""
-    om, ob, h, th, k = mpf(om), mpf(ob), mpf(h), mpf(tcmb) / mpf("2.7"), mpf(kh)
+    om, ob, h, th, k = mpf(om_text), mpf(ob_text), mpf(h_text), mpf(tcmb) / mpf("2.7"), mpf(kh)
     wm, wb, fb = om * h**2, ob * h**2, ob / om
     s = mpf("44.5") * mpmath.log(mpf("9.83") / wm) / mpmath.sqrt(1 + 10 * wb ** mpf("0.75"))
     ag = (1 - mpf("0.328") * mpmath.log(431 * wm) * fb
@@ -100,6 +101,7 @@ MODELS = [("0.3", "0.05", "0.7", "2.725"), ("0.27", "0.045", "0.72", "2.725"),
 KS = ["1e-6", "1e-4", "0.001", "0.01", "0.03", "0.1", "0.3", "1", "3", "10"]
 
 
+@mp.workdps(40)
 def main() -> None:
     """Write both transfer-function reference grids."""
     date = sys.argv[2]
@@ -110,10 +112,10 @@ def main() -> None:
     for om, ob, h, tc in MODELS:
         p = common(om, ob, h, tc)
         for k in KS:
-            rows.append(f"transfer_eh98\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
-                        f"{mpmath.nstr(transfer(p, k), 20)}\t1e-12")
-            rows.append(f"transfer_eh98_nowiggle\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
-                        f"{mpmath.nstr(nowiggle(om, ob, h, tc, k), 20)}\t1e-12")
+            rows.extend((f"transfer_eh98\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
+                        f"{mpmath.nstr(transfer(p, k), 20)}\t1e-12",
+                        f"transfer_eh98_nowiggle\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
+                        f"{mpmath.nstr(nowiggle(om, ob, h, tc, k), 20)}\t1e-12"))
     (DATA / "transfer_eh98.tsv").write_text(head + "\n".join(rows) + "\n", encoding="utf-8")
 
 
