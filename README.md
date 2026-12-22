@@ -1893,6 +1893,8 @@ The crate is written new from the mathematical definitions: the Friedmann equati
 
 [PROVENANCE.md](https://github.com/ricemath/ricemath-cosmo/blob/main/PROVENANCE.md) holds the table of each source with its "Read" column. The value `none` in that column means that no source text was read.
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has more.

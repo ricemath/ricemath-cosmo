@@ -1227,6 +1227,8 @@ To catch an error, use `try ... catch err`, then read `err.identifier` and `err.
 
 The test compares each result of this package with the result of the Rust library, bit for bit, in double and in single precision. The Rust library is compared with values that mpmath computes at 60 digits. The largest measured error is 51.04 times the machine epsilon, scaled by the size of the test values, in double precision, and 23.27 in single precision. These are test measurements, not a guarantee for the whole domain. Read the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 Newest first. Only changes that a MATLAB or Octave user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has all changes.

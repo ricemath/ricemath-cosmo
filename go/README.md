@@ -1266,6 +1266,8 @@ The Go tests compare the package with a table of reference values. The reference
 
 The largest error of the Rust core in the validation report is 51.04, in the unit `eps * scale`. The Go package keeps every result within the same bounds. The optional cgo package (see the technical notes) calls the C library. It gives the same bits as Rust for 7,825 of 8,405 values, and all its results are within the bounds. See the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 Each release of the Go package is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. The version is the version of the Rust crate. The constant `cosmo.Version` holds it. Version 0 makes no promise of a stable API. The list below has what a Go user can see. The file [CHANGELOG.md](CHANGELOG.md) has the full list.

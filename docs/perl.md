@@ -1366,6 +1366,8 @@ The tests replay a table of reference values through the module. The reference v
 
 The largest error of the Rust core in the validation report is 51.04, in the unit `eps * scale`. `eps` is the rounding step of the number type. `scale` is the size of the terms in the sum. The module adds no error of its own, because it uses the same C library. See the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 The Perl module is not in a package registry. The list below has what a Perl user can see.

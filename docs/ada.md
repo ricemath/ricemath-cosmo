@@ -1095,6 +1095,8 @@ There are three error kinds. `Err.Kind` holds the kind.
 
 Each unit is generic over a float type. Use `Long_Float` for the best accuracy. Use `Float` for less memory. The model and all inputs must have the same type. A result can differ from the Rust result in the last bits, because the maths functions come from the Ada run time.
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 The version is the version of the Rust crate. The constant `Ricemath_Cosmo.Version` holds it.

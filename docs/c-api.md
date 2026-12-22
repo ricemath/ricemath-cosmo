@@ -2035,6 +2035,8 @@ Every function was compared with reference values from mpmath, a Python library 
 - These numbers come from test rows. They are not a promise for the full range of inputs.
 - The full list of each function is in the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 - **Unreleased:** the C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The header is `capi/include/ricemath_cosmo.h`. Build it from a checkout.

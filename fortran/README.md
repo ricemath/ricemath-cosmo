@@ -474,6 +474,8 @@ Each function takes `params` first, then the inputs below, then the optional `st
 
 **It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 ### 0.1.1

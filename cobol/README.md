@@ -565,6 +565,8 @@ Every function above needs a model of the universe. Make it with these functions
 
 **Method:** It stores the two numbers.
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 First version of the COBOL binding: copybooks for the structs and codes, all functions of the C library, and an example.
