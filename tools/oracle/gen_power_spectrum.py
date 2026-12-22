@@ -13,9 +13,9 @@ from pathlib import Path
 
 import mpmath
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
 import gen_transfer_eh98 as eh
+
+HERE = Path(__file__).resolve().parent
 
 mp = mpmath.mp
 mp.dps = 30
