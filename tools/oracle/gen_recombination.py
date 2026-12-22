@@ -10,13 +10,16 @@ import argparse
 import hashlib
 import platform
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
 import numpy as np
 import scipy
 
+Mp: TypeAlias = Any  # an mpmath.mpf value (mpmath exposes mpf dynamically)
 
-def oracle(wb: mp.mpf, wm: mp.mpf, *, drag: bool) -> mp.mpf:
+
+def oracle(wb: Mp, wm: Mp, *, drag: bool) -> Mp:
     """Evaluate the published equations independently at the active precision."""
     d = mp.mpf
     if drag:

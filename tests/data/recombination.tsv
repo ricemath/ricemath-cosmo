@@ -1,5 +1,5 @@
 # generator: tools/oracle/gen_recombination.py 1; Python 3.14.4; mpmath 1.3.0; numpy 2.3.5; scipy 1.16.3; date 2026-12-22; precision 60 decimal digits
-# generator sha256: 2f7daf7ff66103a936411382bb95b2711f59bf2583c2830bbd0c50b487767ec9
+# generator sha256: e79f9819ec80bdcb9dc0bee8484cb7b0f36773cacd6c53a49268e2d2a1036dd0
 # O: published equations, exact type-rounded binary inputs; output nearest binary64.
 # X: separate numpy float64 exp/log evaluation; no code under test called.
 # bound: |y-O| <= k eps |O|; eps=2^-52 (f64), 2^-23 (f32).
