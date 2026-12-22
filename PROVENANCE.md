@@ -44,3 +44,4 @@ The value does not mean a direct check against that text.
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/.github/workflows/c-release.yml | 2026-12-20 | f35b66fda1878580f64a2296230483306b46e8f23689a9b72e1a2ab8f22b9a9d | docs/sources/ci-template/c-release.yml |
 | https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-20 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
 | https://arxiv.org/pdf/astro-ph/9510117 | 2026-12-22 | 75240619e2b558d7a16dc16a5b1c26e9d145bc74a0e465813515740bb364e5e5 | docs/sources/arxiv-astro-ph-9510117.pdf |
+| https://arxiv.org/pdf/astro-ph/9709112 | 2026-12-22 | 1d283b1a416be45c684eb18adf78983ced73b449e80ec3caed2897842e20fa59 | docs/sources/arxiv-astro-ph-9709112.pdf |
