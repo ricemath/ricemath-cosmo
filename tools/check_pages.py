@@ -14,7 +14,7 @@ _L = [
     ("COBOL", U + "cobol/README.md"),
     ("R", U + "r/README.md"),
     ("Perl", U + "docs/perl.md"),
-    ("Java (under construction)", UC + "java"),
+    ("Java", U + "java/README.md"),
     ("Ada (under construction)", UC + "ada"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", U + "fortran/README.md"),
@@ -52,6 +52,7 @@ BANNED = [
     "names no overlap",
 ]
 PAGES = [
+    "java/README.md",
     "README.md",
     "python/README.md",
     "wasm/js/README.md",

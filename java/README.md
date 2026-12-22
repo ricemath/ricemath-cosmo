@@ -1,0 +1,711 @@
+# Java cosmology
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-cosmo/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-cosmo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cosmo/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cosmo/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
+
+`com.ricemath.cosmo` computes distances, ages, expansion rates, densities and redshifts in an expanding universe. Give it a model and a redshift to find how far away an object is or when its light left it.
+
+## Install
+
+Use JDK 22 or newer. There is no third-party Java dependency and no JNI.
+Build the Java classes and jar from the [Java source directory](https://github.com/ricemath/ricemath-cosmo/tree/main/java):
+
+```sh
+mkdir -p target/java/classes
+javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/cosmo/*.java
+jar --create --file target/java/ricemath-cosmo.jar -C target/java/classes .
+```
+
+Use the C shared library for your operating system and architecture. You can build it from this source distribution with `cargo build --offline --locked -j 2 --release -p ricemath-cosmo-capi`.
+The file is `libricemath_cosmo_capi.so` on Linux, `libricemath_cosmo_capi.dylib` on macOS, or `ricemath_cosmo_capi.dll` on Windows.
+
+The loader tries the file named by `-Dricemath.cosmo.lib`, then `RICEMATH_COSMO_LIB`, then a library inside the jar, then `java.library.path`.
+A jar may hold the file at its root or at `/native/<os.name in lowercase with spaces replaced by hyphens>-<os.arch>/<file>`.
+If loading fails, the message names the property and the expected file. It includes each loader failure as a suppressed exception.
+
+## Complete example
+
+Save this as `Example.java`:
+
+```java
+import com.ricemath.cosmo.Cosmo;
+import com.ricemath.cosmo.CosmoException;
+import com.ricemath.cosmo.Params;
+
+public class Example {
+    public static void main(String[] args) {
+        var model = Params.flat(70.0, 0.3);
+        System.out.printf(java.util.Locale.ROOT, "H(0) = %.1f km/s/Mpc%n", Cosmo.hubbleParameter(model, 0.0));
+        try {
+            Cosmo.comovingDistance(model, -1.0);
+        } catch (CosmoException error) {
+            System.out.println(error.kind + " field=" + error.field);
+        }
+    }
+}
+```
+
+On Linux, compile and run it with:
+
+```sh
+javac --release 22 -cp target/java/ricemath-cosmo.jar Example.java
+java --enable-native-access=ALL-UNNAMED -Dricemath.cosmo.lib="$PWD/target/release/libricemath_cosmo_capi.so" -cp target/java/ricemath-cosmo.jar:. Example
+```
+
+Output:
+
+```text
+H(0) = 70.0 km/s/Mpc
+INVALID_INPUT field=z
+```
+
+## Models and errors
+
+`Params` stores double inputs. `ParamsF32` stores float inputs. Both are immutable records.
+Their constructor fields are `h0`, `om0`, `ode0`, `tCmb0`, `nEff`, `w0`, `wa`, `kind`, `darkEnergy`, in that order.
+`h0` is in km/s/Mpc; `tCmb0` is in K. The other real inputs have no unit.
+Use kind 0 for a flat model (the library derives `ode0`), or 1 for a curved model.
+Use darkEnergy 0 for Lambda, 1 for constant `w0`, or 2 for `w0 + wa (1-a)`.
+`Params.flat(h0, om0)` and `ParamsF32.flat(h0, om0)` make flat Lambda models without radiation.
+Inputs are checked by the C library on each computation.
+
+Each function below takes `Params` and double arguments. Its overload takes `ParamsF32` and float arguments and returns float.
+`model` returns `ModelValues` or `ModelValuesF32`, immutable records with `h0`, `om0`, `ode0`, `ogamma0`, `onu0`, `or0`, `ok0` and `flat`.
+The density fields have no unit. `h0` is in km/s/Mpc; `flat` is a boolean.
+
+A rejected call throws `CosmoException`. Its `kind` enum is `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC` or `UNKNOWN_ERROR`.
+Read `field` and `reason` for the cause, and `argumentPosition` for the zero-based C argument position (-1 if absent).
+The complete detail also has `code`, `set`, `expected`, `found`, `index`, `expectedValue` and `foundValue`.
+The `set` bits 1, 2, 4, 8 and 16 say which of these last five values are present.
+The three integer count fields hold unsigned 64-bit values as Java long bits; use `Long.toUnsignedString` to print them.
+No computing method returns a numeric status code.
+
+Each call owns a confined arena and closes it before returning. Records and errors hold copied Java values. No native call data survives the call.
+Calls may run on several threads at once. The C header has no slice or callback functions. All its functions are supported; there are no exceptions to the coverage list.
+
+## Functions
+
+### model
+
+`model(params)` returns the checked model values described above.
+C functions: `rm_cosmo_model`, `rm_cosmo_model_f32`.
+
+### eFunction
+
+**In plain words:** Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A number with no unit. It is 1 at redshift 0 and grows with `z`.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
+
+C functions: `rm_cosmo_e_function`, `rm_cosmo_e_function_f32`.
+
+### invEFunction
+
+**In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A number with no unit. It is 1 at redshift 0 and falls with `z`.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It computes one divided by `e_function`.
+
+C functions: `rm_cosmo_inv_e_function`, `rm_cosmo_inv_e_function_f32`.
+
+### hubbleParameter
+
+**In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The Hubble parameter in km/s/Mpc.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+C functions: `rm_cosmo_hubble_parameter`, `rm_cosmo_hubble_parameter_f32`.
+
+### omegaMatter
+
+**In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A fraction with no unit.
+
+**It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
+
+**Method:** It scales the matter density of today to this redshift and divides by the total.
+
+C functions: `rm_cosmo_omega_matter`, `rm_cosmo_omega_matter_f32`.
+
+### omegaDarkEnergy
+
+**In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A fraction with no unit.
+
+**It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
+
+**Method:** It scales the dark energy density to this redshift and divides by the total.
+
+C functions: `rm_cosmo_omega_dark_energy`, `rm_cosmo_omega_dark_energy_f32`.
+
+### omegaPhoton
+
+**In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A fraction with no unit. It is 0 for a model with no radiation.
+
+**It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
+
+**Method:** It scales the photon density to this redshift and divides by the total.
+
+C functions: `rm_cosmo_omega_photon`, `rm_cosmo_omega_photon_f32`.
+
+### omegaNeutrino
+
+**In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A fraction with no unit. It is 0 for a model with no radiation.
+
+**It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
+
+**Method:** It scales the neutrino density to this redshift and divides by the total.
+
+C functions: `rm_cosmo_omega_neutrino`, `rm_cosmo_omega_neutrino_f32`.
+
+### omegaCurvature
+
+**In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A fraction with no unit. It is above 0 for an open model and below 0 for a closed model.
+
+**It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
+
+**Method:** It scales the curvature term to this redshift and divides by the total.
+
+C functions: `rm_cosmo_omega_curvature`, `rm_cosmo_omega_curvature_f32`.
+
+### criticalDensity
+
+**In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The critical density in kg/m^3.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+C functions: `rm_cosmo_critical_density`, `rm_cosmo_critical_density_f32`.
+
+### darkEnergyDensityScale
+
+**In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A number with no unit. It is 1 at redshift 0, and always 1 for a cosmological constant.
+
+**It fails when:** `z` is not finite or is below 0. Or the result does not fit in the number type.
+
+**Method:** It uses the closed formula of the dark energy model of `c`.
+
+C functions: `rm_cosmo_dark_energy_density_scale`, `rm_cosmo_dark_energy_density_scale_f32`.
+
+### darkEnergyW
+
+**In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The value of `w`, with no unit. It is -1 for a cosmological constant.
+
+**It fails when:** `z` is not finite or is below 0.
+
+**Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+C functions: `rm_cosmo_dark_energy_w`, `rm_cosmo_dark_energy_w_f32`.
+
+### hubbleDistance
+
+**In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+
+**Result:** The Hubble distance in Mpc.
+
+**It fails when:** It does not fail. The model is checked when you make it.
+
+**Method:** It divides the speed of light by the Hubble constant.
+
+C functions: `rm_cosmo_hubble_distance`, `rm_cosmo_hubble_distance_f32`.
+
+### comovingDistance
+
+**In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The comoving distance in Mpc.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
+
+C functions: `rm_cosmo_comoving_distance`, `rm_cosmo_comoving_distance_f32`.
+
+### transverseComovingDistance
+
+**In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The transverse comoving distance in Mpc.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It takes the comoving distance and bends it by the curvature of the model.
+
+C functions: `rm_cosmo_transverse_comoving_distance`, `rm_cosmo_transverse_comoving_distance_f32`.
+
+### luminosityDistance
+
+**In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The luminosity distance in Mpc.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It multiplies the transverse comoving distance by one plus `z`.
+
+C functions: `rm_cosmo_luminosity_distance`, `rm_cosmo_luminosity_distance_f32`.
+
+### angularDiameterDistance
+
+**In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The angular diameter distance in Mpc.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It divides the transverse comoving distance by one plus `z`.
+
+C functions: `rm_cosmo_angular_diameter_distance`, `rm_cosmo_angular_diameter_distance_f32`.
+
+### comovingDistanceBetween
+
+**In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z1` and `z2`: two redshifts, no unit. Both finite and at least 0. `z2` must be at least `z1`.
+
+**Result:** The comoving distance between the two redshifts in Mpc.
+
+**It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
+
+C functions: `rm_cosmo_comoving_distance_between`, `rm_cosmo_comoving_distance_between_f32`.
+
+### angularDiameterDistanceBetween
+
+**In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z1` and `z2`: two redshifts, no unit. Both finite and at least 0. `z2` must be at least `z1`.
+
+**Result:** The angular diameter distance in Mpc.
+
+**It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
+
+C functions: `rm_cosmo_angular_diameter_distance_between`, `rm_cosmo_angular_diameter_distance_between_f32`.
+
+### distanceModulus
+
+**In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The distance modulus in magnitudes.
+
+**It fails when:** `z` is not finite or is below 0. Or the luminosity distance is 0, which happens at `z` = 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
+
+C functions: `rm_cosmo_distance_modulus`, `rm_cosmo_distance_modulus_f32`.
+
+### properKpcPerArcmin
+
+**In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A length in kpc for each arcminute, at the time of emission.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It multiplies the angular diameter distance by the angle of one arcminute.
+
+C functions: `rm_cosmo_proper_kpc_per_arcmin`, `rm_cosmo_proper_kpc_per_arcmin_f32`.
+
+### comovingKpcPerArcmin
+
+**In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A length in comoving kpc for each arcminute.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+C functions: `rm_cosmo_comoving_kpc_per_arcmin`, `rm_cosmo_comoving_kpc_per_arcmin_f32`.
+
+### comovingVolume
+
+**In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The comoving volume in Mpc^3.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
+
+C functions: `rm_cosmo_comoving_volume`, `rm_cosmo_comoving_volume_f32`.
+
+### differentialComovingVolume
+
+**In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The volume in Mpc^3 for each unit of redshift and each steradian (a steradian is a unit of sky area).
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
+
+C functions: `rm_cosmo_differential_comoving_volume`, `rm_cosmo_differential_comoving_volume_f32`.
+
+### hubbleTime
+
+**In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+
+**Result:** The Hubble time in Gyr (one Gyr is one billion years).
+
+**It fails when:** It does not fail. The model is checked when you make it.
+
+**Method:** It divides a fixed constant by the Hubble constant.
+
+C functions: `rm_cosmo_hubble_time`, `rm_cosmo_hubble_time_f32`.
+
+### lookbackTime
+
+**In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The lookback time in Gyr.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It integrates the time step of the expansion from redshift 0 to `z`.
+
+C functions: `rm_cosmo_lookback_time`, `rm_cosmo_lookback_time_f32`.
+
+### age
+
+**In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The age in Gyr.
+
+**It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
+
+**Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+C functions: `rm_cosmo_age`, `rm_cosmo_age_f32`.
+
+### redshiftAtComovingDistance
+
+**In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `value`: the comoving distance in Mpc. Finite and at least 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+**Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
+
+C functions: `rm_cosmo_redshift_at_comoving_distance`, `rm_cosmo_redshift_at_comoving_distance_f32`.
+
+### redshiftAtLuminosityDistance
+
+**In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `value`: the luminosity distance in Mpc. Finite and at least 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+**Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+C functions: `rm_cosmo_redshift_at_luminosity_distance`, `rm_cosmo_redshift_at_luminosity_distance_f32`.
+
+### redshiftAtDistanceModulus
+
+**In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `value`: the distance modulus in magnitudes. Finite.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite, or the distance it gives is not a finite number, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+**Method:** It turns the modulus into a luminosity distance and searches for the redshift.
+
+C functions: `rm_cosmo_redshift_at_distance_modulus`, `rm_cosmo_redshift_at_distance_modulus_f32`.
+
+### redshiftAtLookbackTime
+
+**In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `value`: the lookback time in Gyr. Finite and at least 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+**Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
+
+C functions: `rm_cosmo_redshift_at_lookback_time`, `rm_cosmo_redshift_at_lookback_time_f32`.
+
+### redshiftAtAge
+
+**In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
+
+**Inputs:**
+- `params`: the universe model, made with `Params.flat` or the `Params` constructor.
+- `value`: the age in Gyr. Finite and above 0.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
+
+**Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+C functions: `rm_cosmo_redshift_at_age`, `rm_cosmo_redshift_at_age_f32`.
+
+### Cosmology::flat
+
+**In plain words:** Makes a model of a flat universe. Use it first, before any other function. You give the expansion rate and the matter share, and it works out the dark energy share.
+
+**Inputs:**
+- `h0`: the Hubble constant in km/s/Mpc. Finite and above 0.
+- `om0`: the matter share of the density today, no unit. Finite and at least 0. With the radiation share it must be at most 1.
+- `dark_energy`: `DarkEnergy::Lambda`, `DarkEnergy::ConstantW` or the `w0` and `wa` form. `w`, `w0` and `wa` are finite.
+- `radiation`: `Radiation::new(t_cmb0, n_eff)` or `Radiation::NONE`. `t_cmb0` is in K and `n_eff` is a count. Both finite and at least 0.
+
+**Result:** A checked `Cosmology`.
+
+**It fails when:** An input is outside its range, or `om0` plus the radiation share is above 1, or the radiation density does not fit in the number type.
+
+**Method:** It checks each input and sets the dark energy share to one minus the other shares.
+
+C functions: `rm_cosmo_Cosmology::flat`, `rm_cosmo_Cosmology::flat_f32`.
+
+### Cosmology::new
+
+**In plain words:** Makes a model of an open, closed or flat universe. Use it when you want to give the dark energy share yourself.
+
+**Inputs:**
+- `h0`: the Hubble constant in km/s/Mpc. Finite and above 0.
+- `om0` and `ode0`: the matter and dark energy shares today, no unit. Finite and at least 0.
+- `dark_energy` and `radiation`: as in `Cosmology::flat`.
+
+**Result:** A checked `Cosmology`. Its curvature share is one minus all other shares.
+
+**It fails when:** An input is outside its range, or the radiation density does not fit in the number type.
+
+**Method:** It checks each input and derives the curvature share.
+
+C functions: `rm_cosmo_Cosmology::new`, `rm_cosmo_Cosmology::new_f32`.
+
+### Radiation::new
+
+**In plain words:** Packs the light and neutrino settings of a model. Use it as the last input of `Params.flat` or the `Params` constructor.
+
+**Inputs:**
+- `t_cmb0`: the temperature of the cosmic microwave background today, in K. Use 2.725 for our universe.
+- `n_eff`: the number of neutrino kinds, no unit. Use 3.046 for our universe.
+
+**Result:** A `Radiation` value.
+
+**It fails when:** It does not fail. `Cosmology::flat` and `Cosmology::new` check the values.
+
+**Method:** It stores the two numbers.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
+C functions: `rm_cosmo_Radiation::new`, `rm_cosmo_Radiation::new_f32`.
+
+### growthFactor
+
+Linear matter growth, normalized to 1 today.
+
+Inputs: `params, z`. Redshifts have no unit. Result: dimensionless growth factor.
+
+C functions: `rm_cosmo_growth_factor`, `rm_cosmo_growth_factor_f32`.
+
+### growthRate
+
+Logarithmic rate of linear matter growth.
+
+Inputs: `params, z`. Redshifts have no unit. Result: dimensionless growth rate.
+
+C functions: `rm_cosmo_growth_rate`, `rm_cosmo_growth_rate_f32`.
+
+### particleHorizon
+
+Comoving distance light can have travelled since the start of expansion.
+
+Inputs: `params, z`. Redshifts have no unit. Result: Mpc.
+
+C functions: `rm_cosmo_particle_horizon`, `rm_cosmo_particle_horizon_f32`.
+
+### soundHorizon
+
+Comoving distance sound can travel in the baryon and photon fluid.
+
+Inputs: `params, ob0, z; ob0 is the present baryon density fraction`. Redshifts have no unit. Result: Mpc.
+
+C functions: `rm_cosmo_sound_horizon`, `rm_cosmo_sound_horizon_f32`.
+
+### comovingVolumeBetween
+
+Whole-sky comoving volume between two redshifts.
+
+Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
+
+C functions: `rm_cosmo_comoving_volume_between`, `rm_cosmo_comoving_volume_between_f32`.
+
+### version
+
+`version()` returns the native semantic version string. C function: `rm_cosmo_version`.
+
+### statusName
+
+`statusName(status)` takes an integer C status kind and returns its readable name. C function: `rm_cosmo_status_name`.
+
+### errorKind
+
+`errorKind(code)` decodes a C error code into the `CosmoException.Kind` enum. C function: `rm_cosmo_error_kind`.
+
+### errorKindName
+
+`errorKindName(code)` takes an integer C error code and returns the readable kind name. C function: `rm_cosmo_error_kind_name`.
+
+## Release notes
+
+### 0.1
+
+Java 22 API over the C shared library, with float and double overloads, immutable model records, complete error details and concurrent calls.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
