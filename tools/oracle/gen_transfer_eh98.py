@@ -112,10 +112,10 @@ def main() -> None:
     for om, ob, h, tc in MODELS:
         p = common(om, ob, h, tc)
         for k in KS:
-            rows.extend((f"transfer_eh98\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
-                        f"{mpmath.nstr(transfer(p, k), 20)}\t1e-12",
-                        f"transfer_eh98_nowiggle\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
-                        f"{mpmath.nstr(nowiggle(om, ob, h, tc, k), 20)}\t1e-12"))
+            rows.extend(((f"transfer_eh98\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
+                        f"{mpmath.nstr(transfer(p, k), 20)}\t1e-12"),
+                        (f"transfer_eh98_nowiggle\t{om}\t{ob}\t{h}\t{tc}\t{k}\t"
+                        f"{mpmath.nstr(nowiggle(om, ob, h, tc, k), 20)}\t1e-12")))
     (DATA / "transfer_eh98.tsv").write_text(head + "\n".join(rows) + "\n", encoding="utf-8")
 
 
