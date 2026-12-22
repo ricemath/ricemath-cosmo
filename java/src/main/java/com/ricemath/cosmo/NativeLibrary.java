@@ -35,26 +35,47 @@ final class NativeLibrary {
             try { return SymbolLookup.libraryLookup(Path.of(candidate).toAbsolutePath(), Arena.global()); }
             catch (IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
         }
-        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).replace(' ', '-')
-            + "-" + System.getProperty("os.arch");
-        for (String resource : new String[] {"/native/" + platform + "/" + file, "/" + file}) {
-            try (var input = NativeLibrary.class.getResourceAsStream(resource)) {
-                if (input == null) continue;
-                Path extracted = Files.createTempFile("ricemath-cosmo-", "-" + file);
-                extracted.toFile().deleteOnExit();
+        String platform = platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+        String resource = "/native/" + platform + "/" + file;
+        try (var input = NativeLibrary.class.getResourceAsStream(resource)) {
+            if (input != null) {
+                Path folder = Files.createTempDirectory("ricemath-cosmo-");
+                Path extracted = folder.resolve(file);
+                Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                    try { Files.deleteIfExists(extracted); Files.deleteIfExists(folder); }
+                    catch (IOException ignored) { /* loaded file may stay locked on Windows */ }
+                }));
                 Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
                 return SymbolLookup.libraryLookup(extracted, Arena.global());
-            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
-        }
+            }
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
         try {
             System.loadLibrary("ricemath_cosmo_capi");
             return SymbolLookup.loaderLookup();
         } catch (UnsatisfiedLinkError ex) { failures.add(ex); }
-        var error = new UnsatisfiedLinkError("Cannot load " + file
+        var error = new UnsatisfiedLinkError("Cannot load " + file + " for platform " + platform
+            + " (the jar holds no " + resource + ")"
             + "; set -Dricemath.cosmo.lib=/path/to/" + file
             + " or RICEMATH_COSMO_LIB, supply a packed native library, or set java.library.path");
         failures.forEach(error::addSuppressed);
         throw error;
+    }
+
+    /** Names the platform folder of the jar, such as linux-x86_64; fails for an unknown platform. */
+    static String platform(String osName, String arch) {
+        String name = osName.toLowerCase(java.util.Locale.ROOT);
+        String os = name.startsWith("linux") ? "linux" : name.startsWith("mac") || name.startsWith("darwin") ? "macos"
+            : name.startsWith("windows") ? "windows" : null;
+        String cpu = switch (arch.toLowerCase(java.util.Locale.ROOT)) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "aarch64", "arm64" -> "aarch64";
+            default -> null;
+        };
+        if (os == null || cpu == null) {
+            throw new UnsatisfiedLinkError("Platform " + osName + "-" + arch + " is not held by the jar"
+                + " (it holds native/<linux|macos|windows>-<x86_64|aarch64>); set -Dricemath.cosmo.lib=/path/to/library");
+        }
+        return os + "-" + cpu;
     }
 
     private static MethodHandle handle(String name, FunctionDescriptor descriptor) {

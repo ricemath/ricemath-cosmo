@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-cosmo</artifactId>
+  <version>0.1.2</version>
+  <packaging>jar</packaging>
+  <name>ricemath-cosmo</name>
+  <description>FLRW cosmology for Java: distances, ages, expansion rates, densities and redshifts, over the ricemath C library packed in the jar for each platform.</description>
+  <url>https://ricemath.com</url>
+  <licenses>
+    <license>
+      <name>MIT License</name>
+      <url>https://opensource.org/licenses/MIT</url>
+      <distribution>repo</distribution>
+    </license>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <name>Kevin J. Rice</name>
+      <organization>ricemath</organization>
+      <organizationUrl>https://ricemath.com</organizationUrl>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/ricemath/ricemath-cosmo.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/ricemath/ricemath-cosmo.git</developerConnection>
+    <url>https://github.com/ricemath/ricemath-cosmo</url>
+  </scm>
+  <properties>
+    <maven.compiler.release>22</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+</project>
