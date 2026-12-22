@@ -518,12 +518,6 @@ Every function above needs a model of the universe. Make it with these functions
 
 **Method:** It stores the two numbers.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ## Recombination and baryon drag (Rust)
 
@@ -531,13 +525,18 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **In plain words:** Estimates when the oldest freely travelling light was last scattered.
 
-**Inputs:** Hu and Sugiyama equation
-(E–1). Inputs `baryon_h2 = Omega_b h^2` and `matter_h2 = Omega_m h^2` are
-unitless physical densities, where `h = H0 / (100 km/s/Mpc)`. **Result:** A unitless redshift. The inclusive ranges are [0.0025, 0.25] for baryons and
-[0.025, 0.64] for total matter; baryons must not exceed total matter.
-**It fails when:** Nonfinite inputs and values outside these limits give `Error::InvalidInput`.
+**Inputs:** Unitless physical densities `baryon_h2 = Omega_b h^2` and
+`matter_h2 = Omega_m h^2`, where `h = H0 / (100 km/s/Mpc)`. The inclusive ranges
+are [0.0025, 0.25] for baryons and [0.025, 0.64] for total matter. Baryons must
+not exceed total matter. Bounds are rounded to the caller's float type.
 
-**Method:** Evaluates the published fit under its fixed recombination assumptions.
+**Result:** A unitless last-scattering redshift.
+
+**It fails when:** Either input is nonfinite or outside its range, or baryons
+exceed total matter. The function returns `Error::InvalidInput`.
+
+**Method:** Evaluates Hu and Sugiyama equation (E–1) under the fixed recombination
+assumptions listed below.
 
 ```rust
 use ricemath_cosmo::recombination::recombination_redshift_hs96;
@@ -550,19 +549,19 @@ assert!(z > 1000.0 && z < 1200.0);
 
 **In plain words:** Estimates when matter stops being dragged along by light.
 
-**Inputs:** The baryon and total matter physical densities, both unitless.
+**Inputs:** The same unitless physical densities. The inclusive baryon range is
+[0.0025, 0.25], the total matter range is [0.025, 0.25], and baryons must not
+exceed total matter. Bounds are rounded to the caller's float type.
 
-**Method:** Uses Eisenstein and Hu
-equation (4), including their 1291 normalization.
+**Result:** A unitless baryon-drag redshift.
 
-**Result:** A unitless redshift.
-The baryon range is [0.0025, 0.25], the total matter range is [0.025, 0.25], and
-baryons must not exceed total matter.
+**It fails when:** Either input is nonfinite or outside its range, or baryons
+exceed total matter. The function returns `Error::InvalidInput`.
 
-**It fails when:** Nonfinite or out-of-range inputs give
-`Error::InvalidInput`. This conservative API range intersects the HS96 range
-with EH98's transfer-function matter range; it is not a separate drag accuracy
-claim from that paper.
+**Method:** Evaluates Eisenstein and Hu equation (4), including their 1291
+normalization. The conservative API range intersects the HS96 range with EH98's
+transfer-function matter range; it is not a separate drag accuracy claim from
+that paper.
 
 ```rust
 use ricemath_cosmo::recombination::drag_redshift_eh98;
@@ -576,3 +575,11 @@ HS96's fixed CMB temperature 2.726 K, neutrino radiation fraction 0.405 and heli
 mass fraction about 0.23. They have no integration options. Numeric agreement
 with the fit is distinct from physical accuracy. These functions are currently
 available in Rust; other language bindings are separate tasks.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
