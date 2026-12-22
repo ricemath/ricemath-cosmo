@@ -20,12 +20,17 @@ fn replay<T: Float>(kind: &str) {
             "recombination_redshift_hs96" => recombination_redshift_hs96(wb, wm),
             "drag_redshift_eh98" => drag_redshift_eh98(wb, wm),
             name => panic!("unexpected function {name}"),
-        }.unwrap().to_f64();
+        }
+        .unwrap()
+        .to_f64();
         let oracle = common::num(fields[4]);
         let cross = common::num(fields[5]);
         let bound = common::num(fields[6]) * common::eps::<T>() * oracle.abs();
         assert!(common::within((got - oracle).abs(), bound), "{line}: {got}");
-        assert!(common::within((got - cross).abs(), bound + (cross - oracle).abs()));
+        assert!(common::within(
+            (got - cross).abs(),
+            bound + (cross - oracle).abs()
+        ));
         assert!(got > 0.0);
         count += 1;
     }
@@ -40,22 +45,58 @@ fn independent_references_both_types() {
 
 fn invalid_inputs<T: Float>() {
     for fit in [recombination_redshift_hs96::<T>, drag_redshift_eh98::<T>] {
-        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0, 0.0024, 0.251] {
-            assert!(matches!(fit(T::from_f64(bad), T::from_f64(0.14)),
-                Err(Error::InvalidInput { name: "omega_b_h2", .. })));
+        for bad in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            0.0,
+            0.0024,
+            0.251,
+        ] {
+            assert!(matches!(
+                fit(T::from_f64(bad), T::from_f64(0.14)),
+                Err(Error::InvalidInput {
+                    name: "omega_b_h2",
+                    ..
+                })
+            ));
         }
-        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, 0.0, 0.024, 0.641] {
-            assert!(matches!(fit(T::from_f64(0.022), T::from_f64(bad)),
-                Err(Error::InvalidInput { name: "omega_m_h2", .. })));
+        for bad in [
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            -1.0,
+            0.0,
+            0.024,
+            0.641,
+        ] {
+            assert!(matches!(
+                fit(T::from_f64(0.022), T::from_f64(bad)),
+                Err(Error::InvalidInput {
+                    name: "omega_m_h2",
+                    ..
+                })
+            ));
         }
-        assert!(matches!(fit(T::from_f64(0.1), T::from_f64(0.05)),
-            Err(Error::InvalidInput { name: "omega_b_h2", .. })));
+        assert!(matches!(
+            fit(T::from_f64(0.1), T::from_f64(0.05)),
+            Err(Error::InvalidInput {
+                name: "omega_b_h2",
+                ..
+            })
+        ));
         assert!(fit(T::from_f64(0.0025), T::from_f64(0.025)).is_ok());
         assert!(fit(T::from_f64(0.25), T::from_f64(0.25)).is_ok());
     }
     assert!(recombination_redshift_hs96(T::from_f64(0.25), T::from_f64(0.64)).is_ok());
-    assert!(matches!(drag_redshift_eh98(T::from_f64(0.022), T::from_f64(0.251)),
-        Err(Error::InvalidInput { name: "omega_m_h2", .. })));
+    assert!(matches!(
+        drag_redshift_eh98(T::from_f64(0.022), T::from_f64(0.251)),
+        Err(Error::InvalidInput {
+            name: "omega_m_h2",
+            ..
+        })
+    ));
 }
 
 #[test]

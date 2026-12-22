@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust: add `recombination_redshift_hs96` and `drag_redshift_eh98`, with checked physical-density ranges and independent reference tests.
+
 - The SIMD kernels need the opt-in `simd` feature. A default build uses the scalar kernels and has no unsafe code.
 - A C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The header is `capi/include/ricemath_cosmo.h`. Build it from a checkout.
 

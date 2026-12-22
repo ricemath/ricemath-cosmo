@@ -63,8 +63,7 @@ pub fn recombination_redshift_hs96<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Re
     // HS96 equation (E–1), read directly; all coefficients are dimensionless.
     let g1 = T::from_f64(0.0783) * omega_b_h2.powf(T::from_f64(-0.238))
         / (T::ONE + T::from_f64(39.5) * omega_b_h2.powf(T::from_f64(0.763)));
-    let g2 = T::from_f64(0.560)
-        / (T::ONE + T::from_f64(21.1) * omega_b_h2.powf(T::from_f64(1.81)));
+    let g2 = T::from_f64(0.560) / (T::ONE + T::from_f64(21.1) * omega_b_h2.powf(T::from_f64(1.81)));
     value(
         T::from_f64(1048.0)
             * (T::ONE + T::from_f64(0.00124) * omega_b_h2.powf(T::from_f64(-0.738)))
@@ -104,7 +103,8 @@ pub fn recombination_redshift_hs96<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Re
 pub fn drag_redshift_eh98<T: Float>(omega_b_h2: T, omega_m_h2: T) -> Result<T, Error> {
     check_densities(omega_b_h2, omega_m_h2, 0.25)?;
     // EH98 equation (4), read directly; all coefficients are dimensionless.
-    let b1 = T::from_f64(0.313) * omega_m_h2.powf(T::from_f64(-0.419))
+    let b1 = T::from_f64(0.313)
+        * omega_m_h2.powf(T::from_f64(-0.419))
         * (T::ONE + T::from_f64(0.607) * omega_m_h2.powf(T::from_f64(0.674)));
     let b2 = T::from_f64(0.238) * omega_m_h2.powf(T::from_f64(0.223));
     value(

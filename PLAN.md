@@ -44,7 +44,7 @@ Adjustments to the recommended scope (2026-11-30):
    astropy values when a session with that package makes them.
 6. The redshift from a time (lookback time, age) is a row of its own after the time row and the solver row.
 
-Later, not in 0.1: massive neutrinos, the growth factor and structure functions, recombination and the
+Later, not in 0.1: massive neutrinos, the growth factor and structure functions, the
 sound horizon, named parameter sets of published surveys (their terms and values need a source that was
 read), a redshift below 0 (future times), unit types, the Python package (its own repository), calculator
 pages, other languages, a comparison with astropy values, the platform matrix of the owner
@@ -130,3 +130,11 @@ rows without a dependency run in parallel without conflicts.
 - The MSRV (1.85) is declared and kept by clippy's `incompatible_msrv` lint; no 1.85 toolchain build.
 - No CI workflow file: adding one is an owner step.
 - Speed is not measured. One distance costs some hundred integrand values.
+
+## Recombination fits (2026-12-22)
+
+Rust now provides `recombination_redshift_hs96(omega_b_h2, omega_m_h2)` and
+`drag_redshift_eh98(omega_b_h2, omega_m_h2)`, generic over `Float`, returning
+`Result<T, Error>`. These dimensionless physical-density fits are an approved
+post-0.1 expansion. Sources, assumptions and domains are in `spec/recombination.yaml`.
+Other language bindings remain later tasks; see the X10 expansion note.
