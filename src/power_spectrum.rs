@@ -87,37 +87,38 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
     let (om, h) = (c.om0(), hubble_h(c));
     // Validate the transfer arguments once, with a harmless k.
     transfer_eh98(T::ONE, om, omega_b, h, t_cmb)?;
-    let r = T::from_f64(RADIUS);
-    let three = T::from_f64(3.0);
-    let f = |u: T| {
+    // The integral is evaluated in `f64` for both float types: the `f32` rule does not
+    // reach its tolerance on the oscillating window.
+    let (om, h, ob, tc, ns) =
+        (om.to_f64(), h.to_f64(), omega_b.to_f64(), t_cmb.to_f64(), n_s.to_f64());
+    let f = |u: f64| {
         let k = u.exp();
-        let x = k * r;
-        let w = if x < T::from_f64(0.5) {
+        let x = k * RADIUS;
+        let w = if x < 0.5 {
             // Series of the window: the closed form loses digits for small x.
             let y = x * x;
-            T::ONE
-                - y * (T::from_f64(1.0 / 10.0)
-                    - y * (T::from_f64(1.0 / 280.0)
-                        - y * (T::from_f64(1.0 / 15120.0)
-                            - y * (T::from_f64(1.0 / 1_330_560.0)
-                                - y * T::from_f64(1.0 / 172_972_800.0)))))
+            1.0 - y
+                * (1.0 / 10.0
+                    - y * (1.0 / 280.0
+                        - y * (1.0 / 15120.0
+                            - y * (1.0 / 1_330_560.0 - y * (1.0 / 172_972_800.0)))))
         } else {
-            three * (x.sin() - x * x.cos()) / (x * x * x)
+            3.0 * (x.sin() - x * x.cos()) / (x * x * x)
         };
-        let t = transfer_eh98(k, om, omega_b, h, t_cmb).unwrap_or(T::NAN);
-        k.powf(n_s + three) * t * t * w * w
+        let t = transfer_eh98(k, om, ob, h, tc).unwrap_or(f64::NAN);
+        k.powf(ns + 3.0) * t * t * w * w
     };
     // The window oscillates for large k: 512 equal pieces in ln k keep each call in its limits.
-    let (lo, hi) = (T::from_f64(K_MIN).ln(), T::from_f64(K_MAX).ln());
-    let step = (hi - lo) / T::from_f64(PIECES);
-    let mut sum = T::ZERO;
+    let (lo, hi) = (K_MIN.ln(), K_MAX.ln());
+    let step = (hi - lo) / PIECES;
+    let mut sum = 0.0_f64;
     let mut a = lo;
     for i in 1..=(PIECES as u32) {
-        let b = if i == PIECES as u32 { hi } else { lo + step * T::from_f64(f64::from(i)) };
-        sum = sum + integrate(&f, a, b)?;
+        let b = if i == PIECES as u32 { hi } else { lo + step * f64::from(i) };
+        sum += integrate(&f, a, b)?;
         a = b;
     }
-    value(sum / (T::TWO * T::PI * T::PI))
+    value(T::from_f64(sum / (2.0 * core::f64::consts::PI * core::f64::consts::PI)))
 }
 
 /// `sigma8` for a power spectrum with the given `amplitude` (see the module description).
