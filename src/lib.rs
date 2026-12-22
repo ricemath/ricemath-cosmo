@@ -61,6 +61,7 @@ pub mod distance;
 pub mod hubble;
 pub mod inverse;
 pub mod inverse_time;
+pub mod recombination;
 pub mod scale;
 pub mod time;
 pub mod transverse;
@@ -81,6 +82,7 @@ pub use inverse::{
     redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance,
 };
 pub use inverse_time::{redshift_at_age, redshift_at_lookback_time};
+pub use recombination::{drag_redshift_eh98, recombination_redshift_hs96};
 pub use scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
 pub use time::{age, hubble_time, lookback_time};
 pub use transverse::{
