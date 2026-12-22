@@ -321,7 +321,7 @@ step "Java: release 22, all compiler warnings are errors"
 mkdir -p target/java/classes
 javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/com/ricemath/cosmo/*.java java/src/test/java/com/ricemath/cosmo/*.java
 step "Java: header coverage, oracle replay, error recovery, four threads and loader"
-for test in CoverageTest ReplayTest BehaviorTest LoaderTest; do
+for test in CoverageTest ReplayTest BehaviorTest LoaderTest PageTest; do
   timeout 60 java --enable-native-access=ALL-UNNAMED -Dricemath.cosmo.lib="$PWD/target/release/libricemath_cosmo_capi.so" -cp target/java/classes "com.ricemath.cosmo.$test"
 done
 step "Java: javadoc with full doclint and warnings as errors"

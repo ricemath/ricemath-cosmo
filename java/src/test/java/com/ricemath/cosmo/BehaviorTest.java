@@ -41,8 +41,8 @@ public final class BehaviorTest {
         ReplayTest.require(Cosmo.soundHorizon(radiation, 0.05, 1100.0) > 0
             && Cosmo.soundHorizon(radiationF, 0.05f, 1100f) > 0, "Sound horizon argument order");
         ReplayTest.require(Cosmo.errorKind(513) == CosmoException.Kind.INVALID_INPUT
-            && Cosmo.errorKindName(513).equals("InvalidInput")
-            && Cosmo.statusName(0).equals("OK") && !Cosmo.version().isBlank(), "Metadata");
+            && Cosmo.errorKindName(513).equals("invalid_input")
+            && Cosmo.statusName(0).equals("ok") && !Cosmo.version().isBlank(), "Metadata");
     }
     public static void main(String[] args) throws Exception {
         errors();
