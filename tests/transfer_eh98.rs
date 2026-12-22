@@ -41,7 +41,10 @@ fn large_scales_go_to_one() {
         let b = transfer_eh98_nowiggle(k, 0.3, 0.05, 0.7, 2.725).unwrap();
         assert!((a - 1.0).abs() < 1e-3 && (b - 1.0).abs() < 1e-3, "{a} {b}");
     }
-    assert_eq!(transfer_eh98_nowiggle(0.0, 0.3, 0.05, 0.7, 2.725).unwrap(), 1.0);
+    assert_eq!(
+        transfer_eh98_nowiggle(0.0, 0.3, 0.05, 0.7, 2.725).unwrap(),
+        1.0
+    );
     assert!((transfer_eh98(0.0, 0.3, 0.05, 0.7, 2.725).unwrap() - 1.0).abs() < 1e-12);
 }
 
@@ -51,7 +54,10 @@ fn zero_baryon_nowiggle_is_allowed() {
     assert!(t > 0.0 && t < 1.0);
     assert!(matches!(
         transfer_eh98(0.1, 0.3, 0.0, 0.7, 2.725),
-        Err(Error::InvalidInput { name: "omega_b", .. })
+        Err(Error::InvalidInput {
+            name: "omega_b",
+            ..
+        })
     ));
 }
 
@@ -70,7 +76,10 @@ fn each_limited_argument_has_an_invalid_input() {
         ];
         for (name, a) in bad {
             let r = f(a[0], a[1], a[2], a[3], a[4]);
-            assert!(matches!(r, Err(Error::InvalidInput { name: n, .. }) if n == name), "{name}");
+            assert!(
+                matches!(r, Err(Error::InvalidInput { name: n, .. }) if n == name),
+                "{name}"
+            );
         }
     }
 }

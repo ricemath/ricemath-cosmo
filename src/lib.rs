@@ -83,8 +83,8 @@ pub use inverse::{
     redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance,
 };
 pub use inverse_time::{redshift_at_age, redshift_at_lookback_time};
-pub use scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
 pub use power_spectrum::{amplitude_from_sigma8, power_spectrum_eh98, sigma8_from_amplitude};
+pub use scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
 pub use time::{age, hubble_time, lookback_time};
 pub use transfer_eh98::{transfer_eh98, transfer_eh98_nowiggle};
 pub use transverse::{

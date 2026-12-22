@@ -58,7 +58,8 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 /// use ricemath_cosmo::power_spectrum::power_spectrum_eh98;
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let p0 = power_spectrum_eh98(&c, 0.1, 0.0, 0.96, 1.0, 0.05, 2.725).unwrap();
-/// let p1 = power_spectrum_eh98(&c, 0.1, 1.0, 0.96, 1.0, 0.05, 2.725).unwrap();/// assert!(p0 > p1 && p1 > 0.0);
+/// let p1 = power_spectrum_eh98(&c, 0.1, 1.0, 0.96, 1.0, 0.05, 2.725).unwrap();
+/// assert!(p0 > p1 && p1 > 0.0);
 /// ```
 ///
 /// # See also
@@ -99,8 +100,13 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
     transfer_eh98(T::ONE, om, omega_b, h, t_cmb)?;
     // The integral is evaluated in `f64` for both float types: the `f32` rule does not
     // reach its tolerance on the oscillating window.
-    let (om, h, ob, tc, ns) =
-        (om.to_f64(), h.to_f64(), omega_b.to_f64(), t_cmb.to_f64(), n_s.to_f64());
+    let (om, h, ob, tc, ns) = (
+        om.to_f64(),
+        h.to_f64(),
+        omega_b.to_f64(),
+        t_cmb.to_f64(),
+        n_s.to_f64(),
+    );
     let f = |u: f64| {
         let k = u.exp();
         let x = k * RADIUS;
@@ -124,17 +130,34 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
     let mut sum = 0.0_f64;
     let mut a = lo;
     for i in 1..=(PIECES as u32) {
-        let b = if i == PIECES as u32 { hi } else { lo + step * f64::from(i) };
+        let b = if i == PIECES as u32 {
+            hi
+        } else {
+            lo + step * f64::from(i)
+        };
         sum += integrate(&f, a, b)?;
         a = b;
     }
-    value(T::from_f64(sum / (2.0 * core::f64::consts::PI * core::f64::consts::PI)))
+    value(T::from_f64(
+        sum / (2.0 * core::f64::consts::PI * core::f64::consts::PI),
+    ))
 }
 
 /// `sigma8` for a power spectrum with the given `amplitude` (see the module description).
 ///
 /// Units: `amplitude` in (Mpc/h)^(3 + n_s); the result is dimensionless.
 /// Valid range: `amplitude >= 0`, finite `n_s`, `omega_b` in `(0, om0]`, `t_cmb > 0`.
+///
+/// # Usage
+///
+/// Use to check the normalisation of a spectrum; use [`amplitude_from_sigma8`] to go the
+/// other way. `c` is a checked cosmology; the result is dimensionless and refers to
+/// `z = 0`. Do not pass an amplitude in other units than (Mpc/h)^(3 + n_s).
+///
+/// # See also
+///
+/// - [`amplitude_from_sigma8`]: the inverse.
+/// - [`power_spectrum_eh98`]: the spectrum that is integrated.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `amplitude`, `n_s`, `omega_b` or `t_cmb`;
@@ -166,6 +189,17 @@ pub fn sigma8_from_amplitude<T: Float>(
 ///
 /// Units: result in (Mpc/h)^(3 + n_s); `sigma8` dimensionless.
 /// Valid range: `sigma8 > 0`, others as for [`sigma8_from_amplitude`].
+///
+/// # Usage
+///
+/// Use to fix the amplitude from a measured `sigma8`, then pass it to
+/// [`power_spectrum_eh98`]. `c` is a checked cosmology; `sigma8` is dimensionless and
+/// above 0. The result is in (Mpc/h)^(3 + n_s), not a dimensionless number.
+///
+/// # See also
+///
+/// - [`sigma8_from_amplitude`]: the inverse.
+/// - [`power_spectrum_eh98`]: the spectrum that takes this amplitude.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] naming `sigma8`, `n_s`, `omega_b` or `t_cmb`;

@@ -67,6 +67,17 @@ fn t0_tilde<T: Float>(q: T, alpha: T, beta: T) -> T {
 /// `omega_b > omega_m`, `h <= 0`, `t_cmb <= 0`, or a value that is not finite;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # Usage
+///
+/// Use for the transfer function with baryon wiggles; use [`transfer_eh98_nowiggle`] for the
+/// smooth form. `k` is in h/Mpc, not 1/Mpc; `omega_m` and `omega_b` are density fractions,
+/// not `omega h^2`. The result goes to 1 for small `k`.
+///
+/// # See also
+///
+/// - [`transfer_eh98_nowiggle`]: the form without wiggles.
+/// - [`crate::power_spectrum::power_spectrum_eh98`]: the power spectrum built on it.
+///
 /// # Examples
 /// ```
 /// use ricemath_cosmo::transfer_eh98::transfer_eh98;
@@ -75,13 +86,7 @@ fn t0_tilde<T: Float>(q: T, alpha: T, beta: T) -> T {
 /// let large_scale = transfer_eh98(1e-6_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
 /// assert!((large_scale - 1.0).abs() < 1e-3);
 /// ```
-pub fn transfer_eh98<T: Float>(
-    k: T,
-    omega_m: T,
-    omega_b: T,
-    h: T,
-    t_cmb: T,
-) -> Result<T, Error> {
+pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error> {
     check(k, omega_m, omega_b, h, t_cmb, false)?;
     let theta = t_cmb / c(2.7);
     let th2 = theta * theta;
@@ -156,6 +161,16 @@ pub fn transfer_eh98<T: Float>(
 /// `omega_b > omega_m`, `h <= 0`, `t_cmb <= 0`, or a value that is not finite;
 /// [`Error::NoValue`] when the result is not finite.
 ///
+/// # Usage
+///
+/// Use for a smooth transfer function without baryon wiggles; use [`transfer_eh98`] to keep
+/// them. `k` is in h/Mpc, not 1/Mpc; `omega_b = 0` is allowed. The result goes to 1 for
+/// small `k`.
+///
+/// # See also
+///
+/// - [`transfer_eh98`]: the form with wiggles.
+///
 /// # Examples
 /// ```
 /// use ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle;
@@ -175,16 +190,15 @@ pub fn transfer_eh98_nowiggle<T: Float>(
     let wb = omega_b * h * h;
     let fb = omega_b / omega_m;
     // Equation 26 (Mpc).
-    let s = c::<T>(44.5) * (c::<T>(9.83) / wm).ln()
-        / (T::ONE + c::<T>(10.0) * wb.powf(c(0.75))).sqrt();
+    let s =
+        c::<T>(44.5) * (c::<T>(9.83) / wm).ln() / (T::ONE + c::<T>(10.0) * wb.powf(c(0.75))).sqrt();
     // Equation 31.
     let alpha_g = T::ONE - c::<T>(0.328) * (c::<T>(431.0) * wm).ln() * fb
         + c::<T>(0.38) * (c::<T>(22.3) * wm).ln() * fb * fb;
     // Equation 30; k is in h/Mpc, so k s uses k h.
     let ks = k * h * s;
-    let gamma = omega_m
-        * h
-        * (alpha_g + (T::ONE - alpha_g) / (T::ONE + (c::<T>(0.43) * ks).powf(c(4.0))));
+    let gamma =
+        omega_m * h * (alpha_g + (T::ONE - alpha_g) / (T::ONE + (c::<T>(0.43) * ks).powf(c(4.0))));
     // Equations 28 and 29.
     let q = k * theta * theta / gamma;
     let l0 = (c::<T>(2.0) * c::<T>(core::f64::consts::E) + c::<T>(1.8) * q).ln();

@@ -10,7 +10,13 @@ const POWER_AMPLITUDE: f64 = 2.5e4;
 
 fn model<T: Float>(om: &str, h: &str) -> Cosmology<T> {
     let f = |s: &str| T::from_f64(s.parse::<f64>().unwrap());
-    Cosmology::flat(f(h) * T::from_f64(100.0), f(om), DarkEnergy::Lambda, Radiation::NONE).unwrap()
+    Cosmology::flat(
+        f(h) * T::from_f64(100.0),
+        f(om),
+        DarkEnergy::Lambda,
+        Radiation::NONE,
+    )
+    .unwrap()
 }
 
 fn replay<T: Float>(tol_scale: f64) {
@@ -21,7 +27,15 @@ fn replay<T: Float>(tol_scale: f64) {
         let p = |s: &str| T::from_f64(s.parse::<f64>().unwrap());
         let c = model::<T>(om, h);
         let got = match f {
-            "power" => power_spectrum_eh98(&c, p(a1), p(a2), p(ns), p(&POWER_AMPLITUDE.to_string()), p(ob), p(tc)),
+            "power" => power_spectrum_eh98(
+                &c,
+                p(a1),
+                p(a2),
+                p(ns),
+                p(&POWER_AMPLITUDE.to_string()),
+                p(ob),
+                p(tc),
+            ),
             "sigma8" => sigma8_from_amplitude(&c, p(ns), p(a1), p(ob), p(tc)),
             _ => amplitude_from_sigma8(&c, p(ns), p(a1), p(ob), p(tc)),
         }
@@ -53,7 +67,10 @@ fn amplitude_and_sigma8_are_inverse() {
         let s = sigma8_from_amplitude(&c, 0.96, a, 0.05, 2.725).unwrap();
         assert!((s - s8).abs() < 1e-12 * s8);
     }
-    assert_eq!(sigma8_from_amplitude(&c, 0.96, 0.0, 0.05, 2.725).unwrap(), 0.0);
+    assert_eq!(
+        sigma8_from_amplitude(&c, 0.96, 0.0, 0.05, 2.725).unwrap(),
+        0.0
+    );
 }
 
 #[test]
@@ -63,7 +80,10 @@ fn power_scales_with_growth_squared_and_amplitude() {
     let p2 = power_spectrum_eh98(&c, 0.2, 2.0, 1.0, 3.0, 0.05, 2.725).unwrap();
     let d = ricemath_cosmo::density::growth_factor(&c, 2.0).unwrap();
     assert!((p2 / (3.0 * p0) - d * d).abs() < 1e-14);
-    assert_eq!(power_spectrum_eh98(&c, 0.0, 0.0, 1.0, 1.0, 0.05, 2.725).unwrap(), 0.0);
+    assert_eq!(
+        power_spectrum_eh98(&c, 0.0, 0.0, 1.0, 1.0, 0.05, 2.725).unwrap(),
+        0.0
+    );
 }
 
 #[test]
@@ -73,14 +93,52 @@ fn invalid_inputs_name_the_argument() {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("{other:?}"),
     };
-    assert_eq!(name(power_spectrum_eh98(&c, -1.0, 0.0, 1.0, 1.0, 0.05, 2.725)), "k");
-    assert_eq!(name(power_spectrum_eh98(&c, 0.1, -1.0, 1.0, 1.0, 0.05, 2.725)), "z");
-    assert_eq!(name(power_spectrum_eh98(&c, 0.1, 0.0, f64::NAN, 1.0, 0.05, 2.725)), "n_s");
-    assert_eq!(name(power_spectrum_eh98(&c, 0.1, 0.0, 1.0, -1.0, 0.05, 2.725)), "amplitude");
-    assert_eq!(name(power_spectrum_eh98(&c, 0.1, 0.0, 1.0, 1.0, 0.0, 2.725)), "omega_b");
-    assert_eq!(name(power_spectrum_eh98(&c, 0.1, 0.0, 1.0, 1.0, 0.05, 0.0)), "t_cmb");
-    assert_eq!(name(sigma8_from_amplitude(&c, 1.0, -1.0, 0.05, 2.725)), "amplitude");
-    assert_eq!(name(amplitude_from_sigma8(&c, 1.0, 0.0, 0.05, 2.725)), "sigma8");
-    assert_eq!(name(amplitude_from_sigma8(&c, f64::NAN, 0.8, 0.05, 2.725)), "n_s");
-    assert_eq!(name(amplitude_from_sigma8(&c, 1.0, 0.8, 0.9, 2.725)), "omega_b");
+    assert_eq!(
+        name(power_spectrum_eh98(&c, -1.0, 0.0, 1.0, 1.0, 0.05, 2.725)),
+        "k"
+    );
+    assert_eq!(
+        name(power_spectrum_eh98(&c, 0.1, -1.0, 1.0, 1.0, 0.05, 2.725)),
+        "z"
+    );
+    assert_eq!(
+        name(power_spectrum_eh98(
+            &c,
+            0.1,
+            0.0,
+            f64::NAN,
+            1.0,
+            0.05,
+            2.725
+        )),
+        "n_s"
+    );
+    assert_eq!(
+        name(power_spectrum_eh98(&c, 0.1, 0.0, 1.0, -1.0, 0.05, 2.725)),
+        "amplitude"
+    );
+    assert_eq!(
+        name(power_spectrum_eh98(&c, 0.1, 0.0, 1.0, 1.0, 0.0, 2.725)),
+        "omega_b"
+    );
+    assert_eq!(
+        name(power_spectrum_eh98(&c, 0.1, 0.0, 1.0, 1.0, 0.05, 0.0)),
+        "t_cmb"
+    );
+    assert_eq!(
+        name(sigma8_from_amplitude(&c, 1.0, -1.0, 0.05, 2.725)),
+        "amplitude"
+    );
+    assert_eq!(
+        name(amplitude_from_sigma8(&c, 1.0, 0.0, 0.05, 2.725)),
+        "sigma8"
+    );
+    assert_eq!(
+        name(amplitude_from_sigma8(&c, f64::NAN, 0.8, 0.05, 2.725)),
+        "n_s"
+    );
+    assert_eq!(
+        name(amplitude_from_sigma8(&c, 1.0, 0.8, 0.9, 2.725)),
+        "omega_b"
+    );
 }
