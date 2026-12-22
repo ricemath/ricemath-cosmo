@@ -3,8 +3,8 @@
 Usage: python3 tools/oracle/gen_power_spectrum.py --date YYYY-MM-DD
 
 Flat Lambda models only. D(z) comes from the growth integral in a; sigma^2 from the
-top-hat integral over ln k on [1e-5, 1e2] h/Mpc (the definition in src/power_spectrum.rs),
-by mpmath quadrature on 70 sub-intervals. Shares no code with the crate.
+top-hat integral over ln k on [1e-5, 30] h/Mpc (the definition in src/power_spectrum.rs),
+by mpmath quadrature on 300 sub-intervals. Shares no code with the crate.
 """
 from __future__ import annotations
 
@@ -42,8 +42,8 @@ def variance(om: str, ob: str, h: str, tc: str, ns: str) -> mpmath.mpf:
         t = eh.transfer(p, mpmath.nstr(k, 28))
         return k ** (n + 3) * t * t * w * w
 
-    lo, hi = mpmath.log(mp.mpf("1e-5")), mpmath.log(mp.mpf(100))
-    pts = [lo + (hi - lo) * i / 70 for i in range(71)]
+    lo, hi = mpmath.log(mp.mpf("1e-5")), mpmath.log(mp.mpf(30))
+    pts = [lo + (hi - lo) * i / 300 for i in range(301)]
     return mpmath.quad(f, pts) / (2 * mpmath.pi**2)
 
 
@@ -51,7 +51,7 @@ def main() -> None:
     date = sys.argv[2]
     head = (f"# gen_power_spectrum.py 1.0; {date}; Python {sys.version.split()[0]}; "
             f"mpmath {mpmath.__version__}; O: flat Lambda; P = A k^ns T^2 D^2, sigma8^2 = "
-            "integral over ln k in [1e-5,1e2] h/Mpc; function: power|sigma8|amplitude; "
+            "integral over ln k in [1e-5,30] h/Mpc; function: power|sigma8|amplitude; "
             "the columns after t_cmb: ns, then k and z (power), amplitude (sigma8) or "
             "sigma8 (amplitude)\n")
     rows = ["function\tomega_m\tomega_b\th\tt_cmb\tns\targ1\targ2\to\trel"]

@@ -7,7 +7,7 @@
 //! `sigma8` is the root mean square of the linear density contrast in a top-hat sphere of
 //! radius 8 Mpc/h at `z = 0`: `sigma^2 = 1/(2 pi^2) * integral k^2 P(k) W(8 k)^2 dk` with
 //! `W(x) = 3 (sin x - x cos x) / x^3`, with `k` in h/Mpc. The integral runs over `ln k` from
-//! `1e-5` to `1e2` h/Mpc; the rest of the integral is below `1e-8` of the whole.
+//! `1e-5` to `30` h/Mpc; the rest of the integral is below `1e-8` of the whole.
 //!
 //! Units: `k` in h/Mpc, `P` in (Mpc/h)^3, `amplitude` in (Mpc/h)^(3 + n_s) (the factor `A`),
 //! `omega_b` is dimensionless, `t_cmb` in K, the Hubble constant and the matter density of
@@ -28,7 +28,7 @@ use crate::transfer_eh98::transfer_eh98;
 use crate::{Cosmology, Error, Float};
 
 const K_MIN: f64 = 1e-5;
-const K_MAX: f64 = 1e2;
+const K_MAX: f64 = 30.0;
 const RADIUS: f64 = 8.0;
 const PIECES: f64 = 512.0;
 
@@ -92,8 +92,15 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
     let f = |u: T| {
         let k = u.exp();
         let x = k * r;
-        let w = if x < T::from_f64(1e-3) {
-            T::ONE - x * x / T::from_f64(10.0)
+        let w = if x < T::from_f64(0.5) {
+            // Series of the window: the closed form loses digits for small x.
+            let y = x * x;
+            T::ONE
+                - y * (T::from_f64(1.0 / 10.0)
+                    - y * (T::from_f64(1.0 / 280.0)
+                        - y * (T::from_f64(1.0 / 15120.0)
+                            - y * (T::from_f64(1.0 / 1_330_560.0)
+                                - y * T::from_f64(1.0 / 172_972_800.0)))))
         } else {
             three * (x.sin() - x * x.cos()) / (x * x * x)
         };
