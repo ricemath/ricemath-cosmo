@@ -719,6 +719,8 @@ C functions: `rm_cosmo_comoving_volume_between`, `rm_cosmo_comoving_volume_betwe
 
 `errorKindName(code)` takes an integer C error code and returns the readable kind name. C function: `rm_cosmo_error_kind_name`.
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 ### 0.1

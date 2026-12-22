@@ -1286,6 +1286,8 @@ The report gives the largest error as a multiple of the smallest step of the num
 
 Read the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+Not in this language: power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
+
 ## Release notes
 
 ### 0.1.2 (2026-12-14)

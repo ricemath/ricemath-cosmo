@@ -63,7 +63,7 @@ Every function takes the argument `single = TRUE` to use the single precision fu
 
 Make a model with `cosmology_flat(h0, om0, dark_energy = "lambda", w0 = -1, wa = 0, t_cmb0 = 0, n_eff = 0)` or `cosmology_curved(h0, om0, ode0, ...)`. `dark_energy` is `"lambda"`, `"constant_w"` or `"w0wa"`. `model_values(model)` returns the checked values of a model.
 
-Not in this language: Cosmology, Radiation
+Not in this language: Cosmology, Radiation, power_spectrum_eh98, sigma8_from_amplitude, amplitude_from_sigma8
 
 ### critical_density
 

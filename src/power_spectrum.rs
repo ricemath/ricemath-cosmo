@@ -42,6 +42,12 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 /// Valid range: `k >= 0`, `z >= 0`, `amplitude >= 0`, finite `n_s`, a model with a growth
 /// factor (see [`crate::density::growth_factor`]); `omega_b` in `(0, om0]`, `t_cmb > 0`.
 ///
+/// # Usage
+///
+/// Use for `P(k)` at one redshift; call [`sigma8_from_amplitude`] to check the
+/// normalisation. `c` is a checked cosmology, `k` is in h/Mpc and `amplitude` is in
+/// (Mpc/h)^(3 + n_s). Do not pass `k` in 1/Mpc. At `k = 0` the result is 0 for `n_s > 0`.
+///
 /// # Errors
 /// [`Error::InvalidInput`] naming `k`, `z`, `n_s`, `amplitude`, `omega_b` or `t_cmb`;
 /// the errors of the growth factor; [`Error::NoValue`] for a result that is not finite.
@@ -52,9 +58,13 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 /// use ricemath_cosmo::power_spectrum::power_spectrum_eh98;
 /// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// let p0 = power_spectrum_eh98(&c, 0.1, 0.0, 0.96, 1.0, 0.05, 2.725).unwrap();
-/// let p1 = power_spectrum_eh98(&c, 0.1, 1.0, 0.96, 1.0, 0.05, 2.725).unwrap();
-/// assert!(p0 > p1 && p1 > 0.0);
+/// let p1 = power_spectrum_eh98(&c, 0.1, 1.0, 0.96, 1.0, 0.05, 2.725).unwrap();/// assert!(p0 > p1 && p1 > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`crate::transfer_eh98::transfer_eh98`]: the transfer function used here.
+/// - [`amplitude_from_sigma8`]: the amplitude for a chosen `sigma8`.
 pub fn power_spectrum_eh98<T: Float>(
     c: &Cosmology<T>,
     k: T,
