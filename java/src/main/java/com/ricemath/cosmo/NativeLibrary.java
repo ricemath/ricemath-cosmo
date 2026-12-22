@@ -1,0 +1,133 @@
+package com.ricemath.cosmo;
+
+import java.io.IOException;
+import java.lang.foreign.Arena;
+import java.lang.foreign.FunctionDescriptor;
+import java.lang.foreign.Linker;
+import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
+import java.lang.foreign.SymbolLookup;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.concurrent.ConcurrentHashMap;
+import static java.lang.foreign.ValueLayout.*;
+
+// Restricted FFM calls are confined here; runtime requires --enable-native-access=ALL-UNNAMED.
+@SuppressWarnings("restricted")
+final class NativeLibrary {
+    private static final Linker LINKER = Linker.nativeLinker();
+    // The library and handles live for the process; only call data uses a confined arena.
+    private static final SymbolLookup LIBRARY = load();
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+
+    private NativeLibrary() { }
+
+    private static SymbolLookup load() {
+        String file = System.mapLibraryName("ricemath_cosmo_capi");
+        String property = System.getProperty("ricemath.cosmo.lib");
+        String environment = System.getenv("RICEMATH_COSMO_LIB");
+        var failures = new ArrayList<Throwable>();
+        for (String candidate : new String[] {property, environment}) {
+            if (candidate == null || candidate.isBlank()) continue;
+            try { return SymbolLookup.libraryLookup(Path.of(candidate).toAbsolutePath(), Arena.global()); }
+            catch (IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
+        }
+        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).replace(' ', '-')
+            + "-" + System.getProperty("os.arch");
+        for (String resource : new String[] {"/native/" + platform + "/" + file, "/" + file}) {
+            try (var input = NativeLibrary.class.getResourceAsStream(resource)) {
+                if (input == null) continue;
+                Path extracted = Files.createTempFile("ricemath-cosmo-", "-" + file);
+                extracted.toFile().deleteOnExit();
+                Files.copy(input, extracted, StandardCopyOption.REPLACE_EXISTING);
+                return SymbolLookup.libraryLookup(extracted, Arena.global());
+            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError ex) { failures.add(ex); }
+        }
+        try {
+            System.loadLibrary("ricemath_cosmo_capi");
+            return SymbolLookup.loaderLookup();
+        } catch (UnsatisfiedLinkError ex) { failures.add(ex); }
+        var error = new UnsatisfiedLinkError("Cannot load " + file
+            + "; set -Dricemath.cosmo.lib=/path/to/" + file
+            + " or RICEMATH_COSMO_LIB, supply a packed native library, or set java.library.path");
+        failures.forEach(error::addSuppressed);
+        throw error;
+    }
+
+    private static MethodHandle handle(String name, FunctionDescriptor descriptor) {
+        return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
+            LIBRARY.find("rm_cosmo_" + key).orElseThrow(() -> new UnsatisfiedLinkError(key)), descriptor));
+    }
+
+    private static Object invoke(MethodHandle method, Object... arguments) {
+        try { return method.invokeWithArguments(arguments); }
+        catch (RuntimeException | Error ex) { throw ex; }
+        catch (Throwable ex) { throw new AssertionError("Native invocation failed", ex); }
+    }
+
+    static int integer(String name, int value) {
+        return (int) invoke(handle(name, FunctionDescriptor.of(JAVA_INT, JAVA_INT)), value);
+    }
+
+    static String text(String name, Object... arguments) {
+        MemoryLayout[] layouts = arguments.length == 0 ? new MemoryLayout[0] : new MemoryLayout[] {JAVA_INT};
+        MemorySegment pointer = (MemorySegment) invoke(handle(name, FunctionDescriptor.of(ADDRESS, layouts)), arguments);
+        return pointer.reinterpret(4096).getString(0);
+    }
+
+    static Number number(String name, Object params, boolean single, boolean model, Number... values) {
+        return (Number) compute(name, params, single, model, values);
+    }
+
+    static Object compute(String name, Object params, boolean single, boolean model, Number... values) {
+        java.util.Objects.requireNonNull(params, "params");
+        var scalar = single ? JAVA_FLOAT : JAVA_DOUBLE;
+        var layouts = new MemoryLayout[values.length + 3];
+        layouts[0] = ADDRESS;
+        for (int i = 0; i < values.length; i++) layouts[i + 1] = scalar;
+        layouts[layouts.length - 2] = ADDRESS;
+        layouts[layouts.length - 1] = ADDRESS;
+        MethodHandle method = handle(name, FunctionDescriptor.of(JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment input = arena.allocate(single ? 36 : 64, single ? 4 : 8);
+            double[] numbers;
+            int kind;
+            int energy;
+            if (params instanceof Params p) {
+                numbers = new double[] {p.h0(), p.om0(), p.ode0(), p.tCmb0(), p.nEff(), p.w0(), p.wa()};
+                kind = p.kind(); energy = p.darkEnergy();
+            } else if (params instanceof ParamsF32 p) {
+                numbers = new double[] {p.h0(), p.om0(), p.ode0(), p.tCmb0(), p.nEff(), p.w0(), p.wa()};
+                kind = p.kind(); energy = p.darkEnergy();
+            } else { throw new IllegalArgumentException("Unknown parameter record"); }
+            for (int i = 0; i < 7; i++) {
+                if (single) input.set(JAVA_FLOAT, i * 4L, (float) numbers[i]);
+                else input.set(JAVA_DOUBLE, i * 8L, numbers[i]);
+            }
+            input.set(JAVA_INT, single ? 28 : 56, kind);
+            input.set(JAVA_INT, single ? 32 : 60, energy);
+            MemorySegment output = arena.allocate(model ? (single ? 32 : 64) : scalar.byteSize(), single ? 4 : 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            var arguments = new Object[layouts.length];
+            arguments[0] = input;
+            System.arraycopy(values, 0, arguments, 1, values.length);
+            arguments[arguments.length - 2] = output;
+            arguments[arguments.length - 1] = detail;
+            int code = (int) invoke(method, arguments);
+            if (code != 0) throw new CosmoException(code, detail);
+            if (!model) {
+                if (single) return output.get(JAVA_FLOAT, 0);
+                return output.get(JAVA_DOUBLE, 0);
+            }
+            if (single) return new ModelValuesF32(output.get(JAVA_FLOAT, 0), output.get(JAVA_FLOAT, 4),
+                output.get(JAVA_FLOAT, 8), output.get(JAVA_FLOAT, 12), output.get(JAVA_FLOAT, 16),
+                output.get(JAVA_FLOAT, 20), output.get(JAVA_FLOAT, 24), output.get(JAVA_INT, 28) != 0);
+            return new ModelValues(output.get(JAVA_DOUBLE, 0), output.get(JAVA_DOUBLE, 8),
+                output.get(JAVA_DOUBLE, 16), output.get(JAVA_DOUBLE, 24), output.get(JAVA_DOUBLE, 32),
+                output.get(JAVA_DOUBLE, 40), output.get(JAVA_DOUBLE, 48), output.get(JAVA_INT, 56) != 0);
+        }
+    }
+}

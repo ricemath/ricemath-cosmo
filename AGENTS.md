@@ -83,6 +83,8 @@
 13. COBOL programs in `cobol/` call the C library with GnuCOBOL `CALL` (`cobc` 3 or later). A double is `COMP-2`, a float is `COMP-1`, and a scalar the C function takes by value is passed `BY VALUE`. A callback would be a `PROCEDURE-POINTER` set with `SET ... TO ENTRY`. The header has no callback, so none is passed. COBOL rows edit only `cobol/` (the document row also the user pages and the COBOL steps of `tools/gate.sh`). Do not copy GPL or LGPL code into the tree. Build output goes to `target/cobol`, never to the tree.
 14. The Fortran package `fortran/` (module `ricemath_cosmo`, `iso_c_binding` over the C library, built with fpm) has no other dependency; Fortran rows edit only `fortran/` (the document row also `README.md`), add at most 6 new files and keep the Fortran step of `tools/gate.sh` green.
 
+15. Java rows edit `java/` and their steps in `tools/gate.sh`; the user-page row also updates the shared Languages links, `tools/check_pages.py` and `docs/pages/under-construction.md`. A Java row adds at most 30 new files.
+
 ## 6. Where things are
 
 | Path | Content |
