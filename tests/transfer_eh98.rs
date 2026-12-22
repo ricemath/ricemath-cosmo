@@ -83,3 +83,19 @@ fn each_limited_argument_has_an_invalid_input() {
         }
     }
 }
+
+/// Given independent float64 values, when evaluated, then both transfer fits agree.
+#[test]
+fn agrees_with_independent_float64() {
+    let data = include_str!("data/eh98_float.tsv");
+    let mut count = 0;
+    for line in data.lines().skip(2).filter(|line| line.starts_with("transfer")) {
+        let fields: Vec<_> = line.split('\t').collect();
+        let p = |i: usize| fields[i].parse::<f64>().unwrap();
+        let f = if fields[0] == "transfer_eh98" { transfer_eh98 } else { transfer_eh98_nowiggle };
+        let got = f(p(6), p(1), p(2), p(3), p(4)).unwrap();
+        assert!((got - p(8)).abs() <= 1e-10 * (p(8).abs() + 1e-3), "{line}: {got}");
+        count += 1;
+    }
+    assert_eq!(count, 80);
+}
