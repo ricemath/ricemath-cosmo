@@ -329,6 +329,33 @@ done
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/cosmo/*.java
 
+step "Java: jar with the library of this platform, replay from the jar with no library property and no library path; pom.xml fields and version"
+case "$(uname -s)" in Linux) jos=linux ;; Darwin) jos=macos ;; *) jos=windows ;; esac
+case "$(uname -m)" in x86_64|amd64) jarch=x86_64 ;; *) jarch=aarch64 ;; esac
+jlib=$(basename "$(ls target/release/libricemath_cosmo_capi.so target/release/libricemath_cosmo_capi.dylib target/release/ricemath_cosmo_capi.dll 2>/dev/null | head -n 1)")
+rm -rf target/java/jar
+mkdir -p "target/java/jar/native/$jos-$jarch"
+cp -R target/java/classes/. target/java/jar/
+cp "target/release/$jlib" "target/java/jar/native/$jos-$jarch/"
+jar --create --file target/java/ricemath-cosmo-all.jar -C target/java/jar .
+env -u RICEMATH_COSMO_LIB -u LD_LIBRARY_PATH timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Djava.library.path=/nonexistent -cp target/java/ricemath-cosmo-all.jar com.ricemath.cosmo.ReplayTest
+python3 -I - <<'PY'
+import re, xml.etree.ElementTree as ET
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+root = ET.parse("java/pom.xml").getroot()
+def text(path):
+    node = root.find(path, ns)
+    return (node.text or "").strip() if node is not None else ""
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url", "m:scm/m:url",
+             "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    assert text(path), "pom.xml lacks " + path
+assert text("m:groupId") == "com.ricemath" and text("m:artifactId") == "ricemath-cosmo"
+assert len(root.findall("m:licenses/m:license", ns)) == 2, "pom.xml needs the MIT and Apache-2.0 licences"
+assert root.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
+assert text("m:version") == cargo, "pom.xml version %s is not Cargo.toml version %s" % (text("m:version"), cargo)
+PY
+
 step "COBOL: build and fixture replay (cobol/)"
 cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
 cargo build --offline --locked $J --release -p ricemath-cosmo-capi
