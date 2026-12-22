@@ -14,6 +14,7 @@ public final class LoaderTest {
                               boolean success) throws Exception {
         var command = new ArrayList<String>();
         command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        command.add("-XX:-UsePerfData");
         command.add("--enable-native-access=ALL-UNNAMED");
         command.add("-Djava.library.path=" + libraryPath);
         if (property != null) command.add("-Dricemath.cosmo.lib=" + property);

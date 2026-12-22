@@ -324,7 +324,7 @@ step "Java: header coverage, oracle replay, error recovery, four threads and loa
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include java/src/test/native_reference.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o target/java/native-reference
 target/java/native-reference > target/java/reference.tsv
 for test in CoverageTest ReplayTest BehaviorTest LoaderTest PageTest NativeReferenceTest; do
-  timeout 60 java --enable-native-access=ALL-UNNAMED -Dricemath.cosmo.lib="$PWD/target/release/libricemath_cosmo_capi.so" -cp target/java/classes "com.ricemath.cosmo.$test"
+  timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.cosmo.lib="$PWD/target/release/libricemath_cosmo_capi.so" -cp target/java/classes "com.ricemath.cosmo.$test"
 done
 step "Java: javadoc with full doclint and warnings as errors"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc java/src/main/java/com/ricemath/cosmo/*.java

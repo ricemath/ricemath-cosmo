@@ -23,7 +23,7 @@ public final class PageTest {
                 "-d", directory.toString(), file.toString());
             ReplayTest.require(code == 0, "User example did not compile");
             var process = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-                "--enable-native-access=ALL-UNNAMED", "-Dricemath.cosmo.lib=" + System.getProperty("ricemath.cosmo.lib"),
+                "-XX:-UsePerfData", "--enable-native-access=ALL-UNNAMED", "-Dricemath.cosmo.lib=" + System.getProperty("ricemath.cosmo.lib"),
                 "-cp", System.getProperty("java.class.path") + java.io.File.pathSeparator + directory,
                 "Example").redirectErrorStream(true).start();
             if (!process.waitFor(10, TimeUnit.SECONDS)) {
