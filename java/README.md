@@ -82,6 +82,8 @@ No computing method returns a numeric status code.
 Each call owns a confined arena and closes it before returning. Records and errors hold copied Java values. No native call data survives the call.
 Calls may run on several threads at once. The C header has no slice or callback functions. All its functions are supported; there are no exceptions to the coverage list.
 
+The growth functions require Lambda dark energy, no radiation and positive matter. The sound horizon requires a positive baryon fraction no greater than the matter fraction and a model with photons. Unsupported physical models raise `CosmoException`.
+
 ## Functions
 
 ### model

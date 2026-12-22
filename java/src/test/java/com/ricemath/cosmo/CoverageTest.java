@@ -34,6 +34,14 @@ public final class CoverageTest {
             for (Method method : Cosmo.class.getMethods()) {
                 if (!method.getName().equals(name) || method.getParameterCount() != parameters) continue;
                 if (computing && method.getParameterTypes()[0] != (single ? ParamsF32.class : Params.class)) continue;
+                if (computing) {
+                    Class<?> scalar = single ? float.class : double.class;
+                    for (int i = 1; i < parameters; i++) {
+                        if (method.getParameterTypes()[i] != scalar) throw new AssertionError("Wrong scalar precision: " + c);
+                    }
+                    Class<?> result = base.equals("model") ? (single ? ModelValuesF32.class : ModelValues.class) : scalar;
+                    if (method.getReturnType() != result) throw new AssertionError("Wrong return type: " + c);
+                }
                 found = true;
             }
             if (!found && !page.contains("Unsupported: `" + c + "` — ")) {
