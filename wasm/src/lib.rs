@@ -345,7 +345,8 @@ mod tests {
     }
     #[test]
     fn spectrum_calls_match_core_bits_and_reject_invalid() {
-        let a = inputs(false);
+        // The growth factor needs Lambda without radiation.
+        let a = vec![0.0, 0.0, 70.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0];
         let (c, _) = model_args::<f64>(&a).unwrap();
         let run = |n: u32, extra: &[f64]| { let mut v = a.clone(); v.extend_from_slice(extra); let mut o = Vec::new(); (call::<f64>(n, &v, &mut o), o) };
         let want: [Result<f64, Error>; 4] = [
