@@ -4,7 +4,7 @@
 use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
 use ricemath_cosmo_capi::{
     RmCosmoErrorDetail, RmCosmoParams, rm_cosmo_hubble_distance_propagate,
-    rm_cosmo_hubble_time_propagate, rm_cosmo_hubble_time_propagate_f32,
+    rm_cosmo_hubble_time_propagate,
 };
 
 type Export = unsafe extern "C" fn(
@@ -28,6 +28,8 @@ fn params() -> RmCosmoParams<f64> {
         n_eff: 0.0,
         w0: -1.0,
         wa: 0.0,
+        kind: 0,
+        dark_energy: 0,
     }
 }
 
@@ -40,7 +42,8 @@ fn run(f: Export, sd: [f64; 7], grad: bool) -> (i32, f64, f64, i32, [f64; 7]) {
     let v = values();
     let (mut val, mut dev, mut note) = (-7.0, -7.0, -7);
     let mut g = [-7.0; 7];
-    let mut detail = RmCosmoErrorDetail::default();
+    // SAFETY: the detail record is plain data; all zero is a valid value.
+    let mut detail: RmCosmoErrorDetail = unsafe { std::mem::zeroed() };
     let gp = if grad { g.as_mut_ptr() } else { std::ptr::null_mut() };
     // SAFETY: every pointer is valid for the sizes the export reads and writes.
     let code = unsafe {
@@ -79,5 +82,4 @@ fn hubble_scale_errors_leave_outputs() {
     );
     assert_ne!(code, 0);
     assert_eq!((val, dev, note, g), (-7.0, -7.0, -7, [-7.0; 7]));
-    let _ = rm_cosmo_hubble_time_propagate_f32 as usize;
 }
