@@ -124,7 +124,31 @@ def test_fixture_replay() -> None:
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
-    required = {name for name in vars(rc)["__all__"] if inspect.isfunction(getattr(rc, name))}
+    # These functions are not in the oracle transcript; python/tests/test_remaining.py
+    # compares them with the reference files of tests/data.
+    outside_transcript = {
+        base + suffix
+        for base in (
+            "amplitude_from_sigma8",
+            "comoving_volume_between",
+            "drag_redshift_eh98",
+            "growth_factor",
+            "growth_rate",
+            "particle_horizon",
+            "power_spectrum_eh98",
+            "recombination_redshift_hs96",
+            "sigma8_from_amplitude",
+            "sound_horizon",
+            "transfer_eh98",
+            "transfer_eh98_nowiggle",
+        )
+        for suffix in ("", "_f32")
+    }
+    required = {
+        name
+        for name in vars(rc)["__all__"]
+        if inspect.isfunction(getattr(rc, name)) and name not in outside_transcript
+    }
     assert required <= seen, f"missing C-backed public functions: {sorted(required - seen)}"
     print(
         f"Python replay: {end} rows with equal bits "

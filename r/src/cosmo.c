@@ -32,6 +32,13 @@ static const entry table[] = {
     E(redshift_at_distance_modulus, 1), E(redshift_at_lookback_time, 1),
     E(redshift_at_age, 1), E(growth_factor, 1), E(growth_rate, 1),
     E(particle_horizon, 1), E(sound_horizon, 2), E(comoving_volume_between, 2),
+    E(power_spectrum_eh98, 6), E(sigma8_from_amplitude, 4), E(amplitude_from_sigma8, 4),
+};
+
+/* Functions that take no params: k or the physical densities come as plain numbers. */
+static const entry table_np[] = {
+    E(transfer_eh98, 5), E(transfer_eh98_nowiggle, 5),
+    E(recombination_redshift_hs96, 2), E(drag_redshift_eh98, 2),
 };
 
 /* The nine numbers of params: kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w0, wa. */
@@ -102,8 +109,14 @@ SEXP C_rm_call(SEXP name, SEXP params, SEXP args, SEXP single) {
         case 1:
             code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], &out, &d);
             break;
-        default:
+        case 2:
             code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], (float)a[1], &out, &d);
+            break;
+        case 4:
+            code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float, float, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], (float)a[1], (float)a[2], (float)a[3], &out, &d);
+            break;
+        default:
+            code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float, float, float, float, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &out, &d);
             break;
         }
         out64 = (double)out;
@@ -117,10 +130,47 @@ SEXP C_rm_call(SEXP name, SEXP params, SEXP args, SEXP single) {
         case 1:
             code = ((int32_t (*)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], &out64, &d);
             break;
-        default:
+        case 2:
             code = ((int32_t (*)(const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], a[1], &out64, &d);
             break;
+        case 4:
+            code = ((int32_t (*)(const rm_cosmo_params *, double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], a[1], a[2], a[3], &out64, &d);
+            break;
+        default:
+            code = ((int32_t (*)(const rm_cosmo_params *, double, double, double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], a[1], a[2], a[3], a[4], a[5], &out64, &d);
+            break;
         }
+    }
+    return result(code, &out64, 1, &d);
+}
+
+SEXP C_rm_call_np(SEXP name, SEXP args, SEXP single) {
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) error("name must be one string");
+    if (TYPEOF(args) != REALSXP) error("args must be numeric");
+    const char *nm = CHAR(STRING_ELT(name, 0));
+    const entry *e = NULL;
+    for (size_t i = 0; i < sizeof table_np / sizeof table_np[0]; i++) {
+        if (strcmp(table_np[i].name, nm) == 0) { e = &table_np[i]; break; }
+    }
+    if (e == NULL) error("unknown function: %s", nm);
+    if (XLENGTH(args) != e->nargs) error("%s needs %d numeric arguments", nm, e->nargs);
+    const double *a = REAL(args);
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    int32_t code;
+    double out64 = 0.0;
+    if (asLogical(single) == 1) {
+        float out = 0.0f;
+        if (e->nargs == 2) {
+            code = ((int32_t (*)(float, float, float *, rm_cosmo_error_detail *))e->f32)((float)a[0], (float)a[1], &out, &d);
+        } else {
+            code = ((int32_t (*)(float, float, float, float, float, float *, rm_cosmo_error_detail *))e->f32)((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &out, &d);
+        }
+        out64 = (double)out;
+    } else if (e->nargs == 2) {
+        code = ((int32_t (*)(double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], &out64, &d);
+    } else {
+        code = ((int32_t (*)(double, double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], a[2], a[3], a[4], &out64, &d);
     }
     return result(code, &out64, 1, &d);
 }
@@ -160,6 +210,7 @@ SEXP C_rm_kind_name(SEXP code) { return mkString(rm_cosmo_error_kind_name(asInte
 
 static const R_CallMethodDef calls[] = {
     {"rm_call", (DL_FUNC)&C_rm_call, 4},
+    {"rm_call_np", (DL_FUNC)&C_rm_call_np, 3},
     {"rm_model", (DL_FUNC)&C_rm_model, 2},
     {"rm_version", (DL_FUNC)&C_rm_version, 0},
     {"rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
