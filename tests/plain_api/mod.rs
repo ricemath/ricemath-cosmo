@@ -1,6 +1,10 @@
 //! Shared code of `plain_api_unchanged.rs` and `plain_api_write.rs`: it reads the public Rust
 //! signatures and the C header from the sources, and it computes the result bits of the public
 //! scalar functions at several normal points.
+#![allow(
+    dead_code,
+    reason = "each test crate that includes this module uses a part of it"
+)]
 use ricemath_cosmo::density::{growth_factor, growth_rate};
 use ricemath_cosmo::power_spectrum::{
     amplitude_from_sigma8, power_spectrum_eh98, sigma8_from_amplitude,
