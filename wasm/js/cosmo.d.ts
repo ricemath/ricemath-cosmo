@@ -44,6 +44,17 @@ export interface Functions {
   comovingVolumeBetween(params: Params, z1: number, z2: number): number;
   growthFactor(params: Params, z: number): number;
   growthRate(params: Params, z: number): number;
+  /** Transfer function T(k); k in h/Mpc. Needs no model. */
+  transferEh98(k: number, omegaM: number, omegaB: number, h: number, tCmb: number): number;
+  transferEh98Nowiggle(k: number, omegaM: number, omegaB: number, h: number, tCmb: number): number;
+  /** Redshift of recombination from omega_b h^2 and omega_m h^2. */
+  recombinationRedshiftHs96(baryonH2: number, matterH2: number): number;
+  /** Redshift of the drag epoch from omega_b h^2 and omega_m h^2. */
+  dragRedshiftEh98(baryonH2: number, matterH2: number): number;
+  /** Power spectrum in (Mpc/h)^3; k in h/Mpc. The model must be Lambda without radiation. */
+  powerSpectrumEh98(params: Params, k: number, z: number, nS: number, amplitude: number, omegaB: number, tCmb: number): number;
+  sigma8FromAmplitude(params: Params, nS: number, amplitude: number, omegaB: number, tCmb: number): number;
+  amplitudeFromSigma8(params: Params, nS: number, sigma8: number, omegaB: number, tCmb: number): number;
   call(name: string, params: Params, args: number[]): Float64Array;
   model(params: Params): ModelValues;
   age(params: Params, z: number): number;

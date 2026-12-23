@@ -102,7 +102,7 @@ The caller supplies the `.wasm` file; the wrapper makes no network requests.
 `Buffer`), or a `WebAssembly.Module`, and instantiates it with no imports. It
 returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
 `exports` is the instance's raw exports; `functionNames` is a frozen array read
-from the module. Each precision object has the same 33 members below.
+from the module. Each precision object has the same 40 members below.
 
 `params` is a model parameter object. `flat` defaults to `true`; `darkEnergy`
 defaults to `"lambda"`, and also accepts `"w"` and `"w0wa"`. Missing numeric
@@ -111,7 +111,7 @@ fields default to zero: `h0`, `om0`, `ode0`, `tCmb0`, `nEff`, `w`, `w0`, `wa`.
 `ode0` is read only when `flat` is false. Constant `"w"` uses `w`; `"w0wa"`
 uses `w0` and `wa`. The module validates the model, so a missing `h0` is invalid.
 
-All named members receive `params` first. `z`, `z1`, and `z2` are redshifts.
+All named members receive `params` first, except `transferEh98`, `transferEh98Nowiggle`, `recombinationRedshiftHs96` and `dragRedshiftEh98`, which need no model. `z`, `z1`, and `z2` are redshifts.
 For inverse functions, `value` has the unit shown in the arguments column.
 
 | Member | Arguments | Result | Unit |
@@ -149,6 +149,13 @@ For inverse functions, `value` has the unit shown in the arguments column.
 | redshiftAtDistanceModulus | params, value (magnitude) | redshift | dimensionless |
 | redshiftAtLookbackTime | params, value (Gyr) | redshift | dimensionless |
 | redshiftAtLuminosityDistance | params, value (Mpc) | redshift | dimensionless |
+| transferEh98 | k (h/Mpc), omegaM, omegaB, h, tCmb (K); no params | number | dimensionless |
+| transferEh98Nowiggle | k (h/Mpc), omegaM, omegaB, h, tCmb (K); no params | number | dimensionless |
+| recombinationRedshiftHs96 | baryonH2, matterH2; no params | number | redshift |
+| dragRedshiftEh98 | baryonH2, matterH2; no params | number | redshift |
+| powerSpectrumEh98 | params, k (h/Mpc), z, nS, amplitude, omegaB, tCmb (K) | number | (Mpc/h)^3 |
+| sigma8FromAmplitude | params, nS, amplitude, omegaB, tCmb (K) | number | dimensionless |
+| amplitudeFromSigma8 | params, nS, sigma8, omegaB, tCmb (K) | number | (Mpc/h)^(3+nS) |
 
 `call` uses the module's snake_case function names from `functionNames`. Its
 `args` array contains only arguments after the model. Results are independent

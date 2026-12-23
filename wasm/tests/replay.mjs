@@ -64,7 +64,7 @@ try {
   assert.equal(count, end, 'END count');
   assert.equal(count, 17452, 'fixture count');
   assert.deepEqual(counts, { f64: 8731, f32: 8721 }, 'precision counts');
-  assert.equal(m.functionNames.length, 37, 'function count');
+  assert.equal(m.functionNames.length, 44, 'function count');
   for (const name of m.functionNames.slice(0, 32)) assert(seen.has(name), `missing fixture function ${name}`);
   // Given independent rounded-input references, every numeric export and named wrapper
   // must meet its oracle bound in both precisions, including the five extensions.
@@ -98,7 +98,7 @@ try {
     freshSeen[r.type].add(r.function);
   }
   for (const type of ['f64', 'f32']) {
-    assert.deepEqual([...freshSeen[type]].sort(), m.functionNames.filter(n => n !== 'model').sort(), `${type} numeric coverage`);
+    assert.deepEqual([...freshSeen[type]].sort(), m.functionNames.slice(0, 37).filter(n => n !== 'model').sort(), `${type} numeric coverage`);
   }
   const flat = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 };
   const curved = { ...flat, flat: false, ode0: 0.6, darkEnergy: 'w0wa', w0: -0.9, wa: 0.1 };

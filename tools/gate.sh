@@ -369,6 +369,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_cosmo_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_cosmo_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+node wasm/tests/spectrum.mjs target/wasm/ricemath_cosmo_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_cosmo_wasm.wasm > target/wasm/example.actual
@@ -591,7 +592,7 @@ F_LINK_DIR="$PWD/target/release"
 F_LINK="-L$F_LINK_DIR"
 (
   cd target/fortran/package
-  export OMP_NUM_THREADS=2 LD_LIBRARY_PATH="$F_LINK_DIR"
+  export OMP_NUM_THREADS=2 LD_LIBRARY_PATH="$F_LINK_DIR" RICEMATH_COSMO_DATA="$OLDPWD/tests/data"
   RICEMATH_COSMO_RESULTS="$PWD/../results.tsv" fpm test --flag "$F_FLAGS" --link-flag "$F_LINK"
   fpm run --example distances --flag "$F_FLAGS" --link-flag "$F_LINK" | tail -n 4 > ../example.actual
 )
