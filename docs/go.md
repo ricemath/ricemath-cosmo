@@ -92,7 +92,7 @@ with the constructors `Lambda`, `ConstantW` and `W0Wa`. `NewCosmology` is `Cosmo
 
 ### Growth, horizons and structure functions
 
-Redshifts and ratios have no unit. Distances are in Mpc, wave numbers `k` in 1/Mpc, `tCMB` in K, and `h` is
+Redshifts and ratios have no unit. Distances are in Mpc, wave numbers `k` in h/Mpc, `tCMB` in K, and `h` is
 H0/100. `omegaB` is the baryon density. The power spectrum has the unit Mpc^3 for an amplitude without unit.
 Each function returns an `error`. `InvalidInputError` names the input that is not valid (a non-finite value, a
 negative redshift, or a density outside its range). `NoValueError` means the result is not finite or the model
