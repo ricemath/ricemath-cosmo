@@ -145,7 +145,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         let a = |i: usize| t(args.get(9 + i).copied().unwrap_or(0.0));
         let value = match function {
             37 => ricemath_cosmo::transfer_eh98::transfer_eh98(a(0), a(1), a(2), a(3), a(4)),
-            38 => ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle(a(0), a(1), a(2), a(3), a(4)),
+            38 => {
+                ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle(a(0), a(1), a(2), a(3), a(4))
+            }
             39 => ricemath_cosmo::recombination::recombination_redshift_hs96(a(0), a(1)),
             _ => ricemath_cosmo::recombination::drag_redshift_eh98(a(0), a(1)),
         }
@@ -163,7 +165,15 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     if (41..=43).contains(&function) {
         let a = |i: usize| t(rest.get(i).copied().unwrap_or(0.0));
         let value = match function {
-            41 => ricemath_cosmo::power_spectrum::power_spectrum_eh98(&c, a(0), a(1), a(2), a(3), a(4), a(5)),
+            41 => ricemath_cosmo::power_spectrum::power_spectrum_eh98(
+                &c,
+                a(0),
+                a(1),
+                a(2),
+                a(3),
+                a(4),
+                a(5),
+            ),
             42 => ricemath_cosmo::power_spectrum::sigma8_from_amplitude(&c, a(0), a(1), a(2), a(3)),
             _ => ricemath_cosmo::power_spectrum::amplitude_from_sigma8(&c, a(0), a(1), a(2), a(3)),
         }
