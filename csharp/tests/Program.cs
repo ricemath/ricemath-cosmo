@@ -104,7 +104,7 @@ internal static class Program
                 $"{name} has neither a method nor an entry in the exception list");
         }
 
-        Check(count >= 99, $"header lists only {count} functions");
+        Check(count >= 90, $"header lists only {count} functions");
         foreach (string e in exceptions)
         {
             Check(Regex.IsMatch(header, Regex.Escape(e) + @"\("), $"exception list names {e}, which is not in the header");

@@ -94,7 +94,9 @@ Calls may run on several threads at once.
 
 `Version` is a static property that returns the version text of the C library.
 
-The C header has no slice or callback function, so every function has a method. There are no exceptions to the coverage list.
+The C header has no slice or callback function.
+
+Not available in C#: `rm_cosmo_error_kind`, `rm_cosmo_error_kind_name` and `rm_cosmo_status_name`. They turn a C status code into a number or a name. A C# method never returns a status code, so `CosmoException.Kind` replaces them. Every other function of the header has a method.
 
 The growth functions require Lambda dark energy, no radiation and positive matter. The sound horizon requires a positive baryon fraction no greater than the matter fraction and a model with photons. Unsupported physical models throw `CosmoException`.
 
