@@ -1,5 +1,7 @@
 # Release notes
 
+Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty propagation for density, growth, distances and E(z); plain calls are unchanged.
+
 ## Unreleased
 
 - Excel XLL: add the model-free EH98 transfer functions and the recombination and drag redshifts (they take plain numbers, no model range).
