@@ -36,18 +36,17 @@ def seams():
     # g(v) uses sum 6 (v/4)^n/((2n+3)!/...) ; the series form of src/volume.rs is the 0F1 form below.
     def series(v):
         s, term = mp.mpf(1), mp.mpf(1)
-        for n in range(0, 200):
+        for n in range(200):
             term = term * v / ((2 * n + 4) * (2 * n + 5))
             s += term
         return s
-    rows = [
+    return [
         seam_row("volume_factor v=4 (series to sinh form)", series, g_sinh, mp.mpf(4)),
         seam_row("volume_factor v=-4 (series to sin form)", series, g_sin, mp.mpf(-4)),
         seam_row("transfer_eh98 x=1e-8 (1 to sin x / x)", lambda x: mp.mpf(1), lambda x: mp.sin(x) / x, mp.mpf("1e-8")),
         seam_row("curvature factor ok0=0 (chi to sinh(r chi)/r), chi=1, r=1e-30",
                  lambda c: c, lambda c: mp.sinh(mp.mpf("1e-30") * c) / mp.mpf("1e-30"), mp.mpf(1)),
     ]
-    return rows
 
 
 SCALAR_Z = "z >= 0, finite"
@@ -122,7 +121,7 @@ OUT = {
 }
 
 
-def main():
+def main() -> None:
     root = Path(__file__).resolve().parents[2]
     names = []
     for line in (root / "tests/data/plain_api.txt").read_text().splitlines():

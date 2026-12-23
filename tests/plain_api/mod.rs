@@ -21,8 +21,10 @@ use ricemath_cosmo::{
     transverse_comoving_distance,
 };
 use std::path::Path;
+mod chdr;
 mod sig;
-pub(crate) use sig::{Res, c_signatures, rust_signatures};
+pub(crate) use chdr::c_signatures;
+pub(crate) use sig::{Res, rust_signatures};
 /// The bits of a result, in hex.
 pub(crate) trait Bits: Float {
     const NAME: &'static str;
