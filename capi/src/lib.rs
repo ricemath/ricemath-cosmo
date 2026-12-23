@@ -575,6 +575,28 @@ fn template_of<T: Float>(
     build(&record)
 }
 
+/// The C arguments of a propagation function with a model, before `detail`.
+const ARGS_MODEL: [&str; 8] = [
+    "params",
+    "value",
+    "std_dev",
+    "corr",
+    "out_value",
+    "out_std_dev",
+    "out_note",
+    "out_grad",
+];
+/// The C arguments of a propagation function without a model, before `detail`.
+const ARGS_PLAIN: [&str; 7] = [
+    "value",
+    "std_dev",
+    "corr",
+    "out_value",
+    "out_std_dev",
+    "out_note",
+    "out_grad",
+];
+
 /// The four result pointers of a propagation call.
 type Outs<T> = (*mut T, *mut T, *mut i32, *mut T);
 
@@ -602,49 +624,24 @@ unsafe fn propagate_call<T: Float, const N: usize>(
 ) -> Result<(), Fault> {
     let (out_value, out_std_dev, out_note, out_grad) = outs;
     let arguments: &[&str] = if params.is_some() {
-        &[
-            "params",
-            "value",
-            "std_dev",
-            "corr",
-            "out_value",
-            "out_std_dev",
-            "out_note",
-            "out_grad",
-        ]
+        &ARGS_MODEL
     } else {
-        &[
-            "value",
-            "std_dev",
-            "corr",
-            "out_value",
-            "out_std_dev",
-            "out_note",
-            "out_grad",
-        ]
+        &ARGS_PLAIN
     };
-    let null = |name: &'static str| Fault {
-        code: error_code(RM_COSMO_NULL_POINTER, name, arguments),
-        field: name,
-        reason: "the pointer is null",
-    };
-    if params.is_some_and(<*const _>::is_null) {
-        return Err(null("params"));
-    }
-    if value.is_null() {
-        return Err(null("value"));
-    }
-    if std_dev.is_null() {
-        return Err(null("std_dev"));
-    }
-    if out_value.is_null() {
-        return Err(null("out_value"));
-    }
-    if out_std_dev.is_null() {
-        return Err(null("out_std_dev"));
-    }
-    if out_note.is_null() {
-        return Err(null("out_note"));
+    let checks: [(&'static str, bool); 6] = [
+        ("params", params.is_some_and(<*const _>::is_null)),
+        ("value", value.is_null()),
+        ("std_dev", std_dev.is_null()),
+        ("out_value", out_value.is_null()),
+        ("out_std_dev", out_std_dev.is_null()),
+        ("out_note", out_note.is_null()),
+    ];
+    if let Some((name, _)) = checks.iter().find(|c| c.1) {
+        return Err(Fault {
+            code: error_code(RM_COSMO_NULL_POINTER, name, arguments),
+            field: name,
+            reason: "the pointer is null",
+        });
     }
     // SAFETY: both pointers are not null, and the caller gives `N` valid reads.
     let v = unsafe { read_array::<T, N>(value) };
