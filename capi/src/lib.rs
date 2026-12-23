@@ -10,9 +10,9 @@ use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 
 use ricemath_cosmo::{
-    Cosmology, DarkEnergy, Error, Float, Radiation, VERSION,
-    uncertain::{Propagated, UncertainError}, angular_diameter_distance,
+    Cosmology, DarkEnergy, Error, Float, Radiation, VERSION, angular_diameter_distance,
     comoving_distance, e_function, hubble_parameter, inv_e_function, luminosity_distance,
+    uncertain::{Propagated, UncertainError},
 };
 
 /// Status: success.
@@ -491,7 +491,11 @@ fn uncertain_fault(e: &UncertainError, names: &[&str], arguments: &[&str]) -> Fa
                 _ => ("", ""),
             };
             // A named input is a member of the `value` array of this call.
-            let place = if names.contains(&field) { "value" } else { field };
+            let place = if names.contains(&field) {
+                "value"
+            } else {
+                field
+            };
             Fault {
                 code: error_code(error_status(plain), place, arguments),
                 field,
@@ -762,7 +766,6 @@ macro_rules! export_propagate_plain {
         }
     };
 }
-
 
 export_propagate!(rm_cosmo_omega_matter_propagate | rm_cosmo_omega_matter_propagate_f32 => density::omega_matter_propagate, 8, ["z"]);
 export_propagate!(rm_cosmo_omega_dark_energy_propagate | rm_cosmo_omega_dark_energy_propagate_f32 => density::omega_dark_energy_propagate, 8, ["z"]);

@@ -15,12 +15,23 @@ fn library() -> Checked<PathBuf> {
         std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root().join("target"), PathBuf::from);
     let lib = target.join("release/libricemath_cosmo_capi.a");
     let ok = Command::new("cargo")
-        .args(["build", "--release", "--offline", "--locked", "-p", "ricemath-cosmo-capi"])
+        .args([
+            "build",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-cosmo-capi",
+        ])
         .current_dir(root())
         .status()
         .map_err(|e| e.to_string())?
         .success();
-    if ok { Ok(lib) } else { Err("cargo build of the C library failed".to_string()) }
+    if ok {
+        Ok(lib)
+    } else {
+        Err("cargo build of the C library failed".to_string())
+    }
 }
 
 #[test]
@@ -46,7 +57,11 @@ fn c99_replay_links_limits_errors_and_threads() -> Checked<()> {
         .map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&run.stdout).into_owned();
     let _ = fs::remove_dir_all(&dir);
-    if run.status.success() { Ok(()) } else { Err(text) }
+    if run.status.success() {
+        Ok(())
+    } else {
+        Err(text)
+    }
 }
 
 #[test]
@@ -63,7 +78,10 @@ fn every_propagate_export_is_declared_in_the_optional_header() -> Checked<()> {
         let (names, _) = rest.split_once("=>").ok_or("bad row")?;
         for n in names.split('|') {
             let n = n.trim();
-            assert!(hdr.contains(&format!("int32_t {n}(")), "{n} is not declared");
+            assert!(
+                hdr.contains(&format!("int32_t {n}(")),
+                "{n} is not declared"
+            );
             count += 1;
         }
     }
