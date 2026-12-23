@@ -34,7 +34,7 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `redshift_at_lookback_time` | in scope | value > 0 and below the age of the model | none found in src/ (smooth formula or integral) |
 | `redshift_at_age` | in scope | 0 < value <= age today | none found in src/ (smooth formula or integral) |
 | `new` | not in scope | helper: builds a value, takes no uncertain number | none |
-| `flat` | not in scope | helper: builds a model; the model inputs are in scope through the functions that use them | none |
+| `flat` | not in scope | helper: builds a model; its inputs are in scope through the functions that use them | none |
 | `h0` | not in scope | helper: reads a model field | none |
 | `om0` | not in scope | helper: reads a model field | none |
 | `ode0` | not in scope | helper: reads a model field | none |

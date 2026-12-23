@@ -1,30 +1,35 @@
-#!/usr/bin/env python3
-"""Writes docs/uncertainty-scope.md: which public functions take uncertain numbers, and the seams.
+"""Write docs/uncertainty-scope.md: which public functions take uncertain numbers, and the seams.
 
 Run from the repository root: python3 tools/oracle/gen_uncertainty_scope.py
-It reads the pinned signatures of tests/data/plain_api.txt (the function list) and the seam values come
-from mpmath at 50 digits. Route O only: no code of the crate is called.
+It reads the pinned signatures of tests/data/plain_api.txt (the function list); the seam values
+come from mpmath at 50 digits. Route O only: no code of the crate is called.
 """
+
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
 
 mp.mp.dps = 50
 STD = mp.mpf("1e-3")  # a typical relative std_dev of an input (0.1 %) used to judge a step
+Fn = Callable[[mp.mpf], mp.mpf]
 
-# Seam 1: volume_factor g(v) in src/volume.rs, series for |v| <= 4 and closed form outside.
-def g_sinh(v):
+
+def g_sinh(v: mp.mpf) -> mp.mpf:
+    """Return the closed form of volume_factor in src/volume.rs for v > 0."""
     t = mp.sqrt(v)
     return 6 * (mp.sinh(t) / t - 1) / v
 
 
-def g_sin(v):
+def g_sin(v: mp.mpf) -> mp.mpf:
+    """Return the closed form of volume_factor in src/volume.rs for v < 0."""
     t = mp.sqrt(-v)
     return 6 * (mp.sin(t) / t - 1) / v
 
 
-def seam_row(name, left, right, x0):
+def seam_row(name: str, left: Fn, right: Fn, x0: mp.mpf) -> tuple:
+    """Return the step, both slopes and the corner or jump result at one seam."""
     a, b = left(x0), right(x0)
     step = abs(a - b)
     sl, sr = mp.diff(left, x0), mp.diff(right, x0)
@@ -32,25 +37,38 @@ def seam_row(name, left, right, x0):
     return (name, step, sl, sr, kind)
 
 
-def seams():
-    # g(v) uses sum 6 (v/4)^n/((2n+3)!/...) ; the series form of src/volume.rs is the 0F1 form below.
-    def series(v):
+def seams() -> list[tuple]:
+    """Return the seams of src/ with the values calculated at 50 digits."""
+
+    def series(v: mp.mpf) -> mp.mpf:
         s, term = mp.mpf(1), mp.mpf(1)
         for n in range(200):
             term = term * v / ((2 * n + 4) * (2 * n + 5))
             s += term
         return s
+
+    tiny = mp.mpf("1e-30")
     return [
         seam_row("volume_factor v=4 (series to sinh form)", series, g_sinh, mp.mpf(4)),
         seam_row("volume_factor v=-4 (series to sin form)", series, g_sin, mp.mpf(-4)),
-        seam_row("transfer_eh98 x=1e-8 (1 to sin x / x)", lambda x: mp.mpf(1), lambda x: mp.sin(x) / x, mp.mpf("1e-8")),
-        seam_row("curvature factor ok0=0 (chi to sinh(r chi)/r), chi=1, r=1e-30",
-                 lambda c: c, lambda c: mp.sinh(mp.mpf("1e-30") * c) / mp.mpf("1e-30"), mp.mpf(1)),
+        seam_row(
+            "transfer_eh98 x=1e-8 (1 to sin x / x)",
+            lambda _x: mp.mpf(1),
+            lambda x: mp.sin(x) / x,
+            mp.mpf("1e-8"),
+        ),
+        seam_row(
+            "curvature factor ok0=0 (chi to sinh(r chi)/r), chi=1, r=1e-30",
+            lambda c: c,
+            lambda c: mp.sinh(tiny * c) / tiny,
+            mp.mpf(1),
+        ),
     ]
 
 
 SCALAR_Z = "z >= 0, finite"
 NOTE_P = "E(z)^2 > 0 at the redshift, else NoValue"
+H2 = "0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2"
 LIMITS = {
     "e_function": SCALAR_Z + "; " + NOTE_P,
     "inv_e_function": SCALAR_Z + "; " + NOTE_P,
@@ -91,8 +109,8 @@ LIMITS = {
     "power_spectrum_eh98": "k >= 0, z >= 0, finite n_s, amplitude >= 0",
     "sigma8_from_amplitude": "amplitude >= 0, finite n_s",
     "amplitude_from_sigma8": "sigma8 > 0, finite n_s",
-    "recombination_redshift_hs96": "0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2",
-    "drag_redshift_eh98": "0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2",
+    "recombination_redshift_hs96": H2,
+    "drag_redshift_eh98": H2,
     "hubble_time": "none (model values only)",
     "hubble_distance": "none (model values only)",
 }
@@ -110,47 +128,95 @@ SEAMS = {
     "sigma8_from_amplitude": "integration pieces at x = 0.5",
     "amplitude_from_sigma8": "integration pieces at x = 0.5",
 }
+READS = "helper: reads a model field"
 OUT = {
     "new": "helper: builds a value, takes no uncertain number",
-    "flat": "helper: builds a model; the model inputs are in scope through the functions that use them",
-    "h0": "helper: reads a model field", "om0": "helper: reads a model field",
-    "ode0": "helper: reads a model field", "ogamma0": "helper: reads a model field",
-    "onu0": "helper: reads a model field", "or0": "helper: reads a model field",
-    "ok0": "helper: reads a model field", "dark_energy": "helper: returns an enum, not a number",
-    "radiation": "helper: returns a record of model settings", "is_flat": "exact: returns a bool",
+    "flat": "helper: builds a model; its inputs are in scope through the functions that use them",
+    "h0": READS,
+    "om0": READS,
+    "ode0": READS,
+    "ogamma0": READS,
+    "onu0": READS,
+    "or0": READS,
+    "ok0": READS,
+    "dark_energy": "helper: returns an enum, not a number",
+    "radiation": "helper: returns a record of model settings",
+    "is_flat": "exact: returns a bool",
 }
 
 
 def main() -> None:
+    """Write the table."""
     root = Path(__file__).resolve().parents[2]
-    names = []
+    names: list[str] = []
     for line in (root / "tests/data/plain_api.txt").read_text().splitlines():
         m = re.match(r"sig src/(\w+)\.rs pub (?:const )?fn (\w+)", line)
         if m and (m.group(2) not in names):
             names.append(m.group(2))
-    out = ["# Which functions take uncertain numbers", "",
-           "Written by `tools/oracle/gen_uncertainty_scope.py`; do not edit by hand. The list of functions is the list",
-           "pinned in `tests/data/plain_api.txt`; `tests/uncertainty_scope_doc.rs` checks that every public function",
-           "of `src/` is a row of this table.", "",
-           "In scope: a function that takes real numbers (f64 or f32) and returns a number. Not in scope: exact and",
-           "integer functions, functions that take arrays or callbacks (the `batch` and `simd` modules), and helpers.",
-           "A seam is a place where the formula, a clamp or a regime changes. Rule: the result is a corner when the",
-           "step is at most 1 % of the std_dev the caller can expect, else a jump. The typical std_dev used here is",
-           "0.1 % of the value.", "",
-           "| function | scope | input limits | seams |", "|---|---|---|---|"]
+    out = [
+        "# Which functions take uncertain numbers",
+        "",
+        (
+            "Written by `tools/oracle/gen_uncertainty_scope.py`; do not edit by hand. The list of "
+            "functions is the list"
+        ),
+        (
+            "pinned in `tests/data/plain_api.txt`; `tests/uncertainty_scope_doc.rs` checks that "
+            "every public function"
+        ),
+        "of `src/` is a row of this table.",
+        "",
+        (
+            "In scope: a function that takes real numbers (f64 or f32) and returns a number. Not "
+            "in scope: exact and"
+        ),
+        (
+            "integer functions, functions that take arrays or callbacks (the `batch` and `simd` "
+            "modules), and helpers."
+        ),
+        (
+            "A seam is a place where the formula, a clamp or a regime changes. Rule: the result is"
+            " a corner when the"
+        ),
+        (
+            "step is at most 1 % of the std_dev the caller can expect, else a jump. The typical "
+            "std_dev used here is"
+        ),
+        "0.1 % of the value.",
+        "",
+        "| function | scope | input limits | seams |",
+        "|---|---|---|---|",
+    ]
+    none_found = "none found in src/ (smooth formula or integral)"
     for n in names:
         if n in LIMITS:
-            out.append(f"| `{n}` | in scope | {LIMITS[n]} | {SEAMS.get(n, 'none found in src/ (smooth formula or integral)')} |")
+            out.append(f"| `{n}` | in scope | {LIMITS[n]} | {SEAMS.get(n, none_found)} |")
         else:
             out.append(f"| `{n}` | not in scope | {OUT.get(n, 'helper')} | none |")
-    out += ["", "## Seams, calculated with mpmath at 50 digits", "",
-            "| seam | step of the value | slope left | slope right | result |", "|---|---:|---:|---:|---|"]
+    out += [
+        "",
+        "## Seams, calculated with mpmath at 50 digits",
+        "",
+        "| seam | step of the value | slope left | slope right | result |",
+        "|---|---:|---:|---:|---|",
+    ]
     for name, step, sl, sr, kind in seams():
-        out.append(f"| {name} | {mp.nstr(step, 6)} | {mp.nstr(sl, 8)} | {mp.nstr(sr, 8)} | {kind} |")
-    out += ["", "The domain edges of the limits column (for example `z = 0` for `distance_modulus`) are errors, not seams:",
-            "the function returns no value there. The curvature sign at `ok0 = 0` changes the formula but not the value",
-            "or the slope, so it is a corner of step 0.",
-            ""]
+        out.append(
+            f"| {name} | {mp.nstr(step, 6)} | {mp.nstr(sl, 8)} | {mp.nstr(sr, 8)} | {kind} |"
+        )
+    out += [
+        "",
+        (
+            "The domain edges of the limits column (for example `z = 0` for `distance_modulus`) "
+            "are errors, not seams:"
+        ),
+        (
+            "the function returns no value there. The curvature sign at `ok0 = 0` changes the "
+            "formula but not the value"
+        ),
+        "or the slope, so it is a corner of step 0.",
+        "",
+    ]
     (root / "docs/uncertainty-scope.md").write_text("\n".join(out))
 
 
