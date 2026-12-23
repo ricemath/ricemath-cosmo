@@ -391,47 +391,6 @@ pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::volume_factor;
-    use crate::error::Error;
-    use crate::float::Float;
-
-    fn origin_and_small_curvature<T: Float>() {
-        assert_eq!(volume_factor(T::ZERO), Ok(T::ONE));
-        for v in [T::from_f64(1e-8), T::from_f64(-1e-8)] {
-            let got = volume_factor(v).unwrap();
-            let want = T::ONE + v / T::from_f64(20.0);
-            assert!((got - want).abs() <= T::from_f64(4.0) * T::EPSILON);
-        }
-        assert!(matches!(
-            volume_factor(T::from_f64(-40.0)),
-            Err(Error::NoValue { .. })
-        ));
-    }
-
-    #[test]
-    fn origin_small_curvature_and_antipode() {
-        origin_and_small_curvature::<f64>();
-        origin_and_small_curvature::<f32>();
-    }
-
-    #[test]
-    fn series_matches_closed_forms_at_boundaries() {
-        for v in [4.0_f64, -4.0] {
-            let t = libm::sqrt(Float::abs(v));
-            let ratio = if v > 0.0 {
-                libm::sinh(t) / t
-            } else {
-                libm::sin(t) / t
-            };
-            let closed = 6.0 * (ratio - 1.0) / v;
-            let series = volume_factor(v).unwrap();
-            assert!(Float::abs(series - closed) <= 16.0 * f64::EPSILON);
-        }
-    }
-}
-
 /// Propagates a measured redshift and the model uncertainties through [`comoving_volume`].
 /// # Usage
 /// One measured redshift. The value keeps the plain bits; model uncertainties come from the
@@ -549,4 +508,45 @@ pub fn differential_comoving_volume_propagate<T: Float>(
         differential_comoving_volume,
         true,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::volume_factor;
+    use crate::error::Error;
+    use crate::float::Float;
+
+    fn origin_and_small_curvature<T: Float>() {
+        assert_eq!(volume_factor(T::ZERO), Ok(T::ONE));
+        for v in [T::from_f64(1e-8), T::from_f64(-1e-8)] {
+            let got = volume_factor(v).unwrap();
+            let want = T::ONE + v / T::from_f64(20.0);
+            assert!((got - want).abs() <= T::from_f64(4.0) * T::EPSILON);
+        }
+        assert!(matches!(
+            volume_factor(T::from_f64(-40.0)),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn origin_small_curvature_and_antipode() {
+        origin_and_small_curvature::<f64>();
+        origin_and_small_curvature::<f32>();
+    }
+
+    #[test]
+    fn series_matches_closed_forms_at_boundaries() {
+        for v in [4.0_f64, -4.0] {
+            let t = libm::sqrt(Float::abs(v));
+            let ratio = if v > 0.0 {
+                libm::sinh(t) / t
+            } else {
+                libm::sin(t) / t
+            };
+            let closed = 6.0 * (ratio - 1.0) / v;
+            let series = volume_factor(v).unwrap();
+            assert!(Float::abs(series - closed) <= 16.0 * f64::EPSILON);
+        }
+    }
 }

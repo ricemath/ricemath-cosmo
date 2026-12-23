@@ -3,6 +3,7 @@
 use ricemath_cosmo::uncertain::{Measured as M, MeasuredCosmology, Propagated, UncertainError};
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation};
 
+type P = fn(&Cosmology<f64>, f64) -> Result<f64, Error>;
 type Plain5 = fn(f64, f64, f64, f64, f64) -> Result<f64, Error>;
 type Prop5 =
     fn([f64; 5], [f64; 5], Option<[[f64; 5]; 5]>) -> Result<Propagated<f64, 5>, UncertainError>;
@@ -70,7 +71,6 @@ fn transfer_u_value_bits_warning_and_bad_std_dev() {
 fn cosmology_functions_match_central_differences_in_z() {
     use ricemath_cosmo::{transverse::*, volume::*};
     let curved = Cosmology::new(70.0_f64, 0.3, 0.6, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-    type P = fn(&Cosmology<f64>, f64) -> Result<f64, Error>;
     let fns: [(P, usize); 4] = [
         (transverse_comoving_distance, 0),
         (particle_horizon, 1),

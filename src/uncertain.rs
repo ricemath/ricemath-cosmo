@@ -566,7 +566,7 @@ fn curvature_factor(q: Dual) -> Dual {
     }
 }
 /// Dual form of the comoving volume factor; the closed form and the series meet at |v| = 4.
-fn volume_factor(v: Dual) -> Result<Dual, UncertainError> {
+fn volume_factor(v: Dual) -> Dual {
     let one = Dual::constant(1.0);
     if v.v.abs() <= 4.0 {
         let mut term = one;
@@ -575,13 +575,13 @@ fn volume_factor(v: Dual) -> Result<Dual, UncertainError> {
             term = term * v / Dual::constant(f64::from((2 * n + 4) * (2 * n + 5)));
             sum = sum + term;
         }
-        Ok(sum)
+        sum
     } else if v.v > 4.0 {
         let t = v.sqrt();
-        Ok(Dual::constant(6.0) * (t.map(libm::sinh(t.v), libm::cosh(t.v)) / t - one) / v)
+        Dual::constant(6.0) * (t.map(libm::sinh(t.v), libm::cosh(t.v)) / t - one) / v
     } else {
         let t = (v * Dual::constant(-1.0)).sqrt();
-        Ok(Dual::constant(6.0) * (t.map(libm::sin(t.v), libm::cos(t.v)) / t - one) / v)
+        Dual::constant(6.0) * (t.map(libm::sin(t.v), libm::cos(t.v)) / t - one) / v
     }
 }
 
@@ -796,7 +796,7 @@ fn evaluate(
                         * d
                         * d
                         * d
-                        * volume_factor(Dual::constant(4.0) * m.k * chi.pow(2.0))?
+                        * volume_factor(Dual::constant(4.0) * m.k * chi.pow(2.0))
                 }
                 _ => {
                     let ratio = chi * curvature_factor(m.k * chi.pow(2.0));
@@ -1170,7 +1170,7 @@ pub(crate) fn propagate_pair<T: Float>(
 /// Generic forward-mode propagation for functions of at most eight real inputs.
 /// `limits` holds the lower bound that an input may not cross (`None` for no bound).
 #[expect(
-    clippy::too_many_arguments,
+    clippy::too_many_lines,
     reason = "one shared routine keeps the checks of every dual-number function identical"
 )]
 fn propagate_dual<T: Float, const N: usize>(
@@ -1288,8 +1288,8 @@ impl Dual {
     }
 }
 /// Dual-number form of the Eisenstein and Hu (1998) transfer function.
-fn transfer_dual(inp: [Dual; 5], wiggle: bool) -> (Dual, f64) {
-    let [k, om, ob, h, tcmb] = inp;
+fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
+    let [k, om, ob, h, tcmb] = *inp;
     let c = Dual::constant;
     let one = c(1.0);
     let theta = tcmb / c(2.7);
@@ -1385,6 +1385,6 @@ pub(crate) fn transfer_propagate<T: Float>(
         [Some(0.0); 5],
         full,
         plain,
-        |d| transfer_dual(d, wiggle),
+        |d| transfer_dual(&d, wiggle),
     )
 }
