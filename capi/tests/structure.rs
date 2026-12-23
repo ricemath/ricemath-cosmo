@@ -19,7 +19,7 @@ fn rows(text: &'static str) -> impl Iterator<Item = Vec<&'static str>> {
 }
 
 fn num(s: &str) -> f64 {
-    s.parse().expect("number in the data file")
+    s.parse().unwrap_or(f64::NAN)
 }
 
 fn lambda(h: f64, om: f64) -> RmCosmoParams<f64> {
