@@ -276,7 +276,7 @@ pub fn transfer_eh98_u<T: Float>(
 }
 /// Propagates arrays through [`transfer_eh98`] and returns the full gradient.
 /// # Usage
-/// Arrays hold k, omega_m, omega_b, h and t_cmb. `None` means independent inputs. The gradient
+/// Arrays hold k, `omega_m`, `omega_b`, h and `t_cmb`. `None` means independent inputs. The gradient
 /// holds every partial derivative, also those of an exact input.
 /// # Errors
 /// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
@@ -344,7 +344,7 @@ pub fn transfer_eh98_nowiggle_u<T: Float>(
 }
 /// Propagates arrays through [`transfer_eh98_nowiggle`] and returns the full gradient.
 /// # Usage
-/// Arrays hold k, omega_m, omega_b, h and t_cmb. `None` means independent inputs. The gradient
+/// Arrays hold k, `omega_m`, `omega_b`, h and `t_cmb`. `None` means independent inputs. The gradient
 /// holds every partial derivative, also those of an exact input.
 /// # Errors
 /// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and

@@ -435,7 +435,7 @@ mod tests {
 /// Propagates a measured redshift and the model uncertainties through [`comoving_volume`].
 /// # Usage
 /// One measured redshift. The value keeps the plain bits; model uncertainties come from the
-/// measured model. A curvature within two standard deviations of zero carries a near_limit warning.
+/// measured model. A curvature within two standard deviations of zero carries a `near_limit` warning.
 /// # Errors
 /// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
 /// # Examples
@@ -456,7 +456,7 @@ pub fn comoving_volume_u<T: Float>(
 }
 /// Propagates arrays through [`comoving_volume`] and returns the full gradient.
 /// # Usage
-/// The arrays hold h0, om0, ode0, t_cmb0, n_eff, w0, wa and z. `None` means independent inputs.
+/// The arrays hold h0, om0, ode0, `t_cmb0`, `n_eff`, w0, wa and z. `None` means independent inputs.
 /// The gradient holds every partial derivative, also those of an exact input.
 /// # Errors
 /// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
@@ -492,7 +492,7 @@ pub fn comoving_volume_propagate<T: Float>(
 /// Propagates a measured redshift and the model uncertainties through [`differential_comoving_volume`].
 /// # Usage
 /// One measured redshift. The value keeps the plain bits; model uncertainties come from the
-/// measured model. A curvature within two standard deviations of zero carries a near_limit warning.
+/// measured model. A curvature within two standard deviations of zero carries a `near_limit` warning.
 /// # Errors
 /// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
 /// # Examples
@@ -518,7 +518,7 @@ pub fn differential_comoving_volume_u<T: Float>(
 }
 /// Propagates arrays through [`differential_comoving_volume`] and returns the full gradient.
 /// # Usage
-/// The arrays hold h0, om0, ode0, t_cmb0, n_eff, w0, wa and z. `None` means independent inputs.
+/// The arrays hold h0, om0, ode0, `t_cmb0`, `n_eff`, w0, wa and z. `None` means independent inputs.
 /// The gradient holds every partial derivative, also those of an exact input.
 /// # Errors
 /// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
