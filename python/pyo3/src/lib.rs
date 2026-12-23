@@ -19,6 +19,7 @@ fn ricemath_cosmo_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<model::W0Wa>()?;
     m.add_class::<model::Cosmology>()?;
     functions::register(m)?;
+    functions::register_free(m)?;
     m.add_class::<model::ModelValues>()?;
     m.add_function(wrap_pyfunction!(model::model_values, m)?)?;
     m.add_function(wrap_pyfunction!(model::model_values_f32, m)?)?;

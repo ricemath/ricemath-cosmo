@@ -67,4 +67,43 @@ functions! {
     redshift_at_distance_modulus, redshift_at_distance_modulus_f32, (value), checked;
     redshift_at_lookback_time, redshift_at_lookback_time_f32, (value), checked;
     redshift_at_age, redshift_at_age_f32, (value), checked;
+    growth_factor, growth_factor_f32, (z), checked;
+    growth_rate, growth_rate_f32, (z), checked;
+    particle_horizon, particle_horizon_f32, (z), checked;
+    sound_horizon, sound_horizon_f32, (ob0, z), checked;
+    comoving_volume_between, comoving_volume_between_f32, (z1, z2), checked;
+    power_spectrum_eh98, power_spectrum_eh98_f32, (k, z, n_s, amplitude, omega_b, t_cmb), checked;
+    sigma8_from_amplitude, sigma8_from_amplitude_f32, (n_s, amplitude, omega_b, t_cmb), checked;
+    amplitude_from_sigma8, amplitude_from_sigma8_f32, (n_s, sigma8, omega_b, t_cmb), checked;
+}
+
+/// The functions that take no model.
+macro_rules! free_functions {
+    ($( $f64:ident, $f32:ident, ($($arg:ident),*); )*) => { $(
+        #[doc = concat!("Return `", stringify!($f64), "` in f64.")]
+        #[pyfunction]
+        pub(crate) fn $f64($( $arg: f64 ),*) -> PyResult<f64> {
+            ricemath_cosmo::$f64($($arg),*).map_err(to_py)
+        }
+
+        #[doc = concat!("Return `", stringify!($f64), "` in f32 (inputs rounded by pyo3), widened exactly.")]
+        #[pyfunction]
+        pub(crate) fn $f32($( $arg: f32 ),*) -> PyResult<f64> {
+            ricemath_cosmo::$f64($($arg),*).map(f64::from).map_err(to_py)
+        }
+    )*
+        /// Register both precisions from the same function table.
+        pub(crate) fn register_free(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(m.add_function(wrap_pyfunction!($f64, m)?)?;
+              m.add_function(wrap_pyfunction!($f32, m)?)?;)*
+            Ok(())
+        }
+    };
+}
+
+free_functions! {
+    transfer_eh98, transfer_eh98_f32, (k, omega_m, omega_b, h, t_cmb);
+    transfer_eh98_nowiggle, transfer_eh98_nowiggle_f32, (k, omega_m, omega_b, h, t_cmb);
+    recombination_redshift_hs96, recombination_redshift_hs96_f32, (baryon_h2, matter_h2);
+    drag_redshift_eh98, drag_redshift_eh98_f32, (baryon_h2, matter_h2);
 }
