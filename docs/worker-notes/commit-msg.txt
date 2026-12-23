@@ -1,6 +1,0 @@
-COSMO-UNCERTAIN-07-GO-1: cut added lines to fit the bloat budget
-
-Merge gradient checks into one helper, simplify finish and checkInputs, and
-shrink the Go tests and feature file. Added lines drop from 711 to 594.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
