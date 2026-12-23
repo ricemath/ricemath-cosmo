@@ -15,6 +15,8 @@ func ParticleHorizon[T Float](c *Cosmology[T], z T) (T, error) {
 	}
 	earlyW := T(-1)
 	switch c.darkEnergy.Kind {
+	case DarkEnergyLambda:
+		earlyW = -1
 	case DarkEnergyConstantW:
 		earlyW = c.darkEnergy.W
 	case DarkEnergyW0Wa:

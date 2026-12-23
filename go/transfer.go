@@ -35,6 +35,20 @@ func t0Tilde[T Float](q, alpha, beta T) T {
 	return l / (l + T(cc*q*q))
 }
 
+// ehCDM is the cold dark matter transfer function of equations 17 to 20.
+func ehCDM[T Float](q, ks, wm, fb T) T {
+	f := fromF64[T]
+	fc := 1 - fb
+	a1 := powf(f(46.9)*wm, f(0.670)) * (1 + powf(f(32.1)*wm, f(-0.532)))
+	a2 := powf(f(12.0)*wm, f(0.424)) * (1 + powf(f(45.0)*wm, f(-0.582)))
+	alphaC := powf(a1, -fb) * powf(a2, -T(fb*fb*fb))
+	cb1 := f(0.944) / (1 + powf(f(458)*wm, f(-0.708)))
+	cb2 := powf(f(0.395)*wm, f(-0.0266))
+	betaC := 1 / (1 + T(cb1*(powf(fc, cb2)-1)))
+	ff := 1 / (1 + powf(ks/f(5.4), 4))
+	return T(ff*t0Tilde(q, 1, betaC)) + T((1-ff)*t0Tilde(q, alphaC, betaC))
+}
+
 // TransferEH98 returns the Eisenstein-Hu transfer function with baryon wiggles at the
 // wavenumber k (h/Mpc) for omegaM, omegaB, the Hubble parameter h (H0/100) and the CMB
 // temperature tCMB (K). InvalidInputError names k, omega_m, omega_b (positive here and not
@@ -63,15 +77,8 @@ func TransferEH98[T Float](k, omegaM, omegaB, h, tCMB T) (T, error) {
 		ln((sqrt(1+rD)+sqrt(rD+rEq))/(1+sqrt(rEq)))
 	kSilk := f(1.6) * powf(wb, f(0.52)) * powf(wm, f(0.73)) * (1 + powf(f(10.4)*wm, f(-0.95)))
 	q := kk / (f(13.41) * kEq)
-	a1 := powf(f(46.9)*wm, f(0.670)) * (1 + powf(f(32.1)*wm, f(-0.532)))
-	a2 := powf(f(12.0)*wm, f(0.424)) * (1 + powf(f(45.0)*wm, f(-0.582)))
-	alphaC := powf(a1, -fb) * powf(a2, -T(fb*fb*fb))
-	cb1 := f(0.944) / (1 + powf(f(458)*wm, f(-0.708)))
-	cb2 := powf(f(0.395)*wm, f(-0.0266))
-	betaC := 1 / (1 + T(cb1*(powf(fc, cb2)-1)))
 	ks := kk * s
-	ff := 1 / (1 + powf(ks/f(5.4), 4))
-	tc := T(ff*t0Tilde(q, 1, betaC)) + T((1-ff)*t0Tilde(q, alphaC, betaC))
+	tc := ehCDM(q, ks, wm, fb)
 	y := (1 + zEq) / (1 + zD)
 	sy := sqrt(1 + y)
 	g := y * (T(-6*sy) + T((2+T(3*y))*ln((sy+1)/(sy-1))))
