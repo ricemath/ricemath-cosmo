@@ -132,7 +132,7 @@ internal static class Program
     {
         var kind = r["kind"] == "flat" ? CosmologyKind.Flat : CosmologyKind.Curved;
         var de = r["de"] switch { "lambda" => DarkEnergyModel.Lambda, "w" => DarkEnergyModel.ConstantW, _ => DarkEnergyModel.W0Wa };
-        double[] v = ["h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"].Select(k => Num(r[k])).ToArray();
+        double[] v = new[] {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"}.Select(k => Num(r[k])).ToArray();
         return f32
             ? new CosmoParamsF32((float)v[0], (float)v[1], (float)v[2], (float)v[3], (float)v[4], (float)v[5], (float)v[6], kind, de)
             : new CosmoParams(v[0], v[1], v[2], v[3], v[4], v[5], v[6], kind, de);
