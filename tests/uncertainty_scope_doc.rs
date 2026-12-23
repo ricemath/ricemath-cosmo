@@ -1,4 +1,5 @@
 //! Every public function of `src/` is a row of `docs/uncertainty-scope.md`, with a scope or a reason.
+#[path = "plain_api/sig.rs"]
 mod plain_api;
 
 use std::fs;

@@ -44,7 +44,6 @@ fn time<T: Float>(
         }
         black_box(sum);
         let ns = start.elapsed().as_secs_f64() * 1.0e9;
-        #[expect(clippy::cast_precision_loss, reason = "call counts are small")]
         samples.push(ns / (reps * zs.len()) as f64);
     }
     format!("| {name} | {:.1} |", median(samples))
