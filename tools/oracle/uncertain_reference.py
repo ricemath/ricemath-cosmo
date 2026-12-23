@@ -189,18 +189,18 @@ def gradient(f: Callable[..., Num], x: list, n: int) -> list:
 def row(flat: int, kind: str, texts: list, name: str) -> str:
     """One tab-separated row: inputs, deviations, gradient and output deviation."""
     x = list(map(mp.mpf, texts))
-    texts_row = list(texts)
+    texts_row = texts.copy()
     if name in INVERSES:
-        forward = partial(formula, INVERSES[name], int(flat), kind)
+        forward = partial(formula, INVERSES[name], flat, kind)
         texts_row[7] = str(forward(*x[:7], x[7]))
         g = gradient(forward, x, 8)
         g = [*(-gi / g[7] for gi in g[:7]), 1 / g[7]]
         x[7] = mp.mpf(texts_row[7])
     else:
-        g = gradient(partial(formula, name, int(flat), kind), x, 8)
+        g = gradient(partial(formula, name, flat, kind), x, 8)
     std = [abs(v) * mp.mpf("1e-4") for v in x]
     deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
-    fields = [str(int(flat)), kind, name, *texts_row]
+    fields = [str(flat), kind, name, *texts_row]
     return "\t".join([*fields, *map(str, std), *map(str, g), str(deviation)])
 
 
