@@ -6,19 +6,14 @@ import (
 	"math"
 )
 
-// This file is the native Go core of first-order uncertainty propagation. It follows the
-// rules of src/uncertain.rs: the variance is the sum of g[i] g[j] u[i] u[j] r[i][j] with
-// identity correlation by default, exact inputs contribute nothing, and a seam is a corner
-// (add its step) or a jump (the output is unavailable).
+// Native Go first-order uncertainty propagation, following src/uncertain.rs: a seam is a
+// corner (add its step) or a jump (the output is unavailable).
 
 // The sentinels of the uncertainty errors, for errors.Is.
 var (
-	// ErrBadStdDev matches every BadStdDevError.
-	ErrBadStdDev = errors.New("bad standard deviation")
-	// ErrBadCorrelation matches every BadCorrelationError.
-	ErrBadCorrelation = errors.New("bad correlation matrix")
-	// ErrUnavailable matches every UnavailableError.
-	ErrUnavailable = errors.New("unavailable")
+	ErrBadStdDev      = errors.New("bad standard deviation") // matches BadStdDevError
+	ErrBadCorrelation = errors.New("bad correlation matrix") // matches BadCorrelationError
+	ErrUnavailable    = errors.New("unavailable")            // matches UnavailableError
 )
 
 // BadStdDevError says that a standard deviation is negative, infinite or NaN.
@@ -158,33 +153,28 @@ func (in Input[T]) bounds() Range {
 
 // Seam is a place where the formula, a clamp or a regime changes.
 type Seam[T Float] struct {
-	Name string // the name used in the warning
-	// Offset is the nominal value of the branch-deciding quantity minus its threshold.
-	Offset T
-	// Gradient is the gradient of that quantity in the inputs; it gives its deviation.
-	Gradient []T
-	// Step is the runtime size of the jump of the output across the seam.
-	Step T
+	Name     string // the name used in the warning
+	Offset   T      // the branch-deciding quantity minus its threshold
+	Gradient []T    // the gradient of that quantity in the inputs
+	Step     T      // the runtime size of the jump of the output across the seam
 }
 
 // Output is one result of a calculation over the inputs.
 type Output[T Float] struct {
-	Name  string
-	Value T
-	// Gradient is the complete gradient when the output has no seam.
-	Gradient []T
-	// Seams lists the seams of the output. Branch must then be set.
-	Seams []Seam[T]
-	// Branch returns the complete gradient for one choice of side per seam: true is the side
-	// above the threshold. Propagation calls it for every combination of nearby seams.
+	Name     string
+	Value    T
+	Gradient []T       // the complete gradient when the output has no seam
+	Seams    []Seam[T] // the seams of the output; Branch must then be set
+	// Branch returns the complete gradient for one side per seam (true is above the threshold).
 	Branch func(above []bool) []T
 }
 
 // cornerRatio is the largest ratio of a seam step to the deviation that is still a corner.
-const cornerRatio = 0.01
-
 // maxSeams limits the 2^n side combinations of one output.
-const maxSeams = 8
+const (
+	cornerRatio = 0.01
+	maxSeams    = 8
+)
 
 func badCorr(reason string) error { return &BadCorrelationError{Reason: reason} }
 
@@ -356,8 +346,8 @@ func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warni
 	}
 	k := len(o.Seams)
 	above := make([]bool, k)
-	near := make([]bool, k)
-	step, anyNear := 0.0, false
+	var free []int // the seams within two deviations
+	step := 0.0
 	for i, sm := range o.Seams {
 		q, err := deviation(toF64(sm.Gradient), s, l)
 		if err != nil {
@@ -366,7 +356,7 @@ func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warni
 		off := float64(sm.Offset)
 		above[i] = off >= 0
 		if math.Abs(off) <= 2*q {
-			near[i], anyNear = true, true
+			free = append(free, i)
 			step += math.Abs(float64(sm.Step))
 			if w == nil {
 				w = &Warning{Kind: NearLimit, Input: sm.Name}
@@ -376,12 +366,6 @@ func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warni
 	// Compare the complete gradient of every side combination of the nearby seams.
 	var best []float64
 	u := -1.0
-	var free []int
-	for i, b := range near {
-		if b {
-			free = append(free, i)
-		}
-	}
 	for mask := 0; mask < 1<<len(free); mask++ {
 		side := append([]bool(nil), above...)
 		for j, idx := range free {
@@ -395,7 +379,7 @@ func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warni
 			u, best = d, g
 		}
 	}
-	if !anyNear {
+	if len(free) == 0 {
 		return finish(o.Value, u, best, w)
 	}
 	if step > cornerRatio*u {
