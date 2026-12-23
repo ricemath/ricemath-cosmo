@@ -141,6 +141,34 @@ The index below links to the section of each function.
 - [`redshift_at_distance_modulus`](#redshift_at_distance_modulus): returns Redshift (dimensionless); inputs value (magnitudes). Finite negative moduli are accepted.
 - [`redshift_at_lookback_time`](#redshift_at_lookback_time): returns Redshift (dimensionless); inputs value (Gyr). Zero lookback gives zero redshift.
 - [`redshift_at_age`](#redshift_at_age): returns Redshift (dimensionless); inputs value (Gyr). Age must be positive.
+- [`omega_matter_u`](#omega_matter_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_matter_propagate`](#omega_matter_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_dark_energy_u`](#omega_dark_energy_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_dark_energy_propagate`](#omega_dark_energy_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_photon_u`](#omega_photon_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_photon_propagate`](#omega_photon_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_neutrino_u`](#omega_neutrino_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_neutrino_propagate`](#omega_neutrino_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_curvature_u`](#omega_curvature_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_curvature_propagate`](#omega_curvature_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`critical_density_u`](#critical_density_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`critical_density_propagate`](#critical_density_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_density_scale_u`](#dark_energy_density_scale_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_density_scale_propagate`](#dark_energy_density_scale_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_w_u`](#dark_energy_w_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_w_propagate`](#dark_energy_w_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_factor_u`](#growth_factor_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_factor_propagate`](#growth_factor_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_rate_u`](#growth_rate_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_rate_propagate`](#growth_rate_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`comoving_distance_u`](#comoving_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`comoving_distance_propagate`](#comoving_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`luminosity_distance_u`](#luminosity_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`luminosity_distance_propagate`](#luminosity_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`angular_diameter_distance_u`](#angular_diameter_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`angular_diameter_distance_propagate`](#angular_diameter_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`e_function_u`](#e_function_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`e_function_propagate`](#e_function_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 
 ### `Cosmology::flat`
 
@@ -1951,6 +1979,8 @@ The `_propagate` forms return a full gradient and accept an optional correlation
 for `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`. See the
 [function reference](docs/pages/functions.md#values-with-uncertainty) for coordinate rules,
 limits, warnings and unavailable results. Always inspect the warning, or display the result.
+
+<a id="omega_matter_u"></a><a id="omega_matter_propagate"></a><a id="omega_dark_energy_u"></a><a id="omega_dark_energy_propagate"></a><a id="omega_photon_u"></a><a id="omega_photon_propagate"></a><a id="omega_neutrino_u"></a><a id="omega_neutrino_propagate"></a><a id="omega_curvature_u"></a><a id="omega_curvature_propagate"></a><a id="critical_density_u"></a><a id="critical_density_propagate"></a><a id="dark_energy_density_scale_u"></a><a id="dark_energy_density_scale_propagate"></a><a id="dark_energy_w_u"></a><a id="dark_energy_w_propagate"></a><a id="growth_factor_u"></a><a id="growth_factor_propagate"></a><a id="growth_rate_u"></a><a id="growth_rate_propagate"></a><a id="comoving_distance_u"></a><a id="comoving_distance_propagate"></a><a id="luminosity_distance_u"></a><a id="luminosity_distance_propagate"></a><a id="angular_diameter_distance_u"></a><a id="angular_diameter_distance_propagate"></a><a id="e_function_u"></a><a id="e_function_propagate"></a>
 
 ### `omega_matter_u` `omega_matter_propagate` `omega_dark_energy_u` `omega_dark_energy_propagate` `omega_photon_u` `omega_photon_propagate` `omega_neutrino_u` `omega_neutrino_propagate` `omega_curvature_u` `omega_curvature_propagate` `critical_density_u` `critical_density_propagate` `dark_energy_density_scale_u` `dark_energy_density_scale_propagate` `dark_energy_w_u` `dark_energy_w_propagate` `growth_factor_u` `growth_factor_propagate` `growth_rate_u` `growth_rate_propagate` `comoving_distance_u` `comoving_distance_propagate` `luminosity_distance_u` `luminosity_distance_propagate` `angular_diameter_distance_u` `angular_diameter_distance_propagate` `e_function_u` `e_function_propagate`
 
