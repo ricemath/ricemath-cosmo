@@ -31,6 +31,12 @@ def _unit(name: str) -> str:
     return unit
 
 
+def _describe(function: Callable[..., float], name: str, unit: str) -> Callable[..., float]:
+    """Give a bound function its doc string."""
+    function.__doc__ = f"Return {name} in {unit}."
+    return function
+
+
 def _bind(name: str, suffix: str) -> Callable[..., float]:
     def call(model: Cosmology, *values: float) -> float:
         scalar = ct.c_float if suffix else ct.c_double
@@ -65,9 +71,7 @@ def _bind(name: str, suffix: str) -> Callable[..., float]:
         arguments
     ]
     evaluate.__name__ = name + suffix
-    unit = _unit(name)
-    evaluate.__doc__ = "Return " + name + " in " + unit + "."
-    return evaluate
+    return _describe(evaluate, name, _unit(name))
 
 
 for _name, _arguments in FUNCTIONS:
@@ -114,9 +118,7 @@ def _bind_extra(
     vars(evaluate)["__signature__"] = inspect.Signature(
         [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in parameters]
     )
-    unit = _EXTRA_UNITS.get(name, "dimensionless")
-    evaluate.__doc__ = "Return " + name + " in " + unit + "."
-    return evaluate
+    return _describe(evaluate, name, _EXTRA_UNITS.get(name, "dimensionless"))
 
 
 for _name, _takes_model, _names in EXTRA:
