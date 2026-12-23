@@ -6,6 +6,7 @@ Run from the repository root with python3 tools/oracle/uncertain_reference.py.
 """
 
 import platform
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
@@ -52,8 +53,6 @@ PAIRS = ("recombination_redshift_hs96", "drag_redshift_eh98")
 
 def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
     """Evaluate the specification, integrating over a or z rather than Rust's x."""
-    if name in PAIRS:
-        return pair_formula(name, x[0], x[1])
     h, matter, dark, temp, neutrinos, w, wa, z = x
     photon = K["PHOTON_DENSITY_H2_PER_K4"] * temp**4 / h**2
     radiation = photon * (1 + K["NEUTRINO_DENSITY_PER_PHOTON_DENSITY"] * neutrinos)
@@ -112,7 +111,7 @@ def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
     )
 
 
-def extra_formula(name: str, model: tuple, e2: Any) -> Num | None:
+def extra_formula(name: str, model: tuple, e2: Callable[..., Num]) -> Num | None:
     """Scale and time functions built from the distances and the integral of 1/E."""
     flat, kind, x = model
     h, z = x[0], x[7]
@@ -182,12 +181,12 @@ def growth(name: str, y: Num, matter: Num, curvature: Num, dark: Num) -> Num:
     )
 
 
-def gradient(f: Any, x: list, n: int) -> list:
+def gradient(f: Callable[..., Num], x: list, n: int) -> list:
     """Partial derivatives of f at x for the first n variables."""
     return [mp.diff(f, x, tuple(int(j == i) for j in range(len(x)))) for i in range(n)]
 
 
-def row(flat: bool, kind: str, texts: list, name: str) -> str:
+def row(flat: int, kind: str, texts: list, name: str) -> str:
     """One tab-separated row: inputs, deviations, gradient and output deviation."""
     x = list(map(mp.mpf, texts))
     texts_row = list(texts)
@@ -206,7 +205,7 @@ def row(flat: bool, kind: str, texts: list, name: str) -> str:
 
 
 def pair_row(name: str) -> str:
-    """A recombination row: two densities in slots 0 and 1, the other slots zero."""
+    """Write a recombination row: two densities in slots 0 and 1, the other slots zero."""
     pair_x = [mp.mpf("0.0224"), mp.mpf("0.143")]
     g = gradient(partial(pair_formula, name), pair_x, 2)
     std = [abs(v) * mp.mpf("1e-4") for v in pair_x]
@@ -238,7 +237,7 @@ def main() -> None:
     for flat, kind, texts in cases:
         names = (*FUNCTIONS, *INVERSES)
         lines += [
-            row(flat, kind, texts, n)
+            row(int(flat), kind, texts, n)
             for n in names
             if kind == "lambda" or not n.startswith("growth")
         ]
