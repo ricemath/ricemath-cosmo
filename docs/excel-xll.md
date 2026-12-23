@@ -75,9 +75,9 @@ baryon density fraction. All C names below use double precision. See the
 | `COSMO.COMOVING_VOLUME` | z (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume` |
 | `COSMO.COMOVING_VOLUME_BETWEEN` | z1, z2 (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | z (dimensionless) | Mpc^3/redshift/steradian | `rm_cosmo_differential_comoving_volume` |
-| `COSMO.POWER_SPECTRUM_EH98` | `c,k,z,n_s,amplitude,omega_b,t_cmb` | (Mpc/h)^3 |
-| `COSMO.SIGMA8_FROM_AMPLITUDE` | `c,n_s,amplitude,omega_b,t_cmb` | dimensionless |
-| `COSMO.AMPLITUDE_FROM_SIGMA8` | `c,n_s,sigma8,omega_b,t_cmb` | (Mpc/h)^(3+n_s) |
+| `COSMO.POWER_SPECTRUM_EH98` | k, z, n_s, amplitude, omega_b, t_cmb | (Mpc/h)^3 | `rm_cosmo_power_spectrum_eh98` |
+| `COSMO.SIGMA8_FROM_AMPLITUDE` | n_s, amplitude, omega_b, t_cmb | dimensionless | `rm_cosmo_sigma8_from_amplitude` |
+| `COSMO.AMPLITUDE_FROM_SIGMA8` | n_s, sigma8, omega_b, t_cmb | (Mpc/h)^(3+n_s) | `rm_cosmo_amplitude_from_sigma8` |
 
 Growth factor and rate require Lambda dark energy, no radiation and positive
 matter. Sound horizon requires a valid baryon fraction and nonzero photon
