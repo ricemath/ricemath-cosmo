@@ -194,6 +194,8 @@ fn correlations_are_validated_and_singular_matrices_work() {
     ));
 }
 
+const SAMPLES: u32 = 12_000;
+
 #[test]
 fn each_input_limit_warns_and_nominal_errors_stay_errors() {
     use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, hubble::e_function_propagate};
@@ -220,11 +222,11 @@ fn each_input_limit_warns_and_nominal_errors_stay_errors() {
     }
 }
 
-#[test]
-fn every_uncertain_value_preserves_plain_bits_in_both_precisions() {
-    use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::MeasuredCosmology};
-    macro_rules! check {
-        ($module:ident, $plain:ident, $uncertain:ident, $t:ty) => {{
+macro_rules! bits_test {
+    ($name:ident, $module:ident, $plain:ident, $uncertain:ident, $t:ty) => {
+        #[test]
+        fn $name() {
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::MeasuredCosmology};
             let c: Cosmology<$t> =
                 Cosmology::flat(70.0, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
             let measured = MeasuredCosmology::exact(c);
@@ -236,70 +238,201 @@ fn every_uncertain_value_preserves_plain_bits_in_both_precisions() {
                         Measured::new(z, s).unwrap(),
                     )
                     .unwrap();
-                    assert_eq!(
-                        got.value.to_bits(),
-                        want.to_bits(),
-                        "{} {}",
-                        stringify!($plain),
-                        stringify!($t)
-                    );
+                    assert_eq!(got.value.to_bits(), want.to_bits());
                     if s == 0.0 {
                         assert_eq!(got.std_dev, 0.0);
                     }
                     assert!(got.std_dev.is_finite());
                 }
             }
-        }};
-    }
-    check!(density, omega_matter, omega_matter_u, f32);
-    check!(density, omega_matter, omega_matter_u, f64);
-    check!(density, omega_dark_energy, omega_dark_energy_u, f32);
-    check!(density, omega_dark_energy, omega_dark_energy_u, f64);
-    check!(density, omega_photon, omega_photon_u, f32);
-    check!(density, omega_photon, omega_photon_u, f64);
-    check!(density, omega_neutrino, omega_neutrino_u, f32);
-    check!(density, omega_neutrino, omega_neutrino_u, f64);
-    check!(density, omega_curvature, omega_curvature_u, f32);
-    check!(density, omega_curvature, omega_curvature_u, f64);
-    check!(density, critical_density, critical_density_u, f32);
-    check!(density, critical_density, critical_density_u, f64);
-    check!(
-        density,
-        dark_energy_density_scale,
-        dark_energy_density_scale_u,
-        f32
-    );
-    check!(
-        density,
-        dark_energy_density_scale,
-        dark_energy_density_scale_u,
-        f64
-    );
-    check!(density, dark_energy_w, dark_energy_w_u, f32);
-    check!(density, dark_energy_w, dark_energy_w_u, f64);
-    check!(density, growth_factor, growth_factor_u, f32);
-    check!(density, growth_factor, growth_factor_u, f64);
-    check!(density, growth_rate, growth_rate_u, f32);
-    check!(density, growth_rate, growth_rate_u, f64);
-    check!(distance, comoving_distance, comoving_distance_u, f32);
-    check!(distance, comoving_distance, comoving_distance_u, f64);
-    check!(distance, luminosity_distance, luminosity_distance_u, f32);
-    check!(distance, luminosity_distance, luminosity_distance_u, f64);
-    check!(
-        distance,
-        angular_diameter_distance,
-        angular_diameter_distance_u,
-        f32
-    );
-    check!(
-        distance,
-        angular_diameter_distance,
-        angular_diameter_distance_u,
-        f64
-    );
-    check!(hubble, e_function, e_function_u, f32);
-    check!(hubble, e_function, e_function_u, f64);
+        }
+    };
 }
+
+bits_test!(
+    bits_omega_matter_f32,
+    density,
+    omega_matter,
+    omega_matter_u,
+    f32
+);
+bits_test!(
+    bits_omega_matter_f64,
+    density,
+    omega_matter,
+    omega_matter_u,
+    f64
+);
+bits_test!(
+    bits_omega_dark_energy_f32,
+    density,
+    omega_dark_energy,
+    omega_dark_energy_u,
+    f32
+);
+bits_test!(
+    bits_omega_dark_energy_f64,
+    density,
+    omega_dark_energy,
+    omega_dark_energy_u,
+    f64
+);
+bits_test!(
+    bits_omega_photon_f32,
+    density,
+    omega_photon,
+    omega_photon_u,
+    f32
+);
+bits_test!(
+    bits_omega_photon_f64,
+    density,
+    omega_photon,
+    omega_photon_u,
+    f64
+);
+bits_test!(
+    bits_omega_neutrino_f32,
+    density,
+    omega_neutrino,
+    omega_neutrino_u,
+    f32
+);
+bits_test!(
+    bits_omega_neutrino_f64,
+    density,
+    omega_neutrino,
+    omega_neutrino_u,
+    f64
+);
+bits_test!(
+    bits_omega_curvature_f32,
+    density,
+    omega_curvature,
+    omega_curvature_u,
+    f32
+);
+bits_test!(
+    bits_omega_curvature_f64,
+    density,
+    omega_curvature,
+    omega_curvature_u,
+    f64
+);
+bits_test!(
+    bits_critical_density_f32,
+    density,
+    critical_density,
+    critical_density_u,
+    f32
+);
+bits_test!(
+    bits_critical_density_f64,
+    density,
+    critical_density,
+    critical_density_u,
+    f64
+);
+bits_test!(
+    bits_dark_energy_density_scale_f32,
+    density,
+    dark_energy_density_scale,
+    dark_energy_density_scale_u,
+    f32
+);
+bits_test!(
+    bits_dark_energy_density_scale_f64,
+    density,
+    dark_energy_density_scale,
+    dark_energy_density_scale_u,
+    f64
+);
+bits_test!(
+    bits_dark_energy_w_f32,
+    density,
+    dark_energy_w,
+    dark_energy_w_u,
+    f32
+);
+bits_test!(
+    bits_dark_energy_w_f64,
+    density,
+    dark_energy_w,
+    dark_energy_w_u,
+    f64
+);
+bits_test!(
+    bits_growth_factor_f32,
+    density,
+    growth_factor,
+    growth_factor_u,
+    f32
+);
+bits_test!(
+    bits_growth_factor_f64,
+    density,
+    growth_factor,
+    growth_factor_u,
+    f64
+);
+bits_test!(
+    bits_growth_rate_f32,
+    density,
+    growth_rate,
+    growth_rate_u,
+    f32
+);
+bits_test!(
+    bits_growth_rate_f64,
+    density,
+    growth_rate,
+    growth_rate_u,
+    f64
+);
+bits_test!(
+    bits_comoving_distance_f32,
+    distance,
+    comoving_distance,
+    comoving_distance_u,
+    f32
+);
+bits_test!(
+    bits_comoving_distance_f64,
+    distance,
+    comoving_distance,
+    comoving_distance_u,
+    f64
+);
+bits_test!(
+    bits_luminosity_distance_f32,
+    distance,
+    luminosity_distance,
+    luminosity_distance_u,
+    f32
+);
+bits_test!(
+    bits_luminosity_distance_f64,
+    distance,
+    luminosity_distance,
+    luminosity_distance_u,
+    f64
+);
+bits_test!(
+    bits_angular_diameter_distance_f32,
+    distance,
+    angular_diameter_distance,
+    angular_diameter_distance_u,
+    f32
+);
+bits_test!(
+    bits_angular_diameter_distance_f64,
+    distance,
+    angular_diameter_distance,
+    angular_diameter_distance_u,
+    f64
+);
+bits_test!(bits_e_function_f32, hubble, e_function, e_function_u, f32);
+bits_test!(bits_e_function_f64, hubble, e_function, e_function_u, f64);
 
 #[derive(Clone, Copy)]
 struct Random(u64);
@@ -350,7 +483,6 @@ fn fixed_seed_monte_carlo_five_functions_and_linked_curvature_corners() {
                 let mut rng = Random(0x1bad_cafe_1234_5678);
                 let mut mean = 0.0;
                 let mut squares = 0.0;
-                const SAMPLES: u32 = 12_000;
                 for i in 1..=SAMPLES {
                     let u = rng.normal();
                     let w = rng.normal();
