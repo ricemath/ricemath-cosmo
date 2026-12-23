@@ -7,6 +7,8 @@
 use crate::{Cosmology, DarkEnergy, Error, Float, Radiation};
 use core::fmt;
 
+pub(crate) mod between;
+
 /// A nominal value and a checked standard deviation in the same unit.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
@@ -637,7 +639,11 @@ fn cholesky<const N: usize>(r: Option<&[[f64; N]; N]>) -> Result<[[f64; N]; N], 
     }
     Ok(l)
 }
-fn deviation<const N: usize>(g: [f64; N], s: [f64; N], l: &[[f64; N]; N]) -> Result<f64, UncertainError> {
+fn deviation<const N: usize>(
+    g: [f64; N],
+    s: [f64; N],
+    l: &[[f64; N]; N],
+) -> Result<f64, UncertainError> {
     let mut norm = 0.0;
     for k in 0..N {
         let mut dot = 0.0;
