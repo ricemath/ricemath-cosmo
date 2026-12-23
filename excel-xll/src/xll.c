@@ -91,12 +91,14 @@ typedef int32_t (*CoreB5)(double, double, double, double, double, double *, rm_c
 static XLOPER12 *call_B2(CoreB2 core, ARGS_B2)
 {
     double value = 0;
-    return finish(core(a, b, &value, NULL), value);
+    const int32_t status = core(a, b, &value, NULL);
+    return finish(status, value);
 }
 static XLOPER12 *call_B5(CoreB5 core, ARGS_B5)
 {
     double value = 0;
-    return finish(core(a, b, d, e, f, &value, NULL), value);
+    const int32_t status = core(a, b, d, e, f, &value, NULL);
+    return finish(status, value);
 }
 typedef XLOPER12 *XllResult;
 #define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
