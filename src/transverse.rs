@@ -45,6 +45,9 @@ use crate::float::Float;
 use crate::integrate::integrate;
 use crate::model::{Cosmology, DarkEnergy};
 
+/// Tells you the basic length scale of the model: the speed of light divided by the Hubble
+/// constant. Use it as a quick scale for distances.
+///
 /// The Hubble distance `D_H = c / H0`, in Mpc, for a checked cosmology.
 ///
 /// The model constructor requires a finite, positive `H0`.
@@ -106,6 +109,13 @@ use crate::model::{Cosmology, DarkEnergy};
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// [`comoving_distance`](crate::comoving_distance) uses it as the scale.
+/// [`hubble_time`](crate::hubble_time) is the matching time.
+///
+/// Read more: [Hubble's law](https://en.wikipedia.org/wiki/Hubble%27s_law).
+///
 /// # See also
 ///
 /// - [`crate::hubble_time`]: the corresponding time scale.
@@ -115,6 +125,9 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
     c.hubble_distance_mpc()
 }
 
+/// Tells you the distance to use to convert an angle on the sky into a length across the line of
+/// sight, today. It differs from the line-of-sight distance only in a curved universe.
+///
 /// The transverse comoving distance `D_M = D_H chi S(ok0 chi^2)`, in Mpc.
 ///
 /// `chi` and the curvature factor `S` are defined in the module doc. `z` must be finite
@@ -186,6 +199,16 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// [`luminosity_distance`](crate::luminosity_distance) and
+/// [`angular_diameter_distance`](crate::angular_diameter_distance) build on it.
+/// [`comoving_kpc_per_arcmin`](crate::comoving_kpc_per_arcmin) and
+/// [`comoving_volume`](crate::comoving_volume) use it as well.
+///
+/// Read more: [Comoving and proper
+/// distances](https://en.wikipedia.org/wiki/Comoving_and_proper_distances).
+///
 /// # See also
 ///
 /// - [`crate::comoving_distance`]: the line-of-sight distance.
@@ -213,6 +236,8 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     )
 }
 
+/// Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+///
 /// The comoving distance on the line of sight between two redshifts, in Mpc:
 /// `D_C12 = D_H chi12`, where `chi12 = integral from z1 to z2 of dz / E(z)`.
 ///
@@ -286,6 +311,15 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It is the first step of
+/// [`angular_diameter_distance_between`]. For a start
+/// at redshift 0, use [`comoving_distance`](crate::comoving_distance).
+///
+/// Read more: [Comoving and proper
+/// distances](https://en.wikipedia.org/wiki/Comoving_and_proper_distances).
+///
 /// # See also
 ///
 /// - [`angular_diameter_distance_between`]: the angular-size distance between epochs.
@@ -294,6 +328,9 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
     value(c.hubble_distance_mpc() * chi_between(c, z1, z2)?)
 }
 
+/// Tells you the distance that links size and angle for an object at `z2` seen from an observer
+/// at `z1`. Use it for gravitational lenses.
+///
 /// The angular diameter distance between two redshifts, in Mpc:
 /// `D_A12 = D_H chi12 S(ok0 chi12^2) / (1 + z2)`.
 ///
@@ -368,6 +405,13 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It builds on [`comoving_distance_between`]. For an observer
+/// at redshift 0, use [`angular_diameter_distance`](crate::angular_diameter_distance).
+///
+/// Read more: [gravitational lens](https://en.wikipedia.org/wiki/Gravitational_lens).
+///
 /// # See also
 ///
 /// - [`comoving_distance_between`]: the line-of-sight comoving separation.
@@ -386,6 +430,9 @@ pub fn angular_diameter_distance_between<T: Float>(
     )
 }
 
+/// Tells you how far light could have travelled from the start up to a redshift, in comoving Mpc.
+/// Use it for the size of the part of the universe that can affect an observer.
+///
 /// The comoving particle horizon at redshift `z`, in Mpc: `D_H` times the integral of
 /// `dz / E` from `z` to infinity (the distance light travels from the big bang to `z`).
 ///
@@ -463,6 +510,13 @@ pub fn angular_diameter_distance_between<T: Float>(
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`comoving_distance`](crate::comoving_distance), the distance to an object,
+/// and with [`sound_horizon`], the reach of sound.
+///
+/// Read more: [Particle horizon](https://en.wikipedia.org/wiki/Particle_horizon).
+///
 /// # See also
 ///
 /// - [`crate::comoving_distance`]: the distance from the observer to `z`.
@@ -499,6 +553,9 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.hubble_distance_mpc() * integral)
 }
 
+/// Tells you how far a sound wave could travel in the early mix of light and ordinary matter, up
+/// to a redshift, in comoving Mpc. Use it as the ruler of the baryon oscillations.
+///
 /// The comoving photon-baryon sound horizon at `z`, in Mpc.
 /// # Usage
 /// Supply finite `0 <= ob0 <= c.om0()` and finite `z >= 0`; photons are required.
@@ -560,6 +617,15 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let double: f64 = sound_horizon(&c64, 0.05_f64, 1000.0_f64).unwrap();
 /// assert!((f64::from(single) - double).abs() <= 1e-3 * double.abs());
 /// ```
+/// # How it fits
+///
+/// It uses the photon and baryon densities of the model.
+/// [`particle_horizon`] gives the reach of light, and
+/// [`transfer_eh98`](crate::transfer_eh98::transfer_eh98) uses a fit of the same sound horizon.
+///
+/// Read more: [Sound horizon](https://en.wikipedia.org/wiki/Sound_horizon), [Baryon acoustic
+/// oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations).
+///
 /// # See also
 /// [`particle_horizon`] for light; [`hubble_distance`] for the distance scale.
 pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Error> {

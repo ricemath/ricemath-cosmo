@@ -30,6 +30,9 @@
 
 use crate::{Cosmology, Error, Float};
 
+/// Tells you the redshift of an object, when you know how long ago its light left. Use it to turn
+/// a time into a redshift.
+///
 /// The dimensionless redshift `z` with `t_L(z) = value`, where `value` is in Gyr.
 ///
 /// `value` must be finite and nonnegative; zero gives exactly zero. The search
@@ -62,6 +65,14 @@ use crate::{Cosmology, Error, Float};
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`lookback_time`](crate::lookback_time). For an age, use
+/// [`redshift_at_age`].
+///
+/// Read more: [bisection](https://en.wikipedia.org/wiki/Bisection_method), [Illinois
+/// method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm).
+///
 /// # See also
 /// - [`lookback_time`](crate::lookback_time): the forward function.
 /// - [`redshift_at_age`]: the input is the age at the redshift.
@@ -72,6 +83,9 @@ pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result
     crate::inverse::solve_rising(|z| crate::time::lookback_time(c, z), value)
 }
 
+/// Tells you the redshift at which the universe had a given age. Use it to ask what redshift
+/// matches a time after the start.
+///
 /// The dimensionless redshift `z` with `t(z) = value`, where `value` is in Gyr.
 ///
 /// `value` must be finite and positive; the age today gives exactly zero. Since
@@ -104,6 +118,14 @@ pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result
 /// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`age`](crate::age). For a time since emission, use
+/// [`redshift_at_lookback_time`].
+///
+/// Read more: [bisection](https://en.wikipedia.org/wiki/Bisection_method), [Illinois
+/// method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm).
 ///
 /// # See also
 /// - [`age`](crate::age): the forward function.

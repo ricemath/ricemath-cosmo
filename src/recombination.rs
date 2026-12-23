@@ -32,6 +32,8 @@ fn check_densities<T: Float>(wb: T, wm: T, matter_max: f64) -> Result<(), Error>
     Ok(())
 }
 
+/// Estimates when the oldest freely travelling light was last scattered.
+///
 /// Returns the dimensionless last-scattering redshift from the HS96 fit.
 ///
 /// # Usage
@@ -56,6 +58,13 @@ fn check_densities<T: Float>(wb: T, wm: T, matter_max: f64) -> Result<(), Error>
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// [`drag_redshift_eh98`] gives the redshift when
+/// matter stops being dragged by light. The two redshifts are close but not the same.
+///
+/// Read more: [recombination](https://en.wikipedia.org/wiki/Recombination_(cosmology)).
+///
 /// # See also
 /// [`drag_redshift_eh98`] and [`crate::transverse::sound_horizon`].
 pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error> {
@@ -71,6 +80,8 @@ pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Resu
     )
 }
 
+/// Estimates when matter stops being dragged along by light.
+///
 /// Returns the dimensionless baryon-drag redshift from the EH98 fit.
 ///
 /// # Usage
@@ -97,6 +108,16 @@ pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Resu
 /// assert!(z > 900.0 && z < 1100.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with
+/// [`recombination_redshift_hs96`]. Both
+/// functions take the same two densities. [`transfer_eh98`](crate::transfer_eh98::transfer_eh98)
+/// uses the same Eisenstein and Hu work.
+///
+/// Read more: [baryon acoustic
+/// oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations).
 ///
 /// # See also
 /// [`recombination_redshift_hs96`] and [`crate::transverse::sound_horizon`].

@@ -4,32 +4,106 @@
 
 ## In plain words
 
-`ricemath-cosmo` is a library that does the maths of the expanding universe. You give it a model of the universe and the redshift of a far object. It tells you how far away the object is, how old its light is and how big it looks. Astronomers use it to plan sky surveys and to read their measurements. Students use it to learn how the universe grows. For example, a galaxy has a redshift of 1. The library tells you that its luminosity distance is about 6600 Mpc for a flat model with a Hubble constant of 70 and a matter share of 0.3. The answers are the same on every computer.
+`ricemath-cosmo` is a library that does the arithmetic of the [expanding universe](https://en.wikipedia.org/wiki/Expansion_of_the_universe). You give it a model of the universe and the [redshift](https://en.wikipedia.org/wiki/Redshift) of a far object, and it gives you back distances, times, volumes and densities.
+
+**What you can do with it:**
+
+- Find how far away a galaxy is. Use [comoving_distance](#comoving_distance), [luminosity_distance](#luminosity_distance) or [angular_diameter_distance](#angular_diameter_distance).
+- Find how old the light of an object is, and how old the universe was when the light left. Use [lookback_time](#lookback_time) and [age](#age).
+- Turn a measured brightness into a redshift. Use [redshift_at_distance_modulus](#redshift_at_distance_modulus), or [redshift_at_luminosity_distance](#redshift_at_luminosity_distance).
+- Turn an angle on a telescope image into a real size. Use [proper_kpc_per_arcmin](#proper_kpc_per_arcmin).
+- Find how much space a sky survey covers. Use [comoving_volume](#comoving_volume) and [differential_comoving_volume](#differential_comoving_volume).
+- Follow what the universe is made of as time goes on. Use [omega_matter](#omega_matter), [omega_dark_energy](#omega_dark_energy) and [critical_density](#critical_density).
+- Estimate how strongly matter clumps at each size scale. Use [power_spectrum_eh98](#power_spectrum_eh98) and [amplitude_from_sigma8](#amplitude_from_sigma8).
+- Estimate the redshift of the oldest light that travels freely. Use [recombination_redshift_hs96](#recombination_redshift_hs96).
+
+**Who uses it:**
+
+- Observational astronomers plan a sky survey. They count how many galaxies fit in each slice of redshift with [differential_comoving_volume](#differential_comoving_volume).
+- Supernova researchers compare the measured brightness of exploding stars with a model. They use [distance_modulus](#distance_modulus).
+- Gravitational lensing researchers find the size of a lens system. They use [angular_diameter_distance_between](#angular_diameter_distance_between).
+- Theorists and students test how a change in the dark energy changes ages and distances. They use [dark_energy_w](#dark_energy_w) with the distance and time functions.
+- Researchers of the large-scale structure of the universe compare a model with galaxy surveys. They use [power_spectrum_eh98](#power_spectrum_eh98).
+
+**Main topics:**
+
+- [Expansion of the universe](https://en.wikipedia.org/wiki/Expansion_of_the_universe): space itself grows, so far galaxies move away. The [Hubble constant](https://en.wikipedia.org/wiki/Hubble%27s_law) gives the rate today.
+- [Redshift](https://en.wikipedia.org/wiki/Redshift): the light of a far object is stretched on its way to us. The stretch tells us how far and how old the object is.
+- [Friedmann equations](https://en.wikipedia.org/wiki/Friedmann_equations): the rules that link the expansion rate to what the universe contains. The function [e_function](#e_function) is their result.
+- [Distance measures in cosmology](https://en.wikipedia.org/wiki/Distance_measures_(cosmology)): there is no single distance in an expanding universe. The library gives the comoving, luminosity and angular diameter distances.
+- [Dark energy](https://en.wikipedia.org/wiki/Dark_energy) and the [cosmological constant](https://en.wikipedia.org/wiki/Cosmological_constant): the unknown effect that speeds up the expansion. The library supports three models of it.
+- [Lookback time](https://en.wikipedia.org/wiki/Lookback_time) and the [age of the universe](https://en.wikipedia.org/wiki/Age_of_the_universe): how long ago an event happened, and how old the universe was then.
+- [Cosmic microwave background](https://en.wikipedia.org/wiki/Cosmic_microwave_background) and [recombination](https://en.wikipedia.org/wiki/Recombination_(cosmology)): the oldest light, and the time when it began to travel freely.
+- [Matter power spectrum](https://en.wikipedia.org/wiki/Matter_power_spectrum) and [baryon acoustic oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations): how matter clumps at different size scales, and the ripples that early sound waves left in it.
+- [Numerical integration](https://en.wikipedia.org/wiki/Numerical_integration): the library finds each distance and time as an area under a curve, with [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature).
+
+**A small example.** A galaxy has a redshift of 1. The model is a flat universe with a Hubble constant of 70, a matter share of 0.3 and the radiation of our universe. The luminosity distance is about 6607 <abbr title="megaparsec, a length of about 3.26 million light-years">Mpc</abbr>.
+
+```rust
+use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
+let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046)).unwrap();
+let d = luminosity_distance(&c, 1.0).unwrap();
+assert!(d > 6600.0 && d < 6610.0); // about 6607 Mpc
+```
+
+The answers are the same on every computer. The library takes all its maths from `libm`, so the bits of a result do not change from one platform to the next.
 
 ## Words to know
 
-- **Redshift (`z`)**: A number that tells how much the light of an object is stretched. A larger redshift means a farther and older object.
-- **Cosmology model**: The set of numbers that describes the universe: its expansion rate, what it holds and how space bends.
-- **Hubble constant (`h0`)**: The expansion rate of the universe today, in km/s for each Mpc of distance.
-- **Mpc**: A megaparsec. It is a length of about 3.26 million light-years.
-- **Gyr**: A gigayear. It is one billion years.
-- **Matter share (`om0`)**: The part of the total density of the universe that is matter.
-- **Dark energy**: The unknown thing that makes the expansion faster. The model `Lambda` keeps it constant.
-- **`w`**: The ratio of pressure to density of dark energy. It is -1 for a constant dark energy.
-- **Flat universe**: A universe where space is not bent. Parallel lines stay parallel.
-- **Curvature**: How much space bends. It is above 0 for an open universe and below 0 for a closed universe.
-- **Comoving distance**: A distance measured as if the expansion of the universe stopped today.
-- **Luminosity distance**: The distance that you get from how bright an object looks.
-- **Angular diameter distance**: The distance that you get from how large an object looks.
-- **Distance modulus**: The difference between how bright an object looks and how bright it is, in magnitudes.
-- **Lookback time**: How long ago the light of an object left it.
-- **Cosmic microwave background**: The oldest light of the universe. It comes from all directions.
+- **[Redshift](https://en.wikipedia.org/wiki/Redshift) (`z`)**: A number that tells how much the light of an object is stretched. A larger redshift means a farther and older object.
+- **[Cosmology](https://en.wikipedia.org/wiki/Physical_cosmology) model**: The set of numbers that describes the universe: its expansion rate, what it holds and how space bends. The library keeps it in a `Cosmology` value.
+- **[Hubble constant](https://en.wikipedia.org/wiki/Hubble%27s_law) (`h0`)**: The expansion rate of the universe today, in km/s for each Mpc of distance.
+- **[Mpc](https://en.wikipedia.org/wiki/Parsec)**: A megaparsec. It is a length of about 3.26 million light-years.
+- **Gyr**: A gigayear. It is one billion years (<abbr title="a year of exactly 365.25 days">Julian years</abbr> in this library).
+- **[Matter share](https://en.wikipedia.org/wiki/Density_parameter) (`om0`)**: The part of the total density of the universe that is matter.
+- **[Dark energy](https://en.wikipedia.org/wiki/Dark_energy)**: The unknown thing that makes the expansion faster. The model `Lambda` keeps it constant.
+- **[`w`](https://en.wikipedia.org/wiki/Equation_of_state_(cosmology))**: The ratio of pressure to density of dark energy. It is -1 for a constant dark energy.
+- **[Flat universe](https://en.wikipedia.org/wiki/Shape_of_the_universe)**: A universe where space is not bent. Parallel lines stay parallel.
+- **[Curvature](https://en.wikipedia.org/wiki/Shape_of_the_universe)**: How much space bends. It is above 0 for an open universe and below 0 for a closed universe.
+- **[Scale factor](https://en.wikipedia.org/wiki/Scale_factor_(cosmology)) (`a`)**: The size of the universe compared with today. It is `1 / (1 + z)`.
+- **[Density parameter](https://en.wikipedia.org/wiki/Density_parameter)**: The density of one thing (matter, dark energy, light, neutrinos or curvature) divided by the critical density.
+- **[Critical density](https://en.wikipedia.org/wiki/Friedmann_equations#Density_parameter)**: The density that makes the universe exactly flat.
+- **[Comoving distance](https://en.wikipedia.org/wiki/Comoving_and_proper_distances)**: A distance measured as if the expansion of the universe stopped today.
+- **[Luminosity distance](https://en.wikipedia.org/wiki/Luminosity_distance)**: The distance that you get from how bright an object looks.
+- **[Angular diameter distance](https://en.wikipedia.org/wiki/Angular_diameter_distance)**: The distance that you get from how large an object looks.
+- **[Distance modulus](https://en.wikipedia.org/wiki/Distance_modulus)**: The difference between how bright an object looks and how bright it is, in [magnitudes](https://en.wikipedia.org/wiki/Magnitude_(astronomy)).
+- **[Standard candle](https://en.wikipedia.org/wiki/Standard_candle)**: An object whose true brightness is known, such as a [type Ia supernova](https://en.wikipedia.org/wiki/Type_Ia_supernova).
+- **[Lookback time](https://en.wikipedia.org/wiki/Lookback_time)**: How long ago the light of an object left it.
+- **[Cosmic microwave background](https://en.wikipedia.org/wiki/Cosmic_microwave_background)**: The oldest light of the universe. It comes from all directions.
+- **[Neutrino](https://en.wikipedia.org/wiki/Neutrino)**: A particle with almost no mass. This library treats it as massless.
+- **[Steradian](https://en.wikipedia.org/wiki/Steradian)**: The unit of area on the sky. The whole sky is 4 pi steradians.
+- **[Arcminute](https://en.wikipedia.org/wiki/Minute_and_second_of_arc)**: One 60th of a degree of angle.
+- **[Baryon](https://en.wikipedia.org/wiki/Baryon)**: Ordinary matter, such as protons and neutrons.
+- **[Recombination](https://en.wikipedia.org/wiki/Recombination_(cosmology))**: The time when the universe cooled enough for atoms to form, so that light could travel freely.
+- **[Power spectrum](https://en.wikipedia.org/wiki/Matter_power_spectrum)**: How strongly matter clumps at each size scale. A small wave number `k` means a large scale.
+- **<abbr title="the factor by which the early universe changed the clumping of matter at each size scale">Transfer function</abbr>**: The factor that shows how the early universe changed the clumping at each scale.
+- **[Baryon acoustic oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations)**: Ripples in the clumping of matter. Sound waves of the early universe made them.
+- **<abbr title="the root-mean-square size of the clumping of matter inside spheres of radius 8 Mpc/h today">`sigma8`</abbr>**: How lumpy matter is inside spheres of 8 Mpc/h. Astronomers use it to set the size of the power spectrum.
+- **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration)**: A way to find an integral (an area under a curve) with a computer.
+
+## How the parts fit together
+
+![A flow map: you make a model first; the model feeds expansion, density and structure functions; expansion feeds distances and times; distances and times feed scales, volumes and the redshift solvers.](../images/map-of-the-functions.svg)
+
+- **Make a model first.** Call [Radiation::new](#radiationnew), then [Cosmology::flat](#cosmologyflat) or [Cosmology::new](#cosmologynew). Every other function takes the model it returns. Use `Cosmology::flat` when you want a flat universe. Use `Cosmology::new` when you want to give the dark energy share yourself and let space bend.
+- **Expansion** ([e_function](#e_function), [inv_e_function](#inv_e_function), [hubble_parameter](#hubble_parameter)) is the base of the rest. The distance and time functions integrate `1 / E(z)`.
+- **Density** ([omega_matter](#omega_matter) and its siblings, [critical_density](#critical_density), [dark_energy_density_scale](#dark_energy_density_scale), [dark_energy_w](#dark_energy_w)) tells you what fills the universe at a redshift. These functions stand on their own.
+- **Distances** start with [hubble_distance](#hubble_distance) and [comoving_distance](#comoving_distance). Then [transverse_comoving_distance](#transverse_comoving_distance) adds the bend of space. [luminosity_distance](#luminosity_distance) and [angular_diameter_distance](#angular_diameter_distance) multiply or divide that by `1 + z`. The two `_between` functions do the same for a pair of redshifts.
+- **Times** are [hubble_time](#hubble_time), [lookback_time](#lookback_time) and [age](#age). Use `lookback_time` for the time since the light left. Use `age` for the age of the universe at that moment.
+- **Scales and volumes** build on the distances: [distance_modulus](#distance_modulus), [proper_kpc_per_arcmin](#proper_kpc_per_arcmin), [comoving_kpc_per_arcmin](#comoving_kpc_per_arcmin), [comoving_volume](#comoving_volume) and [differential_comoving_volume](#differential_comoving_volume).
+- **Back to redshift** is the reverse trip. The five `redshift_at_...` functions take a measured distance, modulus, time or age and search for the redshift. Each one calls the matching forward function many times.
+- **Structure** ([transfer_eh98](#transfer_eh98), [power_spectrum_eh98](#power_spectrum_eh98), [sigma8_from_amplitude](#sigma8_from_amplitude), [amplitude_from_sigma8](#amplitude_from_sigma8)) needs a few extra inputs, such as the baryon share and the temperature of the background light. [recombination_redshift_hs96](#recombination_redshift_hs96) and [drag_redshift_eh98](#drag_redshift_eh98) need only two densities and no model.
+- **Which one to use instead of which.** Use [luminosity_distance](#luminosity_distance) for brightness and [angular_diameter_distance](#angular_diameter_distance) for size. Use [hubble_parameter](#hubble_parameter) for the rate in km/s/Mpc and [e_function](#e_function) for the plain ratio. Use [lookback_time](#lookback_time) for a time since now and [age](#age) for a time since the start.
 
 ## Expansion of the universe
 
 ### e_function
 
 **In plain words:** Tells you how fast the universe expands at a redshift, compared with now. Use it when you need the expansion rate as a plain ratio.
+
+**More detail:** `E(z)` is the expansion rate at redshift `z` divided by the rate today, so `E(0) = 1`. The [Friedmann equations](https://en.wikipedia.org/wiki/Friedmann_equations) give its square as a sum: radiation times `(1+z)^4`, matter times `(1+z)^3`, curvature times `(1+z)^2`, and the dark energy term. For example, a flat model with a matter share of 0.25, no radiation and a cosmological constant gives `E(1)` equal to the square root of 2.75. The code uses a rewritten form, so a very large `z` does not overflow before the result does. Tests cover `z` up to 1e10 for `f64` and 1e9 for `f32`.
+
+**How it fits:** Call [inv_e_function](#inv_e_function) for the reciprocal and [hubble_parameter](#hubble_parameter) for the rate in km/s/Mpc. The distance and time functions call this function inside their integrals.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -45,6 +119,10 @@
 
 **In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
 
+**More detail:** This is `1 / E(z)`. It is the quantity that you integrate to get a [comoving distance](https://en.wikipedia.org/wiki/Comoving_and_proper_distances) or a time, so it is the heart of [comoving_distance](#comoving_distance). Its value is 1 at redshift 0 and gets smaller as the universe was faster in the past. A result so small that it underflows gives 0 and not an error.
+
+**How it fits:** Use [e_function](#e_function) when you need `E(z)` itself. Use this function when you write your own integral for a distance or a time.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -58,6 +136,10 @@
 ### hubble_parameter
 
 **In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
+
+**More detail:** The [Hubble parameter](https://en.wikipedia.org/wiki/Hubble%27s_law) `H(z)` is the speed at which space grows, for each megaparsec of distance, at redshift `z`. The library computes it as `H0 E(z)`. For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), `H(1)` is about 123.2 km/s/Mpc, so space grew about 1.76 times faster at redshift 1 than it does today.
+
+**How it fits:** It multiplies the Hubble constant by [e_function](#e_function). Use [critical_density](#critical_density) to turn it into a density, and [hubble_time](#hubble_time) for the matching time scale.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -75,6 +157,10 @@
 
 **In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
 
+**More detail:** A [density parameter](https://en.wikipedia.org/wiki/Density_parameter) is a density divided by the [critical density](https://en.wikipedia.org/wiki/Friedmann_equations) at the same redshift, so it is a share between 0 and 1 for matter, dark energy and radiation. This function gives the matter share. The share at redshift 1 is larger than today, because matter thins out as `(1+z)^3` while a cosmological constant does not thin out. For a flat model with a matter share of 0.3 today (no radiation), the share at redshift 1 is about 0.774.
+
+**How it fits:** Compare it with [omega_dark_energy](#omega_dark_energy), [omega_photon](#omega_photon) and [omega_neutrino](#omega_neutrino). Use [critical_density](#critical_density) to turn a share into kg/m^3.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -88,6 +174,10 @@
 ### omega_dark_energy
 
 **In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
+
+**More detail:** This is the share of the critical density that [dark energy](https://en.wikipedia.org/wiki/Dark_energy) holds at redshift `z`. It is 0 when the model has no dark energy. For a flat model with a matter share of 0.3 today (no radiation), the share is 0.7 today and about 0.226 at redshift 1. The share grows with time as matter thins out and the dark energy density stays almost fixed.
+
+**How it fits:** Use [dark_energy_density_scale](#dark_energy_density_scale) for the change of the density itself and [dark_energy_w](#dark_energy_w) for the pressure ratio. See [omega_matter](#omega_matter) for the matter share.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -103,6 +193,10 @@
 
 **In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
 
+**More detail:** This is the share of the critical density that light holds: the photons of the [cosmic microwave background](https://en.wikipedia.org/wiki/Cosmic_microwave_background). It follows the temperature that you gave to `Radiation::new`. It is 0 for a model with no radiation. The photon density grows as `(1+z)^4` into the past, faster than the matter density, which grows as `(1+z)^3`. So light matters more at high redshift.
+
+**How it fits:** See [omega_neutrino](#omega_neutrino) for the neutrino share. The two shares together make the radiation of the model, which you set with [Radiation::new](#radiationnew).
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -116,6 +210,10 @@
 ### omega_neutrino
 
 **In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
+
+**More detail:** This is the share of the critical density that [neutrinos](https://en.wikipedia.org/wiki/Neutrino) hold. The library treats them as massless, with a number of kinds that you gave as `n_eff`. It is 0 for a model with no radiation. Its density grows as `(1+z)^4` into the past, like the density of light.
+
+**How it fits:** See [omega_photon](#omega_photon) for the light share, and [critical_density](#critical_density) to turn a share into kg/m^3.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -131,6 +229,10 @@
 
 **In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
 
+**More detail:** The [curvature](https://en.wikipedia.org/wiki/Shape_of_the_universe) share is not a real kind of matter. It is a term in the Friedmann equation that stands for the bend of space. It is 0 for a model that you made with `Cosmology::flat`. It is above 0 for an open universe and below 0 for a closed universe. It fades toward 0 far in the past, because the density of matter and radiation grows faster with redshift than the curvature term, which grows as `(1+z)^2`.
+
+**How it fits:** Space bends the distances: see [transverse_comoving_distance](#transverse_comoving_distance). Use [Cosmology::new](#cosmologynew) to make a model with a curvature.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -144,6 +246,10 @@
 ### critical_density
 
 **In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
+
+**More detail:** The [critical density](https://en.wikipedia.org/wiki/Friedmann_equations) is the density that makes space exactly flat. It is `3 H^2 / (8 pi G)`, with `H` the Hubble parameter at `z` and `G` the gravity constant. For `h0` = 70 it is about 9.2e-27 kg/m^3 today, which is about five or six hydrogen atoms in each cubic metre. Multiply it by a density parameter to get a real density.
+
+**How it fits:** It builds on [hubble_parameter](#hubble_parameter). Use it with [omega_matter](#omega_matter) and the other share functions.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -159,6 +265,10 @@
 
 **In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
 
+**More detail:** This is the density of dark energy at redshift `z` divided by its density today. For a cosmological constant it is always 1. For a constant `w` it is `(1+z)^(3(1+w))`. For the `w0` and `wa` form it is `(1+z)^(3(1+w0+wa)) exp(-3 wa z / (1+z))`. A value above 1 in the past means that the dark energy was denser then.
+
+**How it fits:** See [dark_energy_w](#dark_energy_w) for the rule that gives this change, and [omega_dark_energy](#omega_dark_energy) for the share of the total.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -173,6 +283,10 @@
 
 **In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
 
+**More detail:** The [equation of state](https://en.wikipedia.org/wiki/Equation_of_state_(cosmology)) `w` is the pressure of dark energy divided by its energy density (with `c` squared). A cosmological constant has `w = -1`. In the `w0` and `wa` form (also named CPL), `w` changes with the scale factor `a` as `w0 + wa (1 - a)`, so `w0` is the value today. A value of `w` near -1 acts like a cosmological constant.
+
+**How it fits:** It tells you the rule behind [dark_energy_density_scale](#dark_energy_density_scale). You choose the rule when you make the model with [Cosmology::flat](#cosmologyflat).
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -185,9 +299,19 @@
 
 ## Distances
 
+In an expanding universe, "how far" has more than one answer. The three main answers differ by a factor of `1 + z`. Pick the one that matches what you measure: brightness, size or position.
+
+![Three horizontal bars, drawn to scale, for one galaxy at redshift 1: the angular diameter distance is 1652 Mpc, the comoving distance 3304 Mpc and the luminosity distance 6608 Mpc.](../images/three-distances-at-z1.svg)
+
+![A line chart of the comoving, luminosity and angular diameter distances against redshift from 0 to 4. The luminosity distance rises fastest. The angular diameter distance peaks near 1745 Mpc and then falls.](../images/distances-vs-redshift.svg)
+
 ### hubble_distance
 
 **In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
+
+**More detail:** The Hubble distance is the speed of light divided by the Hubble constant. For `h0` = 70 it is about 4282.7 Mpc. It is a yardstick for the distances of the model. The other distance functions multiply it by a dimensionless integral.
+
+**How it fits:** [comoving_distance](#comoving_distance) uses it as the scale. [hubble_time](#hubble_time) is the matching time.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -201,6 +325,10 @@
 ### comoving_distance
 
 **In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
+
+**More detail:** The [comoving distance](https://en.wikipedia.org/wiki/Comoving_and_proper_distances) is the length that you would measure along your line of sight to the object, if the expansion stopped today. It is the Hubble distance times the integral of `1 / E(z')` from redshift 0 to `z`. The code computes this integral with [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature): an 8-point rule that it applies to smaller and smaller pieces of the range until two estimates agree. The result is accurate to a few units of the rounding limit of the number type. For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), the distance at redshift 1 is about 3304 Mpc.
+
+**How it fits:** It uses [inv_e_function](#inv_e_function). [transverse_comoving_distance](#transverse_comoving_distance) adds the bend of space, and the two functions give the same value in a flat model. [redshift_at_comoving_distance](#redshift_at_comoving_distance) goes the other way.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -216,6 +344,10 @@
 
 **In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
 
+**More detail:** This is the comoving distance across the line of sight: the length in today's space that matches an angle in the sky. In a flat universe it equals [comoving_distance](#comoving_distance). In an open universe it is larger, with a hyperbolic sine in the formula. In a closed universe it is smaller, with a sine, and it has no value at or beyond the far side of the closed universe. The factor is smooth through the flat case, so a tiny curvature gives a tiny change.
+
+**How it fits:** [luminosity_distance](#luminosity_distance) and [angular_diameter_distance](#angular_diameter_distance) build on it. [comoving_kpc_per_arcmin](#comoving_kpc_per_arcmin) and [comoving_volume](#comoving_volume) use it as well.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -229,6 +361,10 @@
 ### luminosity_distance
 
 **In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
+
+**More detail:** The [luminosity distance](https://en.wikipedia.org/wiki/Luminosity_distance) is the distance that makes the inverse-square law work for a far object: the flux that you measure is the true power divided by `4 pi` times this distance squared. The library gives it as `(1 + z)` times the transverse comoving distance. The flux falls by `(1 + z)^2` more than the plain inverse-square law says: each photon lost energy to the stretch, and the photons arrive less often. At redshift 1, for a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), it is about 6608 Mpc, which is twice the comoving distance of 3304 Mpc.
+
+**How it fits:** It starts from [transverse_comoving_distance](#transverse_comoving_distance). [distance_modulus](#distance_modulus) gives the same distance in magnitudes, and [redshift_at_luminosity_distance](#redshift_at_luminosity_distance) goes back to the redshift.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -244,6 +380,10 @@
 
 **In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
 
+**More detail:** The [angular diameter distance](https://en.wikipedia.org/wiki/Angular_diameter_distance) is the distance that you divide a size by to get the angle in the sky, for small angles. The library gives it as the transverse comoving distance divided by `1 + z`. This distance does not always grow: in the model of the second drawing of the Distances section it rises to about 1745 Mpc between redshift 1.5 and 1.75 and then falls, so far galaxies look larger than a nearer galaxy of the same size would.
+
+**How it fits:** Use [proper_kpc_per_arcmin](#proper_kpc_per_arcmin) to get kpc for each arcminute. Use [angular_diameter_distance_between](#angular_diameter_distance_between) when the observer is not at redshift 0.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -257,6 +397,10 @@
 ### comoving_distance_between
 
 **In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
+
+**More detail:** This is the comoving distance between two redshifts on the line of sight. The code finds one integral from `z1` to `z2`, and not the difference of two distances from today. So two near redshifts keep their relative accuracy. When the two redshifts are equal, the result is exactly 0.
+
+**How it fits:** It is the first step of [angular_diameter_distance_between](#angular_diameter_distance_between). For a start at redshift 0, use [comoving_distance](#comoving_distance).
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -272,6 +416,10 @@
 
 **In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
 
+**More detail:** This is the angular diameter distance for an object at `z2` seen by an observer at `z1`. A [gravitational lens](https://en.wikipedia.org/wiki/Gravitational_lens) needs it: the distance from the lens to the source is not the difference of two angular diameter distances from us. The code takes the comoving distance between the redshifts, bends it with the curvature factor of that distance, and divides by `1 + z2`. A closed model gives no value at or beyond the far side of the universe.
+
+**How it fits:** It builds on [comoving_distance_between](#comoving_distance_between). For an observer at redshift 0, use [angular_diameter_distance](#angular_diameter_distance).
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z1` and `z2`: two redshifts, no unit. Both finite and at least 0. `z2` must be at least `z1`.
@@ -285,6 +433,10 @@
 ### distance_modulus
 
 **In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
+
+**More detail:** The [distance modulus](https://en.wikipedia.org/wiki/Distance_modulus) is the difference `m - M` between the apparent [magnitude](https://en.wikipedia.org/wiki/Magnitude_(astronomy)) and the absolute magnitude of an object. Magnitudes are a logarithmic scale of brightness, so the library computes it as `5 log10(D_L / Mpc) + 25`. For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), the modulus at redshift 1 is about 44.10 magnitudes. At redshift 0 the luminosity distance is 0, so the function gives an error.
+
+**How it fits:** It is a rescaled [luminosity_distance](#luminosity_distance). [redshift_at_distance_modulus](#redshift_at_distance_modulus) gives the redshift back from a measured modulus.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -300,6 +452,10 @@
 
 **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
 
+**More detail:** This is the real size, in kiloparsecs, of a patch of sky one [arcminute](https://en.wikipedia.org/wiki/Minute_and_second_of_arc) wide, as it was when the light left. The library multiplies the angular diameter distance by the angle of one arcminute in radians (about 2.9e-4). For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), one arcminute spans about 480.5 kpc at redshift 1.
+
+**How it fits:** It starts from [angular_diameter_distance](#angular_diameter_distance). For the size that the patch has today, use [comoving_kpc_per_arcmin](#comoving_kpc_per_arcmin).
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -313,6 +469,10 @@
 ### comoving_kpc_per_arcmin
 
 **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
+
+**More detail:** This is the length in kiloparsecs, in today's (comoving) coordinates, that one arcminute spans at redshift `z`. It is the proper scale times `1 + z`. Use it on a map of galaxy positions: two galaxies on the map are this far apart today.
+
+**How it fits:** It starts from [transverse_comoving_distance](#transverse_comoving_distance). The size at the time of emission is [proper_kpc_per_arcmin](#proper_kpc_per_arcmin).
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -330,6 +490,10 @@
 
 **In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
 
+**More detail:** The [comoving volume](https://en.wikipedia.org/wiki/Comoving_and_proper_distances) is the volume of space, in today's coordinates, inside the shell at redshift `z`, for the whole sky. In a flat universe it is the volume of a sphere, `4 pi / 3` times the comoving distance cubed. In a curved universe the code uses a form that stays accurate near zero curvature and that matches the flat volume when the curvature is 0. For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), the volume to redshift 1 is about 1.5e11 Mpc^3. A closed model gives no value at or beyond the far side of the universe.
+
+**How it fits:** [differential_comoving_volume](#differential_comoving_volume) gives the volume of a thin shell. [comoving_distance](#comoving_distance) is the radius of the flat sphere.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `z`: the redshift, no unit. Finite and at least 0.
@@ -343,6 +507,10 @@
 ### differential_comoving_volume
 
 **In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
+
+**More detail:** This is the volume of a thin shell for each unit of redshift and each [steradian](https://en.wikipedia.org/wiki/Steradian) of sky. It is the Hubble distance times the square of the transverse comoving distance, divided by `E(z)`. Multiply it by the sky area of a survey, in steradians, and by the width of a redshift slice to get the volume that the survey sees in that slice.
+
+**How it fits:** [comoving_volume](#comoving_volume) holds the total up to `z`. The pieces are [hubble_distance](#hubble_distance), [transverse_comoving_distance](#transverse_comoving_distance) and [inv_e_function](#inv_e_function).
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -360,6 +528,10 @@
 
 **In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
 
+**More detail:** The Hubble time `1 / H0` is a rough guess of the age of the universe, if the expansion rate had always been the same. For `h0` = 70 it is about 13.97 Gyr. The library gives it in gigayears, with a gigayear of 10^9 Julian years. It does not depend on the matter or dark energy, so the real [age of the universe](https://en.wikipedia.org/wiki/Age_of_the_universe) differs from it.
+
+**How it fits:** [age](#age) gives the real age and [lookback_time](#lookback_time) the time since emission. [hubble_distance](#hubble_distance) is the same scale in length.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 
@@ -372,6 +544,10 @@
 ### lookback_time
 
 **In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
+
+**More detail:** The [lookback time](https://en.wikipedia.org/wiki/Lookback_time) is the time that the light of an object has travelled to reach us. The code integrates the time step of the expansion from redshift 0 to `z`, with the same [quadrature](https://en.wikipedia.org/wiki/Numerical_integration) as the distances. For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), the lookback time at redshift 1 is about 7.7 Gyr.
+
+**How it fits:** The age of the universe then is [age](#age) at the same `z`. [redshift_at_lookback_time](#redshift_at_lookback_time) goes back from a time to a redshift.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -386,6 +562,10 @@
 ### age
 
 **In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
+
+**More detail:** The [age of the universe](https://en.wikipedia.org/wiki/Age_of_the_universe) at redshift `z` is the time from the big bang to the moment when the light left. The code integrates the time step from the earliest time to `z`. For a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), the age is about 13.47 Gyr today and about 5.75 Gyr at redshift 1. The two numbers add up: the age today is the age at `z` plus the lookback time of `z`. A model that has no big bang gives no value.
+
+**How it fits:** Compare it with [lookback_time](#lookback_time), which counts from today. [redshift_at_age](#redshift_at_age) goes back from an age to a redshift.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -403,6 +583,10 @@
 
 **In plain words:** Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map position into a redshift.
 
+**More detail:** This function inverts [comoving_distance](#comoving_distance). The code has no formula for the redshift, so it searches. It brackets the answer (up to redshift 1e12), then narrows it with [bisection](https://en.wikipedia.org/wiki/Bisection_method) and the [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm), and it stops at the rounding limit of the number type or fails after 200 steps. A closed model whose forward function does not rise with `z` is outside the contract. A distance of 0 gives redshift 0.
+
+**How it fits:** It is the reverse of [comoving_distance](#comoving_distance). For a luminosity distance, use [redshift_at_luminosity_distance](#redshift_at_luminosity_distance).
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `value`: the comoving distance in Mpc. Finite and at least 0.
@@ -416,6 +600,10 @@
 ### redshift_at_luminosity_distance
 
 **In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
+
+**More detail:** This function inverts [luminosity_distance](#luminosity_distance). The code has no formula for the redshift, so it searches. It brackets the answer (up to redshift 1e12), then narrows it with [bisection](https://en.wikipedia.org/wiki/Bisection_method) and the [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm), and it stops at the rounding limit of the number type or fails after 200 steps. A closed model whose forward function does not rise with `z` is outside the contract. A round trip works: for the flat model with `h0` = 70 and a matter share of 0.3 (no radiation), the luminosity distance of redshift 1 gives back a redshift of 1.
+
+**How it fits:** It is the reverse of [luminosity_distance](#luminosity_distance). [redshift_at_distance_modulus](#redshift_at_distance_modulus) does the same from magnitudes.
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -431,6 +619,10 @@
 
 **In plain words:** Tells you the redshift of an object, when you know its distance modulus. Use it for supernova magnitudes.
 
+**More detail:** This function turns the modulus into a luminosity distance with `d = 10^((value - 25) / 5)` Mpc. Then it solves for the redshift as [redshift_at_luminosity_distance](#redshift_at_luminosity_distance) does. The search first brackets the answer, then narrows it with [bisection](https://en.wikipedia.org/wiki/Bisection_method) and the [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm), for at most 200 steps. A modulus that gives a distance too large for the number type gives an error.
+
+**How it fits:** It is the reverse of [distance_modulus](#distance_modulus). Use [redshift_at_luminosity_distance](#redshift_at_luminosity_distance) when you have Mpc and not magnitudes.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `value`: the distance modulus in magnitudes. Finite.
@@ -444,6 +636,10 @@
 ### redshift_at_lookback_time
 
 **In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
+
+**More detail:** This function inverts [lookback_time](#lookback_time). The code has no formula for the redshift, so it searches. It brackets the answer (up to redshift 1e12), then narrows it with [bisection](https://en.wikipedia.org/wiki/Bisection_method) and the [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm), and it stops at the rounding limit of the number type or fails after 200 steps. A closed model whose forward function does not rise with `z` is outside the contract. A lookback time at or above the age of the universe today has no redshift, and the function gives an error.
+
+**How it fits:** It is the reverse of [lookback_time](#lookback_time). For an age, use [redshift_at_age](#redshift_at_age).
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -459,6 +655,10 @@
 
 **In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
 
+**More detail:** This function inverts [age](#age). The age falls as the redshift grows, so the code searches for the negative of the age, which rises. The code has no formula for the redshift, so it searches. It brackets the answer (up to redshift 1e12), then narrows it with [bisection](https://en.wikipedia.org/wiki/Bisection_method) and the [Illinois method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm), and it stops at the rounding limit of the number type or fails after 200 steps. A closed model whose forward function does not rise with `z` is outside the contract. An age above the age today has no redshift, and the function gives an error.
+
+**How it fits:** It is the reverse of [age](#age). For a time since emission, use [redshift_at_lookback_time](#redshift_at_lookback_time).
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `value`: the age in Gyr. Finite and above 0.
@@ -472,6 +672,10 @@
 ### transfer_eh98
 
 **In plain words:** Tells you how early pressure and gravity changed the strength of matter clumping across scales, including baryon oscillations.
+
+**More detail:** Matter clumps under gravity, but in the early universe light pushed on the ordinary matter and made sound waves. The <abbr title="the factor by which the early universe changed the clumping of matter at each size scale">transfer function</abbr> shows how this changed the clumping at each wave number `k`. This function uses the fit of Eisenstein and Hu (1998) that keeps the wiggles of the [baryon acoustic oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations). It uses the sound horizon and the damping of small scales by light (Silk damping). The result goes to 1 at small `k`, which are the large scales.
+
+**How it fits:** It is the shape factor inside [power_spectrum_eh98](#power_spectrum_eh98). [transfer_eh98_nowiggle](#transfer_eh98_nowiggle) gives the smooth form.
 
 **Inputs:** `k` in h/Mpc, finite and at least 0; density fractions `omega_m > 0`
 and `0 < omega_b <= omega_m`; `h > 0`, dimensionless; `t_cmb > 0` in K.
@@ -494,6 +698,10 @@ assert!(t > 0.0 && t < 1.0);
 
 **In plain words:** Tells you the smooth change in matter clumping across scales, with the baryon oscillations removed.
 
+**More detail:** This is the same transfer function with the baryon wiggles removed. It uses the smooth fit of Eisenstein and Hu (1998), with an effective shape parameter. It also accepts zero baryons. Use it as a smooth reference line, so that you can see the wiggles of [transfer_eh98](#transfer_eh98) as a ratio.
+
+**How it fits:** Compare it with [transfer_eh98](#transfer_eh98), which keeps the wiggles.
+
 **Inputs:** The same as `transfer_eh98`, with zero baryon density also allowed.
 Call through `ricemath_cosmo::transfer_eh98`.
 
@@ -512,6 +720,10 @@ assert!(t > 0.0 && t < 1.0);
 ### power_spectrum_eh98
 
 **In plain words:** Tells you how strongly matter clumps at a given size scale and redshift. Use it to compare a model with galaxy surveys.
+
+**More detail:** The [matter power spectrum](https://en.wikipedia.org/wiki/Matter_power_spectrum) says how much matter clumps at each scale. This function builds it as `P(k, z) = A k^n_s T(k)^2 D(z)^2`. Here `A` is the amplitude, `n_s` is the spectral index, which sets the slope of the first clumps, `T` is [transfer_eh98](#transfer_eh98) and `D` is the growth of clumping with time, which is 1 today. It works for linear clumping only, so it does not describe the strongest clumps.
+
+**How it fits:** To set the amplitude from a measured value of sigma8, use [amplitude_from_sigma8](#amplitude_from_sigma8). To check an amplitude, use [sigma8_from_amplitude](#sigma8_from_amplitude).
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -532,6 +744,10 @@ assert!(t > 0.0 && t < 1.0);
 
 **In plain words:** Tells you how lumpy matter is inside spheres of 8 Mpc/h, for a given amplitude. Use it to check the amplitude against the usual sigma8 number.
 
+**More detail:** <abbr title="the root-mean-square size of the clumping of matter inside spheres of radius 8 Mpc/h today">sigma8</abbr> is the root-mean-square size of the clumping inside spheres of radius 8 Mpc/h today. The code integrates the power spectrum, times the square of the top-hat window of a sphere, over the wave number from 1e-5 to 30 h/Mpc. The tests are made near a spectral index of 1. The parts of the integral outside these limits are not bounded for every spectral index.
+
+**How it fits:** It integrates [power_spectrum_eh98](#power_spectrum_eh98). [amplitude_from_sigma8](#amplitude_from_sigma8) is its inverse.
+
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
 - `n_s`: the spectral index, no unit. Finite.
@@ -549,6 +765,10 @@ over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral
 ### amplitude_from_sigma8
 
 **In plain words:** Tells you which amplitude gives a chosen sigma8. Use it to fix the size of the power spectrum from a measured sigma8.
+
+**More detail:** Astronomers often quote `sigma8` and not the amplitude `A`. The clumping scales with `A`, so `sigma8` squared scales with `A` as well. The code computes the integral once for amplitude 1, and then scales it to your sigma8. It gives an error when the integral is not above 0.
+
+**How it fits:** It is the inverse of [sigma8_from_amplitude](#sigma8_from_amplitude). Give the result to [power_spectrum_eh98](#power_spectrum_eh98).
 
 **Inputs:**
 - `c`: the universe model, made with `Cosmology::flat` or `Cosmology::new`.
@@ -571,6 +791,10 @@ Every function above needs a model of the universe. Make it with these functions
 
 **In plain words:** Makes a model of a flat universe. Use it first, before any other function. You give the expansion rate and the matter share, and it works out the dark energy share.
 
+**More detail:** A flat model has no curvature, so the dark energy share is fixed by the other shares: `ode0 = 1 - om0 - radiation`. The [dark energy](https://en.wikipedia.org/wiki/Dark_energy) can be a cosmological constant (`Lambda`), a constant `w`, or the `w0` and `wa` form. The code checks every input and returns an error with the name of the bad input.
+
+**How it fits:** Make the radiation with [Radiation::new](#radiationnew) first. Use [Cosmology::new](#cosmologynew) when the universe is open or closed. Then pass the model to a distance, time or density function, for example [comoving_distance](#comoving_distance).
+
 **Inputs:**
 - `h0`: the Hubble constant in km/s/Mpc. Finite and above 0.
 - `om0`: the matter share of the density today, no unit. Finite and at least 0. With the radiation share it must be at most 1.
@@ -587,6 +811,10 @@ Every function above needs a model of the universe. Make it with these functions
 
 **In plain words:** Makes a model of an open, closed or flat universe. Use it when you want to give the dark energy share yourself.
 
+**More detail:** This constructor takes both `om0` and `ode0`. The curvature share is what remains: `ok0 = 1 - om0 - ode0 - radiation`. A value above 0 gives an open universe and a value below 0 gives a closed universe. The result is flat only when the shares add up to 1, and a rounding error can leave a tiny curvature. Use `Cosmology::flat` when you want exactly flat.
+
+**How it fits:** It takes the same radiation as [Cosmology::flat](#cosmologyflat). Its models change [transverse_comoving_distance](#transverse_comoving_distance) and the distances built on it.
+
 **Inputs:**
 - `h0`: the Hubble constant in km/s/Mpc. Finite and above 0.
 - `om0` and `ode0`: the matter and dark energy shares today, no unit. Finite and at least 0.
@@ -601,6 +829,10 @@ Every function above needs a model of the universe. Make it with these functions
 ### Radiation::new
 
 **In plain words:** Packs the light and neutrino settings of a model. Use it as the last input of `Cosmology::flat` or `Cosmology::new`.
+
+**More detail:** Radiation here means the photons of the [cosmic microwave background](https://en.wikipedia.org/wiki/Cosmic_microwave_background) and the massless [neutrinos](https://en.wikipedia.org/wiki/Neutrino). The temperature `t_cmb0` gives the photon density by the law of [black-body radiation](https://en.wikipedia.org/wiki/Black-body_radiation). The number `n_eff` sets the neutrino density: it is `n_eff` times a fixed ratio to the photon density. Pass the temperature of today and not a temperature at some redshift. Use `Radiation::NONE` to leave radiation out.
+
+**How it fits:** Pass the result to [Cosmology::flat](#cosmologyflat) or [Cosmology::new](#cosmologynew). The model then gives the shares [omega_photon](#omega_photon) and [omega_neutrino](#omega_neutrino).
 
 **Inputs:**
 - `t_cmb0`: the temperature of the cosmic microwave background today, in K. Use 2.725 for our universe.
@@ -618,6 +850,10 @@ Every function above needs a model of the universe. Make it with these functions
 ### recombination_redshift_hs96
 
 **In plain words:** Estimates when the oldest freely travelling light was last scattered.
+
+**More detail:** Early in the universe, the matter was a hot plasma that scattered light. Then the universe cooled, the matter became atoms, and light began to travel freely. This is [recombination](https://en.wikipedia.org/wiki/Recombination_(cosmology)). The function uses the fit of Hu and Sugiyama (equation E-1 of their paper) for the redshift of last scattering. The input is the two physical densities `Omega_b h^2` and `Omega_m h^2`. In the doc example the result is between 1000 and 1200.
+
+**How it fits:** [drag_redshift_eh98](#drag_redshift_eh98) gives the redshift when matter stops being dragged by light. The two redshifts are close but not the same.
 
 **Inputs:** Unitless physical densities `baryon_h2 = Omega_b h^2` and
 `matter_h2 = Omega_m h^2`, where `h = H0 / (100 km/s/Mpc)`. The inclusive ranges
@@ -642,6 +878,10 @@ assert!(z > 1000.0 && z < 1200.0);
 ### drag_redshift_eh98
 
 **In plain words:** Estimates when matter stops being dragged along by light.
+
+**More detail:** Before recombination, light dragged the ordinary matter along. The baryon drag redshift is when this drag stopped. It matters for the [baryon acoustic oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations). The function uses equation 4 of Eisenstein and Hu (1998). Its allowed range for the total matter density is smaller than the range of the other fit, so that both fits sit inside the range of the transfer function. In the doc example the result is between 900 and 1100.
+
+**How it fits:** Compare it with [recombination_redshift_hs96](#recombination_redshift_hs96). Both functions take the same two densities. [transfer_eh98](#transfer_eh98) uses the same Eisenstein and Hu work.
 
 **Inputs:** The same unitless physical densities. The inclusive baryon range is
 [0.0025, 0.25], the total matter range is [0.025, 0.25], and baryons must not

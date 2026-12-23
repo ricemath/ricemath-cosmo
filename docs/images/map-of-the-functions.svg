@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 520" width="700" height="520" role="img" font-family="sans-serif" font-size="14">
+<title>How the parts of ricemath-cosmo fit together</title>
+<desc>A map of the function groups. First you make a model. The model feeds the expansion functions, the density functions and the structure functions. The expansion functions feed the distance functions and the time functions. The distance functions feed the angular scale and volume functions. The inverse functions turn a measured distance, modulus, time or age back into a redshift. The structure functions need a few extra inputs.</desc>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke-width="2">
+<rect x="180" y="14" width="340" height="56" rx="8" stroke="#2f7fd0"/>
+<rect x="20" y="140" width="200" height="76" rx="8" stroke="#2a9d5c"/>
+<rect x="250" y="140" width="200" height="76" rx="8" stroke="#2a9d5c"/>
+<rect x="480" y="140" width="200" height="76" rx="8" stroke="#2a9d5c"/>
+<rect x="20" y="270" width="320" height="92" rx="8" stroke="#d9822b"/>
+<rect x="370" y="270" width="310" height="92" rx="8" stroke="#d9822b"/>
+<rect x="20" y="410" width="320" height="76" rx="8" stroke="#8a63c8"/>
+<rect x="370" y="410" width="310" height="76" rx="8" stroke="#8a63c8"/>
+</g>
+<g stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#ar)">
+<path d="M300,70 L120,138"/>
+<path d="M350,70 L350,138"/>
+<path d="M400,70 L580,138"/>
+<path d="M120,216 L120,268"/>
+<path d="M200,216 L440,268"/>
+<path d="M180,362 L180,408"/>
+<path d="M520,362 L520,408"/>
+<path d="M300,362 L440,408"/>
+</g>
+<g fill="currentColor">
+<text x="350" y="36" text-anchor="middle" font-weight="bold">Make a model</text>
+<text x="350" y="58" text-anchor="middle">Radiation::new, Cosmology::flat, Cosmology::new</text>
+<text x="120" y="164" text-anchor="middle" font-weight="bold">Expansion</text>
+<text x="120" y="186" text-anchor="middle">e_function</text>
+<text x="120" y="204" text-anchor="middle">hubble_parameter</text>
+<text x="350" y="164" text-anchor="middle" font-weight="bold">Density</text>
+<text x="350" y="186" text-anchor="middle">omega_matter, critical_density</text>
+<text x="350" y="204" text-anchor="middle">dark_energy_w</text>
+<text x="580" y="164" text-anchor="middle" font-weight="bold">Structure (extra inputs)</text>
+<text x="580" y="186" text-anchor="middle">transfer_eh98</text>
+<text x="580" y="204" text-anchor="middle">power_spectrum_eh98</text>
+<text x="180" y="294" text-anchor="middle" font-weight="bold">Distances</text>
+<text x="180" y="316" text-anchor="middle">comoving_distance</text>
+<text x="180" y="334" text-anchor="middle">luminosity_distance</text>
+<text x="180" y="352" text-anchor="middle">angular_diameter_distance</text>
+<text x="525" y="294" text-anchor="middle" font-weight="bold">Times</text>
+<text x="525" y="316" text-anchor="middle">hubble_time</text>
+<text x="525" y="334" text-anchor="middle">lookback_time</text>
+<text x="525" y="352" text-anchor="middle">age</text>
+<text x="180" y="434" text-anchor="middle" font-weight="bold">Scales and volumes</text>
+<text x="180" y="456" text-anchor="middle">distance_modulus</text>
+<text x="180" y="474" text-anchor="middle">proper_kpc_per_arcmin, comoving_volume</text>
+<text x="525" y="434" text-anchor="middle" font-weight="bold">Back to redshift</text>
+<text x="525" y="456" text-anchor="middle">redshift_at_luminosity_distance</text>
+<text x="525" y="474" text-anchor="middle">redshift_at_age</text>
+</g>
+</svg>

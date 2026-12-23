@@ -17,6 +17,9 @@ use crate::error::{Error, check_z, value};
 use crate::float::Float;
 use crate::model::Cosmology;
 
+/// Tells you the difference between how bright an object looks and how bright it really is, in
+/// magnitudes. Use it to compare supernova data with a model.
+///
 /// The distance modulus `m - M` of the luminosity distance, in magnitudes.
 ///
 /// `mu(z) = 5 log10(D_L(z)) + 25`, where `D_L` is the luminosity distance in Mpc. That is
@@ -99,6 +102,15 @@ use crate::model::Cosmology;
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It is a rescaled [`luminosity_distance`](crate::luminosity_distance).
+/// [`redshift_at_distance_modulus`](crate::redshift_at_distance_modulus) gives the redshift back
+/// from a measured modulus.
+///
+/// Read more: [distance modulus](https://en.wikipedia.org/wiki/Distance_modulus),
+/// [magnitude](https://en.wikipedia.org/wiki/Magnitude_(astronomy)).
+///
 /// # See also
 ///
 /// - [`crate::luminosity_distance`]: the underlying distance in Mpc.
@@ -114,6 +126,9 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object
+/// was when its light left. Use it to turn an angle on an image into a real size.
+///
 /// The proper length, in kpc, that one arcminute spans at redshift `z`.
 ///
 /// `D_A(z) * 1000 * ARCMINUTE_RAD`: the angular diameter distance in Mpc, times kpc per
@@ -192,6 +207,13 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It starts from [`angular_diameter_distance`](crate::angular_diameter_distance). For the size
+/// that the patch has today, use [`comoving_kpc_per_arcmin`].
+///
+/// Read more: [arcminute](https://en.wikipedia.org/wiki/Minute_and_second_of_arc).
+///
 /// # See also
 ///
 /// - [`comoving_kpc_per_arcmin`]: the scale in comoving coordinates.
@@ -201,6 +223,9 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
     value(crate::distance::angular_diameter_distance(c, z)? * kpc)
 }
 
+/// Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as
+/// today. Use it for maps in comoving units.
+///
 /// The comoving length, in kpc, that one arcminute spans at redshift `z`.
 ///
 /// `D_M(z) * 1000 * ARCMINUTE_RAD`: the transverse comoving distance in Mpc, times kpc per
@@ -282,6 +307,14 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 /// let double: f64 = comoving_kpc_per_arcmin(&c64, 1.0_f64).unwrap();
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
+///
+/// # How it fits
+///
+/// It starts from [`transverse_comoving_distance`](crate::transverse_comoving_distance). The size
+/// at the time of emission is [`proper_kpc_per_arcmin`].
+///
+/// Read more: [Comoving and proper
+/// distances](https://en.wikipedia.org/wiki/Comoving_and_proper_distances).
 ///
 /// # See also
 ///

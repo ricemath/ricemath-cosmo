@@ -40,6 +40,9 @@ use crate::float::Float;
 use crate::integrate::integrate;
 use crate::model::{Cosmology, DarkEnergy};
 
+/// Tells you the basic time scale of the model: one divided by the Hubble constant. It is about
+/// the age of the universe.
+///
 /// The Hubble time `t_H = 1 / H0`, in Gyr (10^9 Julian years).
 ///
 /// The model supplies a checked, finite, positive `H0` in km/s/Mpc; the conversion is
@@ -102,6 +105,13 @@ use crate::model::{Cosmology, DarkEnergy};
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// [`age`] gives the real age and [`lookback_time`] the time
+/// since emission. [`hubble_distance`](crate::hubble_distance) is the same scale in length.
+///
+/// Read more: [age of the universe](https://en.wikipedia.org/wiki/Age_of_the_universe).
+///
 /// # See also
 ///
 /// - [`age`]: the age at a redshift.
@@ -111,6 +121,9 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
     T::from_f64(crate::constants::HUBBLE_TIME_GYR_KM_S_MPC) / c.h0()
 }
 
+/// Tells you how long ago the light of an object left it, when you know its redshift. Use it to
+/// say how old the light is.
+///
 /// The lookback time `t_L(z)`, in Gyr, for a finite redshift `z >= 0`.
 ///
 /// `t_L(z) = t_H * integral of a^2 / sqrt(P(a)) dx` from 0 to `ln(1 + z)`,
@@ -181,6 +194,15 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// The age of the universe then is [`age`] at the same `z`.
+/// [`redshift_at_lookback_time`](crate::redshift_at_lookback_time) goes back from a time to a
+/// redshift.
+///
+/// Read more: [lookback time](https://en.wikipedia.org/wiki/Lookback_time),
+/// [quadrature](https://en.wikipedia.org/wiki/Numerical_integration).
+///
 /// # See also
 ///
 /// - [`age`]: the age at emission.
@@ -204,6 +226,9 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(hubble_time(c) * integral)
 }
 
+/// Tells you how old the universe was when the light of an object left it. Use it to date events
+/// in the history of the universe.
+///
 /// The age at a finite redshift `z >= 0`, in Gyr.
 ///
 /// `t(z) = t_H * integral of 2 s^3 / sqrt(P(s^2)) ds` from 0 to
@@ -277,6 +302,13 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let double: f64 = age(&c64, 1.0_f64).unwrap();
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
+///
+/// # How it fits
+///
+/// Compare it with [`lookback_time`], which counts from today.
+/// [`redshift_at_age`](crate::redshift_at_age) goes back from an age to a redshift.
+///
+/// Read more: [age of the universe](https://en.wikipedia.org/wiki/Age_of_the_universe).
 ///
 /// # See also
 ///
