@@ -252,3 +252,149 @@ impl Expansion {
         Ok(Dual { v: value, g })
     }
 }
+
+fn unavailable(reason: &'static str) -> UncertainError { UncertainError::Unavailable(Unavailable { reason }) }
+fn cholesky(r: Option<[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
+    let r = r.unwrap_or_else(|| core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })));
+    let bad = |reason| UncertainError::BadCorrelation { reason };
+    for (i, row) in r.iter().enumerate() {
+        for (j, &x) in row.iter().enumerate() {
+            let y = r.get(j).and_then(|v| v.get(i)).copied().unwrap_or(f64::NAN);
+            if !x.is_finite() || x != y { return Err(bad("must be finite and symmetric")); }
+            if i == j && x != 1.0 { return Err(bad("must have diagonal 1")); }
+            if x.abs() > 1.0 { return Err(bad("must be positive semidefinite")); }
+        }
+    }
+    let mut l = [[0.0; 8]; 8];
+    for i in 0..8 {
+        for j in 0..=i {
+            let at = |a: &[[f64; 8]; 8], i: usize, j: usize| a.get(i).and_then(|x| x.get(j)).copied().unwrap_or(0.0);
+            let mut x = at(&r, i, j);
+            for k in 0..j { x -= at(&l, i, k) * at(&l, j, k); }
+            let value = if i == j {
+                if x < -64.0 * f64::EPSILON { return Err(bad("must be positive semidefinite")); }
+                libm::sqrt(x.max(0.0))
+            } else if at(&l, j, j) > 0.0 { x / at(&l, j, j) }
+            else {
+                if x.abs() > 64.0 * f64::EPSILON { return Err(bad("must be positive semidefinite")); }
+                0.0
+            };
+            if let Some(out) = l.get_mut(i).and_then(|x| x.get_mut(j)) { *out = value; }
+        }
+    }
+    Ok(l)
+}
+fn deviation(g: [f64; 8], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<f64, UncertainError> {
+    let mut norm = 0.0;
+    for k in 0..8 {
+        let mut dot = 0.0;
+        for ((&g, &s), row) in g.iter().zip(s.iter()).zip(l.iter()) {
+            if s != 0.0 { dot += g * s * row.get(k).copied().unwrap_or(0.0); }
+        }
+        norm = libm::hypot(norm, dot);
+    }
+    if norm.is_finite() { Ok(norm) } else { Err(unavailable("propagated standard deviation is not finite")) }
+}
+
+/// Internal function selector, shared by the public wrappers.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Function { Matter, DarkEnergy, Photon, Neutrino, Curvature, Critical, Scale, W, Growth, Rate, Comoving, Luminosity, Angular, E }
+fn evaluate(c: &Cosmology<f64>, v: [f64; 8], kind: Function) -> Result<(Dual, Expansion), UncertainError> {
+    let (m, z) = Expansion::new(c, v);
+    let one = Dual::constant(1.0);
+    let a = one / (one + z);
+    let p = m.p(a);
+    let y = match kind {
+        Function::Matter => m.m * a / p,
+        Function::DarkEnergy => m.de * m.term(a) / p,
+        Function::Photon => m.photon / p,
+        Function::Neutrino => m.neutrino / p,
+        Function::Curvature => m.k * a.pow(2.0) / p,
+        Function::Critical => {
+            let h = m.h / Dual::constant(crate::constants::MPC_IN_KM);
+            Dual::constant(3.0 / (8.0 * core::f64::consts::PI * crate::constants::GRAVITATIONAL_CONSTANT)) * h.pow(2.0) * p / a.pow(4.0)
+        }
+        Function::Scale => m.term(a) / a.pow(4.0),
+        Function::W => m.w + m.wa * (one - a),
+        Function::E => p.sqrt() / a.pow(2.0),
+        Function::Growth | Function::Rate => {
+            let integral = m.integral(a.sqrt(), true)?;
+            if matches!(kind, Function::Growth) {
+                p.sqrt() * integral / a.pow(2.0) / (m.p(one).sqrt() * m.integral(one, true)?)
+            } else {
+                let dp = m.m + Dual::constant(2.0) * m.k * a + Dual::constant(4.0) * m.de * a.pow(3.0);
+                a * dp / (Dual::constant(2.0) * p) - Dual::constant(2.0) + a.pow(4.0) / (p * p.sqrt() * integral)
+            }
+        }
+        Function::Comoving | Function::Luminosity | Function::Angular => {
+            let chi = m.integral((one + z).ln(), false)?;
+            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+            if matches!(kind, Function::Comoving) { dh * chi } else {
+                let q = m.k * chi.pow(2.0);
+                let factor = if q.v.abs() < 0.01 {
+                    // Analytic continuation at zero curvature; 10 terms bound the
+                    // truncation far below f64 precision throughout this interval.
+                    let mut term = one;
+                    let mut sum = one;
+                    for n in 1..=10 { term = term * q / Dual::constant(f64::from((2 * n) * (2 * n + 1))); sum = sum + term; }
+                    sum
+                } else if q.v > 0.0 {
+                    let t = q.sqrt();
+                    t.map(libm::sinh(t.v), libm::cosh(t.v)) / t
+                } else {
+                    let t = (q * Dual::constant(-1.0)).sqrt();
+                    t.map(libm::sin(t.v), libm::cos(t.v)) / t
+                };
+                if matches!(kind, Function::Luminosity) { dh * chi * factor / a } else { dh * chi * factor * a }
+            }
+        }
+    };
+    Ok((y, m))
+}
+
+pub(crate) fn propagate<T: Float>(template: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, kind: Function, plain: fn(&Cosmology<T>, T) -> Result<T, Error>, full: bool) -> Result<Propagated<T, 8>, UncertainError> {
+    let std64 = std_dev.map(Float::to_f64);
+    for (&s, &input) in std64.iter().zip(NAMES.iter()) { if s < 0.0 || !s.is_finite() { return Err(UncertainError::BadStdDev { input }); } }
+    let l = cholesky(correlation.map(|rows| rows.map(|row| row.map(Float::to_f64))))?;
+    let c = model(template, values)?;
+    let z = values.get(7).copied().unwrap_or(T::NAN);
+    let value = plain(&c, z)?;
+    if !full && std64.iter().all(|&s| s == 0.0) { return Ok(Propagated { output: Uncertain { value, std_dev: T::ZERO, warning: None }, gradient: [T::ZERO; 8] }); }
+    let v = values.map(Float::to_f64);
+    let c64 = model(&c, values)?.h0();
+    // Reconstruct the model in f64 from the constructor coordinates; the plain
+    // value above deliberately retains the caller's rounding and exact bits.
+    let _ = c64;
+    let (h, m, de, t, n, w, wa) = (c.h0().to_f64(), c.om0().to_f64(), c.ode0().to_f64(), c.radiation().t_cmb0.to_f64(), c.radiation().n_eff.to_f64(), values.get(5).copied().unwrap_or(T::ZERO).to_f64(), values.get(6).copied().unwrap_or(T::ZERO).to_f64());
+    let dark = match c.dark_energy() { DarkEnergy::Lambda => DarkEnergy::Lambda, DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w }, DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa { w0: w, wa } };
+    let c64 = if c.is_flat() { Cosmology::flat(h, m, dark, Radiation::new(t, n))? } else { Cosmology::new(h, m, de, dark, Radiation::new(t, n))? };
+    let (mut y, m) = evaluate(&c64, v, kind)?;
+    for ((g, &s), &name) in y.g.iter_mut().zip(std64.iter()).zip(NAMES.iter()) {
+        if !g.is_finite() {
+            if full || s > 0.0 { return Err(unavailable(name)); }
+            *g = 0.0;
+        }
+    }
+    if matches!(kind, Function::Growth | Function::Rate) && std64.get(3).copied().unwrap_or(0.0) > 0.0 { return Err(unavailable("t_cmb0: growth requires no radiation")); }
+    let sd = deviation(y.g, std64, &l)?;
+    let mut warning = None;
+    for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(NAMES.iter()).enumerate() {
+        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning { kind: WarningKind::NearLimit, input: name }); break;
+        }
+    }
+    if c.is_flat() && m.de.v - 2.0 * deviation(m.de.g, std64, &l)? < 0.0 { warning = Some(Warning { kind: WarningKind::NearLimit, input: "om0" }); }
+    if matches!(kind, Function::Luminosity | Function::Angular) {
+        let s = deviation(m.k.g, std64, &l)?;
+        if s > 0.0 && m.k.v.abs() <= 2.0 * s { warning = Some(Warning { kind: WarningKind::NearLimit, input: "ok0" }); }
+    }
+    let rounded_sd = T::from_f64(sd);
+    let gradient = y.g.map(T::from_f64);
+    if !rounded_sd.is_finite() || gradient.iter().any(|g| !g.is_finite()) { return Err(unavailable("output uncertainty or gradient overflows the result type")); }
+    Ok(Propagated { output: Uncertain { value, std_dev: rounded_sd, warning }, gradient })
+}
+pub(crate) fn measured<T: Float>(c: &MeasuredCosmology<T>, z: Measured<T>, kind: Function, plain: fn(&Cosmology<T>, T) -> Result<T, Error>) -> Result<Uncertain<T>, UncertainError> {
+    let mut s = c.std_dev;
+    if let Some(out) = s.get_mut(7) { *out = z.std_dev; }
+    propagate(&c.plain, coordinates(&c.plain, z.value), s, None, kind, plain, false).map(|p| p.output)
+}
