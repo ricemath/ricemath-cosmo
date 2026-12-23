@@ -85,10 +85,13 @@ _EXTRA_UNITS = {
 }
 
 
-def _bind_extra(name: str, takes_model: bool, names: tuple[str, ...], suffix: str) -> Callable[..., float]:
+def _bind_extra(
+    name: str, *, takes_model: bool, names: tuple[str, ...], suffix: str
+) -> Callable[..., float]:
     def evaluate(*values: float | Cosmology) -> float:
         if len(values) != len(names) + takes_model:
-            raise TypeError(f"{name} takes {len(names) + takes_model} arguments")
+            message = f"{name} takes {len(names) + takes_model} arguments"
+            raise TypeError(message)
         scalar = ct.c_float if suffix else ct.c_double
         output = scalar()
         detail = ErrorDetail()
@@ -118,4 +121,6 @@ def _bind_extra(name: str, takes_model: bool, names: tuple[str, ...], suffix: st
 
 for _name, _takes_model, _names in EXTRA:
     for _suffix in ("", "_f32"):
-        globals()[_name + _suffix] = _bind_extra(_name, _takes_model, _names, _suffix)
+        globals()[_name + _suffix] = _bind_extra(
+            _name, takes_model=_takes_model, names=_names, suffix=_suffix
+        )

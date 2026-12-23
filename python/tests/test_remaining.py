@@ -41,7 +41,9 @@ def test_recombination_rows(suffix: str) -> None:
         if "baryon_h2" not in row or row["baryon_h2"] in ("-", ""):
             continue
         try:
-            got = getattr(rc, row["function"] + suffix)(float(row["baryon_h2"]), float(row["matter_h2"]))
+            got = getattr(rc, row["function"] + suffix)(
+                float(row["baryon_h2"]), float(row["matter_h2"])
+            )
         except rc.CosmoError:
             continue
         o = float(row["o"])
@@ -66,12 +68,22 @@ def test_invalid_input_errors() -> None:
 
 def test_all_names_exist() -> None:
     """Every function of the row exists in both precisions."""
-    for name in (
-        "amplitude_from_sigma8 comoving_volume_between drag_redshift_eh98 growth_factor "
-        "growth_rate particle_horizon power_spectrum_eh98 recombination_redshift_hs96 "
-        "sigma8_from_amplitude sound_horizon transfer_eh98 transfer_eh98_nowiggle"
-    ).split():
-        assert callable(getattr(rc, name)) and callable(getattr(rc, name + "_f32"))
+    for name in [
+        "amplitude_from_sigma8",
+        "comoving_volume_between",
+        "drag_redshift_eh98",
+        "growth_factor",
+        "growth_rate",
+        "particle_horizon",
+        "power_spectrum_eh98",
+        "recombination_redshift_hs96",
+        "sigma8_from_amplitude",
+        "sound_horizon",
+        "transfer_eh98",
+        "transfer_eh98_nowiggle",
+    ]:
+        assert callable(getattr(rc, name))
+        assert callable(getattr(rc, name + "_f32"))
 
 
 def test_transfer_and_spectrum_run() -> None:

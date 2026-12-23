@@ -101,6 +101,11 @@ EXTRA = [
 ]
 
 
+def _existing(*paths: Path) -> list[str]:
+    """Return the paths that are files, as strings."""
+    return [str(path) for path in paths if path.is_file()]
+
+
 def load() -> ct.CDLL:
     """Load the explicit path, the library of the installed wheel or the repository library.
 
@@ -113,10 +118,7 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_COSMO_LIB")
-    if configured is not None:
-        candidates = [configured]
-    else:
-        candidates = [str(path) for path in (bundled, fallback) if path.is_file()]
+    candidates = [configured] if configured is not None else _existing(bundled, fallback)
     lib = None
     errors = []
     for candidate in candidates:
