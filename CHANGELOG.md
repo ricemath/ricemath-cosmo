@@ -1,5 +1,7 @@
 # Release notes
 
+Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty propagation for density, growth, distances and E(z); plain calls are unchanged.
+
 ## Unreleased
 
 - Fortran and COBOL: add `transfer_eh98`, `transfer_eh98_nowiggle`, `power_spectrum_eh98`, `sigma8_from_amplitude`, `amplitude_from_sigma8`, `recombination_redshift_hs96` and `drag_redshift_eh98`, with replay of the reference files and invalid-input tests.

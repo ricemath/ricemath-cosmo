@@ -1,0 +1,45 @@
+name: uncertain_density
+module: density
+status: implemented
+row: COSMO-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate]
+signatures: |
+  pub fn omega_matter_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn omega_matter_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn omega_dark_energy_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn omega_dark_energy_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn omega_photon_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn omega_photon_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn omega_neutrino_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn omega_neutrino_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn omega_curvature_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn omega_curvature_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn critical_density_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn critical_density_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn dark_energy_density_scale_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn dark_energy_density_scale_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn dark_energy_w_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn dark_energy_w_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn growth_factor_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn growth_factor_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn growth_rate_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn growth_rate_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+summary: "First-order uncertainties and full analytic constructor-coordinate gradients"
+fixture: ../data/uncertain_reference.tsv all
+formula: "variance = g^T diag(u) R diag(u) g; gradients differentiate the defining FLRW equations and integrals under the integral sign, including moving endpoints"
+range_note: "Plain nominal domain; finite nonnegative standard deviations; finite symmetric positive semidefinite correlation with unit diagonal. Warn when an input's two-standard-deviation interval leaves its domain or crosses zero curvature. No jump in this group; curvature is an analytic continuation with step zero. Growth requires Lambda and no radiation. f32 uncertainty calculation widens to f64, retaining the plain nominal value bits."
+citations:
+  - source: "Defining FLRW formulas in the existing density, growth, distance and Hubble specs; no new source text"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits from specification formulas, tolerance 1e-9 relative"
+    test: tests/uncertain.rs
+  - route: X
+    what: "Nominal values match the plain functions whose independent scipy fixture routes remain pinned"
+    test: tests/plain_api_unchanged.rs
+  - route: P
+    what: "Exact input bits and zero uncertainty; covariance rejection, singular matrices, domain warnings and fixed-seed Monte Carlo"
+    test: tests/uncertain.rs
+types: [f32, f64]
