@@ -673,6 +673,166 @@ public final class Cosmo {
     public static float comovingVolumeBetween(ParamsF32 params, float z1, float z2) {
         return NativeLibrary.number("comoving_volume_between_f32", params, true, false, z1, z2).floatValue();
     }
+    /** Calls {@code rm_cosmo_power_spectrum_eh98}. See the user page for units.
+     * @param params model parameters
+     * @param k wave number in h/Mpc
+     * @param z dimensionless redshift
+     * @param nS spectral index
+     * @param amplitude amplitude in (Mpc/h)^(3+n_s)
+     * @param omegaB baryon density fraction
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double powerSpectrumEh98(Params params, double k, double z, double nS, double amplitude, double omegaB, double tCmb) {
+        return NativeLibrary.number("power_spectrum_eh98", params, false, false, k, z, nS, amplitude, omegaB, tCmb).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_power_spectrum_eh98_f32}. See the user page for units.
+     * @param params model parameters
+     * @param k wave number in h/Mpc
+     * @param z dimensionless redshift
+     * @param nS spectral index
+     * @param amplitude amplitude in (Mpc/h)^(3+n_s)
+     * @param omegaB baryon density fraction
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float powerSpectrumEh98(ParamsF32 params, float k, float z, float nS, float amplitude, float omegaB, float tCmb) {
+        return NativeLibrary.number("power_spectrum_eh98_f32", params, true, false, k, z, nS, amplitude, omegaB, tCmb).floatValue();
+    }
+    /** Calls {@code rm_cosmo_sigma8_from_amplitude}. See the user page for units.
+     * @param params model parameters
+     * @param nS spectral index
+     * @param amplitude amplitude in (Mpc/h)^(3+n_s)
+     * @param omegaB baryon density fraction
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double sigma8FromAmplitude(Params params, double nS, double amplitude, double omegaB, double tCmb) {
+        return NativeLibrary.number("sigma8_from_amplitude", params, false, false, nS, amplitude, omegaB, tCmb).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_sigma8_from_amplitude_f32}. See the user page for units.
+     * @param params model parameters
+     * @param nS spectral index
+     * @param amplitude amplitude in (Mpc/h)^(3+n_s)
+     * @param omegaB baryon density fraction
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float sigma8FromAmplitude(ParamsF32 params, float nS, float amplitude, float omegaB, float tCmb) {
+        return NativeLibrary.number("sigma8_from_amplitude_f32", params, true, false, nS, amplitude, omegaB, tCmb).floatValue();
+    }
+    /** Calls {@code rm_cosmo_amplitude_from_sigma8}. See the user page for units.
+     * @param params model parameters
+     * @param nS spectral index
+     * @param sigma8 dimensionless sigma8 at z = 0
+     * @param omegaB baryon density fraction
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double amplitudeFromSigma8(Params params, double nS, double sigma8, double omegaB, double tCmb) {
+        return NativeLibrary.number("amplitude_from_sigma8", params, false, false, nS, sigma8, omegaB, tCmb).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_amplitude_from_sigma8_f32}. See the user page for units.
+     * @param params model parameters
+     * @param nS spectral index
+     * @param sigma8 dimensionless sigma8 at z = 0
+     * @param omegaB baryon density fraction
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float amplitudeFromSigma8(ParamsF32 params, float nS, float sigma8, float omegaB, float tCmb) {
+        return NativeLibrary.number("amplitude_from_sigma8_f32", params, true, false, nS, sigma8, omegaB, tCmb).floatValue();
+    }
+    /** Calls {@code rm_cosmo_transfer_eh98}. See the user page for units.
+     * @param k wave number in h/Mpc
+     * @param omegaM matter density fraction
+     * @param omegaB baryon density fraction
+     * @param h dimensionless Hubble parameter
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double transferEh98(double k, double omegaM, double omegaB, double h, double tCmb) {
+        return NativeLibrary.plain("transfer_eh98", false, k, omegaM, omegaB, h, tCmb).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_transfer_eh98_f32}. See the user page for units.
+     * @param k wave number in h/Mpc
+     * @param omegaM matter density fraction
+     * @param omegaB baryon density fraction
+     * @param h dimensionless Hubble parameter
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float transferEh98(float k, float omegaM, float omegaB, float h, float tCmb) {
+        return NativeLibrary.plain("transfer_eh98_f32", true, k, omegaM, omegaB, h, tCmb).floatValue();
+    }
+    /** Calls {@code rm_cosmo_transfer_eh98_nowiggle}. See the user page for units.
+     * @param k wave number in h/Mpc
+     * @param omegaM matter density fraction
+     * @param omegaB baryon density fraction
+     * @param h dimensionless Hubble parameter
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double transferEh98Nowiggle(double k, double omegaM, double omegaB, double h, double tCmb) {
+        return NativeLibrary.plain("transfer_eh98_nowiggle", false, k, omegaM, omegaB, h, tCmb).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_transfer_eh98_nowiggle_f32}. See the user page for units.
+     * @param k wave number in h/Mpc
+     * @param omegaM matter density fraction
+     * @param omegaB baryon density fraction
+     * @param h dimensionless Hubble parameter
+     * @param tCmb CMB temperature in K
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float transferEh98Nowiggle(float k, float omegaM, float omegaB, float h, float tCmb) {
+        return NativeLibrary.plain("transfer_eh98_nowiggle_f32", true, k, omegaM, omegaB, h, tCmb).floatValue();
+    }
+    /** Calls {@code rm_cosmo_recombination_redshift_hs96}. See the user page for units.
+     * @param baryonH2 physical baryon density Omega_b h^2
+     * @param matterH2 physical matter density Omega_m h^2
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double recombinationRedshiftHs96(double baryonH2, double matterH2) {
+        return NativeLibrary.plain("recombination_redshift_hs96", false, baryonH2, matterH2).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_recombination_redshift_hs96_f32}. See the user page for units.
+     * @param baryonH2 physical baryon density Omega_b h^2
+     * @param matterH2 physical matter density Omega_m h^2
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float recombinationRedshiftHs96(float baryonH2, float matterH2) {
+        return NativeLibrary.plain("recombination_redshift_hs96_f32", true, baryonH2, matterH2).floatValue();
+    }
+    /** Calls {@code rm_cosmo_drag_redshift_eh98}. See the user page for units.
+     * @param baryonH2 physical baryon density Omega_b h^2
+     * @param matterH2 physical matter density Omega_m h^2
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double dragRedshiftEh98(double baryonH2, double matterH2) {
+        return NativeLibrary.plain("drag_redshift_eh98", false, baryonH2, matterH2).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_drag_redshift_eh98_f32}. See the user page for units.
+     * @param baryonH2 physical baryon density Omega_b h^2
+     * @param matterH2 physical matter density Omega_m h^2
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float dragRedshiftEh98(float baryonH2, float matterH2) {
+        return NativeLibrary.plain("drag_redshift_eh98_f32", true, baryonH2, matterH2).floatValue();
+    }
     /** Returns the native library version.
      * @return semantic version string
      */
