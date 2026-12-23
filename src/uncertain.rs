@@ -1349,13 +1349,9 @@ fn transfer_dual(inp: [Dual; 5], wiggle: bool) -> (Dual, f64) {
     let pre = t0(q, one, one) / (one + (ks / c(5.2)).pow(2.0))
         + alpha_b / (one + (beta_b / ks).pow(3.0)) * silk;
     // The plain code switches sin(x)/x to 1 at x = 1e-8: a corner whose step is added.
-    let (j0, seam) = if x.v < 1e-8 {
-        (one - x * x / c(6.0), x.v * x.v / 6.0 * pre.v.abs() * fb.v)
-    } else {
-        (x.sin() / x, 0.0)
-    };
-    let seam = if (x.v - 1e-8).abs() < 1e-8 { seam.max(1.7e-17 * pre.v.abs() * fb.v) } else { 0.0 };
-    (fb * pre * j0 + fb * c(0.0) + fc * t_c - fb * c(0.0) + (fb * (one - one)), seam)
+    let j0 = if x.v < 1e-8 { one - x * x / c(6.0) } else { x.sin() / x };
+    let seam = if x.v < 2e-8 { 1.7e-17 * (fb * pre).v.abs() } else { 0.0 };
+    (fb * (pre * j0) + fc * t_c, seam)
 }
 pub(crate) fn transfer_propagate<T: Float>(
     values: [T; 5],

@@ -431,3 +431,117 @@ mod tests {
         }
     }
 }
+
+/// Propagates a measured redshift and the model uncertainties through [`comoving_volume`].
+/// # Usage
+/// One measured redshift. The value keeps the plain bits; model uncertainties come from the
+/// measured model. A curvature within two standard deviations of zero carries a near_limit warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = MeasuredCosmology::exact(Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?);
+/// let r = ricemath_cosmo::volume::comoving_volume_u(&c, Measured::new(0.5, 0.01)?)?;
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`comoving_volume_propagate`] accepts linked inputs and returns the full gradient.
+pub fn comoving_volume_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(c, z, crate::uncertain::Function::Volume, comoving_volume)
+}
+/// Propagates arrays through [`comoving_volume`] and returns the full gradient.
+/// # Usage
+/// The arrays hold h0, om0, ode0, t_cmb0, n_eff, w0, wa and z. `None` means independent inputs.
+/// The gradient holds every partial derivative, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let v = [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 0.5];
+/// let p = ricemath_cosmo::volume::comoving_volume_propagate(&c, v, [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`comoving_volume_u`] accepts individual measured inputs.
+pub fn comoving_volume_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Volume,
+        comoving_volume,
+        true,
+    )
+}
+
+/// Propagates a measured redshift and the model uncertainties through [`differential_comoving_volume`].
+/// # Usage
+/// One measured redshift. The value keeps the plain bits; model uncertainties come from the
+/// measured model. A curvature within two standard deviations of zero carries a near_limit warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = MeasuredCosmology::exact(Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?);
+/// let r = ricemath_cosmo::volume::differential_comoving_volume_u(&c, Measured::new(0.5, 0.01)?)?;
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`differential_comoving_volume_propagate`] accepts linked inputs and returns the full gradient.
+pub fn differential_comoving_volume_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(c, z, crate::uncertain::Function::DifferentialVolume, differential_comoving_volume)
+}
+/// Propagates arrays through [`differential_comoving_volume`] and returns the full gradient.
+/// # Usage
+/// The arrays hold h0, om0, ode0, t_cmb0, n_eff, w0, wa and z. `None` means independent inputs.
+/// The gradient holds every partial derivative, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let v = [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 0.5];
+/// let p = ricemath_cosmo::volume::differential_comoving_volume_propagate(&c, v, [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`differential_comoving_volume_u`] accepts individual measured inputs.
+pub fn differential_comoving_volume_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::DifferentialVolume,
+        differential_comoving_volume,
+        true,
+    )
+}
