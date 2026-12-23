@@ -13,12 +13,27 @@ fn root() -> PathBuf {
 fn compile(compiler: &str, std: &str, dirs: &[PathBuf], source: &str) -> bool {
     let lang = if compiler == "c++" { "c++" } else { "c" };
     let mut cmd = Command::new(compiler);
-    cmd.args([&format!("-std={std}"), "-Wall", "-Wextra", "-Werror", "-fsyntax-only"]);
+    cmd.args([
+        &format!("-std={std}"),
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-fsyntax-only",
+    ]);
     for d in dirs {
         cmd.arg("-I").arg(d);
     }
-    let mut child = cmd.args(["-x", lang, "-"]).stdin(Stdio::piped()).spawn().unwrap();
-    child.stdin.take().unwrap().write_all(source.as_bytes()).unwrap();
+    let mut child = cmd
+        .args(["-x", lang, "-"])
+        .stdin(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(source.as_bytes())
+        .unwrap();
     child.wait().unwrap().success()
 }
 
@@ -62,7 +77,10 @@ fn shared_types_compile_in_both_orders_with_frozen_layout() {
             ["other.h", "ricemath_cosmo_uncertain.h"],
             ["ricemath_cosmo_uncertain.h", "other.h"],
         ] {
-            let src = format!("#include \"{}\"\n#include \"{}\"\n{LAYOUT}", order[0], order[1]);
+            let src = format!(
+                "#include \"{}\"\n#include \"{}\"\n{LAYOUT}",
+                order[0], order[1]
+            );
             assert!(compile(compiler, std, &dirs, &src), "{compiler} {order:?}");
         }
     }

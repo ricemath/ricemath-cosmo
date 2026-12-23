@@ -503,13 +503,15 @@ pub extern "C" fn rm_cosmo_version() -> *const c_char {
     VERSION_TEXT.as_ptr().cast()
 }
 
-/// Static text of a note: kind in the low 8 bits, input position plus one above them.
 const NOTE_NONE: &CStr = c"no note";
 const NOTE_NEAR_LIMIT: &CStr = c"near_limit: an input is near a limit of the method";
 const NOTE_UNAVAILABLE: &CStr = c"unavailable: the value and its uncertainty are not available";
 const NOTE_UNKNOWN: &CStr = c"unknown note";
 
 /// Static text for a note of the optional uncertainty interface.
+///
+/// A note is 0, or kind + 256 * (input position + 1); kind 1 is `near_limit`, kind 2 is
+/// `unavailable`.
 #[must_use]
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_cosmo_note_text(note: i32) -> *const c_char {
