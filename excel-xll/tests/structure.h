@@ -28,6 +28,18 @@ static int structure_row(HMODULE dll, const char *name, const double *v)
     got = invoke_structure(address, shape, &range, args);
     return got->xltype != xltypeErr || got->val.err != xlerrNum;
 }
+static int structure_values(char **context, double v[9])
+{
+    for (size_t j = 0; j < 9; ++j) {
+        const char *token = strtok_s(NULL, "\t", context);
+        if (token == NULL) { return 0; }
+        char *end = NULL;
+        errno = 0;
+        v[j] = strtod(token, &end);
+        if (errno != 0 || end == token || end[strspn(end, "\r\n")] != '\0') { return 0; }
+    }
+    return strtok_s(NULL, "\t", context) == NULL;
+}
 static int check_structure(HMODULE dll)
 {
     FILE *file = fopen("tests/data/power_spectrum.tsv", "r");
@@ -37,12 +49,10 @@ static int check_structure(HMODULE dll)
     int bad = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (line[0] == '#' || strncmp(line, "function\t", 9) == 0) { continue; }
-        char name[32];
+        char *context = NULL;
+        const char *name = strtok_s(line, "\t", &context);
         double v[9];
-        if (sscanf(line, "%31s %lf %lf %lf %lf %lf %lf %lf %lf %lf", name,
-                   &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8]) != 10) {
-            bad = 1; break;
-        }
+        if (name == NULL || !structure_values(&context, v)) { bad = 1; break; }
         if (strcmp(name, "power") != 0 && strcmp(name, "sigma8") != 0 && strcmp(name, "amplitude") != 0) {
             bad = 1; break;
         }
