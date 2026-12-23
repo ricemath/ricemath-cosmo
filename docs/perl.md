@@ -180,6 +180,13 @@ Units: distances in Mpc, the Hubble parameter in km/s/Mpc, densities in kg/m^3, 
 | [`growth_rate`](#growth_rate) | Tells you how fast matter clumps at a redshift. |
 | [`particle_horizon`](#particle_horizon) | Tells you the farthest distance from which light could have reached us by a redshift. |
 | [`sound_horizon`](#sound_horizon) | Tells you how far a sound wave in the early universe could travel by a redshift. |
+| [`power_spectrum_eh98`](#power_spectrum_eh98) | Tells you how much matter clumps at one scale and redshift, from the Eisenstein-Hu fit. |
+| [`sigma8_from_amplitude`](#sigma8_from_amplitude) | Tells you the size of the matter clumps in 8 Mpc/h spheres for a given power amplitude. |
+| [`amplitude_from_sigma8`](#amplitude_from_sigma8) | Tells you the power amplitude that gives a chosen sigma8. |
+| [`transfer_eh98`](#transfer_eh98) | Tells you how the baryon wiggles change the matter power at one scale. |
+| [`transfer_eh98_nowiggle`](#transfer_eh98_nowiggle) | Tells you the smooth matter transfer function, without baryon wiggles. |
+| [`recombination_redshift_hs96`](#recombination_redshift_hs96) | Tells you the redshift at which the universe became neutral. |
+| [`drag_redshift_eh98`](#drag_redshift_eh98) | Tells you the redshift at which baryons stopped being dragged by light. |
 | [`comoving_volume_between`](#comoving_volume_between) | Tells you the volume of the shell of space between two redshifts, over the whole sky. |
 
 ### `critical_density`
@@ -1311,6 +1318,229 @@ printf "%.6f\n", comoving_volume_between( $c, 1, 2 );
 ```
 
 - **Method:** It takes the difference of the two whole-sky comoving volumes.
+
+### `power_spectrum_eh98`
+
+- **In plain words:** Tells you how much matter clumps at one scale and redshift, from the Eisenstein-Hu fit.
+- **Call:** `power_spectrum_eh98($c, $k, $z, $n_s, $amplitude, $omega_b, $t_cmb)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | model fields in the table of model fields; checked on each call |
+| `$k` | number | h/Mpc | the wave number | finite, above 0 |
+| `$z` | number | none | the redshift | finite, at least 0 |
+| `$n_s` | number | none | the spectral index | finite |
+| `$amplitude` | number | (Mpc/h)^(3+n_s) | the power amplitude | finite, above 0 |
+| `$omega_b` | number | none | the baryon share of the density | finite, at least 0 |
+| `$t_cmb` | number | K | the temperature of the light background | finite, above 0 |
+
+- **Result:** The linear matter power in (Mpc/h)^3.
+- **Single precision:** `power_spectrum_eh98_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+my $c = { h0 => 70, om0 => 0.3 };
+printf "%.12g\n", power_spectrum_eh98( $c, 0.1, 0, 0.96, 25000, 0.05, 2.725 );
+```
+
+```text
+45.3764021343
+```
+
+- **Method:** It scales the transfer function and the growth factor by the primordial power law.
+
+### `sigma8_from_amplitude`
+
+- **In plain words:** Tells you the size of the matter clumps in 8 Mpc/h spheres for a given power amplitude.
+- **Call:** `sigma8_from_amplitude($c, $n_s, $amplitude, $omega_b, $t_cmb)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | model fields in the table of model fields; checked on each call |
+| `$n_s` | number | none | the spectral index | finite |
+| `$amplitude` | number | (Mpc/h)^(3+n_s) | the power amplitude | finite, above 0 |
+| `$omega_b` | number | none | the baryon share of the density | finite, at least 0 |
+| `$t_cmb` | number | K | the temperature of the light background | finite, above 0 |
+
+- **Result:** The dimensionless rms mass variance at redshift 0.
+- **Single precision:** `sigma8_from_amplitude_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+my $c = { h0 => 70, om0 => 0.3 };
+printf "%.12g\n", sigma8_from_amplitude( $c, 0.96, 25000, 0.05, 2.725 );
+```
+
+```text
+0.0730170605086
+```
+
+- **Method:** It integrates the power spectrum with a spherical top-hat window.
+
+### `amplitude_from_sigma8`
+
+- **In plain words:** Tells you the power amplitude that gives a chosen sigma8.
+- **Call:** `amplitude_from_sigma8($c, $n_s, $sigma8, $omega_b, $t_cmb)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | model fields in the table of model fields; checked on each call |
+| `$n_s` | number | none | the spectral index | finite |
+| `$sigma8` | number | none | the wanted rms mass variance | finite, above 0 |
+| `$omega_b` | number | none | the baryon share of the density | finite, at least 0 |
+| `$t_cmb` | number | K | the temperature of the light background | finite, above 0 |
+
+- **Result:** The power amplitude in (Mpc/h)^(3+n_s).
+- **Single precision:** `amplitude_from_sigma8_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+my $c = { h0 => 70, om0 => 0.3 };
+printf "%.12g\n", amplitude_from_sigma8( $c, 0.96, 0.8, 0.05, 2.725 );
+```
+
+```text
+3001036.60007
+```
+
+- **Method:** It scales a unit amplitude by the square of the ratio of the wanted sigma8 to the computed one.
+
+### `transfer_eh98`
+
+- **In plain words:** Tells you how the baryon wiggles change the matter power at one scale.
+- **Call:** `transfer_eh98($k, $omega_m, $omega_b, $h, $t_cmb)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$k` | number | h/Mpc | the wave number | finite, above 0 |
+| `$omega_m` | number | none | the matter share of the density | finite, above 0 |
+| `$omega_b` | number | none | the baryon share of the density | finite, at least 0, at most `$omega_m` |
+| `$h` | number | none | the Hubble constant divided by 100 km/s/Mpc | finite, above 0 |
+| `$t_cmb` | number | K | the temperature of the light background | finite, above 0 |
+
+- **Result:** The dimensionless baryonic transfer function.
+- **Single precision:** `transfer_eh98_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+printf "%.12g\n", transfer_eh98( 0.1, 0.3, 0.05, 0.7, 2.725 );
+```
+
+```text
+0.128660437738
+```
+
+- **Method:** It uses the full fit of Eisenstein and Hu (1998).
+
+### `transfer_eh98_nowiggle`
+
+- **In plain words:** Tells you the smooth matter transfer function, without baryon wiggles.
+- **Call:** `transfer_eh98_nowiggle($k, $omega_m, $omega_b, $h, $t_cmb)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$k` | number | h/Mpc | the wave number | finite, above 0 |
+| `$omega_m` | number | none | the matter share of the density | finite, above 0 |
+| `$omega_b` | number | none | the baryon share of the density | finite, at least 0, at most `$omega_m` |
+| `$h` | number | none | the Hubble constant divided by 100 km/s/Mpc | finite, above 0 |
+| `$t_cmb` | number | K | the temperature of the light background | finite, above 0 |
+
+- **Result:** The dimensionless smooth transfer function.
+- **Single precision:** `transfer_eh98_nowiggle_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+printf "%.12g\n", transfer_eh98_nowiggle( 0.1, 0.3, 0.05, 0.7, 2.725 );
+```
+
+```text
+0.131257063308
+```
+
+- **Method:** It uses the no-wiggle fit of Eisenstein and Hu (1998). Zero baryon density is allowed.
+
+### `recombination_redshift_hs96`
+
+- **In plain words:** Tells you the redshift at which the universe became neutral.
+- **Call:** `recombination_redshift_hs96($baryon_h2, $matter_h2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$baryon_h2` | number | none | the physical baryon density | from 0.0025 to 0.25, at most `$matter_h2` |
+| `$matter_h2` | number | none | the physical matter density | from 0.025 to 0.64 |
+
+- **Result:** The dimensionless recombination redshift.
+- **Single precision:** `recombination_redshift_hs96_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+printf "%.12g\n", recombination_redshift_hs96( 0.0224, 0.14 );
+```
+
+```text
+1091.60457934
+```
+
+- **Method:** It uses the fit of Hu and Sugiyama (1996).
+
+### `drag_redshift_eh98`
+
+- **In plain words:** Tells you the redshift at which baryons stopped being dragged by light.
+- **Call:** `drag_redshift_eh98($baryon_h2, $matter_h2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$baryon_h2` | number | none | the physical baryon density | from 0.0025 to 0.25, at most `$matter_h2` |
+| `$matter_h2` | number | none | the physical matter density | from 0.025 to 0.25 |
+
+- **Result:** The dimensionless drag redshift.
+- **Single precision:** `drag_redshift_eh98_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give values in the range.
+
+- **Example:**
+
+```perl
+printf "%.12g\n", drag_redshift_eh98( 0.0224, 0.14 );
+```
+
+```text
+1020.52315859
+```
+
+- **Method:** It uses the fit of Eisenstein and Hu (1998).
 
 ## Errors
 

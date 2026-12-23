@@ -41,12 +41,12 @@ procedure Doc_Tests is
    begin
       for K in 1 .. Natural (Want.Length) loop
          if Start + K - 1 > Natural (Lines.Length)
-           or else Lines (Start + K - 1) /= Want (K)
+           or else String'(Lines.Element (Start + K - 1)) /= String'(Want.Element (K))
          then
             return Start + K - 1;
          end if;
       end loop;
-      return (if Lines (Start + Natural (Want.Length)) = String'("```") then 0
+      return (if Lines.Element (Start + Natural (Want.Length)) = "```" then 0
               else Start + Natural (Want.Length));
    end Mismatch;
 
@@ -81,10 +81,9 @@ procedure Doc_Tests is
    Code : constant Vector := Read_Lines ("examples/quick_start.adb");
    Got  : constant Vector := Lines_Of_Example;
 
-   Units : constant array (1 .. 9) of access constant String :=
-     [new String'("density"), new String'("distance"), new String'("hubble"),
-      new String'("inverse"), new String'("inverse_time"), new String'("scale"),
-      new String'("time"), new String'("transverse"), new String'("volume")];
+   Units : constant Vector :=
+     ["density", "distance", "hubble", "inverse", "inverse_time", "scale",
+      "time", "transverse", "volume"];
 
    Count : Natural := 0;
 begin
@@ -112,7 +111,7 @@ begin
 
    --  Each public function of the units has a section.
    for U of Units loop
-      for Line of Read_Lines ("src/ricemath_cosmo-" & U.all & ".ads") loop
+      for Line of Read_Lines ("src/ricemath_cosmo-" & U & ".ads") loop
          declare
             N : constant String := Name_Of (Line);
          begin

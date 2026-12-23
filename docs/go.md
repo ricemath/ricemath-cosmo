@@ -77,6 +77,56 @@ with the constructors `Lambda`, `ConstantW` and `W0Wa`. `NewCosmology` is `Cosmo
 | `redshift_at_distance_modulus` | `RedshiftAtDistanceModulus` |
 | `redshift_at_lookback_time` | `RedshiftAtLookbackTime` |
 | `redshift_at_age` | `RedshiftAtAge` |
+| `growth_factor` | `GrowthFactor` |
+| `growth_rate` | `GrowthRate` |
+| `particle_horizon` | `ParticleHorizon` |
+| `sound_horizon` | `SoundHorizon` |
+| `comoving_volume_between` | `ComovingVolumeBetween` |
+| `transfer_eh98` | `TransferEH98` |
+| `transfer_eh98_nowiggle` | `TransferEH98NoWiggle` |
+| `power_spectrum_eh98` | `PowerSpectrumEH98` |
+| `sigma8_from_amplitude` | `Sigma8FromAmplitude` |
+| `amplitude_from_sigma8` | `AmplitudeFromSigma8` |
+| `recombination_redshift_hs96` | `RecombinationRedshiftHS96` |
+| `drag_redshift_eh98` | `DragRedshiftEH98` |
+
+### Growth, horizons and structure functions
+
+Redshifts and ratios have no unit. Distances are in Mpc, wave numbers `k` in h/Mpc, `tCMB` in K, and `h` is
+H0/100. `omegaB` is the baryon density. The power spectrum has the unit Mpc^3 for an amplitude without unit.
+Each function returns an `error`. `InvalidInputError` names the input that is not valid (a non-finite value, a
+negative redshift, or a density outside its range). `NoValueError` means the result is not finite or the model
+cannot give it.
+
+- `GrowthFactor(c, z)`: growth of matter clumps at `z` compared with today. Fails for a model that is not a
+  Lambda model with matter and no radiation. Example for a flat model with H0 = 70 and Omega_m = 0.3: z = 1
+  gives `0.6118057533006067`.
+- `GrowthRate(c, z)`: how fast the clumps grow at `z`. For the same model and z = 1 it gives
+  `0.869285121185007`.
+- `ParticleHorizon(c, z)`: distance light has gone since the start, in Mpc. For z = 1 it gives
+  `10850.98271538097`.
+- `SoundHorizon(c, omegaB0, z)`: distance a sound wave has gone, in Mpc. It needs photons in the model. For the
+  model above, with no radiation, it returns `NoValueError` ("no value: the sound horizon requires photons").
+- `ComovingVolumeBetween(c, z1, z2)`: comoving volume between two redshifts, in Mpc^3. For z from 0.5 to 1 it
+  gives `1.2283913468145886e+11`.
+- `TransferEH98(k, omegaM, omegaB, h, tCMB)`: baryonic transfer function. Example
+  `TransferEH98(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.12866043773814398`. `k <= 0` gives `InvalidInputError`
+  for `k`.
+- `TransferEH98NoWiggle(k, omegaM, omegaB, h, tCMB)`: smooth form without the baryon wiggles. The same inputs
+  give `0.13125706330829962`. `omegaB > omegaM` gives `InvalidInputError` for `omega_b`.
+- `PowerSpectrumEH98(c, k, z, nS, amplitude, omegaB, tCMB)`: linear matter power. For k = 0.1, z = 0,
+  nS = 0.96, amplitude 1e-9, omegaB 0.05 and tCMB 2.725 it gives `1.8150560853708083e-12`.
+- `Sigma8FromAmplitude(c, nS, amplitude, omegaB, tCMB)`: sigma8 for an amplitude. With nS = 0.96 and amplitude
+  2e-9 it gives `2.0652343451169074e-08`.
+- `AmplitudeFromSigma8(c, nS, sigma8, omegaB, tCMB)`: the amplitude for a sigma8. With sigma8 = 0.8 it gives
+  `3.0010366000675745e+06`.
+- `RecombinationRedshiftHS96(baryonH2, matterH2)`: redshift of recombination. For 0.0224 and 0.143 it gives
+  `1091.863591708621`.
+- `DragRedshiftEH98(baryonH2, matterH2)`: redshift of the drag epoch. For the same inputs it gives
+  `1020.7820881156161`.
+
+Each function has a test in `go/rest_functions_test.go` that compares it with the reference files of
+`tests/data/` at the tolerance of the Rust test, and one test of an invalid input.
 
 ## Errors
 

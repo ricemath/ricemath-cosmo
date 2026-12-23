@@ -173,3 +173,46 @@ particle_horizon <- .one("particle_horizon")
 sound_horizon <- function(cosmo, ob0, z, single = FALSE) .call_vec("sound_horizon", cosmo, ob0, z, single = single)
 #' @export
 comoving_volume_between <- .two("comoving_volume_between")
+
+.call_vec_np <- function(fn, ..., single = FALSE) {
+  args <- list(...)
+  if (any(lengths(args) == 0L)) return(numeric(0))
+  n <- max(lengths(args))
+  out <- numeric(n)
+  for (i in seq_len(n)) {
+    a <- vapply(args, function(v) as.numeric(v[[(i - 1L) %% length(v) + 1L]]), numeric(1))
+    res <- .Call(C_rm_call_np, fn, a, isTRUE(single))
+    if (res$code != 0L) .signal(fn, res)
+    out[i] <- res$values
+  }
+  out
+}
+
+#' @export
+power_spectrum_eh98 <- function(cosmo, k, z, n_s, amplitude, omega_b, t_cmb, single = FALSE) {
+  .call_vec("power_spectrum_eh98", cosmo, k, z, n_s, amplitude, omega_b, t_cmb, single = single)
+}
+#' @export
+sigma8_from_amplitude <- function(cosmo, n_s, amplitude, omega_b, t_cmb, single = FALSE) {
+  .call_vec("sigma8_from_amplitude", cosmo, n_s, amplitude, omega_b, t_cmb, single = single)
+}
+#' @export
+amplitude_from_sigma8 <- function(cosmo, n_s, sigma8, omega_b, t_cmb, single = FALSE) {
+  .call_vec("amplitude_from_sigma8", cosmo, n_s, sigma8, omega_b, t_cmb, single = single)
+}
+#' @export
+transfer_eh98 <- function(k, omega_m, omega_b, h, t_cmb, single = FALSE) {
+  .call_vec_np("transfer_eh98", k, omega_m, omega_b, h, t_cmb, single = single)
+}
+#' @export
+transfer_eh98_nowiggle <- function(k, omega_m, omega_b, h, t_cmb, single = FALSE) {
+  .call_vec_np("transfer_eh98_nowiggle", k, omega_m, omega_b, h, t_cmb, single = single)
+}
+#' @export
+recombination_redshift_hs96 <- function(baryon_h2, matter_h2, single = FALSE) {
+  .call_vec_np("recombination_redshift_hs96", baryon_h2, matter_h2, single = single)
+}
+#' @export
+drag_redshift_eh98 <- function(baryon_h2, matter_h2, single = FALSE) {
+  .call_vec_np("drag_redshift_eh98", baryon_h2, matter_h2, single = single)
+}

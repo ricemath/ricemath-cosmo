@@ -1,11 +1,12 @@
 """Cosmology functions, delegated to the native ABI."""
 
 import ctypes as ct
+import inspect
 from collections.abc import Callable
 
 from ._errors import check
 from ._model import Cosmology, params
-from ._native import FUNCTIONS, LIB, ErrorDetail
+from ._native import EXTRA, FUNCTIONS, LIB, ErrorDetail
 
 
 def _unit(name: str) -> str:
@@ -28,6 +29,12 @@ def _unit(name: str) -> str:
     if name.startswith("redshift_at_"):
         unit = "dimensionless redshift"
     return unit
+
+
+def _describe(function: Callable[..., float], name: str, unit: str) -> Callable[..., float]:
+    """Give a bound function its doc string."""
+    function.__doc__ = f"Return {name} in {unit}."
+    return function
 
 
 def _bind(name: str, suffix: str) -> Callable[..., float]:
@@ -64,12 +71,58 @@ def _bind(name: str, suffix: str) -> Callable[..., float]:
         arguments
     ]
     evaluate.__name__ = name + suffix
-    unit = _unit(name)
-    evaluate.__doc__ = "Return " + name + " in " + unit + "."
-    return evaluate
+    return _describe(evaluate, name, _unit(name))
 
 
 for _name, _arguments in FUNCTIONS:
     if _name != "model":
         for _suffix in ("", "_f32"):
             globals()[_name + _suffix] = _bind(_name, _suffix)
+
+
+_EXTRA_UNITS = {
+    "particle_horizon": "Mpc",
+    "sound_horizon": "Mpc",
+    "comoving_volume_between": "Mpc^3",
+    "power_spectrum_eh98": "(Mpc/h)^3",
+    "amplitude_from_sigma8": "(Mpc/h)^(3+n_s)",
+}
+
+
+def _bind_extra(
+    name: str, *, takes_model: bool, names: tuple[str, ...], suffix: str
+) -> Callable[..., float]:
+    def evaluate(*values: float | Cosmology) -> float:
+        if len(values) != len(names) + takes_model:
+            message = f"{name} takes {len(names) + takes_model} arguments"
+            raise TypeError(message)
+        scalar = ct.c_float if suffix else ct.c_double
+        output = scalar()
+        detail = ErrorDetail()
+        head = [ct.byref(params(values[0], suffix))] if takes_model else []  # type: ignore[arg-type]
+        rest = values[1:] if takes_model else values
+        check(
+            getattr(LIB, "rm_cosmo_" + name + suffix)(
+                *head,
+                *(scalar(value) for value in rest),  # type: ignore[arg-type]
+                ct.byref(output),
+                ct.byref(detail),
+            ),
+            ("params", *names, "out") if takes_model else (*names, "out"),
+            detail,
+        )
+        return output.value
+
+    evaluate.__name__ = name + suffix
+    parameters = (["model"] if takes_model else []) + list(names)
+    vars(evaluate)["__signature__"] = inspect.Signature(
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in parameters]
+    )
+    return _describe(evaluate, name, _EXTRA_UNITS.get(name, "dimensionless"))
+
+
+for _name, _takes_model, _names in EXTRA:
+    for _suffix in ("", "_f32"):
+        globals()[_name + _suffix] = _bind_extra(
+            _name, takes_model=_takes_model, names=_names, suffix=_suffix
+        )
