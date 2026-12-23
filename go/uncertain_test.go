@@ -183,7 +183,6 @@ func TestUncertainJumps(t *testing.T) {
 
 // Scenario: Native Go compatibility. The module has no require line and no go.sum.
 func TestUncertainStandardLibraryOnly(t *testing.T) {
-	var _ Float = float32(0)
 	p, err := Propagate([]Input[float32]{{Name: "x", Measured: Measured[float32]{Value: 1, StdDev: 0.5}}}, nil,
 		Output[float32]{Value: 2, Gradient: []float32{2}})
 	if err != nil || p.Output.StdDev != 1 {
