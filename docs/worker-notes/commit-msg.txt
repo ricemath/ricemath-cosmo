@@ -1,7 +1,0 @@
-COSMO-UNCERTAIN-07-GO-1: native Go measured values and uncertainty propagation
-
-Adds go/uncertain.go (Measured, errors, Uncertain, Field, Propagate with
-correlation, ranges and seam rules), go/uncertain_test.go and
-tests/features/go_uncertainty_core.feature. Standard library only.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
