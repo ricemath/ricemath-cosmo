@@ -166,7 +166,7 @@ sub binding {
         'sint32' );
     return sub {
         my ( $c, @input ) = @_;
-        my $p = $plain ? undef : $params->new( %{$c} );
+        my $p    = $plain ? undef : $params->new( %{$c} );
         my $d    = $detail->new;
         my $out  = $model ? $values->new : 0;
         my $code = $fn->call( ( $plain ? @_ : ( $p, @input ) ), $model ? $out : \$out, $d );
