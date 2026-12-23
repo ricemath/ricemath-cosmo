@@ -5,7 +5,7 @@ package Ricemath_Cosmo
   with SPARK_Mode => On, Pure
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    --  Status kinds: one for each variant of the Rust Error, plus Ok.
    type Status_Kind is (Ok, Invalid_Input, No_Value, No_Convergence);
