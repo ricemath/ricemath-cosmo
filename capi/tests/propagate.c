@@ -264,7 +264,7 @@ static void limits(void)
 {
     rm_cosmo_params p = flat_lambda();
     double v[N_IN] = { 70, 0.3, 0.7, 0, 0, -1, 0, 0.01 };
-    double s[N_IN] = { 0, 0, 0, 0, 0, 0, 0, 0.02 };
+    const double s[N_IN] = { 0, 0, 0, 0, 0, 0, 0, 0.02 };
     double ov;
     double os;
     double g[N_IN];
@@ -286,7 +286,7 @@ static void null_pointers(void)
 {
     rm_cosmo_params p = flat_lambda();
     double v[N_IN];
-    double s[N_IN] = { 0, 0, 0, 0, 0, 0, 0, 0.01 };
+    const double s[N_IN] = { 0, 0, 0, 0, 0, 0, 0, 0.01 };
     double ov = 111;
     double os = 222;
     double g[N_IN];
@@ -358,7 +358,7 @@ static void *worker(void *arg)
     int ok = 1;
     rm_cosmo_params p = flat_lambda();
     double v[N_IN];
-    double s[N_IN] = { 0.1, 0.001, 0, 0, 0, 0, 0, 0.001 };
+    const double s[N_IN] = { 0.1, 0.001, 0, 0, 0, 0, 0, 0.001 };
     double ov0 = 0;
     double os0 = 0;
     double g0[N_IN];
