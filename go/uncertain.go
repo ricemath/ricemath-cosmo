@@ -65,14 +65,12 @@ type Measured[T Float] struct {
 // NewMeasured packs a value and a standard deviation. It returns a *BadStdDevError when the
 // standard deviation is negative, infinite or NaN. The domain of the value is not checked.
 func NewMeasured[T Float](value, stdDev T) (Measured[T], error) {
-	if !isFinite(stdDev) || stdDev < 0 {
-		return Measured[T]{}, &BadStdDevError{}
+	m := Measured[T]{Value: value, StdDev: stdDev}
+	if err := m.Validate(""); err != nil {
+		return Measured[T]{}, err
 	}
-	return Measured[T]{Value: value, StdDev: stdDev}, nil
+	return m, nil
 }
-
-// Exact packs an exact value, with standard deviation zero.
-func Exact[T Float](value T) Measured[T] { return Measured[T]{Value: value} }
 
 // Validate returns a *BadStdDevError naming input when the standard deviation is invalid.
 func (m Measured[T]) Validate(input string) error {
@@ -272,18 +270,12 @@ func checkInputs[T Float](in []Input[T]) (s []float64, warning *Warning, err err
 			return nil, nil, err
 		}
 		s[i] = float64(x.Measured.StdDev)
-	}
-	for _, x := range in {
 		r, v := x.bounds(), float64(x.Measured.Value)
 		if math.IsNaN(v) || math.IsInf(v, 0) || v < r.Lo || v > r.Hi {
 			return nil, nil, &InvalidInputError{Name: x.Name, Reason: "outside its domain"}
 		}
-	}
-	for i, x := range in {
-		r, v := x.bounds(), float64(x.Measured.Value)
-		if s[i] > 0 && (v-2*s[i] < r.Lo || v+2*s[i] > r.Hi) {
+		if warning == nil && s[i] > 0 && (v-2*s[i] < r.Lo || v+2*s[i] > r.Hi) {
 			warning = &Warning{Kind: NearLimit, Input: x.Name}
-			break
 		}
 	}
 	return s, warning, nil

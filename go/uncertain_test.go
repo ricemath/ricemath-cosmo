@@ -56,7 +56,7 @@ func TestUncertainInvalidStdDev(t *testing.T) {
 			t.Fatalf("named std %v: %v", s, err)
 		}
 	}
-	if m, err := NewMeasured(1.0, 0); err != nil || m.StdDev != 0 || Exact(2.0).StdDev != 0 {
+	if m, err := NewMeasured(1.0, 0); err != nil || m.StdDev != 0 {
 		t.Fatal("valid values rejected")
 	}
 }
