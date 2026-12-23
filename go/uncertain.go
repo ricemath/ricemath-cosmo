@@ -168,38 +168,60 @@ const (
 
 func badCorr(reason string) error { return &BadCorrelationError{Reason: reason} }
 
-// cholesky checks a correlation matrix and returns its lower triangle factor. A nil matrix
-// is the identity.
-func cholesky[T Float](r [][]T, n int) ([][]float64, error) {
-	a, l := make([][]float64, n), make([][]float64, n)
+// corrMatrix copies r (nil is the identity) into an n by n matrix and checks its shape.
+func corrMatrix[T Float](r [][]T, n int) ([][]float64, error) {
+	a := make([][]float64, n)
 	for i := range a {
-		a[i], l[i] = make([]float64, n), make([]float64, n)
+		a[i] = make([]float64, n)
 		a[i][i] = 1
 	}
-	if r != nil {
-		if len(r) != n {
-			return nil, badCorr("must have one row per input")
+	if r == nil {
+		return a, nil
+	}
+	if len(r) != n {
+		return nil, badCorr("must have one row per input")
+	}
+	for i, row := range r {
+		if len(row) != n {
+			return nil, badCorr("must be square")
 		}
-		for i, row := range r {
-			if len(row) != n {
-				return nil, badCorr("must be square")
-			}
-			for j, x := range row {
-				a[i][j] = float64(x)
-			}
+		for j, x := range row {
+			a[i][j] = float64(x)
 		}
 	}
+	return a, nil
+}
+
+// checkCorr checks that a is finite, symmetric, with unit diagonal and entries within one.
+func checkCorr(a [][]float64) error {
 	for i := range a {
 		for j, x := range a[i] {
 			switch {
 			case math.IsNaN(x) || math.IsInf(x, 0) || x != a[j][i]:
-				return nil, badCorr("must be finite and symmetric")
+				return badCorr("must be finite and symmetric")
 			case i == j && x != 1:
-				return nil, badCorr("must have diagonal 1")
+				return badCorr("must have diagonal 1")
 			case math.Abs(x) > 1:
-				return nil, badCorr("must be positive semidefinite")
+				return badCorr("must be positive semidefinite")
 			}
 		}
+	}
+	return nil
+}
+
+// cholesky checks a correlation matrix and returns its lower triangle factor. A nil matrix
+// is the identity.
+func cholesky[T Float](r [][]T, n int) ([][]float64, error) {
+	a, err := corrMatrix(r, n)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkCorr(a); err != nil {
+		return nil, err
+	}
+	l := make([][]float64, n)
+	for i := range l {
+		l[i] = make([]float64, n)
 	}
 	const tol = 64 * 0x1p-52
 	for i := 0; i < n; i++ {
@@ -216,10 +238,8 @@ func cholesky[T Float](r [][]T, n int) ([][]float64, error) {
 				l[i][j] = math.Sqrt(math.Max(x, 0))
 			case l[j][j] > 0:
 				l[i][j] = x / l[j][j]
-			default:
-				if math.Abs(x) > tol {
-					return nil, badCorr("must be positive semidefinite")
-				}
+			case math.Abs(x) > tol:
+				return nil, badCorr("must be positive semidefinite")
 			}
 		}
 	}
