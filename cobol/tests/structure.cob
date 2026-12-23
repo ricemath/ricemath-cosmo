@@ -27,7 +27,7 @@ COPY "rmcosmo-types.cpy".
 01 rows-run BINARY-LONG VALUE 0.
 01 rows-bad BINARY-LONG VALUE 0.
 01 which PIC 9.
-01 v COMP-2 OCCURS 8 TIMES.
+01 v COMP-2 OCCURS 9 TIMES.
 01 want COMP-2.
 01 rel COMP-2.
 01 extra COMP-2.
@@ -118,7 +118,7 @@ check-f32.
     END-IF.
 
 load-numbers.
-    PERFORM VARYING j FROM 2 BY 1 UNTIL j > 9
+    PERFORM VARYING j FROM 2 BY 1 UNTIL j > 10
         MOVE fld(j) TO num-text
         PERFORM to-number
         MOVE got TO v(j - 1)
@@ -157,8 +157,8 @@ row-transfer.
 row-power.
     *> function omega_m omega_b h t_cmb ns arg1 arg2 o rel
     PERFORM load-numbers
-    MOVE v(8) TO rel
-    MOVE v(7) TO want
+    MOVE v(9) TO rel
+    MOVE v(8) TO want
     MOVE 0 TO extra
     COMPUTE RM-H0 = v(3) * 100
     MOVE v(1) TO RM-OM0
@@ -166,30 +166,25 @@ row-power.
     MOVE RM-H0 TO RM-F32-H0
     MOVE v(1) TO RM-F32-OM0
     MOVE v(4) TO RM-F32-T-CMB0
-    MOVE v(5) TO f1
-    MOVE v(6) TO f2
-    MOVE v(2) TO f3
-    MOVE v(4) TO f4
-    MOVE v(3) TO f5
     EVALUATE FUNCTION TRIM(fld(1))
         WHEN "power"
             CALL "rm_cosmo_power_spectrum_eh98" USING RM-COSMO-PARAMS BY VALUE
-                v(5) v(6) v(4) amplitude v(2) v(4) BY REFERENCE got RM-COSMO-ERROR-DETAIL
+                v(6) v(7) v(5) amplitude v(2) v(4) BY REFERENCE got RM-COSMO-ERROR-DETAIL
                 RETURNING code-value
         WHEN "sigma8"
             CALL "rm_cosmo_sigma8_from_amplitude" USING RM-COSMO-PARAMS BY VALUE
-                v(4) v(5) v(2) v(4) BY REFERENCE got RM-COSMO-ERROR-DETAIL
+                v(5) v(6) v(2) v(4) BY REFERENCE got RM-COSMO-ERROR-DETAIL
                 RETURNING code-value
         WHEN OTHER
             CALL "rm_cosmo_amplitude_from_sigma8" USING RM-COSMO-PARAMS BY VALUE
-                v(4) v(5) v(2) v(4) BY REFERENCE got RM-COSMO-ERROR-DETAIL
+                v(5) v(6) v(2) v(4) BY REFERENCE got RM-COSMO-ERROR-DETAIL
                 RETURNING code-value
     END-EVALUATE
     PERFORM check-f64
     COMPUTE rel = rel * 100000
-    MOVE v(4) TO f1
-    MOVE v(5) TO f2
-    MOVE v(6) TO f3
+    MOVE v(5) TO f1
+    MOVE v(6) TO f2
+    MOVE v(7) TO f3
     MOVE v(2) TO f4
     MOVE v(4) TO f5
     EVALUATE FUNCTION TRIM(fld(1))
@@ -230,6 +225,7 @@ row-redshift.
             CALL "rm_cosmo_drag_redshift_eh98" USING BY VALUE v(1) v(2)
                 BY REFERENCE got RM-COSMO-ERROR-DETAIL RETURNING code-value
         END-IF
+        DISPLAY got " " want " " rel " code " code-value
         PERFORM check-f64
         MOVE 0.001 TO rel
         IF FUNCTION TRIM(fld(1)) = "recombination_redshift_hs96"
