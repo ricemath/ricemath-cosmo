@@ -102,7 +102,7 @@ The caller supplies the `.wasm` file; the wrapper makes no network requests.
 `Buffer`), or a `WebAssembly.Module`, and instantiates it with no imports. It
 returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
 `exports` is the instance's raw exports; `functionNames` is a frozen array read
-from the module. Each precision object has the same 33 members below.
+from the module. Each precision object has the same 40 members below.
 
 `params` is a model parameter object. `flat` defaults to `true`; `darkEnergy`
 defaults to `"lambda"`, and also accepts `"w"` and `"w0wa"`. Missing numeric
