@@ -108,20 +108,6 @@ pub(crate) fn c_signatures(root: &Path) -> Res<Vec<String>> {
     Ok(out)
 }
 
-/// The function name of a pinned signature line, for messages.
-pub(crate) fn name_of(line: &str) -> &str {
-    let rest = line.split("fn ").nth(1).unwrap_or(line);
-    let rest = rest.split('(').next().unwrap_or(rest);
-    if line.starts_with("capi ") {
-        return line
-            .split('(')
-            .next()
-            .and_then(|s| s.split_whitespace().last())
-            .unwrap_or(line);
-    }
-    rest.split('<').next().unwrap_or(rest)
-}
-
 macro_rules! results_for {
     ($name:ident, $t:ty) => {
         /// Lines `bits <type> <function> <point> <hex or error>`.

@@ -14,13 +14,27 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
+/// The function name of a pinned signature line, for messages.
+fn name_of(line: &str) -> &str {
+    let rest = line.split("fn ").nth(1).unwrap_or(line);
+    let rest = rest.split('(').next().unwrap_or(rest);
+    if line.starts_with("capi ") {
+        return line
+            .split('(')
+            .next()
+            .and_then(|s| s.split_whitespace().last())
+            .unwrap_or(line);
+    }
+    rest.split('<').next().unwrap_or(rest)
+}
+
 fn describe(line: &str) -> String {
     if line.starts_with("bits ") {
         let w: Vec<&str> = line.split(' ').collect();
         let at = |i: usize| w.get(i).copied().unwrap_or("?");
         format!("result of {} ({}) at {}", at(2), at(1), at(3))
     } else {
-        format!("signature of {}", plain_api::name_of(line))
+        format!("signature of {}", name_of(line))
     }
 }
 
