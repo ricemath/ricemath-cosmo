@@ -154,6 +154,10 @@ int32_t rm_cosmo_recombination_redshift_hs96_propagate(const double *value, cons
 int32_t rm_cosmo_recombination_redshift_hs96_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_drag_redshift_eh98_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_drag_redshift_eh98_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
 
 #ifdef __cplusplus
 }

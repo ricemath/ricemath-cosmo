@@ -821,6 +821,9 @@ export_propagate_plain!(rm_cosmo_transfer_eh98_nowiggle_propagate | rm_cosmo_tra
 export_propagate_plain!(rm_cosmo_recombination_redshift_hs96_propagate | rm_cosmo_recombination_redshift_hs96_propagate_f32 => recombination::recombination_redshift_hs96_propagate, 2, ["baryon_h2", "matter_h2"]);
 export_propagate_plain!(rm_cosmo_drag_redshift_eh98_propagate | rm_cosmo_drag_redshift_eh98_propagate_f32 => recombination::drag_redshift_eh98_propagate, 2, ["baryon_h2", "matter_h2"]);
 
+// The Hubble scale exports (`hubble_time`, `hubble_distance`) live in their own file.
+include!("hubble_scale.rs.inc");
+
 /// The kind carried by a return code.
 #[must_use]
 #[unsafe(no_mangle)]
