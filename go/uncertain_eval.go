@@ -85,7 +85,7 @@ func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 }
 
 // modelFrom builds the model of the template's shape from coordinates.
-func modelFrom[T Float](tpl *Cosmology[T], v []T, f64 bool) (Cosmology[T], error) {
+func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 	de := Lambda[T]()
 	switch tpl.darkEnergy.Kind {
 	case DarkEnergyConstantW:
@@ -274,7 +274,7 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 	if err != nil {
 		return none, err
 	}
-	c, err := modelFrom(tpl, values, false)
+	c, err := modelFrom(tpl, values)
 	if err != nil {
 		return none, err
 	}
