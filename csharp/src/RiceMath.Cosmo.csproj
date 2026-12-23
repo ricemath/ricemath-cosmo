@@ -2,6 +2,24 @@
   <PropertyGroup>
     <AssemblyName>RiceMath.Cosmo</AssemblyName>
     <RootNamespace>RiceMath.Cosmo</RootNamespace>
-    <Description>Cosmology distances, ages and densities over the C library ricemath_cosmo_capi.</Description>
+    <Description>Cosmology distances, ages and densities over the C library ricemath_cosmo_capi. The package holds the C library for each platform.</Description>
+    <PackageId>RiceMath.Cosmo</PackageId>
+    <Version>0.1.2</Version>
+    <Authors>RiceMath</Authors>
+    <Copyright>RiceMath</Copyright>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-cosmo</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>cosmology;astronomy;distance;redshift;native</PackageTags>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+    <!-- Folder with one sub folder per runtime id; each holds a folder native that holds the C library file of that platform. -->
+    <CosmoNativeRoot Condition="'$(CosmoNativeRoot)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</CosmoNativeRoot>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(CosmoNativeRoot)/*/native/*" Pack="true" PackagePath="runtimes" />
+  </ItemGroup>
 </Project>
