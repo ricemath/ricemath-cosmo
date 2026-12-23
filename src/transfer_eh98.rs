@@ -56,6 +56,9 @@ fn t0_tilde<T: Float>(q: T, alpha: T, beta: T) -> T {
     l / (l + cc * q * q)
 }
 
+/// Tells you how early pressure and gravity changed the strength of matter clumping across
+/// scales, including baryon oscillations.
+///
 /// The transfer function with baryonic acoustic oscillations (equations 2 to 24).
 ///
 /// Units: `k` in h/Mpc, `omega_m` and `omega_b` dimensionless, `h` dimensionless, `t_cmb` in K;
@@ -72,6 +75,16 @@ fn t0_tilde<T: Float>(q: T, alpha: T, beta: T) -> T {
 /// Use for the transfer function with baryon wiggles; use [`transfer_eh98_nowiggle`] for the
 /// smooth form. `k` is in h/Mpc, not 1/Mpc; `omega_m` and `omega_b` are density fractions,
 /// not `omega h^2`. The result goes to 1 for small `k`.
+///
+/// # How it fits
+///
+/// It is the shape factor inside
+/// [`power_spectrum_eh98`](crate::power_spectrum::power_spectrum_eh98).
+/// [`transfer_eh98_nowiggle`] gives the smooth
+/// form.
+///
+/// Read more: [baryon acoustic
+/// oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations).
 ///
 /// # See also
 ///
@@ -150,6 +163,9 @@ pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> 
     value(fb * t_b + fc * t_c)
 }
 
+/// Tells you the smooth change in matter clumping across scales, with the baryon oscillations
+/// removed.
+///
 /// The transfer function without baryonic oscillations (equations 26 and 28 to 31).
 ///
 /// Units as for [`transfer_eh98`]; `omega_b` may be 0, which gives the zero-baryon form of
@@ -166,6 +182,14 @@ pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> 
 /// Use for a smooth transfer function without baryon wiggles; use [`transfer_eh98`] to keep
 /// them. `k` is in h/Mpc, not 1/Mpc; `omega_b = 0` is allowed. The result goes to 1 for
 /// small `k`.
+///
+/// # How it fits
+///
+/// Compare it with [`transfer_eh98`], which keeps the
+/// wiggles.
+///
+/// Read more: [Baryon acoustic
+/// oscillations](https://en.wikipedia.org/wiki/Baryon_acoustic_oscillations).
 ///
 /// # See also
 ///

@@ -129,6 +129,9 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
     })
 }
 
+/// Tells you the redshift of an object, when you know its comoving distance. Use it to turn a map
+/// position into a redshift.
+///
 /// The dimensionless redshift `z` with `D_C(z) = value`, where `value` is in Mpc.
 ///
 /// `value` must be finite and nonnegative; zero gives exactly zero. The search ends
@@ -159,6 +162,14 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`comoving_distance`](crate::comoving_distance). For a luminosity
+/// distance, use [`redshift_at_luminosity_distance`].
+///
+/// Read more: [bisection](https://en.wikipedia.org/wiki/Bisection_method), [Illinois
+/// method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm).
+///
 /// # See also
 /// - [`comoving_distance`](crate::comoving_distance): the forward function.
 /// - [`redshift_at_luminosity_distance`]: the input is a luminosity distance.
@@ -169,6 +180,9 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
     solve_rising(|z| crate::distance::comoving_distance(c, z), value)
 }
 
+/// Tells you the redshift of an object, when you know its luminosity distance. Use it when you
+/// measure how bright a standard candle is.
+///
 /// The dimensionless redshift `z` with `D_L(z) = value`, where `value` is in Mpc.
 ///
 /// `value` must be finite and nonnegative; zero gives exactly zero. The luminosity
@@ -201,6 +215,15 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It is the reverse of [`luminosity_distance`](crate::luminosity_distance).
+/// [`redshift_at_distance_modulus`] does the same from
+/// magnitudes.
+///
+/// Read more: [bisection](https://en.wikipedia.org/wiki/Bisection_method), [Illinois
+/// method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm).
+///
 /// # See also
 /// - [`luminosity_distance`](crate::luminosity_distance): the forward function.
 /// - [`redshift_at_distance_modulus`]: the same inversion from magnitudes.
@@ -210,6 +233,9 @@ pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> 
     solve_rising(|z| crate::distance::luminosity_distance(c, z), value)
 }
 
+/// Tells you the redshift of an object, when you know its distance modulus. Use it for supernova
+/// magnitudes.
+///
 /// The dimensionless redshift with `5 log10(D_L / Mpc) + 25 = value`.
 ///
 /// `value` is a distance modulus in magnitudes and must be finite; negative values
@@ -241,6 +267,15 @@ pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> 
 /// assert!((z - 1.0).abs() <= 256.0 * f64::EPSILON * 2.0);
 /// # Ok::<(), ricemath_cosmo::Error>(())
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`distance_modulus`](crate::distance_modulus). Use
+/// [`redshift_at_luminosity_distance`] when you have Mpc
+/// and not magnitudes.
+///
+/// Read more: [bisection](https://en.wikipedia.org/wiki/Bisection_method), [Illinois
+/// method](https://en.wikipedia.org/wiki/Regula_falsi#The_Illinois_algorithm).
 ///
 /// # See also
 /// - [`distance_modulus`](crate::distance_modulus): the forward function.

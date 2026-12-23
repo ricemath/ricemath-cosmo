@@ -69,6 +69,9 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
     Ok(x * curvature_factor(c.ok0() * x * x)?)
 }
 
+/// Tells you how far away an object is today, along the line of sight, when you know its
+/// redshift. Use it for maps of galaxies.
+///
 /// The comoving distance on the line of sight, `D_C(z)`, in Mpc.
 ///
 /// # Usage
@@ -105,6 +108,16 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// assert!((d - 2997.92458).abs() < 1e-3);
 /// ```
 ///
+/// # How it fits
+///
+/// It uses [`inv_e_function`](crate::inv_e_function).
+/// [`transverse_comoving_distance`](crate::transverse_comoving_distance) adds the bend of space,
+/// and the two functions give the same value in a flat model.
+/// [`redshift_at_comoving_distance`](crate::redshift_at_comoving_distance) goes the other way.
+///
+/// Read more: [comoving distance](https://en.wikipedia.org/wiki/Comoving_and_proper_distances),
+/// [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature).
+///
 /// # See also
 ///
 /// [`crate::transverse_comoving_distance`] includes curvature;
@@ -115,6 +128,9 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.hubble_distance_mpc() * chi(c, z)?)
 }
 
+/// Tells you the distance that links how bright an object looks to how bright it really is. Use
+/// it for supernovae and other standard candles.
+///
 /// The luminosity distance, `D_L(z) = (1 + z) D_M(z)`, in Mpc.
 ///
 /// # Usage
@@ -153,6 +169,15 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((dl - 4.0 * da).abs() < 1e-3 * dl);
 /// ```
 ///
+/// # How it fits
+///
+/// It starts from [`transverse_comoving_distance`](crate::transverse_comoving_distance).
+/// [`distance_modulus`](crate::distance_modulus) gives the same distance in magnitudes, and
+/// [`redshift_at_luminosity_distance`](crate::redshift_at_luminosity_distance) goes back to the
+/// redshift.
+///
+/// Read more: [luminosity distance](https://en.wikipedia.org/wiki/Luminosity_distance).
+///
 /// # See also
 ///
 /// [`angular_diameter_distance`] relates size to angle;
@@ -163,6 +188,9 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? * (T::ONE + z))
 }
 
+/// Tells you the distance that links the size of an object to the angle it covers in the sky. Use
+/// it to find the real size of a galaxy or a cluster.
+///
 /// The angular diameter distance, `D_A(z) = D_M(z) / (1 + z)`, in Mpc.
 ///
 /// # Usage
@@ -198,6 +226,15 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// let da = angular_diameter_distance(&c, 3.0).unwrap();
 /// assert!((da - 2997.92458 / 4.0).abs() < 8.0 * f32::EPSILON * da);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`proper_kpc_per_arcmin`](crate::proper_kpc_per_arcmin) to get kpc for each arcminute. Use
+/// [`angular_diameter_distance_between`](crate::angular_diameter_distance_between) when the
+/// observer is not at redshift 0.
+///
+/// Read more: [angular diameter
+/// distance](https://en.wikipedia.org/wiki/Angular_diameter_distance).
 ///
 /// # See also
 ///

@@ -74,6 +74,9 @@ impl<T: Float> Radiation<T> {
         n_eff: T::ZERO,
     };
 
+    /// Packs the light and neutrino settings of a model. Use it as the last input of
+    /// `Cosmology::flat` or `Cosmology::new`.
+    ///
     /// Photons of temperature `t_cmb0` (K) and `n_eff` massless neutrino species.
     ///
     /// # Usage
@@ -92,6 +95,17 @@ impl<T: Float> Radiation<T> {
     /// let r = Radiation::new(2.725_f32, 3.046);
     /// assert_eq!((r.t_cmb0, r.n_eff), (2.725, 3.046));
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Pass the result to [`Cosmology::flat`](crate::Cosmology::flat) or
+    /// [`Cosmology::new`](crate::Cosmology::new). The model then gives the shares
+    /// [`omega_photon`](crate::omega_photon) and [`omega_neutrino`](crate::omega_neutrino).
+    ///
+    /// Read more: [cosmic microwave
+    /// background](https://en.wikipedia.org/wiki/Cosmic_microwave_background),
+    /// [neutrinos](https://en.wikipedia.org/wiki/Neutrino), [black-body
+    /// radiation](https://en.wikipedia.org/wiki/Black-body_radiation).
     ///
     /// # See also
     /// - [`Cosmology::flat`]: takes this value and checks it.
@@ -167,6 +181,9 @@ fn checked_radiation<T: Float>(
 }
 
 impl<T: Float> Cosmology<T> {
+    /// Makes a model of a flat universe. Use it first, before any other function. You give the
+    /// expansion rate and the matter share, and it works out the dark energy share.
+    ///
     /// A flat model: the curvature is 0 and the dark energy density is derived,
     /// `ode0 = 1 - om0 - ogamma0 - onu0`.
     ///
@@ -199,6 +216,15 @@ impl<T: Float> Cosmology<T> {
     /// # Ok::<(), ricemath_cosmo::Error>(())
     /// ```
     ///
+    /// # How it fits
+    ///
+    /// Make the radiation with [`Radiation::new`](crate::Radiation::new) first. Use
+    /// [`Cosmology::new`](crate::Cosmology::new) when the universe is open or closed. Then pass
+    /// the model to a distance, time or density function, for example
+    /// [`comoving_distance`](crate::comoving_distance).
+    ///
+    /// Read more: [dark energy](https://en.wikipedia.org/wiki/Dark_energy).
+    ///
     /// # See also
     /// - [`Cosmology::new`]: `ode0` is given and the curvature is derived.
     /// - [`Radiation::new`]: the radiation argument.
@@ -230,6 +256,9 @@ impl<T: Float> Cosmology<T> {
         })
     }
 
+    /// Makes a model of an open, closed or flat universe. Use it when you want to give the dark
+    /// energy share yourself.
+    ///
     /// A model with a given dark energy density parameter `ode0`: the curvature is derived,
     /// `ok0 = 1 - om0 - ode0 - ogamma0 - onu0` (above 0: open; below 0: closed).
     ///
@@ -257,6 +286,14 @@ impl<T: Float> Cosmology<T> {
     /// assert_eq!(c.ok0(), 0.25); // open
     /// # Ok::<(), ricemath_cosmo::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// It takes the same radiation as [`Cosmology::flat`](crate::Cosmology::flat). Its models
+    /// change [`transverse_comoving_distance`](crate::transverse_comoving_distance) and the
+    /// distances built on it.
+    ///
+    /// Read more: [Shape of the universe](https://en.wikipedia.org/wiki/Shape_of_the_universe).
     ///
     /// # See also
     /// - [`Cosmology::flat`]: `ode0` is derived and the curvature is 0.

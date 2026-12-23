@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" font-family="sans-serif" font-size="14">
+<title>Three distances to one object at redshift 1</title>
+<desc>Three horizontal bars drawn to scale for a flat model with H0 = 70 km/s/Mpc, matter share 0.3 and no radiation, at redshift 1. The angular diameter distance is 1652 Mpc. The comoving distance is 3304 Mpc and is two times longer. The luminosity distance is 6608 Mpc and is four times the angular diameter distance. The factor between the bars is one plus z, which is 2.</desc>
+<g fill="currentColor">
+<text x="20" y="34">One galaxy at redshift z = 1: three ways to say "how far"</text>
+<text x="20" y="84" font-size="14">Angular diameter distance</text>
+<text x="20" y="154">Comoving distance</text>
+<text x="20" y="224">Luminosity distance</text>
+</g>
+<g stroke-width="0">
+<rect x="20" y="94" width="130" height="26" fill="#2a9d5c"/>
+<rect x="20" y="164" width="260" height="26" fill="#2f7fd0"/>
+<rect x="20" y="234" width="520" height="26" fill="#d9822b"/>
+</g>
+<g fill="currentColor" font-size="14">
+<text x="158" y="113">1652 Mpc = D_M / (1 + z)</text>
+<text x="288" y="183">3304 Mpc = D_M</text>
+<text x="548" y="253">6608 Mpc</text>
+<text x="20" y="284" font-size="12">D_L = (1 + z) x D_M = 6608 Mpc. Bars drawn to scale. Values from the library functions.</text>
+</g>
+</svg>

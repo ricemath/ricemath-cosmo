@@ -68,6 +68,9 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky.
+/// Use it to count how many galaxies a survey can hold.
+///
 /// The whole-sky comoving volume to `z`, in Mpc^3.
 ///
 /// `V = (4 PI / 3) D_C^3 g(4 ok0 chi^2)`, with `chi = D_C / D_H` and the
@@ -140,6 +143,13 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// [`differential_comoving_volume`] gives the volume of a
+/// thin shell. [`comoving_distance`](crate::comoving_distance) is the radius of the flat sphere.
+///
+/// Read more: [comoving volume](https://en.wikipedia.org/wiki/Comoving_and_proper_distances).
+///
 /// # See also
 ///
 /// - [`differential_comoving_volume`]: the shell volume per redshift and steradian.
@@ -152,6 +162,9 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(T::from_f64(4.0) * T::PI / T::from_f64(3.0) * d * d * d * g)
 }
 
+/// Tells you how much space lies between two redshifts, over the whole sky, in Mpc^3. Use it for
+/// one slice of a survey.
+///
 /// The whole-sky comoving volume between ordered redshifts, in Mpc^3.
 ///
 /// # Usage
@@ -222,6 +235,15 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It is the difference of two [`comoving_volume`] values, computed in
+/// one step. [`differential_comoving_volume`] gives the
+/// volume of a thin slice.
+///
+/// Read more: [Comoving and proper
+/// distances](https://en.wikipedia.org/wiki/Comoving_and_proper_distances).
+///
 /// # See also
 ///
 /// [`comoving_volume`] gives the enclosed volume; [`differential_comoving_volume`]
@@ -267,6 +289,9 @@ fn shell_curvature_factor<T: Float>(u: T) -> T {
     }
 }
 
+/// Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to
+/// predict how many objects a survey sees at each redshift.
+///
 /// The differential comoving volume `D_H D_M^2 / E(z)`, in Mpc^3 per unit
 /// redshift and per steradian, where `D_M` is the transverse comoving distance.
 ///
@@ -337,6 +362,15 @@ fn shell_curvature_factor<T: Float>(u: T) -> T {
 /// let double: f64 = differential_comoving_volume(&c64, 1.0_f64).unwrap();
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
+///
+/// # How it fits
+///
+/// [`comoving_volume`] holds the total up to `z`. The pieces are
+/// [`hubble_distance`](crate::hubble_distance),
+/// [`transverse_comoving_distance`](crate::transverse_comoving_distance) and
+/// [`inv_e_function`](crate::inv_e_function).
+///
+/// Read more: [steradian](https://en.wikipedia.org/wiki/Steradian).
 ///
 /// # See also
 ///

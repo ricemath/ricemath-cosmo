@@ -37,6 +37,9 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
     c.h0() / T::from_f64(100.0)
 }
 
+/// Tells you how strongly matter clumps at a given size scale and redshift. Use it to compare a
+/// model with galaxy surveys.
+///
 /// The linear matter power spectrum at wave number `k` and redshift `z`.
 ///
 /// Units: `k` in h/Mpc, result in (Mpc/h)^3 when `amplitude` is in `(Mpc/h)^(3 + n_s)`.
@@ -62,6 +65,14 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 /// let p1 = power_spectrum_eh98(&c, 0.1, 1.0, 0.96, 1.0, 0.05, 2.725).unwrap();
 /// assert!(p0 > p1 && p1 > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// To set the amplitude from a measured value of sigma8, use
+/// [`amplitude_from_sigma8`]. To check an
+/// amplitude, use [`sigma8_from_amplitude`].
+///
+/// Read more: [matter power spectrum](https://en.wikipedia.org/wiki/Matter_power_spectrum).
 ///
 /// # See also
 ///
@@ -144,6 +155,9 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
     ))
 }
 
+/// Tells you how lumpy matter is inside spheres of 8 Mpc/h, for a given amplitude. Use it to
+/// check the amplitude against the usual sigma8 number.
+///
 /// `sigma8` for a power spectrum with the given `amplitude` (see the module description).
 ///
 /// Units: `amplitude` in `(Mpc/h)^(3 + n_s)`; the result is dimensionless.
@@ -154,6 +168,13 @@ fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Re
 /// Use to check the normalisation of a spectrum; use [`amplitude_from_sigma8`] to go the
 /// other way. `c` is a checked cosmology; the result is dimensionless and refers to
 /// `z = 0`. Do not pass an amplitude in other units than `(Mpc/h)^(3 + n_s)`.
+///
+/// # How it fits
+///
+/// It integrates [`power_spectrum_eh98`].
+/// [`amplitude_from_sigma8`] is its inverse.
+///
+/// Read more: [Matter power spectrum](https://en.wikipedia.org/wiki/Matter_power_spectrum).
 ///
 /// # See also
 ///
@@ -185,6 +206,9 @@ pub fn sigma8_from_amplitude<T: Float>(
     value((amplitude * v).sqrt())
 }
 
+/// Tells you which amplitude gives a chosen sigma8. Use it to fix the size of the power spectrum
+/// from a measured sigma8.
+///
 /// The `amplitude` for which `sigma8` has the given value (inverse of
 /// [`sigma8_from_amplitude`]).
 ///
@@ -196,6 +220,13 @@ pub fn sigma8_from_amplitude<T: Float>(
 /// Use to fix the amplitude from a measured `sigma8`, then pass it to
 /// [`power_spectrum_eh98`]. `c` is a checked cosmology; `sigma8` is dimensionless and
 /// above 0. The result is in `(Mpc/h)^(3 + n_s)`, not a dimensionless number.
+///
+/// # How it fits
+///
+/// It is the inverse of [`sigma8_from_amplitude`].
+/// Give the result to [`power_spectrum_eh98`].
+///
+/// Read more: [Matter power spectrum](https://en.wikipedia.org/wiki/Matter_power_spectrum).
 ///
 /// # See also
 ///

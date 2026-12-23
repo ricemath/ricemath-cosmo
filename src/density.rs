@@ -37,6 +37,9 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
     }
 }
 
+/// Tells you what share of the total density is matter at a redshift. Use it to see when matter
+/// ruled the universe.
+///
 /// Matter density parameter `Om(z) = om0 * a / P(a)`, with `a = 1 / (1 + z)`.
 ///
 /// # Usage
@@ -81,6 +84,15 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// Compare it with [`omega_dark_energy`],
+/// [`omega_photon`] and [`omega_neutrino`]. Use
+/// [`critical_density`] to turn a share into kg/m^3.
+///
+/// Read more: [density parameter](https://en.wikipedia.org/wiki/Density_parameter), [critical
+/// density](https://en.wikipedia.org/wiki/Friedmann_equations).
+///
 /// # See also
 ///
 /// [`critical_density`] gives kg/m^3; [`omega_dark_energy`] gives the dark energy fraction.
@@ -89,6 +101,9 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.om0() * a / p)
 }
 
+/// Tells you what share of the total density is dark energy at a redshift. Use it to see when
+/// dark energy began to matter.
+///
 /// Dark energy density parameter `Ode(z) = ode0 * d(a) / P(a)`, or 0 when `ode0` is 0.
 ///
 /// # Usage
@@ -134,6 +149,14 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`dark_energy_density_scale`] for the change of the
+/// density itself and [`dark_energy_w`] for the pressure ratio. See
+/// [`omega_matter`] for the matter share.
+///
+/// Read more: [dark energy](https://en.wikipedia.org/wiki/Dark_energy).
+///
 /// # See also
 ///
 /// [`dark_energy_density_scale`] gives evolution relative to today;
@@ -147,6 +170,9 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you what share of the total density is light from the cosmic microwave background at a
+/// redshift. Use it for the early universe.
+///
 /// Photon density parameter `Ogamma(z) = ogamma0 / P(a)`.
 ///
 /// # Usage
@@ -192,6 +218,14 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// See [`omega_neutrino`] for the neutrino share. The two shares together
+/// make the radiation of the model, which you set with [`Radiation::new`](crate::Radiation::new).
+///
+/// Read more: [cosmic microwave
+/// background](https://en.wikipedia.org/wiki/Cosmic_microwave_background).
+///
 /// # See also
 ///
 /// [`omega_neutrino`] gives the massless-neutrino fraction;
@@ -201,6 +235,9 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.ogamma0() / p)
 }
 
+/// Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light
+/// particles. Use it for the early universe.
+///
 /// Neutrino density parameter `Onu(z) = onu0 / P(a)` (massless neutrinos).
 ///
 /// # Usage
@@ -246,6 +283,13 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// See [`omega_photon`] for the light share, and
+/// [`critical_density`] to turn a share into kg/m^3.
+///
+/// Read more: [neutrinos](https://en.wikipedia.org/wiki/Neutrino).
+///
 /// # See also
 ///
 /// [`omega_photon`] gives the photon fraction;
@@ -255,6 +299,9 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.onu0() / p)
 }
 
+/// Tells you what share of the total density comes from the bend of space at a redshift. It is 0
+/// for a flat universe.
+///
 /// Curvature density parameter `Ok(z) = ok0 * a * a / P(a)`.
 ///
 /// # Usage
@@ -300,6 +347,14 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// Space bends the distances: see
+/// [`transverse_comoving_distance`](crate::transverse_comoving_distance). Use
+/// [`Cosmology::new`](crate::Cosmology::new) to make a model with a curvature.
+///
+/// Read more: [curvature](https://en.wikipedia.org/wiki/Shape_of_the_universe).
+///
 /// # See also
 ///
 /// [`omega_matter`] gives the matter fraction;
@@ -309,6 +364,9 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.ok0() * a * a / p)
 }
 
+/// Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift.
+/// Use it to turn density fractions into real densities.
+///
 /// Critical density at redshift `z`, in kg/m^3: `(K * h0 * E) * (h0 * E)`.
 ///
 /// # Usage
@@ -358,6 +416,13 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It builds on [`hubble_parameter`](crate::hubble_parameter). Use it with
+/// [`omega_matter`] and the other share functions.
+///
+/// Read more: [critical density](https://en.wikipedia.org/wiki/Friedmann_equations).
+///
 /// # See also
 ///
 /// [`omega_matter`] gives a density fraction; [`crate::hubble_parameter`] gives `H(z)`.
@@ -367,6 +432,9 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value((T::from_f64(CRITICAL_DENSITY_KG_M3_PER_H2) * c.h0() * e) * (c.h0() * e))
 }
 
+/// Tells you how much the dark energy density changed since today, at a redshift. Use it to
+/// compare dark energy models.
+///
 /// Dark energy density at `z` divided by its value today (dimensionless).
 ///
 /// # Usage
@@ -411,6 +479,13 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// See [`dark_energy_w`] for the rule that gives this change, and
+/// [`omega_dark_energy`] for the share of the total.
+///
+/// Read more: [Dark energy](https://en.wikipedia.org/wiki/Dark_energy).
+///
 /// # See also
 ///
 /// [`omega_dark_energy`] gives the critical-density fraction;
@@ -428,6 +503,9 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
     })
 }
 
+/// Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to
+/// see how a dark energy model changes with time.
+///
 /// Equation of state `w(z) = pressure / (density c^2)` of the dark energy.
 ///
 /// # Usage
@@ -470,6 +548,13 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
 ///
+/// # How it fits
+///
+/// It tells you the rule behind [`dark_energy_density_scale`].
+/// You choose the rule when you make the model with [`Cosmology::flat`](crate::Cosmology::flat).
+///
+/// Read more: [equation of state](https://en.wikipedia.org/wiki/Equation_of_state_(cosmology)).
+///
 /// # See also
 ///
 /// [`dark_energy_density_scale`] gives density evolution;
@@ -504,6 +589,9 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
     }
     scaled(c, z)
 }
+/// Tells you how much matter has clumped since redshift `z`, compared with today. Use it to scale
+/// a clumping amount from today back to `z`.
+///
 /// Linear growing mode `D(z) / D(0)` for matter, curvature and Lambda.
 /// # Usage
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
@@ -540,6 +628,14 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// let double: f64 = growth_factor(&c64, 1.0_f64).unwrap();
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
+/// # How it fits
+///
+/// It is the factor `D` inside
+/// [`power_spectrum_eh98`](crate::power_spectrum::power_spectrum_eh98).
+/// [`growth_rate`] gives how fast it changes.
+///
+/// Read more: [Structure formation](https://en.wikipedia.org/wiki/Structure_formation).
+///
 /// # See also
 /// [`growth_rate`] gives the logarithmic derivative; `spec/growth.yaml` defines validation.
 pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
@@ -550,6 +646,9 @@ pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     }
     value((p.sqrt() * growth_integral(c, a)? / (a * a)) / (c.scaled_e2(T::ONE).sqrt() * i0))
 }
+/// Tells you how fast matter clumps at redshift `z`, as the logarithmic rate `d ln D / d ln a`.
+/// Use it to compare the speed of growth between models.
+///
 /// Logarithmic growth rate `f = d ln D / d ln a`.
 /// # Usage
 /// Pass a radiation-free Lambda model with positive matter and a nonnegative redshift.
@@ -586,6 +685,13 @@ pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let double: f64 = growth_rate(&c64, 1.0_f64).unwrap();
 /// assert!((f64::from(single) - double).abs() <= 1e-4 * double.abs());
 /// ```
+/// # How it fits
+///
+/// It comes from the same integral as [`growth_factor`], which
+/// gives the growth itself.
+///
+/// Read more: [Structure formation](https://en.wikipedia.org/wiki/Structure_formation).
+///
 /// # See also
 /// [`growth_factor`] gives the mode normalized to its present value.
 pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {

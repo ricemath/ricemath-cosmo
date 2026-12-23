@@ -31,6 +31,9 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
     }
 }
 
+/// Tells you how fast the universe expands at a redshift, compared with now. Use it when you need
+/// the expansion rate as a plain ratio.
+///
 /// The dimensionless Hubble function `E(z) = H(z) / H0`.
 ///
 /// # Usage
@@ -64,6 +67,14 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// assert_eq!(e_function(&c, 1.0), Ok(2.75_f32.sqrt()));
 /// ```
 ///
+/// # How it fits
+///
+/// Call [`inv_e_function`] for the reciprocal and
+/// [`hubble_parameter`] for the rate in km/s/Mpc. The distance and time
+/// functions call this function inside their integrals.
+///
+/// Read more: [Friedmann equations](https://en.wikipedia.org/wiki/Friedmann_equations).
+///
 /// # See also
 ///
 /// [`inv_e_function`] gives the reciprocal; [`hubble_parameter`] gives km/s/Mpc;
@@ -73,6 +84,9 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(y * y * p.sqrt())
 }
 
+/// Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own
+/// distance or time integral.
+///
 /// The inverse of the dimensionless Hubble function, `1 / E(z)`.
 ///
 /// # Usage
@@ -104,6 +118,13 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// assert_eq!(inv_e_function(&c, 3.0), Ok(0.125));
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`e_function`] when you need `E(z)` itself. Use this function when you
+/// write your own integral for a distance or a time.
+///
+/// Read more: [comoving distance](https://en.wikipedia.org/wiki/Comoving_and_proper_distances).
+///
 /// # See also
 ///
 /// [`e_function`] gives expansion; [`hubble_parameter`] gives km/s/Mpc;
@@ -113,6 +134,9 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(T::ONE / (y * y * p.sqrt()))
 }
 
+/// Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when
+/// you need the real expansion rate, not a ratio.
+///
 /// The Hubble parameter `H(z) = H0 E(z)`, in km/s/Mpc.
 ///
 /// # Usage
@@ -142,6 +166,14 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let c = Cosmology::flat(70.0_f32, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
 /// assert_eq!(hubble_parameter(&c, 3.0), Ok(560.0));
 /// ```
+///
+/// # How it fits
+///
+/// It multiplies the Hubble constant by [`e_function`]. Use
+/// [`critical_density`](crate::critical_density) to turn it into a density, and
+/// [`hubble_time`](crate::hubble_time) for the matching time scale.
+///
+/// Read more: [Hubble parameter](https://en.wikipedia.org/wiki/Hubble%27s_law).
 ///
 /// # See also
 ///

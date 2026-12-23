@@ -39,6 +39,8 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
+/// Tells you which code path the batch functions use now: the plain scalar loop or a SIMD kernel.
+///
 /// The lane kernel currently in use.
 ///
 /// # Usage
@@ -53,6 +55,11 @@ impl core::error::Error for BatchError {}
 /// use ricemath_cosmo::batch::batch_kernel;
 /// assert!(!batch_kernel().is_empty());
 /// ```
+///
+/// # How it fits
+///
+/// It names the kernel behind [`e_function_batch`] and
+/// [`hubble_parameter_batch`].
 ///
 /// # See also
 ///
@@ -69,6 +76,9 @@ pub fn batch_kernel() -> &'static str {
     }
 }
 
+/// Computes the expansion ratio for a whole slice of redshifts in one call. Use it when you have
+/// many redshifts.
+///
 /// Compute [`crate::e_function`] for each redshift, preserving its exact bits and errors.
 ///
 /// # Usage
@@ -101,6 +111,13 @@ pub fn batch_kernel() -> &'static str {
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It gives the same bits as [`e_function`](crate::e_function) for each redshift.
+/// [`inv_e_function_batch`] gives the reciprocals.
+///
+/// Read more: [Friedmann equations](https://en.wikipedia.org/wiki/Friedmann_equations).
+///
 /// # See also
 ///
 /// [`crate::e_function`] handles one redshift; [`inv_e_function_batch`] gives reciprocals;
@@ -113,6 +130,9 @@ pub fn e_function_batch<T: Float>(
     run(c, z, out, T::k_e_value)
 }
 
+/// Computes the inverse expansion ratio for a whole slice of redshifts in one call. Use it when
+/// you have many redshifts.
+///
 /// Compute [`crate::inv_e_function`] for each redshift with the same bits and errors.
 ///
 /// # Usage
@@ -141,6 +161,13 @@ pub fn e_function_batch<T: Float>(
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
+/// # How it fits
+///
+/// It gives the same bits as [`inv_e_function`](crate::inv_e_function) for each redshift.
+/// [`e_function_batch`] gives the ratio itself.
+///
+/// Read more: [Friedmann equations](https://en.wikipedia.org/wiki/Friedmann_equations).
+///
 /// # See also
 ///
 /// [`crate::inv_e_function`] handles one redshift; [`e_function_batch`] gives expansion;
@@ -153,6 +180,9 @@ pub fn inv_e_function_batch<T: Float>(
     run(c, z, out, T::k_inv_e_value)
 }
 
+/// Computes the Hubble parameter in km/s/Mpc for a whole slice of redshifts in one call. Use it
+/// when you have many redshifts.
+///
 /// Compute [`crate::hubble_parameter`] in km/s/Mpc for each redshift, with identical bits
 /// and errors. Empty slices succeed.
 ///
@@ -182,6 +212,13 @@ pub fn inv_e_function_batch<T: Float>(
 /// assert_eq!(out, [Ok(560.0)]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # How it fits
+///
+/// It gives the same bits as [`hubble_parameter`](crate::hubble_parameter) for each redshift.
+/// [`e_function_batch`] gives the plain ratio.
+///
+/// Read more: [Hubble's law](https://en.wikipedia.org/wiki/Hubble%27s_law).
 ///
 /// # See also
 ///
