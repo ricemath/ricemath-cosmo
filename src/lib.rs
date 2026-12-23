@@ -74,6 +74,11 @@ pub use error::Error;
 pub use float::Float;
 pub use model::{Cosmology, DarkEnergy, Radiation};
 
+pub use uncertain::{
+    Field, Measured, MeasuredCosmology, Propagated, Unavailable, Uncertain, UncertainError,
+    Warning, WarningKind,
+};
+
 // Root-level re-exports of the functions.
 pub use density::{
     critical_density, dark_energy_density_scale, dark_energy_w, omega_curvature, omega_dark_energy,
@@ -117,11 +122,6 @@ pub use distance::{
 };
 
 pub use hubble::{e_function_propagate, e_function_u};
-
-pub use uncertain::{
-    Field, Measured, MeasuredCosmology, Propagated, Unavailable, Uncertain, UncertainError,
-    Warning, WarningKind,
-};
 
 #[cfg(test)]
 mod tests {
