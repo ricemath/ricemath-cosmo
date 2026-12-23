@@ -1,6 +1,7 @@
 """Cosmology functions, delegated to the native ABI."""
 
 import ctypes as ct
+import inspect
 from collections.abc import Callable
 
 from ._errors import check
@@ -106,6 +107,10 @@ def _bind_extra(name: str, takes_model: bool, names: tuple[str, ...], suffix: st
         return output.value
 
     evaluate.__name__ = name + suffix
+    parameters = (["model"] if takes_model else []) + list(names)
+    evaluate.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in parameters]
+    )
     unit = _EXTRA_UNITS.get(name, "dimensionless")
     evaluate.__doc__ = "Return " + name + " in " + unit + "."
     return evaluate
