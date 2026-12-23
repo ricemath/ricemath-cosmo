@@ -61,6 +61,13 @@ static void set_params(rm_cosmo_params *p, int flat, const char *de, const doubl
                    : strcmp(de, "constant") == 0 ? RM_COSMO_DE_CONSTANT_W : RM_COSMO_DE_W0WA;
 }
 
+/* The next tab-separated field, or an empty text at the end of the line. */
+static const char *field(void)
+{
+    const char *t = strtok(NULL, "\t\n");
+    return t ? t : "";
+}
+
 static void replay(const char *path)
 {
     static char line[8192];
@@ -74,10 +81,10 @@ static void replay(const char *path)
         char *tok;
         if (line[0] == '#') continue;
         tok = strtok(line, "\t\n");
-        flat = atoi(tok);
-        strcpy(de, strtok(NULL, "\t\n"));
-        strcpy(fn, strtok(NULL, "\t\n"));
-        for (i = 0; i < 25; i++) x[i] = strtod(strtok(NULL, "\t\n"), NULL);
+        flat = tok ? atoi(tok) : 0;
+        snprintf(de, sizeof de, "%s", field());
+        snprintf(fn, sizeof fn, "%s", field());
+        for (i = 0; i < 25; i++) x[i] = strtod(field(), NULL);
         {
             const double *v = x, *s = x + 8, *g = x + 16;
             double ov = -1, os = -1, og[8], gmax = 0, plain = -2;
