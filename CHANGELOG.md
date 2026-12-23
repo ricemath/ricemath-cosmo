@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Excel XLL: add the model-free EH98 transfer functions and the recombination and drag redshifts (they take plain numbers, no model range).
+
 - Excel XLL: expose linear matter power and sigma8/amplitude conversions, with reference replay and argument help.
 
 - MATLAB/Octave: document the seven structure and recombination bindings and replay their independent reference tables and invalid inputs.
