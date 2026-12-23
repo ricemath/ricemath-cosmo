@@ -683,6 +683,10 @@ impl Function {
         n
     }
 }
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match over the function table keeps each derivative beside its formula"
+)]
 fn evaluate(
     c: &Cosmology<f64>,
     v: [f64; 8],
@@ -781,6 +785,10 @@ fn evaluate(
     Ok((y, m))
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match over the function table keeps each derivative beside its formula"
+)]
 pub(crate) fn propagate<T: Float>(
     template: &Cosmology<T>,
     values: [T; 8],
@@ -979,6 +987,10 @@ fn pair_dual(v: [f64; 2], drag: bool) -> Dual {
         c(1048.0) * (one + c(0.00124) * b.pow(-0.738)) * (one + g1 * powd(m, g2))
     }
 }
+#[expect(
+    clippy::too_many_lines,
+    reason = "one match over the function table keeps each derivative beside its formula"
+)]
 pub(crate) fn propagate_pair<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
