@@ -5,6 +5,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 ## Unreleased
 
 - Excel XLL: add the model-free EH98 transfer functions and the recombination and drag redshifts (they take plain numbers, no model range).
+- WebAssembly, JavaScript and the Excel add-in: add the transfer functions, recombination and drag redshifts, linear matter power and the sigma8/amplitude conversions, with reference replay and invalid-input tests.
 - Fortran and COBOL: add `transfer_eh98`, `transfer_eh98_nowiggle`, `power_spectrum_eh98`, `sigma8_from_amplitude`, `amplitude_from_sigma8`, `recombination_redshift_hs96` and `drag_redshift_eh98`, with replay of the reference files and invalid-input tests.
 
 - Excel XLL: expose linear matter power and sigma8/amplitude conversions, with reference replay and argument help.
