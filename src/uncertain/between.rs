@@ -310,7 +310,7 @@ pub fn angular_diameter_distance_between_propagate<T: Float>(
     )
 }
 
-/// Propagation through [`comoving_volume_between`]: the volume is the difference of two
+/// Propagation through [`crate::volume::comoving_volume_between`]: the volume is the difference of two
 /// enclosed volumes, each a function of the model and its own redshift, so the gradient of the
 /// difference is the difference of the two exact gradients.
 #[expect(
@@ -419,7 +419,7 @@ fn propagate_volume_between<T: Float>(
     })
 }
 
-/// Propagates measured redshifts and model uncertainties through [`comoving_volume_between`].
+/// Propagates measured redshifts and model uncertainties through [`crate::volume::comoving_volume_between`].
 /// # Usage
 /// Two measured redshifts, `z1` then `z2`. The value keeps the plain bits.
 /// # Errors
@@ -452,7 +452,7 @@ pub fn comoving_volume_between_u<T: Float>(
     .map(|p| p.output)
 }
 
-/// Propagates arrays through [`comoving_volume_between`] and returns the full gradient.
+/// Propagates arrays through [`crate::volume::comoving_volume_between`] and returns the full gradient.
 /// # Usage
 /// The arrays hold h0, om0, ode0, `t_cmb0`, `n_eff`, w0, wa, z1 and z2. `None` means independent inputs.
 /// # Errors
