@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- WebAssembly, JavaScript and the Excel add-in: add the transfer functions, recombination and drag redshifts, linear matter power and the sigma8/amplitude conversions, with reference replay and invalid-input tests.
+
 - Excel XLL: expose linear matter power and sigma8/amplitude conversions, with reference replay and argument help.
 
 - MATLAB/Octave: document the seven structure and recombination bindings and replay their independent reference tables and invalid inputs.

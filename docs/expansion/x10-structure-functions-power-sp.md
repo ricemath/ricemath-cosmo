@@ -12,6 +12,8 @@ Go (`go/`) (2026-12-16): no port added, because this file lists no function as b
 
 MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no function added, because this file lists no function as built.
 
+WebAssembly/JavaScript (`wasm/`) and the Excel add-in (`excel/`) (2026-12-23): all seven functions are built (`transferEh98`, `transferEh98Nowiggle`, `recombinationRedshiftHs96`, `dragRedshiftEh98`, `powerSpectrumEh98`, `sigma8FromAmplitude`, `amplitudeFromSigma8`; in Excel the `COSMO.` custom functions of the same names in capitals). The Excel XLL (`excel-xll/`) already has the power functions and is not changed by this row.
+
 ## Search result (2026-12-15)
 
 - `src/` has no power spectrum, no `sigma8` and no recombination redshift. A name search for `sigma8`, `power_spec`, `transfer`, `recomb` and `z_star` finds only a comment in `src/transverse.rs` (line 505) and the `range_note` of `spec/sound_horizon.yaml`. Both say "no drag/recombination fit".
