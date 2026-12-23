@@ -77,7 +77,7 @@ static void check_plain(FARPROC address, size_t i)
     uint64_t expected_bits = 0;
     memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
     memcpy(&expected_bits, &expected, sizeof expected_bits);
-    if (result->xltype != xltypeNum || actual_bits != expected_bits) { fprintf(stderr, "plain %s: value differs, type %d\n", rows[i].symbol, (int)result->xltype); }
+    if (result->xltype != xltypeNum || actual_bits != expected_bits) { fprintf(stderr, "plain %s: got %.17g want %.17g\n", rows[i].symbol, result->val.num, expected); }
     check(status == 0 && result->xltype == xltypeNum && actual_bits == expected_bits);
     result = invoke(address, rows[i].shape, NULL, -1, 0.14);
     if (result->xltype != xltypeErr) { fprintf(stderr, "plain %s: -1 accepted\n", rows[i].symbol); }
