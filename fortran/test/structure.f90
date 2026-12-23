@@ -66,7 +66,7 @@ contains
 
     subroutine replay_transfer()
         character(len=1024) :: line, f(12)
-        integer :: unit, n
+        integer :: unit, n, j
         real(c_double) :: a(8), o, rel, g8, g4
         real(c_float) :: s
 
@@ -76,7 +76,7 @@ contains
             if (io /= 0) exit
             if (line(1:1) == "#" .or. line(1:8) == "function") cycle
             call split(line, f, n)
-            a(1:5) = [(num(f(k)), k = 2, 6)]
+            a(1:5) = [(num(f(j)), j = 2, 6)]
             o = num(f(7))
             rel = num(f(8))
             if (trim(f(1)) == "transfer_eh98") then
@@ -98,7 +98,7 @@ contains
 
     subroutine replay_power()
         character(len=1024) :: line, f(12)
-        integer :: unit, n
+        integer :: unit, n, j
         real(c_double) :: a(5), o, rel, g8, a1, a2
         real(c_float) :: s
         type(cosmo_params) :: p
@@ -110,7 +110,7 @@ contains
             if (io /= 0) exit
             if (line(1:1) == "#" .or. line(1:8) == "function") cycle
             call split(line, f, n)
-            a(1:5) = [(num(f(k)), k = 2, 6)]
+            a(1:5) = [(num(f(j)), j = 2, 6)]
             a1 = num(f(7))
             a2 = num(f(8))
             o = num(f(9))
