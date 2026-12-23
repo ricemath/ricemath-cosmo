@@ -86,17 +86,33 @@ HELPER(CZZ)
 HELPER(C4)
 HELPER(C6)
 #undef HELPER
+typedef int32_t (*CoreB2)(double, double, double *, rm_cosmo_error_detail *);
+typedef int32_t (*CoreB5)(double, double, double, double, double, double *, rm_cosmo_error_detail *);
+static XLOPER12 *call_B2(CoreB2 core, ARGS_B2)
+{
+    double value = 0;
+    return finish(core(a, b, &value, NULL), value);
+}
+static XLOPER12 *call_B5(CoreB5 core, ARGS_B5)
+{
+    double value = 0;
+    return finish(core(a, b, d, e, f, &value, NULL), value);
+}
 typedef XLOPER12 *XllResult;
 #define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
 #define TYPES_C4 "QQBBBB$"
 #define TYPES_C6 "QQBBBBBB$"
+#define TYPES_B2 "QBB$"
+#define TYPES_B5 "QBBBBB$"
 #define TYPES_C "QQ$"
 #define TYPES_CZ "QQB$"
 #define TYPES_CZZ "QQBB$"
 #define LABELS_C4 "c,n_s,normalization,omega_b,t_cmb"
 #define LABELS_C6 "c,k,z,n_s,amplitude,omega_b,t_cmb"
+#define LABELS_B2 "x,y"
+#define LABELS_B5 "k,omega_m,omega_b,h,t_cmb"
 #define LABELS_C "c"
 #define LABELS_CZ "c,z"
 #define LABELS_CZZ "c,z1,z2"
@@ -114,13 +130,22 @@ static int register_row(XLOPER12 *module, size_t i)
     if (inverse) { labels = "c,value"; argument_help = "Target value: Mpc for distance, magnitudes for modulus, Gyr for time."; }
     if (strcmp(rows[i].proc, "xll_sigma8_from_amplitude") == 0) { labels = "c,n_s,amplitude,omega_b,t_cmb"; }
     if (strcmp(rows[i].proc, "xll_amplitude_from_sigma8") == 0) { labels = "c,n_s,sigma8,omega_b,t_cmb"; }
+    if (strcmp(rows[i].types, TYPES_B2) == 0) { labels = "omega_b_h2,omega_m_h2"; argument_help = "Physical baryon density omega_b h^2 (dimensionless)."; }
+    if (strcmp(rows[i].types, TYPES_B5) == 0) { argument_help = "Wave number k (h/Mpc)."; }
     if (sound) { labels = "c,ob0,z"; argument_help = "Baryon density fraction ob0 (dimensionless)."; }
     const char *strings[] = {rows[i].proc, rows[i].types, rows[i].name, labels, "ricemath cosmo", "", "", rows[i].help,
         "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).",
         argument_help,
         "Second redshift (dimensionless).", "Additional numeric argument.",
         "Additional numeric argument.", "Additional numeric argument.", "Additional numeric argument."};
-    if (strcmp(rows[i].types, TYPES_C4) == 0) {
+    if (strcmp(rows[i].types, TYPES_B2) == 0) {
+        strings[10] = "Physical matter density omega_m h^2 (dimensionless).";
+    } else if (strcmp(rows[i].types, TYPES_B5) == 0) {
+        strings[10] = "Matter density fraction omega_m (dimensionless).";
+        strings[11] = "Baryon density fraction omega_b (dimensionless).";
+        strings[12] = "Reduced Hubble constant h (dimensionless).";
+        strings[13] = "CMB temperature t_cmb (K).";
+    } else if (strcmp(rows[i].types, TYPES_C4) == 0) {
         strings[9] = "Spectral index n_s (dimensionless).";
         strings[10] = "Amplitude ((Mpc/h)^(3+n_s)) or sigma8 (dimensionless), as named.";
         strings[11] = "Baryon density fraction omega_b (dimensionless).";

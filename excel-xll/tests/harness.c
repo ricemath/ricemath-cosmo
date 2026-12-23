@@ -12,6 +12,8 @@
 #include <stdint.h>
 #include <math.h>
 
+#define TYPES_B2 L"QBB$"
+#define TYPES_B5 L"QBBBBB$"
 #define TYPES_C L"QQ$"
 #define TYPES_CZ L"QQB$"
 #define TYPES_CZZ L"QQBB$"
@@ -63,6 +65,24 @@ static void check(int ok)
 {
     if (ok == 0) { ++failures; }
 }
+static void check_plain(FARPROC address, size_t i)
+{
+    double expected = 0;
+    int32_t status = 0;
+    if (rows[i].shape == B2) { status = rows[i].core.B2(0.022, 0.14, &expected, NULL); }
+    else { status = rows[i].core.B5(0.1, 0.3, 0.05, 0.7, 2.725, &expected, NULL); }
+    check(status == 0);
+    const XLOPER12 *result = invoke(address, rows[i].shape, NULL, rows[i].shape == B2 ? 0.022 : 0.1, 0.14);
+    uint64_t actual_bits = 0;
+    uint64_t expected_bits = 0;
+    memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    check(result->xltype == xltypeNum && actual_bits == expected_bits);
+    result = invoke(address, rows[i].shape, NULL, -1, 0.14);
+    check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+    result = invoke(address, rows[i].shape, NULL, NAN, NAN);
+    check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+}
 static void check_udf(HMODULE dll, size_t i)
 {
     FARPROC address = GetProcAddress(dll, rows[i].symbol);
@@ -73,6 +93,7 @@ static void check_udf(HMODULE dll, size_t i)
     if (strcmp(rows[i].symbol, "xll_sound_horizon") == 0) {
         params.t_cmb0 = values[3] = 2.725; params.n_eff = values[4] = 3.046;
     }
+    if (rows[i].shape == B2 || rows[i].shape == B5) { check_plain(address, i); return; }
     XLOPER12 cells[9];
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = values[j], .xltype = xltypeNum}; }
     XLOPER12 range = {.val.array = {cells, 3, 3}, .xltype = xltypeMulti};
@@ -84,6 +105,7 @@ static void check_udf(HMODULE dll, size_t i)
     case C4: status = rows[i].core.C4(&params, 1, 1, 0.05, 2.725, &expected, NULL); break;
     case C6: status = rows[i].core.C6(&params, 1, 1, 0.96, 25000, 0.05, 2.725, &expected, NULL); break;
     case CZZ: status = rows[i].core.CZZ(&params, 0.05, 1, &expected, NULL); break;
+    case B2: case B5: break;
     }
     check(status == 0);
     const XLOPER12 *result = invoke(address, rows[i].shape, &range, rows[i].shape == CZZ ? 0.05 : 1, 1);
