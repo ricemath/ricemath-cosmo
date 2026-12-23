@@ -206,7 +206,7 @@ func TestRecombinationReplaysTheFixtures(t *testing.T) {
 			check(field("type"), DragRedshiftEH98[float64], DragRedshiftEH98[float32])
 		}
 	}
-	if n != 90 {
+	if n != 180 {
 		t.Errorf("rows: %d", n)
 	}
 }
