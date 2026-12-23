@@ -121,7 +121,28 @@ pub use distance::{
     comoving_distance_u, luminosity_distance_propagate, luminosity_distance_u,
 };
 
-pub use hubble::{e_function_propagate, e_function_u};
+pub use hubble::{
+    e_function_propagate, e_function_u, hubble_parameter_propagate, hubble_parameter_u,
+    inv_e_function_propagate, inv_e_function_u,
+};
+
+pub use inverse::{
+    redshift_at_comoving_distance_propagate, redshift_at_comoving_distance_u,
+    redshift_at_distance_modulus_propagate, redshift_at_distance_modulus_u,
+    redshift_at_luminosity_distance_propagate, redshift_at_luminosity_distance_u,
+};
+
+pub use scale::{
+    comoving_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, distance_modulus_propagate,
+    distance_modulus_u, proper_kpc_per_arcmin_propagate, proper_kpc_per_arcmin_u,
+};
+
+pub use time::{age_propagate, age_u, lookback_time_propagate, lookback_time_u};
+
+pub use inverse_time::{
+    redshift_at_age_propagate, redshift_at_age_u, redshift_at_lookback_time_propagate,
+    redshift_at_lookback_time_u,
+};
 
 #[cfg(test)]
 mod tests {

@@ -292,6 +292,210 @@ pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Res
     redshift_at_luminosity_distance(c, d)
 }
 
+/// Propagates measured constructor parameters and the measured target through [`redshift_at_comoving_distance`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations combine with exact analytic partial derivatives; a solved
+/// redshift uses the implicit derivative of the equation that is solved.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a domain edge or corner carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let r = ricemath_cosmo::inverse::redshift_at_comoving_distance_u(&MeasuredCosmology::exact(c), Measured::exact(3000.0))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`redshift_at_comoving_distance_propagate`] accepts linked inputs and returns the full gradient.
+pub fn redshift_at_comoving_distance_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    value: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        value,
+        crate::uncertain::Function::InvComoving,
+        redshift_at_comoving_distance,
+    )
+}
+/// Propagates an eight-coordinate input vector through [`redshift_at_comoving_distance`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa and the last coordinate (the target value).
+/// `c` selects flat or curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::inverse::redshift_at_comoving_distance_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 3000.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`redshift_at_comoving_distance_u`] accepts individual measured inputs.
+pub fn redshift_at_comoving_distance_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::InvComoving,
+        redshift_at_comoving_distance,
+        true,
+    )
+}
+
+/// Propagates measured constructor parameters and the measured target through [`redshift_at_luminosity_distance`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations combine with exact analytic partial derivatives; a solved
+/// redshift uses the implicit derivative of the equation that is solved.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a domain edge or corner carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let r = ricemath_cosmo::inverse::redshift_at_luminosity_distance_u(&MeasuredCosmology::exact(c), Measured::exact(6000.0))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`redshift_at_luminosity_distance_propagate`] accepts linked inputs and returns the full gradient.
+pub fn redshift_at_luminosity_distance_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    value: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        value,
+        crate::uncertain::Function::InvLuminosity,
+        redshift_at_luminosity_distance,
+    )
+}
+/// Propagates an eight-coordinate input vector through [`redshift_at_luminosity_distance`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa and the last coordinate (the target value).
+/// `c` selects flat or curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::inverse::redshift_at_luminosity_distance_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 6000.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`redshift_at_luminosity_distance_u`] accepts individual measured inputs.
+pub fn redshift_at_luminosity_distance_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::InvLuminosity,
+        redshift_at_luminosity_distance,
+        true,
+    )
+}
+
+/// Propagates measured constructor parameters and the measured target through [`redshift_at_distance_modulus`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations combine with exact analytic partial derivatives; a solved
+/// redshift uses the implicit derivative of the equation that is solved.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a domain edge or corner carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let r = ricemath_cosmo::inverse::redshift_at_distance_modulus_u(&MeasuredCosmology::exact(c), Measured::exact(44.0))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`redshift_at_distance_modulus_propagate`] accepts linked inputs and returns the full gradient.
+pub fn redshift_at_distance_modulus_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    value: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        value,
+        crate::uncertain::Function::InvDistanceModulus,
+        redshift_at_distance_modulus,
+    )
+}
+/// Propagates an eight-coordinate input vector through [`redshift_at_distance_modulus`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa and the last coordinate (the target value).
+/// `c` selects flat or curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::inverse::redshift_at_distance_modulus_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 44.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`redshift_at_distance_modulus_u`] accepts individual measured inputs.
+pub fn redshift_at_distance_modulus_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::InvDistanceModulus,
+        redshift_at_distance_modulus,
+        true,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::solve_rising;
