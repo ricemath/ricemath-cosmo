@@ -82,6 +82,7 @@ LIMITS = {
     "comoving_distance_between": "z1, z2 >= 0, finite; either order",
     "angular_diameter_distance_between": "z1, z2 >= 0, finite; either order",
     "particle_horizon": SCALAR_Z + "; integral finite",
+    "sound_horizon": SCALAR_Z + "; 0 < ob0 <= om0",
     "lookback_time": SCALAR_Z,
     "age": SCALAR_Z + "; integral finite",
     "comoving_volume": SCALAR_Z + "; closed model below the antipode",
@@ -107,6 +108,9 @@ LIMITS = {
     "redshift_at_age": "0 < value <= age today",
     "transfer_eh98": "k > 0; 0 < omega_b <= omega_m; h, t_cmb > 0",
     "transfer_eh98_nowiggle": "k >= 0; 0 < omega_b <= omega_m; h, t_cmb > 0",
+    "power_spectrum_eh98": "k >= 0, z >= 0, finite n_s, amplitude >= 0",
+    "sigma8_from_amplitude": "amplitude >= 0, finite n_s",
+    "amplitude_from_sigma8": "sigma8 > 0, finite n_s",
     "recombination_redshift_hs96": H2,
     "drag_redshift_eh98": H2,
     "hubble_time": "none (model values only)",
@@ -129,15 +133,7 @@ SEAMS = {
     "amplitude_from_sigma8": "integration pieces at x = 0.5",
 }
 READS = "helper: reads a model field"
-WIDTH = (
-    "not in scope here: its inputs plus the 8 model slots exceed the 8-slot gradient "
-    "of the shared Dual type in src/uncertain.rs; a later row widens it"
-)
 OUT = {
-    "sound_horizon": WIDTH,
-    "power_spectrum_eh98": WIDTH,
-    "sigma8_from_amplitude": WIDTH,
-    "amplitude_from_sigma8": WIDTH,
     "new": "helper: builds a value, takes no uncertain number",
     "flat": "helper: builds a model; its inputs are in scope through the functions that use them",
     "h0": READS,

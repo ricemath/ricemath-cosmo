@@ -45,9 +45,9 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `dark_energy` | not in scope | helper: returns an enum, not a number | none |
 | `radiation` | not in scope | helper: returns a record of model settings | none |
 | `is_flat` | not in scope | exact: returns a bool | none |
-| `power_spectrum_eh98` | not in scope | not in scope here: its inputs plus the 8 model slots exceed the 8-slot gradient of the shared Dual type in src/uncertain.rs; a later row widens it | none |
-| `sigma8_from_amplitude` | not in scope | not in scope here: its inputs plus the 8 model slots exceed the 8-slot gradient of the shared Dual type in src/uncertain.rs; a later row widens it | none |
-| `amplitude_from_sigma8` | not in scope | not in scope here: its inputs plus the 8 model slots exceed the 8-slot gradient of the shared Dual type in src/uncertain.rs; a later row widens it | none |
+| `power_spectrum_eh98` | in scope | k >= 0, z >= 0, finite n_s, amplitude >= 0 | k = 0 regime; integration pieces |
+| `sigma8_from_amplitude` | in scope | amplitude >= 0, finite n_s | integration pieces at x = 0.5 |
+| `amplitude_from_sigma8` | in scope | sigma8 > 0, finite n_s | integration pieces at x = 0.5 |
 | `recombination_redshift_hs96` | in scope | 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2 | none found in src/ (smooth formula or integral) |
 | `drag_redshift_eh98` | in scope | 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2 | none found in src/ (smooth formula or integral) |
 | `distance_modulus` | in scope | z > 0 (distance must be positive) | none found in src/ (smooth formula or integral) |
@@ -63,7 +63,7 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `comoving_distance_between` | in scope | z1, z2 >= 0, finite; either order | curvature sign at ok0 = 0 |
 | `angular_diameter_distance_between` | in scope | z1, z2 >= 0, finite; either order | curvature sign at ok0 = 0 |
 | `particle_horizon` | in scope | z >= 0, finite; integral finite | none found in src/ (smooth formula or integral) |
-| `sound_horizon` | not in scope | not in scope here: its inputs plus the 8 model slots exceed the 8-slot gradient of the shared Dual type in src/uncertain.rs; a later row widens it | none |
+| `sound_horizon` | in scope | z >= 0, finite; 0 < ob0 <= om0 | ogamma0 = 0 regime; ob0 = om0 edge |
 | `comoving_volume` | in scope | z >= 0, finite; closed model below the antipode | volume_factor |v| = 4 (series to closed form); curvature sign at ok0 = 0 |
 | `comoving_volume_between` | in scope | z1, z2 >= 0, finite; closed model below the antipode | volume_factor |v| = 4; curvature sign at ok0 = 0 |
 | `differential_comoving_volume` | in scope | z >= 0, finite | curvature sign at ok0 = 0 |
