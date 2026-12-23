@@ -1977,7 +1977,7 @@ The dark energy enum and radiation fields then contain individual `Measured` num
 Standard deviations have the same units as their values; zero denotes an exact input.
 The `_propagate` forms return a full gradient and accept an optional correlation matrix
 for `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`. See the
-[function reference](docs/pages/functions.md#values-with-uncertainty) for coordinate rules,
+[function reference](#values-with-uncertainty) for coordinate rules,
 limits, warnings and unavailable results. Always inspect the warning, or display the result.
 
 ### `omega_matter_u`
