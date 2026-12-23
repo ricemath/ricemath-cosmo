@@ -62,6 +62,10 @@ static XLOPER12 *finish(int32_t status, double value)
 #define CORE_C const rm_cosmo_params *, double *, rm_cosmo_error_detail *
 #define CORE_CZ const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *
 #define CORE_CZZ const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *
+#define CORE_C4 const rm_cosmo_params *, double, double, double, double, double *, rm_cosmo_error_detail *
+#define CORE_C6 const rm_cosmo_params *, double, double, double, double, double, double, double *, rm_cosmo_error_detail *
+#define EXTRA_C4 , a, b, d, e
+#define EXTRA_C6 , a, b, d, e, f, g
 #define EXTRA_C
 #define EXTRA_CZ , z
 #define EXTRA_CZZ , z, z2
@@ -79,14 +83,20 @@ static XLOPER12 *finish(int32_t status, double value)
 HELPER(C)
 HELPER(CZ)
 HELPER(CZZ)
+HELPER(C4)
+HELPER(C6)
 #undef HELPER
 typedef XLOPER12 *XllResult;
 #define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+#define TYPES_C4 "QQBBBB$"
+#define TYPES_C6 "QQBBBBBB$"
 #define TYPES_C "QQ$"
 #define TYPES_CZ "QQB$"
 #define TYPES_CZZ "QQBB$"
+#define LABELS_C4 "c,n_s,normalization,omega_b,t_cmb"
+#define LABELS_C6 "c,k,z,n_s,amplitude,omega_b,t_cmb"
 #define LABELS_C "c"
 #define LABELS_CZ "c,z"
 #define LABELS_CZZ "c,z1,z2"
@@ -106,13 +116,14 @@ static int register_row(XLOPER12 *module, size_t i)
     const char *strings[] = {rows[i].proc, rows[i].types, rows[i].name, labels, "ricemath cosmo", "", "", rows[i].help,
         "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).",
         argument_help,
-        "Second redshift (dimensionless)."};
-    XCHAR storage[11][256];
-    XLOPER12 values[11];
+        "Second redshift (dimensionless).", "Additional numeric argument.",
+        "Additional numeric argument.", "Additional numeric argument.", "Additional numeric argument."};
+    XCHAR storage[15][256];
+    XLOPER12 values[15];
     XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum};
-    for (size_t j = 0; j < 11; ++j) { values[j] = text(strings[j], storage[j]); }
+    for (size_t j = 0; j < 15; ++j) { values[j] = text(strings[j], storage[j]); }
     XLOPER12 *args[] = {module, &values[0], &values[1], &values[2], &values[3], &macro,
-        &values[4], &values[5], &values[6], &values[7], &values[8], &values[9], &values[10]};
+        &values[4], &values[5], &values[6], &values[7], &values[8], &values[9], &values[10], &values[11], &values[12], &values[13], &values[14]};
     XLOPER12 registered = {0};
     return excel(xlfRegister, rows[i].count, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
