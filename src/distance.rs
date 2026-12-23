@@ -246,6 +246,207 @@ pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? / (T::ONE + z))
 }
 
+/// Propagates measured constructor parameters and redshift through [`comoving_distance`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations are combined with the exact analytic partial derivatives.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value retains plain bits.
+/// A two-standard-deviation interval crossing a domain edge carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let result = ricemath_cosmo::distance::comoving_distance_u(&MeasuredCosmology::exact(c), Measured::exact(1.0))?;
+/// assert_eq!(result.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`comoving_distance_propagate`] accepts linked inputs and returns the full gradient.
+pub fn comoving_distance_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        z,
+        crate::uncertain::Function::Comoving,
+        comoving_distance,
+    )
+}
+/// Propagates an eight-coordinate input vector through [`comoving_distance`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa, redshift. Units match the model constructor and plain function.
+/// `c` selects flat/curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric/non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::distance::comoving_distance_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 1.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`comoving_distance_u`] accepts individual measured inputs.
+pub fn comoving_distance_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Comoving,
+        comoving_distance,
+        true,
+    )
+}
+
+/// Propagates measured constructor parameters and redshift through [`luminosity_distance`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations are combined with the exact analytic partial derivatives.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value retains plain bits.
+/// A two-standard-deviation interval crossing a domain edge carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let result = ricemath_cosmo::distance::luminosity_distance_u(&MeasuredCosmology::exact(c), Measured::exact(1.0))?;
+/// assert_eq!(result.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`luminosity_distance_propagate`] accepts linked inputs and returns the full gradient.
+pub fn luminosity_distance_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        z,
+        crate::uncertain::Function::Luminosity,
+        luminosity_distance,
+    )
+}
+/// Propagates an eight-coordinate input vector through [`luminosity_distance`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa, redshift. Units match the model constructor and plain function.
+/// `c` selects flat/curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric/non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::distance::luminosity_distance_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 1.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`luminosity_distance_u`] accepts individual measured inputs.
+pub fn luminosity_distance_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Luminosity,
+        luminosity_distance,
+        true,
+    )
+}
+
+/// Propagates measured constructor parameters and redshift through [`angular_diameter_distance`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations are combined with the exact analytic partial derivatives.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value retains plain bits.
+/// A two-standard-deviation interval crossing a domain edge carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let result = ricemath_cosmo::distance::angular_diameter_distance_u(&MeasuredCosmology::exact(c), Measured::exact(1.0))?;
+/// assert_eq!(result.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`angular_diameter_distance_propagate`] accepts linked inputs and returns the full gradient.
+pub fn angular_diameter_distance_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        z,
+        crate::uncertain::Function::Angular,
+        angular_diameter_distance,
+    )
+}
+/// Propagates an eight-coordinate input vector through [`angular_diameter_distance`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa, redshift. Units match the model constructor and plain function.
+/// `c` selects flat/curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric/non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::distance::angular_diameter_distance_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 1.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`angular_diameter_distance_u`] accepts individual measured inputs.
+pub fn angular_diameter_distance_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Angular,
+        angular_diameter_distance,
+        true,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::{

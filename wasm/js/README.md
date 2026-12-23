@@ -113,7 +113,14 @@ try {
 | [`soundHorizon`](#soundhorizon) | Tells you how far a sound wave could travel in the early hot gas before a redshift. |
 | [`comovingVolumeBetween`](#comovingvolumebetween) | Tells you the volume of space between two redshifts, for the whole sky. |
 
-The examples below use `params = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 }`. The growth examples use `gparams = { h0: 70, om0: 0.3 }`, because growth needs a model with no radiation. Each example prints the `f64` result with 15 digits and the `f32` result with 6 digits.
+The exa| [`transferEh98`](#transfereh98) | Tells you how much clumping is damped at a scale, with baryon wiggles. |
+| [`transferEh98Nowiggle`](#transfereh98nowiggle) | Tells you the same damping with the wiggles left out. |
+| [`recombinationRedshiftHs96`](#recombinationredshifths96) | Tells you the redshift at which the early gas turned neutral. |
+| [`dragRedshiftEh98`](#dragredshifteh98) | Tells you the redshift at which baryons stopped being dragged by light. |
+| [`powerSpectrumEh98`](#powerspectrumeh98) | Tells you how strongly matter clumps at a scale and a redshift. |
+| [`sigma8FromAmplitude`](#sigma8fromamplitude) | Tells you sigma8 for a spectrum amplitude. |
+| [`amplitudeFromSigma8`](#amplitudefromsigma8) | Tells you the spectrum amplitude for a sigma8. |
+mples below use `params = { h0: 70, om0: 0.3, tCmb0: 2.725, nEff: 3.046 }`. The growth examples use `gparams = { h0: 70, om0: 0.3 }`, because growth needs a model with no radiation. Each example prints the `f64` result with 15 digits and the `f32` result with 6 digits.
 
 ### `model`
 
@@ -1475,6 +1482,289 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It takes the difference of the two comoving volumes.
 
+### `transferEh98`
+
+**In plain words:** Tells you how much the clumping of matter at a scale is damped compared with the largest scales, with the small wiggles that baryons leave.
+
+**Call:** `cosmo.f64.transferEh98(k, omegaM, omegaB, h, tCmb)` returns a `number`. `cosmo.f32.transferEh98(k, omegaM, omegaB, h, tCmb)` is the single precision call. This function needs no model: it has no `params` argument.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | `number` | h/Mpc | the wavenumber | finite, above 0 |
+| `omegaM` | `number` | no unit | the matter share of the density | finite, above 0 |
+| `omegaB` | `number` | no unit | the baryon share of the density | finite, above 0, below `omegaM` |
+| `h` | `number` | no unit | the Hubble constant divided by 100 km/s/Mpc | finite, above 0 |
+| `tCmb` | `number` | K | the temperature of the microwave background | finite, above 0 |
+
+**Result:** The transfer function, a share between 0 and 1 (no unit). It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `k` or another input is out of range. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.transferEh98(0.1, 0.3, 0.05, 0.7, 2.725).toPrecision(15));
+console.log(cosmo.f32.transferEh98(0.1, 0.3, 0.05, 0.7, 2.725).toPrecision(6));
+```
+
+```text
+0.128660437738144
+0.128660
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the fit of Eisenstein and Hu (1998) for baryons and cold dark matter.
+
+### `transferEh98Nowiggle`
+
+**In plain words:** Tells you the same damping as `transferEh98`, but smoothed so that the baryon wiggles are left out.
+
+**Call:** `cosmo.f64.transferEh98Nowiggle(k, omegaM, omegaB, h, tCmb)` returns a `number`. `cosmo.f32.transferEh98Nowiggle(k, omegaM, omegaB, h, tCmb)` is the single precision call. This function needs no model: it has no `params` argument.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | `number` | h/Mpc | the wavenumber | finite, above 0 |
+| `omegaM` | `number` | no unit | the matter share of the density | finite, above 0 |
+| `omegaB` | `number` | no unit | the baryon share of the density | finite, above 0, below `omegaM` |
+| `h` | `number` | no unit | the Hubble constant divided by 100 km/s/Mpc | finite, above 0 |
+| `tCmb` | `number` | K | the temperature of the microwave background | finite, above 0 |
+
+**Result:** The smooth transfer function (no unit). It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `k` or another input is out of range. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.transferEh98Nowiggle(0.1, 0.3, 0.05, 0.7, 2.725).toPrecision(15));
+console.log(cosmo.f32.transferEh98Nowiggle(0.1, 0.3, 0.05, 0.7, 2.725).toPrecision(6));
+```
+
+```text
+0.131257063308300
+0.131257
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the no-wiggle fit of Eisenstein and Hu (1998).
+
+### `recombinationRedshiftHs96`
+
+**In plain words:** Tells you the redshift at which the hot gas of the early universe turned neutral.
+
+**Call:** `cosmo.f64.recombinationRedshiftHs96(baryonH2, matterH2)` returns a `number`. `cosmo.f32.recombinationRedshiftHs96(baryonH2, matterH2)` is the single precision call. This function needs no model: it has no `params` argument.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `baryonH2` | `number` | no unit | the baryon share times h squared | finite, above 0 |
+| `matterH2` | `number` | no unit | the matter share times h squared | finite, above 0 |
+
+**Result:** The redshift of recombination (no unit). It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `baryonH2` or `matterH2` is out of range. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.recombinationRedshiftHs96(0.022, 0.14).toPrecision(15));
+console.log(cosmo.f32.recombinationRedshiftHs96(0.022, 0.14).toPrecision(6));
+```
+
+```text
+1092.18652737082
+1092.19
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the fit of Hu and Sugiyama (1996).
+
+### `dragRedshiftEh98`
+
+**In plain words:** Tells you the redshift at which baryons stopped being dragged along by the light.
+
+**Call:** `cosmo.f64.dragRedshiftEh98(baryonH2, matterH2)` returns a `number`. `cosmo.f32.dragRedshiftEh98(baryonH2, matterH2)` is the single precision call. This function needs no model: it has no `params` argument.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `baryonH2` | `number` | no unit | the baryon share times h squared | finite, above 0 |
+| `matterH2` | `number` | no unit | the matter share times h squared | finite, above 0 |
+
+**Result:** The redshift of the drag epoch (no unit). It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `baryonH2` or `matterH2` is out of range. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.dragRedshiftEh98(0.022, 0.14).toPrecision(15));
+console.log(cosmo.f32.dragRedshiftEh98(0.022, 0.14).toPrecision(6));
+```
+
+```text
+1019.63181968719
+1019.63
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the fit of Eisenstein and Hu (1998).
+
+### `powerSpectrumEh98`
+
+**In plain words:** Tells you how strongly matter clumps at a scale and a redshift.
+
+**Call:** `cosmo.f64.powerSpectrumEh98(params, k, z, nS, amplitude, omegaB, tCmb)` returns a `number`. `cosmo.f32.powerSpectrumEh98(params, k, z, nS, amplitude, omegaB, tCmb)` is the single precision call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `Params` | none | the model of the universe (Lambda dark energy, no radiation, as for the growth functions) | h0 above 0; om0 above 0; `tCmb0` and `nEff` 0 |
+| `k` | `number` | h/Mpc | the wavenumber | finite, above 0 |
+| `z` | `number` | no unit | the redshift | finite, at least 0 |
+| `nS` | `number` | no unit | the spectral index | finite |
+| `amplitude` | `number` | (Mpc/h)^(3+nS) | the amplitude of the primordial spectrum | finite, above 0 |
+| `omegaB` | `number` | no unit | the baryon share of the density | finite, above 0, below `om0` |
+| `tCmb` | `number` | K | the temperature of the microwave background | finite, above 0 |
+
+**Result:** The power spectrum in (Mpc/h)^3. It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `k` or another input is out of range, or the model is not valid. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.powerSpectrumEh98(gparams, 0.1, 0, 0.96, 2.5e4, 0.05, 2.725).toPrecision(15));
+console.log(cosmo.f32.powerSpectrumEh98(gparams, 0.1, 0, 0.96, 2.5e4, 0.05, 2.725).toPrecision(6));
+```
+
+```text
+45.3764021342702
+45.3764
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies a power law by the square of the transfer function and the square of the growth factor.
+
+### `sigma8FromAmplitude`
+
+**In plain words:** Tells you how much matter varies in spheres of 8 Mpc/h, for a given spectrum amplitude.
+
+**Call:** `cosmo.f64.sigma8FromAmplitude(params, nS, amplitude, omegaB, tCmb)` returns a `number`. `cosmo.f32.sigma8FromAmplitude(params, nS, amplitude, omegaB, tCmb)` is the single precision call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `Params` | none | the model of the universe (Lambda dark energy, no radiation, as for the growth functions) | h0 above 0; om0 above 0; `tCmb0` and `nEff` 0 |
+| `nS` | `number` | no unit | the spectral index | finite |
+| `amplitude` | `number` | (Mpc/h)^(3+nS) | the amplitude of the primordial spectrum | finite, above 0 |
+| `omegaB` | `number` | no unit | the baryon share of the density | finite, above 0, below `om0` |
+| `tCmb` | `number` | K | the temperature of the microwave background | finite, above 0 |
+
+**Result:** The value of sigma8 (no unit). It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `amplitude` or another input is out of range, or the model is not valid. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.sigma8FromAmplitude(gparams, 0.96, 2.5e4, 0.05, 2.725).toPrecision(15));
+console.log(cosmo.f32.sigma8FromAmplitude(gparams, 0.96, 2.5e4, 0.05, 2.725).toPrecision(6));
+```
+
+```text
+0.0730170605085762
+0.0730171
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the power spectrum over wavenumber with a top-hat window.
+
+### `amplitudeFromSigma8`
+
+**In plain words:** Tells you the spectrum amplitude that gives a wanted sigma8.
+
+**Call:** `cosmo.f64.amplitudeFromSigma8(params, nS, sigma8, omegaB, tCmb)` returns a `number`. `cosmo.f32.amplitudeFromSigma8(params, nS, sigma8, omegaB, tCmb)` is the single precision call.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | `Params` | none | the model of the universe (Lambda dark energy, no radiation, as for the growth functions) | h0 above 0; om0 above 0; `tCmb0` and `nEff` 0 |
+| `nS` | `number` | no unit | the spectral index | finite |
+| `sigma8` | `number` | no unit | the wanted variation in spheres of 8 Mpc/h | finite, above 0 |
+| `omegaB` | `number` | no unit | the baryon share of the density | finite, above 0, below `om0` |
+| `tCmb` | `number` | K | the temperature of the microwave background | finite, above 0 |
+
+**Result:** The amplitude in (Mpc/h)^(3+nS). It is a JavaScript `number`. The `f32` call rounds the result to single precision.
+
+**Errors:**
+
+**Errors:**
+
+- `CosmoError` with `code` `"invalid_input"`: `sigma8` or another input is out of range, or the model is not valid. Give a value in the range shown in the Limits column.
+- `CosmoError` with `code` `"no_value"`: the result does not fit in the number type. Choose other inputs.
+
+**Example:**
+
+```js
+console.log(cosmo.f64.amplitudeFromSigma8(gparams, 0.96, 0.8, 0.05, 2.725).toPrecision(15));
+console.log(cosmo.f32.amplitudeFromSigma8(gparams, 0.96, 0.8, 0.05, 2.725).toPrecision(6));
+```
+
+```text
+3001036.60006757
+3.00104e+6
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It inverts `sigma8FromAmplitude`; the amplitude scales the square of sigma8.
+
 ## Errors
 
 A call that the module rejects throws `CosmoError`. `CosmoError` extends `Error`. It has these fields: `name` (`"CosmoError"`), `status` (number), `code` (text), `input` (the name of the invalid input, or an empty string) and `reason` (text). The message starts with `code (status N)`.
@@ -1531,3 +1821,5 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate.
