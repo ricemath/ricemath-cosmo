@@ -287,3 +287,122 @@ int32_t rm_cosmo_comoving_volume_between_f32_ref(const rm_cosmo_params_f32 *para
     }
     return rm_cosmo_comoving_volume_between_f32(params, *z1, *z2, out, detail);
 }
+
+int32_t rm_cosmo_power_spectrum_eh98_f32_ref(const rm_cosmo_params_f32 *params, const float *k, const float *z, const float *n_s, const float *amplitude, const float *omega_b, const float *t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_power_spectrum_eh98_f32_ref(const rm_cosmo_params_f32 *params, const float *k, const float *z, const float *n_s, const float *amplitude, const float *omega_b, const float *t_cmb, float *out, rm_cosmo_error_detail *detail) {
+    if (k == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    if (z == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 3;
+    }
+    if (n_s == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 4;
+    }
+    if (amplitude == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 5;
+    }
+    if (omega_b == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 6;
+    }
+    if (t_cmb == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 7;
+    }
+    return rm_cosmo_power_spectrum_eh98_f32(params, *k, *z, *n_s, *amplitude, *omega_b, *t_cmb, out, detail);
+}
+
+int32_t rm_cosmo_sigma8_from_amplitude_f32_ref(const rm_cosmo_params_f32 *params, const float *n_s, const float *amplitude, const float *omega_b, const float *t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude_f32_ref(const rm_cosmo_params_f32 *params, const float *n_s, const float *amplitude, const float *omega_b, const float *t_cmb, float *out, rm_cosmo_error_detail *detail) {
+    if (n_s == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    if (amplitude == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 3;
+    }
+    if (omega_b == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 4;
+    }
+    if (t_cmb == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 5;
+    }
+    return rm_cosmo_sigma8_from_amplitude_f32(params, *n_s, *amplitude, *omega_b, *t_cmb, out, detail);
+}
+
+int32_t rm_cosmo_amplitude_from_sigma8_f32_ref(const rm_cosmo_params_f32 *params, const float *n_s, const float *sigma8, const float *omega_b, const float *t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8_f32_ref(const rm_cosmo_params_f32 *params, const float *n_s, const float *sigma8, const float *omega_b, const float *t_cmb, float *out, rm_cosmo_error_detail *detail) {
+    if (n_s == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    if (sigma8 == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 3;
+    }
+    if (omega_b == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 4;
+    }
+    if (t_cmb == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 5;
+    }
+    return rm_cosmo_amplitude_from_sigma8_f32(params, *n_s, *sigma8, *omega_b, *t_cmb, out, detail);
+}
+
+int32_t rm_cosmo_transfer_eh98_f32_ref(const float *k, const float *omega_m, const float *omega_b, const float *h, const float *t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_f32_ref(const float *k, const float *omega_m, const float *omega_b, const float *h, const float *t_cmb, float *out, rm_cosmo_error_detail *detail) {
+    if (k == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 1;
+    }
+    if (omega_m == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    if (omega_b == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 3;
+    }
+    if (h == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 4;
+    }
+    if (t_cmb == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 5;
+    }
+    return rm_cosmo_transfer_eh98_f32(*k, *omega_m, *omega_b, *h, *t_cmb, out, detail);
+}
+
+int32_t rm_cosmo_transfer_eh98_nowiggle_f32_ref(const float *k, const float *omega_m, const float *omega_b, const float *h, const float *t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle_f32_ref(const float *k, const float *omega_m, const float *omega_b, const float *h, const float *t_cmb, float *out, rm_cosmo_error_detail *detail) {
+    if (k == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 1;
+    }
+    if (omega_m == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    if (omega_b == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 3;
+    }
+    if (h == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 4;
+    }
+    if (t_cmb == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 5;
+    }
+    return rm_cosmo_transfer_eh98_nowiggle_f32(*k, *omega_m, *omega_b, *h, *t_cmb, out, detail);
+}
+
+int32_t rm_cosmo_recombination_redshift_hs96_f32_ref(const float *baryon_h2, const float *matter_h2, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96_f32_ref(const float *baryon_h2, const float *matter_h2, float *out, rm_cosmo_error_detail *detail) {
+    if (baryon_h2 == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 1;
+    }
+    if (matter_h2 == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    return rm_cosmo_recombination_redshift_hs96_f32(*baryon_h2, *matter_h2, out, detail);
+}
+
+int32_t rm_cosmo_drag_redshift_eh98_f32_ref(const float *baryon_h2, const float *matter_h2, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98_f32_ref(const float *baryon_h2, const float *matter_h2, float *out, rm_cosmo_error_detail *detail) {
+    if (baryon_h2 == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 1;
+    }
+    if (matter_h2 == NULL) {
+        return RM_COSMO_NULL_POINTER + 256 * 2;
+    }
+    return rm_cosmo_drag_redshift_eh98_f32(*baryon_h2, *matter_h2, out, detail);
+}
