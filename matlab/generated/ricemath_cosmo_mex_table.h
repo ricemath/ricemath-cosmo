@@ -735,6 +735,139 @@ static int32_t rmx_comoving_volume_between(int single, const double *p, const do
     }
 }
 
+static int32_t rmx_power_spectrum_eh98(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_power_spectrum_eh98_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], (float)a[5], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_power_spectrum_eh98(&q, a[0], a[1], a[2], a[3], a[4], a[5], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_sigma8_from_amplitude(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_sigma8_from_amplitude_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_sigma8_from_amplitude(&q, a[0], a[1], a[2], a[3], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_amplitude_from_sigma8(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_amplitude_from_sigma8_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_amplitude_from_sigma8(&q, a[0], a[1], a[2], a[3], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_transfer_eh98(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_transfer_eh98_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_transfer_eh98(&q, a[0], a[1], a[2], a[3], a[4], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_transfer_eh98_nowiggle(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_transfer_eh98_nowiggle_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_transfer_eh98_nowiggle(&q, a[0], a[1], a[2], a[3], a[4], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_recombination_redshift_hs96(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_recombination_redshift_hs96_f32(&q, (float)a[0], (float)a[1], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_recombination_redshift_hs96(&q, a[0], a[1], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_drag_redshift_eh98(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_drag_redshift_eh98_f32(&q, (float)a[0], (float)a[1], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_drag_redshift_eh98(&q, a[0], a[1], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
 static const rmx_entry rmx_table[] = {
     {"model", 0, 8, rmx_model},
     {"e_function", 1, 1, rmx_e_function},
@@ -773,7 +906,14 @@ static const rmx_entry rmx_table[] = {
     {"particle_horizon", 1, 1, rmx_particle_horizon},
     {"sound_horizon", 2, 1, rmx_sound_horizon},
     {"comoving_volume_between", 2, 1, rmx_comoving_volume_between},
+    {"power_spectrum_eh98", 6, 1, rmx_power_spectrum_eh98},
+    {"sigma8_from_amplitude", 4, 1, rmx_sigma8_from_amplitude},
+    {"amplitude_from_sigma8", 4, 1, rmx_amplitude_from_sigma8},
+    {"transfer_eh98", 5, 1, rmx_transfer_eh98},
+    {"transfer_eh98_nowiggle", 5, 1, rmx_transfer_eh98_nowiggle},
+    {"recombination_redshift_hs96", 2, 1, rmx_recombination_redshift_hs96},
+    {"drag_redshift_eh98", 2, 1, rmx_drag_redshift_eh98},
 };
-#define RMX_COUNT 37
+#define RMX_COUNT 44
 
 #endif
