@@ -1173,7 +1173,7 @@ pub(crate) fn propagate_pair<T: Float>(
     clippy::too_many_arguments,
     reason = "one shared routine keeps the checks of every dual-number function identical"
 )]
-pub(crate) fn propagate_dual<T: Float, const N: usize>(
+fn propagate_dual<T: Float, const N: usize>(
     values: [T; N],
     std_dev: [T; N],
     correlation: Option<[[T; N]; N]>,
