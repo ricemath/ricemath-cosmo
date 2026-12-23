@@ -350,7 +350,13 @@ export function differential_comoving_volume(c: number[][], z: number): number {
  * @param t_cmb CMB temperature in K (finite, positive).
  * @returns Transfer function (dimensionless).
  */
-export function transfer_eh98(k: number, omega_m: number, omega_b: number, h: number, t_cmb: number): number {
+export function transfer_eh98(
+  k: number,
+  omega_m: number,
+  omega_b: number,
+  h: number,
+  t_cmb: number,
+): number {
   return call(() => engine().f64.transferEh98(k, omega_m, omega_b, h, t_cmb));
 }
 /** Eisenstein-Hu 1998 transfer function without wiggles.
@@ -362,7 +368,13 @@ export function transfer_eh98(k: number, omega_m: number, omega_b: number, h: nu
  * @param t_cmb CMB temperature in K (finite, positive).
  * @returns Transfer function (dimensionless).
  */
-export function transfer_eh98_nowiggle(k: number, omega_m: number, omega_b: number, h: number, t_cmb: number): number {
+export function transfer_eh98_nowiggle(
+  k: number,
+  omega_m: number,
+  omega_b: number,
+  h: number,
+  t_cmb: number,
+): number {
   return call(() => engine().f64.transferEh98Nowiggle(k, omega_m, omega_b, h, t_cmb));
 }
 /** Redshift of recombination (Hu and Sugiyama 1996 fit).
@@ -394,8 +406,18 @@ export function drag_redshift_eh98(baryon_h2: number, matter_h2: number): number
  * @param t_cmb CMB temperature in K.
  * @returns Mpc^3 per h^3.
  */
-export function power_spectrum_eh98(c: number[][], k: number, z: number, n_s: number, amplitude: number, omega_b: number, t_cmb: number): number {
-  return call(() => engine().f64.powerSpectrumEh98(cosmology(c), k, z, n_s, amplitude, omega_b, t_cmb));
+export function power_spectrum_eh98(
+  c: number[][],
+  k: number,
+  z: number,
+  n_s: number,
+  amplitude: number,
+  omega_b: number,
+  t_cmb: number,
+): number {
+  return call(() =>
+    engine().f64.powerSpectrumEh98(cosmology(c), k, z, n_s, amplitude, omega_b, t_cmb),
+  );
 }
 /** The sigma8 that follows from a spectrum amplitude.
  * @customfunction SIGMA8_FROM_AMPLITUDE
@@ -406,7 +428,13 @@ export function power_spectrum_eh98(c: number[][], k: number, z: number, n_s: nu
  * @param t_cmb CMB temperature in K.
  * @returns sigma8 (dimensionless).
  */
-export function sigma8_from_amplitude(c: number[][], n_s: number, amplitude: number, omega_b: number, t_cmb: number): number {
+export function sigma8_from_amplitude(
+  c: number[][],
+  n_s: number,
+  amplitude: number,
+  omega_b: number,
+  t_cmb: number,
+): number {
   return call(() => engine().f64.sigma8FromAmplitude(cosmology(c), n_s, amplitude, omega_b, t_cmb));
 }
 /** The spectrum amplitude that follows from sigma8.
@@ -418,7 +446,13 @@ export function sigma8_from_amplitude(c: number[][], n_s: number, amplitude: num
  * @param t_cmb CMB temperature in K.
  * @returns Amplitude in (Mpc/h)^(3+n_s).
  */
-export function amplitude_from_sigma8(c: number[][], n_s: number, sigma8: number, omega_b: number, t_cmb: number): number {
+export function amplitude_from_sigma8(
+  c: number[][],
+  n_s: number,
+  sigma8: number,
+  omega_b: number,
+  t_cmb: number,
+): number {
   return call(() => engine().f64.amplitudeFromSigma8(cosmology(c), n_s, sigma8, omega_b, t_cmb));
 }
 /** Checked model values in field order.
