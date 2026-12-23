@@ -46,6 +46,9 @@ Output:
 
 <!-- expected output of csharp/tests/Example.cs -->
 ```text
+Luminosity distance at z=0.5: 2832.9 Mpc
+Age today: 13.47 Gyr
+Error kind: InvalidInput, argument 1
 ```
 
 ## F# example
@@ -742,147 +745,6 @@ Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_
 C# API over the C shared library, with float and double overloads, record structs, complete error details and concurrent calls.
 
 More: <https://github.com/ricemath/ricemath-cosmo/tree/main/csharp>
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-C functions: `rm_cosmo_Radiation::new`, `rm_cosmo_Radiation::new_f32`.
-
-### growthFactor
-
-Linear matter growth, normalized to 1 today.
-
-Inputs: `params, z`. Redshifts have no unit. Result: dimensionless growth factor.
-
-C functions: `rm_cosmo_growth_factor`, `rm_cosmo_growth_factor_f32`.
-
-### growthRate
-
-Logarithmic rate of linear matter growth.
-
-Inputs: `params, z`. Redshifts have no unit. Result: dimensionless growth rate.
-
-C functions: `rm_cosmo_growth_rate`, `rm_cosmo_growth_rate_f32`.
-
-### particleHorizon
-
-Comoving distance light can have travelled since the start of expansion.
-
-Inputs: `params, z`. Redshifts have no unit. Result: Mpc.
-
-C functions: `rm_cosmo_particle_horizon`, `rm_cosmo_particle_horizon_f32`.
-
-### soundHorizon
-
-Comoving distance sound can travel in the baryon and photon fluid.
-
-Inputs: `params, ob0, z; ob0 is the present baryon density fraction`. Redshifts have no unit. Result: Mpc.
-
-C functions: `rm_cosmo_sound_horizon`, `rm_cosmo_sound_horizon_f32`.
-
-### powerSpectrumEh98
-
-Linear matter power spectrum P(k, z) with the Eisenstein-Hu 1998 baryonic transfer function.
-
-Inputs: `params, k, z, nS, amplitude, omegaB, tCmb`. `k` is wave number in h/Mpc; `z` is dimensionless redshift; `nS` is spectral index; `amplitude` is amplitude in (Mpc/h)^(3+n_s); `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: (Mpc/h)^3. Invalid input throws `CosmoException`.
-
-Example: `Cosmo.powerSpectrumEh98(Params.flat(70, 0.3), 0.1, 0.0, 0.96, 25000.0, 0.05, 2.725)` gives `45.37640213427021`.
-
-C functions: `rm_cosmo_power_spectrum_eh98`, `rm_cosmo_power_spectrum_eh98_f32`.
-
-### sigma8FromAmplitude
-
-The rms mass variance sigma8 in 8 Mpc/h spheres at z = 0 for a given amplitude.
-
-Inputs: `params, nS, amplitude, omegaB, tCmb`. `nS` is spectral index; `amplitude` is amplitude in (Mpc/h)^(3+n_s); `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
-
-Example: `Cosmo.sigma8FromAmplitude(Params.flat(70, 0.3), 0.96, 25000.0, 0.05, 2.725)` gives `0.07301706050857619`.
-
-C functions: `rm_cosmo_sigma8_from_amplitude`, `rm_cosmo_sigma8_from_amplitude_f32`.
-
-### amplitudeFromSigma8
-
-The power spectrum amplitude that gives a chosen sigma8.
-
-Inputs: `params, nS, sigma8, omegaB, tCmb`. `nS` is spectral index; `sigma8` is dimensionless sigma8 at z = 0; `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: (Mpc/h)^(3+n_s). Invalid input throws `CosmoException`.
-
-Example: `Cosmo.amplitudeFromSigma8(Params.flat(70, 0.3), 0.96, 0.8, 0.05, 2.725)` gives `3001036.600067574`.
-
-C functions: `rm_cosmo_amplitude_from_sigma8`, `rm_cosmo_amplitude_from_sigma8_f32`.
-
-### transferEh98
-
-Eisenstein-Hu 1998 transfer function with baryon wiggles.
-
-Inputs: `k, omegaM, omegaB, h, tCmb`. `k` is wave number in h/Mpc; `omegaM` is matter density fraction; `omegaB` is baryon density fraction; `h` is dimensionless Hubble parameter; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
-
-Example: `Cosmo.transferEh98(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.12866043773814398`.
-
-C functions: `rm_cosmo_transfer_eh98`, `rm_cosmo_transfer_eh98_f32`.
-
-### transferEh98Nowiggle
-
-Eisenstein-Hu 1998 smooth transfer function without wiggles.
-
-Inputs: `k, omegaM, omegaB, h, tCmb`. `k` is wave number in h/Mpc; `omegaM` is matter density fraction; `omegaB` is baryon density fraction; `h` is dimensionless Hubble parameter; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
-
-Example: `Cosmo.transferEh98Nowiggle(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.13125706330829962`.
-
-C functions: `rm_cosmo_transfer_eh98_nowiggle`, `rm_cosmo_transfer_eh98_nowiggle_f32`.
-
-### recombinationRedshiftHs96
-
-Redshift of recombination from the Hu and Sugiyama 1996 fit.
-
-Inputs: `baryonH2, matterH2`. `baryonH2` is physical baryon density Omega_b h^2; `matterH2` is physical matter density Omega_m h^2. Result: dimensionless. Invalid input throws `CosmoException`.
-
-Example: `Cosmo.recombinationRedshiftHs96(0.0224, 0.14)` gives `1091.6045793375197`.
-
-C functions: `rm_cosmo_recombination_redshift_hs96`, `rm_cosmo_recombination_redshift_hs96_f32`.
-
-### dragRedshiftEh98
-
-Redshift of the drag epoch from the Eisenstein and Hu 1998 fit.
-
-Inputs: `baryonH2, matterH2`. `baryonH2` is physical baryon density Omega_b h^2; `matterH2` is physical matter density Omega_m h^2. Result: dimensionless. Invalid input throws `CosmoException`.
-
-Example: `Cosmo.dragRedshiftEh98(0.0224, 0.14)` gives `1020.523158586833`.
-
-C functions: `rm_cosmo_drag_redshift_eh98`, `rm_cosmo_drag_redshift_eh98_f32`.
-
-### comovingVolumeBetween
-
-Whole-sky comoving volume between two redshifts.
-
-Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
-
-C functions: `rm_cosmo_comoving_volume_between`, `rm_cosmo_comoving_volume_between_f32`.
-
-### version
-
-`version()` returns the native semantic version string. C function: `rm_cosmo_version`.
-
-### statusName
-
-`statusName(status)` takes an integer C status kind and returns its readable name. C function: `rm_cosmo_status_name`.
-
-### errorKind
-
-`errorKind(code)` decodes a C error code into the `CosmoException.Kind` enum. C function: `rm_cosmo_error_kind`.
-
-### errorKindName
-
-`errorKindName(code)` takes an integer C error code and returns the readable kind name. C function: `rm_cosmo_error_kind_name`.
-
-## Release notes
-
-### 0.1
-
-Java 22 API over the C shared library, with float and double overloads, immutable model records, complete error details and concurrent calls.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
