@@ -119,6 +119,45 @@ fn model_args<T: Float>(args: &[f64]) -> Result<(ricemath_cosmo::Cosmology<T>, &
     .map_err(Fault::Core)?;
     Ok((model, rest))
 }
+fn call_plain<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let t = T::from_f64;
+    // These functions take no model: the nine model values are present but not read.
+    let a = |i: usize| t(args.get(9 + i).copied().unwrap_or(0.0));
+    let value = match function {
+        37 => ricemath_cosmo::transfer_eh98::transfer_eh98(a(0), a(1), a(2), a(3), a(4)),
+        38 => ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle(a(0), a(1), a(2), a(3), a(4)),
+        39 => ricemath_cosmo::recombination::recombination_redshift_hs96(a(0), a(1)),
+        _ => ricemath_cosmo::recombination::drag_redshift_eh98(a(0), a(1)),
+    }
+    .map_err(Fault::Core)?;
+    out.push(value.to_f64());
+    Ok(())
+}
+fn call_spectrum<T: Float>(
+    function: u32,
+    c: &ricemath_cosmo::Cosmology<T>,
+    rest: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let t = T::from_f64;
+    let a = |i: usize| t(rest.get(i).copied().unwrap_or(0.0));
+    let value = match function {
+        41 => ricemath_cosmo::power_spectrum::power_spectrum_eh98(
+            c,
+            a(0),
+            a(1),
+            a(2),
+            a(3),
+            a(4),
+            a(5),
+        ),
+        42 => ricemath_cosmo::power_spectrum::sigma8_from_amplitude(c, a(0), a(1), a(2), a(3)),
+        _ => ricemath_cosmo::power_spectrum::amplitude_from_sigma8(c, a(0), a(1), a(2), a(3)),
+    }
+    .map_err(Fault::Core)?;
+    out.push(value.to_f64());
+    Ok(())
+}
 /// Calls a numbered function with nine model values followed by its arguments.
 /// The output is replaced, and remains empty on error.
 ///
@@ -128,11 +167,10 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     out.clear();
     let count = match function {
         37 | 38 => 14,
-        39 | 40 => 11,
         41 => 15,
         42 | 43 => 13,
         0 | 14 | 16 => 9,
-        3 | 5 | 35 | 36 => 11,
+        3 | 5 | 35 | 36 | 39 | 40 => 11,
         1..=34 => 10,
         _ => return Err(Fault::BadCall("unknown function number")),
     };
@@ -141,19 +179,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     }
     let t = T::from_f64;
     if (37..=40).contains(&function) {
-        // These functions take no model: the nine model values are present but not read.
-        let a = |i: usize| t(args.get(9 + i).copied().unwrap_or(0.0));
-        let value = match function {
-            37 => ricemath_cosmo::transfer_eh98::transfer_eh98(a(0), a(1), a(2), a(3), a(4)),
-            38 => {
-                ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle(a(0), a(1), a(2), a(3), a(4))
-            }
-            39 => ricemath_cosmo::recombination::recombination_redshift_hs96(a(0), a(1)),
-            _ => ricemath_cosmo::recombination::drag_redshift_eh98(a(0), a(1)),
-        }
-        .map_err(Fault::Core)?;
-        out.push(value.to_f64());
-        return Ok(());
+        return call_plain::<T>(function, args, out);
     }
     let (c, rest) = model_args::<T>(args)?;
     if function == 0 {
@@ -163,23 +189,7 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
         return Ok(());
     }
     if (41..=43).contains(&function) {
-        let a = |i: usize| t(rest.get(i).copied().unwrap_or(0.0));
-        let value = match function {
-            41 => ricemath_cosmo::power_spectrum::power_spectrum_eh98(
-                &c,
-                a(0),
-                a(1),
-                a(2),
-                a(3),
-                a(4),
-                a(5),
-            ),
-            42 => ricemath_cosmo::power_spectrum::sigma8_from_amplitude(&c, a(0), a(1), a(2), a(3)),
-            _ => ricemath_cosmo::power_spectrum::amplitude_from_sigma8(&c, a(0), a(1), a(2), a(3)),
-        }
-        .map_err(Fault::Core)?;
-        out.push(value.to_f64());
-        return Ok(());
+        return call_spectrum(function, &c, rest, out);
     }
     let z = t(rest.first().copied().unwrap_or(0.0));
     let z2 = t(rest.get(1).copied().unwrap_or(0.0));
@@ -379,7 +389,7 @@ mod tests {
         assert_eq!(o[0].to_bits(), ricemath_cosmo::power_spectrum::amplitude_from_sigma8(&c, 0.96, 0.8, 0.05, 2.725).unwrap().to_bits());
         // Invalid input: a negative wavenumber is a core error and clears the output.
         let (r, o) = run(37, &[-1.0, 0.3, 0.05, 0.7, 2.725]);
-        assert!(matches!(r, Err(Fault::Core(_)))); assert!(o.is_empty());
+        assert!(matches!(r, Err(Fault::Core(_)))); assert_eq!(o, Vec::<f64>::new());
         let (r, _) = run(39, &[0.022]); assert!(matches!(r, Err(Fault::BadCall(_))));
     }
     #[test]
