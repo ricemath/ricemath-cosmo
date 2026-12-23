@@ -1,3 +1,0 @@
-go: share input checks in uncertain.go
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
