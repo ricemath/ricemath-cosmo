@@ -1,5 +1,5 @@
 //! The optional C header: guards, frozen layouts, note text, packaging and the symbol check.
-use std::error::Error;
+use core::error::Error;
 use std::ffi::CStr;
 use std::fs;
 use std::io::Write;
@@ -98,7 +98,7 @@ fn plain_header_is_included_unchanged() -> Result<(), Box<dyn Error>> {
 }
 
 #[test]
-fn note_text_is_stable_and_decodes_kinds() -> Result<(), Box<dyn Error>> {
+fn note_text_is_stable_and_decodes_kinds() {
     let read = |n: i32| {
         // SAFETY: the function returns a pointer to a static NUL-ended text.
         unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_note_text(n)) }
@@ -115,7 +115,6 @@ fn note_text_is_stable_and_decodes_kinds() -> Result<(), Box<dyn Error>> {
     let a = ricemath_cosmo_capi::rm_cosmo_note_text(1 + 256);
     let b = ricemath_cosmo_capi::rm_cosmo_note_text(1 + 256);
     assert_eq!(a, b);
-    Ok(())
 }
 
 #[test]
