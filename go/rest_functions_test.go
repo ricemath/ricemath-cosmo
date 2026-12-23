@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"strconv"
+	"strings"
 	"testing"
 
 	"ricemath.com/cosmo/internal/fixture"
@@ -40,6 +41,7 @@ func epsOf[T Float]() float64 {
 // NoValueError, or the name of the invalid input. It reports whether a number was compared.
 func checkOutcome(t *testing.T, at, o string, y float64, err error, bound float64) bool {
 	t.Helper()
+	o = strings.TrimPrefix(o, "InvalidInput:")
 	switch o {
 	case "-":
 		if !errors.Is(err, ErrNoValue) {
@@ -75,9 +77,9 @@ func replayRest[T Float](t *testing.T, file string, nValues int, call func(c *Co
 			continue
 		}
 		y, err := call(&c, field)
-		bound := num(t, field("k")) * epsOf[T]() * num(t, field("scale"))
-		if field("o") == "-" || field("scale") == "-" {
-			bound = 0
+		bound := 0.0
+		if field("scale") != "-" {
+			bound = num(t, field("k")) * epsOf[T]() * num(t, field("scale"))
 		}
 		if checkOutcome(t, file+" row "+strconv.Itoa(i), field("o"), float64(y), err, bound) {
 			compared++
