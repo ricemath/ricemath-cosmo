@@ -1607,3 +1607,39 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. An ob0 within two standard deviations of 0 or of om0 warns, as does a redshift within two standard deviations of 0. No jump occurs in this function.
+
+### transfer_eh98_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transfer_eh98_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transfer_eh98_nowiggle_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98_nowiggle`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transfer_eh98_nowiggle_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98_nowiggle`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
