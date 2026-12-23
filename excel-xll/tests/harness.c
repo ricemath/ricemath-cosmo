@@ -17,6 +17,7 @@
 #define TYPES_CZZ L"QQBB$"
 #include "replay.h"
 #include "docs.h"
+#include "structure.h"
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures;
 static int frees;
@@ -143,6 +144,7 @@ int main(int argc, char **argv)
             check(seen[i] == 1); check_udf(dll, i);
         }
         check(check_docs(dll) == 0);
+        check(check_structure(dll) == 0);
         check(check_coverage(argv[3]) == 0);
         check(replay(dll, argv[2]) == 0);
         reject_register = 1; check(open() == 0);
