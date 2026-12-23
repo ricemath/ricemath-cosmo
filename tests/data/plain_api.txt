@@ -1,0 +1,501 @@
+# Pinned plain API of ricemath-cosmo. Written by tests/plain_api_write.rs; do not edit by hand.
+sig src/density.rs pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/distance.rs pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/distance.rs pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/distance.rs pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/hubble.rs pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/hubble.rs pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/hubble.rs pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/inverse.rs pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/inverse.rs pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/inverse.rs pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/inverse_time.rs pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/inverse_time.rs pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/model.rs pub fn new(t_cmb0: T, n_eff: T) -> Self
+sig src/model.rs pub fn flat(h0: T, om0: T, dark_energy: DarkEnergy<T>, radiation: Radiation<T>) -> Result<Self, Error>
+sig src/model.rs pub fn new(h0: T, om0: T, ode0: T, dark_energy: DarkEnergy<T>, radiation: Radiation<T>) -> Result<Self, Error>
+sig src/model.rs pub fn h0(&self) -> T
+sig src/model.rs pub fn om0(&self) -> T
+sig src/model.rs pub fn ode0(&self) -> T
+sig src/model.rs pub fn ogamma0(&self) -> T
+sig src/model.rs pub fn onu0(&self) -> T
+sig src/model.rs pub fn or0(&self) -> T
+sig src/model.rs pub fn ok0(&self) -> T
+sig src/model.rs pub fn dark_energy(&self) -> DarkEnergy<T>
+sig src/model.rs pub fn radiation(&self) -> Radiation<T>
+sig src/model.rs pub fn is_flat(&self) -> bool
+sig src/power_spectrum.rs pub fn power_spectrum_eh98<T: Float>(c: &Cosmology<T>, k: T, z: T, n_s: T, amplitude: T, omega_b: T, t_cmb: T) -> Result<T, Error>
+sig src/power_spectrum.rs pub fn sigma8_from_amplitude<T: Float>(c: &Cosmology<T>, n_s: T, amplitude: T, omega_b: T, t_cmb: T) -> Result<T, Error>
+sig src/power_spectrum.rs pub fn amplitude_from_sigma8<T: Float>(c: &Cosmology<T>, n_s: T, sigma8: T, omega_b: T, t_cmb: T) -> Result<T, Error>
+sig src/recombination.rs pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
+sig src/recombination.rs pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
+sig src/scale.rs pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/scale.rs pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/scale.rs pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/time.rs pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
+sig src/time.rs pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/time.rs pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/transfer_eh98.rs pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error>
+sig src/transfer_eh98.rs pub fn transfer_eh98_nowiggle<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error>
+sig src/transverse.rs pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T
+sig src/transverse.rs pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/transverse.rs pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+sig src/transverse.rs pub fn angular_diameter_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+sig src/transverse.rs pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/transverse.rs pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Error>
+sig src/volume.rs pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/volume.rs pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
+sig src/volume.rs pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+capi int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_model_f32(const rm_cosmo_params_f32 *params, rm_cosmo_model_values_f32 *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_inv_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_inv_e_function_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_hubble_parameter(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_hubble_parameter_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_luminosity_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_angular_diameter_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_angular_diameter_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_matter(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_matter_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_dark_energy(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_dark_energy_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_photon(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_photon_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_neutrino(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_neutrino_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_curvature(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_omega_curvature_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_dark_energy_density_scale(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_dark_energy_density_scale_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_dark_energy_w(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_dark_energy_w_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_critical_density(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_critical_density_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_lookback_time(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_lookback_time_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_age(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_age_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_transverse_comoving_distance(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_transverse_comoving_distance_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_volume(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_differential_comoving_volume(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_differential_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_distance_modulus(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_distance_modulus_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_proper_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_proper_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_kpc_per_arcmin(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_kpc_per_arcmin_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_hubble_time(const rm_cosmo_params *params, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_hubble_time_f32(const rm_cosmo_params_f32 *params, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_hubble_distance(const rm_cosmo_params *params, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_hubble_distance_f32(const rm_cosmo_params_f32 *params, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_angular_diameter_distance_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_angular_diameter_distance_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_comoving_distance(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_comoving_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_luminosity_distance(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_luminosity_distance_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_distance_modulus(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_distance_modulus_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_lookback_time(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_lookback_time_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_age(const rm_cosmo_params *params, double value, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_redshift_at_age_f32(const rm_cosmo_params_f32 *params, float value, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_error_kind(int32_t code);
+capi const char *rm_cosmo_error_kind_name(int32_t code);
+capi const char *rm_cosmo_status_name(int32_t status);
+capi const char *rm_cosmo_version(void);
+capi int32_t rm_cosmo_growth_factor(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_growth_factor_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_growth_rate(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_growth_rate_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_particle_horizon(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_particle_horizon_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_sound_horizon(const rm_cosmo_params *params, double ob0, double z, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_sound_horizon_f32(const rm_cosmo_params_f32 *params, float ob0, float z, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_volume_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_comoving_volume_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_power_spectrum_eh98(const rm_cosmo_params *params, double k, double z, double n_s, double amplitude, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_power_spectrum_eh98_f32(const rm_cosmo_params_f32 *params, float k, float z, float n_s, float amplitude, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_sigma8_from_amplitude(const rm_cosmo_params *params, double n_s, double amplitude, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_sigma8_from_amplitude_f32(const rm_cosmo_params_f32 *params, float n_s, float amplitude, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_amplitude_from_sigma8(const rm_cosmo_params *params, double n_s, double sigma8, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_amplitude_from_sigma8_f32(const rm_cosmo_params_f32 *params, float n_s, float sigma8, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_transfer_eh98(double k, double omega_m, double omega_b, double h, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_transfer_eh98_f32(float k, float omega_m, float omega_b, float h, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_transfer_eh98_nowiggle(double k, double omega_m, double omega_b, double h, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_transfer_eh98_nowiggle_f32(float k, float omega_m, float omega_b, float h, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_recombination_redshift_hs96(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_recombination_redshift_hs96_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_drag_redshift_eh98(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
+capi int32_t rm_cosmo_drag_redshift_eh98_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
+bits f64 e_function z=0.1 3ff0f793e7838eea
+bits f64 inv_e_function z=0.1 3fee2d1151ed56ca
+bits f64 hubble_parameter z=0.1 4051e51dfe2cc0bb
+bits f64 comoving_distance z=0.1 407af7a2ad7d1e53
+bits f64 luminosity_distance z=0.1 407da9ffbed66e29
+bits f64 angular_diameter_distance z=0.1 4078840840a04a1c
+bits f64 omega_matter z=0.1 3fd77b856ee38852
+bits f64 omega_dark_energy z=0.1 3fe44142c0da14ae
+bits f64 omega_photon z=0.1 3f1282ce180ff303
+bits f64 omega_neutrino z=0.1 3f099c50d9aa8c72
+bits f64 omega_curvature z=0.1 0
+bits f64 critical_density z=0.1 3a87d3f5cf82af6c
+bits f64 dark_energy_density_scale z=0.1 3ff081f3bfba7af6
+bits f64 dark_energy_w z=0.1 bfec37dac37dac38
+bits f64 lookback_time z=0.1 3ff5787d468db075
+bits f64 age z=0.1 40284e06003e577e
+bits f64 transverse_comoving_distance z=0.1 407af7a2ad7d1e53
+bits f64 particle_horizon z=0.1 40ca7a92df012baf
+bits f64 sound_horizon z=0.1 409390d48efbd7e6
+bits f64 comoving_volume z=0.1 41b40e4ff40d4e79
+bits f64 differential_comoving_volume z=0.1 41c73ce0db9e2dab
+bits f64 distance_modulus z=0.1 404330dd464f7936
+bits f64 proper_kpc_per_arcmin z=0.1 405c867ebecafd2a
+bits f64 comoving_kpc_per_arcmin z=0.1 405f60be9eac167c
+bits f64 e_function z=0.5 3ff5d2ae84d70658
+bits f64 inv_e_function z=0.5 3fe77625a641d88b
+bits f64 hubble_parameter z=0.5 40570434101ac8b1
+bits f64 comoving_distance z=0.5 409de87100cf9fcc
+bits f64 luminosity_distance z=0.5 40a66e54c09bb7d9
+bits f64 angular_diameter_distance z=0.5 4093f04b55dfbfdd
+bits f64 omega_matter z=0.5 3fe1ff343fcbc09b
+bits f64 omega_dark_energy z=0.5 3fdbfd8033581202
+bits f64 omega_photon z=0.5 3f235874528c9453
+bits f64 omega_neutrino z=0.5 3f1ac3e861b34f03
+bits f64 omega_curvature z=0.5 0
+bits f64 critical_density z=0.5 3a93b5903885ae67
+bits f64 dark_energy_density_scale z=0.5 3ff2de66a750ef17
+bits f64 dark_energy_w z=0.5 bfeaaaaaaaaaaaab
+bits f64 lookback_time z=0.5 401476af9edfef7b
+bits f64 age z=0.5 4020c1bdd9a015d2
+bits f64 transverse_comoving_distance z=0.5 409de87100cf9fcc
+bits f64 particle_horizon z=0.5 40c79541d45320aa
+bits f64 sound_horizon z=0.5 4092f52785f9033d
+bits f64 comoving_volume z=0.5 421b5bbbd18b1360
+bits f64 differential_comoving_volume z=0.5 420638e1fdc3d607
+bits f64 distance_modulus z=0.5 4045252842bc0b6d
+bits f64 proper_kpc_per_arcmin z=0.5 4077331db73f4c47
+bits f64 comoving_kpc_per_arcmin z=0.5 40816656496f7935
+bits f64 e_function z=1 3ffda7a7b77cc580
+bits f64 inv_e_function z=1 3fe143e8f1919c32
+bits f64 hubble_parameter z=1 405f46d2e385984d
+bits f64 comoving_distance z=1 40a9e25c72113642
+bits f64 luminosity_distance z=1 40b9e25c72113642
+bits f64 angular_diameter_distance z=1 4099e25c72113642
+bits f64 omega_matter z=1 3fe71a194c3d9394
+bits f64 omega_dark_energy z=1 3fd1c4cce529f9fa
+bits f64 omega_photon z=1 3f308e3075974e91
+bits f64 omega_neutrino z=1 3f26e7b1ebc843f1
+bits f64 omega_curvature z=1 0
+bits f64 critical_density z=1 3aa2327c4d93023d
+bits f64 dark_energy_density_scale z=1 3ff61e5fe7c780e6
+bits f64 dark_energy_w z=1 bfe999999999999a
+bits f64 lookback_time z=1 401f0aff55b7c0cb
+bits f64 age z=1 4016ef2bfc685a4e
+bits f64 transverse_comoving_distance z=1 40a9e25c72113642
+bits f64 particle_horizon z=1 40c4d9b8d7e8c711
+bits f64 sound_horizon z=1 40924ad2ab44e0a4
+bits f64 comoving_volume z=1 4241bc30a589432e
+bits f64 differential_comoving_volume z=1 42187f7d59ec2944
+bits f64 distance_modulus z=1 40460d9db65d3a45
+bits f64 proper_kpc_per_arcmin z=1 407e1e1f0adc5c2c
+bits f64 comoving_kpc_per_arcmin z=1 408e1e1f0adc5c2c
+bits f64 e_function z=3 40128085425fae36
+bits f64 inv_e_function z=3 3fcbac31bfdc41ef
+bits f64 hubble_parameter z=3 4073838c8c00e9bd
+bits f64 comoving_distance z=3 40b8c06500fb4c5b
+bits f64 luminosity_distance z=3 40d8c06500fb4c5b
+bits f64 angular_diameter_distance z=3 4098c06500fb4c5b
+bits f64 omega_matter z=3 3fedac7c1cd7bc01
+bits f64 omega_dark_energy z=3 3fb2542bb2e14ef8
+bits f64 omega_photon z=3 3f4543d422adff49
+bits f64 omega_neutrino z=3 3f3d6bbe1b74fc91
+bits f64 omega_curvature z=3 0
+bits f64 critical_density z=3 3acc558cfbe07606
+bits f64 dark_energy_density_scale z=3 4001c346f55d9e5f
+bits f64 dark_energy_w z=3 bfe8000000000000
+bits f64 lookback_time z=3 4026b98c5b4aa0b8
+bits f64 age z=3 40010e253715b35a
+bits f64 transverse_comoving_distance z=3 40b8c06500fb4c5b
+bits f64 particle_horizon z=3 40bde43ae7dedce8
+bits f64 sound_horizon z=3 409075e8498313c7
+bits f64 comoving_volume z=3 426f03b92240021e
+bits f64 differential_comoving_volume z=3 4221f3b40c6d5466
+bits f64 distance_modulus z=3 4047827f563fcae3
+bits f64 proper_kpc_per_arcmin z=3 407cccbad684f91f
+bits f64 comoving_kpc_per_arcmin z=3 409cccbad684f91f
+bits f64 comoving_distance_between z1=0.2,z2=1 40a356d0c2ddcc10
+bits f64 angular_diameter_distance_between z1=0.2,z2=1 409356d0c2ddcc10
+bits f64 comoving_volume_between z1=0.2,z2=1 424172c951736fe0
+bits f64 comoving_distance_between z1=0.5,z2=2 40a9667758892967
+bits f64 angular_diameter_distance_between z1=0.5,z2=2 4090eefa3b061b9a
+bits f64 comoving_volume_between z1=0.5,z2=2 425fe46739378c97
+bits f64 comoving_distance_between z1=1,z2=3 40a79e6d8fe56273
+bits f64 angular_diameter_distance_between z1=1,z2=3 40879e6d8fe56273
+bits f64 comoving_volume_between z1=1,z2=3 426a94acf8ddb14f
+bits f64 redshift_at_comoving_distance value=500 3fbdcf2842271e26
+bits f64 redshift_at_luminosity_distance value=500 3fbae2bc9c87f1cd
+bits f64 redshift_at_comoving_distance value=3000 3febf894a0b3e98e
+bits f64 redshift_at_luminosity_distance value=3000 3fe09a840c14aec9
+bits f64 redshift_at_comoving_distance value=8000 4015e083c2558bc1
+bits f64 redshift_at_luminosity_distance value=8000 3ff2a8e2ff4e5efc
+bits f64 redshift_at_distance_modulus value=38 3fb5adbb437707c6
+bits f64 redshift_at_distance_modulus value=43 3fe5097f12ffa951
+bits f64 redshift_at_distance_modulus value=46 40004c40b0756fdb
+bits f64 redshift_at_lookback_time value=1 3fb2b1d726531612
+bits f64 redshift_at_age value=1 4016a9b8838dbc4d
+bits f64 redshift_at_lookback_time value=5 3fdef69f598b1c59
+bits f64 redshift_at_age value=5 3ff3591e053053ad
+bits f64 redshift_at_lookback_time value=10 3ffd8de4f5238a13
+bits f64 redshift_at_age value=10 3fd3364249a02c80
+bits f64 transfer_eh98 k=0.01 3fe8f5437c26c146
+bits f64 transfer_eh98_nowiggle k=0.01 3fe92431e7b6fff1
+bits f64 power_spectrum_eh98 k=0.01 3da2a6ea3381d6e1
+bits f64 transfer_eh98 k=0.1 3fc1216dc40ebf2a
+bits f64 transfer_eh98_nowiggle k=0.1 3fc16d24e0259379
+bits f64 power_spectrum_eh98 k=0.1 3d8444562fc64aba
+bits f64 transfer_eh98 k=1 3f73c16d44f3d97b
+bits f64 transfer_eh98_nowiggle k=1 3f73a356af41f044
+bits f64 power_spectrum_eh98 k=1 3d1f1570179ba83d
+bits f64 sigma8_from_amplitude n_s=0.9 3e5862a8ba0bc997
+bits f64 amplitude_from_sigma8 n_s=0.9 4142ef15348c228d
+bits f64 sigma8_from_amplitude n_s=0.965 3e56f494dc9ac8c2
+bits f64 amplitude_from_sigma8 n_s=0.965 41455dc8a1061f25
+bits f64 sigma8_from_amplitude n_s=1 3e563a73962def54
+bits f64 amplitude_from_sigma8 n_s=1 4146c975c3638fcc
+bits f64 growth_factor z=0.1 3fee5c813db4ade0
+bits f64 growth_rate z=0.1 3fe29514c4a7b082
+bits f64 growth_factor z=0.5 3fe8a6796d8d9f79
+bits f64 growth_rate z=0.5 3fe83a8853ce2fd0
+bits f64 growth_factor z=1 3fe378123b7a320c
+bits f64 growth_rate z=1 3febfa35c7e27d8c
+bits f64 growth_factor z=3 3fd441f11c67b6bc
+bits f64 growth_rate z=3 3fef6896187d50ec
+bits f64 recombination_redshift_hs96 baryon_h2=0.0224,matter_h2=0.14 40910e6b16d889f0
+bits f64 drag_redshift_eh98 baryon_h2=0.0224,matter_h2=0.14 408fe42f6dc4e88e
+bits f64 recombination_redshift_hs96 baryon_h2=0.02,matter_h2=0.12 409115ba991f9b46
+bits f64 drag_redshift_eh98 baryon_h2=0.02,matter_h2=0.12 408fa68478ab0e31
+bits f64 recombination_redshift_hs96 baryon_h2=0.025,matter_h2=0.15 409103fe5456753d
+bits f64 drag_redshift_eh98 baryon_h2=0.025,matter_h2=0.15 40900b2b76b5bde5
+bits f64 hubble_time h0=60 40304be9d9c55e9a
+bits f64 hubble_distance h0=60 40b3848a7cca9d8f
+bits f64 h0 h0=60 404e000000000000
+bits f64 om0 h0=60 3fd3333333333333
+bits f64 ode0 h0=60 3fe66572dc462870
+bits f64 ogamma0 h0=60 3f11fe94071f01e7
+bits f64 onu0 h0=60 3f08e560013f855b
+bits f64 or0 h0=60 3f1e714407bec494
+bits f64 ok0 h0=60 0
+bits f64 hubble_time h0=67.5 402cf8bc2dd0a82e
+bits f64 hubble_distance h0=67.5 40b1595ea7d08c0d
+bits f64 h0 h0=67.5 4050e00000000000
+bits f64 om0 h0=67.5 3fd3333333333333
+bits f64 ode0 h0=67.5 3fe665a5f943717e
+bits f64 ogamma0 h0=67.5 3f0c6f87f1f81c4c
+bits f64 onu0 h0=67.5 3f03abc0cb41fdea
+bits f64 or0 h0=67.5 3f180da45e9d0d1b
+bits f64 ok0 h0=67.5 0
+bits f64 hubble_time h0=75 402a130fc2d56429
+bits f64 hubble_distance h0=75 40af3a772e10fc18
+bits f64 h0 h0=75 4052c00000000000
+bits f64 om0 h0=75 3fd3333333333333
+bits f64 ode0 h0=75 3fe665ca88e12006
+bits f64 ogamma0 h0=75 3f07086b8e3c2b66
+bits f64 onu0 h0=75 3effddeb86b7b4f1
+bits f64 or0 h0=75 3f137bb0a8cc02ef
+bits f64 ok0 h0=75 0
+bits f32 e_function z=0.1 3f87bc9f
+bits f32 inv_e_function z=0.1 3f71688b
+bits f32 hubble_parameter z=0.1 428f28f0
+bits f32 comoving_distance z=0.1 43d7bd16
+bits f32 luminosity_distance z=0.1 43ed4fff
+bits f32 angular_diameter_distance z=0.1 43c42042
+bits f32 omega_matter z=0.1 3ebbdc2b
+bits f32 omega_dark_energy z=0.1 3f220a15
+bits f32 omega_photon z=0.1 38941670
+bits f32 omega_neutrino z=0.1 384ce286
+bits f32 omega_curvature z=0.1 0
+bits f32 critical_density z=0.1 143e9faf
+bits f32 dark_energy_density_scale z=0.1 3f840f9e
+bits f32 dark_energy_w z=0.1 bf61bed6
+bits f32 lookback_time z=0.1 3fabc3eb
+bits f32 age z=0.1 41427038
+bits f32 transverse_comoving_distance z=0.1 43d7bd16
+bits f32 particle_horizon z=0.1 4653d498
+bits f32 sound_horizon z=0.1 449c86a5
+bits f32 comoving_volume z=0.1 4da07281
+bits f32 differential_comoving_volume z=0.1 4e39e709
+bits f32 distance_modulus z=0.1 421986ea
+bits f32 proper_kpc_per_arcmin z=0.1 42e433f7
+bits f32 comoving_kpc_per_arcmin z=0.1 42fb05f6
+bits f32 e_function z=0.5 3fae9574
+bits f32 inv_e_function z=0.5 3f3bb12d
+bits f32 hubble_parameter z=0.5 42b821a0
+bits f32 comoving_distance z=0.5 44ef4389
+bits f32 luminosity_distance z=0.5 453372a7
+bits f32 angular_diameter_distance z=0.5 449f825b
+bits f32 omega_matter z=0.5 3f0ff9a1
+bits f32 omega_dark_energy z=0.5 3edfec02
+bits f32 omega_photon z=0.5 391ac3a1
+bits f32 omega_neutrino z=0.5 38d61f41
+bits f32 omega_curvature z=0.5 0
+bits f32 critical_density z=0.5 149dac81
+bits f32 dark_energy_density_scale z=0.5 3f96f335
+bits f32 dark_energy_w z=0.5 bf555555
+bits f32 lookback_time z=0.5 40a3b57c
+bits f32 age z=0.5 41060df3
+bits f32 transverse_comoving_distance z=0.5 44ef4389
+bits f32 particle_horizon z=0.5 463caa10
+bits f32 sound_horizon z=0.5 4497a93c
+bits f32 comoving_volume z=0.5 50dadde2
+bits f32 differential_comoving_volume z=0.5 5031c712
+bits f32 distance_modulus z=0.5 42292942
+bits f32 proper_kpc_per_arcmin z=0.5 43b998ef
+bits f32 comoving_kpc_per_arcmin z=0.5 440b32b3
+bits f32 e_function z=1 3fed3d3e
+bits f32 inv_e_function z=1 3f0a1f47
+bits f32 hubble_parameter z=1 42fa3697
+bits f32 comoving_distance z=1 454f12e3
+bits f32 luminosity_distance z=1 45cf12e3
+bits f32 angular_diameter_distance z=1 44cf12e3
+bits f32 omega_matter z=1 3f38d0ca
+bits f32 omega_dark_energy z=1 3e8e2667
+bits f32 omega_photon z=1 39847183
+bits f32 omega_neutrino z=1 39373d8e
+bits f32 omega_curvature z=1 0
+bits f32 critical_density z=1 151193e3
+bits f32 dark_energy_density_scale z=1 3fb0f2ff
+bits f32 dark_energy_w z=1 bf4ccccc
+bits f32 lookback_time z=1 40f857fa
+bits f32 age z=1 40b77968
+bits f32 transverse_comoving_distance z=1 454f12e3
+bits f32 particle_horizon z=1 4626cdc8
+bits f32 sound_horizon z=1 44925695
+bits f32 comoving_volume z=1 520de184
+bits f32 differential_comoving_volume z=1 50c3fbea
+bits f32 distance_modulus z=1 42306cee
+bits f32 proper_kpc_per_arcmin z=1 43f0f0f8
+bits f32 comoving_kpc_per_arcmin z=1 4470f0f8
+bits f32 e_function z=3 4094042a
+bits f32 inv_e_function z=3 3e5d618e
+bits f32 hubble_parameter z=3 439c1c64
+bits f32 comoving_distance z=3 45c60329
+bits f32 luminosity_distance z=3 46c60329
+bits f32 angular_diameter_distance z=3 44c60329
+bits f32 omega_matter z=3 3f6d63e2
+bits f32 omega_dark_energy z=3 3d92a160
+bits f32 omega_photon z=3 3a2a1ea1
+bits f32 omega_neutrino z=3 39eb5df1
+bits f32 omega_curvature z=3 0
+bits f32 critical_density z=3 1662ac68
+bits f32 dark_energy_density_scale z=3 400e1a38
+bits f32 dark_energy_w z=3 bf400000
+bits f32 lookback_time z=3 4135cc63
+bits f32 age z=3 4008712e
+bits f32 transverse_comoving_distance z=3 45c60329
+bits f32 particle_horizon z=3 45ef21d8
+bits f32 sound_horizon z=3 4483af43
+bits f32 comoving_volume z=3 53781dcd
+bits f32 differential_comoving_volume z=3 510f9da2
+bits f32 distance_modulus z=3 423c13fa
+bits f32 proper_kpc_per_arcmin z=3 43e665d8
+bits f32 comoving_kpc_per_arcmin z=3 44e665d8
+bits f32 comoving_distance_between z1=0.2,z2=1 451ab688
+bits f32 angular_diameter_distance_between z1=0.2,z2=1 449ab688
+bits f32 comoving_volume_between z1=0.2,z2=1 520b964d
+bits f32 comoving_distance_between z1=0.5,z2=2 454b33bb
+bits f32 angular_diameter_distance_between z1=0.5,z2=2 448777d2
+bits f32 comoving_volume_between z1=0.5,z2=2 52ff233b
+bits f32 comoving_distance_between z1=1,z2=3 453cf36e
+bits f32 angular_diameter_distance_between z1=1,z2=3 443cf36e
+bits f32 comoving_volume_between z1=1,z2=3 5354a56f
+bits f32 redshift_at_comoving_distance value=500 3dee7940
+bits f32 redshift_at_luminosity_distance value=500 3dd715e5
+bits f32 redshift_at_comoving_distance value=3000 3f5fc4a5
+bits f32 redshift_at_luminosity_distance value=3000 3f04d420
+bits f32 redshift_at_comoving_distance value=8000 40af041c
+bits f32 redshift_at_luminosity_distance value=8000 3f954717
+bits f32 redshift_at_distance_modulus value=38 3dad6dd6
+bits f32 redshift_at_distance_modulus value=43 3f284bf6
+bits f32 redshift_at_distance_modulus value=46 40026202
+bits f32 redshift_at_lookback_time value=1 3d958eba
+bits f32 redshift_at_age value=1 40b54dc4
+bits f32 redshift_at_lookback_time value=5 3ef7b4fb
+bits f32 redshift_at_age value=5 3f9ac8fb
+bits f32 redshift_at_lookback_time value=10 3fec6f28
+bits f32 redshift_at_age value=10 3e99b226
+bits f32 transfer_eh98 k=0.01 3f47aa1c
+bits f32 transfer_eh98_nowiggle k=0.01 3f49218f
+bits f32 power_spectrum_eh98 k=0.01 2d153752
+bits f32 transfer_eh98 k=0.1 3e090b6e
+bits f32 transfer_eh98_nowiggle k=0.1 3e0b6928
+bits f32 power_spectrum_eh98 k=0.1 2c2222b2
+bits f32 transfer_eh98 k=1 3b9e0b6c
+bits f32 transfer_eh98_nowiggle k=1 3b9d1ab9
+bits f32 power_spectrum_eh98 k=1 28f8ab86
+bits f32 sigma8_from_amplitude n_s=0.9 32c31547
+bits f32 amplitude_from_sigma8 n_s=0.9 4a1778a8
+bits f32 sigma8_from_amplitude n_s=0.965 32b7a4a9
+bits f32 amplitude_from_sigma8 n_s=0.965 4a2aee43
+bits f32 sigma8_from_amplitude n_s=1 32b1d39e
+bits f32 amplitude_from_sigma8 n_s=1 4a364bac
+bits f32 growth_factor z=0.1 3f72e40c
+bits f32 growth_rate z=0.1 3f14a8a2
+bits f32 growth_factor z=0.5 3f4533cb
+bits f32 growth_rate z=0.5 3f41d446
+bits f32 growth_factor z=1 3f1bc090
+bits f32 growth_rate z=1 3f5fd1b2
+bits f32 growth_factor z=3 3ea20f8a
+bits f32 growth_rate z=3 3f7b44b0
+bits f32 recombination_redshift_hs96 baryon_h2=0.0224,matter_h2=0.14 44887359
+bits f32 drag_redshift_eh98 baryon_h2=0.0224,matter_h2=0.14 447f217a
+bits f32 recombination_redshift_hs96 baryon_h2=0.02,matter_h2=0.12 4488add5
+bits f32 drag_redshift_eh98 baryon_h2=0.02,matter_h2=0.12 447d3424
+bits f32 recombination_redshift_hs96 baryon_h2=0.025,matter_h2=0.15 44881ff3
+bits f32 drag_redshift_eh98 baryon_h2=0.025,matter_h2=0.15 4480595b
+bits f32 hubble_time h0=60 41825f4f
+bits f32 hubble_distance h0=60 459c2454
+bits f32 h0 h0=60 42700000
+bits f32 om0 h0=60 3e99999a
+bits f32 ode0 h0=60 3f332b97
+bits f32 ogamma0 h0=60 388ff49f
+bits f32 onu0 h0=60 38472afe
+bits f32 or0 h0=60 38f38a1e
+bits f32 ok0 h0=60 0
+bits f32 hubble_time h0=67.5 4167c5e2
+bits f32 hubble_distance h0=67.5 458acaf6
+bits f32 h0 h0=67.5 42870000
+bits f32 om0 h0=67.5 3e99999a
+bits f32 ode0 h0=67.5 3f332d30
+bits f32 ogamma0 h0=67.5 38637c3f
+bits f32 onu0 h0=67.5 381d5e06
+bits f32 or0 h0=67.5 38c06d22
+bits f32 ok0 h0=67.5 0
+bits f32 hubble_time h0=75 4150987e
+bits f32 hubble_distance h0=75 4579d3ba
+bits f32 h0 h0=75 42960000
+bits f32 om0 h0=75 3e99999a
+bits f32 ode0 h0=75 3f332e54
+bits f32 ogamma0 h0=75 3838435a
+bits f32 onu0 h0=75 37feef59
+bits f32 or0 h0=75 389bdd83
+bits f32 ok0 h0=75 0
