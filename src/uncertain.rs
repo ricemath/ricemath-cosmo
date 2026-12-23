@@ -8,6 +8,7 @@ use crate::{Cosmology, DarkEnergy, Error, Float, Radiation};
 use core::fmt;
 
 pub(crate) mod between;
+pub(crate) mod spectrum;
 
 /// A nominal value and a checked standard deviation in the same unit.
 #[derive(Debug, Clone, Copy, PartialEq)]

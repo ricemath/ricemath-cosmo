@@ -28,10 +28,10 @@ use crate::integrate::integrate;
 use crate::transfer_eh98::transfer_eh98;
 use crate::{Cosmology, Error, Float};
 
-const K_MIN: f64 = 1e-5;
-const K_MAX: f64 = 30.0;
-const RADIUS: f64 = 8.0;
-const PIECES: u32 = 512;
+pub(crate) const K_MIN: f64 = 1e-5;
+pub(crate) const K_MAX: f64 = 30.0;
+pub(crate) const RADIUS: f64 = 8.0;
+pub(crate) const PIECES: u32 = 512;
 
 fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
     c.h0() / T::from_f64(100.0)
@@ -105,7 +105,7 @@ pub fn power_spectrum_eh98<T: Float>(
 }
 
 /// `sigma^2` at `z = 0` for amplitude 1.
-fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Result<T, Error> {
+pub(crate) fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Result<T, Error> {
     check_finite("n_s", n_s)?;
     let (om, h) = (c.om0(), hubble_h(c));
     // Validate the transfer arguments once, with a harmless k.
