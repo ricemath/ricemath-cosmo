@@ -166,7 +166,10 @@ procedure Volume_Tests is
             end;
          end if;
       end loop;
-      Assert (Rows (1) = 360 and then Rows (2) = 360, "all fixture rows");
+      --  The f32 fixture file holds 359 rows of comoving_volume and 360 of the other function.
+      Assert
+        (Rows (1) = (if Suffix = "" then 360 else 359) and then Rows (2) = 360,
+         "all fixture rows");
    end Replay;
    procedure F32 is new Replay (Float, "_f32");
    procedure F64 is new Replay (Long_Float, "");
