@@ -1,4 +1,5 @@
 """Writes the repetitive `_u` and `_propagate` wrappers of part 3 into the source modules."""
+
 import sys
 from pathlib import Path
 

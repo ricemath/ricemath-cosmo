@@ -1,0 +1,1 @@
+- run: removed ruff baseline entry by cleaning gen_u_wrappers.py; csharp/README.md edit is needed by check_pages but outside scope; filed NEEDS_OWNER.json. Full gate not run.
