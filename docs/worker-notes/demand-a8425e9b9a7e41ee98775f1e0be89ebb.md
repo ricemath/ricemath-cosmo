@@ -1,3 +1,4 @@
 Plan: add capi/include/ricemath_cosmo_uncertain.h (guarded types, note_text), export rm_cosmo_note_text in capi/src, ship header in release, update symbol checks, add Rust C-compile test.
 Added header, rm_cosmo_note_text, capi/tests/uncertain_header.rs, release staging; tests pass. Next: changelog, docs, gate.
 - 2026-12-23T21:00:44Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/include/ricemath_cosmo_uncertain.h, capi/src/lib.rs, capi/tests/uncertain_header.rs, docs/worker-notes/demand-a8425e9b9a7e41ee98775f1e0be89ebb.md.
+- 2026-12-23T21:01:45Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.md, capi/include/ricemath_cosmo_uncertain.h, capi/src/lib.rs, capi/tests/uncertain_header.rs, docs/worker-notes/demand-a8425e9b9a7e41ee98775f1e0be89ebb.md.
