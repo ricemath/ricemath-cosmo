@@ -404,6 +404,13 @@ impl core::ops::Div for Dual {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+enum Integrand {
+    Growth,
+    Distance,
+    Lookback,
+    Age,
+}
 struct Expansion {
     flat: bool,
     h: Dual,
@@ -504,15 +511,26 @@ impl Expansion {
         }
         p
     }
-    fn integral(&self, hi: Dual, growth: bool) -> Result<Dual, Error> {
+    fn integral(&self, hi: Dual, kind: Integrand) -> Result<Dual, Error> {
         let f = |x: f64| {
             let x = Dual::constant(x);
-            if growth {
-                let p = self.p(x.pow(2.0));
-                Dual::constant(2.0) * x.pow(7.0) / (p * p.sqrt())
-            } else {
-                let a = (x * Dual::constant(-1.0)).exp();
-                a / self.p_at(a, -x.v).sqrt()
+            match kind {
+                Integrand::Growth => {
+                    let p = self.p(x.pow(2.0));
+                    Dual::constant(2.0) * x.pow(7.0) / (p * p.sqrt())
+                }
+                Integrand::Distance => {
+                    let a = (x * Dual::constant(-1.0)).exp();
+                    a / self.p_at(a, -x.v).sqrt()
+                }
+                Integrand::Lookback => {
+                    let a = (x * Dual::constant(-1.0)).exp();
+                    a * a / self.p_at(a, -x.v).sqrt()
+                }
+                Integrand::Age => {
+                    let a = x.pow(2.0);
+                    Dual::constant(2.0) * x * a / self.p(a).sqrt()
+                }
             }
         };
         let value = crate::integrate::integrate(|x| f(x).v, 0.0, hi.v)?;
@@ -613,12 +631,64 @@ pub(crate) enum Function {
     Luminosity,
     Angular,
     E,
+    InvE,
+    HubbleParameter,
+    DistanceModulus,
+    ProperKpc,
+    ComovingKpc,
+    Lookback,
+    Age,
+    InvComoving,
+    InvLuminosity,
+    InvDistanceModulus,
+    InvLookback,
+    InvAge,
+}
+impl Function {
+    fn is_inverse(self) -> bool {
+        matches!(
+            self,
+            Self::InvComoving
+                | Self::InvLuminosity
+                | Self::InvDistanceModulus
+                | Self::InvLookback
+                | Self::InvAge
+        )
+    }
+    fn forward(self) -> Self {
+        match self {
+            Self::InvComoving => Self::Comoving,
+            Self::InvLuminosity => Self::Luminosity,
+            Self::InvDistanceModulus => Self::DistanceModulus,
+            Self::InvLookback => Self::Lookback,
+            Self::InvAge => Self::Age,
+            other => other,
+        }
+    }
+    fn uses_curvature(self) -> bool {
+        matches!(
+            self.forward(),
+            Self::Luminosity
+                | Self::Angular
+                | Self::DistanceModulus
+                | Self::ProperKpc
+                | Self::ComovingKpc
+        )
+    }
+    fn names(self) -> [&'static str; 8] {
+        let mut n = NAMES;
+        if self.is_inverse() {
+            n[7] = "value";
+        }
+        n
+    }
 }
 fn evaluate(
     c: &Cosmology<f64>,
     v: [f64; 8],
     kind: Function,
 ) -> Result<(Dual, Expansion), UncertainError> {
+    let kind = kind.forward();
     let (m, z) = Expansion::new(c, v);
     let one = Dual::constant(1.0);
     let a = one / (one + z);
@@ -637,9 +707,9 @@ fn evaluate(
         Function::W => m.w + m.wa * (one - a),
         Function::E => p.sqrt() / a.pow(2.0),
         Function::Growth | Function::Rate => {
-            let integral = m.integral(a.sqrt(), true)?;
+            let integral = m.integral(a.sqrt(), Integrand::Growth)?;
             if matches!(kind, Function::Growth) {
-                p.sqrt() * integral / a.pow(2.0) / (m.p(one).sqrt() * m.integral(one, true)?)
+                p.sqrt() * integral / a.pow(2.0) / (m.p(one).sqrt() * m.integral(one, Integrand::Growth)?)
             } else {
                 let dp =
                     m.m + Dual::constant(2.0) * m.k * a + Dual::constant(4.0) * m.de * a.pow(3.0);
@@ -647,8 +717,28 @@ fn evaluate(
                     + a.pow(4.0) / (p * p.sqrt() * integral)
             }
         }
-        Function::Comoving | Function::Luminosity | Function::Angular => {
-            let chi = m.integral((one + z).ln(), false)?;
+        Function::InvE => a.pow(2.0) / p.sqrt(),
+        Function::HubbleParameter => m.h * p.sqrt() / a.pow(2.0),
+        Function::Lookback | Function::Age => {
+            let ht = Dual::constant(crate::constants::HUBBLE_TIME_GYR_KM_S_MPC) / m.h;
+            if matches!(kind, Function::Lookback) {
+                ht * m.integral((one + z).ln(), Integrand::Lookback)?
+            } else {
+                ht * m.integral(a.sqrt(), Integrand::Age)?
+            }
+        }
+        Function::Comoving
+        | Function::Luminosity
+        | Function::Angular
+        | Function::DistanceModulus
+        | Function::ProperKpc
+        | Function::ComovingKpc
+        | Function::InvComoving
+        | Function::InvLuminosity
+        | Function::InvDistanceModulus
+        | Function::InvLookback
+        | Function::InvAge => {
+            let chi = m.integral((one + z).ln(), Integrand::Distance)?;
             let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
             if matches!(kind, Function::Comoving) {
                 dh * chi
@@ -671,10 +761,16 @@ fn evaluate(
                     let t = (q * Dual::constant(-1.0)).sqrt();
                     t.map(libm::sin(t.v), libm::cos(t.v)) / t
                 };
-                if matches!(kind, Function::Luminosity) {
-                    dh * chi * factor / a
-                } else {
-                    dh * chi * factor * a
+                let kpc = Dual::constant(1000.0 * crate::constants::ARCMINUTE_RAD);
+                match kind {
+                    Function::Luminosity => dh * chi * factor / a,
+                    Function::DistanceModulus => {
+                        Dual::constant(5.0 / core::f64::consts::LN_10) * (dh * chi * factor / a).ln()
+                            + Dual::constant(25.0)
+                    }
+                    Function::ProperKpc => dh * chi * factor * a * kpc,
+                    Function::ComovingKpc => dh * chi * factor * kpc,
+                    _ => dh * chi * factor * a,
                 }
             }
         }
