@@ -250,14 +250,71 @@ var goFunctions = [][2]any{
 	{"redshift_at_age", RedshiftAtAge[float64]},
 }
 
+// pendingGo lists the Rust functions that Go does not have yet. The Go row for uncertain numbers
+// empties it. The test fails when a Rust function is missing in Go and not in this list, and also
+// when a name in this list has a Go function or is no longer in Rust.
+var pendingGo = map[string]bool{
+	"age_propagate": true,
+	"age_u": true,
+	"angular_diameter_distance_propagate": true,
+	"angular_diameter_distance_u": true,
+	"comoving_distance_propagate": true,
+	"comoving_distance_u": true,
+	"comoving_kpc_per_arcmin_propagate": true,
+	"comoving_kpc_per_arcmin_u": true,
+	"critical_density_propagate": true,
+	"critical_density_u": true,
+	"dark_energy_density_scale_propagate": true,
+	"dark_energy_density_scale_u": true,
+	"dark_energy_w_propagate": true,
+	"dark_energy_w_u": true,
+	"distance_modulus_propagate": true,
+	"distance_modulus_u": true,
+	"e_function_propagate": true,
+	"e_function_u": true,
+	"growth_factor_propagate": true,
+	"growth_factor_u": true,
+	"growth_rate_propagate": true,
+	"growth_rate_u": true,
+	"hubble_parameter_propagate": true,
+	"hubble_parameter_u": true,
+	"inv_e_function_propagate": true,
+	"inv_e_function_u": true,
+	"lookback_time_propagate": true,
+	"lookback_time_u": true,
+	"luminosity_distance_propagate": true,
+	"luminosity_distance_u": true,
+	"omega_curvature_propagate": true,
+	"omega_curvature_u": true,
+	"omega_dark_energy_propagate": true,
+	"omega_dark_energy_u": true,
+	"omega_matter_propagate": true,
+	"omega_matter_u": true,
+	"omega_neutrino_propagate": true,
+	"omega_neutrino_u": true,
+	"omega_photon_propagate": true,
+	"omega_photon_u": true,
+	"proper_kpc_per_arcmin_propagate": true,
+	"proper_kpc_per_arcmin_u": true,
+	"redshift_at_age_propagate": true,
+	"redshift_at_age_u": true,
+	"redshift_at_comoving_distance_propagate": true,
+	"redshift_at_comoving_distance_u": true,
+	"redshift_at_distance_modulus_propagate": true,
+	"redshift_at_distance_modulus_u": true,
+	"redshift_at_lookback_time_propagate": true,
+	"redshift_at_lookback_time_u": true,
+	"redshift_at_luminosity_distance_propagate": true,
+	"redshift_at_luminosity_distance_u": true,
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	text := repoFile(t, "src/lib.rs")
 	skip := map[string]bool{"Error": true, "Float": true, "Cosmology": true, "DarkEnergy": true, "Radiation": true}
 	rust := map[string]bool{}
 	for _, m := range regexp.MustCompile(`pub use \w+::(\{[^}]*\}|\w+);`).FindAllStringSubmatch(string(text), -1) {
 		for _, name := range strings.Split(strings.Trim(m[1], "{}"), ",") {
-			// Uncertain forms and their types come to Go in a later row.
-			if name = strings.TrimSpace(name); name != "" && !skip[name] && m[0] != "" && !strings.HasPrefix(m[0], "pub use uncertain::") && !strings.HasSuffix(name, "_u") && !strings.HasSuffix(name, "_propagate") {
+			if name = strings.TrimSpace(name); name != "" && !skip[name] && m[0] != "" && !strings.HasPrefix(m[0], "pub use uncertain::") {
 				rust[name] = true
 			}
 		}
@@ -274,8 +331,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		}
 	}
 	for name := range rust {
-		if !ported[name] {
+		if !ported[name] && !pendingGo[name] {
 			t.Errorf("Rust function %s has no Go function", name)
+		}
+	}
+	for name := range pendingGo {
+		if ported[name] {
+			t.Errorf("pendingGo name %s has a Go function: remove it from the list", name)
+		}
+		if !rust[name] {
+			t.Errorf("pendingGo name %s is not a Rust function of src/lib.rs", name)
 		}
 	}
 }

@@ -32,11 +32,28 @@ FUNCTIONS = (
     "luminosity_distance",
     "angular_diameter_distance",
     "e_function",
+    "inv_e_function",
+    "hubble_parameter",
+    "distance_modulus",
+    "proper_kpc_per_arcmin",
+    "comoving_kpc_per_arcmin",
+    "lookback_time",
+    "age",
 )
+INVERSES = {
+    "redshift_at_comoving_distance": "comoving_distance",
+    "redshift_at_luminosity_distance": "luminosity_distance",
+    "redshift_at_distance_modulus": "distance_modulus",
+    "redshift_at_lookback_time": "lookback_time",
+    "redshift_at_age": "age",
+}
+PAIRS = ("recombination_redshift_hs96", "drag_redshift_eh98")
 
 
 def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
     """Evaluate the specification, integrating over a or z rather than Rust's x."""
+    if name in PAIRS:
+        return pair_formula(name, x[0], x[1])
     h, matter, dark, temp, neutrinos, w, wa, z = x
     photon = K["PHOTON_DENSITY_H2_PER_K4"] * temp**4 / h**2
     radiation = photon * (1 + K["NEUTRINO_DENSITY_PER_PHOTON_DENSITY"] * neutrinos)
@@ -67,7 +84,24 @@ def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
         "dark_energy_density_scale": scale(z),
         "dark_energy_w": w + wa * z / y,
         "e_function": mp.sqrt(squared),
+        "inv_e_function": 1 / mp.sqrt(squared),
+        "hubble_parameter": h * mp.sqrt(squared),
     }
+    if name == "distance_modulus":
+        d = formula("luminosity_distance", flat, kind, *x)
+        return 5 * mp.log10(d) + 25
+    if name in ("proper_kpc_per_arcmin", "comoving_kpc_per_arcmin"):
+        base = "angular_diameter_distance" if name[0] == "p" else "transverse"
+        d = formula(base, flat, kind, *x)
+        return d * 1000 * K["ARCMINUTE_RAD"]
+    if name == "lookback_time":
+        return K["HUBBLE_TIME_GYR_KM_S_MPC"] / h * mp.quad(
+            lambda zz: 1 / ((1 + zz) * mp.sqrt(e2(zz))), [0, z]
+        )
+    if name == "age":
+        return K["HUBBLE_TIME_GYR_KM_S_MPC"] / h * mp.quad(
+            lambda zz: 1 / ((1 + zz) * mp.sqrt(e2(zz))), [z, mp.inf]
+        )
     if name in direct:
         return direct[name]
     if name.startswith("growth"):
@@ -77,9 +111,27 @@ def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
         return K["SPEED_OF_LIGHT_KM_S"] * chi / h
     # Entire series avoids a special-case derivative at curvature zero.
     transverse = chi * mp.hyper([], [mp.mpf("1.5")], curvature * chi**2 / 4)
+    if name == "transverse":
+        return K["SPEED_OF_LIGHT_KM_S"] * transverse / h
     return (
         K["SPEED_OF_LIGHT_KM_S"] * transverse / h * (y if name == "luminosity_distance" else 1 / y)
     )
+
+
+def pair_formula(name: str, b: Num, m: Num) -> Num:
+    """Fit formulas of the recombination and drag redshifts (dimensionless densities)."""
+    if name == "drag_redshift_eh98":
+        b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
+        b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
+        return (
+            1291 * m ** mp.mpf("0.251") / (1 + mp.mpf("0.659") * m ** mp.mpf("0.828"))
+            * (1 + b1 * b**b2)
+        )
+    g1 = (
+        mp.mpf("0.0783") * b ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * b ** mp.mpf("0.763"))
+    )
+    g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * b ** mp.mpf("1.81"))
+    return 1048 * (1 + mp.mpf("0.00124") * b ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
 
 
 def growth(name: str, y: Num, matter: Num, curvature: Num, dark: Num) -> Num:
@@ -124,22 +176,44 @@ def main() -> None:
     for flat, kind, texts in cases:
         x = list(map(mp.mpf, texts))
         std = [abs(v) * mp.mpf("1e-4") for v in x]
-        for name in FUNCTIONS:
+        for name in (*FUNCTIONS, *INVERSES):
             if name.startswith("growth") and kind != "lambda":
                 continue
-            f = partial(formula, name, int(flat), kind)
-            g = [mp.diff(f, x, tuple(int(j == i) for j in range(8))) for i in range(8)]
+            texts_row = list(texts)
+            if name in INVERSES:
+                forward = partial(formula, INVERSES[name], int(flat), kind)
+                z0 = x[7]
+                texts_row[7] = str(forward(*x[:7], z0))
+                xr = [*x[:7], mp.mpf(texts_row[7])]
+                g = [mp.diff(forward, [*x[:7], z0], tuple(int(j == i) for j in range(8))) for i in range(8)]
+                fz = g[7]
+                g = [*(-gi / fz for gi in g[:7]), 1 / fz]
+            else:
+                xr = x
+                f = partial(formula, name, int(flat), kind)
+                g = [mp.diff(f, x, tuple(int(j == i) for j in range(8))) for i in range(8)]
+            std = [abs(v) * mp.mpf("1e-4") for v in xr]
             deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
             fields = [
                 str(int(flat)),
                 kind,
                 name,
-                *texts,
+                *texts_row,
                 *map(str, std),
                 *map(str, g),
                 str(deviation),
             ]
             lines.append("\t".join(fields))
+    pair_x = [mp.mpf("0.0224"), mp.mpf("0.143")]
+    for name in PAIRS:
+        f = partial(formula, name, 1, "lambda")
+        g = [mp.diff(lambda b, m: pair_formula(name, b, m), pair_x, tuple(int(j == i) for j in range(2))) for i in range(2)]
+        std = [abs(v) * mp.mpf("1e-4") for v in pair_x]
+        deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
+        zeros = ["0"] * 6
+        fields = ["1", "lambda", name, "0.0224", "0.143", *zeros, str(std[0]), str(std[1]), *zeros]
+        fields += [str(g[0]), str(g[1]), *zeros, str(deviation)]
+        lines.append("\t".join(fields))
     target = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     target.write_text("\n".join(lines) + "\n")
 

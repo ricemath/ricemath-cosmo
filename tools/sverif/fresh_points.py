@@ -44,6 +44,8 @@ def old_inputs(kind: str) -> set[float]:
     out = set()
     for folder in ("tests/fixtures", "tests/data"):
         for path in (ROOT / folder).glob("*.tsv"):
+            if path.name == "uncertain_reference.tsv":
+                continue  # tests/uncertain.rs replays this file; it has no plain rows
             lines = [s.split("\t") for s in path.read_text().splitlines() if not s.startswith("#")]
             for col in ("z", "z1", "z2"):
                 if col in lines[0]:
