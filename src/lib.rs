@@ -68,6 +68,7 @@ pub mod time;
 pub mod transfer_eh98;
 pub mod transverse;
 pub mod volume;
+pub mod uncertain;
 
 pub use error::Error;
 pub use float::Float;
