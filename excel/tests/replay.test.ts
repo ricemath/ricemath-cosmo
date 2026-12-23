@@ -65,7 +65,7 @@ await test("Given native results, every bound function returns equal bits or an 
   const module = await load(readFileSync(wasm));
   coverage(module.f64, functions);
   setEngine(module);
-  const bound = functions as Record<
+  const bound = functions as unknown as Record<
     string,
     (c: number[][], ...args: number[]) => number | (number | boolean)[][]
   >;
