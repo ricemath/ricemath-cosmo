@@ -51,10 +51,9 @@ type Propagate = fn(
     Option<[[f64; 8]; 8]>,
 ) -> Result<ricemath_cosmo::uncertain::Propagated<f64, 8>, UncertainError>;
 fn functions() -> Vec<(&'static str, Plain, Propagate)> {
-    use ricemath_cosmo::{
-        density::*, distance::*, hubble::*, inverse::*, inverse_time::*, scale::*, time::*,
-    };
-    vec![
+    use ricemath_cosmo::{density::*, distance::*, hubble::*};
+    let mut all = part_two_functions();
+    let first: Vec<(&str, Plain, Propagate)> = vec![
         ("omega_matter", omega_matter, omega_matter_propagate),
         (
             "omega_dark_energy",
@@ -97,6 +96,13 @@ fn functions() -> Vec<(&'static str, Plain, Propagate)> {
             angular_diameter_distance_propagate,
         ),
         ("e_function", e_function, e_function_propagate),
+    ];
+    all.extend(first);
+    all
+}
+fn part_two_functions() -> Vec<(&'static str, Plain, Propagate)> {
+    use ricemath_cosmo::{hubble::*, inverse::*, inverse_time::*, scale::*, time::*};
+    vec![
         ("inv_e_function", inv_e_function, inv_e_function_propagate),
         (
             "hubble_parameter",
@@ -567,13 +573,19 @@ fn fixed_seed_monte_carlo_five_functions_and_linked_curvature_corners() {
     }
 }
 
+type PairPlain = fn(f64, f64) -> Result<f64, ricemath_cosmo::Error>;
+type PairPropagate = fn(
+    [f64; 2],
+    [f64; 2],
+    Option<[[f64; 2]; 2]>,
+) -> Result<ricemath_cosmo::uncertain::Propagated<f64, 2>, UncertainError>;
 fn replay_pair(row: &str) {
     use ricemath_cosmo::recombination::*;
     let cells: Vec<_> = row.split('\t').collect();
     let name = cells[2];
     let nums: Vec<f64> = cells.iter().skip(3).map(|s| s.parse().unwrap()).collect();
     let (v, s) = ([nums[0], nums[1]], [nums[8], nums[9]]);
-    let (plain, propagate): (fn(f64, f64) -> _, fn(_, _, _) -> _) = if name.ends_with("hs96") {
+    let (plain, propagate): (PairPlain, PairPropagate) = if name.ends_with("hs96") {
         (
             recombination_redshift_hs96,
             recombination_redshift_hs96_propagate,
@@ -641,15 +653,15 @@ fn part_two_value_bits_warnings_and_errors() {
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
-        (state >> 11) as f64 / (1u64 << 53) as f64
+        f64::from(u32::try_from(state >> 32).unwrap()) / 4_294_967_296.0
     };
     let (mut sum, mut sq, n) = (0.0, 0.0, 20_000);
     for _ in 0..n {
         let (u1, u2) = (uniform().max(1e-300), uniform());
         let r = (-2.0 * u1.ln()).sqrt();
         let (g1, g2) = (
-            r * (6.283_185_307_179_586 * u2).cos(),
-            r * (6.283_185_307_179_586 * u2).sin(),
+            r * (core::f64::consts::TAU * u2).cos(),
+            r * (core::f64::consts::TAU * u2).sin(),
         );
         let y = recombination_redshift_hs96(
             b + sb * g1,
