@@ -382,29 +382,23 @@ func propagateSeams[T Float](s []float64, l [][]float64, w *Warning, o Output[T]
 // that has no usable linear uncertainty has NaN fields and an Err that matches
 // ErrUnavailable; the others stay usable. When every output is lost it returns an error.
 func PropagateOutputs[T Float](in []Input[T], corr [][]T, outs []Output[T]) ([]Field[T], error) {
-	s, w, err := checkInputs(in)
+	s, w, l, err := prepare(in, corr)
 	if err != nil {
 		return nil, err
 	}
-	l, err := cholesky(corr, len(in))
-	if err != nil {
-		return nil, err
-	}
-	fields := make([]Field[T], len(outs))
-	lost := 0
+	fields, lost := make([]Field[T], len(outs)), 0
 	nan := T(math.NaN())
 	for i, o := range outs {
 		p, perr := propagateOne(in, s, l, w, o)
-		if perr != nil {
-			var ue *UnavailableError
-			if !errors.As(perr, &ue) {
-				return nil, perr
-			}
-			fields[i] = Field[T]{Uncertain: Uncertain[T]{Value: nan, StdDev: nan}, Err: perr}
-			lost++
-			continue
+		var ue *UnavailableError
+		switch {
+		case perr == nil:
+			fields[i] = Field[T]{Uncertain: p.Output}
+		case errors.As(perr, &ue):
+			fields[i], lost = Field[T]{Uncertain: Uncertain[T]{Value: nan, StdDev: nan}, Err: perr}, lost+1
+		default:
+			return nil, perr
 		}
-		fields[i] = Field[T]{Uncertain: p.Output}
 	}
 	if len(outs) > 0 && lost == len(outs) {
 		return nil, fields[0].Err
@@ -415,13 +409,17 @@ func PropagateOutputs[T Float](in []Input[T], corr [][]T, outs []Output[T]) ([]F
 // Propagate computes one output of the inputs. An output with no usable linear uncertainty
 // is an error that matches ErrUnavailable.
 func Propagate[T Float](in []Input[T], corr [][]T, o Output[T]) (Propagated[T], error) {
-	s, w, err := checkInputs(in)
-	if err != nil {
-		return Propagated[T]{}, err
-	}
-	l, err := cholesky(corr, len(in))
+	s, w, l, err := prepare(in, corr)
 	if err != nil {
 		return Propagated[T]{}, err
 	}
 	return propagateOne(in, s, l, w, o)
+}
+
+// prepare checks the inputs and the correlation matrix.
+func prepare[T Float](in []Input[T], corr [][]T) (s []float64, w *Warning, l [][]float64, err error) {
+	if s, w, err = checkInputs(in); err == nil {
+		l, err = cholesky(corr, len(in))
+	}
+	return
 }
