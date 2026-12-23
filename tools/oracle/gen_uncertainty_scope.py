@@ -7,28 +7,30 @@ come from mpmath at 50 digits. Route O only: no code of the crate is called.
 
 import re
 from collections.abc import Callable
+from typing import Any
 from pathlib import Path
 
 import mpmath as mp
 
 mp.mp.dps = 50
 STD = mp.mpf("1e-3")  # a typical relative std_dev of an input (0.1 %) used to judge a step
-Fn = Callable[[mp.mpf], mp.mpf]
+Num = Any  # mpmath numbers have no static type
+Fn = Callable[[Num], Num]
 
 
-def g_sinh(v: mp.mpf) -> mp.mpf:
+def g_sinh(v: Num) -> Num:
     """Return the closed form of volume_factor in src/volume.rs for v > 0."""
     t = mp.sqrt(v)
     return 6 * (mp.sinh(t) / t - 1) / v
 
 
-def g_sin(v: mp.mpf) -> mp.mpf:
+def g_sin(v: Num) -> Num:
     """Return the closed form of volume_factor in src/volume.rs for v < 0."""
     t = mp.sqrt(-v)
     return 6 * (mp.sin(t) / t - 1) / v
 
 
-def seam_row(name: str, left: Fn, right: Fn, x0: mp.mpf) -> tuple:
+def seam_row(name: str, left: Fn, right: Fn, x0: Num) -> tuple:
     """Return the step, both slopes and the corner or jump result at one seam."""
     a, b = left(x0), right(x0)
     step = abs(a - b)
@@ -40,7 +42,7 @@ def seam_row(name: str, left: Fn, right: Fn, x0: mp.mpf) -> tuple:
 def seams() -> list[tuple]:
     """Return the seams of src/ with the values calculated at 50 digits."""
 
-    def series(v: mp.mpf) -> mp.mpf:
+    def series(v: Num) -> Num:
         s, term = mp.mpf(1), mp.mpf(1)
         for n in range(200):
             term = term * v / ((2 * n + 4) * (2 * n + 5))
