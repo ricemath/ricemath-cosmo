@@ -309,3 +309,167 @@ pub fn angular_diameter_distance_between_propagate<T: Float>(
         true,
     )
 }
+
+/// Propagation through [`comoving_volume_between`]: the volume is the difference of two
+/// enclosed volumes, each a function of the model and its own redshift, so the gradient of the
+/// difference is the difference of the two exact gradients.
+fn propagate_volume_between<T: Float>(
+    template: &Cosmology<T>,
+    values: [T; 9],
+    std_dev: [T; 9],
+    correlation: Option<[[T; 9]; 9]>,
+    full: bool,
+) -> Result<Propagated<T, 9>, UncertainError> {
+    let std64 = std_dev.map(Float::to_f64);
+    for (&s, &input) in std64.iter().zip(NAMES_BETWEEN.iter()) {
+        if s < 0.0 || !s.is_finite() {
+            return Err(UncertainError::BadStdDev { input });
+        }
+    }
+    let correlation64 = correlation.map(|rows| rows.map(|row| row.map(Float::to_f64)));
+    let l = cholesky(correlation64.as_ref())?;
+    let [h, m, de, t, n, w, wa, z1, z2] = values;
+    let c = model(template, [h, m, de, t, n, w, wa, z1])?;
+    let value = crate::volume::comoving_volume_between(&c, z1, z2)?;
+    if !full && std64.iter().all(|&s| s == 0.0) {
+        return Ok(Propagated {
+            output: Uncertain {
+                value,
+                std_dev: T::ZERO,
+                warning: None,
+            },
+            gradient: [T::ZERO; 9],
+        });
+    }
+    // The end with index `end` (7 or 8) shares the model inputs 0..=6.
+    let end = |z: T, end: usize| -> Result<Propagated<T, 8>, UncertainError> {
+        let pick = |i: usize| if i < 7 { i } else { end };
+        let v = core::array::from_fn(|i| values.get(pick(i)).copied().unwrap_or(T::ZERO));
+        let s = core::array::from_fn(|i| std_dev.get(pick(i)).copied().unwrap_or(T::ZERO));
+        let r = correlation.map(|rows| {
+            core::array::from_fn(|i| {
+                core::array::from_fn(|j| {
+                    rows.get(pick(i))
+                        .and_then(|row| row.get(pick(j)))
+                        .copied()
+                        .unwrap_or(T::ZERO)
+                })
+            })
+        });
+        let c_end = model(template, [h, m, de, t, n, w, wa, z])?;
+        super::propagate(
+            &c_end,
+            v,
+            s,
+            r,
+            super::Function::Volume,
+            crate::volume::comoving_volume,
+            true,
+        )
+    };
+    let p1 = end(z1, 7)?;
+    let p2 = end(z2, 8)?;
+    let mut g9 = [0.0; 9];
+    for (i, o) in g9.iter_mut().enumerate().take(7) {
+        let a = p2.gradient.get(i).copied().unwrap_or(T::ZERO).to_f64();
+        let b = p1.gradient.get(i).copied().unwrap_or(T::ZERO).to_f64();
+        *o = a - b;
+    }
+    if let (Some(o), Some(g)) = (g9.get_mut(7), p1.gradient.get(7)) {
+        *o = -g.to_f64();
+    }
+    if let (Some(o), Some(g)) = (g9.get_mut(8), p2.gradient.get(7)) {
+        *o = g.to_f64();
+    }
+    for (i, g) in g9.iter().enumerate() {
+        if !g.is_finite() {
+            return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
+        }
+    }
+    let sd = deviation(g9, std64, &l)?;
+    let v9 = values.map(Float::to_f64);
+    let mut warning = p1.output.warning.or(p2.output.warning);
+    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
+        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
+            });
+            break;
+        }
+    }
+    let rounded = T::from_f64(sd);
+    let gradient = g9.map(T::from_f64);
+    if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
+        return Err(unavailable(
+            "output uncertainty or gradient overflows the result type",
+        ));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev: rounded,
+            warning,
+        },
+        gradient,
+    })
+}
+
+/// Propagates measured redshifts and model uncertainties through [`comoving_volume_between`].
+/// # Usage
+/// Two measured redshifts, `z1` then `z2`. The value keeps the plain bits.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = MeasuredCosmology::exact(Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?);
+/// let r = ricemath_cosmo::volume::comoving_volume_between_u(&c, Measured::new(0.5, 0.01)?, Measured::new(1.0, 0.01)?)?;
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`comoving_volume_between_propagate`] accepts linked inputs and returns the full gradient.
+pub fn comoving_volume_between_u<T: Float>(
+    c: &MeasuredCosmology<T>,
+    z1: Measured<T>,
+    z2: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let k = coordinates(&c.plain, z1.value);
+    let [a, b, d, e, f, g, h, _] = k;
+    let [sa, sb, sd, se, sf, sg, sh, _] = c.std_dev;
+    propagate_volume_between(
+        &c.plain,
+        [a, b, d, e, f, g, h, z1.value, z2.value],
+        [sa, sb, sd, se, sf, sg, sh, z1.std_dev, z2.std_dev],
+        None,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+/// Propagates arrays through [`comoving_volume_between`] and returns the full gradient.
+/// # Usage
+/// The arrays hold h0, om0, ode0, `t_cmb0`, `n_eff`, w0, wa, z1 and z2. `None` means independent inputs.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let v = [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 0.5, 1.0];
+/// let p = ricemath_cosmo::volume::comoving_volume_between_propagate(&c, v, [0.0; 9], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`comoving_volume_between_u`] accepts individual measured inputs.
+pub fn comoving_volume_between_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 9],
+    std_dev: [T; 9],
+    correlation: Option<[[T; 9]; 9]>,
+) -> Result<Propagated<T, 9>, UncertainError> {
+    propagate_volume_between(c, values, std_dev, correlation, true)
+}
