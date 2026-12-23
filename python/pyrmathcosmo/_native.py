@@ -84,6 +84,21 @@ FUNCTIONS += [
     ("redshift_at_lookback_time", ("params", "value", "out")),
     ("redshift_at_age", ("params", "value", "out")),
 ]
+# Functions added later: (name, takes a model, input names). Each has an ``_f32`` twin.
+EXTRA = [
+    ("growth_factor", True, ("z",)),
+    ("growth_rate", True, ("z",)),
+    ("particle_horizon", True, ("z",)),
+    ("sound_horizon", True, ("ob0", "z")),
+    ("comoving_volume_between", True, ("z1", "z2")),
+    ("power_spectrum_eh98", True, ("k", "z", "n_s", "amplitude", "omega_b", "t_cmb")),
+    ("sigma8_from_amplitude", True, ("n_s", "amplitude", "omega_b", "t_cmb")),
+    ("amplitude_from_sigma8", True, ("n_s", "sigma8", "omega_b", "t_cmb")),
+    ("transfer_eh98", False, ("k", "omega_m", "omega_b", "h", "t_cmb")),
+    ("transfer_eh98_nowiggle", False, ("k", "omega_m", "omega_b", "h", "t_cmb")),
+    ("recombination_redshift_hs96", False, ("baryon_h2", "matter_h2")),
+    ("drag_redshift_eh98", False, ("baryon_h2", "matter_h2")),
+]
 
 
 def load() -> ct.CDLL:
@@ -138,6 +153,17 @@ def load() -> ct.CDLL:
             )
             for name, arguments in FUNCTIONS
         ]
+    for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+        for name, takes_model, names in EXTRA:
+            signatures.append(
+                (
+                    name + suffix,
+                    ([ct.POINTER(PARAMS[suffix])] if takes_model else [])
+                    + [scalar] * len(names)
+                    + [ct.POINTER(scalar), ct.POINTER(ErrorDetail)],
+                    ct.c_int32,
+                )
+            )
     for name, arguments, result in signatures:
         function = getattr(lib, "rm_cosmo_" + name)
         for attribute, value in (("argtypes", arguments), ("restype", result)):
