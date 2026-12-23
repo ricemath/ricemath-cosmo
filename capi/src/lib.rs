@@ -525,6 +525,56 @@ unsafe fn read_array<T: Float, const N: usize>(p: *const T) -> [T; N] {
     a
 }
 
+/// Reads an `N` by `N` row-major matrix, or none for a null pointer.
+///
+/// # Safety
+///
+/// `p` is null or valid for `N * N` reads.
+unsafe fn read_matrix<T: Float, const N: usize>(p: *const T) -> Option<[[T; N]; N]> {
+    if p.is_null() {
+        return None;
+    }
+    // SAFETY: `p` is not null and the caller gives `N * N` valid reads.
+    let flat = unsafe { core::slice::from_raw_parts(p, N * N) };
+    let mut m = [[T::ZERO; N]; N];
+    for (row, src) in m.iter_mut().zip(flat.chunks(N)) {
+        for (d, x) in row.iter_mut().zip(src) {
+            *d = *x;
+        }
+    }
+    Some(m)
+}
+
+/// The model template of a call: the codes of `params` with the real fields of `v`.
+fn template_of<T: Float>(
+    params: Option<*const RmCosmoParams<T>>,
+    v: &[T],
+) -> Result<Cosmology<T>, Error> {
+    let Some(p) = params else {
+        return Cosmology::flat(
+            T::from_f64(70.0),
+            T::from_f64(0.3),
+            DarkEnergy::Lambda,
+            Radiation::NONE,
+        );
+    };
+    // SAFETY: `p` is not null (checked by the caller) and valid for a read.
+    let mut record = unsafe { p.read() };
+    let mut it = v.iter().copied();
+    for field in [
+        &mut record.h0,
+        &mut record.om0,
+        &mut record.ode0,
+        &mut record.t_cmb0,
+        &mut record.n_eff,
+        &mut record.w0,
+        &mut record.wa,
+    ] {
+        *field = it.next().unwrap_or(T::NAN);
+    }
+    build(&record)
+}
+
 /// The four result pointers of a propagation call.
 type Outs<T> = (*mut T, *mut T, *mut i32, *mut T);
 
@@ -578,7 +628,7 @@ unsafe fn propagate_call<T: Float, const N: usize>(
         field: name,
         reason: "the pointer is null",
     };
-    if params.is_some_and(|p| p.is_null()) {
+    if params.is_some_and(<*const _>::is_null) {
         return Err(null("params"));
     }
     if value.is_null() {
@@ -600,44 +650,9 @@ unsafe fn propagate_call<T: Float, const N: usize>(
     let v = unsafe { read_array::<T, N>(value) };
     // SAFETY: as above for `std_dev`.
     let s = unsafe { read_array::<T, N>(std_dev) };
-    let matrix = if corr.is_null() {
-        None
-    } else {
-        // SAFETY: `corr` is not null and the caller gives `N * N` valid reads.
-        let flat = unsafe { core::slice::from_raw_parts(corr, N * N) };
-        let mut m = [[T::ZERO; N]; N];
-        for (row, src) in m.iter_mut().zip(flat.chunks(N)) {
-            for (d, x) in row.iter_mut().zip(src) {
-                *d = *x;
-            }
-        }
-        Some(m)
-    };
-    let template = match params {
-        Some(p) => {
-            // SAFETY: `p` is not null, and the caller gives a pointer valid for a read.
-            let mut record = unsafe { p.read() };
-            let mut it = v.iter().copied();
-            for field in [
-                &mut record.h0,
-                &mut record.om0,
-                &mut record.ode0,
-                &mut record.t_cmb0,
-                &mut record.n_eff,
-                &mut record.w0,
-                &mut record.wa,
-            ] {
-                *field = it.next().unwrap_or(T::NAN);
-            }
-            build(&record)
-        }
-        None => Cosmology::flat(
-            T::from_f64(70.0),
-            T::from_f64(0.3),
-            DarkEnergy::Lambda,
-            Radiation::NONE,
-        ),
-    };
+    // SAFETY: `corr` is null or valid for `N * N` reads, as the caller promises.
+    let matrix = unsafe { read_matrix::<T, N>(corr) };
+    let template = template_of(params, &v);
     let template =
         template.map_err(|e| uncertain_fault(&UncertainError::Plain(e), names, arguments))?;
     let outcome = match catch_unwind(AssertUnwindSafe(|| f(&template, v, s, matrix))) {
