@@ -2363,7 +2363,6 @@ limits, warnings and unavailable results. Always inspect the warning, or display
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
-<!-- user-page -->
 
 ### `transverse_comoving_distance_u`
 
@@ -2598,3 +2597,5 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+<!-- user-page -->
