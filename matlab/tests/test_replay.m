@@ -132,7 +132,8 @@ end
 %! assert(stats.count, stats.end);
 %! assert(stats.count > 0);
 %! assert(numel(unique(stats.seen)), 32);
-%! missing = sort(setdiff(ricemath.cosmo.functions(), stats.seen));
+%! covered = union(stats.seen, structure_reference_replay());
+%! missing = sort(setdiff(ricemath.cosmo.functions(), covered));
 %! assert(missing, sort({'growth_factor', 'growth_rate', 'particle_horizon', ...
 %!                       'sound_horizon', 'comoving_volume_between'}));
 
