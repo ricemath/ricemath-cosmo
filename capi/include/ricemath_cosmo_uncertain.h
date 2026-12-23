@@ -35,7 +35,7 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
  *                              (the same position rule as the error code of the plain header).
  *   kind alone                 a note at a seam with no named input.
  * Kind 1 is near_limit: the result is valid but an input is near a limit of the method.
- * Kind 2 is unavailable: the uncertainty or the value is not available; value and std_dev
+ * Kind 2 is unavailable: the value or its uncertainty is not available; value and std_dev
  * are NaN.
  * A call that gives a note returns status 0. The caller MUST inspect `note` after each
  * call: status 0 alone does not say that the result is free of notes.
