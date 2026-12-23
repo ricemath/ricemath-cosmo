@@ -112,6 +112,13 @@ module ricemath_cosmo
     public :: angular_diameter_distance_between
     public :: comoving_volume_between
     public :: sound_horizon
+    public :: power_spectrum_eh98
+    public :: sigma8_from_amplitude
+    public :: amplitude_from_sigma8
+    public :: transfer_eh98
+    public :: transfer_eh98_nowiggle
+    public :: recombination_redshift_hs96
+    public :: drag_redshift_eh98
     public :: model_values
 
     interface e_function
@@ -222,6 +229,27 @@ module ricemath_cosmo
     interface sound_horizon
         module procedure sound_horizon_f64, sound_horizon_f32
     end interface sound_horizon
+    interface power_spectrum_eh98
+        module procedure power_spectrum_eh98_f64, power_spectrum_eh98_f32
+    end interface power_spectrum_eh98
+    interface sigma8_from_amplitude
+        module procedure sigma8_from_amplitude_f64, sigma8_from_amplitude_f32
+    end interface sigma8_from_amplitude
+    interface amplitude_from_sigma8
+        module procedure amplitude_from_sigma8_f64, amplitude_from_sigma8_f32
+    end interface amplitude_from_sigma8
+    interface transfer_eh98
+        module procedure transfer_eh98_f64, transfer_eh98_f32
+    end interface transfer_eh98
+    interface transfer_eh98_nowiggle
+        module procedure transfer_eh98_nowiggle_f64, transfer_eh98_nowiggle_f32
+    end interface transfer_eh98_nowiggle
+    interface recombination_redshift_hs96
+        module procedure recombination_redshift_hs96_f64, recombination_redshift_hs96_f32
+    end interface recombination_redshift_hs96
+    interface drag_redshift_eh98
+        module procedure drag_redshift_eh98_f64, drag_redshift_eh98_f32
+    end interface drag_redshift_eh98
     interface model_values
         module procedure model_values_f64, model_values_f32
     end interface model_values
@@ -946,6 +974,180 @@ module ricemath_cosmo
         type(cosmo_params_f32), intent(in) :: params
         real(c_float), value :: ob0
         real(c_float), value :: z
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_power_spectrum_eh98(params, k, z, n_s, amplitude, omega_b, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_power_spectrum_eh98") result(code)
+        import :: c_int32_t, c_double, cosmo_params, cosmo_error_detail
+        type(cosmo_params), intent(in) :: params
+        real(c_double), value :: k
+        real(c_double), value :: z
+        real(c_double), value :: n_s
+        real(c_double), value :: amplitude
+        real(c_double), value :: omega_b
+        real(c_double), value :: t_cmb
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_power_spectrum_eh98_f32(params, k, z, n_s, amplitude, omega_b, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_power_spectrum_eh98_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_params_f32, cosmo_error_detail
+        type(cosmo_params_f32), intent(in) :: params
+        real(c_float), value :: k
+        real(c_float), value :: z
+        real(c_float), value :: n_s
+        real(c_float), value :: amplitude
+        real(c_float), value :: omega_b
+        real(c_float), value :: t_cmb
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_sigma8_from_amplitude(params, n_s, amplitude, omega_b, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_sigma8_from_amplitude") result(code)
+        import :: c_int32_t, c_double, cosmo_params, cosmo_error_detail
+        type(cosmo_params), intent(in) :: params
+        real(c_double), value :: n_s
+        real(c_double), value :: amplitude
+        real(c_double), value :: omega_b
+        real(c_double), value :: t_cmb
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_sigma8_from_amplitude_f32(params, n_s, amplitude, omega_b, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_sigma8_from_amplitude_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_params_f32, cosmo_error_detail
+        type(cosmo_params_f32), intent(in) :: params
+        real(c_float), value :: n_s
+        real(c_float), value :: amplitude
+        real(c_float), value :: omega_b
+        real(c_float), value :: t_cmb
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_amplitude_from_sigma8(params, n_s, sigma8, omega_b, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_amplitude_from_sigma8") result(code)
+        import :: c_int32_t, c_double, cosmo_params, cosmo_error_detail
+        type(cosmo_params), intent(in) :: params
+        real(c_double), value :: n_s
+        real(c_double), value :: sigma8
+        real(c_double), value :: omega_b
+        real(c_double), value :: t_cmb
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_amplitude_from_sigma8_f32(params, n_s, sigma8, omega_b, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_amplitude_from_sigma8_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_params_f32, cosmo_error_detail
+        type(cosmo_params_f32), intent(in) :: params
+        real(c_float), value :: n_s
+        real(c_float), value :: sigma8
+        real(c_float), value :: omega_b
+        real(c_float), value :: t_cmb
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_transfer_eh98(k, omega_m, omega_b, h, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_transfer_eh98") result(code)
+        import :: c_int32_t, c_double, cosmo_error_detail
+        real(c_double), value :: k
+        real(c_double), value :: omega_m
+        real(c_double), value :: omega_b
+        real(c_double), value :: h
+        real(c_double), value :: t_cmb
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_transfer_eh98_f32(k, omega_m, omega_b, h, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_transfer_eh98_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_error_detail
+        real(c_float), value :: k
+        real(c_float), value :: omega_m
+        real(c_float), value :: omega_b
+        real(c_float), value :: h
+        real(c_float), value :: t_cmb
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_transfer_eh98_nowiggle(k, omega_m, omega_b, h, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_transfer_eh98_nowiggle") result(code)
+        import :: c_int32_t, c_double, cosmo_error_detail
+        real(c_double), value :: k
+        real(c_double), value :: omega_m
+        real(c_double), value :: omega_b
+        real(c_double), value :: h
+        real(c_double), value :: t_cmb
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_transfer_eh98_nowiggle_f32(k, omega_m, omega_b, h, t_cmb, out, detail) &
+            bind(c, name="rm_cosmo_transfer_eh98_nowiggle_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_error_detail
+        real(c_float), value :: k
+        real(c_float), value :: omega_m
+        real(c_float), value :: omega_b
+        real(c_float), value :: h
+        real(c_float), value :: t_cmb
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_recombination_redshift_hs96(baryon_h2, matter_h2, out, detail) &
+            bind(c, name="rm_cosmo_recombination_redshift_hs96") result(code)
+        import :: c_int32_t, c_double, cosmo_error_detail
+        real(c_double), value :: baryon_h2
+        real(c_double), value :: matter_h2
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_recombination_redshift_hs96_f32(baryon_h2, matter_h2, out, detail) &
+            bind(c, name="rm_cosmo_recombination_redshift_hs96_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_error_detail
+        real(c_float), value :: baryon_h2
+        real(c_float), value :: matter_h2
+        real(c_float), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_drag_redshift_eh98(baryon_h2, matter_h2, out, detail) &
+            bind(c, name="rm_cosmo_drag_redshift_eh98") result(code)
+        import :: c_int32_t, c_double, cosmo_error_detail
+        real(c_double), value :: baryon_h2
+        real(c_double), value :: matter_h2
+        real(c_double), intent(inout) :: out
+        type(cosmo_error_detail), intent(out), optional :: detail
+        integer(c_int32_t) :: code
+    end function
+
+    function c_drag_redshift_eh98_f32(baryon_h2, matter_h2, out, detail) &
+            bind(c, name="rm_cosmo_drag_redshift_eh98_f32") result(code)
+        import :: c_int32_t, c_float, cosmo_error_detail
+        real(c_float), value :: baryon_h2
+        real(c_float), value :: matter_h2
         real(c_float), intent(inout) :: out
         type(cosmo_error_detail), intent(out), optional :: detail
         integer(c_int32_t) :: code
@@ -2003,6 +2205,222 @@ contains
         code = c_sound_horizon_f32(params, ob0, z, out, detail)
         if (present(status)) status = int(code)
     end function sound_horizon_f32
+
+    function power_spectrum_eh98_f64(params, k, z, n_s, amplitude, omega_b, t_cmb, status, detail) result(out)
+        type(cosmo_params), intent(in) :: params
+        real(c_double), intent(in) :: k
+        real(c_double), intent(in) :: z
+        real(c_double), intent(in) :: n_s
+        real(c_double), intent(in) :: amplitude
+        real(c_double), intent(in) :: omega_b
+        real(c_double), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_power_spectrum_eh98(params, k, z, n_s, amplitude, omega_b, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function power_spectrum_eh98_f64
+
+    function power_spectrum_eh98_f32(params, k, z, n_s, amplitude, omega_b, t_cmb, status, detail) result(out)
+        type(cosmo_params_f32), intent(in) :: params
+        real(c_float), intent(in) :: k
+        real(c_float), intent(in) :: z
+        real(c_float), intent(in) :: n_s
+        real(c_float), intent(in) :: amplitude
+        real(c_float), intent(in) :: omega_b
+        real(c_float), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_power_spectrum_eh98_f32(params, k, z, n_s, amplitude, omega_b, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function power_spectrum_eh98_f32
+
+    function sigma8_from_amplitude_f64(params, n_s, amplitude, omega_b, t_cmb, status, detail) result(out)
+        type(cosmo_params), intent(in) :: params
+        real(c_double), intent(in) :: n_s
+        real(c_double), intent(in) :: amplitude
+        real(c_double), intent(in) :: omega_b
+        real(c_double), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_sigma8_from_amplitude(params, n_s, amplitude, omega_b, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function sigma8_from_amplitude_f64
+
+    function sigma8_from_amplitude_f32(params, n_s, amplitude, omega_b, t_cmb, status, detail) result(out)
+        type(cosmo_params_f32), intent(in) :: params
+        real(c_float), intent(in) :: n_s
+        real(c_float), intent(in) :: amplitude
+        real(c_float), intent(in) :: omega_b
+        real(c_float), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_sigma8_from_amplitude_f32(params, n_s, amplitude, omega_b, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function sigma8_from_amplitude_f32
+
+    function amplitude_from_sigma8_f64(params, n_s, sigma8, omega_b, t_cmb, status, detail) result(out)
+        type(cosmo_params), intent(in) :: params
+        real(c_double), intent(in) :: n_s
+        real(c_double), intent(in) :: sigma8
+        real(c_double), intent(in) :: omega_b
+        real(c_double), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_amplitude_from_sigma8(params, n_s, sigma8, omega_b, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function amplitude_from_sigma8_f64
+
+    function amplitude_from_sigma8_f32(params, n_s, sigma8, omega_b, t_cmb, status, detail) result(out)
+        type(cosmo_params_f32), intent(in) :: params
+        real(c_float), intent(in) :: n_s
+        real(c_float), intent(in) :: sigma8
+        real(c_float), intent(in) :: omega_b
+        real(c_float), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_amplitude_from_sigma8_f32(params, n_s, sigma8, omega_b, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function amplitude_from_sigma8_f32
+
+    function transfer_eh98_f64(k, omega_m, omega_b, h, t_cmb, status, detail) result(out)
+        real(c_double), intent(in) :: k
+        real(c_double), intent(in) :: omega_m
+        real(c_double), intent(in) :: omega_b
+        real(c_double), intent(in) :: h
+        real(c_double), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_transfer_eh98(k, omega_m, omega_b, h, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function transfer_eh98_f64
+
+    function transfer_eh98_f32(k, omega_m, omega_b, h, t_cmb, status, detail) result(out)
+        real(c_float), intent(in) :: k
+        real(c_float), intent(in) :: omega_m
+        real(c_float), intent(in) :: omega_b
+        real(c_float), intent(in) :: h
+        real(c_float), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_transfer_eh98_f32(k, omega_m, omega_b, h, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function transfer_eh98_f32
+
+    function transfer_eh98_nowiggle_f64(k, omega_m, omega_b, h, t_cmb, status, detail) result(out)
+        real(c_double), intent(in) :: k
+        real(c_double), intent(in) :: omega_m
+        real(c_double), intent(in) :: omega_b
+        real(c_double), intent(in) :: h
+        real(c_double), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_transfer_eh98_nowiggle(k, omega_m, omega_b, h, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function transfer_eh98_nowiggle_f64
+
+    function transfer_eh98_nowiggle_f32(k, omega_m, omega_b, h, t_cmb, status, detail) result(out)
+        real(c_float), intent(in) :: k
+        real(c_float), intent(in) :: omega_m
+        real(c_float), intent(in) :: omega_b
+        real(c_float), intent(in) :: h
+        real(c_float), intent(in) :: t_cmb
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_transfer_eh98_nowiggle_f32(k, omega_m, omega_b, h, t_cmb, out, detail)
+        if (present(status)) status = int(code)
+    end function transfer_eh98_nowiggle_f32
+
+    function recombination_redshift_hs96_f64(baryon_h2, matter_h2, status, detail) result(out)
+        real(c_double), intent(in) :: baryon_h2
+        real(c_double), intent(in) :: matter_h2
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_recombination_redshift_hs96(baryon_h2, matter_h2, out, detail)
+        if (present(status)) status = int(code)
+    end function recombination_redshift_hs96_f64
+
+    function recombination_redshift_hs96_f32(baryon_h2, matter_h2, status, detail) result(out)
+        real(c_float), intent(in) :: baryon_h2
+        real(c_float), intent(in) :: matter_h2
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_recombination_redshift_hs96_f32(baryon_h2, matter_h2, out, detail)
+        if (present(status)) status = int(code)
+    end function recombination_redshift_hs96_f32
+
+    function drag_redshift_eh98_f64(baryon_h2, matter_h2, status, detail) result(out)
+        real(c_double), intent(in) :: baryon_h2
+        real(c_double), intent(in) :: matter_h2
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_double) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_drag_redshift_eh98(baryon_h2, matter_h2, out, detail)
+        if (present(status)) status = int(code)
+    end function drag_redshift_eh98_f64
+
+    function drag_redshift_eh98_f32(baryon_h2, matter_h2, status, detail) result(out)
+        real(c_float), intent(in) :: baryon_h2
+        real(c_float), intent(in) :: matter_h2
+        integer, intent(out), optional :: status
+        type(cosmo_error_detail), intent(out), optional :: detail
+        real(c_float) :: out
+        integer(c_int32_t) :: code
+
+        out = ieee_value(out, ieee_quiet_nan)
+        code = c_drag_redshift_eh98_f32(baryon_h2, matter_h2, out, detail)
+        if (present(status)) status = int(code)
+    end function drag_redshift_eh98_f32
 
     function model_values_f64(params, status, detail) result(out)
         type(cosmo_params), intent(in) :: params

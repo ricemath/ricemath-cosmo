@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fortran and COBOL: add `transfer_eh98`, `transfer_eh98_nowiggle`, `power_spectrum_eh98`, `sigma8_from_amplitude`, `amplitude_from_sigma8`, `recombination_redshift_hs96` and `drag_redshift_eh98`, with replay of the reference files and invalid-input tests.
+
 - Excel XLL: expose linear matter power and sigma8/amplitude conversions, with reference replay and argument help.
 
 - MATLAB/Octave: document the seven structure and recombination bindings and replay their independent reference tables and invalid inputs.
