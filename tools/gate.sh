@@ -45,6 +45,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
+# The C# steps need the .NET SDK. It is not installed by the gate: when it is missing, the gate stops here.
+for tool in dotnet; do
+  require_tool "$tool"
+done
 
 cd "$GATE_DIR/.."
 export CARGO_NET_OFFLINE=true
