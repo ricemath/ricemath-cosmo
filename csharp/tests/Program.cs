@@ -163,7 +163,8 @@ internal static class Program
 
             string[] inputs = file.StartsWith("inverse", StringComparison.Ordinal) ? [r["value"]] : [r["z"], r["z2"]];
             object[] args = [p, .. inputs.Take(m.GetParameters().Length - 1).Select(s => Convert.ChangeType(Num(s), ft, CultureInfo.InvariantCulture))];
-            string o = r["o"] == "-" && file.StartsWith("inverse", StringComparison.Ordinal) ? r["z"] : r["o"];
+            bool inv = file.StartsWith("inverse", StringComparison.Ordinal);
+            string o = inv ? r["z"] : r["o"];
             string at = $"{file} {fn} {r["model"]} {string.Join(",", inputs)}";
             rows++;
             try
