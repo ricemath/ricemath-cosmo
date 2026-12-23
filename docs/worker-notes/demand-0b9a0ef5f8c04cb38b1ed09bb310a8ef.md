@@ -5,3 +5,4 @@ Record remaining limitations and measured test results without claiming unverifi
 The first focused test failed on the missing module, then passed with checked measurement and result types; next add model propagation.
 Added measured-model constructors and an internal analytic dual-number evaluator; integration differentiates the defining integral and its endpoint, not the adaptive loop.
 Added analytic derivatives for all 14 requested functions, PSD covariance validation, and input/corner warning checks; next compile wrappers and replay independent references.
+Plain signature/result pin tests and initial uncertainty tests pass. Clippy found style issues in new internal math; refactoring without lint exceptions.

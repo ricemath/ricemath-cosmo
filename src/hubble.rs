@@ -184,42 +184,6 @@ pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(c.h0() * (y * y * p.sqrt()))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{e_function, hubble_parameter, inv_e_function};
-    use crate::error::Error;
-    use crate::model::{Cosmology, DarkEnergy, Radiation};
-
-    #[test]
-    fn exact_values_and_errors() {
-        let eds = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        assert_eq!(e_function(&eds, 3.0), Ok(8.0));
-        assert_eq!(inv_e_function(&eds, 3.0), Ok(0.125));
-        assert_eq!(hubble_parameter(&eds, 0.0), Ok(70.0));
-        let milne =
-            Cosmology::new(70.0_f32, 0.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        assert_eq!(e_function(&milne, 4.0), Ok(5.0));
-        for bad in [-1e-9, f64::NAN, f64::INFINITY] {
-            assert!(matches!(
-                e_function(&eds, bad),
-                Err(Error::InvalidInput { name: "z", .. })
-            ));
-        }
-        // No big bang: E(z)^2 is below 0 at z = 1.
-        let bounce = Cosmology::new(70.0_f64, 0.1, 2.0, DarkEnergy::Lambda, Radiation::NONE);
-        assert!(matches!(
-            e_function(&bounce.unwrap(), 1.0),
-            Err(Error::NoValue { .. })
-        ));
-        // Overflow of the result: NoValue. Underflow of the inverse: 0.
-        assert!(matches!(
-            e_function(&eds, 1e300),
-            Err(Error::NoValue { .. })
-        ));
-        assert_eq!(inv_e_function(&eds, 1e300), Ok(0.0));
-    }
-}
-
 /// Propagates measured constructor parameters and redshift through [`e_function`].
 /// # Usage
 /// Input units and nominal limits are those of the plain function. Independent
@@ -280,4 +244,40 @@ pub fn e_function_propagate<T: Float>(
         e_function,
         true,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{e_function, hubble_parameter, inv_e_function};
+    use crate::error::Error;
+    use crate::model::{Cosmology, DarkEnergy, Radiation};
+
+    #[test]
+    fn exact_values_and_errors() {
+        let eds = Cosmology::flat(70.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert_eq!(e_function(&eds, 3.0), Ok(8.0));
+        assert_eq!(inv_e_function(&eds, 3.0), Ok(0.125));
+        assert_eq!(hubble_parameter(&eds, 0.0), Ok(70.0));
+        let milne =
+            Cosmology::new(70.0_f32, 0.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert_eq!(e_function(&milne, 4.0), Ok(5.0));
+        for bad in [-1e-9, f64::NAN, f64::INFINITY] {
+            assert!(matches!(
+                e_function(&eds, bad),
+                Err(Error::InvalidInput { name: "z", .. })
+            ));
+        }
+        // No big bang: E(z)^2 is below 0 at z = 1.
+        let bounce = Cosmology::new(70.0_f64, 0.1, 2.0, DarkEnergy::Lambda, Radiation::NONE);
+        assert!(matches!(
+            e_function(&bounce.unwrap(), 1.0),
+            Err(Error::NoValue { .. })
+        ));
+        // Overflow of the result: NoValue. Underflow of the inverse: 0.
+        assert!(matches!(
+            e_function(&eds, 1e300),
+            Err(Error::NoValue { .. })
+        ));
+        assert_eq!(inv_e_function(&eds, 1e300), Ok(0.0));
+    }
 }

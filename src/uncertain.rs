@@ -380,9 +380,8 @@ impl core::ops::Sub for Dual {
         self + b * Self::constant(-1.0)
     }
 }
-impl core::ops::Mul for Dual {
-    type Output = Self;
-    fn mul(self, b: Self) -> Self {
+impl Dual {
+    fn product(self, b: Self) -> Self {
         Self {
             v: self.v * b.v,
             g: core::array::from_fn(|i| {
@@ -390,6 +389,12 @@ impl core::ops::Mul for Dual {
                     + b.g.get(i).copied().unwrap_or(0.0) * self.v
             }),
         }
+    }
+}
+impl core::ops::Mul for Dual {
+    type Output = Self;
+    fn mul(self, b: Self) -> Self {
+        self.product(b)
     }
 }
 impl core::ops::Div for Dual {
@@ -485,7 +490,7 @@ impl Expansion {
 fn unavailable(reason: &'static str) -> UncertainError {
     UncertainError::Unavailable(Unavailable { reason })
 }
-fn cholesky(r: Option<[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
+fn cholesky(r: &Option<[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
     let r = r.unwrap_or_else(|| {
         core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))
     });
@@ -493,10 +498,10 @@ fn cholesky(r: Option<[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
     for (i, row) in r.iter().enumerate() {
         for (j, &x) in row.iter().enumerate() {
             let y = r.get(j).and_then(|v| v.get(i)).copied().unwrap_or(f64::NAN);
-            if !x.is_finite() || x != y {
+            if !x.is_finite() || x.to_bits() != y.to_bits() && !(x == 0.0 && y == 0.0) {
                 return Err(bad("must be finite and symmetric"));
             }
-            if i == j && x != 1.0 {
+            if i == j && x.to_bits() != 1.0_f64.to_bits() {
                 return Err(bad("must have diagonal 1"));
             }
             if x.abs() > 1.0 {
@@ -653,7 +658,7 @@ pub(crate) fn propagate<T: Float>(
             return Err(UncertainError::BadStdDev { input });
         }
     }
-    let l = cholesky(correlation.map(|rows| rows.map(|row| row.map(Float::to_f64))))?;
+    let l = cholesky(&correlation.map(|rows| rows.map(|row| row.map(Float::to_f64))))?;
     let c = model(template, values)?;
     let z = values.get(7).copied().unwrap_or(T::NAN);
     let value = plain(&c, z)?;
@@ -704,31 +709,7 @@ pub(crate) fn propagate<T: Float>(
         return Err(unavailable("t_cmb0: growth requires no radiation"));
     }
     let sd = deviation(y.g, std64, &l)?;
-    let mut warning = None;
-    for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(NAMES.iter()).enumerate() {
-        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && s > 0.0 && x - 2.0 * s < 0.0 {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: name,
-            });
-            break;
-        }
-    }
-    if c.is_flat() && m.de.v - 2.0 * deviation(m.de.g, std64, &l)? < 0.0 {
-        warning = Some(Warning {
-            kind: WarningKind::NearLimit,
-            input: "om0",
-        });
-    }
-    if matches!(kind, Function::Luminosity | Function::Angular) {
-        let s = deviation(m.k.g, std64, &l)?;
-        if s > 0.0 && m.k.v.abs() <= 2.0 * s {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: "ok0",
-            });
-        }
-    }
+    let warning = warnings(v, std64, &l, &m, kind, c.is_flat())?;
     let rounded_sd = T::from_f64(sd);
     let gradient = y.g.map(T::from_f64);
     if !rounded_sd.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
@@ -765,4 +746,40 @@ pub(crate) fn measured<T: Float>(
         false,
     )
     .map(|p| p.output)
+}
+
+fn warnings(
+    v: [f64; 8],
+    std64: [f64; 8],
+    l: &[[f64; 8]; 8],
+    m: &Expansion,
+    kind: Function,
+    flat: bool,
+) -> Result<Option<Warning>, UncertainError> {
+    let mut warning = None;
+    for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(NAMES.iter()).enumerate() {
+        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
+            break;
+        }
+    }
+    if flat && m.de.v - 2.0 * deviation(m.de.g, std64, l)? < 0.0 {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "om0",
+        });
+    }
+    if matches!(kind, Function::Luminosity | Function::Angular) {
+        let s = deviation(m.k.g, std64, l)?;
+        if s > 0.0 && m.k.v.abs() <= 2.0 * s {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "ok0",
+            });
+        }
+    }
+    Ok(warning)
 }
