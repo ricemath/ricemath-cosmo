@@ -41,12 +41,12 @@ procedure Doc_Tests is
    begin
       for K in 1 .. Natural (Want.Length) loop
          if Start + K - 1 > Natural (Lines.Length)
-           or else Lines (Start + K - 1) /= Want (K)
+           or else String'(Lines.Element (Start + K - 1)) /= String'(Want.Element (K))
          then
             return Start + K - 1;
          end if;
       end loop;
-      return (if Element (Lines, Start + Natural (Want.Length)) = "```" then 0
+      return (if Lines.Element (Start + Natural (Want.Length)) = "```" then 0
               else Start + Natural (Want.Length));
    end Mismatch;
 
