@@ -63,7 +63,7 @@ def test_invalid_input_errors() -> None:
     with pytest.raises(rc.InvalidInputError):
         rc.particle_horizon(LCDM, -2.0)
     with pytest.raises(TypeError):
-        rc.growth_factor(LCDM)
+        rc.growth_factor(LCDM)  # pyright: ignore[reportCallIssue]
 
 
 def test_all_names_exist() -> None:
