@@ -12,3 +12,4 @@ Independent replay, PSD validation, singular correlations, and input-limit tests
 Added both-precision bit preservation for all 14 uncertain wrappers and fixed-seed Monte Carlo for five functions, with both sides of the curvature corner and one, several, and correlated uncertain inputs.
 Fixed strict Python lint findings and the test macro type annotation; next run expanded Monte Carlo and document the public APIs.
 Added root re-exports and a separate uncertainty section with side-by-side calls. Other language pages list only the new APIs as unavailable in those languages.
+Monte Carlo passes on both sides of curvature zero for all five selected functions. Expanded f32 bit checks exposed a derivative-integral convergence failure at tiny redshift; fixing that rather than excluding the point.

@@ -1,5 +1,7 @@
 # Release notes
 
+Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty propagation for density, growth, distances and E(z); plain calls are unchanged.
+
 ## Unreleased
 
 - Excel XLL: expose linear matter power and sigma8/amplitude conversions, with reference replay and argument help.
