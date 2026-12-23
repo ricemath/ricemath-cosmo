@@ -341,16 +341,8 @@ func propagateOne[T Float](in []Input[T], s []float64, l [][]float64, w *Warning
 	for i, x := range in {
 		names[i] = x.Name
 	}
-	n := len(in)
 	if len(o.Seams) == 0 {
-		g := toF64(o.Gradient)
-		if len(g) != n {
-			return Propagated[T]{}, unavailable("gradient length differs from the input count")
-		}
-		if err := clean(g, s, names, false); err != nil {
-			return Propagated[T]{}, err
-		}
-		sd, err := deviation(g, s, l)
+		g, sd, err := gradDev(o.Gradient, s, l, names)
 		if err != nil {
 			return Propagated[T]{}, err
 		}
@@ -397,14 +389,7 @@ func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warni
 		for j, idx := range free {
 			side[idx] = mask>>j&1 == 1
 		}
-		g := toF64(o.Branch(side))
-		if len(g) != n {
-			return Propagated[T]{}, unavailable("gradient length differs from the input count")
-		}
-		if err := clean(g, s, names, false); err != nil {
-			return Propagated[T]{}, err
-		}
-		d, err := deviation(g, s, l)
+		g, d, err := gradDev(o.Branch(side), s, l, names)
 		if err != nil {
 			return Propagated[T]{}, err
 		}
