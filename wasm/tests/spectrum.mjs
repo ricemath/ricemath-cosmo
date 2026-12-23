@@ -36,7 +36,7 @@ for (const [f, type, wb, wm, o, , bound] of rows('../../tests/data/recombination
   assert(rel(got, +o, +bound * 2 ** -52), `${f}: ${got} vs ${o}`);
   r++;
 }
-assert.equal(r, 45);
+assert.equal(r, 90);
 // One invalid input per function: the error carries the status and the input name.
 const bad = (fn, input) => assert.throws(fn, e => e instanceof CosmoError && e.status === 1 && e.input === input);
 bad(() => m.f64.transferEh98(-1, 0.3, 0.05, 0.7, 2.725), 'k');
