@@ -6,9 +6,17 @@
 
 ## Install
 
-Use .NET 10 or newer. There is no third-party package. The assembly calls the C library `ricemath_cosmo_capi` through P/Invoke.
+Use .NET 10 or newer. Add the NuGet package. It holds the C library, so there is nothing else to install, and it has no package dependency:
 
-Add the project or the built `RiceMath.Cosmo.dll` to your solution:
+```sh
+dotnet add package RiceMath.Cosmo
+```
+
+The package holds the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. There is no library for win-arm64, because the release workflows do not build that platform. On win-arm64, build the C library yourself and set `RICEMATH_COSMO_LIB`.
+
+The assembly calls the C library `ricemath_cosmo_capi` through P/Invoke.
+
+To use the source instead of the package, add the project or the built `RiceMath.Cosmo.dll` to your solution:
 
 ```sh
 dotnet add reference csharp/src/RiceMath.Cosmo.csproj

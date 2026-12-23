@@ -410,6 +410,26 @@ dotnet restore csharp/package-tests/RiceMath.Cosmo.PackageTests.csproj --source 
 dotnet build csharp/package-tests/RiceMath.Cosmo.PackageTests.csproj --no-restore -c Release -nodeReuse:false -p:CosmoPackageVersion="$cs_version"
 env -u RICEMATH_COSMO_LIB LD_LIBRARY_PATH= timeout 60 dotnet target/csharp/bin/RiceMath.Cosmo.PackageTests/Release/net10.0/RiceMath.Cosmo.PackageTests.dll
 
+step "nuget.yml: publish on a v* tag only, environment nuget, pinned actions, no foreign workflow (standard-library check)"
+python3 -I - <<'PY'
+import re
+text = open(".github/workflows/nuget.yml").read()
+assert re.search(r"^  push:\n    tags: \['v\*'\]\n  workflow_dispatch:", text, re.M), "nuget.yml must start on a v* tag or by hand"
+assert text.count("environment: nuget\n") == 1, "only the publish job uses the environment nuget"
+publish = text[text.index("\n  publish:"):]
+assert "startsWith(github.ref, 'refs/tags/v')" in publish, "the publish job must run on a v* tag only"
+assert "dotnet nuget push" not in text[:text.index("\n  publish:")], "only the publish job pushes"
+assert "NUGET_API_KEY" in publish and "is not set" in publish, "the publish job must stop with a message when its secret is not set"
+assert "already on NuGet" in publish, "the publish job must do nothing when the version is on NuGet"
+uses = re.findall(r"^\s*(?:-\s+)?uses:\s*(\S+)(.*)$", text, re.M)
+assert uses, "nuget.yml has no uses line"
+for ref, rest in uses:
+    assert re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}", ref), "action not pinned by full commit id: " + ref
+    assert not ref.startswith("ricemath/"), "uses must not name a workflow of another repository: " + ref
+PY
+step "C#: dotnet format of the package tests"
+dotnet format csharp/package-tests/RiceMath.Cosmo.PackageTests.csproj --verify-no-changes --no-restore
+
 step "COBOL: build and fixture replay (cobol/)"
 cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
 cargo build --offline --locked $J --release -p ricemath-cosmo-capi
