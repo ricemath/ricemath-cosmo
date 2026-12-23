@@ -24,7 +24,7 @@ await test("Given the reference files, when the spectrum functions run, then the
   for (const [f, om, ob, h, tc, k, o, bound] of rows("../../tests/data/transfer_eh98.tsv")) {
     const fn = f === "transfer_eh98" ? functions.transfer_eh98 : functions.transfer_eh98_nowiggle;
     const got = fn(Number(k), Number(om), Number(ob), Number(h), Number(tc));
-    assert.ok(near(got, Number(o), Number(bound), 1e-3), `${f} k=${k}: ${got}`);
+    assert.ok(near(got, Number(o), Number(bound), 1e-3), [f, k, got].join(" "));
   }
   for (const [f, type, wb, wm, o, , bound] of rows("../../tests/data/recombination.tsv")) {
     if (type !== "f64") continue;
@@ -33,7 +33,7 @@ await test("Given the reference files, when the spectrum functions run, then the
         ? functions.recombination_redshift_hs96
         : functions.drag_redshift_eh98;
     const got = fn(Number(wb), Number(wm));
-    assert.ok(near(got, Number(o), Number(bound) * 2 ** -52), `${f}: ${got}`);
+    assert.ok(near(got, Number(o), Number(bound) * 2 ** -52), [f, got].join(" "));
   }
   for (const [f, om, ob, h, tc, ns, a1, a2, o, bound] of rows(
     "../../tests/data/power_spectrum.tsv",
@@ -53,7 +53,7 @@ await test("Given the reference files, when the spectrum functions run, then the
         : f === "sigma8"
           ? functions.sigma8_from_amplitude(c, Number(ns), Number(a1), Number(ob), Number(tc))
           : functions.amplitude_from_sigma8(c, Number(ns), Number(a1), Number(ob), Number(tc));
-    assert.ok(near(got, Number(o), Number(bound)), `${f}: ${got}`);
+    assert.ok(near(got, Number(o), Number(bound)), [f, got].join(" "));
   }
 });
 
