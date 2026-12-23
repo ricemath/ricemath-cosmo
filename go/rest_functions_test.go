@@ -14,7 +14,7 @@ import (
 
 func dataTable(t *testing.T, name string) *fixture.Table {
 	t.Helper()
-	table, err := fixture.Read("../tests/data/" + name)
+	table, err := fixture.ReadFS(repoDir(t, "tests/data"), name)
 	if err != nil {
 		t.Fatal(err)
 	}
