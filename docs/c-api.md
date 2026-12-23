@@ -2390,6 +2390,8 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - Each call builds the model again from `params`; the library keeps no model.
 - Each example of the Functions section is compiled and run by the test `capi/tests/page_examples.rs`, which compares the output with the page. The gate also builds `capi/examples/example.c` with the static and the shared library and compares its output with the block in Quick start.
 
+Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -1929,6 +1929,33 @@ Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo
 
 Found a fault or have a question? Open an issue on [the issues page](https://github.com/ricemath/ricemath-cosmo/issues).
 
+## Values with uncertainty
+
+Plain calls keep their signatures, values and cost. Add a measured model and redshift
+when you need an uncertainty:
+
+```rust
+use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, Measured, MeasuredCosmology};
+let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+let plain = ricemath_cosmo::comoving_distance(&c, 1.0)?;
+let measured = MeasuredCosmology::exact(c);
+let uncertain = ricemath_cosmo::comoving_distance_u(&measured, Measured::new(1.0, 0.01)?)?;
+assert_eq!(plain.to_bits(), uncertain.value.to_bits());
+# Ok::<(), ricemath_cosmo::UncertainError>(())
+```
+
+Use `MeasuredCosmology::new_u` or `flat_u` for uncertain constructor parameters.
+The dark energy enum and radiation fields then contain individual `Measured` numbers.
+Standard deviations have the same units as their values; zero denotes an exact input.
+The `_propagate` forms return a full gradient and accept an optional correlation matrix
+for `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`. See the
+[function reference](docs/pages/functions.md#values-with-uncertainty) for coordinate rules,
+limits, warnings and unavailable results. Always inspect the warning, or display the result.
+
+### `omega_matter_u` `omega_matter_propagate` `omega_dark_energy_u` `omega_dark_energy_propagate` `omega_photon_u` `omega_photon_propagate` `omega_neutrino_u` `omega_neutrino_propagate` `omega_curvature_u` `omega_curvature_propagate` `critical_density_u` `critical_density_propagate` `dark_energy_density_scale_u` `dark_energy_density_scale_propagate` `dark_energy_w_u` `dark_energy_w_propagate` `growth_factor_u` `growth_factor_propagate` `growth_rate_u` `growth_rate_propagate` `comoving_distance_u` `comoving_distance_propagate` `luminosity_distance_u` `luminosity_distance_propagate` `angular_diameter_distance_u` `angular_diameter_distance_propagate` `e_function_u` `e_function_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

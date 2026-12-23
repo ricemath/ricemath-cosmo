@@ -109,3 +109,24 @@ mod tests {
         assert_ne!(super::VERSION, "");
     }
 }
+
+pub use density::{
+    critical_density_propagate, critical_density_u, dark_energy_density_scale_propagate,
+    dark_energy_density_scale_u, dark_energy_w_propagate, dark_energy_w_u, growth_factor_propagate,
+    growth_factor_u, growth_rate_propagate, growth_rate_u, omega_curvature_propagate,
+    omega_curvature_u, omega_dark_energy_propagate, omega_dark_energy_u, omega_matter_propagate,
+    omega_matter_u, omega_neutrino_propagate, omega_neutrino_u, omega_photon_propagate,
+    omega_photon_u,
+};
+
+pub use distance::{
+    angular_diameter_distance_propagate, angular_diameter_distance_u, comoving_distance_propagate,
+    comoving_distance_u, luminosity_distance_propagate, luminosity_distance_u,
+};
+
+pub use hubble::{e_function_propagate, e_function_u};
+
+pub use uncertain::{
+    Field, Measured, MeasuredCosmology, Propagated, Unavailable, Uncertain, UncertainError,
+    Warning, WarningKind,
+};
