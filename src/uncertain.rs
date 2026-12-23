@@ -709,7 +709,9 @@ fn evaluate(
         Function::Growth | Function::Rate => {
             let integral = m.integral(a.sqrt(), Integrand::Growth)?;
             if matches!(kind, Function::Growth) {
-                p.sqrt() * integral / a.pow(2.0) / (m.p(one).sqrt() * m.integral(one, Integrand::Growth)?)
+                p.sqrt() * integral
+                    / a.pow(2.0)
+                    / (m.p(one).sqrt() * m.integral(one, Integrand::Growth)?)
             } else {
                 let dp =
                     m.m + Dual::constant(2.0) * m.k * a + Dual::constant(4.0) * m.de * a.pow(3.0);
@@ -765,7 +767,8 @@ fn evaluate(
                 match kind {
                     Function::Luminosity => dh * chi * factor / a,
                     Function::DistanceModulus => {
-                        Dual::constant(5.0 / core::f64::consts::LN_10) * (dh * chi * factor / a).ln()
+                        Dual::constant(5.0 / core::f64::consts::LN_10)
+                            * (dh * chi * factor / a).ln()
                             + Dual::constant(25.0)
                     }
                     Function::ProperKpc => dh * chi * factor * a * kpc,
@@ -920,7 +923,11 @@ fn warnings(
     let names = kind.names();
     let value_free = matches!(kind, Function::InvDistanceModulus);
     for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(names.iter()).enumerate() {
-        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && !(i == 7 && value_free) && s > 0.0 && x - 2.0 * s < 0.0 {
+        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7)
+            && !(i == 7 && value_free)
+            && s > 0.0
+            && x - 2.0 * s < 0.0
+        {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
                 input: name,
@@ -1049,7 +1056,8 @@ pub(crate) fn propagate_pair<T: Float>(
     order[0] = -1.0;
     order[1] = 1.0;
     if warning.is_none()
-        && v.get(1).copied().unwrap_or(0.0) - v.first().copied().unwrap_or(0.0)
+        && v.get(1).copied().unwrap_or(0.0)
+            - v.first().copied().unwrap_or(0.0)
             - 2.0 * deviation(order, s8, &l)?
             < 0.0
     {
