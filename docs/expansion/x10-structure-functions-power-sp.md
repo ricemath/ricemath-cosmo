@@ -92,3 +92,13 @@ models; it is not an accuracy guarantee for every accepted finite n_s.
 Massive-neutrino corrections, nonlinear power and other language bindings remain
 outside this task. The baryonic fit requires positive baryon density; the smooth
 fit supports zero baryons. No requested public function is left out.
+
+## Language coverage (2026-12-22)
+
+The C library exports all seven functions in double and float precision. Java
+binds all seven. MATLAB/Octave provides generated wrappers for all seven; its
+replay test reads the independent tables in `tests/data/`, checks invalid
+inputs, and verifies the page examples.
+
+The remaining language bindings and native ports from the structure-language
+work packet are still pending. The dated notes above describe earlier states.
