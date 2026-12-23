@@ -51,7 +51,9 @@ type Propagate = fn(
     Option<[[f64; 8]; 8]>,
 ) -> Result<ricemath_cosmo::uncertain::Propagated<f64, 8>, UncertainError>;
 fn functions() -> Vec<(&'static str, Plain, Propagate)> {
-    use ricemath_cosmo::{density::*, distance::*, hubble::*};
+    use ricemath_cosmo::{
+        density::*, distance::*, hubble::*, inverse::*, inverse_time::*, scale::*, time::*,
+    };
     vec![
         ("omega_matter", omega_matter, omega_matter_propagate),
         (
@@ -95,6 +97,54 @@ fn functions() -> Vec<(&'static str, Plain, Propagate)> {
             angular_diameter_distance_propagate,
         ),
         ("e_function", e_function, e_function_propagate),
+        ("inv_e_function", inv_e_function, inv_e_function_propagate),
+        (
+            "hubble_parameter",
+            hubble_parameter,
+            hubble_parameter_propagate,
+        ),
+        (
+            "distance_modulus",
+            distance_modulus,
+            distance_modulus_propagate,
+        ),
+        (
+            "proper_kpc_per_arcmin",
+            proper_kpc_per_arcmin,
+            proper_kpc_per_arcmin_propagate,
+        ),
+        (
+            "comoving_kpc_per_arcmin",
+            comoving_kpc_per_arcmin,
+            comoving_kpc_per_arcmin_propagate,
+        ),
+        ("lookback_time", lookback_time, lookback_time_propagate),
+        ("age", age, age_propagate),
+        (
+            "redshift_at_comoving_distance",
+            redshift_at_comoving_distance,
+            redshift_at_comoving_distance_propagate,
+        ),
+        (
+            "redshift_at_luminosity_distance",
+            redshift_at_luminosity_distance,
+            redshift_at_luminosity_distance_propagate,
+        ),
+        (
+            "redshift_at_distance_modulus",
+            redshift_at_distance_modulus,
+            redshift_at_distance_modulus_propagate,
+        ),
+        (
+            "redshift_at_lookback_time",
+            redshift_at_lookback_time,
+            redshift_at_lookback_time_propagate,
+        ),
+        (
+            "redshift_at_age",
+            redshift_at_age,
+            redshift_at_age_propagate,
+        ),
     ]
 }
 
@@ -105,6 +155,14 @@ fn replay_independent_mpmath_derivatives() {
         .lines()
         .filter(|s| !s.starts_with('#'))
     {
+        if row
+            .split('\t')
+            .nth(2)
+            .is_some_and(|n| n.ends_with("_hs96") || n.ends_with("_eh98"))
+        {
+            replay_pair(row);
+            continue;
+        }
         let cells: Vec<_> = row.split('\t').collect();
         let flat = cells.first().copied() == Some("1");
         let kind = cells.get(1).copied().unwrap();
@@ -507,4 +565,101 @@ fn fixed_seed_monte_carlo_five_functions_and_linked_curvature_corners() {
             }
         }
     }
+}
+
+fn replay_pair(row: &str) {
+    use ricemath_cosmo::recombination::*;
+    let cells: Vec<_> = row.split('\t').collect();
+    let name = cells[2];
+    let nums: Vec<f64> = cells.iter().skip(3).map(|s| s.parse().unwrap()).collect();
+    let (v, s) = ([nums[0], nums[1]], [nums[8], nums[9]]);
+    let (plain, propagate): (fn(f64, f64) -> _, fn(_, _, _) -> _) = if name.ends_with("hs96") {
+        (
+            recombination_redshift_hs96,
+            recombination_redshift_hs96_propagate,
+        )
+    } else {
+        (drag_redshift_eh98, drag_redshift_eh98_propagate)
+    };
+    let r = propagate(v, s, None).unwrap();
+    assert_eq!(
+        r.output.value.to_bits(),
+        plain(v[0], v[1]).unwrap().to_bits()
+    );
+    for (i, want) in [nums[16], nums[17]].into_iter().enumerate() {
+        assert!(
+            (r.gradient[i] - want).abs() <= 1e-9 * want.abs(),
+            "{name}[{i}]"
+        );
+    }
+    let want = *nums.last().unwrap();
+    assert!(
+        (r.output.std_dev - want).abs() <= 1e-9 * want.abs(),
+        "{name} std_dev"
+    );
+    assert_eq!(propagate(v, [0.0; 2], None).unwrap().output.std_dev, 0.0);
+}
+
+#[test]
+fn part_two_value_bits_warnings_and_errors() {
+    use ricemath_cosmo::uncertain::{Measured as M, MeasuredCosmology as MC};
+    use ricemath_cosmo::{recombination::*, *};
+    let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let mc = MC::exact(c);
+    let z = M::new(1.0, 0.01).unwrap();
+    let r = lookback_time_u(&mc, z).unwrap();
+    assert_eq!(r.value.to_bits(), lookback_time(&c, 1.0).unwrap().to_bits());
+    assert!(r.std_dev > 0.0 && r.warning.is_none());
+    // z within two standard deviations of 0: near_limit naming z.
+    let near = age_u(&mc, M::new(0.01, 0.01).unwrap()).unwrap();
+    assert_eq!(near.warning.unwrap().input, "z");
+    // The inverse reports the target as `value` and matches the forward slope.
+    let t = lookback_time(&c, 1.0).unwrap();
+    let inv = redshift_at_lookback_time_u(&mc, M::new(t, 0.01).unwrap()).unwrap();
+    let slope = (lookback_time(&c, 1.0 + 1e-6).unwrap() - t) / 1e-6;
+    assert!((inv.std_dev - 0.01 / slope).abs() < 1e-6 * inv.std_dev);
+    assert!(
+        redshift_at_comoving_distance_u(&mc, M::new(3000.0, 2000.0).unwrap())
+            .unwrap()
+            .warning
+            .is_some_and(|w| w.input == "value")
+    );
+    // Densities: warning near the baryon limit, error for a bad std_dev.
+    let w = drag_redshift_eh98_u(M::new(0.003, 0.001).unwrap(), M::exact(0.143)).unwrap();
+    assert_eq!(w.warning.unwrap().input, "baryon_h2");
+    assert!(matches!(
+        M::new(0.0224, -1.0),
+        Err(UncertainError::BadStdDev { .. })
+    ));
+    // Fixed-seed Monte Carlo of the plain function, linked inputs.
+    let (b, m, sb, sm, rho) = (0.0224_f64, 0.143_f64, 0.0005_f64, 0.003_f64, 0.8_f64);
+    let prop =
+        recombination_redshift_hs96_propagate([b, m], [sb, sm], Some([[1.0, rho], [rho, 1.0]]))
+            .unwrap();
+    let mut state = 0x2545_f491_4f6c_dd1d_u64;
+    let mut uniform = || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        (state >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let (mut sum, mut sq, n) = (0.0, 0.0, 20_000);
+    for _ in 0..n {
+        let (u1, u2) = (uniform().max(1e-300), uniform());
+        let r = (-2.0 * u1.ln()).sqrt();
+        let (g1, g2) = (
+            r * (6.283_185_307_179_586 * u2).cos(),
+            r * (6.283_185_307_179_586 * u2).sin(),
+        );
+        let y = recombination_redshift_hs96(
+            b + sb * g1,
+            m + sm * (rho * g1 + (1.0 - rho * rho).sqrt() * g2),
+        )
+        .unwrap();
+        sum += y;
+        sq += y * y;
+    }
+    let mean = sum / f64::from(n);
+    let mc_sd = (sq / f64::from(n) - mean * mean).sqrt();
+    assert!(prop.output.std_dev >= 0.97 * mc_sd && prop.output.std_dev <= 1.03 * mc_sd);
 }
