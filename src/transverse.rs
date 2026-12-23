@@ -45,6 +45,12 @@ use crate::float::Float;
 use crate::integrate::integrate;
 use crate::model::{Cosmology, DarkEnergy};
 
+pub use crate::uncertain::between::{
+    angular_diameter_distance_between_propagate, angular_diameter_distance_between_u,
+    comoving_distance_between_propagate, comoving_distance_between_u,
+};
+pub use crate::uncertain::spectrum::{sound_horizon_propagate, sound_horizon_u};
+
 /// Tells you the basic length scale of the model: the speed of light divided by the Hubble
 /// constant. Use it as a quick scale for distances.
 ///
@@ -658,4 +664,123 @@ pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Erro
         T::ONE / (T::ONE + z).sqrt(),
     )?;
     value(c.hubble_distance_mpc() * integral)
+}
+
+/// Propagates a measured redshift and the model uncertainties through [`transverse_comoving_distance`].
+/// # Usage
+/// One measured redshift. The value keeps the plain bits; model uncertainties come from the
+/// measured model. A curvature within two standard deviations of zero carries a `near_limit` warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = MeasuredCosmology::exact(Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?);
+/// let r = ricemath_cosmo::transverse::transverse_comoving_distance_u(&c, Measured::new(0.5, 0.01)?)?;
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`transverse_comoving_distance_propagate`] accepts linked inputs and returns the full gradient.
+pub fn transverse_comoving_distance_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(
+        c,
+        z,
+        crate::uncertain::Function::Transverse,
+        transverse_comoving_distance,
+    )
+}
+/// Propagates arrays through [`transverse_comoving_distance`] and returns the full gradient.
+/// # Usage
+/// The arrays hold h0, om0, ode0, `t_cmb0`, `n_eff`, w0, wa and z. `None` means independent inputs.
+/// The gradient holds every partial derivative, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let v = [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 0.5];
+/// let p = ricemath_cosmo::transverse::transverse_comoving_distance_propagate(&c, v, [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`transverse_comoving_distance_u`] accepts individual measured inputs.
+pub fn transverse_comoving_distance_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Transverse,
+        transverse_comoving_distance,
+        true,
+    )
+}
+
+/// Propagates a measured redshift and the model uncertainties through [`particle_horizon`].
+/// # Usage
+/// One measured redshift. The value keeps the plain bits; model uncertainties come from the
+/// measured model. A curvature within two standard deviations of zero carries a `near_limit` warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = MeasuredCosmology::exact(Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?);
+/// let r = ricemath_cosmo::transverse::particle_horizon_u(&c, Measured::new(0.5, 0.01)?)?;
+/// assert!(r.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`particle_horizon_propagate`] accepts linked inputs and returns the full gradient.
+pub fn particle_horizon_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(c, z, crate::uncertain::Function::Horizon, particle_horizon)
+}
+/// Propagates arrays through [`particle_horizon`] and returns the full gradient.
+/// # Usage
+/// The arrays hold h0, om0, ode0, `t_cmb0`, `n_eff`, w0, wa and z. `None` means independent inputs.
+/// The gradient holds every partial derivative, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let v = [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 0.5];
+/// let p = ricemath_cosmo::transverse::particle_horizon_propagate(&c, v, [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`particle_horizon_u`] accepts individual measured inputs.
+pub fn particle_horizon_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Horizon,
+        particle_horizon,
+        true,
+    )
 }

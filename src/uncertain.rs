@@ -7,6 +7,9 @@
 use crate::{Cosmology, DarkEnergy, Error, Float, Radiation};
 use core::fmt;
 
+pub(crate) mod between;
+pub(crate) mod spectrum;
+
 /// A nominal value and a checked standard deviation in the same unit.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
@@ -410,6 +413,7 @@ enum Integrand {
     Distance,
     Lookback,
     Age,
+    Horizon,
 }
 struct Expansion {
     flat: bool,
@@ -531,6 +535,7 @@ impl Expansion {
                     let a = x.pow(2.0);
                     Dual::constant(2.0) * x * a / self.p(a).sqrt()
                 }
+                Integrand::Horizon => Dual::constant(2.0) * x / self.p(x.pow(2.0)).sqrt(),
             }
         };
         let value = crate::integrate::integrate(|x| f(x).v, 0.0, hi.v)?;
@@ -544,10 +549,49 @@ impl Expansion {
     }
 }
 
+/// Dual form of the curvature factor of the plain distance code.
+fn curvature_factor(q: Dual) -> Dual {
+    let one = Dual::constant(1.0);
+    if q.v.abs() < 0.01 {
+        let mut term = one;
+        let mut sum = one;
+        for n in 1..=10 {
+            term = term * q / Dual::constant(f64::from((2 * n) * (2 * n + 1)));
+            sum = sum + term;
+        }
+        sum
+    } else if q.v > 0.0 {
+        let t = q.sqrt();
+        t.map(libm::sinh(t.v), libm::cosh(t.v)) / t
+    } else {
+        let t = (q * Dual::constant(-1.0)).sqrt();
+        t.map(libm::sin(t.v), libm::cos(t.v)) / t
+    }
+}
+/// Dual form of the comoving volume factor; the closed form and the series meet at |v| = 4.
+fn volume_factor(v: Dual) -> Dual {
+    let one = Dual::constant(1.0);
+    if v.v.abs() <= 4.0 {
+        let mut term = one;
+        let mut sum = one;
+        for n in 0..40 {
+            term = term * v / Dual::constant(f64::from((2 * n + 4) * (2 * n + 5)));
+            sum = sum + term;
+        }
+        sum
+    } else if v.v > 4.0 {
+        let t = v.sqrt();
+        Dual::constant(6.0) * (t.map(libm::sinh(t.v), libm::cosh(t.v)) / t - one) / v
+    } else {
+        let t = (v * Dual::constant(-1.0)).sqrt();
+        Dual::constant(6.0) * (t.map(libm::sin(t.v), libm::cos(t.v)) / t - one) / v
+    }
+}
+
 fn unavailable(reason: &'static str) -> UncertainError {
     UncertainError::Unavailable(Unavailable { reason })
 }
-fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
+fn cholesky<const N: usize>(r: Option<&[[f64; N]; N]>) -> Result<[[f64; N]; N], UncertainError> {
     let r = r.copied().unwrap_or_else(|| {
         core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))
     });
@@ -566,10 +610,10 @@ fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> 
             }
         }
     }
-    let mut l = [[0.0; 8]; 8];
-    for i in 0..8 {
+    let mut l = [[0.0; N]; N];
+    for i in 0..N {
         for j in 0..=i {
-            let at = |a: &[[f64; 8]; 8], i: usize, j: usize| {
+            let at = |a: &[[f64; N]; N], i: usize, j: usize| {
                 a.get(i).and_then(|x| x.get(j)).copied().unwrap_or(0.0)
             };
             let mut x = at(&r, i, j);
@@ -596,9 +640,13 @@ fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> 
     }
     Ok(l)
 }
-fn deviation(g: [f64; 8], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<f64, UncertainError> {
+fn deviation<const N: usize>(
+    g: [f64; N],
+    s: [f64; N],
+    l: &[[f64; N]; N],
+) -> Result<f64, UncertainError> {
     let mut norm = 0.0;
-    for k in 0..8 {
+    for k in 0..N {
         let mut dot = 0.0;
         for ((&g, &s), row) in g.iter().zip(s.iter()).zip(l.iter()) {
             if s != 0.0 {
@@ -643,6 +691,10 @@ pub(crate) enum Function {
     InvDistanceModulus,
     InvLookback,
     InvAge,
+    Transverse,
+    Horizon,
+    Volume,
+    DifferentialVolume,
 }
 impl Function {
     fn is_inverse(self) -> bool {
@@ -669,6 +721,9 @@ impl Function {
         matches!(
             self.forward(),
             Self::Luminosity
+                | Self::Transverse
+                | Self::Volume
+                | Self::DifferentialVolume
                 | Self::Angular
                 | Self::DistanceModulus
                 | Self::ProperKpc
@@ -731,6 +786,30 @@ fn evaluate(
                 ht * m.integral((one + z).ln(), Integrand::Lookback)?
             } else {
                 ht * m.integral(a.sqrt(), Integrand::Age)?
+            }
+        }
+        Function::Horizon => {
+            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+            dh * m.integral(a.sqrt(), Integrand::Horizon)?
+        }
+        Function::Transverse | Function::Volume | Function::DifferentialVolume => {
+            let chi = m.integral((one + z).ln(), Integrand::Distance)?;
+            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+            match kind {
+                Function::Transverse => dh * chi * curvature_factor(m.k * chi.pow(2.0)),
+                Function::Volume => {
+                    let d = dh * chi;
+                    Dual::constant(4.0 * core::f64::consts::PI / 3.0)
+                        * d
+                        * d
+                        * d
+                        * volume_factor(Dual::constant(4.0) * m.k * chi.pow(2.0))
+                }
+                _ => {
+                    let ratio = chi * curvature_factor(m.k * chi.pow(2.0));
+                    let mm = dh * ratio;
+                    dh * mm * mm * a * a / p.sqrt()
+                }
             }
         }
         Function::Comoving
@@ -1093,4 +1172,226 @@ pub(crate) fn propagate_pair<T: Float>(
         },
         gradient,
     })
+}
+
+/// Generic forward-mode propagation for functions of at most eight real inputs.
+/// `limits` holds the lower bound that an input may not cross (`None` for no bound).
+#[expect(
+    clippy::too_many_lines,
+    reason = "one shared routine keeps the checks of every dual-number function identical"
+)]
+fn propagate_dual<T: Float, const N: usize>(
+    values: [T; N],
+    std_dev: [T; N],
+    correlation: Option<[[T; N]; N]>,
+    names: [&'static str; N],
+    lower: [Option<f64>; N],
+    full: bool,
+    plain: impl FnOnce() -> Result<T, Error>,
+    f: impl Fn([Dual; N]) -> (Dual, f64),
+) -> Result<Propagated<T, N>, UncertainError> {
+    let std64 = std_dev.map(Float::to_f64);
+    for (&s, &input) in std64.iter().zip(names.iter()) {
+        if s < 0.0 || !s.is_finite() {
+            return Err(UncertainError::BadStdDev { input });
+        }
+    }
+    let mut r = [[0.0; 8]; 8];
+    for (i, row) in r.iter_mut().enumerate() {
+        if let Some(x) = row.get_mut(i) {
+            *x = 1.0;
+        }
+    }
+    if let Some(rows) = correlation {
+        for (i, row) in rows.iter().enumerate() {
+            for (j, &x) in row.iter().enumerate() {
+                if let Some(out) = r.get_mut(i).and_then(|q| q.get_mut(j)) {
+                    *out = x.to_f64();
+                }
+            }
+        }
+    }
+    let l = cholesky(Some(&r))?;
+    let value = plain()?;
+    if !full && std64.iter().all(|&s| s == 0.0) {
+        return Ok(Propagated {
+            output: Uncertain {
+                value,
+                std_dev: T::ZERO,
+                warning: None,
+            },
+            gradient: [T::ZERO; N],
+        });
+    }
+    let v = values.map(Float::to_f64);
+    let duals: [Dual; N] = core::array::from_fn(|i| {
+        let mut g = [0.0; 8];
+        if let Some(x) = g.get_mut(i) {
+            *x = 1.0;
+        }
+        Dual {
+            v: v.get(i).copied().unwrap_or(0.0),
+            g,
+        }
+    });
+    let (mut y, seam) = f(duals);
+    let mut s8 = [0.0; 8];
+    for (o, &s) in s8.iter_mut().zip(std64.iter()) {
+        *o = s;
+    }
+    for (i, x) in y.g.iter_mut().enumerate().take(N) {
+        if !x.is_finite() {
+            if full || s8.get(i).copied().unwrap_or(0.0) > 0.0 {
+                return Err(unavailable(names.get(i).copied().unwrap_or("")));
+            }
+            *x = 0.0;
+        }
+    }
+    let mut sd = deviation(y.g, s8, &l)?;
+    let mut warning = None;
+    for (i, ((&x, &s), &lo)) in v.iter().zip(std64.iter()).zip(lower.iter()).enumerate() {
+        if let Some(lo) = lo {
+            if s > 0.0 && x - 2.0 * s < lo {
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: names.get(i).copied().unwrap_or(""),
+                });
+                break;
+            }
+        }
+    }
+    if seam > 0.0 {
+        // Corner: the step across the seam is far below the uncertainty, so it is added.
+        sd += seam;
+        warning = warning.or(Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: names.first().copied().unwrap_or(""),
+        }));
+    }
+    let rounded = T::from_f64(sd);
+    let gradient: [T; N] =
+        core::array::from_fn(|i| T::from_f64(y.g.get(i).copied().unwrap_or(0.0)));
+    if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
+        return Err(unavailable(
+            "output uncertainty or gradient overflows the result type",
+        ));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev: rounded,
+            warning,
+        },
+        gradient,
+    })
+}
+
+impl Dual {
+    fn powd(self, e: Self) -> Self {
+        (self.ln() * e).exp()
+    }
+    fn sin(self) -> Self {
+        self.map(libm::sin(self.v), libm::cos(self.v))
+    }
+}
+/// Dual-number form of the Eisenstein and Hu (1998) transfer function.
+fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
+    let [k, om, ob, h, tcmb] = *inp;
+    let c = Dual::constant;
+    let one = c(1.0);
+    let theta = tcmb / c(2.7);
+    let th2 = theta * theta;
+    let wm = om * h * h;
+    let wb = ob * h * h;
+    let fb = ob / om;
+    let kk = k * h;
+    if !wiggle {
+        let s = c(44.5) * (c(9.83) / wm).ln() / (one + c(10.0) * wb.pow(0.75)).sqrt();
+        let alpha_g =
+            one - c(0.328) * (c(431.0) * wm).ln() * fb + c(0.38) * (c(22.3) * wm).ln() * fb * fb;
+        let ks = kk * s;
+        let gamma = om * h * (alpha_g + (one - alpha_g) / (one + (c(0.43) * ks).pow(4.0)));
+        let q = k * th2 / gamma;
+        let l0 = (c(2.0 * core::f64::consts::E) + c(1.8) * q).ln();
+        let c0 = c(14.2) + c(731.0) / (one + c(62.5) * q);
+        return (l0 / (l0 + c0 * q * q), 0.0);
+    }
+    let fc = one - fb;
+    let th4 = th2 * th2;
+    let z_eq = c(2.50e4) * wm / th4;
+    let k_eq = c(7.46e-2) * wm / th2;
+    let b1 = c(0.313) * wm.pow(-0.419) * (one + c(0.607) * wm.pow(0.674));
+    let b2 = c(0.238) * wm.pow(0.223);
+    let z_d =
+        c(1291.0) * wm.pow(0.251) / (one + c(0.659) * wm.pow(0.828)) * (one + b1 * wb.powd(b2));
+    let r = |z: Dual| c(31.5) * wb / th4 * c(1000.0) / z;
+    let (r_d, r_eq) = (r(z_d), r(z_eq));
+    let s = c(2.0) / (c(3.0) * k_eq)
+        * (c(6.0) / r_eq).sqrt()
+        * (((one + r_d).sqrt() + (r_d + r_eq).sqrt()) / (one + r_eq.sqrt())).ln();
+    let k_silk = c(1.6) * wb.pow(0.52) * wm.pow(0.73) * (one + (c(10.4) * wm).pow(-0.95));
+    let q = kk / (c(13.41) * k_eq);
+    let a1 = (c(46.9) * wm).pow(0.670) * (one + (c(32.1) * wm).pow(-0.532));
+    let a2 = (c(12.0) * wm).pow(0.424) * (one + (c(45.0) * wm).pow(-0.582));
+    let alpha_c = a1.powd(c(0.0) - fb) * a2.powd(c(0.0) - fb * fb * fb);
+    let cb1 = c(0.944) / (one + (c(458.0) * wm).pow(-0.708));
+    let cb2 = (c(0.395) * wm).pow(-0.0266);
+    let beta_c = one / (one + cb1 * (fc.powd(cb2) - one));
+    let t0 = |q: Dual, alpha: Dual, beta: Dual| {
+        let l = (c(core::f64::consts::E) + c(1.8) * beta * q).ln();
+        let cc = c(14.2) / alpha + c(386.0) / (one + c(69.9) * q.pow(1.08));
+        l / (l + cc * q * q)
+    };
+    let ks = kk * s;
+    let f = one / (one + (ks / c(5.4)).pow(4.0));
+    let t_c = f * t0(q, one, beta_c) + (one - f) * t0(q, alpha_c, beta_c);
+    let y = (one + z_eq) / (one + z_d);
+    let sy = (one + y).sqrt();
+    let g = y * (c(-6.0) * sy + (c(2.0) + c(3.0) * y) * ((sy + one) / (sy - one)).ln());
+    let alpha_b = c(2.07) * k_eq * s * (one + r_d).pow(-0.75) * g;
+    let beta_node = c(8.41) * wm.pow(0.435);
+    let s_tilde = s / (one + (beta_node / ks).pow(3.0)).pow(1.0 / 3.0);
+    let beta_b = c(0.5) + fb + (c(3.0) - c(2.0) * fb) * ((c(17.2) * wm).pow(2.0) + one).sqrt();
+    let x = kk * s_tilde;
+    let silk = (c(0.0) - (kk / k_silk).pow(1.4)).exp();
+    let pre = t0(q, one, one) / (one + (ks / c(5.2)).pow(2.0))
+        + alpha_b / (one + (beta_b / ks).pow(3.0)) * silk;
+    // The plain code switches sin(x)/x to 1 at x = 1e-8: a corner whose step is added.
+    let j0 = if x.v < 1e-8 {
+        one - x * x / c(6.0)
+    } else {
+        x.sin() / x
+    };
+    let seam = if x.v < 2e-8 {
+        1.7e-17 * (fb * pre).v.abs()
+    } else {
+        0.0
+    };
+    (fb * (pre * j0) + fc * t_c, seam)
+}
+pub(crate) fn transfer_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+    wiggle: bool,
+    full: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let plain = || {
+        let [k, om, ob, h, t] = values;
+        if wiggle {
+            crate::transfer_eh98::transfer_eh98(k, om, ob, h, t)
+        } else {
+            crate::transfer_eh98::transfer_eh98_nowiggle(k, om, ob, h, t)
+        }
+    };
+    propagate_dual(
+        values,
+        std_dev,
+        correlation,
+        ["k", "omega_m", "omega_b", "h", "t_cmb"],
+        [Some(0.0); 5],
+        full,
+        plain,
+        |d| transfer_dual(&d, wiggle),
+    )
 }

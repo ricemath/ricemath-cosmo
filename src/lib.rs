@@ -144,6 +144,28 @@ pub use inverse_time::{
     redshift_at_lookback_time_u,
 };
 
+pub use power_spectrum::{
+    amplitude_from_sigma8_propagate, amplitude_from_sigma8_u, power_spectrum_eh98_propagate,
+    power_spectrum_eh98_u, sigma8_from_amplitude_propagate, sigma8_from_amplitude_u,
+};
+
+pub use transfer_eh98::{
+    transfer_eh98_nowiggle_propagate, transfer_eh98_nowiggle_u, transfer_eh98_propagate,
+    transfer_eh98_u,
+};
+
+pub use transverse::{
+    angular_diameter_distance_between_propagate, angular_diameter_distance_between_u,
+    comoving_distance_between_propagate, comoving_distance_between_u, particle_horizon_propagate,
+    particle_horizon_u, sound_horizon_propagate, sound_horizon_u,
+    transverse_comoving_distance_propagate, transverse_comoving_distance_u,
+};
+
+pub use volume::{
+    comoving_volume_between_propagate, comoving_volume_between_u, comoving_volume_propagate,
+    comoving_volume_u, differential_comoving_volume_propagate, differential_comoving_volume_u,
+};
+
 #[cfg(test)]
 mod tests {
     #[test]

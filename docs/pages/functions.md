@@ -1409,3 +1409,237 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### transverse_comoving_distance_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transverse_comoving_distance`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transverse_comoving_distance_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transverse_comoving_distance`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+### particle_horizon_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `particle_horizon`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. No jump occurs in this function.
+
+### particle_horizon_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `particle_horizon`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. No jump occurs in this function.
+
+### comoving_distance_between_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_distance_between`, in its order; `_propagate` takes the nine-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. The order of the two redshifts does not matter. No jump occurs in this function.
+
+### comoving_distance_between_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_distance_between`, in its order; `_propagate` takes the nine-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. The order of the two redshifts does not matter. No jump occurs in this function.
+
+### angular_diameter_distance_between_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `angular_diameter_distance_between`, in its order; `_propagate` takes the nine-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. The order of the two redshifts does not matter. No jump occurs in this function.
+
+### angular_diameter_distance_between_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `angular_diameter_distance_between`, in its order; `_propagate` takes the nine-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. The order of the two redshifts does not matter. No jump occurs in this function.
+
+### comoving_volume_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_volume`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+### comoving_volume_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_volume`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+### comoving_volume_between_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_volume_between`, in its order; `_propagate` takes the nine-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. The order of the two redshifts does not matter. No jump occurs in this function.
+
+### comoving_volume_between_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_volume_between`, in its order; `_propagate` takes the nine-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. The order of the two redshifts does not matter. No jump occurs in this function.
+
+### differential_comoving_volume_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `differential_comoving_volume`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+### differential_comoving_volume_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `differential_comoving_volume`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+### power_spectrum_eh98_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `power_spectrum_eh98`, in its order; `_propagate` takes the thirteen-coordinate arrays (model, k, z, n_s, amplitude, omega_b, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k within two standard deviations of 0, or an omega_b within two standard deviations of 0 or of om0, warns. At k = 0 with n_s at most 1 the slope is infinite, so the output is unavailable when k has a standard deviation. The growth factor needs t_cmb0 without uncertainty. No jump occurs in this function.
+
+### power_spectrum_eh98_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `power_spectrum_eh98`, in its order; `_propagate` takes the thirteen-coordinate arrays (model, k, z, n_s, amplitude, omega_b, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k within two standard deviations of 0, or an omega_b within two standard deviations of 0 or of om0, warns. At k = 0 with n_s at most 1 the slope is infinite, so the output is unavailable when k has a standard deviation. The growth factor needs t_cmb0 without uncertainty. No jump occurs in this function.
+
+### sigma8_from_amplitude_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `sigma8_from_amplitude`, in its order; `_propagate` takes the eleven-coordinate arrays (model, n_s, amplitude, omega_b, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. An amplitude, omega_b or t_cmb within two standard deviations of 0 warns. An amplitude of 0 has no slope: the output is unavailable when it has a standard deviation. No jump occurs in this function.
+
+### sigma8_from_amplitude_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `sigma8_from_amplitude`, in its order; `_propagate` takes the eleven-coordinate arrays (model, n_s, amplitude, omega_b, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. An amplitude, omega_b or t_cmb within two standard deviations of 0 warns. An amplitude of 0 has no slope: the output is unavailable when it has a standard deviation. No jump occurs in this function.
+
+### amplitude_from_sigma8_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `amplitude_from_sigma8`, in its order; `_propagate` takes the eleven-coordinate arrays (model, n_s, sigma8, omega_b, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A sigma8, omega_b or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### amplitude_from_sigma8_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `amplitude_from_sigma8`, in its order; `_propagate` takes the eleven-coordinate arrays (model, n_s, sigma8, omega_b, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A sigma8, omega_b or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### sound_horizon_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `sound_horizon`, in its order; `_propagate` takes the nine-coordinate arrays (model, ob0, z) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. An ob0 within two standard deviations of 0 or of om0 warns, as does a redshift within two standard deviations of 0. No jump occurs in this function.
+
+### sound_horizon_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `sound_horizon`, in its order; `_propagate` takes the nine-coordinate arrays (model, ob0, z) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. An ob0 within two standard deviations of 0 or of om0 warns, as does a redshift within two standard deviations of 0. No jump occurs in this function.
+
+### transfer_eh98_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transfer_eh98_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transfer_eh98_nowiggle_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98_nowiggle`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### transfer_eh98_nowiggle_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `transfer_eh98_nowiggle`, in its order; `_propagate` takes the five-coordinate arrays (k, omega_m, omega_b, h, t_cmb) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.

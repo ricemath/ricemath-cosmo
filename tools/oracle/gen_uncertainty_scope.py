@@ -206,6 +206,9 @@ def main() -> None:
         "scale",
         "time",
         "inverse_time",
+        "transfer_eh98",
+        "transverse",
+        "volume",
     ):
         source = (root / "src" / f"{module}.rs").read_text()
         for name in re.findall(r"^pub fn (\w+_(?:u|propagate))<", source, re.MULTILINE):

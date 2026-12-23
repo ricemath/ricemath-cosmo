@@ -229,3 +229,139 @@ pub fn transfer_eh98_nowiggle<T: Float>(
     let c0 = c::<T>(14.2) + c::<T>(731.0) / (T::ONE + c::<T>(62.5) * q);
     value(l0 / (l0 + c0 * q * q))
 }
+
+/// Propagates measured inputs through [`transfer_eh98`].
+/// # Usage
+/// One measured number for each real input, in the order of the plain function. The value keeps
+/// the plain bits. A two-standard-deviation interval that crosses a lower limit carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::uncertain::Measured as M;
+/// let t = ricemath_cosmo::transfer_eh98::transfer_eh98_u(
+///     M::new(0.1_f64, 0.001)?, M::exact(0.3), M::exact(0.05), M::exact(0.7), M::exact(2.725))?;
+/// assert!(t.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`transfer_eh98_propagate`] accepts linked inputs and returns the full gradient.
+pub fn transfer_eh98_u<T: Float>(
+    k: crate::uncertain::Measured<T>,
+    omega_m: crate::uncertain::Measured<T>,
+    omega_b: crate::uncertain::Measured<T>,
+    h: crate::uncertain::Measured<T>,
+    t_cmb: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::transfer_propagate(
+        [
+            k.value(),
+            omega_m.value(),
+            omega_b.value(),
+            h.value(),
+            t_cmb.value(),
+        ],
+        [
+            k.std_dev(),
+            omega_m.std_dev(),
+            omega_b.std_dev(),
+            h.std_dev(),
+            t_cmb.std_dev(),
+        ],
+        None,
+        true,
+        false,
+    )
+    .map(|p| p.output)
+}
+/// Propagates arrays through [`transfer_eh98`] and returns the full gradient.
+/// # Usage
+/// Arrays hold k, `omega_m`, `omega_b`, h and `t_cmb`. `None` means independent inputs. The gradient
+/// holds every partial derivative, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// let p = ricemath_cosmo::transfer_eh98::transfer_eh98_propagate(
+///     [0.1_f64, 0.3, 0.05, 0.7, 2.725], [0.0; 5], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`transfer_eh98_u`] accepts individual measured inputs.
+pub fn transfer_eh98_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<crate::uncertain::Propagated<T, 5>, crate::uncertain::UncertainError> {
+    crate::uncertain::transfer_propagate(values, std_dev, correlation, true, true)
+}
+
+/// Propagates measured inputs through [`transfer_eh98_nowiggle`].
+/// # Usage
+/// One measured number for each real input, in the order of the plain function. The value keeps
+/// the plain bits. A two-standard-deviation interval that crosses a lower limit carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::uncertain::Measured as M;
+/// let t = ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle_u(
+///     M::new(0.1_f64, 0.001)?, M::exact(0.3), M::exact(0.05), M::exact(0.7), M::exact(2.725))?;
+/// assert!(t.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`transfer_eh98_nowiggle_propagate`] accepts linked inputs and returns the full gradient.
+pub fn transfer_eh98_nowiggle_u<T: Float>(
+    k: crate::uncertain::Measured<T>,
+    omega_m: crate::uncertain::Measured<T>,
+    omega_b: crate::uncertain::Measured<T>,
+    h: crate::uncertain::Measured<T>,
+    t_cmb: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::transfer_propagate(
+        [
+            k.value(),
+            omega_m.value(),
+            omega_b.value(),
+            h.value(),
+            t_cmb.value(),
+        ],
+        [
+            k.std_dev(),
+            omega_m.std_dev(),
+            omega_b.std_dev(),
+            h.std_dev(),
+            t_cmb.std_dev(),
+        ],
+        None,
+        false,
+        false,
+    )
+    .map(|p| p.output)
+}
+/// Propagates arrays through [`transfer_eh98_nowiggle`] and returns the full gradient.
+/// # Usage
+/// Arrays hold k, `omega_m`, `omega_b`, h and `t_cmb`. `None` means independent inputs. The gradient
+/// holds every partial derivative, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, bad correlation matrices, nominal-domain errors and
+/// unavailable gradients.
+/// # Examples
+/// ```
+/// let p = ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle_propagate(
+///     [0.1_f64, 0.3, 0.05, 0.7, 2.725], [0.0; 5], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`transfer_eh98_nowiggle_u`] accepts individual measured inputs.
+pub fn transfer_eh98_nowiggle_propagate<T: Float>(
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
+) -> Result<crate::uncertain::Propagated<T, 5>, crate::uncertain::UncertainError> {
+    crate::uncertain::transfer_propagate(values, std_dev, correlation, false, true)
+}
