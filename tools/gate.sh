@@ -45,6 +45,10 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 for tool in javac java javadoc jar; do
   require_tool "$tool"
 done
+# The C# steps need the .NET SDK. It is not installed by the gate: when it is missing, the gate stops here.
+for tool in dotnet; do
+  require_tool "$tool"
+done
 
 cd "$GATE_DIR/.."
 export CARGO_NET_OFFLINE=true
@@ -355,6 +359,16 @@ assert root.find("m:dependencies", ns) is None, "pom.xml must have no dependency
 cargo = re.search(r'^version = "([^"]*)"', open("Cargo.toml").read(), re.M).group(1)
 assert text("m:version") == cargo, "pom.xml version %s is not Cargo.toml version %s" % (text("m:version"), cargo)
 PY
+
+step "C#: restore with no package source, build with warnings as errors (output under target/csharp)"
+export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+dotnet restore csharp/tests/RiceMath.Cosmo.Tests.csproj --configfile csharp/nuget.config
+dotnet build csharp/tests/RiceMath.Cosmo.Tests.csproj --no-restore -c Release -nodeReuse:false
+step "C#: dotnet format verifies no change"
+dotnet format csharp/src/RiceMath.Cosmo.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.Cosmo.Tests.csproj --verify-no-changes --no-restore
+step "C#: header coverage, replay, errors, four threads, loader and page"
+RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" timeout 60 dotnet target/csharp/bin/RiceMath.Cosmo.Tests/Release/net10.0/RiceMath.Cosmo.Tests.dll
 
 step "COBOL: build and fixture replay (cobol/)"
 cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"

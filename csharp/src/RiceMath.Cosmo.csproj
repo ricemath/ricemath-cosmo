@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Cosmo</AssemblyName>
+    <RootNamespace>RiceMath.Cosmo</RootNamespace>
+    <Description>Cosmology distances, ages and densities over the C library ricemath_cosmo_capi.</Description>
+  </PropertyGroup>
+</Project>
