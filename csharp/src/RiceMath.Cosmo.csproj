@@ -15,11 +15,11 @@
     <PackageTags>cosmology;astronomy;distance;redshift;native</PackageTags>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IncludeBuildOutput>true</IncludeBuildOutput>
-    <!-- Folder with one sub folder per runtime id; each holds the C library file of that platform. -->
+    <!-- Folder with one sub folder per runtime id; each holds a folder native that holds the C library file of that platform. -->
     <CosmoNativeRoot Condition="'$(CosmoNativeRoot)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</CosmoNativeRoot>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(CosmoNativeRoot)/*/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native" Link="native/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Include="$(CosmoNativeRoot)/*/native/*" Pack="true" PackagePath="runtimes" />
   </ItemGroup>
 </Project>

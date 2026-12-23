@@ -381,8 +381,8 @@ esac
 cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 [ -n "$cs_version" ] || fail "Cargo.toml has no version"
 rm -rf target/csharp/native target/csharp/nupkg target/csharp/packages
-mkdir -p "target/csharp/native/$cs_rid" target/csharp/nupkg
-cp "target/release/$cs_lib" "target/csharp/native/$cs_rid/"
+mkdir -p "target/csharp/native/$cs_rid/native" target/csharp/nupkg
+cp "target/release/$cs_lib" "target/csharp/native/$cs_rid/native/"
 dotnet restore csharp/src/RiceMath.Cosmo.csproj --configfile csharp/nuget.config
 dotnet pack csharp/src/RiceMath.Cosmo.csproj --no-restore -c Release -nodeReuse:false -p:Version="$cs_version" -o target/csharp/nupkg
 python3 -I - "$cs_version" "$cs_rid" "$cs_lib" <<'PY'
