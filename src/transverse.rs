@@ -49,6 +49,7 @@ pub use crate::uncertain::between::{
     angular_diameter_distance_between_propagate, angular_diameter_distance_between_u,
     comoving_distance_between_propagate, comoving_distance_between_u,
 };
+pub use crate::uncertain::spectrum::{sound_horizon_propagate, sound_horizon_u};
 
 /// Tells you the basic length scale of the model: the speed of light divided by the Hubble
 /// constant. Use it as a quick scale for distances.

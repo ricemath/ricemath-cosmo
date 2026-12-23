@@ -26,6 +26,10 @@ use crate::density::growth_factor;
 use crate::error::{check_finite, check_positive, check_z, value};
 use crate::integrate::integrate;
 use crate::transfer_eh98::transfer_eh98;
+pub use crate::uncertain::spectrum::{
+    amplitude_from_sigma8_propagate, amplitude_from_sigma8_u, power_spectrum_eh98_propagate,
+    power_spectrum_eh98_u, sigma8_from_amplitude_propagate, sigma8_from_amplitude_u,
+};
 use crate::{Cosmology, Error, Float};
 
 pub(crate) const K_MIN: f64 = 1e-5;
@@ -105,7 +109,12 @@ pub fn power_spectrum_eh98<T: Float>(
 }
 
 /// `sigma^2` at `z = 0` for amplitude 1.
-pub(crate) fn unit_variance<T: Float>(c: &Cosmology<T>, n_s: T, omega_b: T, t_cmb: T) -> Result<T, Error> {
+pub(crate) fn unit_variance<T: Float>(
+    c: &Cosmology<T>,
+    n_s: T,
+    omega_b: T,
+    t_cmb: T,
+) -> Result<T, Error> {
     check_finite("n_s", n_s)?;
     let (om, h) = (c.om0(), hubble_h(c));
     // Validate the transfer arguments once, with a harmless k.
