@@ -321,18 +321,23 @@ func finish[T Float](value T, sd float64, g []float64, w *Warning) (Propagated[T
 	return out, nil
 }
 
-// clean replaces a non-finite partial derivative of an exact input by zero. For an input
-// with uncertainty (or when full is set) it is an unavailable output.
-func clean(g, s []float64, names []string, full bool) error {
+// gradDev checks one gradient and returns it with its deviation. A non-finite partial
+// derivative of an exact input becomes zero; for an uncertain input the output is unavailable.
+func gradDev[T Float](gr []T, s []float64, l [][]float64, names []string) ([]float64, float64, error) {
+	g := toF64(gr)
+	if len(g) != len(s) {
+		return nil, 0, unavailable("gradient length differs from the input count")
+	}
 	for i := range g {
 		if math.IsNaN(g[i]) || math.IsInf(g[i], 0) {
-			if full || s[i] > 0 {
-				return unavailable(names[i])
+			if s[i] > 0 {
+				return nil, 0, unavailable(names[i])
 			}
 			g[i] = 0
 		}
 	}
-	return nil
+	d, err := deviation(g, s, l)
+	return g, d, err
 }
 
 // propagateOne computes one output given the checked inputs.
@@ -355,7 +360,6 @@ func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warni
 	if o.Branch == nil || len(o.Seams) > maxSeams {
 		return Propagated[T]{}, unavailable("seam gradients are not available")
 	}
-	n := len(in)
 	k := len(o.Seams)
 	above := make([]bool, k)
 	near := make([]bool, k)
