@@ -63,7 +63,7 @@ Every function takes the argument `single = TRUE` to use the single precision fu
 
 Make a model with `cosmology_flat(h0, om0, dark_energy = "lambda", w0 = -1, wa = 0, t_cmb0 = 0, n_eff = 0)` or `cosmology_curved(h0, om0, ode0, ...)`. `dark_energy` is `"lambda"`, `"constant_w"` or `"w0wa"`. `model_values(model)` returns the checked values of a model.
 
-Not in this language: Cosmology, Radiation
+Not in this language: Cosmology, Radiation, omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate.
 
 ### critical_density
 

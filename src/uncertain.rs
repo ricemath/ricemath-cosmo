@@ -1,0 +1,825 @@
+//! First-order propagation of standard uncertainties, independent of the plain API.
+//!
+//! Gradients use model constructor coordinates: H0, matter, dark energy, CMB
+//! temperature, effective neutrino count, w0, wa, and redshift, in that order.
+//! In a flat model the dark energy coordinate is inactive. Lambda ignores w0 and
+//! wa; constant-w ignores wa. Correlations refer to these eight coordinates.
+use crate::{Cosmology, DarkEnergy, Error, Float, Radiation};
+use core::fmt;
+
+/// A nominal value and a checked standard deviation in the same unit.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Measured<T> {
+    value: T,
+    std_dev: T,
+}
+impl<T: Float> Measured<T> {
+    /// Packs a value and standard deviation without checking the value's domain.
+    /// # Usage
+    /// Use the same units for both arguments; temperature uncertainty is a difference.
+    /// # Errors
+    /// Rejects negative, infinite, or NaN standard deviations.
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0, 0.1)?.std_dev(), 0.1);
+    /// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+    /// ```
+    /// # See also
+    /// [`Self::exact`]
+    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
+        if !std_dev.is_finite() || std_dev < T::ZERO {
+            return Err(UncertainError::BadStdDev { input: "" });
+        }
+        Ok(Self { value, std_dev })
+    }
+    /// Packs an exact value.
+    /// # Usage
+    /// The receiving function checks the value's domain.
+    /// # Examples
+    /// ```
+    /// assert_eq!(ricemath_cosmo::uncertain::Measured::exact(2.0).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::new`]
+    pub fn exact(value: T) -> Self {
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
+    }
+    /// Reads the nominal value.
+    /// # Usage
+    /// Does not discard or modify the stored uncertainty.
+    /// # Examples
+    /// ```
+    /// assert_eq!(ricemath_cosmo::uncertain::Measured::exact(2.0).value(), 2.0);
+    /// ```
+    /// # See also
+    /// [`Self::std_dev`]
+    pub fn value(self) -> T {
+        self.value
+    }
+    /// Reads the standard deviation.
+    /// # Usage
+    /// Zero denotes an exact input.
+    /// # Examples
+    /// ```
+    /// assert_eq!(ricemath_cosmo::uncertain::Measured::exact(2.0).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::value`]
+    pub fn std_dev(self) -> T {
+        self.std_dev
+    }
+}
+/// A nonfatal reason to inspect a propagated result.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum WarningKind {
+    /// The two-standard-deviation interval crosses a domain edge or corner.
+    NearLimit,
+}
+/// A warning identifying the input responsible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Warning {
+    /// Warning category.
+    pub kind: WarningKind,
+    /// Input name.
+    pub input: &'static str,
+}
+impl fmt::Display for Warning {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "near_limit: {}", self.input)
+    }
+}
+/// A nominal output and its standard deviation, in the plain output's unit.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[must_use]
+pub struct Uncertain<T> {
+    /// The bit-identical plain result.
+    pub value: T,
+    /// The propagated standard deviation.
+    pub std_dev: T,
+    /// A nonfatal domain or corner warning.
+    pub warning: Option<Warning>,
+}
+impl<T: fmt::Display> fmt::Display for Uncertain<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} +/- {}", self.value, self.std_dev)?;
+        if let Some(w) = self.warning {
+            write!(f, " (warning: {w})")?;
+        }
+        Ok(())
+    }
+}
+/// An output for which no finite single-valued linear uncertainty exists.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Unavailable {
+    /// Explanation naming the affected input.
+    pub reason: &'static str,
+}
+impl fmt::Display for Unavailable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unavailable: {}", self.reason)
+    }
+}
+/// One independently available output of a multi-output calculation.
+pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+/// Errors specific to uncertainty calls; the plain error type is unchanged.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
+pub enum UncertainError {
+    /// Invalid standard deviation.
+    BadStdDev {
+        /// Input name, empty for an unnamed measurement.
+        input: &'static str,
+    },
+    /// Invalid correlation matrix.
+    BadCorrelation {
+        /// Explanation of the violated matrix condition.
+        reason: &'static str,
+    },
+    /// The output has no usable linear uncertainty.
+    Unavailable(Unavailable),
+    /// A nominal-domain error from the plain call.
+    Plain(Error),
+}
+impl From<Error> for UncertainError {
+    fn from(e: Error) -> Self {
+        Self::Plain(e)
+    }
+}
+impl fmt::Display for UncertainError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
+            Self::BadStdDev { input } => {
+                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+            }
+            Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
+            Self::Unavailable(e) => e.fmt(f),
+            Self::Plain(e) => e.fmt(f),
+        }
+    }
+}
+impl core::error::Error for UncertainError {}
+/// An uncertain scalar output together with every partial derivative.
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[must_use]
+pub struct Propagated<T, const N: usize> {
+    /// Output including warning.
+    pub output: Uncertain<T>,
+    /// Full gradient, including exact inputs.
+    pub gradient: [T; N],
+}
+
+const NAMES: [&str; 8] = ["h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"];
+/// A checked cosmology with uncertainties in its constructor parameters.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct MeasuredCosmology<T> {
+    plain: Cosmology<T>,
+    std_dev: [T; 8],
+}
+impl<T: Float> MeasuredCosmology<T> {
+    /// Makes all parameters of a checked model exact.
+    /// # Usage
+    /// Use with a measured redshift to propagate redshift uncertainty alone.
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::MeasuredCosmology};
+    /// let c = Cosmology::flat(70.0, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+    /// let _m = MeasuredCosmology::exact(c);
+    /// # Ok::<(), ricemath_cosmo::Error>(())
+    /// ```
+    /// # See also
+    /// [`Self::new_u`]
+    pub fn exact(plain: Cosmology<T>) -> Self {
+        Self {
+            plain,
+            std_dev: [T::ZERO; 8],
+        }
+    }
+    /// Checks measured inputs to a curved model, in the plain constructor's order.
+    /// # Usage
+    /// Dark energy parameters and radiation fields are measurements; the enum stays plain.
+    /// Independent input uncertainties are retained for subsequent `_u` calls.
+    /// # Errors
+    /// Returns the plain constructor's nominal-domain errors.
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
+    /// let _c = MeasuredCosmology::new_u(M::exact(70.0), M::exact(0.3),
+    ///     M::exact(0.7), DarkEnergy::Lambda,
+    ///     Radiation { t_cmb0: M::exact(0.0), n_eff: M::exact(0.0) })?;
+    /// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+    /// ```
+    /// # See also
+    /// [`Self::flat_u`]
+    pub fn new_u(
+        h0: Measured<T>,
+        om0: Measured<T>,
+        ode0: Measured<T>,
+        dark_energy: DarkEnergy<Measured<T>>,
+        radiation: Radiation<Measured<T>>,
+    ) -> Result<Self, UncertainError> {
+        let (de, w, wa) = measured_de(dark_energy);
+        let plain = Cosmology::new(
+            h0.value,
+            om0.value,
+            ode0.value,
+            de,
+            Radiation::new(radiation.t_cmb0.value, radiation.n_eff.value),
+        )?;
+        Ok(Self {
+            plain,
+            std_dev: [
+                h0.std_dev,
+                om0.std_dev,
+                ode0.std_dev,
+                radiation.t_cmb0.std_dev,
+                radiation.n_eff.std_dev,
+                w,
+                wa,
+                T::ZERO,
+            ],
+        })
+    }
+    /// Checks measured inputs to a flat model; dark energy density is derived.
+    /// # Usage
+    /// Coordinates and units match [`Self::new_u`], with the dark energy density omitted.
+    /// # Errors
+    /// Returns the plain flat constructor's nominal-domain errors.
+    /// # Examples
+    /// ```
+    /// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
+    /// let _c = MeasuredCosmology::flat_u(M::exact(70.0), M::new(0.3, 0.001)?,
+    ///     DarkEnergy::Lambda, Radiation { t_cmb0: M::exact(0.0), n_eff: M::exact(0.0) })?;
+    /// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+    /// ```
+    /// # See also
+    /// [`Self::new_u`]
+    pub fn flat_u(
+        h0: Measured<T>,
+        om0: Measured<T>,
+        dark_energy: DarkEnergy<Measured<T>>,
+        radiation: Radiation<Measured<T>>,
+    ) -> Result<Self, UncertainError> {
+        let (de, w, wa) = measured_de(dark_energy);
+        let plain = Cosmology::flat(
+            h0.value,
+            om0.value,
+            de,
+            Radiation::new(radiation.t_cmb0.value, radiation.n_eff.value),
+        )?;
+        Ok(Self {
+            plain,
+            std_dev: [
+                h0.std_dev,
+                om0.std_dev,
+                T::ZERO,
+                radiation.t_cmb0.std_dev,
+                radiation.n_eff.std_dev,
+                w,
+                wa,
+                T::ZERO,
+            ],
+        })
+    }
+}
+fn measured_de<T: Float>(de: DarkEnergy<Measured<T>>) -> (DarkEnergy<T>, T, T) {
+    match de {
+        DarkEnergy::Lambda => (DarkEnergy::Lambda, T::ZERO, T::ZERO),
+        DarkEnergy::ConstantW { w } => (DarkEnergy::ConstantW { w: w.value }, w.std_dev, T::ZERO),
+        DarkEnergy::W0Wa { w0, wa } => (
+            DarkEnergy::W0Wa {
+                w0: w0.value,
+                wa: wa.value,
+            },
+            w0.std_dev,
+            wa.std_dev,
+        ),
+    }
+}
+fn coordinates<T: Float>(c: &Cosmology<T>, z: T) -> [T; 8] {
+    let (w, wa) = match c.dark_energy() {
+        DarkEnergy::Lambda => (-T::ONE, T::ZERO),
+        DarkEnergy::ConstantW { w } => (w, T::ZERO),
+        DarkEnergy::W0Wa { w0, wa } => (w0, wa),
+    };
+    [
+        c.h0(),
+        c.om0(),
+        c.ode0(),
+        c.radiation().t_cmb0,
+        c.radiation().n_eff,
+        w,
+        wa,
+        z,
+    ]
+}
+fn model<T: Float>(template: &Cosmology<T>, v: [T; 8]) -> Result<Cosmology<T>, Error> {
+    let [h, m, de, t, n, w, wa, _] = v;
+    let de_model = match template.dark_energy() {
+        DarkEnergy::Lambda => DarkEnergy::Lambda,
+        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w },
+        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa { w0: w, wa },
+    };
+    let r = Radiation::new(t, n);
+    if template.is_flat() {
+        Cosmology::flat(h, m, de_model, r)
+    } else {
+        Cosmology::new(h, m, de, de_model, r)
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Dual {
+    v: f64,
+    g: [f64; 8],
+}
+impl Dual {
+    fn constant(v: f64) -> Self {
+        Self { v, g: [0.0; 8] }
+    }
+    fn map(self, v: f64, slope: f64) -> Self {
+        Self {
+            v,
+            g: self.g.map(|x| x * slope),
+        }
+    }
+    fn exp(self) -> Self {
+        let v = libm::exp(self.v);
+        self.map(v, v)
+    }
+    fn ln(self) -> Self {
+        self.map(libm::log(self.v), 1.0 / self.v)
+    }
+    fn sqrt(self) -> Self {
+        let v = libm::sqrt(self.v);
+        self.map(v, 0.5 / v)
+    }
+    fn pow(self, n: f64) -> Self {
+        self.map(libm::pow(self.v, n), n * libm::pow(self.v, n - 1.0))
+    }
+}
+impl core::ops::Add for Dual {
+    type Output = Self;
+    fn add(self, b: Self) -> Self {
+        Self {
+            v: self.v + b.v,
+            g: core::array::from_fn(|i| {
+                self.g.get(i).copied().unwrap_or(0.0) + b.g.get(i).copied().unwrap_or(0.0)
+            }),
+        }
+    }
+}
+impl core::ops::Sub for Dual {
+    type Output = Self;
+    fn sub(self, b: Self) -> Self {
+        self + b * Self::constant(-1.0)
+    }
+}
+impl Dual {
+    fn product(self, b: Self) -> Self {
+        Self {
+            v: self.v * b.v,
+            g: core::array::from_fn(|i| {
+                self.g.get(i).copied().unwrap_or(0.0) * b.v
+                    + b.g.get(i).copied().unwrap_or(0.0) * self.v
+            }),
+        }
+    }
+}
+impl core::ops::Mul for Dual {
+    type Output = Self;
+    fn mul(self, b: Self) -> Self {
+        self.product(b)
+    }
+}
+impl core::ops::Div for Dual {
+    type Output = Self;
+    fn div(self, b: Self) -> Self {
+        self * b.map(1.0 / b.v, -1.0 / (b.v * b.v))
+    }
+}
+
+struct Expansion {
+    flat: bool,
+    h: Dual,
+    m: Dual,
+    de: Dual,
+    photon: Dual,
+    neutrino: Dual,
+    k: Dual,
+    w: Dual,
+    wa: Dual,
+}
+impl Expansion {
+    fn new(c: &Cosmology<f64>, v: [f64; 8]) -> (Self, Dual) {
+        let [h, m, de, t, n, w, wa, z] = core::array::from_fn(|i| {
+            let mut g = [0.0; 8];
+            if let Some(x) = g.get_mut(i) {
+                *x = 1.0;
+            }
+            Dual {
+                v: v.get(i).copied().unwrap_or(0.0),
+                g,
+            }
+        });
+        let photon =
+            Dual::constant(crate::constants::PHOTON_DENSITY_H2_PER_K4) * t.pow(4.0) / h.pow(2.0);
+        let neutrino =
+            Dual::constant(crate::constants::NEUTRINO_DENSITY_PER_PHOTON_DENSITY) * n * photon;
+        let (de, k) = if c.is_flat() {
+            (
+                Dual::constant(1.0) - m - photon - neutrino,
+                Dual::constant(0.0),
+            )
+        } else {
+            (de, Dual::constant(1.0) - m - de - photon - neutrino)
+        };
+        let (w, wa) = match c.dark_energy() {
+            DarkEnergy::Lambda => (Dual::constant(-1.0), Dual::constant(0.0)),
+            DarkEnergy::ConstantW { .. } => (w, Dual::constant(0.0)),
+            DarkEnergy::W0Wa { .. } => (w, wa),
+        };
+        (
+            Self {
+                flat: c.is_flat(),
+                h,
+                m,
+                de,
+                photon,
+                neutrino,
+                k,
+                w,
+                wa,
+            },
+            z,
+        )
+    }
+    fn term(&self, a: Dual) -> Dual {
+        ((Dual::constant(1.0) - Dual::constant(3.0) * (self.w + self.wa)) * a.ln()
+            - Dual::constant(3.0) * self.wa * (Dual::constant(1.0) - a))
+            .exp()
+    }
+    fn p(&self, a: Dual) -> Dual {
+        self.p_at(a, libm::log(a.v))
+    }
+    fn p_at(&self, a: Dual, loga: f64) -> Dual {
+        let term = self.term(a);
+        let mut p = self.photon + self.neutrino + self.m * a + self.k * a.pow(2.0) + self.de * term;
+        // Stable constructor derivatives near a=1: subtracting two rounded
+        // powers would make the tiny-redshift derivative integrand noisy.
+        let logterm =
+            (1.0 - 3.0 * (self.w.v + self.wa.v)) * loga + 3.0 * self.wa.v * libm::expm1(loga);
+        let radiation_coefficient = if self.flat {
+            -libm::expm1(logterm)
+        } else {
+            -libm::expm1(2.0 * loga)
+        };
+        for (i, out) in p.g.iter_mut().enumerate().take(5) {
+            *out = match i {
+                1 => {
+                    if self.flat {
+                        -a.v * libm::expm1(logterm - loga)
+                    } else {
+                        -a.v * libm::expm1(loga)
+                    }
+                }
+                2 => {
+                    if self.flat {
+                        0.0
+                    } else {
+                        a.v * a.v * libm::expm1(logterm - 2.0 * loga)
+                    }
+                }
+                _ => {
+                    (self.photon.g.get(i).copied().unwrap_or(0.0)
+                        + self.neutrino.g.get(i).copied().unwrap_or(0.0))
+                        * radiation_coefficient
+                }
+            };
+        }
+        p
+    }
+    fn integral(&self, hi: Dual, growth: bool) -> Result<Dual, Error> {
+        let f = |x: f64| {
+            let x = Dual::constant(x);
+            if growth {
+                let p = self.p(x.pow(2.0));
+                Dual::constant(2.0) * x.pow(7.0) / (p * p.sqrt())
+            } else {
+                let a = (x * Dual::constant(-1.0)).exp();
+                a / self.p_at(a, -x.v).sqrt()
+            }
+        };
+        let value = crate::integrate::integrate(|x| f(x).v, 0.0, hi.v)?;
+        let mut g = [0.0; 8];
+        for (i, out) in g.iter_mut().enumerate() {
+            *out =
+                crate::integrate::integrate(|x| f(x).g.get(i).copied().unwrap_or(0.0), 0.0, hi.v)?
+                    + f(hi.v).v * hi.g.get(i).copied().unwrap_or(0.0);
+        }
+        Ok(Dual { v: value, g })
+    }
+}
+
+fn unavailable(reason: &'static str) -> UncertainError {
+    UncertainError::Unavailable(Unavailable { reason })
+}
+fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
+    let r = r.copied().unwrap_or_else(|| {
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))
+    });
+    let bad = |reason| UncertainError::BadCorrelation { reason };
+    for (i, row) in r.iter().enumerate() {
+        for (j, &x) in row.iter().enumerate() {
+            let y = r.get(j).and_then(|v| v.get(i)).copied().unwrap_or(f64::NAN);
+            if !x.is_finite() || x.to_bits() != y.to_bits() && !(x == 0.0 && y == 0.0) {
+                return Err(bad("must be finite and symmetric"));
+            }
+            if i == j && x.to_bits() != 1.0_f64.to_bits() {
+                return Err(bad("must have diagonal 1"));
+            }
+            if x.abs() > 1.0 {
+                return Err(bad("must be positive semidefinite"));
+            }
+        }
+    }
+    let mut l = [[0.0; 8]; 8];
+    for i in 0..8 {
+        for j in 0..=i {
+            let at = |a: &[[f64; 8]; 8], i: usize, j: usize| {
+                a.get(i).and_then(|x| x.get(j)).copied().unwrap_or(0.0)
+            };
+            let mut x = at(&r, i, j);
+            for k in 0..j {
+                x -= at(&l, i, k) * at(&l, j, k);
+            }
+            let value = if i == j {
+                if x < -64.0 * f64::EPSILON {
+                    return Err(bad("must be positive semidefinite"));
+                }
+                libm::sqrt(x.max(0.0))
+            } else if at(&l, j, j) > 0.0 {
+                x / at(&l, j, j)
+            } else {
+                if x.abs() > 64.0 * f64::EPSILON {
+                    return Err(bad("must be positive semidefinite"));
+                }
+                0.0
+            };
+            if let Some(out) = l.get_mut(i).and_then(|x| x.get_mut(j)) {
+                *out = value;
+            }
+        }
+    }
+    Ok(l)
+}
+fn deviation(g: [f64; 8], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<f64, UncertainError> {
+    let mut norm = 0.0;
+    for k in 0..8 {
+        let mut dot = 0.0;
+        for ((&g, &s), row) in g.iter().zip(s.iter()).zip(l.iter()) {
+            if s != 0.0 {
+                dot += g * s * row.get(k).copied().unwrap_or(0.0);
+            }
+        }
+        norm = libm::hypot(norm, dot);
+    }
+    if norm.is_finite() {
+        Ok(norm)
+    } else {
+        Err(unavailable("propagated standard deviation is not finite"))
+    }
+}
+
+/// Internal function selector, shared by the public wrappers.
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum Function {
+    Matter,
+    DarkEnergy,
+    Photon,
+    Neutrino,
+    Curvature,
+    Critical,
+    Scale,
+    W,
+    Growth,
+    Rate,
+    Comoving,
+    Luminosity,
+    Angular,
+    E,
+}
+fn evaluate(
+    c: &Cosmology<f64>,
+    v: [f64; 8],
+    kind: Function,
+) -> Result<(Dual, Expansion), UncertainError> {
+    let (m, z) = Expansion::new(c, v);
+    let one = Dual::constant(1.0);
+    let a = one / (one + z);
+    let p = m.p(a);
+    let y = match kind {
+        Function::Matter => m.m * a / p,
+        Function::DarkEnergy => m.de * m.term(a) / p,
+        Function::Photon => m.photon / p,
+        Function::Neutrino => m.neutrino / p,
+        Function::Curvature => m.k * a.pow(2.0) / p,
+        Function::Critical => {
+            Dual::constant(crate::constants::CRITICAL_DENSITY_KG_M3_PER_H2) * m.h.pow(2.0) * p
+                / a.pow(4.0)
+        }
+        Function::Scale => m.term(a) / a.pow(4.0),
+        Function::W => m.w + m.wa * (one - a),
+        Function::E => p.sqrt() / a.pow(2.0),
+        Function::Growth | Function::Rate => {
+            let integral = m.integral(a.sqrt(), true)?;
+            if matches!(kind, Function::Growth) {
+                p.sqrt() * integral / a.pow(2.0) / (m.p(one).sqrt() * m.integral(one, true)?)
+            } else {
+                let dp =
+                    m.m + Dual::constant(2.0) * m.k * a + Dual::constant(4.0) * m.de * a.pow(3.0);
+                a * dp / (Dual::constant(2.0) * p) - Dual::constant(2.0)
+                    + a.pow(4.0) / (p * p.sqrt() * integral)
+            }
+        }
+        Function::Comoving | Function::Luminosity | Function::Angular => {
+            let chi = m.integral((one + z).ln(), false)?;
+            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+            if matches!(kind, Function::Comoving) {
+                dh * chi
+            } else {
+                let q = m.k * chi.pow(2.0);
+                let factor = if q.v.abs() < 0.01 {
+                    // Analytic continuation at zero curvature; 10 terms bound the
+                    // truncation far below f64 precision throughout this interval.
+                    let mut term = one;
+                    let mut sum = one;
+                    for n in 1..=10 {
+                        term = term * q / Dual::constant(f64::from((2 * n) * (2 * n + 1)));
+                        sum = sum + term;
+                    }
+                    sum
+                } else if q.v > 0.0 {
+                    let t = q.sqrt();
+                    t.map(libm::sinh(t.v), libm::cosh(t.v)) / t
+                } else {
+                    let t = (q * Dual::constant(-1.0)).sqrt();
+                    t.map(libm::sin(t.v), libm::cos(t.v)) / t
+                };
+                if matches!(kind, Function::Luminosity) {
+                    dh * chi * factor / a
+                } else {
+                    dh * chi * factor * a
+                }
+            }
+        }
+    };
+    Ok((y, m))
+}
+
+pub(crate) fn propagate<T: Float>(
+    template: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+    kind: Function,
+    plain: fn(&Cosmology<T>, T) -> Result<T, Error>,
+    full: bool,
+) -> Result<Propagated<T, 8>, UncertainError> {
+    let std64 = std_dev.map(Float::to_f64);
+    for (&s, &input) in std64.iter().zip(NAMES.iter()) {
+        if s < 0.0 || !s.is_finite() {
+            return Err(UncertainError::BadStdDev { input });
+        }
+    }
+    let correlation64 = correlation.map(|rows| rows.map(|row| row.map(Float::to_f64)));
+    let l = cholesky(correlation64.as_ref())?;
+    let c = model(template, values)?;
+    let z = values.get(7).copied().unwrap_or(T::NAN);
+    let value = plain(&c, z)?;
+    if !full && std64.iter().all(|&s| s == 0.0) {
+        return Ok(Propagated {
+            output: Uncertain {
+                value,
+                std_dev: T::ZERO,
+                warning: None,
+            },
+            gradient: [T::ZERO; 8],
+        });
+    }
+    let v = values.map(Float::to_f64);
+    // Reconstruct the model in f64 from the constructor coordinates; the plain
+    // value above deliberately retains the caller's rounding and exact bits.
+    let (h, m, de, t, n, w, wa) = (
+        c.h0().to_f64(),
+        c.om0().to_f64(),
+        c.ode0().to_f64(),
+        c.radiation().t_cmb0.to_f64(),
+        c.radiation().n_eff.to_f64(),
+        values.get(5).copied().unwrap_or(T::ZERO).to_f64(),
+        values.get(6).copied().unwrap_or(T::ZERO).to_f64(),
+    );
+    let dark = match c.dark_energy() {
+        DarkEnergy::Lambda => DarkEnergy::Lambda,
+        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w },
+        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa { w0: w, wa },
+    };
+    let c64 = if c.is_flat() {
+        Cosmology::flat(h, m, dark, Radiation::new(t, n))?
+    } else {
+        Cosmology::new(h, m, de, dark, Radiation::new(t, n))?
+    };
+    let (mut y, m) = evaluate(&c64, v, kind)?;
+    for ((g, &s), &name) in y.g.iter_mut().zip(std64.iter()).zip(NAMES.iter()) {
+        if !g.is_finite() {
+            if full || s > 0.0 {
+                return Err(unavailable(name));
+            }
+            *g = 0.0;
+        }
+    }
+    if matches!(kind, Function::Growth | Function::Rate)
+        && std64.get(3).copied().unwrap_or(0.0) > 0.0
+    {
+        return Err(unavailable("t_cmb0: growth requires no radiation"));
+    }
+    let sd = deviation(y.g, std64, &l)?;
+    let warning = warnings(v, std64, &l, &m, kind, c.is_flat())?;
+    let rounded_sd = T::from_f64(sd);
+    let gradient = y.g.map(T::from_f64);
+    if !rounded_sd.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
+        return Err(unavailable(
+            "output uncertainty or gradient overflows the result type",
+        ));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev: rounded_sd,
+            warning,
+        },
+        gradient,
+    })
+}
+pub(crate) fn measured<T: Float>(
+    c: &MeasuredCosmology<T>,
+    z: Measured<T>,
+    kind: Function,
+    plain: fn(&Cosmology<T>, T) -> Result<T, Error>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let mut s = c.std_dev;
+    if let Some(out) = s.get_mut(7) {
+        *out = z.std_dev;
+    }
+    propagate(
+        &c.plain,
+        coordinates(&c.plain, z.value),
+        s,
+        None,
+        kind,
+        plain,
+        false,
+    )
+    .map(|p| p.output)
+}
+
+fn warnings(
+    v: [f64; 8],
+    std64: [f64; 8],
+    l: &[[f64; 8]; 8],
+    m: &Expansion,
+    kind: Function,
+    flat: bool,
+) -> Result<Option<Warning>, UncertainError> {
+    let mut warning = None;
+    for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(NAMES.iter()).enumerate() {
+        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
+            break;
+        }
+    }
+    if flat && m.de.v - 2.0 * deviation(m.de.g, std64, l)? < 0.0 {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "om0",
+        });
+    }
+    if matches!(kind, Function::Luminosity | Function::Angular) {
+        let s = deviation(m.k.g, std64, l)?;
+        if s > 0.0 && m.k.v.abs() <= 2.0 * s {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "ok0",
+            });
+        }
+    }
+    Ok(warning)
+}

@@ -65,7 +65,7 @@ await test("Given native results, every bound function returns equal bits or an 
   const module = await load(readFileSync(wasm));
   coverage(module.f64, functions);
   setEngine(module);
-  const bound = functions as Record<
+  const bound = functions as unknown as Record<
     string,
     (c: number[][], ...args: number[]) => number | (number | boolean)[][]
   >;
@@ -114,7 +114,22 @@ await test("Given native results, every bound function returns equal bits or an 
     seen.add(row.name);
     replayed++;
   }
-  assert.deepEqual([...seen].sort(), Object.keys(functions).sort());
+  // These functions take no model rows in the native transcripts; the wasm tests and the document lines check them.
+  const unreplayed = new Set([
+    "amplitude_from_sigma8",
+    "drag_redshift_eh98",
+    "power_spectrum_eh98",
+    "recombination_redshift_hs96",
+    "sigma8_from_amplitude",
+    "transfer_eh98",
+    "transfer_eh98_nowiggle",
+  ]);
+  assert.deepEqual(
+    [...seen].sort(),
+    Object.keys(functions)
+      .filter((name) => !unreplayed.has(name))
+      .sort(),
+  );
   assert.ok(replayed > 0);
   console.log(`Excel replay: ${String(replayed)} f64 rows with equal bits or mapped errors`);
 });

@@ -3,7 +3,7 @@ import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (c: number[][], ...args: number[]) => unknown): void;
+  associate(id: string, fn: (...args: never[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -44,6 +44,13 @@ export const registrations = {
   COMOVING_VOLUME: functions.comoving_volume,
   COMOVING_VOLUME_BETWEEN: functions.comoving_volume_between,
   DIFFERENTIAL_COMOVING_VOLUME: functions.differential_comoving_volume,
+  TRANSFER_EH98: functions.transfer_eh98,
+  TRANSFER_EH98_NOWIGGLE: functions.transfer_eh98_nowiggle,
+  RECOMBINATION_REDSHIFT_HS96: functions.recombination_redshift_hs96,
+  DRAG_REDSHIFT_EH98: functions.drag_redshift_eh98,
+  POWER_SPECTRUM_EH98: functions.power_spectrum_eh98,
+  SIGMA8_FROM_AMPLITUDE: functions.sigma8_from_amplitude,
+  AMPLITUDE_FROM_SIGMA8: functions.amplitude_from_sigma8,
   MODEL: functions.model,
 };
 Office.onReady(async (): Promise<void> => {

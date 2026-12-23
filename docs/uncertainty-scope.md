@@ -23,8 +23,8 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `growth_factor` | in scope | z >= 0, finite; Lambda model, no radiation | none found in src/ (smooth formula or integral) |
 | `growth_rate` | in scope | z >= 0, finite; Lambda model, no radiation | none found in src/ (smooth formula or integral) |
 | `comoving_distance` | in scope | z >= 0, finite; integral finite | none found in src/ (smooth formula or integral) |
-| `luminosity_distance` | in scope | z >= 0, finite; integral finite | none found in src/ (smooth formula or integral) |
-| `angular_diameter_distance` | in scope | z >= 0, finite; integral finite | none found in src/ (smooth formula or integral) |
+| `luminosity_distance` | in scope | z >= 0, finite; integral finite | curvature sign at ok0 = 0 (analytic corner, step 0) |
+| `angular_diameter_distance` | in scope | z >= 0, finite; integral finite | curvature sign at ok0 = 0 (analytic corner, step 0) |
 | `e_function` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue | none found in src/ (smooth formula or integral) |
 | `inv_e_function` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue | none found in src/ (smooth formula or integral) |
 | `hubble_parameter` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue | none found in src/ (smooth formula or integral) |
@@ -67,6 +67,34 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `comoving_volume` | in scope | z >= 0, finite; closed model below the antipode | volume_factor |v| = 4 (series to closed form); curvature sign at ok0 = 0 |
 | `comoving_volume_between` | in scope | z1, z2 >= 0, finite; closed model below the antipode | volume_factor |v| = 4; curvature sign at ok0 = 0 |
 | `differential_comoving_volume` | in scope | z >= 0, finite | curvature sign at ok0 = 0 |
+| `omega_matter_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_matter_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_dark_energy_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_dark_energy_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_photon_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_photon_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_neutrino_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_neutrino_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_curvature_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `omega_curvature_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `critical_density_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `critical_density_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `dark_energy_density_scale_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `dark_energy_density_scale_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `dark_energy_w_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `dark_energy_w_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `growth_factor_u` | in scope | z >= 0, finite; Lambda model, no radiation; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `growth_factor_propagate` | in scope | z >= 0, finite; Lambda model, no radiation; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `growth_rate_u` | in scope | z >= 0, finite; Lambda model, no radiation; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `growth_rate_propagate` | in scope | z >= 0, finite; Lambda model, no radiation; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `comoving_distance_u` | in scope | z >= 0, finite; integral finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `comoving_distance_propagate` | in scope | z >= 0, finite; integral finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `luminosity_distance_u` | in scope | z >= 0, finite; integral finite; checked uncertainties | curvature sign at ok0 = 0 (analytic corner, step 0) |
+| `luminosity_distance_propagate` | in scope | z >= 0, finite; integral finite; checked uncertainties | curvature sign at ok0 = 0 (analytic corner, step 0) |
+| `angular_diameter_distance_u` | in scope | z >= 0, finite; integral finite; checked uncertainties | curvature sign at ok0 = 0 (analytic corner, step 0) |
+| `angular_diameter_distance_propagate` | in scope | z >= 0, finite; integral finite; checked uncertainties | curvature sign at ok0 = 0 (analytic corner, step 0) |
+| `e_function_u` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `e_function_propagate` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
 
 ## Seams, calculated with mpmath at 50 digits
 

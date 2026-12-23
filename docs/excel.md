@@ -149,10 +149,17 @@ Each function takes `c`, the model range, first. All results are numbers in doub
 | `COSMO.COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3. | `comoving_volume` |
 | `COSMO.COMOVING_VOLUME_BETWEEN` | c; `z1`: Near redshift (dimensionless, finite and at least 0).; `z2`: Far redshift (dimensionless, finite and at least z1). | Mpc^3. | `comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | c; `z`: Redshift (dimensionless, finite and at least 0). | Mpc^3 per unit redshift per steradian. | `differential_comoving_volume` |
+| `COSMO.TRANSFER_EH98` | `k`: Wavenumber in h/Mpc (finite, positive).; `omega_m`; `omega_b`; `h`; `t_cmb`: CMB temperature in K. | Transfer function (dimensionless). | `transfer_eh98` |
+| `COSMO.TRANSFER_EH98_NOWIGGLE` | same as `COSMO.TRANSFER_EH98` | Transfer function without wiggles (dimensionless). | `transfer_eh98_nowiggle` |
+| `COSMO.RECOMBINATION_REDSHIFT_HS96` | `baryon_h2`; `matter_h2` | Redshift (dimensionless). | `recombination_redshift_hs96` |
+| `COSMO.DRAG_REDSHIFT_EH98` | `baryon_h2`; `matter_h2` | Redshift (dimensionless). | `drag_redshift_eh98` |
+| `COSMO.POWER_SPECTRUM_EH98` | c; `k`; `z`; `n_s`; `amplitude`; `omega_b`; `t_cmb` | Mpc^3 per h^3. | `power_spectrum_eh98` |
+| `COSMO.SIGMA8_FROM_AMPLITUDE` | c; `n_s`; `amplitude`; `omega_b`; `t_cmb` | sigma8 (dimensionless). | `sigma8_from_amplitude` |
+| `COSMO.AMPLITUDE_FROM_SIGMA8` | c; `n_s`; `sigma8`; `omega_b`; `t_cmb` | Amplitude in (Mpc/h)^(3+n_s). | `amplitude_from_sigma8` |
 | `COSMO.MODEL` | c | One row: h0 (km/s/Mpc), om0, ode0, ogamma0, onu0, or0, ok0 (dimensionless), flat (TRUE/FALSE). | `Cosmology::flat` / `Cosmology::new`, getters |
 
 `GROWTH_FACTOR` and `GROWTH_RATE` require Lambda dark energy, no radiation and positive matter
-density. `SOUND_HORIZON` requires photons (`tCmb0 > 0`) and `0 <= ob0 <= om0`. `DISTANCE_MODULUS`
+density. `TRANSFER_EH98`, `TRANSFER_EH98_NOWIGGLE`, `RECOMBINATION_REDSHIFT_HS96` and `DRAG_REDSHIFT_EH98` take no model range. The three power functions need Lambda dark energy and no radiation. `SOUND_HORIZON` requires photons (`tCmb0 > 0`) and `0 <= ob0 <= om0`. `DISTANCE_MODULUS`
 has no finite value at `z=0`. Inverse functions search through `z=1e12`; a target must lie in the
 attainable range. Inverse luminosity distance and distance modulus use the rising branch; closed
 models whose luminosity distance does not rise up to the answer are outside their contract. `MODEL`
@@ -1015,6 +1022,177 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 This part is for maintainers.
 
+### `COSMO.TRANSFER_EH98`
+
+- **In plain words:** Tells you how much clumping at a scale is damped, with the baryon wiggles.
+- **Call:** `=COSMO.TRANSFER_EH98(k,omega_m,omega_b,h,t_cmb)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | number or one cell | h/Mpc | Wavenumber. | Finite, above 0. |
+| `omega_m` | number or one cell | none | Matter share of the density today. | Finite, above 0. |
+| `omega_b` | number or one cell | none | Baryon share of the density today. | Finite, above 0, below `omega_m`. |
+| `h` | number or one cell | none | Hubble constant divided by 100 km/s/Mpc. | Finite, above 0. |
+| `t_cmb` | number or one cell | K | Temperature of the microwave background. | Finite, above 0. |
+
+- **Result:** A number. Unit: none.
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.TRANSFER_EH98(0.1,0.3,0.05,0.7,2.725) | 0.128660437738
+```
+
+- **Method:** It evaluates the fit of Eisenstein and Hu (1998).
+
+### `COSMO.TRANSFER_EH98_NOWIGGLE`
+
+- **In plain words:** Tells you the same damping with the wiggles left out.
+- **Call:** `=COSMO.TRANSFER_EH98_NOWIGGLE(k,omega_m,omega_b,h,t_cmb)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | number or one cell | h/Mpc | Wavenumber. | Finite, above 0. |
+| `omega_m` | number or one cell | none | Matter share of the density today. | Finite, above 0. |
+| `omega_b` | number or one cell | none | Baryon share of the density today. | Finite, above 0, below `omega_m`. |
+| `h` | number or one cell | none | Hubble constant divided by 100 km/s/Mpc. | Finite, above 0. |
+| `t_cmb` | number or one cell | K | Temperature of the microwave background. | Finite, above 0. |
+
+- **Result:** A number. Unit: none.
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.TRANSFER_EH98_NOWIGGLE(0.1,0.3,0.05,0.7,2.725) | 0.131257063308
+```
+
+- **Method:** It evaluates the no-wiggle fit of Eisenstein and Hu (1998).
+
+### `COSMO.RECOMBINATION_REDSHIFT_HS96`
+
+- **In plain words:** Tells you the redshift at which the early gas turned neutral.
+- **Call:** `=COSMO.RECOMBINATION_REDSHIFT_HS96(baryon_h2,matter_h2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `baryon_h2` | number or one cell | none | Baryon share times h squared. | Finite, above 0. |
+| `matter_h2` | number or one cell | none | Matter share times h squared. | Finite, above 0. |
+
+- **Result:** A number. Unit: none (a redshift).
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.RECOMBINATION_REDSHIFT_HS96(0.022,0.14) | 1092.18652737
+```
+
+- **Method:** It evaluates the fit of Hu and Sugiyama (1996).
+
+### `COSMO.DRAG_REDSHIFT_EH98`
+
+- **In plain words:** Tells you the redshift at which baryons stopped being dragged by light.
+- **Call:** `=COSMO.DRAG_REDSHIFT_EH98(baryon_h2,matter_h2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `baryon_h2` | number or one cell | none | Baryon share times h squared. | Finite, above 0. |
+| `matter_h2` | number or one cell | none | Matter share times h squared. | Finite, above 0. |
+
+- **Result:** A number. Unit: none (a redshift).
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.DRAG_REDSHIFT_EH98(0.022,0.14) | 1019.63181969
+```
+
+- **Method:** It evaluates the fit of Eisenstein and Hu (1998).
+
+### `COSMO.POWER_SPECTRUM_EH98`
+
+- **In plain words:** Tells you how strongly matter clumps at a scale and a redshift.
+- **Call:** `=COSMO.POWER_SPECTRUM_EH98(A1:C1,k,z,n_s,amplitude,omega_b,t_cmb)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model: Lambda dark energy, no radiation (cells 1 to 9, kind 0 for flat). | Finite numbers. |
+| `k` | number or one cell | h/Mpc | Wavenumber. | Finite, above 0. |
+| `z` | number or one cell | none | Redshift. | Finite, at least 0. |
+| `n_s` | number or one cell | none | Spectral index. | Finite. |
+| `amplitude` | number or one cell | (Mpc/h)^(3+n_s) | Amplitude of the primordial spectrum. | Finite, above 0. |
+| `omega_b` | number or one cell | none | Baryon share of the density today. | Finite, above 0. |
+| `t_cmb` | number or one cell | K | Temperature of the microwave background. | Finite, above 0. |
+
+- **Result:** A number. Unit: (Mpc/h)^3.
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.POWER_SPECTRUM_EH98(A1:C1,0.1,0,0.96,25000,0.05,2.725) | 45.3764021343
+```
+
+- **Method:** It multiplies a power law by the square of the transfer function and of the growth factor.
+
+### `COSMO.SIGMA8_FROM_AMPLITUDE`
+
+- **In plain words:** Tells you sigma8 for a spectrum amplitude.
+- **Call:** `=COSMO.SIGMA8_FROM_AMPLITUDE(A1:C1,n_s,amplitude,omega_b,t_cmb)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model: Lambda dark energy, no radiation (cells 1 to 9, kind 0 for flat). | Finite numbers. |
+| `n_s` | number or one cell | none | Spectral index. | Finite. |
+| `amplitude` | number or one cell | (Mpc/h)^(3+n_s) | Amplitude of the primordial spectrum. | Finite, above 0. |
+| `omega_b` | number or one cell | none | Baryon share of the density today. | Finite, above 0. |
+| `t_cmb` | number or one cell | K | Temperature of the microwave background. | Finite, above 0. |
+
+- **Result:** A number. Unit: none.
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.SIGMA8_FROM_AMPLITUDE(A1:C1,0.96,25000,0.05,2.725) | 0.0730170605086
+```
+
+- **Method:** It integrates the power spectrum with a top-hat window of 8 Mpc/h.
+
+### `COSMO.AMPLITUDE_FROM_SIGMA8`
+
+- **In plain words:** Tells you the spectrum amplitude for a wanted sigma8.
+- **Call:** `=COSMO.AMPLITUDE_FROM_SIGMA8(A1:C1,n_s,sigma8,omega_b,t_cmb)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model: Lambda dark energy, no radiation (cells 1 to 9, kind 0 for flat). | Finite numbers. |
+| `n_s` | number or one cell | none | Spectral index. | Finite. |
+| `sigma8` | number or one cell | none | The wanted sigma8. | Finite, above 0. |
+| `omega_b` | number or one cell | none | Baryon share of the density today. | Finite, above 0. |
+| `t_cmb` | number or one cell | K | Temperature of the microwave background. | Finite, above 0. |
+
+- **Result:** A number. Unit: (Mpc/h)^(3+n_s).
+- **Errors:** The cell shows `#NUM!` when an input is out of range, and the hover message names the input. It shows `#VALUE!` when a cell cannot be read as a number.
+- **Example:**
+
+```text
+=COSMO.AMPLITUDE_FROM_SIGMA8(A1:C1,0.96,0.8,0.05,2.725) | 3001036.60007
+```
+
+- **Method:** It inverts `COSMO.SIGMA8_FROM_AMPLITUDE`.
+
 ### How it works
 
 The manifest selects namespace `COSMO` and the long-lived shared runtime page
@@ -1123,3 +1301,5 @@ for (const [formula, evaluate] of rows) {
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate.

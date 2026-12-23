@@ -341,6 +341,120 @@ export function comoving_volume_between(c: number[][], z1: number, z2: number): 
 export function differential_comoving_volume(c: number[][], z: number): number {
   return call(() => engine().f64.differentialComovingVolume(cosmology(c), z));
 }
+/** Eisenstein-Hu 1998 transfer function with baryon wiggles.
+ * @customfunction TRANSFER_EH98
+ * @param k Wavenumber in h/Mpc (finite, positive).
+ * @param omega_m Matter density fraction (finite, positive).
+ * @param omega_b Baryon density fraction (finite, positive, below omega_m).
+ * @param h Dimensionless Hubble constant (finite, positive).
+ * @param t_cmb CMB temperature in K (finite, positive).
+ * @returns Transfer function (dimensionless).
+ */
+export function transfer_eh98(
+  k: number,
+  omega_m: number,
+  omega_b: number,
+  h: number,
+  t_cmb: number,
+): number {
+  return call(() => engine().f64.transferEh98(k, omega_m, omega_b, h, t_cmb));
+}
+/** Eisenstein-Hu 1998 transfer function without wiggles.
+ * @customfunction TRANSFER_EH98_NOWIGGLE
+ * @param k Wavenumber in h/Mpc (finite, positive).
+ * @param omega_m Matter density fraction (finite, positive).
+ * @param omega_b Baryon density fraction (finite, positive, below omega_m).
+ * @param h Dimensionless Hubble constant (finite, positive).
+ * @param t_cmb CMB temperature in K (finite, positive).
+ * @returns Transfer function (dimensionless).
+ */
+export function transfer_eh98_nowiggle(
+  k: number,
+  omega_m: number,
+  omega_b: number,
+  h: number,
+  t_cmb: number,
+): number {
+  return call(() => engine().f64.transferEh98Nowiggle(k, omega_m, omega_b, h, t_cmb));
+}
+/** Redshift of recombination (Hu and Sugiyama 1996 fit).
+ * @customfunction RECOMBINATION_REDSHIFT_HS96
+ * @param baryon_h2 Physical baryon density omega_b h^2 (finite, positive).
+ * @param matter_h2 Physical matter density omega_m h^2 (finite, positive).
+ * @returns Redshift (dimensionless).
+ */
+export function recombination_redshift_hs96(baryon_h2: number, matter_h2: number): number {
+  return call(() => engine().f64.recombinationRedshiftHs96(baryon_h2, matter_h2));
+}
+/** Redshift of the baryon drag epoch (Eisenstein and Hu 1998 fit).
+ * @customfunction DRAG_REDSHIFT_EH98
+ * @param baryon_h2 Physical baryon density omega_b h^2 (finite, positive).
+ * @param matter_h2 Physical matter density omega_m h^2 (finite, positive).
+ * @returns Redshift (dimensionless).
+ */
+export function drag_redshift_eh98(baryon_h2: number, matter_h2: number): number {
+  return call(() => engine().f64.dragRedshiftEh98(baryon_h2, matter_h2));
+}
+/** Linear matter power spectrum P(k) at redshift z.
+ * @customfunction POWER_SPECTRUM_EH98
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.
+ * @param k Wavenumber in h/Mpc (finite, positive).
+ * @param z Redshift (finite, at least 0).
+ * @param n_s Spectral index (finite).
+ * @param amplitude Amplitude in (Mpc/h)^(3+n_s) (finite, positive).
+ * @param omega_b Baryon density fraction.
+ * @param t_cmb CMB temperature in K.
+ * @returns Mpc^3 per h^3.
+ */
+export function power_spectrum_eh98(
+  c: number[][],
+  k: number,
+  z: number,
+  n_s: number,
+  amplitude: number,
+  omega_b: number,
+  t_cmb: number,
+): number {
+  return call(() =>
+    engine().f64.powerSpectrumEh98(cosmology(c), k, z, n_s, amplitude, omega_b, t_cmb),
+  );
+}
+/** The sigma8 that follows from a spectrum amplitude.
+ * @customfunction SIGMA8_FROM_AMPLITUDE
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.
+ * @param n_s Spectral index (finite).
+ * @param amplitude Amplitude in (Mpc/h)^(3+n_s) (finite, positive).
+ * @param omega_b Baryon density fraction.
+ * @param t_cmb CMB temperature in K.
+ * @returns sigma8 (dimensionless).
+ */
+export function sigma8_from_amplitude(
+  c: number[][],
+  n_s: number,
+  amplitude: number,
+  omega_b: number,
+  t_cmb: number,
+): number {
+  return call(() => engine().f64.sigma8FromAmplitude(cosmology(c), n_s, amplitude, omega_b, t_cmb));
+}
+/** The spectrum amplitude that follows from sigma8.
+ * @customfunction AMPLITUDE_FROM_SIGMA8
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.
+ * @param n_s Spectral index (finite).
+ * @param sigma8 sigma8 (finite, positive).
+ * @param omega_b Baryon density fraction.
+ * @param t_cmb CMB temperature in K.
+ * @returns Amplitude in (Mpc/h)^(3+n_s).
+ */
+export function amplitude_from_sigma8(
+  c: number[][],
+  n_s: number,
+  sigma8: number,
+  omega_b: number,
+  t_cmb: number,
+): number {
+  return call(() => engine().f64.amplitudeFromSigma8(cosmology(c), n_s, sigma8, omega_b, t_cmb));
+}
 /** Checked model values in field order.
  * @customfunction MODEL
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.

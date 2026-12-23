@@ -168,6 +168,9 @@ fn reexported_functions(text: &str) -> Vec<String> {
         .join("\n");
     for statement in exports.split("pub use ").skip(1) {
         let statement = statement.split(';').next().expect("re-export").trim();
+        if statement.starts_with("uncertain::") {
+            continue;
+        }
         let body = if let Some((_, group)) = statement.split_once('{') {
             group.trim_end_matches('}').to_string()
         } else {
@@ -177,6 +180,7 @@ fn reexported_functions(text: &str) -> Vec<String> {
             body.split(',')
                 .map(str::trim)
                 .filter(|name| !name.is_empty() && !SKIP.contains(name))
+                .filter(|name| !name.ends_with("_u") && !name.ends_with("_propagate"))
                 .map(str::to_string),
         );
     }
@@ -242,7 +246,8 @@ fn load() -> World {
     for stem in &stems {
         let text = read_at(&format!("spec/{stem}.yaml"));
         let spec = parse_spec(&text, stem);
-        if spec.functions.iter().all(|f| reexports.contains(f)) {
+        // The uncertain_* specs use the mpmath reference table, not a scipy fixture pair.
+        if !stem.starts_with("uncertain_") && spec.functions.iter().all(|f| reexports.contains(f)) {
             specs.push(spec);
         }
     }

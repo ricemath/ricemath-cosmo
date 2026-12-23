@@ -911,6 +911,282 @@ with the fit is distinct from physical accuracy. These functions are currently
 available in Rust; other language bindings are separate tasks.
 
 
+## Values with uncertainty
+
+The plain calls above keep their signatures and results. Use a `MeasuredCosmology`
+for uncertain model inputs, and one `Measured` redshift in the same argument position.
+`Measured::new(value, std_dev)` checks the standard deviation; `Measured::exact(value)`
+sets it to zero. The result displays any warning alongside its value and uncertainty.
+The units of each standard deviation are the units of that input or output.
+The uncertainty is a first-order linear estimate; large uncertainties can need sampling.
+
+The `_propagate` arrays use `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`.
+The model argument selects flat/curved and the dark energy variant; array values supply
+all numeric parameters. Flat models derive dark energy; Lambda ignores w0/wa and
+constant-w ignores wa. Ignored coordinates have zero derivatives. Optional correlations
+must be finite, symmetric, positive semidefinite, with diagonal 1. A singular matrix is allowed.
+`f32` uncertainty calculations use `f64` and round once, while the nominal result keeps
+exactly the plain call's bits. All exact inputs return zero standard deviation.
+
+These 14 formulas have no jumps. Luminosity and angular diameter distances cross an
+analytic corner at zero curvature: both side gradients agree and the step is zero.
+Their warnings name `ok0` when the two-standard-deviation curvature interval crosses it.
+An unavailable result reports a reason; it never contains a NaN or infinite uncertainty.
+Growth accepts Lambda without radiation; uncertain CMB temperature at zero is unavailable
+because nearby models do not satisfy that restriction. The plain-domain errors remain errors.
+
+### omega_matter_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_matter`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_matter_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_matter`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_dark_energy_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_dark_energy`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_dark_energy_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_dark_energy`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_photon_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_photon`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_photon_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_photon`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_neutrino_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_neutrino`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_neutrino_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_neutrino`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_curvature_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_curvature`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### omega_curvature_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `omega_curvature`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### critical_density_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `critical_density`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### critical_density_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `critical_density`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### dark_energy_density_scale_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `dark_energy_density_scale`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### dark_energy_density_scale_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `dark_energy_density_scale`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### dark_energy_w_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `dark_energy_w`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### dark_energy_w_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `dark_energy_w`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### growth_factor_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `growth_factor`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### growth_factor_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `growth_factor`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### growth_rate_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `growth_rate`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### growth_rate_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `growth_rate`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### comoving_distance_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### comoving_distance_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### luminosity_distance_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `luminosity_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### luminosity_distance_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `luminosity_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### angular_diameter_distance_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `angular_diameter_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### angular_diameter_distance_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `angular_diameter_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### e_function_u
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `e_function`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+### e_function_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `e_function`; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

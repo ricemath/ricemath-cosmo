@@ -141,6 +141,34 @@ The index below links to the section of each function.
 - [`redshift_at_distance_modulus`](#redshift_at_distance_modulus): returns Redshift (dimensionless); inputs value (magnitudes). Finite negative moduli are accepted.
 - [`redshift_at_lookback_time`](#redshift_at_lookback_time): returns Redshift (dimensionless); inputs value (Gyr). Zero lookback gives zero redshift.
 - [`redshift_at_age`](#redshift_at_age): returns Redshift (dimensionless); inputs value (Gyr). Age must be positive.
+- [`omega_matter_u`](#omega_matter_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_matter_propagate`](#omega_matter_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_dark_energy_u`](#omega_dark_energy_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_dark_energy_propagate`](#omega_dark_energy_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_photon_u`](#omega_photon_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_photon_propagate`](#omega_photon_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_neutrino_u`](#omega_neutrino_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_neutrino_propagate`](#omega_neutrino_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_curvature_u`](#omega_curvature_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`omega_curvature_propagate`](#omega_curvature_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`critical_density_u`](#critical_density_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`critical_density_propagate`](#critical_density_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_density_scale_u`](#dark_energy_density_scale_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_density_scale_propagate`](#dark_energy_density_scale_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_w_u`](#dark_energy_w_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`dark_energy_w_propagate`](#dark_energy_w_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_factor_u`](#growth_factor_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_factor_propagate`](#growth_factor_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_rate_u`](#growth_rate_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`growth_rate_propagate`](#growth_rate_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`comoving_distance_u`](#comoving_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`comoving_distance_propagate`](#comoving_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`luminosity_distance_u`](#luminosity_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`luminosity_distance_propagate`](#luminosity_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`angular_diameter_distance_u`](#angular_diameter_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`angular_diameter_distance_propagate`](#angular_diameter_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`e_function_u`](#e_function_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`e_function_propagate`](#e_function_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 
 ### `Cosmology::flat`
 
@@ -1928,6 +1956,141 @@ Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo
 ## Help
 
 Found a fault or have a question? Open an issue on [the issues page](https://github.com/ricemath/ricemath-cosmo/issues).
+
+## Values with uncertainty
+
+Plain calls keep their signatures, values and cost. Add a measured model and redshift
+when you need an uncertainty:
+
+```rust
+use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, Measured, MeasuredCosmology};
+let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+let plain = ricemath_cosmo::comoving_distance(&c, 1.0)?;
+let measured = MeasuredCosmology::exact(c);
+let uncertain = ricemath_cosmo::comoving_distance_u(&measured, Measured::new(1.0, 0.01)?)?;
+assert_eq!(plain.to_bits(), uncertain.value.to_bits());
+# Ok::<(), ricemath_cosmo::UncertainError>(())
+```
+
+Use `MeasuredCosmology::new_u` or `flat_u` for uncertain constructor parameters.
+The dark energy enum and radiation fields then contain individual `Measured` numbers.
+Standard deviations have the same units as their values; zero denotes an exact input.
+The `_propagate` forms return a full gradient and accept an optional correlation matrix
+for `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`. See the
+[function reference](#values-with-uncertainty) for coordinate rules,
+limits, warnings and unavailable results. Always inspect the warning, or display the result.
+
+### `omega_matter_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_matter_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_dark_energy_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_dark_energy_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_photon_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_photon_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_neutrino_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_neutrino_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_curvature_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_curvature_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `critical_density_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `critical_density_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_density_scale_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_density_scale_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_w_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_w_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_factor_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_factor_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_rate_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_rate_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `comoving_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `comoving_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `luminosity_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `luminosity_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `angular_diameter_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `angular_diameter_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `e_function_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `e_function_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
