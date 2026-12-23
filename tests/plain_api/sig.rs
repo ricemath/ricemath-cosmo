@@ -86,4 +86,3 @@ pub(crate) fn c_signatures(root: &Path) -> Res<Vec<String>> {
     }
     Ok(out)
 }
-

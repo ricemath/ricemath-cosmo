@@ -20,7 +20,6 @@ use ricemath_cosmo::{
     redshift_at_distance_modulus, redshift_at_lookback_time, redshift_at_luminosity_distance,
     transverse_comoving_distance,
 };
-use std::fs;
 use std::path::Path;
 mod sig;
 pub(crate) use sig::{Res, c_signatures, rust_signatures};

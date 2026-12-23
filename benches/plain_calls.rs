@@ -44,7 +44,7 @@ fn time<T: Float>(
         }
         black_box(sum);
         let ns = start.elapsed().as_secs_f64() * 1.0e9;
-        samples.push(ns / (reps * zs.len()) as f64);
+        samples.push(ns / f64::from(u32::try_from(reps * zs.len()).unwrap_or(u32::MAX)));
     }
     format!("| {name} | {:.1} |", median(samples))
 }
