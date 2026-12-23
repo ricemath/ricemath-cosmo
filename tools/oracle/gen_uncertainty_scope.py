@@ -117,6 +117,8 @@ LIMITS = {
     "hubble_distance": "none (model values only)",
 }
 SEAMS = {
+    "luminosity_distance": "curvature sign at ok0 = 0 (analytic corner, step 0)",
+    "angular_diameter_distance": "curvature sign at ok0 = 0 (analytic corner, step 0)",
     "comoving_volume": "volume_factor |v| = 4 (series to closed form); curvature sign at ok0 = 0",
     "comoving_volume_between": "volume_factor |v| = 4; curvature sign at ok0 = 0",
     "differential_comoving_volume": "curvature sign at ok0 = 0",
@@ -195,6 +197,13 @@ def main() -> None:
             out.append(f"| `{n}` | in scope | {LIMITS[n]} | {SEAMS.get(n, none_found)} |")
         else:
             out.append(f"| `{n}` | not in scope | {OUT.get(n, 'helper')} | none |")
+    for module in ("density", "distance", "hubble"):
+        source = (root / "src" / f"{module}.rs").read_text()
+        for name in re.findall(r"^pub fn (\w+_(?:u|propagate))<", source, re.MULTILINE):
+            base = name.removesuffix("_propagate").removesuffix("_u")
+            limits = LIMITS[base]
+            seam = SEAMS.get(base, none_found)
+            out.append(f"| `{name}` | in scope | {limits}; checked uncertainties | {seam} |")
     out += [
         "",
         "## Seams, calculated with mpmath at 50 digits",

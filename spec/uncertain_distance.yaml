@@ -1,0 +1,31 @@
+name: uncertain_distance
+module: distance
+status: implemented
+row: COSMO-UNCERTAIN-02-RUST-U-FUNCTIONS
+functions: [comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate]
+signatures: |
+  pub fn comoving_distance_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn comoving_distance_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn luminosity_distance_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn luminosity_distance_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+  pub fn angular_diameter_distance_u<T: Float>( c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>, ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+  pub fn angular_diameter_distance_propagate<T: Float>( c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+summary: "First-order uncertainties and full analytic constructor-coordinate gradients"
+fixture: ../data/uncertain_reference.tsv all
+formula: "variance = g^T diag(u) R diag(u) g; gradients differentiate the defining FLRW equations and integrals under the integral sign, including moving endpoints"
+range_note: "Plain nominal domain; finite nonnegative standard deviations; finite symmetric positive semidefinite correlation with unit diagonal. Warn when an input's two-standard-deviation interval leaves its domain or crosses zero curvature. No jump in this group; curvature is an analytic continuation with step zero. Growth requires Lambda and no radiation. f32 uncertainty calculation widens to f64, retaining the plain nominal value bits."
+citations:
+  - source: "Defining FLRW formulas in the existing density, growth, distance and Hubble specs; no new source text"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits from specification formulas, tolerance 1e-9 relative"
+    test: tests/uncertain.rs
+  - route: X
+    what: "Nominal values match the plain functions whose independent scipy fixture routes remain pinned"
+    test: tests/plain_api_unchanged.rs
+  - route: P
+    what: "Exact input bits and zero uncertainty; covariance rejection, singular matrices, domain warnings and fixed-seed Monte Carlo"
+    test: tests/uncertain.rs
+types: [f32, f64]
