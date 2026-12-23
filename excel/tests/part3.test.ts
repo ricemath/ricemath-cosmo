@@ -25,7 +25,7 @@ const names = [
   "comoving_volume_between",
   "differential_comoving_volume",
 ];
-const bound = functions as Record<
+const bound = functions as unknown as Record<
   string,
   (c: number[][], ...args: number[]) => number | (number | boolean)[][]
 >;
