@@ -159,11 +159,13 @@ sub binding {
     my $detail = __PACKAGE__ . '::Detail';
     my $model  = $name =~ /_model(?:_f32)?$/x;
     my $output = $model ? "record($values)*" : "$number*";
-    my $fn
-        = library()
-        ->function( $name,
-        [ ( $plain ? () : "record($params)*" ), ( map {$number} @{$args} ), $output, "record($detail)*" ],
-        'sint32' );
+    my $fn     = library()->function(
+        $name,
+        [   ( $plain ? () : "record($params)*" ), ( map {$number} @{$args} ),
+            $output, "record($detail)*"
+        ],
+        'sint32'
+    );
     return sub {
         my ( $c, @input ) = @_;
         my $p    = $plain ? undef : $params->new( %{$c} );
