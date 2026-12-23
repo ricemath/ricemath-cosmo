@@ -23,17 +23,17 @@ is
      (C : Cosmology; K, Z, N_S, Amplitude, Omega_B, T_Cmb : Real)
       return Result
    is
-      Errs : constant array (1 .. 3) of Error :=
-        [Check ("z", Z), Check ("n_s", N_S, False), Check ("amplitude", Amplitude)];
+      Ez   : constant Error := Check ("z", Z);
+      Ea   : constant Error := Check ("amplitude", Amplitude);
       T, D : Result;
       Kn   : Real;
    begin
-      if Errs (1).Kind /= Ok then
-         return (False, Errs (1));
+      if Ez.Kind /= Ok then
+         return (False, Ez);
       elsif not Is_Finite (N_S) then
          return (False, Invalid_Input_Error ("n_s", "must be finite"));
-      elsif Errs (3).Kind /= Ok then
-         return (False, Errs (3));
+      elsif Ea.Kind /= Ok then
+         return (False, Ea);
       end if;
       T := Tr.Transfer_Eh98 (K, Om0 (C), Omega_B, H0 (C) / 100.0, T_Cmb);
       if not T.Ok then
@@ -50,15 +50,15 @@ is
       else
          return (False, No_Value_Error ("k = 0 needs n_s > 0"));
       end if;
-      return Value (Amplitude * Kn * (T.Value * T.Value) * (D.Value * D.Value));
+      return
+        Value (Amplitude * Kn * (T.Value * T.Value) * (D.Value * D.Value));
    end Power_Spectrum_Eh98;
 
    function Unit_Variance
      (C : Cosmology; N_S, Omega_B, T_Cmb : Real) return L.Types.Result
    is
       use L.Ops;
-      use L.Types;
-      Probe : constant Result :=
+      Probe : constant M.Types.Result :=
         Tr.Transfer_Eh98 (1.0, Om0 (C), Omega_B, H0 (C) / 100.0, T_Cmb);
       Om    : constant Long_Float := To_F64 (Om0 (C));
       Hh    : constant Long_Float := To_F64 (H0 (C)) / 100.0;
@@ -77,7 +77,7 @@ is
          X  : constant Long_Float := Kk * Radius;
          Y  : constant Long_Float := X * X;
          W  : Long_Float;
-         T  : Lt.Result;
+         T  : L.Types.Result;
       begin
          if X < 0.5 then
             W :=
@@ -96,7 +96,7 @@ is
          end if;
          T := Lt.Transfer_Eh98 (Kk, Om, Ob, Hh, Tc);
          if not T.Ok then
-            return Sqrt (-1.0);
+            return Sqrt (Long_Float'(-1.0));
          end if;
          return Powf (Kk, Ns + 3.0) * T.Value * T.Value * W * W;
       end F;
