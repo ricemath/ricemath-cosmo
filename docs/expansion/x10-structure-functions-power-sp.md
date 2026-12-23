@@ -12,6 +12,8 @@ Go (`go/`) (2026-12-16): no port added, because this file lists no function as b
 
 MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no function added, because this file lists no function as built.
 
+Fortran (`fortran/`) and COBOL (`cobol/`) (2026-12-23): all seven functions are added (`transfer_eh98`, `transfer_eh98_nowiggle`, `power_spectrum_eh98`, `sigma8_from_amplitude`, `amplitude_from_sigma8`, `recombination_redshift_hs96`, `drag_redshift_eh98`), in `f64` and `f32`. No function is missing in these two languages.
+
 ## Search result (2026-12-15)
 
 - `src/` has no power spectrum, no `sigma8` and no recombination redshift. A name search for `sigma8`, `power_spec`, `transfer`, `recomb` and `z_star` finds only a comment in `src/transverse.rs` (line 505) and the `range_note` of `spec/sound_horizon.yaml`. Both say "no drag/recombination fit".
