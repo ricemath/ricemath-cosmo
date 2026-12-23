@@ -1909,6 +1909,354 @@ Example:
     my $r = { h0 => 70, om0 => 0.3, t_cmb0 => 2.725, n_eff => 3.046 };
     printf "%.6f Mpc\n", sound_horizon_f32( $r, 0.045, 1100 );
 
+=head2 power_spectrum_eh98
+
+Tells you how much matter clumps at one scale and redshift, from the Eisenstein-Hu fit.
+
+Call form: C<< power_spectrum_eh98($c, $k, $z, $n_s, $amplitude, $omega_b, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $k >>. Type: number. Unit: h/Mpc. Meaning: the wave number. Limits: finite, above 0.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+C<< $n_s >>. Type: number. Unit: none. Meaning: the spectral index. Limits: finite.
+
+C<< $amplitude >>. Type: number. Unit: (Mpc/h)^(3+n_s). Meaning: the power amplitude. Limits: finite, above 0.
+
+C<< $omega_b >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, at least 0.
+
+C<< $t_cmb >>. Type: number. Unit: K. Meaning: the temperature of the light background. Limits: finite, above 0.
+
+Returns: The linear matter power in (Mpc/h)^3.
+
+C<< power_spectrum_eh98_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    my $c = { h0 => 70, om0 => 0.3 };
+    printf "%.12g\n", power_spectrum_eh98( $c, 0.1, 0, 0.96, 25000, 0.05, 2.725 );
+
+Output:
+
+    45.3764021343
+
+Method: It scales the transfer function and the growth factor by the primordial power law.
+
+=head2 power_spectrum_eh98_f32
+
+Single-precision twin of L</power_spectrum_eh98>. It takes the same arguments as C<< power_spectrum_eh98 >>. It rounds inputs and result to single precision.
+
+Call form: C<< power_spectrum_eh98_f32($c, $k, $z, $n_s, $amplitude, $omega_b, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</power_spectrum_eh98>.
+
+Inputs, limits and return units: see L</power_spectrum_eh98>.
+
+Example:
+
+    my $c = { h0 => 70, om0 => 0.3 };
+    printf "%.12g\n", power_spectrum_eh98_f32( $c, 0.1, 0, 0.96, 25000, 0.05, 2.725 );
+
+=head2 sigma8_from_amplitude
+
+Tells you the size of the matter clumps in 8 Mpc/h spheres for a given power amplitude.
+
+Call form: C<< sigma8_from_amplitude($c, $n_s, $amplitude, $omega_b, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $n_s >>. Type: number. Unit: none. Meaning: the spectral index. Limits: finite.
+
+C<< $amplitude >>. Type: number. Unit: (Mpc/h)^(3+n_s). Meaning: the power amplitude. Limits: finite, above 0.
+
+C<< $omega_b >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, at least 0.
+
+C<< $t_cmb >>. Type: number. Unit: K. Meaning: the temperature of the light background. Limits: finite, above 0.
+
+Returns: The dimensionless rms mass variance at redshift 0.
+
+C<< sigma8_from_amplitude_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    my $c = { h0 => 70, om0 => 0.3 };
+    printf "%.12g\n", sigma8_from_amplitude( $c, 0.96, 25000, 0.05, 2.725 );
+
+Output:
+
+    0.0730170605086
+
+Method: It integrates the power spectrum with a spherical top-hat window.
+
+=head2 sigma8_from_amplitude_f32
+
+Single-precision twin of L</sigma8_from_amplitude>. It takes the same arguments as C<< sigma8_from_amplitude >>. It rounds inputs and result to single precision.
+
+Call form: C<< sigma8_from_amplitude_f32($c, $n_s, $amplitude, $omega_b, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</sigma8_from_amplitude>.
+
+Inputs, limits and return units: see L</sigma8_from_amplitude>.
+
+Example:
+
+    my $c = { h0 => 70, om0 => 0.3 };
+    printf "%.12g\n", sigma8_from_amplitude_f32( $c, 0.96, 25000, 0.05, 2.725 );
+
+=head2 amplitude_from_sigma8
+
+Tells you the power amplitude that gives a chosen sigma8.
+
+Call form: C<< amplitude_from_sigma8($c, $n_s, $sigma8, $omega_b, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $n_s >>. Type: number. Unit: none. Meaning: the spectral index. Limits: finite.
+
+C<< $sigma8 >>. Type: number. Unit: none. Meaning: the wanted rms mass variance. Limits: finite, above 0.
+
+C<< $omega_b >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, at least 0.
+
+C<< $t_cmb >>. Type: number. Unit: K. Meaning: the temperature of the light background. Limits: finite, above 0.
+
+Returns: The power amplitude in (Mpc/h)^(3+n_s).
+
+C<< amplitude_from_sigma8_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    my $c = { h0 => 70, om0 => 0.3 };
+    printf "%.12g\n", amplitude_from_sigma8( $c, 0.96, 0.8, 0.05, 2.725 );
+
+Output:
+
+    3001036.60007
+
+Method: It scales a unit amplitude by the square of the ratio of the wanted sigma8 to the computed one.
+
+=head2 amplitude_from_sigma8_f32
+
+Single-precision twin of L</amplitude_from_sigma8>. It takes the same arguments as C<< amplitude_from_sigma8 >>. It rounds inputs and result to single precision.
+
+Call form: C<< amplitude_from_sigma8_f32($c, $n_s, $sigma8, $omega_b, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</amplitude_from_sigma8>.
+
+Inputs, limits and return units: see L</amplitude_from_sigma8>.
+
+Example:
+
+    my $c = { h0 => 70, om0 => 0.3 };
+    printf "%.12g\n", amplitude_from_sigma8_f32( $c, 0.96, 0.8, 0.05, 2.725 );
+
+=head2 transfer_eh98
+
+Tells you how the baryon wiggles change the matter power at one scale.
+
+Call form: C<< transfer_eh98($k, $omega_m, $omega_b, $h, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $k >>. Type: number. Unit: h/Mpc. Meaning: the wave number. Limits: finite, above 0.
+
+C<< $omega_m >>. Type: number. Unit: none. Meaning: the matter share of the density. Limits: finite, above 0.
+
+C<< $omega_b >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, at least 0, at most C<< $omega_m >>.
+
+C<< $h >>. Type: number. Unit: none. Meaning: the Hubble constant divided by 100 km/s/Mpc. Limits: finite, above 0.
+
+C<< $t_cmb >>. Type: number. Unit: K. Meaning: the temperature of the light background. Limits: finite, above 0.
+
+Returns: The dimensionless baryonic transfer function.
+
+C<< transfer_eh98_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    printf "%.12g\n", transfer_eh98( 0.1, 0.3, 0.05, 0.7, 2.725 );
+
+Output:
+
+    0.128660437738
+
+Method: It uses the full fit of Eisenstein and Hu (1998).
+
+=head2 transfer_eh98_f32
+
+Single-precision twin of L</transfer_eh98>. It takes the same arguments as C<< transfer_eh98 >>. It rounds inputs and result to single precision.
+
+Call form: C<< transfer_eh98_f32($k, $omega_m, $omega_b, $h, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</transfer_eh98>.
+
+Inputs, limits and return units: see L</transfer_eh98>.
+
+Example:
+
+    printf "%.12g\n", transfer_eh98_f32( 0.1, 0.3, 0.05, 0.7, 2.725 );
+
+=head2 transfer_eh98_nowiggle
+
+Tells you the smooth matter transfer function, without baryon wiggles.
+
+Call form: C<< transfer_eh98_nowiggle($k, $omega_m, $omega_b, $h, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $k >>. Type: number. Unit: h/Mpc. Meaning: the wave number. Limits: finite, above 0.
+
+C<< $omega_m >>. Type: number. Unit: none. Meaning: the matter share of the density. Limits: finite, above 0.
+
+C<< $omega_b >>. Type: number. Unit: none. Meaning: the baryon share of the density. Limits: finite, at least 0, at most C<< $omega_m >>.
+
+C<< $h >>. Type: number. Unit: none. Meaning: the Hubble constant divided by 100 km/s/Mpc. Limits: finite, above 0.
+
+C<< $t_cmb >>. Type: number. Unit: K. Meaning: the temperature of the light background. Limits: finite, above 0.
+
+Returns: The dimensionless smooth transfer function.
+
+C<< transfer_eh98_nowiggle_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    printf "%.12g\n", transfer_eh98_nowiggle( 0.1, 0.3, 0.05, 0.7, 2.725 );
+
+Output:
+
+    0.131257063308
+
+Method: It uses the no-wiggle fit of Eisenstein and Hu (1998). Zero baryon density is allowed.
+
+=head2 transfer_eh98_nowiggle_f32
+
+Single-precision twin of L</transfer_eh98_nowiggle>. It takes the same arguments as C<< transfer_eh98_nowiggle >>. It rounds inputs and result to single precision.
+
+Call form: C<< transfer_eh98_nowiggle_f32($k, $omega_m, $omega_b, $h, $t_cmb) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</transfer_eh98_nowiggle>.
+
+Inputs, limits and return units: see L</transfer_eh98_nowiggle>.
+
+Example:
+
+    printf "%.12g\n", transfer_eh98_nowiggle_f32( 0.1, 0.3, 0.05, 0.7, 2.725 );
+
+=head2 recombination_redshift_hs96
+
+Tells you the redshift at which the universe became neutral.
+
+Call form: C<< recombination_redshift_hs96($baryon_h2, $matter_h2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $baryon_h2 >>. Type: number. Unit: none. Meaning: the physical baryon density. Limits: from 0.0025 to 0.25, at most C<< $matter_h2 >>.
+
+C<< $matter_h2 >>. Type: number. Unit: none. Meaning: the physical matter density. Limits: from 0.025 to 0.64.
+
+Returns: The dimensionless recombination redshift.
+
+C<< recombination_redshift_hs96_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    printf "%.12g\n", recombination_redshift_hs96( 0.0224, 0.14 );
+
+Output:
+
+    1091.60457934
+
+Method: It uses the fit of Hu and Sugiyama (1996).
+
+=head2 recombination_redshift_hs96_f32
+
+Single-precision twin of L</recombination_redshift_hs96>. It takes the same arguments as C<< recombination_redshift_hs96 >>. It rounds inputs and result to single precision.
+
+Call form: C<< recombination_redshift_hs96_f32($baryon_h2, $matter_h2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</recombination_redshift_hs96>.
+
+Inputs, limits and return units: see L</recombination_redshift_hs96>.
+
+Example:
+
+    printf "%.12g\n", recombination_redshift_hs96_f32( 0.0224, 0.14 );
+
+=head2 drag_redshift_eh98
+
+Tells you the redshift at which baryons stopped being dragged by light.
+
+Call form: C<< drag_redshift_eh98($baryon_h2, $matter_h2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $baryon_h2 >>. Type: number. Unit: none. Meaning: the physical baryon density. Limits: from 0.0025 to 0.25, at most C<< $matter_h2 >>.
+
+C<< $matter_h2 >>. Type: number. Unit: none. Meaning: the physical matter density. Limits: from 0.025 to 0.25.
+
+Returns: The dimensionless drag redshift.
+
+C<< drag_redshift_eh98_f32 >> takes the same arguments. It rounds inputs and result to single precision.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits.
+
+Example:
+
+    printf "%.12g\n", drag_redshift_eh98( 0.0224, 0.14 );
+
+Output:
+
+    1020.52315859
+
+Method: It uses the fit of Eisenstein and Hu (1998).
+
+=head2 drag_redshift_eh98_f32
+
+Single-precision twin of L</drag_redshift_eh98>. It takes the same arguments as C<< drag_redshift_eh98 >>. It rounds inputs and result to single precision.
+
+Call form: C<< drag_redshift_eh98_f32($baryon_h2, $matter_h2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</drag_redshift_eh98>.
+
+Inputs, limits and return units: see L</drag_redshift_eh98>.
+
+Example:
+
+    printf "%.12g\n", drag_redshift_eh98_f32( 0.0224, 0.14 );
+
 =head2 transverse_comoving_distance
 
 Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
