@@ -12,6 +12,7 @@ Go (`go/`) (2026-12-16): no port added, because this file lists no function as b
 
 MATLAB/Octave (`matlab/`) and Excel (`excel/`, `excel-xll/`) (2026-12-16): no function added, because this file lists no function as built.
 
+WebAssembly/JavaScript (`wasm/`) and the Excel add-in (`excel/`) (2026-12-23): all seven functions are built (`transferEh98`, `transferEh98Nowiggle`, `recombinationRedshiftHs96`, `dragRedshiftEh98`, `powerSpectrumEh98`, `sigma8FromAmplitude`, `amplitudeFromSigma8`; in Excel the `COSMO.` custom functions of the same names in capitals). The Excel XLL (`excel-xll/`) already has the power functions and is not changed by this row.
 Fortran (`fortran/`) and COBOL (`cobol/`) (2026-12-23): all seven functions are added (`transfer_eh98`, `transfer_eh98_nowiggle`, `power_spectrum_eh98`, `sigma8_from_amplitude`, `amplitude_from_sigma8`, `recombination_redshift_hs96`, `drag_redshift_eh98`), in `f64` and `f32`. No function is missing in these two languages.
 
 ## Search result (2026-12-15)

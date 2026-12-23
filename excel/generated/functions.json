@@ -841,6 +841,269 @@
       }
     },
     {
+      "id": "TRANSFER_EH98",
+      "name": "TRANSFER_EH98",
+      "description": "Eisenstein-Hu 1998 transfer function with baryon wiggles.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m",
+          "description": "Matter density fraction (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction (finite, positive, below omega_m).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Dimensionless Hubble constant (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSFER_EH98_NOWIGGLE",
+      "name": "TRANSFER_EH98_NOWIGGLE",
+      "description": "Eisenstein-Hu 1998 transfer function without wiggles.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m",
+          "description": "Matter density fraction (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction (finite, positive, below omega_m).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Dimensionless Hubble constant (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECOMBINATION_REDSHIFT_HS96",
+      "name": "RECOMBINATION_REDSHIFT_HS96",
+      "description": "Redshift of recombination (Hu and Sugiyama 1996 fit).",
+      "parameters": [
+        {
+          "name": "baryon_h2",
+          "description": "Physical baryon density omega_b h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2",
+          "description": "Physical matter density omega_m h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRAG_REDSHIFT_EH98",
+      "name": "DRAG_REDSHIFT_EH98",
+      "description": "Redshift of the baryon drag epoch (Eisenstein and Hu 1998 fit).",
+      "parameters": [
+        {
+          "name": "baryon_h2",
+          "description": "Physical baryon density omega_b h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2",
+          "description": "Physical matter density omega_m h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_SPECTRUM_EH98",
+      "name": "POWER_SPECTRUM_EH98",
+      "description": "Linear matter power spectrum P(k) at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude in (Mpc/h)^(3+n_s) (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA8_FROM_AMPLITUDE",
+      "name": "SIGMA8_FROM_AMPLITUDE",
+      "description": "The sigma8 that follows from a spectrum amplitude.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude in (Mpc/h)^(3+n_s) (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AMPLITUDE_FROM_SIGMA8",
+      "name": "AMPLITUDE_FROM_SIGMA8",
+      "description": "The spectrum amplitude that follows from sigma8.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma8",
+          "description": "sigma8 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "MODEL",
       "name": "MODEL",
       "description": "Checked model values in field order.",

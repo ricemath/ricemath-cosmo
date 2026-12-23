@@ -66,7 +66,7 @@ fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
 
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 37] = [
+pub const FUNCTION_NAMES: [&CStr; 44] = [
     c"model", c"age", c"angular_diameter_distance", c"angular_diameter_distance_between",
     c"comoving_distance", c"comoving_distance_between", c"comoving_kpc_per_arcmin", c"comoving_volume",
     c"critical_density", c"dark_energy_density_scale", c"dark_energy_w", c"differential_comoving_volume",
@@ -76,6 +76,8 @@ pub const FUNCTION_NAMES: [&CStr; 37] = [
     c"omega_photon", c"proper_kpc_per_arcmin", c"transverse_comoving_distance", c"redshift_at_age",
     c"redshift_at_comoving_distance", c"redshift_at_distance_modulus", c"redshift_at_lookback_time", c"redshift_at_luminosity_distance",
     c"growth_factor", c"growth_rate", c"particle_horizon", c"sound_horizon", c"comoving_volume_between",
+    c"transfer_eh98", c"transfer_eh98_nowiggle", c"recombination_redshift_hs96", c"drag_redshift_eh98",
+    c"power_spectrum_eh98", c"sigma8_from_amplitude", c"amplitude_from_sigma8",
 ];
 /// A malformed ABI call or an error from the core.
 #[derive(Debug)]
@@ -117,6 +119,45 @@ fn model_args<T: Float>(args: &[f64]) -> Result<(ricemath_cosmo::Cosmology<T>, &
     .map_err(Fault::Core)?;
     Ok((model, rest))
 }
+fn call_plain<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let t = T::from_f64;
+    // These functions take no model: the nine model values are present but not read.
+    let a = |i: usize| t(args.get(9 + i).copied().unwrap_or(0.0));
+    let value = match function {
+        37 => ricemath_cosmo::transfer_eh98::transfer_eh98(a(0), a(1), a(2), a(3), a(4)),
+        38 => ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle(a(0), a(1), a(2), a(3), a(4)),
+        39 => ricemath_cosmo::recombination::recombination_redshift_hs96(a(0), a(1)),
+        _ => ricemath_cosmo::recombination::drag_redshift_eh98(a(0), a(1)),
+    }
+    .map_err(Fault::Core)?;
+    out.push(value.to_f64());
+    Ok(())
+}
+fn call_spectrum<T: Float>(
+    function: u32,
+    c: &ricemath_cosmo::Cosmology<T>,
+    rest: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let t = T::from_f64;
+    let a = |i: usize| t(rest.get(i).copied().unwrap_or(0.0));
+    let value = match function {
+        41 => ricemath_cosmo::power_spectrum::power_spectrum_eh98(
+            c,
+            a(0),
+            a(1),
+            a(2),
+            a(3),
+            a(4),
+            a(5),
+        ),
+        42 => ricemath_cosmo::power_spectrum::sigma8_from_amplitude(c, a(0), a(1), a(2), a(3)),
+        _ => ricemath_cosmo::power_spectrum::amplitude_from_sigma8(c, a(0), a(1), a(2), a(3)),
+    }
+    .map_err(Fault::Core)?;
+    out.push(value.to_f64());
+    Ok(())
+}
 /// Calls a numbered function with nine model values followed by its arguments.
 /// The output is replaced, and remains empty on error.
 ///
@@ -125,21 +166,30 @@ fn model_args<T: Float>(args: &[f64]) -> Result<(ricemath_cosmo::Cosmology<T>, &
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     let count = match function {
+        37 | 38 => 14,
+        41 => 15,
+        42 | 43 => 13,
         0 | 14 | 16 => 9,
-        3 | 5 | 35 | 36 => 11,
+        3 | 5 | 35 | 36 | 39 | 40 => 11,
         1..=34 => 10,
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     if args.len() != count {
         return Err(Fault::BadCall("wrong argument count"));
     }
-    let (c, rest) = model_args::<T>(args)?;
     let t = T::from_f64;
+    if (37..=40).contains(&function) {
+        return call_plain::<T>(function, args, out);
+    }
+    let (c, rest) = model_args::<T>(args)?;
     if function == 0 {
         let m = model_of(&c);
         out.extend([m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0].map(Float::to_f64));
         out.push(f64::from(m.flat));
         return Ok(());
+    }
+    if (41..=43).contains(&function) {
+        return call_spectrum(function, &c, rest, out);
     }
     let z = t(rest.first().copied().unwrap_or(0.0));
     let z2 = t(rest.get(1).copied().unwrap_or(0.0));
@@ -314,12 +364,41 @@ mod tests {
         check::<f64>(); check::<f32>();
     }
     #[test]
+    fn spectrum_calls_match_core_bits_and_reject_invalid() {
+        // The growth factor needs Lambda without radiation.
+        let a = vec![0.0, 0.0, 70.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0];
+        let (c, _) = model_args::<f64>(&a).unwrap();
+        let run = |n: u32, extra: &[f64]| { let mut v = a.clone(); v.extend_from_slice(extra); let mut o = Vec::new(); (call::<f64>(n, &v, &mut o), o) };
+        let want: [Result<f64, Error>; 4] = [
+            ricemath_cosmo::transfer_eh98::transfer_eh98(0.1, 0.3, 0.05, 0.7, 2.725),
+            ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle(0.1, 0.3, 0.05, 0.7, 2.725),
+            ricemath_cosmo::recombination::recombination_redshift_hs96(0.022, 0.14),
+            ricemath_cosmo::recombination::drag_redshift_eh98(0.022, 0.14),
+        ];
+        for (i, w) in want.iter().enumerate() {
+            let extra: &[f64] = if i < 2 { &[0.1, 0.3, 0.05, 0.7, 2.725] } else { &[0.022, 0.14] };
+            let (r, o) = run(37 + u32::try_from(i).unwrap(), extra);
+            r.unwrap();
+            assert_eq!(o[0].to_bits(), w.as_ref().unwrap().to_bits());
+        }
+        let (r, o) = run(41, &[0.1, 0.0, 0.96, 2.5e4, 0.05, 2.725]); r.unwrap();
+        assert_eq!(o[0].to_bits(), ricemath_cosmo::power_spectrum::power_spectrum_eh98(&c, 0.1, 0.0, 0.96, 2.5e4, 0.05, 2.725).unwrap().to_bits());
+        let (r, o) = run(42, &[0.96, 2.5e4, 0.05, 2.725]); r.unwrap();
+        assert_eq!(o[0].to_bits(), ricemath_cosmo::power_spectrum::sigma8_from_amplitude(&c, 0.96, 2.5e4, 0.05, 2.725).unwrap().to_bits());
+        let (r, o) = run(43, &[0.96, 0.8, 0.05, 2.725]); r.unwrap();
+        assert_eq!(o[0].to_bits(), ricemath_cosmo::power_spectrum::amplitude_from_sigma8(&c, 0.96, 0.8, 0.05, 2.725).unwrap().to_bits());
+        // Invalid input: a negative wavenumber is a core error and clears the output.
+        let (r, o) = run(37, &[-1.0, 0.3, 0.05, 0.7, 2.725]);
+        assert!(matches!(r, Err(Fault::Core(_)))); assert_eq!(o, Vec::<f64>::new());
+        let (r, _) = run(39, &[0.022]); assert!(matches!(r, Err(Fault::BadCall(_))));
+    }
+    #[test]
     fn all_calls_match_core_bits() {
         for curved in [false, true] { bits::<f64>(curved); bits::<f32>(curved); }
     }
     #[test]
     fn errors_clear_results_and_success_clears_record() {
-        let mut cases = vec![(37, inputs(false), 100), (1, { let mut a = inputs(false); a.extend([1.0, 2.0]); a }, 100)];
+        let mut cases = vec![(44, inputs(false), 100), (1, { let mut a = inputs(false); a.extend([1.0, 2.0]); a }, 100)];
         for (index, value) in [(0, 1.5), (1, 300.0), (0, f64::NAN), (1, f64::INFINITY), (0, -1.0)] {
             let mut a = inputs(false); a[index] = value; a.push(1.0); cases.push((13, a, 100));
         }
@@ -356,11 +435,11 @@ mod tests {
             let section = source.split(&format!("let {array} = [")).nth(1).unwrap().split("];").next().unwrap();
             expected.extend(section.lines().filter_map(|line| line.trim().strip_prefix('"').and_then(|s| s.split('"').next())));
         }
-        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between"]);
+        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between", "transfer_eh98", "transfer_eh98_nowiggle", "recombination_redshift_hs96", "drag_redshift_eh98", "power_spectrum_eh98", "sigma8_from_amplitude", "amplitude_from_sigma8"]);
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
-        assert_eq!(rm_cosmo_wasm_function_count(), 37);
+        assert_eq!(rm_cosmo_wasm_function_count(), 44);
         for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
-        assert_eq!(rm_cosmo_wasm_function_name(37), 0);
+        assert_eq!(rm_cosmo_wasm_function_name(44), 0);
         // The wasm replay checks the text in linear memory; native addresses have only 32 bits here.
         assert_ne!(rm_cosmo_wasm_status_name(100), 0);
         for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), address(ricemath_cosmo_capi::rm_cosmo_status_name(status))); }

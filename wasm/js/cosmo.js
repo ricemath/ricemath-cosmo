@@ -56,8 +56,9 @@ export class CosmoError extends Error {
 }
 
 /**
- * Member name, module function name, number of arguments after the model.
- * @type {ReadonlyArray<[string, string, number]>}
+ * Member name, module function name, number of arguments after the model, and true when the
+ * function takes no model (then the member has no params argument).
+ * @type {ReadonlyArray<[string, string, number, boolean?]>}
  */
 const MEMBERS = [
   ["model", "model", 0],
@@ -97,6 +98,13 @@ const MEMBERS = [
   ["redshiftAtDistanceModulus", "redshift_at_distance_modulus", 1],
   ["redshiftAtLookbackTime", "redshift_at_lookback_time", 1],
   ["redshiftAtLuminosityDistance", "redshift_at_luminosity_distance", 1],
+  ["transferEh98", "transfer_eh98", 5, true],
+  ["transferEh98Nowiggle", "transfer_eh98_nowiggle", 5, true],
+  ["recombinationRedshiftHs96", "recombination_redshift_hs96", 2, true],
+  ["dragRedshiftEh98", "drag_redshift_eh98", 2, true],
+  ["powerSpectrumEh98", "power_spectrum_eh98", 6],
+  ["sigma8FromAmplitude", "sigma8_from_amplitude", 4],
+  ["amplitudeFromSigma8", "amplitude_from_sigma8", 4],
 ];
 
 /** File name of the module that the npm package holds next to this file. */
@@ -181,9 +189,11 @@ export async function load(source) {
     };
     /** @type {Functions} */
     const api = { call };
-    for (const [member, name, count] of MEMBERS) {
-      /** @param {Params} params @param {...number} args */
-      api[member] = (params, ...args) => {
+    for (const [member, name, count, plain] of MEMBERS) {
+      /** @param {...any} given */
+      api[member] = (...given) => {
+        const params = plain ? {} : /** @type {Params} */ (given[0]);
+        const args = plain ? given : given.slice(1);
         if (args.length !== count) throw badCall(member, "wrong argument count");
         const result = call(name, params, args);
         if (member !== "model") return result[0];
