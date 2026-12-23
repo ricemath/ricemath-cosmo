@@ -76,6 +76,10 @@ baryon density fraction. All C names below use double precision. See the
 | `COSMO.COMOVING_VOLUME_BETWEEN` | z1, z2 (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | z (dimensionless) | Mpc^3/redshift/steradian | `rm_cosmo_differential_comoving_volume` |
 | `COSMO.POWER_SPECTRUM_EH98` | k, z, n_s, amplitude, omega_b, t_cmb | (Mpc/h)^3 | `rm_cosmo_power_spectrum_eh98` |
+| `COSMO.TRANSFER_EH98` | k, omega_m, omega_b, h, t_cmb | dimensionless | `rm_cosmo_transfer_eh98` |
+| `COSMO.TRANSFER_EH98_NOWIGGLE` | k, omega_m, omega_b, h, t_cmb | dimensionless | `rm_cosmo_transfer_eh98_nowiggle` |
+| `COSMO.RECOMBINATION_REDSHIFT_HS96` | omega_b_h2, omega_m_h2 | dimensionless | `rm_cosmo_recombination_redshift_hs96` |
+| `COSMO.DRAG_REDSHIFT_EH98` | omega_b_h2, omega_m_h2 | dimensionless | `rm_cosmo_drag_redshift_eh98` |
 | `COSMO.SIGMA8_FROM_AMPLITUDE` | n_s, amplitude, omega_b, t_cmb | dimensionless | `rm_cosmo_sigma8_from_amplitude` |
 | `COSMO.AMPLITUDE_FROM_SIGMA8` | n_s, sigma8, omega_b, t_cmb | (Mpc/h)^(3+n_s) | `rm_cosmo_amplitude_from_sigma8` |
 
