@@ -99,3 +99,41 @@ fn cosmology_functions_match_central_differences_in_z() {
         );
     }
 }
+
+#[test]
+fn volume_between_u_bits_gradient_and_errors() {
+    use ricemath_cosmo::uncertain::{Measured as M, MeasuredCosmology};
+    use ricemath_cosmo::volume::{
+        comoving_volume_between, comoving_volume_between_propagate, comoving_volume_between_u,
+    };
+    use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let plain = comoving_volume_between(&c, 0.5, 1.0).unwrap();
+    let mc = MeasuredCosmology::exact(c);
+    let u = comoving_volume_between_u(&mc, M::new(0.5, 0.01).unwrap(), M::new(1.0, 0.01).unwrap())
+        .unwrap();
+    assert_eq!(u.value.to_bits(), plain.to_bits());
+    assert!(u.std_dev > 0.0);
+    let exact = comoving_volume_between_u(&mc, M::exact(0.5), M::exact(1.0)).unwrap();
+    assert_eq!(exact.std_dev, 0.0);
+    let v = [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 0.5, 1.0];
+    let p = comoving_volume_between_propagate(&c, v, [0.0; 9], None).unwrap();
+    for (i, step) in [(7, 1e-5), (8, 1e-5), (1, 1e-6)] {
+        let at = |d: f64| {
+            let mut w = v;
+            w[i] += d;
+            let m = if i == 1 { w[1] } else { 0.3 };
+            let cc = Cosmology::flat(70.0_f64, m, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+            comoving_volume_between(&cc, w[7], w[8]).unwrap()
+        };
+        let fd = (at(step) - at(-step)) / (2.0 * step);
+        assert!(
+            (fd - p.gradient[i]).abs() <= 1e-5 * fd.abs(),
+            "input {i}: {fd} vs {}",
+            p.gradient[i]
+        );
+    }
+    let bad =
+        comoving_volume_between_u(&mc, M::new(1.0, 0.01).unwrap(), M::new(0.5, 0.01).unwrap());
+    assert!(bad.is_err());
+}

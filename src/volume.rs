@@ -39,6 +39,8 @@ use crate::error::{Error, check_z, value};
 use crate::float::Float;
 use crate::model::Cosmology;
 
+pub use crate::uncertain::between::{comoving_volume_between_propagate, comoving_volume_between_u};
+
 /// The curvature factor `g(v)` defined in the module documentation.
 fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
     let four = T::from_f64(4.0);

@@ -258,6 +258,8 @@ var pendingGo = map[string]bool{
 	"transfer_eh98_u":                           true,
 	"transfer_eh98_nowiggle_propagate":          true,
 	"transfer_eh98_nowiggle_u":                  true,
+	"comoving_volume_between_propagate":         true,
+	"comoving_volume_between_u":                 true,
 	"transverse_comoving_distance_propagate":    true,
 	"transverse_comoving_distance_u":            true,
 	"particle_horizon_propagate":                true,
