@@ -410,6 +410,7 @@ enum Integrand {
     Distance,
     Lookback,
     Age,
+    Horizon,
 }
 struct Expansion {
     flat: bool,
@@ -531,6 +532,7 @@ impl Expansion {
                     let a = x.pow(2.0);
                     Dual::constant(2.0) * x * a / self.p(a).sqrt()
                 }
+                Integrand::Horizon => Dual::constant(2.0) * x / self.p(x.pow(2.0)).sqrt(),
             }
         };
         let value = crate::integrate::integrate(|x| f(x).v, 0.0, hi.v)?;
@@ -541,6 +543,45 @@ impl Expansion {
                     + f(hi.v).v * hi.g.get(i).copied().unwrap_or(0.0);
         }
         Ok(Dual { v: value, g })
+    }
+}
+
+/// Dual form of the curvature factor of the plain distance code.
+fn curvature_factor(q: Dual) -> Dual {
+    let one = Dual::constant(1.0);
+    if q.v.abs() < 0.01 {
+        let mut term = one;
+        let mut sum = one;
+        for n in 1..=10 {
+            term = term * q / Dual::constant(f64::from((2 * n) * (2 * n + 1)));
+            sum = sum + term;
+        }
+        sum
+    } else if q.v > 0.0 {
+        let t = q.sqrt();
+        t.map(libm::sinh(t.v), libm::cosh(t.v)) / t
+    } else {
+        let t = (q * Dual::constant(-1.0)).sqrt();
+        t.map(libm::sin(t.v), libm::cos(t.v)) / t
+    }
+}
+/// Dual form of the comoving volume factor; the closed form and the series meet at |v| = 4.
+fn volume_factor(v: Dual) -> Result<Dual, UncertainError> {
+    let one = Dual::constant(1.0);
+    if v.v.abs() <= 4.0 {
+        let mut term = one;
+        let mut sum = one;
+        for n in 0..40 {
+            term = term * v / Dual::constant(f64::from((2 * n + 4) * (2 * n + 5)));
+            sum = sum + term;
+        }
+        Ok(sum)
+    } else if v.v > 4.0 {
+        let t = v.sqrt();
+        Ok(Dual::constant(6.0) * (t.map(libm::sinh(t.v), libm::cosh(t.v)) / t - one) / v)
+    } else {
+        let t = (v * Dual::constant(-1.0)).sqrt();
+        Ok(Dual::constant(6.0) * (t.map(libm::sin(t.v), libm::cos(t.v)) / t - one) / v)
     }
 }
 
@@ -643,6 +684,10 @@ pub(crate) enum Function {
     InvDistanceModulus,
     InvLookback,
     InvAge,
+    Transverse,
+    Horizon,
+    Volume,
+    DifferentialVolume,
 }
 impl Function {
     fn is_inverse(self) -> bool {
@@ -669,6 +714,9 @@ impl Function {
         matches!(
             self.forward(),
             Self::Luminosity
+                | Self::Transverse
+                | Self::Volume
+                | Self::DifferentialVolume
                 | Self::Angular
                 | Self::DistanceModulus
                 | Self::ProperKpc
@@ -731,6 +779,30 @@ fn evaluate(
                 ht * m.integral((one + z).ln(), Integrand::Lookback)?
             } else {
                 ht * m.integral(a.sqrt(), Integrand::Age)?
+            }
+        }
+        Function::Horizon => {
+            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+            dh * m.integral(a.sqrt(), Integrand::Horizon)?
+        }
+        Function::Transverse | Function::Volume | Function::DifferentialVolume => {
+            let chi = m.integral((one + z).ln(), Integrand::Distance)?;
+            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+            match kind {
+                Function::Transverse => dh * chi * curvature_factor(m.k * chi.pow(2.0)),
+                Function::Volume => {
+                    let d = dh * chi;
+                    Dual::constant(4.0 * core::f64::consts::PI / 3.0)
+                        * d
+                        * d
+                        * d
+                        * volume_factor(Dual::constant(4.0) * m.k * chi.pow(2.0))?
+                }
+                _ => {
+                    let ratio = chi * curvature_factor(m.k * chi.pow(2.0));
+                    let mm = dh * ratio;
+                    dh * mm * mm * a * a / p.sqrt()
+                }
             }
         }
         Function::Comoving
