@@ -298,13 +298,13 @@ fn propagate_power<T: Float>(
         true,
     );
     // k^n and its two derivatives.
-    let (kn, dkn_dk, dkn_dn) = if k > 0.0 {
+    let (kn, slope_k, slope_n) = if k > 0.0 {
         let kn = libm::pow(k, n);
         (kn, n * libm::pow(k, n - 1.0), kn * libm::log(k))
     } else {
         let slope = if n > 1.0 {
             0.0
-        } else if n == 1.0 {
+        } else if n.to_bits() == 1.0_f64.to_bits() {
             1.0
         } else {
             f64::INFINITY
@@ -323,9 +323,9 @@ fn propagate_power<T: Float>(
             0 => via_d + base * dv * dv * 2.0 * tv * at(&td.g, 3) / 100.0,
             1 => via_d + base * dv * dv * 2.0 * tv * at(&td.g, 1),
             2..=6 => via_d,
-            7 => amp * dv * dv * (dkn_dk * tv * tv + kn * 2.0 * tv * at(&td.g, 0)),
+            7 => amp * dv * dv * (slope_k * tv * tv + kn * 2.0 * tv * at(&td.g, 0)),
             8 => base * tv * tv * 2.0 * dv * at(&dg.g, 7),
-            9 => amp * dkn_dn * tv * tv * dv * dv,
+            9 => amp * slope_n * tv * tv * dv * dv,
             10 => kn * tv * tv * dv * dv,
             11 => base * dv * dv * 2.0 * tv * at(&td.g, 2),
             _ => base * dv * dv * 2.0 * tv * at(&td.g, 4),
@@ -431,7 +431,9 @@ fn window(x: f64) -> f64 {
 fn gauss_legendre() -> [(f64, f64); 24] {
     core::array::from_fn(|i| {
         let n = 24.0_f64;
-        let mut x = libm::cos(core::f64::consts::PI * (i as f64 + 0.75) / (n + 0.5));
+        let mut x = libm::cos(
+            core::f64::consts::PI * (f64::from(u8::try_from(i).unwrap_or(0)) + 0.75) / (n + 0.5),
+        );
         let mut dp = 1.0;
         for _ in 0..100 {
             let (mut p0, mut p1) = (1.0, x);
