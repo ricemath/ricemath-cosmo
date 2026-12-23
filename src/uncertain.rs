@@ -490,8 +490,8 @@ impl Expansion {
 fn unavailable(reason: &'static str) -> UncertainError {
     UncertainError::Unavailable(Unavailable { reason })
 }
-fn cholesky(r: &Option<[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
-    let r = r.unwrap_or_else(|| {
+fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
+    let r = r.copied().unwrap_or_else(|| {
         core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))
     });
     let bad = |reason| UncertainError::BadCorrelation { reason };
@@ -658,7 +658,8 @@ pub(crate) fn propagate<T: Float>(
             return Err(UncertainError::BadStdDev { input });
         }
     }
-    let l = cholesky(&correlation.map(|rows| rows.map(|row| row.map(Float::to_f64))))?;
+    let correlation64 = correlation.map(|rows| rows.map(|row| row.map(Float::to_f64)));
+    let l = cholesky(correlation64.as_ref())?;
     let c = model(template, values)?;
     let z = values.get(7).copied().unwrap_or(T::NAN);
     let value = plain(&c, z)?;
