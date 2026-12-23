@@ -292,14 +292,12 @@ func checkInputs[T Float](in []Input[T]) (s []float64, warning *Warning, err err
 // finish rounds the result to T and rejects an overflow.
 func finish[T Float](value T, sd float64, g []float64, w *Warning) (Propagated[T], error) {
 	out := Propagated[T]{Output: Uncertain[T]{Value: value, StdDev: T(sd), Warning: w}}
-	out.Gradient = make([]T, len(g))
-	for i, x := range g {
-		out.Gradient[i] = T(x)
-		if !isFinite(out.Gradient[i]) {
-			return Propagated[T]{}, unavailable("output uncertainty or gradient overflows the result type")
-		}
+	ok := isFinite(out.Output.StdDev)
+	for _, x := range g {
+		out.Gradient = append(out.Gradient, T(x))
+		ok = ok && isFinite(T(x))
 	}
-	if !isFinite(out.Output.StdDev) {
+	if !ok {
 		return Propagated[T]{}, unavailable("output uncertainty or gradient overflows the result type")
 	}
 	return out, nil
@@ -330,17 +328,17 @@ func propagateOne[T Float](in []Input[T], s []float64, l [][]float64, w *Warning
 	for i, x := range in {
 		names[i] = x.Name
 	}
-	if len(o.Seams) == 0 {
-		g, sd, err := gradDev(o.Gradient, s, l, names)
-		if err != nil {
-			return Propagated[T]{}, err
-		}
-		return finish(o.Value, sd, g, w)
+	if len(o.Seams) > 0 {
+		return propagateSeams(s, l, w, o, names)
 	}
-	return propagateSeams(in, s, l, w, o, names)
+	g, sd, err := gradDev(o.Gradient, s, l, names)
+	if err != nil {
+		return Propagated[T]{}, err
+	}
+	return finish(o.Value, sd, g, w)
 }
 
-func propagateSeams[T Float](in []Input[T], s []float64, l [][]float64, w *Warning, o Output[T], names []string) (Propagated[T], error) {
+func propagateSeams[T Float](s []float64, l [][]float64, w *Warning, o Output[T], names []string) (Propagated[T], error) {
 	if o.Branch == nil || len(o.Seams) > maxSeams {
 		return Propagated[T]{}, unavailable("seam gradients are not available")
 	}

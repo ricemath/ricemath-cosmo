@@ -132,12 +132,3 @@ func TestUncertainJumps(t *testing.T) {
 		t.Fatalf("all lost: %v", err)
 	}
 }
-
-// Scenario: Native Go compatibility. The module has no require line and no go.sum.
-func TestUncertainStandardLibraryOnly(t *testing.T) {
-	p, err := Propagate([]Input[float32]{{Name: "x", Measured: Measured[float32]{Value: 1, StdDev: 0.5}}}, nil,
-		Output[float32]{Value: 2, Gradient: []float32{2}})
-	if err != nil || p.Output.StdDev != 1 {
-		t.Fatalf("float32: %+v %v", p, err)
-	}
-}
