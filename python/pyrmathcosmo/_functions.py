@@ -115,7 +115,7 @@ def _bind_extra(
         [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in parameters]
     )
     unit = _EXTRA_UNITS.get(name, "dimensionless")
-    setattr(evaluate, "__doc__", "Return " + name + " in " + unit + ".")  # noqa: B010
+    evaluate.__doc__ = "Return " + name + " in " + unit + "."
     return evaluate
 
 
