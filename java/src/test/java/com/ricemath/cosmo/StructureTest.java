@@ -43,6 +43,14 @@ public final class StructureTest {
             near(got, num(r[4]), num(r[6]) * Math.ulp(1.0) * Math.abs(num(r[4])), String.join(" ", r));
             count++;
         }
+        String page = Files.readString(Path.of("java/README.md"));
+        Params model = Params.flat(70, 0.3);
+        double[] shown = {Cosmo.powerSpectrumEh98(model, 0.1, 0.0, 0.96, 25000.0, 0.05, 2.725),
+            Cosmo.sigma8FromAmplitude(model, 0.96, 25000.0, 0.05, 2.725),
+            Cosmo.amplitudeFromSigma8(model, 0.96, 0.8, 0.05, 2.725),
+            Cosmo.transferEh98(0.1, 0.3, 0.05, 0.7, 2.725), Cosmo.transferEh98Nowiggle(0.1, 0.3, 0.05, 0.7, 2.725),
+            Cosmo.recombinationRedshiftHs96(0.0224, 0.14), Cosmo.dragRedshiftEh98(0.0224, 0.14)};
+        for (double value : shown) ReplayTest.require(page.contains("gives `" + value + "`"), "Page output differs: " + value);
         float single = Cosmo.dragRedshiftEh98(0.0224f, 0.14f);
         ReplayTest.require(single > 1000f && single < 1100f, "f32 drag redshift " + single);
         try {
