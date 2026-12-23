@@ -1119,7 +1119,7 @@ This part is for maintainers.
 ### `COSMO.POWER_SPECTRUM_EH98`
 
 - **In plain words:** Tells you how strongly matter clumps at a scale and a redshift.
-- **Call:** `=COSMO.POWER_SPECTRUM_EH98(A1:I1,k,z,n_s,amplitude,omega_b,t_cmb)`
+- **Call:** `=COSMO.POWER_SPECTRUM_EH98(A1:C1,k,z,n_s,amplitude,omega_b,t_cmb)`
 
 **Inputs:**
 
@@ -1138,7 +1138,7 @@ This part is for maintainers.
 - **Example:**
 
 ```text
-=COSMO.POWER_SPECTRUM_EH98(A1:I1,0.1,0,0.96,25000,0.05,2.725) | 45.3764021343
+=COSMO.POWER_SPECTRUM_EH98(A1:C1,0.1,0,0.96,25000,0.05,2.725) | 45.3764021343
 ```
 
 - **Method:** It multiplies a power law by the square of the transfer function and of the growth factor.
@@ -1146,7 +1146,7 @@ This part is for maintainers.
 ### `COSMO.SIGMA8_FROM_AMPLITUDE`
 
 - **In plain words:** Tells you sigma8 for a spectrum amplitude.
-- **Call:** `=COSMO.SIGMA8_FROM_AMPLITUDE(A1:I1,n_s,amplitude,omega_b,t_cmb)`
+- **Call:** `=COSMO.SIGMA8_FROM_AMPLITUDE(A1:C1,n_s,amplitude,omega_b,t_cmb)`
 
 **Inputs:**
 
@@ -1163,7 +1163,7 @@ This part is for maintainers.
 - **Example:**
 
 ```text
-=COSMO.SIGMA8_FROM_AMPLITUDE(A1:I1,0.96,25000,0.05,2.725) | 0.0730170605086
+=COSMO.SIGMA8_FROM_AMPLITUDE(A1:C1,0.96,25000,0.05,2.725) | 0.0730170605086
 ```
 
 - **Method:** It integrates the power spectrum with a top-hat window of 8 Mpc/h.
@@ -1171,7 +1171,7 @@ This part is for maintainers.
 ### `COSMO.AMPLITUDE_FROM_SIGMA8`
 
 - **In plain words:** Tells you the spectrum amplitude for a wanted sigma8.
-- **Call:** `=COSMO.AMPLITUDE_FROM_SIGMA8(A1:I1,n_s,sigma8,omega_b,t_cmb)`
+- **Call:** `=COSMO.AMPLITUDE_FROM_SIGMA8(A1:C1,n_s,sigma8,omega_b,t_cmb)`
 
 **Inputs:**
 
@@ -1188,7 +1188,7 @@ This part is for maintainers.
 - **Example:**
 
 ```text
-=COSMO.AMPLITUDE_FROM_SIGMA8(A1:I1,0.96,0.8,0.05,2.725) | 3001036.60007
+=COSMO.AMPLITUDE_FROM_SIGMA8(A1:C1,0.96,0.8,0.05,2.725) | 3001036.60007
 ```
 
 - **Method:** It inverts `COSMO.SIGMA8_FROM_AMPLITUDE`.
