@@ -474,6 +474,115 @@ Each function takes `params` first, then the inputs below, then the optional `st
 
 **It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
+### transfer_eh98
+
+**In plain words:** Tells you how much matter clumping is changed at each scale, with the baryon wiggles.
+
+**Inputs:**
+- `k`: the wave number in h/Mpc. Finite and at least 0.
+- `omega_m`: the matter density fraction. Above 0.
+- `omega_b`: the baryon density fraction. Above 0 and at most `omega_m`.
+- `h`: the Hubble constant over 100 km/s/Mpc. Above 0.
+- `t_cmb`: the temperature of the CMB in K. Above 0.
+
+**Result:** The transfer function, no unit. It goes to 1 at small `k`.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Example:** k=0.1, omega_m=0.3, omega_b=0.05, h=0.7, t_cmb=2.725. The result is 0.128660.
+
+### transfer_eh98_nowiggle
+
+**In plain words:** Tells you the same, with the baryon wiggles removed.
+
+**Inputs:**
+- The same as `transfer_eh98`. `omega_b` may also be 0.
+
+**Result:** The smooth transfer function, no unit.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Example:** k=0.1, omega_m=0.3, omega_b=0.05, h=0.7, t_cmb=2.725. The result is 0.131257.
+
+### power_spectrum_eh98
+
+**In plain words:** Gives the linear matter power at a wave number and a redshift.
+
+**Inputs:**
+- `params`: the universe model. Its `om0` and `h0` set the matter and the Hubble constant.
+- `k`: the wave number in h/Mpc. At least 0.
+- `z`: the redshift, at least 0.
+- `n_s`: the spectral index.
+- `amplitude`: the power amplitude in (Mpc/h)^(3+n_s). At least 0.
+- `omega_b`, `t_cmb`: as for `transfer_eh98`.
+
+**Result:** The power in (Mpc/h)^3.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Example:** k=0.1, z=0, n_s=0.96, amplitude=25000, omega_b=0.05, t_cmb=2.725, flat model with h0=70, om0=0.3. The result is 45.3764.
+
+### sigma8_from_amplitude
+
+**In plain words:** Gives the rms mass variance in 8 Mpc/h spheres for a power amplitude.
+
+**Inputs:**
+- `params`: the universe model.
+- `n_s`: the spectral index.
+- `amplitude`: the power amplitude. At least 0.
+- `omega_b`, `t_cmb`: as for `transfer_eh98`.
+
+**Result:** sigma8, no unit.
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Example:** flat model with h0=70, om0=0.3, n_s=0.96, amplitude=2.5e4, omega_b=0.05, t_cmb=2.725. The result is 7.301706e-02.
+
+### amplitude_from_sigma8
+
+**In plain words:** Gives the power amplitude that gives a chosen sigma8.
+
+**Inputs:**
+- `params`: the universe model.
+- `n_s`: the spectral index.
+- `sigma8`: the target. At least 0.
+- `omega_b`, `t_cmb`: as for `transfer_eh98`.
+
+**Result:** The amplitude in (Mpc/h)^(3+n_s).
+
+**It fails when:** an input is outside its range or the result is not finite.
+
+**Example:** flat model with h0=70, om0=0.3, n_s=0.96, sigma8=0.8, omega_b=0.05, t_cmb=2.725. The result is 3.001037e+06.
+
+### recombination_redshift_hs96
+
+**In plain words:** Gives the redshift at which the universe became neutral, by the fit of Hu and Sugiyama (1996).
+
+**Inputs:**
+- `baryon_h2`: the baryon density times h squared, 0.0025 to 0.25.
+- `matter_h2`: the matter density times h squared, 0.025 to 0.64. At least `baryon_h2`.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** an input is outside its range.
+
+**Example:** baryon_h2=0.0224, matter_h2=0.143. The result is 1091.8636.
+
+### drag_redshift_eh98
+
+**In plain words:** Gives the redshift at which baryons stopped being dragged by the photons, by the fit of Eisenstein and Hu (1998).
+
+**Inputs:**
+- The same as `recombination_redshift_hs96`.
+
+**Result:** The redshift, no unit.
+
+**It fails when:** an input is outside its range.
+
+**Example:** baryon_h2=0.0224, matter_h2=0.143. The result is 1020.7821.
+
+The functions above work in `f64` and `f32` through the Fortran binding. Each result shows the error of the C library: a status code and a detail record.
+
 ## Release notes
 
 ### 0.1.1
