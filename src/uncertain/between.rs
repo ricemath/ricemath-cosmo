@@ -313,6 +313,10 @@ pub fn angular_diameter_distance_between_propagate<T: Float>(
 /// Propagation through [`comoving_volume_between`]: the volume is the difference of two
 /// enclosed volumes, each a function of the model and its own redshift, so the gradient of the
 /// difference is the difference of the two exact gradients.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one routine keeps both enclosed volumes and their checks together"
+)]
 fn propagate_volume_between<T: Float>(
     template: &Cosmology<T>,
     values: [T; 9],
