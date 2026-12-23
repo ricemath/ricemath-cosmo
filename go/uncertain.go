@@ -191,9 +191,9 @@ func badCorr(reason string) error { return &BadCorrelationError{Reason: reason} 
 // cholesky checks a correlation matrix and returns its lower triangle factor. A nil matrix
 // is the identity.
 func cholesky[T Float](r [][]T, n int) ([][]float64, error) {
-	a := make([][]float64, n)
+	a, l := make([][]float64, n), make([][]float64, n)
 	for i := range a {
-		a[i] = make([]float64, n)
+		a[i], l[i] = make([]float64, n), make([]float64, n)
 		a[i][i] = 1
 	}
 	if r != nil {
@@ -209,25 +209,19 @@ func cholesky[T Float](r [][]T, n int) ([][]float64, error) {
 			}
 		}
 	}
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
-			x, y := a[i][j], a[j][i]
-			if math.IsNaN(x) || math.IsInf(x, 0) || (x != y) {
+	for i := range a {
+		for j, x := range a[i] {
+			switch {
+			case math.IsNaN(x) || math.IsInf(x, 0) || x != a[j][i]:
 				return nil, badCorr("must be finite and symmetric")
-			}
-			if i == j && x != 1 {
+			case i == j && x != 1:
 				return nil, badCorr("must have diagonal 1")
-			}
-			if math.Abs(x) > 1 {
+			case math.Abs(x) > 1:
 				return nil, badCorr("must be positive semidefinite")
 			}
 		}
 	}
 	const tol = 64 * 0x1p-52
-	l := make([][]float64, n)
-	for i := range l {
-		l[i] = make([]float64, n)
-	}
 	for i := 0; i < n; i++ {
 		for j := 0; j <= i; j++ {
 			x := a[i][j]
