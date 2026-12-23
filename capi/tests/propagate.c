@@ -109,7 +109,7 @@ typedef struct {
     int flat;
     char de[32];
     char fn[64];
-    double x[3 * N_IN + 1]; /* values, std_dev, gradient, output std_dev */
+    double x[25]; /* values, std_dev, gradient, output std_dev */
 } row;
 
 static int parse_row(char *line, row *r)
@@ -122,7 +122,7 @@ static int parse_row(char *line, row *r)
     r->flat = (int)strtol(tok, NULL, 10);
     snprintf(r->de, sizeof r->de, "%s", field());
     snprintf(r->fn, sizeof r->fn, "%s", field());
-    for (i = 0; i < 3 * N_IN + 1; i++) {
+    for (i = 0; i < 25; i++) {
         r->x[i] = strtod(field(), NULL);
     }
     return 1;
@@ -163,7 +163,7 @@ static int run_row(const row *r, double *ov, double *os, double *og)
 
 static void check_row(const row *r)
 {
-    const double *g = r->x + 2 * N_IN;
+    const double *g = r->x + 16;
     double ov = -1;
     double os = -1;
     double og[N_IN];
@@ -177,7 +177,7 @@ static void check_row(const row *r)
         expect(0, "known function", r->fn);
         return;
     }
-    expect(close_to(os, r->x[3 * N_IN], r->x[3 * N_IN]), "std_dev", r->fn);
+    expect(close_to(os, r->x[24], r->x[24]), "std_dev", r->fn);
     for (i = 0; i < (pair ? 2 : N_IN); i++) {
         expect(close_to(og[i], g[i], gmax), "gradient", r->fn);
     }
