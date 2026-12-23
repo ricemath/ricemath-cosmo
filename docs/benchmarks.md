@@ -40,3 +40,28 @@ SIMD speed-up is batch scalar kernel time divided by batch SIMD kernel time.
 | W0Wa | f32 | 100000 | 75.670 | 80.778 | 79.460 | 1.017 |
 
 Numbers vary per machine; the gate does not compare them. Every batch result equals the scalar function bit for bit on every target.
+
+## Plain scalar calls (head before uncertain numbers)
+
+Run from the repository root (it prints the table; it does not write a file):
+
+```sh
+cargo bench --offline --locked --bench plain_calls
+```
+
+Method: `benches/plain_calls.rs`, no benchmark dependency. Flat `W0Wa` model (`h0` 67.5, `om0` 0.31, `w0` -0.9, `wa` 0.2,
+radiation 2.725 K and 3.046). 50 redshifts `z = 0.05 + 0.1 k` (k = 0 to 49), `Instant` and `black_box`; each run
+calls every redshift 20 times (400 times for `e_function`); the table is the median of 7 runs, in nanoseconds per call.
+Release profile, default features, x86_64, 2 logical CPUs. A run on a shared host can move a distance row by a factor 2
+(the three runs of the head gave 7.9 to 14.7 microseconds), so compare only rows from one run.
+
+| function and type | ns per call |
+|---|---:|
+| e_function f64 | 127.5 |
+| comoving_distance f64 | 8214.7 |
+| luminosity_distance f64 | 14701.6 |
+| e_function f32 | 117.8 |
+| comoving_distance f32 | 7984.6 |
+| luminosity_distance f32 | 8002.2 |
+
+The batch rerun command above rewrites this whole file; run it first and then add this section again.
