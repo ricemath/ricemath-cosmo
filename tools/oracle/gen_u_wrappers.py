@@ -1,7 +1,8 @@
 """Writes the repetitive `_u` and `_propagate` wrappers of part 3 into the source modules."""
 import sys
+from pathlib import Path
 
-COSMO = '''
+COSMO = """
 /// Propagates a measured redshift and the model uncertainties through [`NAME`].
 /// # Usage
 /// One measured redshift. The value keeps the plain bits; model uncertainties come from the
@@ -10,8 +11,10 @@ COSMO = '''
 /// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
 /// # Examples
 /// ```
-/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
-/// let c = MeasuredCosmology::exact(Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?);
+/// use ricemath_cosmo::uncertain::{Measured, MeasuredCosmology};
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let flat = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let c = MeasuredCosmology::exact(flat);
 /// let r = ricemath_cosmo::MOD::NAME_u(&c, Measured::new(0.5, 0.01)?)?;
 /// assert!(r.std_dev > 0.0);
 /// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
@@ -58,9 +61,9 @@ pub fn NAME_propagate<T: Float>(
         true,
     )
 }
-'''
+"""
 
-TRANSFER = '''
+TRANSFER = """
 /// Propagates measured inputs through [`NAME`].
 /// # Usage
 /// One measured number for each real input, in the order of the plain function. The value keeps
@@ -116,22 +119,25 @@ pub fn NAME_propagate<T: Float>(
 ) -> Result<crate::uncertain::Propagated<T, 5>, crate::uncertain::UncertainError> {
     crate::uncertain::transfer_propagate(values, std_dev, correlation, WIGGLE, true)
 }
-'''
+"""
 
 
-def add(path, text):
-    with open(path, "a", encoding="utf-8") as f:
+def add(path: str, text: str) -> None:
+    """Append text to a source file."""
+    with Path(path).open("a", encoding="utf-8") as f:
         f.write(text)
 
 
-def main(root):
+def main(root: str) -> None:
+    """Write all wrappers under root."""
     for name, kind, mod, path in (
         ("transverse_comoving_distance", "Transverse", "transverse", "transverse.rs"),
         ("particle_horizon", "Horizon", "transverse", "transverse.rs"),
         ("comoving_volume", "Volume", "volume", "volume.rs"),
         ("differential_comoving_volume", "DifferentialVolume", "volume", "volume.rs"),
     ):
-        add(f"{root}/src/{path}", COSMO.replace("NAME", name).replace("KIND", kind).replace("MOD", mod))
+        body = COSMO.replace("NAME", name).replace("KIND", kind).replace("MOD", mod)
+        add(f"{root}/src/{path}", body)
     for name, wig in (("transfer_eh98", "true"), ("transfer_eh98_nowiggle", "false")):
         add(f"{root}/src/transfer_eh98.rs", TRANSFER.replace("NAME", name).replace("WIGGLE", wig))
 
