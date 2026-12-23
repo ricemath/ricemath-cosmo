@@ -102,14 +102,6 @@ pub use volume::{comoving_volume, differential_comoving_volume};
 /// ```
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_ne!(super::VERSION, "");
-    }
-}
-
 pub use density::{
     critical_density_propagate, critical_density_u, dark_energy_density_scale_propagate,
     dark_energy_density_scale_u, dark_energy_w_propagate, dark_energy_w_u, growth_factor_propagate,
@@ -130,3 +122,11 @@ pub use uncertain::{
     Field, Measured, MeasuredCosmology, Propagated, Unavailable, Uncertain, UncertainError,
     Warning, WarningKind,
 };
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_ne!(super::VERSION, "");
+    }
+}

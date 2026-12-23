@@ -405,6 +405,7 @@ impl core::ops::Div for Dual {
 }
 
 struct Expansion {
+    flat: bool,
     h: Dual,
     m: Dual,
     de: Dual,
@@ -445,6 +446,7 @@ impl Expansion {
         };
         (
             Self {
+                flat: c.is_flat(),
                 h,
                 m,
                 de,
@@ -463,7 +465,44 @@ impl Expansion {
             .exp()
     }
     fn p(&self, a: Dual) -> Dual {
-        self.photon + self.neutrino + self.m * a + self.k * a.pow(2.0) + self.de * self.term(a)
+        self.p_at(a, libm::log(a.v))
+    }
+    fn p_at(&self, a: Dual, loga: f64) -> Dual {
+        let term = self.term(a);
+        let mut p = self.photon + self.neutrino + self.m * a + self.k * a.pow(2.0) + self.de * term;
+        // Stable constructor derivatives near a=1: subtracting two rounded
+        // powers would make the tiny-redshift derivative integrand noisy.
+        let logterm =
+            (1.0 - 3.0 * (self.w.v + self.wa.v)) * loga + 3.0 * self.wa.v * libm::expm1(loga);
+        let radiation_coefficient = if self.flat {
+            -libm::expm1(logterm)
+        } else {
+            -libm::expm1(2.0 * loga)
+        };
+        for (i, out) in p.g.iter_mut().enumerate().take(5) {
+            *out = match i {
+                1 => {
+                    if self.flat {
+                        -a.v * libm::expm1(logterm - loga)
+                    } else {
+                        -a.v * libm::expm1(loga)
+                    }
+                }
+                2 => {
+                    if self.flat {
+                        0.0
+                    } else {
+                        a.v * a.v * libm::expm1(logterm - 2.0 * loga)
+                    }
+                }
+                _ => {
+                    (self.photon.g.get(i).copied().unwrap_or(0.0)
+                        + self.neutrino.g.get(i).copied().unwrap_or(0.0))
+                        * radiation_coefficient
+                }
+            };
+        }
+        p
     }
     fn integral(&self, hi: Dual, growth: bool) -> Result<Dual, Error> {
         let f = |x: f64| {
@@ -473,7 +512,7 @@ impl Expansion {
                 Dual::constant(2.0) * x.pow(7.0) / (p * p.sqrt())
             } else {
                 let a = (x * Dual::constant(-1.0)).exp();
-                a / self.p(a).sqrt()
+                a / self.p_at(a, -x.v).sqrt()
             }
         };
         let value = crate::integrate::integrate(|x| f(x).v, 0.0, hi.v)?;

@@ -938,6 +938,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_matter_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_matter`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -946,6 +947,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_matter_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_matter`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -954,6 +956,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_dark_energy_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_dark_energy`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -962,6 +965,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_dark_energy_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_dark_energy`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -970,6 +974,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_photon_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_photon`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -978,6 +983,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_photon_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_photon`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -986,6 +992,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_neutrino_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_neutrino`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -994,6 +1001,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_neutrino_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_neutrino`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1002,6 +1010,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_curvature_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_curvature`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1010,6 +1019,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### omega_curvature_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `omega_curvature`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1018,6 +1028,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### critical_density_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `critical_density`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1026,6 +1037,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### critical_density_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `critical_density`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1034,6 +1046,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### dark_energy_density_scale_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `dark_energy_density_scale`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1042,6 +1055,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### dark_energy_density_scale_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `dark_energy_density_scale`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1050,6 +1064,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### dark_energy_w_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `dark_energy_w`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1058,6 +1073,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### dark_energy_w_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `dark_energy_w`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1066,6 +1082,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### growth_factor_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `growth_factor`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1074,6 +1091,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### growth_factor_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `growth_factor`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1082,6 +1100,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### growth_rate_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `growth_rate`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1090,6 +1109,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### growth_rate_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `growth_rate`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1098,6 +1118,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### comoving_distance_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `comoving_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1106,6 +1127,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### comoving_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `comoving_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1114,6 +1136,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### luminosity_distance_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `luminosity_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1122,6 +1145,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### luminosity_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `luminosity_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1130,6 +1154,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### angular_diameter_distance_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `angular_diameter_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1138,6 +1163,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### angular_diameter_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `angular_diameter_distance`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1146,6 +1172,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### e_function_u
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `e_function`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
@@ -1154,6 +1181,7 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 ### e_function_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
+
 **Inputs:** The measured inputs of `e_function`; `_propagate` takes the eight-coordinate arrays and optional correlations.
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
