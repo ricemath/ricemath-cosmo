@@ -96,7 +96,7 @@ replay-file.
     CLOSE ref-file.
 
 to-number.
-    COMPUTE got = FUNCTION NUMVAL-F(FUNCTION TRIM(num-text)).
+    CALL "rmc_strtod" USING num-text BY REFERENCE got.
 
 check-f64.
     ADD 1 TO rows-run
@@ -225,7 +225,6 @@ row-redshift.
             CALL "rm_cosmo_drag_redshift_eh98" USING BY VALUE v(1) v(2)
                 BY REFERENCE got RM-COSMO-ERROR-DETAIL RETURNING code-value
         END-IF
-        DISPLAY got " " want " " rel " code " code-value
         PERFORM check-f64
         MOVE 0.001 TO rel
         IF FUNCTION TRIM(fld(1)) = "recombination_redshift_hs96"
