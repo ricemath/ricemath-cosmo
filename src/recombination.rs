@@ -134,3 +134,122 @@ pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Err
             * (T::ONE + b1 * baryon_h2.powf(b2)),
     )
 }
+
+/// Propagates measured baryon and matter densities through [`recombination_redshift_hs96`].
+/// # Usage
+/// Inputs are the dimensionless physical densities of the plain function, in its order.
+/// Independent standard deviations combine with exact analytic partial derivatives.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a density limit or the baryon-to-matter
+/// ordering carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::uncertain::Measured;
+/// let r = ricemath_cosmo::recombination::recombination_redshift_hs96_u(Measured::exact(0.0224_f64), Measured::exact(0.143))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`recombination_redshift_hs96_propagate`] accepts linked inputs and returns the full gradient.
+pub fn recombination_redshift_hs96_u<T: Float>(
+    baryon_h2: crate::uncertain::Measured<T>,
+    matter_h2: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate_pair(
+        [baryon_h2.value(), matter_h2.value()],
+        [baryon_h2.std_dev(), matter_h2.std_dev()],
+        None,
+        false,
+        recombination_redshift_hs96,
+        false,
+    )
+    .map(|p| p.output)
+}
+/// Propagates two densities through [`recombination_redshift_hs96`] and returns the full gradient.
+/// # Usage
+/// Arrays hold baryon and matter density. `None` means independent inputs. The gradient
+/// holds both partial derivatives, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// let p = ricemath_cosmo::recombination::recombination_redshift_hs96_propagate(
+///     [0.0224_f64, 0.143], [0.0; 2], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`recombination_redshift_hs96_u`] accepts individual measured inputs.
+pub fn recombination_redshift_hs96_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<crate::uncertain::Propagated<T, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate_pair(
+        values,
+        std_dev,
+        correlation,
+        false,
+        recombination_redshift_hs96,
+        true,
+    )
+}
+
+/// Propagates measured baryon and matter densities through [`drag_redshift_eh98`].
+/// # Usage
+/// Inputs are the dimensionless physical densities of the plain function, in its order.
+/// Independent standard deviations combine with exact analytic partial derivatives.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a density limit or the baryon-to-matter
+/// ordering carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::uncertain::Measured;
+/// let r = ricemath_cosmo::recombination::drag_redshift_eh98_u(Measured::exact(0.0224_f64), Measured::exact(0.143))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`drag_redshift_eh98_propagate`] accepts linked inputs and returns the full gradient.
+pub fn drag_redshift_eh98_u<T: Float>(
+    baryon_h2: crate::uncertain::Measured<T>,
+    matter_h2: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate_pair(
+        [baryon_h2.value(), matter_h2.value()],
+        [baryon_h2.std_dev(), matter_h2.std_dev()],
+        None,
+        true,
+        drag_redshift_eh98,
+        false,
+    )
+    .map(|p| p.output)
+}
+/// Propagates two densities through [`drag_redshift_eh98`] and returns the full gradient.
+/// # Usage
+/// Arrays hold baryon and matter density. `None` means independent inputs. The gradient
+/// holds both partial derivatives, also those of an exact input.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// let p = ricemath_cosmo::recombination::drag_redshift_eh98_propagate(
+///     [0.0224_f64, 0.143], [0.0; 2], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`drag_redshift_eh98_u`] accepts individual measured inputs.
+pub fn drag_redshift_eh98_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<crate::uncertain::Propagated<T, 2>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate_pair(values, std_dev, correlation, true, drag_redshift_eh98, true)
+}
