@@ -591,7 +591,7 @@ F_LINK_DIR="$PWD/target/release"
 F_LINK="-L$F_LINK_DIR"
 (
   cd target/fortran/package
-  export OMP_NUM_THREADS=2 LD_LIBRARY_PATH="$F_LINK_DIR"
+  export OMP_NUM_THREADS=2 LD_LIBRARY_PATH="$F_LINK_DIR" RICEMATH_COSMO_DATA="$OLDPWD/tests/data"
   RICEMATH_COSMO_RESULTS="$PWD/../results.tsv" fpm test --flag "$F_FLAGS" --link-flag "$F_LINK"
   fpm run --example distances --flag "$F_FLAGS" --link-flag "$F_LINK" | tail -n 4 > ../example.actual
 )
