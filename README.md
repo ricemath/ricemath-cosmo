@@ -1980,9 +1980,115 @@ for `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`. See the
 [function reference](docs/pages/functions.md#values-with-uncertainty) for coordinate rules,
 limits, warnings and unavailable results. Always inspect the warning, or display the result.
 
-<a id="omega_matter_u"></a><a id="omega_matter_propagate"></a><a id="omega_dark_energy_u"></a><a id="omega_dark_energy_propagate"></a><a id="omega_photon_u"></a><a id="omega_photon_propagate"></a><a id="omega_neutrino_u"></a><a id="omega_neutrino_propagate"></a><a id="omega_curvature_u"></a><a id="omega_curvature_propagate"></a><a id="critical_density_u"></a><a id="critical_density_propagate"></a><a id="dark_energy_density_scale_u"></a><a id="dark_energy_density_scale_propagate"></a><a id="dark_energy_w_u"></a><a id="dark_energy_w_propagate"></a><a id="growth_factor_u"></a><a id="growth_factor_propagate"></a><a id="growth_rate_u"></a><a id="growth_rate_propagate"></a><a id="comoving_distance_u"></a><a id="comoving_distance_propagate"></a><a id="luminosity_distance_u"></a><a id="luminosity_distance_propagate"></a><a id="angular_diameter_distance_u"></a><a id="angular_diameter_distance_propagate"></a><a id="e_function_u"></a><a id="e_function_propagate"></a>
+### `omega_matter_u`
 
-### `omega_matter_u` `omega_matter_propagate` `omega_dark_energy_u` `omega_dark_energy_propagate` `omega_photon_u` `omega_photon_propagate` `omega_neutrino_u` `omega_neutrino_propagate` `omega_curvature_u` `omega_curvature_propagate` `critical_density_u` `critical_density_propagate` `dark_energy_density_scale_u` `dark_energy_density_scale_propagate` `dark_energy_w_u` `dark_energy_w_propagate` `growth_factor_u` `growth_factor_propagate` `growth_rate_u` `growth_rate_propagate` `comoving_distance_u` `comoving_distance_propagate` `luminosity_distance_u` `luminosity_distance_propagate` `angular_diameter_distance_u` `angular_diameter_distance_propagate` `e_function_u` `e_function_propagate`
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_matter_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_dark_energy_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_dark_energy_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_photon_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_photon_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_neutrino_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_neutrino_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_curvature_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `omega_curvature_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `critical_density_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `critical_density_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_density_scale_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_density_scale_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_w_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `dark_energy_w_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_factor_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_factor_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_rate_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `growth_rate_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `comoving_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `comoving_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `luminosity_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `luminosity_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `angular_diameter_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `angular_diameter_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `e_function_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+### `e_function_propagate`
 
 **In plain words:** Tells you the value with its uncertainty.
 
