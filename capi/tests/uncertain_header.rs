@@ -1,4 +1,5 @@
 //! The optional C header: guards, frozen layouts, note text, packaging and the symbol check.
+use std::error::Error;
 use std::ffi::CStr;
 use std::fs;
 use std::io::Write;
@@ -10,7 +11,12 @@ fn root() -> PathBuf {
 }
 
 /// Compile `source` with `-fsyntax-only`; extra include directories come first.
-fn compile(compiler: &str, std: &str, dirs: &[PathBuf], source: &str) -> bool {
+fn compile(
+    compiler: &str,
+    std: &str,
+    dirs: &[PathBuf],
+    source: &str,
+) -> Result<bool, Box<dyn Error>> {
     let lang = if compiler == "c++" { "c++" } else { "c" };
     let mut cmd = Command::new(compiler);
     cmd.args([
@@ -23,18 +29,13 @@ fn compile(compiler: &str, std: &str, dirs: &[PathBuf], source: &str) -> bool {
     for d in dirs {
         cmd.arg("-I").arg(d);
     }
-    let mut child = cmd
-        .args(["-x", lang, "-"])
-        .stdin(Stdio::piped())
-        .spawn()
-        .expect("the C compiler starts");
+    let mut child = cmd.args(["-x", lang, "-"]).stdin(Stdio::piped()).spawn()?;
     child
         .stdin
         .take()
-        .expect("piped stdin")
-        .write_all(source.as_bytes())
-        .expect("write the source");
-    child.wait().expect("the compiler ends").success()
+        .ok_or("no stdin")?
+        .write_all(source.as_bytes())?;
+    Ok(child.wait()?.success())
 }
 
 // A second library header that defines the same guarded types.
@@ -66,11 +67,11 @@ CHK(d1, sizeof(rm_measured_out_f32) == 12); CHK(d2, offsetof(rm_measured_out_f32
 ";
 
 #[test]
-fn shared_types_compile_in_both_orders_with_frozen_layout() {
+fn shared_types_compile_in_both_orders_with_frozen_layout() -> Result<(), Box<dyn Error>> {
     let inc = root().join("capi/include");
     let tmp = root().join("target/uncertain_header_tmp");
-    fs::create_dir_all(&tmp).unwrap();
-    fs::write(tmp.join("other.h"), OTHER).unwrap();
+    fs::create_dir_all(&tmp)?;
+    fs::write(tmp.join("other.h"), OTHER)?;
     let dirs = [inc, tmp];
     for (compiler, std) in [("cc", "c99"), ("c++", "c++11")] {
         for order in [
@@ -81,26 +82,28 @@ fn shared_types_compile_in_both_orders_with_frozen_layout() {
                 "#include \"{}\"\n#include \"{}\"\n{LAYOUT}",
                 order[0], order[1]
             );
-            assert!(compile(compiler, std, &dirs, &src), "{compiler} {order:?}");
+            assert!(compile(compiler, std, &dirs, &src)?, "{compiler} {order:?}");
         }
     }
+    Ok(())
 }
 
 #[test]
-fn plain_header_is_included_unchanged() {
-    let text = fs::read_to_string(root().join("capi/include/ricemath_cosmo_uncertain.h")).unwrap();
+fn plain_header_is_included_unchanged() -> Result<(), Box<dyn Error>> {
+    let text = fs::read_to_string(root().join("capi/include/ricemath_cosmo_uncertain.h"))?;
     assert!(text.contains("#include \"ricemath_cosmo.h\""));
-    let plain = fs::read_to_string(root().join("capi/include/ricemath_cosmo.h")).unwrap();
+    let plain = fs::read_to_string(root().join("capi/include/ricemath_cosmo.h"))?;
     assert!(!plain.contains("rm_measured") && !plain.contains("note_text"));
+    Ok(())
 }
 
 #[test]
-fn note_text_is_stable_and_decodes_kinds() {
+fn note_text_is_stable_and_decodes_kinds() -> Result<(), Box<dyn Error>> {
     let read = |n: i32| {
         // SAFETY: the function returns a pointer to a static NUL-ended text.
         unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_note_text(n)) }
-            .to_str()
-            .unwrap()
+            .to_string_lossy()
+            .into_owned()
     };
     assert_eq!(read(0), "no note");
     assert!(read(1).starts_with("near_limit"));
@@ -112,20 +115,23 @@ fn note_text_is_stable_and_decodes_kinds() {
     let a = ricemath_cosmo_capi::rm_cosmo_note_text(1 + 256);
     let b = ricemath_cosmo_capi::rm_cosmo_note_text(1 + 256);
     assert_eq!(a, b);
+    Ok(())
 }
 
 #[test]
-fn every_note_export_is_declared_in_the_optional_header() {
-    let lib = fs::read_to_string(root().join("capi/src/lib.rs")).unwrap();
-    let hdr = fs::read_to_string(root().join("capi/include/ricemath_cosmo_uncertain.h")).unwrap();
+fn every_note_export_is_declared_in_the_optional_header() -> Result<(), Box<dyn Error>> {
+    let lib = fs::read_to_string(root().join("capi/src/lib.rs"))?;
+    let hdr = fs::read_to_string(root().join("capi/include/ricemath_cosmo_uncertain.h"))?;
     assert!(lib.contains("pub extern \"C\" fn rm_cosmo_note_text"));
     assert!(hdr.contains("const char *rm_cosmo_note_text(int32_t note);"));
+    Ok(())
 }
 
 #[test]
-fn release_workflow_stages_both_headers() {
-    let wf = fs::read_to_string(root().join(".github/workflows/c-release.yml")).unwrap();
+fn release_workflow_stages_both_headers() -> Result<(), Box<dyn Error>> {
+    let wf = fs::read_to_string(root().join(".github/workflows/c-release.yml"))?;
     assert!(wf.contains("LIB_HEADER_UNCERTAIN: ricemath_cosmo_uncertain.h"));
     assert!(wf.contains("capi/include/\"$LIB_HEADER_UNCERTAIN\""));
     assert!(wf.contains("grep -q \"include/$LIB_HEADER_UNCERTAIN\" listing.txt"));
+    Ok(())
 }
