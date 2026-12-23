@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- C: optional header `ricemath_cosmo_uncertain.h` (shared measured types, note encoding, `rm_cosmo_note_text`); the plain header is unchanged and the release archive holds both.
+
 - C#: NuGet package `RiceMath.Cosmo` with the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64, the workflow `nuget.yml` (publishes on a `v*` tag only), and a gate step that replays the C# tests from the packed package.
 - Excel XLL: add the model-free EH98 transfer functions and the recombination and drag redshifts (they take plain numbers, no model range).
 - WebAssembly, JavaScript and the Excel add-in: add the transfer functions, recombination and drag redshifts, linear matter power and the sigma8/amplitude conversions, with reference replay and invalid-input tests.
