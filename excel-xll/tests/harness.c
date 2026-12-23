@@ -71,16 +71,19 @@ static void check_plain(FARPROC address, size_t i)
     int32_t status = 0;
     if (rows[i].shape == B2) { status = rows[i].core.B2(0.022, 0.14, &expected, NULL); }
     else { status = rows[i].core.B5(0.1, 0.3, 0.05, 0.7, 2.725, &expected, NULL); }
-    check(status == 0);
+    if (status != 0) { fprintf(stderr, "plain %s: core status %d\n", rows[i].symbol, (int)status); }
     const XLOPER12 *result = invoke(address, rows[i].shape, NULL, rows[i].shape == B2 ? 0.022 : 0.1, 0.14);
     uint64_t actual_bits = 0;
     uint64_t expected_bits = 0;
     memcpy(&actual_bits, &result->val.num, sizeof actual_bits);
     memcpy(&expected_bits, &expected, sizeof expected_bits);
-    check(result->xltype == xltypeNum && actual_bits == expected_bits);
+    if (result->xltype != xltypeNum || actual_bits != expected_bits) { fprintf(stderr, "plain %s: value differs, type %d\n", rows[i].symbol, (int)result->xltype); }
+    check(status == 0 && result->xltype == xltypeNum && actual_bits == expected_bits);
     result = invoke(address, rows[i].shape, NULL, -1, 0.14);
+    if (result->xltype != xltypeErr) { fprintf(stderr, "plain %s: -1 accepted\n", rows[i].symbol); }
     check(result->xltype == xltypeErr);
     result = invoke(address, rows[i].shape, NULL, NAN, NAN);
+    if (result->xltype != xltypeErr || result->val.err != xlerrNum) { fprintf(stderr, "plain %s: NaN type %d\n", rows[i].symbol, (int)result->xltype); }
     check(result->xltype == xltypeErr && result->val.err == xlerrNum);
 }
 static void check_udf(HMODULE dll, size_t i)
