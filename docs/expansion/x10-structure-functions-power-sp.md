@@ -100,5 +100,9 @@ binds all seven. MATLAB/Octave provides generated wrappers for all seven; its
 replay test reads the independent tables in `tests/data/`, checks invalid
 inputs, and verifies the page examples.
 
+Excel XLL now binds the three model-based power/sigma8 functions, with
+independent reference replay and invalid-input checks. Its four model-free
+transfer/recombination functions are still pending.
+
 The remaining language bindings and native ports from the structure-language
 work packet are still pending. The dated notes above describe earlier states.

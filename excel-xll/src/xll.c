@@ -112,12 +112,27 @@ static int register_row(XLOPER12 *module, size_t i)
     const char *labels = rows[i].labels;
     const char *argument_help = "Redshift (dimensionless).";
     if (inverse) { labels = "c,value"; argument_help = "Target value: Mpc for distance, magnitudes for modulus, Gyr for time."; }
+    if (strcmp(rows[i].proc, "xll_sigma8_from_amplitude") == 0) { labels = "c,n_s,amplitude,omega_b,t_cmb"; }
+    if (strcmp(rows[i].proc, "xll_amplitude_from_sigma8") == 0) { labels = "c,n_s,sigma8,omega_b,t_cmb"; }
     if (sound) { labels = "c,ob0,z"; argument_help = "Baryon density fraction ob0 (dimensionless)."; }
     const char *strings[] = {rows[i].proc, rows[i].types, rows[i].name, labels, "ricemath cosmo", "", "", rows[i].help,
         "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).",
         argument_help,
         "Second redshift (dimensionless).", "Additional numeric argument.",
         "Additional numeric argument.", "Additional numeric argument.", "Additional numeric argument."};
+    if (strcmp(rows[i].types, TYPES_C4) == 0) {
+        strings[9] = "Spectral index n_s (dimensionless).";
+        strings[10] = "Amplitude ((Mpc/h)^(3+n_s)) or sigma8 (dimensionless), as named.";
+        strings[11] = "Baryon density fraction omega_b (dimensionless).";
+        strings[12] = "CMB temperature t_cmb (K).";
+    } else if (strcmp(rows[i].types, TYPES_C6) == 0) {
+        strings[9] = "Wave number k (h/Mpc).";
+        strings[10] = "Redshift z (dimensionless).";
+        strings[11] = "Spectral index n_s (dimensionless).";
+        strings[12] = "Amplitude ((Mpc/h)^(3+n_s)).";
+        strings[13] = "Baryon density fraction omega_b (dimensionless).";
+        strings[14] = "CMB temperature t_cmb (K).";
+    }
     XCHAR storage[15][256];
     XLOPER12 values[15];
     XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum};

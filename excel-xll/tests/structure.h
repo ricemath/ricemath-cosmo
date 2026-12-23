@@ -5,8 +5,9 @@
 static int structure_row(HMODULE dll, const char *name, const double *v)
 {
     const int power = strcmp(name, "power") == 0;
-    const char *symbol = power ? "xll_power_spectrum_eh98" :
-        strcmp(name, "sigma8") == 0 ? "xll_sigma8_from_amplitude" : "xll_amplitude_from_sigma8";
+    const char *symbol = "xll_amplitude_from_sigma8";
+    if (power != 0) { symbol = "xll_power_spectrum_eh98"; }
+    else if (strcmp(name, "sigma8") == 0) { symbol = "xll_sigma8_from_amplitude"; }
     FARPROC address = GetProcAddress(dll, symbol);
     if (address == NULL) { return 1; }
     const double model_values[] = {100 * v[2], v[0], 0, 0, 0, 0, 0, 0, 0};
