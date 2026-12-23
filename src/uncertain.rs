@@ -588,7 +588,7 @@ fn volume_factor(v: Dual) -> Dual {
 fn unavailable(reason: &'static str) -> UncertainError {
     UncertainError::Unavailable(Unavailable { reason })
 }
-fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> {
+fn cholesky<const N: usize>(r: Option<&[[f64; N]; N]>) -> Result<[[f64; N]; N], UncertainError> {
     let r = r.copied().unwrap_or_else(|| {
         core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))
     });
@@ -607,10 +607,10 @@ fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> 
             }
         }
     }
-    let mut l = [[0.0; 8]; 8];
-    for i in 0..8 {
+    let mut l = [[0.0; N]; N];
+    for i in 0..N {
         for j in 0..=i {
-            let at = |a: &[[f64; 8]; 8], i: usize, j: usize| {
+            let at = |a: &[[f64; N]; N], i: usize, j: usize| {
                 a.get(i).and_then(|x| x.get(j)).copied().unwrap_or(0.0)
             };
             let mut x = at(&r, i, j);
@@ -637,9 +637,9 @@ fn cholesky(r: Option<&[[f64; 8]; 8]>) -> Result<[[f64; 8]; 8], UncertainError> 
     }
     Ok(l)
 }
-fn deviation(g: [f64; 8], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<f64, UncertainError> {
+fn deviation<const N: usize>(g: [f64; N], s: [f64; N], l: &[[f64; N]; N]) -> Result<f64, UncertainError> {
     let mut norm = 0.0;
-    for k in 0..8 {
+    for k in 0..N {
         let mut dot = 0.0;
         for ((&g, &s), row) in g.iter().zip(s.iter()).zip(l.iter()) {
             if s != 0.0 {
