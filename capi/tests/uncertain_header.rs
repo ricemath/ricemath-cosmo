@@ -27,18 +27,18 @@ fn compile(compiler: &str, std: &str, dirs: &[PathBuf], source: &str) -> bool {
         .args(["-x", lang, "-"])
         .stdin(Stdio::piped())
         .spawn()
-        .unwrap();
+        .expect("the C compiler starts");
     child
         .stdin
         .take()
-        .unwrap()
+        .expect("piped stdin")
         .write_all(source.as_bytes())
-        .unwrap();
-    child.wait().unwrap().success()
+        .expect("write the source");
+    child.wait().expect("the compiler ends").success()
 }
 
 // A second library header that defines the same guarded types.
-const OTHER: &str = r#"#include <stdint.h>
+const OTHER: &str = r"#include <stdint.h>
 #ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED
 typedef struct { double value, std_dev; } rm_measured;
@@ -55,15 +55,15 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
-"#;
+";
 
-const LAYOUT: &str = r#"#include <stddef.h>
+const LAYOUT: &str = r"#include <stddef.h>
 #define CHK(n, c) typedef char n[(c) ? 1 : -1]
 CHK(a1, sizeof(rm_measured) == 16); CHK(a2, offsetof(rm_measured, std_dev) == 8);
 CHK(b1, sizeof(rm_measured_out) == 24); CHK(b2, offsetof(rm_measured_out, note) == 16);
 CHK(c1, sizeof(rm_measured_f32) == 8); CHK(c2, offsetof(rm_measured_f32, std_dev) == 4);
 CHK(d1, sizeof(rm_measured_out_f32) == 12); CHK(d2, offsetof(rm_measured_out_f32, note) == 8);
-"#;
+";
 
 #[test]
 fn shared_types_compile_in_both_orders_with_frozen_layout() {
@@ -97,6 +97,7 @@ fn plain_header_is_included_unchanged() {
 #[test]
 fn note_text_is_stable_and_decodes_kinds() {
     let read = |n: i32| {
+        // SAFETY: the function returns a pointer to a static NUL-ended text.
         unsafe { CStr::from_ptr(ricemath_cosmo_capi::rm_cosmo_note_text(n)) }
             .to_str()
             .unwrap()
