@@ -1217,6 +1217,118 @@ To catch an error, use `try ... catch err`, then read `err.identifier` and `err.
 
 **What differs between MATLAB and Octave:** the build (`mkoctfile` and `build_pkg` for Octave, `mex` for MATLAB) and the install (`pkg install` for Octave, `addpath` for MATLAB). The calls, the results and the error identifiers are the same. A MEX file of one program does not run in the other.
 
+### Structure and recombination
+
+These functions use the C library and support both double and single inputs. The sigma8 conversions use the finite band [1e-5, 30] h/Mpc. It is not an infinite-band accuracy guarantee.
+
+#### power_spectrum_eh98 (`rm_cosmo_power_spectrum_eh98`)
+
+<!-- example -->
+```octave
+c = struct('h0', 70, 'om0', 0.3);
+fprintf('%.12g\n', ricemath.cosmo.power_spectrum_eh98(c, 0.1, 0, 0.96, 25000, 0.05, 2.725));
+```
+
+```text
+45.3764021343
+```
+
+The linear matter power at k and redshift z, in (Mpc/h)^3. Inputs after c are k in h/Mpc, z, spectral index n_s, amplitude in (Mpc/h)^(3+n_s), baryon fraction omega_b and temperature t_cmb in K.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
+#### sigma8_from_amplitude (`rm_cosmo_sigma8_from_amplitude`)
+
+<!-- example -->
+```octave
+c = struct('h0', 70, 'om0', 0.3);
+fprintf('%.12g\n', ricemath.cosmo.sigma8_from_amplitude(c, 0.96, 25000, 0.05, 2.725));
+```
+
+```text
+0.0730170605086
+```
+
+The dimensionless rms mass variance at z = 0 in spheres of radius 8 Mpc/h. Inputs after c are spectral index n_s, amplitude in (Mpc/h)^(3+n_s), baryon fraction omega_b and temperature t_cmb in K.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
+#### amplitude_from_sigma8 (`rm_cosmo_amplitude_from_sigma8`)
+
+<!-- example -->
+```octave
+c = struct('h0', 70, 'om0', 0.3);
+fprintf('%.12g\n', ricemath.cosmo.amplitude_from_sigma8(c, 0.96, 0.8, 0.05, 2.725));
+```
+
+```text
+3001036.60007
+```
+
+The amplitude in (Mpc/h)^(3+n_s) for a chosen sigma8. Inputs after c are spectral index n_s, dimensionless sigma8, baryon fraction omega_b and temperature t_cmb in K.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
+#### transfer_eh98 (`rm_cosmo_transfer_eh98`)
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.transfer_eh98(struct(), 0.1, 0.3, 0.05, 0.7, 2.725));
+```
+
+```text
+0.128660437738
+```
+
+The dimensionless baryonic EH98 transfer function. Inputs after the unused model struct are k in h/Mpc, matter fraction omega_m, baryon fraction omega_b, h = H0/100 and temperature t_cmb in K.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
+#### transfer_eh98_nowiggle (`rm_cosmo_transfer_eh98_nowiggle`)
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.transfer_eh98_nowiggle(struct(), 0.1, 0.3, 0.05, 0.7, 2.725));
+```
+
+```text
+0.131257063308
+```
+
+The dimensionless smooth EH98 transfer function. Inputs after the unused model struct are k in h/Mpc, matter fraction omega_m, baryon fraction omega_b, h = H0/100 and temperature t_cmb in K. Zero baryon density is supported.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
+#### recombination_redshift_hs96 (`rm_cosmo_recombination_redshift_hs96`)
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.recombination_redshift_hs96(struct(), 0.0224, 0.14));
+```
+
+```text
+1091.60457934
+```
+
+The dimensionless HS96 recombination redshift. Inputs after the unused model struct are physical densities baryon_h2 = Omega_b h^2 and matter_h2 = Omega_m h^2. Baryons must be in [0.0025, 0.25], matter in [0.025, 0.64], and baryons must not exceed matter.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
+#### drag_redshift_eh98 (`rm_cosmo_drag_redshift_eh98`)
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.drag_redshift_eh98(struct(), 0.0224, 0.14));
+```
+
+```text
+1020.52315859
+```
+
+The dimensionless EH98 drag redshift. Inputs after the unused model struct are physical densities baryon_h2 = Omega_b h^2 and matter_h2 = Omega_m h^2. Baryons must be in [0.0025, 0.25], matter in [0.025, 0.25], and baryons must not exceed matter.
+
+Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
+
 ## Number types
 
 - **double:** the default. Every input of class double gives a double result.
