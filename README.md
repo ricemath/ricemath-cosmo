@@ -169,6 +169,30 @@ The index below links to the section of each function.
 - [`angular_diameter_distance_propagate`](#angular_diameter_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 - [`e_function_u`](#e_function_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 - [`e_function_propagate`](#e_function_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`inv_e_function_u`](#inv_e_function_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`inv_e_function_propagate`](#inv_e_function_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`hubble_parameter_u`](#hubble_parameter_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`hubble_parameter_propagate`](#hubble_parameter_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_comoving_distance_u`](#redshift_at_comoving_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_comoving_distance_propagate`](#redshift_at_comoving_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_luminosity_distance_u`](#redshift_at_luminosity_distance_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_luminosity_distance_propagate`](#redshift_at_luminosity_distance_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_distance_modulus_u`](#redshift_at_distance_modulus_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_distance_modulus_propagate`](#redshift_at_distance_modulus_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`distance_modulus_u`](#distance_modulus_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`distance_modulus_propagate`](#distance_modulus_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`proper_kpc_per_arcmin_u`](#proper_kpc_per_arcmin_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`proper_kpc_per_arcmin_propagate`](#proper_kpc_per_arcmin_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`comoving_kpc_per_arcmin_u`](#comoving_kpc_per_arcmin_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`comoving_kpc_per_arcmin_propagate`](#comoving_kpc_per_arcmin_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`lookback_time_u`](#lookback_time_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`lookback_time_propagate`](#lookback_time_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`age_u`](#age_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`age_propagate`](#age_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_lookback_time_u`](#redshift_at_lookback_time_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_lookback_time_propagate`](#redshift_at_lookback_time_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_age_u`](#redshift_at_age_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`redshift_at_age_propagate`](#redshift_at_age_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 
 ### `Cosmology::flat`
 
@@ -2091,6 +2115,222 @@ limits, warnings and unavailable results. Always inspect the warning, or display
 ### `e_function_propagate`
 
 **In plain words:** Tells you the value with its uncertainty.
+
+### `inv_e_function_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `inv_e_function`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `inv_e_function_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `inv_e_function`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `hubble_parameter_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `hubble_parameter`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `hubble_parameter_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `hubble_parameter`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_comoving_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_comoving_distance`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_comoving_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_comoving_distance`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_luminosity_distance_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_luminosity_distance`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_luminosity_distance_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_luminosity_distance`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_distance_modulus_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_distance_modulus`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_distance_modulus_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_distance_modulus`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `distance_modulus_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `distance_modulus`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `distance_modulus_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `distance_modulus`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `proper_kpc_per_arcmin_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `proper_kpc_per_arcmin`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `proper_kpc_per_arcmin_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `proper_kpc_per_arcmin`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `comoving_kpc_per_arcmin_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_kpc_per_arcmin`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `comoving_kpc_per_arcmin_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `comoving_kpc_per_arcmin`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `lookback_time_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `lookback_time`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `lookback_time_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `lookback_time`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `age_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `age`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `age_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `age`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_lookback_time_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_lookback_time`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_lookback_time_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_lookback_time`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_age_u`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_age`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+### `redshift_at_age_propagate`
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `redshift_at_age`, in its order; `_propagate` takes the eight-coordinate arrays and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

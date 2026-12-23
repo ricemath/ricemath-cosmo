@@ -197,7 +197,16 @@ def main() -> None:
             out.append(f"| `{n}` | in scope | {LIMITS[n]} | {SEAMS.get(n, none_found)} |")
         else:
             out.append(f"| `{n}` | not in scope | {OUT.get(n, 'helper')} | none |")
-    for module in ("density", "distance", "hubble"):
+    for module in (
+        "density",
+        "distance",
+        "hubble",
+        "inverse",
+        "recombination",
+        "scale",
+        "time",
+        "inverse_time",
+    ):
         source = (root / "src" / f"{module}.rs").read_text()
         for name in re.findall(r"^pub fn (\w+_(?:u|propagate))<", source, re.MULTILINE):
             base = name.removesuffix("_propagate").removesuffix("_u")

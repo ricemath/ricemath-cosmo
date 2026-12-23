@@ -154,6 +154,14 @@ def check_spec(
     errors += check_status(where, top, listed, fns, tests)
 
 
+def plain_name(name: str) -> str:
+    """Map `<name>_u`, `<name>_u_f32` and `<name>_propagate` to the plain function `<name>`."""
+    for suffix in ("_propagate", "_u_f32", "_u"):
+        if name.endswith(suffix):
+            return name.removesuffix(suffix)
+    return name
+
+
 def main() -> None:
     """Check every spec and exit 1 with the errors when one is not consistent."""
     errors: list[str] = []
@@ -163,7 +171,8 @@ def main() -> None:
     for spec in specs:
         check_spec(spec, fns, owner, errors)
     errors += [
-        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items() if n not in owner
+        f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
+        if n not in owner and plain_name(n) not in owner
     ]
     for e in errors:
         print(f"check_specs: {e}", file=sys.stderr)

@@ -18,9 +18,13 @@
 #define TYPES_CZZ L"QQBB$"
 #endif
 
+#define TYPES_B2 L"QBB$"
+#define TYPES_B5 L"QBBBBB$"
 #define TYPES_C4 L"QQBBBB$"
 #define TYPES_C6 L"QQBBBBBB$"
-enum Shape { C, CZ, CZZ, C4, C6 };
+enum Shape { C, CZ, CZZ, C4, C6, B2, B5 };
+typedef int32_t (*CoreB2)(double, double, double *, rm_cosmo_error_detail *);
+typedef int32_t (*CoreB5)(double, double, double, double, double, double *, rm_cosmo_error_detail *);
 typedef int32_t (*CoreC)(const rm_cosmo_params *, double *, rm_cosmo_error_detail *);
 typedef int32_t (*CoreCZ)(const rm_cosmo_params *, double, double *, rm_cosmo_error_detail *);
 typedef int32_t (*CoreCZZ)(const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *);
@@ -30,7 +34,7 @@ static const struct {
     const char *symbol;
     const XCHAR *proc, *name, *help, *types;
     enum Shape shape;
-    union { CoreC C; CoreCZ CZ; CoreCZZ CZZ; CoreC4 C4; CoreC6 C6; } core;
+    union { CoreC C; CoreCZ CZ; CoreCZZ CZZ; CoreC4 C4; CoreC6 C6; CoreB2 B2; CoreB5 B5; } core;
 } rows[] = {
 #define UDF(fn, id, shape, help) {"xll_" #fn, L"xll_" L## #fn, L"COSMO." L## #id, L##help, TYPES_##shape, shape, {.shape = rm_cosmo_##fn}},
 #include "udf_list.h"
@@ -40,6 +44,14 @@ static XLOPER12 *invoke_structure(FARPROC address, enum Shape shape, XLOPER12 *c
 {
     typedef XLOPER12 *(WINAPI *Fn4)(XLOPER12 *, double, double, double, double);
     typedef XLOPER12 *(WINAPI *Fn6)(XLOPER12 *, double, double, double, double, double, double);
+    if (shape == B2 || shape == B5) {
+        typedef XLOPER12 *(WINAPI *Fb2)(double, double);
+        typedef XLOPER12 *(WINAPI *Fb5)(double, double, double, double, double);
+        Fb2 f2 = NULL; Fb5 f5 = NULL;
+        if (shape == B2) { memcpy((void *)&f2, (const void *)&address, sizeof f2); return f2(a[0], a[1]); }
+        memcpy((void *)&f5, (const void *)&address, sizeof f5);
+        return f5(a[0], a[1], a[2], a[3], a[4]);
+    }
     if (shape == C4) {
         Fn4 fn = NULL;
         memcpy((void *)&fn, (const void *)&address, sizeof fn);
@@ -58,6 +70,8 @@ static XLOPER12 *invoke(FARPROC address, enum Shape shape, XLOPER12 *c, double a
     switch (shape) {
     case C: memcpy((void *)&f0, (const void *)&address, sizeof f0); return f0(c);
     case CZ: memcpy((void *)&f1, (const void *)&address, sizeof f1); return f1(c, a);
+    case B2: { const double v[] = {a, b}; return invoke_structure(address, shape, c, v); }
+    case B5: { const double v[] = {a, 0.3, 0.05, 0.7, 2.725}; return invoke_structure(address, shape, c, v); }
     case C4: { const double v[] = {a, b, 0.05, 2.725}; return invoke_structure(address, shape, c, v); }
     case C6: { const double v[] = {a, b, 0.96, 25000, 0.05, 2.725}; return invoke_structure(address, shape, c, v); }
     case CZZ: memcpy((void *)&f2, (const void *)&address, sizeof f2); return f2(c, a, b);

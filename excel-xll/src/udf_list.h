@@ -6,6 +6,10 @@
 #define ARGS_CZZ XLOPER12 *c, double z, double z2
 #define ARGS_C4 XLOPER12 *c, double a, double b, double d, double e
 #define ARGS_C6 XLOPER12 *c, double a, double b, double d, double e, double f, double g
+#define ARGS_B2 double a, double b
+#define ARGS_B5 double a, double b, double d, double e, double f
+#define PASS_B2 a, b
+#define PASS_B5 a, b, d, e, f
 #define PASS_C4 c, a, b, d, e
 #define PASS_C6 c, a, b, d, e, f, g
 #define PASS_C c
@@ -54,3 +58,7 @@ UDF(differential_comoving_volume, DIFFERENTIAL_COMOVING_VOLUME, CZ, "Differentia
 UDF(power_spectrum_eh98, POWER_SPECTRUM_EH98, C6, "Linear matter power spectrum ((Mpc/h)^3).")
 UDF(sigma8_from_amplitude, SIGMA8_FROM_AMPLITUDE, C4, "Rms mass variance in 8 Mpc/h spheres at z=0 (dimensionless).")
 UDF(amplitude_from_sigma8, AMPLITUDE_FROM_SIGMA8, C4, "Power spectrum amplitude ((Mpc/h)^(3+n_s)).")
+UDF(transfer_eh98, TRANSFER_EH98, B5, "Matter transfer function with baryon wiggles (dimensionless).")
+UDF(transfer_eh98_nowiggle, TRANSFER_EH98_NOWIGGLE, B5, "Matter transfer function without baryon wiggles (dimensionless).")
+UDF(recombination_redshift_hs96, RECOMBINATION_REDSHIFT_HS96, B2, "Recombination redshift (dimensionless).")
+UDF(drag_redshift_eh98, DRAG_REDSHIFT_EH98, B2, "Baryon drag redshift (dimensionless).")
