@@ -6,6 +6,7 @@ Run from the repository root with python3 tools/oracle/uncertain_reference.py.
 """
 
 import platform
+from collections.abc import Callable
 from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
@@ -32,7 +33,22 @@ FUNCTIONS = (
     "luminosity_distance",
     "angular_diameter_distance",
     "e_function",
+    "inv_e_function",
+    "hubble_parameter",
+    "distance_modulus",
+    "proper_kpc_per_arcmin",
+    "comoving_kpc_per_arcmin",
+    "lookback_time",
+    "age",
 )
+INVERSES = {
+    "redshift_at_comoving_distance": "comoving_distance",
+    "redshift_at_luminosity_distance": "luminosity_distance",
+    "redshift_at_distance_modulus": "distance_modulus",
+    "redshift_at_lookback_time": "lookback_time",
+    "redshift_at_age": "age",
+}
+PAIRS = ("recombination_redshift_hs96", "drag_redshift_eh98")
 
 
 def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
@@ -49,11 +65,15 @@ def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
         wa = mp.mpf(0)
 
     def scale(redshift: Num) -> Num:
-        return (1 + redshift) ** (3 * (1 + w + wa)) * mp.exp(-3 * wa * redshift / (1 + redshift))
+        return (1 + redshift) ** (3 * (1 + w + wa)) * mp.exp(
+            -3 * wa * redshift / (1 + redshift)
+        )
 
     def e2(redshift: Num) -> Num:
         y = 1 + redshift
-        return radiation * y**4 + matter * y**3 + curvature * y**2 + dark * scale(redshift)
+        return (
+            radiation * y**4 + matter * y**3 + curvature * y**2 + dark * scale(redshift)
+        )
 
     squared = e2(z)
     y = 1 + z
@@ -67,19 +87,71 @@ def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
         "dark_energy_density_scale": scale(z),
         "dark_energy_w": w + wa * z / y,
         "e_function": mp.sqrt(squared),
+        "inv_e_function": 1 / mp.sqrt(squared),
+        "hubble_parameter": h * mp.sqrt(squared),
     }
+    extra = extra_formula(name, (flat, kind, x), e2)
+    if extra is not None:
+        return extra
     if name in direct:
         return direct[name]
     if name.startswith("growth"):
         return growth(name, y, matter, curvature, dark)
     chi = mp.quad(lambda zz: 1 / mp.sqrt(e2(zz)), [0, z])
-    if name == "comoving_distance":
-        return K["SPEED_OF_LIGHT_KM_S"] * chi / h
     # Entire series avoids a special-case derivative at curvature zero.
     transverse = chi * mp.hyper([], [mp.mpf("1.5")], curvature * chi**2 / 4)
+    if name in ("comoving_distance", "transverse"):
+        dm = chi if name == "comoving_distance" else transverse
+        return K["SPEED_OF_LIGHT_KM_S"] * dm / h
     return (
-        K["SPEED_OF_LIGHT_KM_S"] * transverse / h * (y if name == "luminosity_distance" else 1 / y)
+        K["SPEED_OF_LIGHT_KM_S"]
+        * transverse
+        / h
+        * (y if name == "luminosity_distance" else 1 / y)
     )
+
+
+def extra_formula(name: str, model: tuple, e2: Callable[..., Num]) -> Num | None:
+    """Scale and time functions built from the distances and the integral of 1/E."""
+    flat, kind, x = model
+    h, z = x[0], x[7]
+    if name == "distance_modulus":
+        return 5 * mp.log10(formula("luminosity_distance", flat, kind, *x)) + 25
+    if name in ("proper_kpc_per_arcmin", "comoving_kpc_per_arcmin"):
+        base = "angular_diameter_distance" if name[0] == "p" else "transverse"
+        return formula(base, flat, kind, *x) * 1000 * K["ARCMINUTE_RAD"]
+    if name in ("lookback_time", "age"):
+        span = [0, z] if name == "lookback_time" else [z, mp.inf]
+        return (
+            K["HUBBLE_TIME_GYR_KM_S_MPC"]
+            / h
+            * mp.quad(lambda zz: 1 / ((1 + zz) * mp.sqrt(e2(zz))), span)
+        )
+    return None
+
+
+def pair_formula(name: str, b: Num, m: Num) -> Num:
+    """Fit formulas of the recombination and drag redshifts (dimensionless densities)."""
+    if name == "drag_redshift_eh98":
+        b1 = (
+            mp.mpf("0.313")
+            * m ** mp.mpf("-0.419")
+            * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
+        )
+        b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
+        return (
+            1291
+            * m ** mp.mpf("0.251")
+            / (1 + mp.mpf("0.659") * m ** mp.mpf("0.828"))
+            * (1 + b1 * b**b2)
+        )
+    g1 = (
+        mp.mpf("0.0783")
+        * b ** mp.mpf("-0.238")
+        / (1 + mp.mpf("39.5") * b ** mp.mpf("0.763"))
+    )
+    g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * b ** mp.mpf("1.81"))
+    return 1048 * (1 + mp.mpf("0.00124") * b ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
 
 
 def growth(name: str, y: Num, matter: Num, curvature: Num, dark: Num) -> Num:
@@ -88,19 +160,60 @@ def growth(name: str, y: Num, matter: Num, curvature: Num, dark: Num) -> Num:
 
     def integral(upper: Num) -> Num:
         return mp.quad(
-            lambda s: 2 * s**7 / (matter * s**2 + curvature * s**4 + dark * s**8) ** mp.mpf("1.5"),
+            lambda s: (
+                2
+                * s**7
+                / (matter * s**2 + curvature * s**4 + dark * s**8) ** mp.mpf("1.5")
+            ),
             [0, mp.sqrt(upper)],
         )
 
     p = matter * a + curvature * a**2 + dark * a**4
     i = integral(a)
     if name == "growth_factor":
-        return mp.sqrt(p) * i / a**2 / (mp.sqrt(matter + curvature + dark) * integral(1))
+        return (
+            mp.sqrt(p) * i / a**2 / (mp.sqrt(matter + curvature + dark) * integral(1))
+        )
     return (
         a * (matter + 2 * curvature * a + 4 * dark * a**3) / (2 * p)
         - 2
         + a**4 / (p ** mp.mpf("1.5") * i)
     )
+
+
+def gradient(f: Callable[..., Num], x: list, n: int) -> list:
+    """Partial derivatives of f at x for the first n variables."""
+    return [mp.diff(f, x, tuple(int(j == i) for j in range(len(x)))) for i in range(n)]
+
+
+def row(flat: int, kind: str, texts: list, name: str) -> str:
+    """One tab-separated row: inputs, deviations, gradient and output deviation."""
+    x = list(map(mp.mpf, texts))
+    texts_row = texts.copy()
+    if name in INVERSES:
+        forward = partial(formula, INVERSES[name], flat, kind)
+        texts_row[7] = str(forward(*x[:7], x[7]))
+        g = gradient(forward, x, 8)
+        g = [*(-gi / g[7] for gi in g[:7]), 1 / g[7]]
+        x[7] = mp.mpf(texts_row[7])
+    else:
+        g = gradient(partial(formula, name, flat, kind), x, 8)
+    std = [abs(v) * mp.mpf("1e-4") for v in x]
+    deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
+    fields = [str(flat), kind, name, *texts_row]
+    return "\t".join([*fields, *map(str, std), *map(str, g), str(deviation)])
+
+
+def pair_row(name: str) -> str:
+    """Write a recombination row: two densities in slots 0 and 1, the other slots zero."""
+    pair_x = [mp.mpf("0.0224"), mp.mpf("0.143")]
+    g = gradient(partial(pair_formula, name), pair_x, 2)
+    std = [abs(v) * mp.mpf("1e-4") for v in pair_x]
+    deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
+    zeros = ["0"] * 6
+    fields = ["1", "lambda", name, "0.0224", "0.143", *zeros]
+    fields += [str(std[0]), str(std[1]), *zeros, str(g[0]), str(g[1]), *zeros]
+    return "\t".join([*fields, str(deviation)])
 
 
 def main() -> None:
@@ -122,24 +235,13 @@ def main() -> None:
         ),
     ]
     for flat, kind, texts in cases:
-        x = list(map(mp.mpf, texts))
-        std = [abs(v) * mp.mpf("1e-4") for v in x]
-        for name in FUNCTIONS:
-            if name.startswith("growth") and kind != "lambda":
-                continue
-            f = partial(formula, name, int(flat), kind)
-            g = [mp.diff(f, x, tuple(int(j == i) for j in range(8))) for i in range(8)]
-            deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
-            fields = [
-                str(int(flat)),
-                kind,
-                name,
-                *texts,
-                *map(str, std),
-                *map(str, g),
-                str(deviation),
-            ]
-            lines.append("\t".join(fields))
+        names = (*FUNCTIONS, *INVERSES)
+        lines += [
+            row(int(flat), kind, texts, n)
+            for n in names
+            if kind == "lambda" or not n.startswith("growth")
+        ]
+    lines += [pair_row(n) for n in PAIRS]
     target = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     target.write_text("\n".join(lines) + "\n")
 

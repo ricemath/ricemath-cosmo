@@ -346,3 +346,129 @@ pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     )?;
     value(hubble_time(c) * integral)
 }
+
+/// Propagates measured constructor parameters and the measured redshift through [`lookback_time`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations combine with exact analytic partial derivatives; a solved
+/// redshift uses the implicit derivative of the equation that is solved.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a domain edge or corner carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let r = ricemath_cosmo::time::lookback_time_u(&MeasuredCosmology::exact(c), Measured::exact(1.0))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`lookback_time_propagate`] accepts linked inputs and returns the full gradient.
+pub fn lookback_time_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(c, z, crate::uncertain::Function::Lookback, lookback_time)
+}
+/// Propagates an eight-coordinate input vector through [`lookback_time`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa and the last coordinate (redshift).
+/// `c` selects flat or curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::time::lookback_time_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 1.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`lookback_time_u`] accepts individual measured inputs.
+pub fn lookback_time_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Lookback,
+        lookback_time,
+        true,
+    )
+}
+
+/// Propagates measured constructor parameters and the measured redshift through [`age`].
+/// # Usage
+/// Input units and nominal limits are those of the plain function. Independent
+/// standard deviations combine with exact analytic partial derivatives; a solved
+/// redshift uses the implicit derivative of the equation that is solved.
+/// `f32` uncertainties are computed in `f64` and rounded once; the value keeps plain bits.
+/// A two-standard-deviation interval crossing a domain edge or corner carries a warning.
+/// # Errors
+/// Returns nominal-domain errors or an unavailable error for a nonfinite uncertainty.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::{Measured, MeasuredCosmology}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let r = ricemath_cosmo::time::age_u(&MeasuredCosmology::exact(c), Measured::exact(1.0))?;
+/// assert_eq!(r.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`age_propagate`] accepts linked inputs and returns the full gradient.
+pub fn age_u<T: Float>(
+    c: &crate::uncertain::MeasuredCosmology<T>,
+    z: crate::uncertain::Measured<T>,
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    crate::uncertain::measured(c, z, crate::uncertain::Function::Age, age)
+}
+/// Propagates an eight-coordinate input vector through [`age`].
+/// # Usage
+/// Arrays hold H0, matter density, dark energy density, CMB temperature, neutrino
+/// count, w0, wa and the last coordinate (redshift).
+/// `c` selects flat or curved and the dark energy enum; numeric values come from `values`.
+/// Inactive coordinates have zero gradient. `None` means independent inputs.
+/// Gradients include exact inputs; `f32` derivatives calculate in `f64`.
+/// # Errors
+/// Rejects invalid standard deviations, nonsymmetric or non-PSD correlation matrices,
+/// nominal-domain errors, and unavailable finite gradients or uncertainties.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE)?;
+/// let p = ricemath_cosmo::time::age_propagate(&c,
+///     [70.0, 0.3, 0.7, 0.0, 0.0, -1.0, 0.0, 1.0], [0.0; 8], None)?;
+/// assert_eq!(p.output.std_dev, 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`age_u`] accepts individual measured inputs.
+pub fn age_propagate<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+    std_dev: [T; 8],
+    correlation: Option<[[T; 8]; 8]>,
+) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError> {
+    crate::uncertain::propagate(
+        c,
+        values,
+        std_dev,
+        correlation,
+        crate::uncertain::Function::Age,
+        age,
+        true,
+    )
+}

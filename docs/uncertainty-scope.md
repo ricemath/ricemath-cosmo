@@ -95,6 +95,34 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `angular_diameter_distance_propagate` | in scope | z >= 0, finite; integral finite; checked uncertainties | curvature sign at ok0 = 0 (analytic corner, step 0) |
 | `e_function_u` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
 | `e_function_propagate` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `inv_e_function_u` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `inv_e_function_propagate` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `hubble_parameter_u` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `hubble_parameter_propagate` | in scope | z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_comoving_distance_u` | in scope | value > 0 and below the horizon of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_comoving_distance_propagate` | in scope | value > 0 and below the horizon of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_luminosity_distance_u` | in scope | value > 0 and below the horizon of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_luminosity_distance_propagate` | in scope | value > 0 and below the horizon of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_distance_modulus_u` | in scope | finite value in the range of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_distance_modulus_propagate` | in scope | finite value in the range of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `recombination_redshift_hs96_u` | in scope | 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `recombination_redshift_hs96_propagate` | in scope | 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `drag_redshift_eh98_u` | in scope | 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `drag_redshift_eh98_propagate` | in scope | 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `distance_modulus_u` | in scope | z > 0 (distance must be positive); checked uncertainties | none found in src/ (smooth formula or integral) |
+| `distance_modulus_propagate` | in scope | z > 0 (distance must be positive); checked uncertainties | none found in src/ (smooth formula or integral) |
+| `proper_kpc_per_arcmin_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `proper_kpc_per_arcmin_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `comoving_kpc_per_arcmin_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `comoving_kpc_per_arcmin_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `lookback_time_u` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `lookback_time_propagate` | in scope | z >= 0, finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `age_u` | in scope | z >= 0, finite; integral finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `age_propagate` | in scope | z >= 0, finite; integral finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_lookback_time_u` | in scope | value > 0 and below the age of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_lookback_time_propagate` | in scope | value > 0 and below the age of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_age_u` | in scope | 0 < value <= age today; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `redshift_at_age_propagate` | in scope | 0 < value <= age today; checked uncertainties | none found in src/ (smooth formula or integral) |
 
 ## Seams, calculated with mpmath at 50 digits
 
