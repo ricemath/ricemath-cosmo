@@ -8,3 +8,4 @@ Added analytic derivatives for all 14 requested functions, PSD covariance valida
 Plain signature/result pin tests and initial uncertainty tests pass. Clippy found style issues in new internal math; refactoring without lint exceptions.
 Independent mpmath generator is running; added replay tests, covariance rejection/singular cases, full-gradient checks, and each constructor/redshift lower-limit warning.
 All 38 mpmath replay rows pass at 1e-9 relative tolerance, with no relaxed function tolerance. Added module specs and regenerated the scope table to include the new wrappers and distance curvature corners.
+Independent replay, PSD validation, singular correlations, and input-limit tests pass in 0.25 seconds; completing all-function bit and Monte Carlo coverage next.
