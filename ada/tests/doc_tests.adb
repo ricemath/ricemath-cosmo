@@ -46,7 +46,7 @@ procedure Doc_Tests is
             return Start + K - 1;
          end if;
       end loop;
-      return (if Lines (Start + Natural (Want.Length)) = String'("```") then 0
+      return (if Element (Lines, Start + Natural (Want.Length)) = "```" then 0
               else Start + Natural (Want.Length));
    end Mismatch;
 
