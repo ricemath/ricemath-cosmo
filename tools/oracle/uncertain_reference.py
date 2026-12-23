@@ -91,42 +91,44 @@ def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
         "inv_e_function": 1 / mp.sqrt(squared),
         "hubble_parameter": h * mp.sqrt(squared),
     }
-    if name == "distance_modulus":
-        d = formula("luminosity_distance", flat, kind, *x)
-        return 5 * mp.log10(d) + 25
-    if name in ("proper_kpc_per_arcmin", "comoving_kpc_per_arcmin"):
-        base = "angular_diameter_distance" if name[0] == "p" else "transverse"
-        d = formula(base, flat, kind, *x)
-        return d * 1000 * K["ARCMINUTE_RAD"]
-    if name == "lookback_time":
-        return (
-            K["HUBBLE_TIME_GYR_KM_S_MPC"]
-            / h
-            * mp.quad(lambda zz: 1 / ((1 + zz) * mp.sqrt(e2(zz))), [0, z])
-        )
-    if name == "age":
-        return (
-            K["HUBBLE_TIME_GYR_KM_S_MPC"]
-            / h
-            * mp.quad(lambda zz: 1 / ((1 + zz) * mp.sqrt(e2(zz))), [z, mp.inf])
-        )
+    extra = extra_formula(name, (flat, kind, x), e2)
+    if extra is not None:
+        return extra
     if name in direct:
         return direct[name]
     if name.startswith("growth"):
         return growth(name, y, matter, curvature, dark)
     chi = mp.quad(lambda zz: 1 / mp.sqrt(e2(zz)), [0, z])
-    if name == "comoving_distance":
-        return K["SPEED_OF_LIGHT_KM_S"] * chi / h
     # Entire series avoids a special-case derivative at curvature zero.
     transverse = chi * mp.hyper([], [mp.mpf("1.5")], curvature * chi**2 / 4)
-    if name == "transverse":
-        return K["SPEED_OF_LIGHT_KM_S"] * transverse / h
+    if name in ("comoving_distance", "transverse"):
+        dm = chi if name == "comoving_distance" else transverse
+        return K["SPEED_OF_LIGHT_KM_S"] * dm / h
     return (
         K["SPEED_OF_LIGHT_KM_S"]
         * transverse
         / h
         * (y if name == "luminosity_distance" else 1 / y)
     )
+
+
+def extra_formula(name: str, model: tuple, e2: Any) -> Num | None:
+    """Scale and time functions built from the distances and the integral of 1/E."""
+    flat, kind, x = model
+    h, z = x[0], x[7]
+    if name == "distance_modulus":
+        return 5 * mp.log10(formula("luminosity_distance", flat, kind, *x)) + 25
+    if name in ("proper_kpc_per_arcmin", "comoving_kpc_per_arcmin"):
+        base = "angular_diameter_distance" if name[0] == "p" else "transverse"
+        return formula(base, flat, kind, *x) * 1000 * K["ARCMINUTE_RAD"]
+    if name in ("lookback_time", "age"):
+        span = [0, z] if name == "lookback_time" else [z, mp.inf]
+        return (
+            K["HUBBLE_TIME_GYR_KM_S_MPC"]
+            / h
+            * mp.quad(lambda zz: 1 / ((1 + zz) * mp.sqrt(e2(zz))), span)
+        )
+    return None
 
 
 def pair_formula(name: str, b: Num, m: Num) -> Num:
@@ -180,6 +182,41 @@ def growth(name: str, y: Num, matter: Num, curvature: Num, dark: Num) -> Num:
     )
 
 
+def gradient(f: Any, x: list, n: int) -> list:
+    """Partial derivatives of f at x for the first n variables."""
+    return [mp.diff(f, x, tuple(int(j == i) for j in range(len(x)))) for i in range(n)]
+
+
+def row(flat: bool, kind: str, texts: list, name: str) -> str:
+    """One tab-separated row: inputs, deviations, gradient and output deviation."""
+    x = list(map(mp.mpf, texts))
+    texts_row = list(texts)
+    if name in INVERSES:
+        forward = partial(formula, INVERSES[name], int(flat), kind)
+        texts_row[7] = str(forward(*x[:7], x[7]))
+        g = gradient(forward, x, 8)
+        g = [*(-gi / g[7] for gi in g[:7]), 1 / g[7]]
+        x[7] = mp.mpf(texts_row[7])
+    else:
+        g = gradient(partial(formula, name, int(flat), kind), x, 8)
+    std = [abs(v) * mp.mpf("1e-4") for v in x]
+    deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
+    fields = [str(int(flat)), kind, name, *texts_row]
+    return "\t".join([*fields, *map(str, std), *map(str, g), str(deviation)])
+
+
+def pair_row(name: str) -> str:
+    """A recombination row: two densities in slots 0 and 1, the other slots zero."""
+    pair_x = [mp.mpf("0.0224"), mp.mpf("0.143")]
+    g = gradient(partial(pair_formula, name), pair_x, 2)
+    std = [abs(v) * mp.mpf("1e-4") for v in pair_x]
+    deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
+    zeros = ["0"] * 6
+    fields = ["1", "lambda", name, "0.0224", "0.143", *zeros]
+    fields += [str(std[0]), str(std[1]), *zeros, str(g[0]), str(g[1]), *zeros]
+    return "\t".join([*fields, str(deviation)])
+
+
 def main() -> None:
     """Generate values, gradients, and independent-input deviations; never type reference values."""
     cases = [
@@ -199,69 +236,13 @@ def main() -> None:
         ),
     ]
     for flat, kind, texts in cases:
-        x = list(map(mp.mpf, texts))
-        std = [abs(v) * mp.mpf("1e-4") for v in x]
-        for name in (*FUNCTIONS, *INVERSES):
-            if name.startswith("growth") and kind != "lambda":
-                continue
-            texts_row = list(texts)
-            if name in INVERSES:
-                forward = partial(formula, INVERSES[name], int(flat), kind)
-                z0 = x[7]
-                texts_row[7] = str(forward(*x[:7], z0))
-                xr = [*x[:7], mp.mpf(texts_row[7])]
-                g = [
-                    mp.diff(forward, [*x[:7], z0], tuple(int(j == i) for j in range(8)))
-                    for i in range(8)
-                ]
-                fz = g[7]
-                g = [*(-gi / fz for gi in g[:7]), 1 / fz]
-            else:
-                xr = x
-                f = partial(formula, name, int(flat), kind)
-                g = [
-                    mp.diff(f, x, tuple(int(j == i) for j in range(8)))
-                    for i in range(8)
-                ]
-            std = [abs(v) * mp.mpf("1e-4") for v in xr]
-            deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
-            fields = [
-                str(int(flat)),
-                kind,
-                name,
-                *texts_row,
-                *map(str, std),
-                *map(str, g),
-                str(deviation),
-            ]
-            lines.append("\t".join(fields))
-    pair_x = [mp.mpf("0.0224"), mp.mpf("0.143")]
-    for name in PAIRS:
-        f = partial(formula, name, 1, "lambda")
-        g = [
-            mp.diff(
-                lambda b, m: pair_formula(name, b, m),
-                pair_x,
-                tuple(int(j == i) for j in range(2)),
-            )
-            for i in range(2)
+        names = (*FUNCTIONS, *INVERSES)
+        lines += [
+            row(flat, kind, texts, n)
+            for n in names
+            if kind == "lambda" or not n.startswith("growth")
         ]
-        std = [abs(v) * mp.mpf("1e-4") for v in pair_x]
-        deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
-        zeros = ["0"] * 6
-        fields = [
-            "1",
-            "lambda",
-            name,
-            "0.0224",
-            "0.143",
-            *zeros,
-            str(std[0]),
-            str(std[1]),
-            *zeros,
-        ]
-        fields += [str(g[0]), str(g[1]), *zeros, str(deviation)]
-        lines.append("\t".join(fields))
+    lines += [pair_row(n) for n in PAIRS]
     target = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     target.write_text("\n".join(lines) + "\n")
 
