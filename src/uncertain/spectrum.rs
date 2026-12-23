@@ -427,31 +427,46 @@ fn window(x: f64) -> f64 {
     }
 }
 
-/// The integral of `part` over `ln k` with the pieces of the plain code, divided by `2 pi^2`.
-fn pieces(part: impl Fn(f64) -> f64) -> Result<f64, Error> {
-    let (lo, hi) = (libm::log(K_MIN), libm::log(K_MAX));
-    let step = (hi - lo) / f64::from(PIECES);
-    let mut sum = 0.0_f64;
-    let mut a = lo;
-    for i in 1..=PIECES {
-        let b = if i == PIECES {
-            hi
-        } else {
-            lo + step * f64::from(i)
-        };
-        sum += crate::integrate::integrate(&part, a, b)?;
-        a = b;
-    }
-    Ok(sum / (2.0 * core::f64::consts::PI * core::f64::consts::PI))
+/// Nodes and weights of the 24-point Gauss-Legendre rule on [-1, 1], by Newton's method.
+fn gauss_legendre() -> [(f64, f64); 24] {
+    core::array::from_fn(|i| {
+        let n = 24.0_f64;
+        let mut x = libm::cos(core::f64::consts::PI * (i as f64 + 0.75) / (n + 0.5));
+        let mut dp = 1.0;
+        for _ in 0..100 {
+            let (mut p0, mut p1) = (1.0, x);
+            for k in 2..=24 {
+                let kf = f64::from(k);
+                let p2 = ((2.0 * kf - 1.0) * x * p1 - (kf - 1.0) * p0) / kf;
+                p0 = p1;
+                p1 = p2;
+            }
+            dp = n * (x * p1 - p0) / (x * x - 1.0);
+            let dx = p1 / dp;
+            x -= dx;
+            if dx.abs() < 1e-16 {
+                break;
+            }
+        }
+        (x, 2.0 / ((1.0 - x * x) * dp * dp))
+    })
 }
 
 /// Derivatives of the variance for amplitude 1 in `om`, `omega_b`, `h`, `t_cmb`, `n_s`.
-fn variance_gradient(om: f64, ob: f64, h: f64, tc: f64, n: f64) -> Result<[f64; 5], Error> {
+///
+/// The derivative of the integrand has no fixed sign, so the adaptive rule of the plain value
+/// cannot judge its own error. The same 512 pieces in `ln k` use a fixed 24-point rule instead.
+fn variance_gradient(om: f64, ob: f64, h: f64, tc: f64, n: f64) -> [f64; 5] {
+    let rule = gauss_legendre();
+    let (lo, hi) = (libm::log(K_MIN), libm::log(K_MAX));
+    let step = (hi - lo) / f64::from(PIECES);
     let mut out = [0.0; 5];
-    for (j, o) in out.iter_mut().enumerate() {
-        *o = pieces(|u| {
+    for i in 0..PIECES {
+        let mid = lo + step * (f64::from(i) + 0.5);
+        for &(x, w) in &rule {
+            let u = mid + 0.5 * step * x;
             let k = libm::exp(u);
-            let w = window(k * RADIUS);
+            let win = window(k * RADIUS);
             let (td, _) = transfer_dual(
                 &[
                     Dual::constant(k),
@@ -462,15 +477,17 @@ fn variance_gradient(om: f64, ob: f64, h: f64, tc: f64, n: f64) -> Result<[f64; 
                 ],
                 true,
             );
-            let common = libm::pow(k, n + 3.0) * w * w;
-            if j == 4 {
-                common * td.v * td.v * u
-            } else {
-                common * 2.0 * td.v * at(&td.g, j + 1)
+            let common = 0.5 * step * w * libm::pow(k, n + 3.0) * win * win;
+            for (j, o) in out.iter_mut().enumerate() {
+                *o += if j == 4 {
+                    common * td.v * td.v * u
+                } else {
+                    common * 2.0 * td.v * at(&td.g, j + 1)
+                };
             }
-        })?;
+        }
     }
-    Ok(out)
+    out.map(|x| x / (2.0 * core::f64::consts::PI * core::f64::consts::PI))
 }
 
 fn propagate_sigma<T: Float>(
@@ -503,7 +520,7 @@ fn propagate_sigma<T: Float>(
         at(&v, 10),
     );
     let var1 = unit_variance(&c, t(7), t(9), t(10))?.to_f64();
-    let dv = variance_gradient(om, ob, h, tc, n)?;
+    let dv = variance_gradient(om, ob, h, tc, n);
     let y = value.to_f64();
     // Output slopes in the variance V and in the input x (amplitude or sigma8).
     let (d_v, d_x) = if inverse {
