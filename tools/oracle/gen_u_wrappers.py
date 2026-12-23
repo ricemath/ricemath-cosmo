@@ -125,14 +125,14 @@ def add(path, text):
 
 
 def main(root):
-    for name, kind, mod, path in [
+    for name, kind, mod, path in (
         ("transverse_comoving_distance", "Transverse", "transverse", "transverse.rs"),
         ("particle_horizon", "Horizon", "transverse", "transverse.rs"),
         ("comoving_volume", "Volume", "volume", "volume.rs"),
         ("differential_comoving_volume", "DifferentialVolume", "volume", "volume.rs"),
-    ]:
+    ):
         add(f"{root}/src/{path}", COSMO.replace("NAME", name).replace("KIND", kind).replace("MOD", mod))
-    for name, wig in [("transfer_eh98", "true"), ("transfer_eh98_nowiggle", "false")]:
+    for name, wig in (("transfer_eh98", "true"), ("transfer_eh98_nowiggle", "false")):
         add(f"{root}/src/transfer_eh98.rs", TRANSFER.replace("NAME", name).replace("WIGGLE", wig))
 
 
