@@ -6,7 +6,7 @@ Run from the repository root with python3 tools/oracle/uncertain_reference.py.
 """
 
 import platform
-from datetime import date
+from datetime import UTC, datetime
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -35,7 +35,7 @@ FUNCTIONS = (
 )
 
 
-def formula(name: str, flat: bool, kind: str, *x: Num) -> Num:
+def formula(name: str, flat: int, kind: str, *x: Num) -> Num:
     """Evaluate the specification, integrating over a or z rather than Rust's x."""
     h, matter, dark, temp, neutrinos, w, wa, z = x
     photon = K["PHOTON_DENSITY_H2_PER_K4"] * temp**4 / h**2
@@ -111,9 +111,11 @@ def main() -> None:
         (False, "constant", ["72", ".4", ".8", "2.8", "3", "-1.1", "0", "2"]),
     ]
     lines = [
-        f"# Generator tools/oracle/uncertain_reference.py v1; {date.today()}; Python {platform.python_version()}",
+        "# Generator tools/oracle/uncertain_reference.py v1; "
+        f"{datetime.now(UTC).date()}; Python {platform.python_version()}",
         f"# mpmath {mp.__version__}; 50 digits; no numpy or scipy used",
-        "# flat kind function values[8] std_dev[8] gradient[8] output_std_dev; relative tolerance 1e-9",
+        "# flat kind function values[8] std_dev[8] gradient[8] output_std_dev; "
+        "relative tolerance 1e-9",
     ]
     for flat, kind, texts in cases:
         x = list(map(mp.mpf, texts))
@@ -121,7 +123,7 @@ def main() -> None:
         for name in FUNCTIONS:
             if name.startswith("growth") and kind != "lambda":
                 continue
-            f = partial(formula, name, flat, kind)
+            f = partial(formula, name, int(flat), kind)
             g = [mp.diff(f, x, tuple(int(j == i) for j in range(8))) for i in range(8)]
             deviation = mp.sqrt(sum((a * b) ** 2 for a, b in zip(g, std, strict=True)))
             fields = [

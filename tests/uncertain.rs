@@ -219,3 +219,159 @@ fn each_input_limit_warns_and_nominal_errors_stay_errors() {
         ));
     }
 }
+
+#[test]
+fn every_uncertain_value_preserves_plain_bits_in_both_precisions() {
+    use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::MeasuredCosmology};
+    macro_rules! check {
+        ($module:ident, $plain:ident, $uncertain:ident, $t:ty) => {{
+            let c = Cosmology::flat(70.0 as $t, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+            let measured = MeasuredCosmology::exact(c);
+            for z in [0.0, 1e-8, 1.0, 100.0] {
+                let want = ricemath_cosmo::$module::$plain(&c, z).unwrap();
+                for s in [0.0, 1e-6] {
+                    let got = ricemath_cosmo::$module::$uncertain(
+                        &measured,
+                        Measured::new(z, s).unwrap(),
+                    )
+                    .unwrap();
+                    assert_eq!(
+                        got.value.to_bits(),
+                        want.to_bits(),
+                        "{} {}",
+                        stringify!($plain),
+                        stringify!($t)
+                    );
+                    if s == 0.0 {
+                        assert_eq!(got.std_dev, 0.0);
+                    }
+                    assert!(got.std_dev.is_finite());
+                }
+            }
+        }};
+    }
+    check!(density, omega_matter, omega_matter_u, f32);
+    check!(density, omega_matter, omega_matter_u, f64);
+    check!(density, omega_dark_energy, omega_dark_energy_u, f32);
+    check!(density, omega_dark_energy, omega_dark_energy_u, f64);
+    check!(density, omega_photon, omega_photon_u, f32);
+    check!(density, omega_photon, omega_photon_u, f64);
+    check!(density, omega_neutrino, omega_neutrino_u, f32);
+    check!(density, omega_neutrino, omega_neutrino_u, f64);
+    check!(density, omega_curvature, omega_curvature_u, f32);
+    check!(density, omega_curvature, omega_curvature_u, f64);
+    check!(density, critical_density, critical_density_u, f32);
+    check!(density, critical_density, critical_density_u, f64);
+    check!(
+        density,
+        dark_energy_density_scale,
+        dark_energy_density_scale_u,
+        f32
+    );
+    check!(
+        density,
+        dark_energy_density_scale,
+        dark_energy_density_scale_u,
+        f64
+    );
+    check!(density, dark_energy_w, dark_energy_w_u, f32);
+    check!(density, dark_energy_w, dark_energy_w_u, f64);
+    check!(density, growth_factor, growth_factor_u, f32);
+    check!(density, growth_factor, growth_factor_u, f64);
+    check!(density, growth_rate, growth_rate_u, f32);
+    check!(density, growth_rate, growth_rate_u, f64);
+    check!(distance, comoving_distance, comoving_distance_u, f32);
+    check!(distance, comoving_distance, comoving_distance_u, f64);
+    check!(distance, luminosity_distance, luminosity_distance_u, f32);
+    check!(distance, luminosity_distance, luminosity_distance_u, f64);
+    check!(
+        distance,
+        angular_diameter_distance,
+        angular_diameter_distance_u,
+        f32
+    );
+    check!(
+        distance,
+        angular_diameter_distance,
+        angular_diameter_distance_u,
+        f64
+    );
+    check!(hubble, e_function, e_function_u, f32);
+    check!(hubble, e_function, e_function_u, f64);
+}
+
+#[derive(Clone, Copy)]
+struct Random(u64);
+impl Random {
+    fn normal(&mut self) -> f64 {
+        let mut uniform = || {
+            self.0 = self
+                .0
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            (f64::from(u32::try_from(self.0 >> 32).unwrap()) + 0.5) / 4_294_967_296.0
+        };
+        (-2.0 * uniform().ln()).sqrt() * (2.0 * core::f64::consts::PI * uniform()).cos()
+    }
+}
+
+#[test]
+fn fixed_seed_monte_carlo_five_functions_and_linked_curvature_corners() {
+    use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation};
+    for (name, plain, propagate) in functions().into_iter().filter(|(n, _, _)| {
+        matches!(
+            *n,
+            "e_function"
+                | "omega_matter"
+                | "critical_density"
+                | "luminosity_distance"
+                | "angular_diameter_distance"
+        )
+    }) {
+        for offset in [-0.000_05, 0.0, 0.000_05] {
+            for (s, rho) in [
+                ([0.0, 0.0, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0], 0.0),
+                ([0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0001], 0.0),
+                ([0.0, 0.0001, 0.0001, 0.0, 0.0, 0.0, 0.0, 0.0001], 0.8),
+            ] {
+                let v = [70.0, 0.3, 0.7 + offset, 0.0, 0.0, -1.0, 0.0, 1.0];
+                let c =
+                    Cosmology::new(v[0], v[1], v[2], DarkEnergy::Lambda, Radiation::NONE).unwrap();
+                let mut r: [[f64; 8]; 8] = core::array::from_fn(|i| {
+                    core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })
+                });
+                r[1][2] = rho;
+                r[2][1] = rho;
+                let p = propagate(&c, v, s, Some(r)).unwrap();
+                if matches!(name, "luminosity_distance" | "angular_diameter_distance") {
+                    assert_eq!(p.output.warning.unwrap().input, "ok0");
+                }
+                let mut rng = Random(0x1bad_cafe_1234_5678);
+                let mut mean = 0.0;
+                let mut squares = 0.0;
+                const SAMPLES: u32 = 12_000;
+                for i in 1..=SAMPLES {
+                    let u = rng.normal();
+                    let w = rng.normal();
+                    let matter = v[1] + s[1] * u;
+                    let dark = v[2] + s[2] * (rho * u + (1.0 - rho * rho).sqrt() * w);
+                    let z = v[7] + s[7] * rng.normal();
+                    let draw =
+                        Cosmology::new(v[0], matter, dark, DarkEnergy::Lambda, Radiation::NONE)
+                            .unwrap();
+                    let value = plain(&draw, z).unwrap();
+                    let delta = value - mean;
+                    mean += delta / f64::from(i);
+                    squares += delta * (value - mean);
+                }
+                let mc = (squares / f64::from(SAMPLES - 1)).sqrt();
+                assert!(
+                    p.output.std_dev >= 0.99 * mc,
+                    "{name} offset {offset} rho {rho}: analytic {} mc {mc}",
+                    p.output.std_dev
+                );
+                assert!((p.output.std_dev / mc - 1.0).abs() < 0.04, "{name}");
+            }
+        }
+    }
+}
