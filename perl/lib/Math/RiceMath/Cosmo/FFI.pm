@@ -151,7 +151,7 @@ sub library {
 }
 
 sub binding {
-    my ( $name, $args, $single ) = @_;
+    my ( $name, $args, $single, $plain ) = @_;
     my $suffix = $single ? '32'    : q{};
     my $number = $single ? 'float' : 'double';
     my $params = __PACKAGE__ . '::Params' . $suffix;
@@ -162,13 +162,14 @@ sub binding {
     my $fn
         = library()
         ->function( $name,
-        [ "record($params)*", ( map {$number} @{$args} ), $output, "record($detail)*" ], 'sint32' );
+        [ ( $plain ? () : "record($params)*" ), ( map {$number} @{$args} ), $output, "record($detail)*" ],
+        'sint32' );
     return sub {
         my ( $c, @input ) = @_;
-        my $p    = $params->new( %{$c} );
+        my $p = $plain ? undef : $params->new( %{$c} );
         my $d    = $detail->new;
         my $out  = $model ? $values->new : 0;
-        my $code = $fn->call( $p, @input, $model ? $out : \$out, $d );
+        my $code = $fn->call( ( $plain ? @_ : ( $p, @input ) ), $model ? $out : \$out, $d );
         Math::RiceMath::Cosmo::Error->from_detail($d)->throw if $code;
         return $model ? { map { $_ => $out->$_ } qw(h0 om0 ode0 ogamma0 onu0 or0 ok0 flat) } : $out;
     };

@@ -48,17 +48,26 @@ my @table = (
     [ comoving_volume              => 'rm_cosmo_comoving_volume',              ['z'] ],
     [ comoving_volume_between      => 'rm_cosmo_comoving_volume_between',      [ 'z1', 'z2' ] ],
     [ differential_comoving_volume => 'rm_cosmo_differential_comoving_volume', ['z'] ],
+    [   power_spectrum_eh98 => 'rm_cosmo_power_spectrum_eh98',
+        [ 'k', 'z', 'n_s', 'amplitude', 'omega_b', 't_cmb' ]
+    ],
+    [ sigma8_from_amplitude => 'rm_cosmo_sigma8_from_amplitude', [ 'n_s', 'amplitude', 'omega_b', 't_cmb' ] ],
+    [ amplitude_from_sigma8 => 'rm_cosmo_amplitude_from_sigma8', [ 'n_s', 'sigma8',    'omega_b', 't_cmb' ] ],
+    [ transfer_eh98          => 'rm_cosmo_transfer_eh98',          [ 'k', 'omega_m', 'omega_b', 'h', 't_cmb' ], 1 ],
+    [ transfer_eh98_nowiggle => 'rm_cosmo_transfer_eh98_nowiggle', [ 'k', 'omega_m', 'omega_b', 'h', 't_cmb' ], 1 ],
+    [ recombination_redshift_hs96 => 'rm_cosmo_recombination_redshift_hs96', [ 'baryon_h2', 'matter_h2' ], 1 ],
+    [ drag_redshift_eh98          => 'rm_cosmo_drag_redshift_eh98',          [ 'baryon_h2', 'matter_h2' ], 1 ],
 );
 
 for my $row (@table) {
-    my ( $name, $c_name, $args ) = @{$row};
+    my ( $name, $c_name, $args, $plain ) = @{$row};
     for my $single ( 0, 1 ) {
         my $suffix = $single ? '_f32' : q{};
         my $public = $name . $suffix;
         my $call;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
         *{$public} = sub {
-            $call //= Math::RiceMath::Cosmo::FFI::binding( $c_name . $suffix, $args, $single );
+            $call //= Math::RiceMath::Cosmo::FFI::binding( $c_name . $suffix, $args, $single, $plain );
             return $call->(@_);
         };
         push @EXPORT_OK, $public;
