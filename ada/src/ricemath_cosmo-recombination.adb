@@ -9,8 +9,7 @@ is
          return
            Invalid_Input_Error
              ("baryon_h2", "must be finite and in [0.0025, 0.25]");
-      elsif not Is_Finite (Wm) or else Wm < 0.025 or else Wm > Matter_Max
-      then
+      elsif not Is_Finite (Wm) or else Wm < 0.025 or else Wm > Matter_Max then
          return
            Invalid_Input_Error
              ("matter_h2",

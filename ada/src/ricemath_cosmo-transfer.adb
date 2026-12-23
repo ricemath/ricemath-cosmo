@@ -7,8 +7,7 @@ is
    E_Const : constant Real := Real (Long_Float'(Ada.Numerics.e));
 
    function Check_All
-     (K, Omega_M, Omega_B, H, T_Cmb : Real; Allow_Zero : Boolean)
-      return Error
+     (K, Omega_M, Omega_B, H, T_Cmb : Real; Allow_Zero : Boolean) return Error
    is
       Items : constant array (1 .. 5) of Error :=
         [M.Check ("k", K),
@@ -50,12 +49,12 @@ is
       F       : constant Real := 1.0 / (1.0 + Powf (Ks / 5.4, 4.0));
    begin
       return
-        F * T0_Tilde (Q, 1.0, Beta_C)
+        F
+        * T0_Tilde (Q, 1.0, Beta_C)
         + (1.0 - F) * T0_Tilde (Q, Alpha_C, Beta_C);
    end Cdm;
 
-   function Transfer_Eh98
-     (K, Omega_M, Omega_B, H, T_Cmb : Real) return Result
+   function Transfer_Eh98 (K, Omega_M, Omega_B, H, T_Cmb : Real) return Result
    is
       E       : constant Error :=
         Check_All (K, Omega_M, Omega_B, H, T_Cmb, False);
@@ -132,7 +131,8 @@ is
       J0 := (if X < 1.0e-8 then 1.0 else Sin (X) / X);
       Silk := Exp (-Powf (Kk / K_Silk, 1.4));
       Tb :=
-        (T0_Tilde (Q, 1.0, 1.0) / (1.0 + Powf (Ks / 5.2, 2.0))
+        (T0_Tilde (Q, 1.0, 1.0)
+         / (1.0 + Powf (Ks / 5.2, 2.0))
          + Alpha_B / (1.0 + Powf (Beta_B / Ks, 3.0)) * Silk)
         * J0;
       return M.Value (Fb * Tb + Fc * Tc);

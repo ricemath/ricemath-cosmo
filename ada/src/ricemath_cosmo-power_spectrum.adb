@@ -20,8 +20,7 @@ is
    Pi     : constant Long_Float := Ada.Numerics.Pi;
 
    function Power_Spectrum_Eh98
-     (C : Cosmology; K, Z, N_S, Amplitude, Omega_B, T_Cmb : Real)
-      return Result
+     (C : Cosmology; K, Z, N_S, Amplitude, Omega_B, T_Cmb : Real) return Result
    is
       Ez   : constant Error := Check ("z", Z);
       Ea   : constant Error := Check ("amplitude", Amplitude);
@@ -83,13 +82,17 @@ is
             W :=
               1.0
               - Y
-                * (1.0 / 10.0
+                * (1.0
+                   / 10.0
                    - Y
-                     * (1.0 / 280.0
+                     * (1.0
+                        / 280.0
                         - Y
-                          * (1.0 / 15120.0
+                          * (1.0
+                             / 15120.0
                              - Y
-                               * (1.0 / 1330560.0
+                               * (1.0
+                                  / 1330560.0
                                   - Y * (1.0 / 172972800.0)))));
          else
             W := 3.0 * (Sin (X) - X * Cos (X)) / (X * X * X);
