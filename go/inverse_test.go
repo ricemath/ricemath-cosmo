@@ -254,6 +254,14 @@ var goFunctions = [][2]any{
 // empties it. The test fails when a Rust function is missing in Go and not in this list, and also
 // when a name in this list has a Go function or is no longer in Rust.
 var pendingGo = map[string]bool{
+	"power_spectrum_eh98_u":                       true,
+	"power_spectrum_eh98_propagate":               true,
+	"sigma8_from_amplitude_u":                     true,
+	"sigma8_from_amplitude_propagate":             true,
+	"amplitude_from_sigma8_u":                     true,
+	"amplitude_from_sigma8_propagate":             true,
+	"sound_horizon_u":                             true,
+	"sound_horizon_propagate":                     true,
 	"transfer_eh98_propagate":                     true,
 	"transfer_eh98_u":                             true,
 	"transfer_eh98_nowiggle_propagate":            true,
