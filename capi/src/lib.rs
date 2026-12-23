@@ -10,7 +10,8 @@ use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 
 use ricemath_cosmo::{
-    Cosmology, DarkEnergy, Error, Float, Radiation, VERSION, angular_diameter_distance,
+    Cosmology, DarkEnergy, Error, Float, Radiation, VERSION,
+    uncertain::{Propagated, UncertainError}, angular_diameter_distance,
     comoving_distance, e_function, hubble_parameter, inv_e_function, luminosity_distance,
 };
 
@@ -451,6 +452,359 @@ export_plain!(rm_cosmo_transfer_eh98 | rm_cosmo_transfer_eh98_f32 => transfer_eh
 export_plain!(rm_cosmo_transfer_eh98_nowiggle | rm_cosmo_transfer_eh98_nowiggle_f32 => transfer_eh98::transfer_eh98_nowiggle(k, omega_m, omega_b, h, t_cmb));
 export_plain!(rm_cosmo_recombination_redshift_hs96 | rm_cosmo_recombination_redshift_hs96_f32 => recombination::recombination_redshift_hs96(baryon_h2, matter_h2));
 export_plain!(rm_cosmo_drag_redshift_eh98 | rm_cosmo_drag_redshift_eh98_f32 => recombination::drag_redshift_eh98(baryon_h2, matter_h2));
+
+/// Status: a standard deviation is negative, infinite or NaN (optional uncertainty header).
+pub const RM_COSMO_BAD_STD_DEV: i32 = 7;
+/// Status: the correlation matrix is not valid (optional uncertainty header).
+pub const RM_COSMO_BAD_CORRELATION: i32 = 8;
+/// Status: no output has a usable uncertainty (optional uncertainty header).
+pub const RM_COSMO_UNAVAILABLE: i32 = 9;
+
+/// The note kind `near_limit`.
+const NOTE_KIND_NEAR_LIMIT: i32 = 1;
+
+/// The real coordinates of a model, in the order of the parameter record.
+const MODEL_FIELDS: [&str; 7] = ["h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"];
+
+/// Turns a propagation error into a fault; `arguments` is the C argument list.
+fn uncertain_fault(e: &UncertainError, names: &[&str], arguments: &[&str]) -> Fault {
+    match e {
+        UncertainError::BadStdDev { .. } => Fault {
+            code: error_code(RM_COSMO_BAD_STD_DEV, "std_dev", arguments),
+            field: "std_dev",
+            reason: "std_dev is negative, infinite or NaN",
+        },
+        UncertainError::BadCorrelation { reason } => Fault {
+            code: error_code(RM_COSMO_BAD_CORRELATION, "corr", arguments),
+            field: "corr",
+            reason,
+        },
+        UncertainError::Unavailable(u) => Fault {
+            code: RM_COSMO_UNAVAILABLE,
+            field: "",
+            reason: u.reason,
+        },
+        UncertainError::Plain(plain) => {
+            let (field, reason) = match plain {
+                Error::InvalidInput { name, reason } => (*name, *reason),
+                Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+                _ => ("", ""),
+            };
+            // A named input is a member of the `value` array of this call.
+            let place = if names.contains(&field) { "value" } else { field };
+            Fault {
+                code: error_code(error_status(plain), place, arguments),
+                field,
+                reason,
+            }
+        }
+        _ => Fault {
+            code: RM_COSMO_UNKNOWN_ERROR,
+            field: "",
+            reason: "an error this version does not know",
+        },
+    }
+}
+
+/// Reads `N` values from a pointer that the caller checked to be non-null.
+///
+/// # Safety
+///
+/// `p` is valid for a read of `N` values.
+unsafe fn read_array<T: Float, const N: usize>(p: *const T) -> [T; N] {
+    // SAFETY: the caller gives a pointer valid for `N` reads.
+    let src = unsafe { core::slice::from_raw_parts(p, N) };
+    let mut a = [T::ZERO; N];
+    for (d, s) in a.iter_mut().zip(src) {
+        *d = *s;
+    }
+    a
+}
+
+/// The four result pointers of a propagation call.
+type Outs<T> = (*mut T, *mut T, *mut i32, *mut T);
+
+/// The shared body of each exported propagation function. All checks and the whole
+/// calculation come before the first write to a result buffer.
+///
+/// # Safety
+///
+/// Each pointer is null or valid: `params` for a read of one record, `value` and `std_dev` for
+/// `N` reads, `corr` for `N * N` reads, `out_value` and `out_std_dev` and `out_note` for one
+/// write and `out_grad` for `N` writes.
+unsafe fn propagate_call<T: Float, const N: usize>(
+    params: Option<*const RmCosmoParams<T>>,
+    value: *const T,
+    std_dev: *const T,
+    corr: *const T,
+    outs: Outs<T>,
+    names: &[&str],
+    f: impl FnOnce(
+        &Cosmology<T>,
+        [T; N],
+        [T; N],
+        Option<[[T; N]; N]>,
+    ) -> Result<Propagated<T, N>, UncertainError>,
+) -> Result<(), Fault> {
+    let (out_value, out_std_dev, out_note, out_grad) = outs;
+    let arguments: &[&str] = if params.is_some() {
+        &[
+            "params",
+            "value",
+            "std_dev",
+            "corr",
+            "out_value",
+            "out_std_dev",
+            "out_note",
+            "out_grad",
+        ]
+    } else {
+        &[
+            "value",
+            "std_dev",
+            "corr",
+            "out_value",
+            "out_std_dev",
+            "out_note",
+            "out_grad",
+        ]
+    };
+    let null = |name: &'static str| Fault {
+        code: error_code(RM_COSMO_NULL_POINTER, name, arguments),
+        field: name,
+        reason: "the pointer is null",
+    };
+    if params.is_some_and(|p| p.is_null()) {
+        return Err(null("params"));
+    }
+    if value.is_null() {
+        return Err(null("value"));
+    }
+    if std_dev.is_null() {
+        return Err(null("std_dev"));
+    }
+    if out_value.is_null() {
+        return Err(null("out_value"));
+    }
+    if out_std_dev.is_null() {
+        return Err(null("out_std_dev"));
+    }
+    if out_note.is_null() {
+        return Err(null("out_note"));
+    }
+    // SAFETY: both pointers are not null, and the caller gives `N` valid reads.
+    let v = unsafe { read_array::<T, N>(value) };
+    // SAFETY: as above for `std_dev`.
+    let s = unsafe { read_array::<T, N>(std_dev) };
+    let matrix = if corr.is_null() {
+        None
+    } else {
+        // SAFETY: `corr` is not null and the caller gives `N * N` valid reads.
+        let flat = unsafe { core::slice::from_raw_parts(corr, N * N) };
+        let mut m = [[T::ZERO; N]; N];
+        for (row, src) in m.iter_mut().zip(flat.chunks(N)) {
+            for (d, x) in row.iter_mut().zip(src) {
+                *d = *x;
+            }
+        }
+        Some(m)
+    };
+    let template = match params {
+        Some(p) => {
+            // SAFETY: `p` is not null, and the caller gives a pointer valid for a read.
+            let mut record = unsafe { p.read() };
+            let mut it = v.iter().copied();
+            for field in [
+                &mut record.h0,
+                &mut record.om0,
+                &mut record.ode0,
+                &mut record.t_cmb0,
+                &mut record.n_eff,
+                &mut record.w0,
+                &mut record.wa,
+            ] {
+                *field = it.next().unwrap_or(T::NAN);
+            }
+            build(&record)
+        }
+        None => Cosmology::flat(
+            T::from_f64(70.0),
+            T::from_f64(0.3),
+            DarkEnergy::Lambda,
+            Radiation::NONE,
+        ),
+    };
+    let template =
+        template.map_err(|e| uncertain_fault(&UncertainError::Plain(e), names, arguments))?;
+    let outcome = match catch_unwind(AssertUnwindSafe(|| f(&template, v, s, matrix))) {
+        Ok(Ok(p)) => p,
+        Ok(Err(e)) => return Err(uncertain_fault(&e, names, arguments)),
+        Err(_) => {
+            return Err(Fault {
+                code: RM_COSMO_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+            });
+        }
+    };
+    let note = outcome.output.warning.map_or(0, |w| {
+        NOTE_KIND_NEAR_LIMIT
+            + names
+                .iter()
+                .position(|n| *n == w.input)
+                .and_then(|p| i32::try_from(p + 1).ok())
+                .unwrap_or(0)
+                * 256
+    });
+    // SAFETY: `out_value` is not null, and the caller gives a pointer valid for a write.
+    unsafe { out_value.write(outcome.output.value) };
+    // SAFETY: `out_std_dev` is not null, and the caller gives a pointer valid for a write.
+    unsafe { out_std_dev.write(outcome.output.std_dev) };
+    // SAFETY: `out_note` is not null, and the caller gives a pointer valid for a write.
+    unsafe { out_note.write(note) };
+    if !out_grad.is_null() {
+        // SAFETY: `out_grad` is not null and the caller gives `N` valid writes.
+        let dst = unsafe { core::slice::from_raw_parts_mut(out_grad, N) };
+        for (d, g) in dst.iter_mut().zip(outcome.gradient) {
+            *d = g;
+        }
+    }
+    Ok(())
+}
+
+/// Makes the `f64` and the `_f32` propagation export of one model function. `value` holds
+/// the seven real fields of the model (the real fields of `params` are not read), then the
+/// remaining plain arguments in plain order.
+macro_rules! export_propagate {
+    ($name:ident | $name32:ident => $module:ident::$core:ident, $n:literal, [$($arg:literal),*]) => {
+        export_propagate!(@one $name, f64, $module::$core, $n, [$($arg),*]);
+        export_propagate!(@one $name32, f32, $module::$core, $n, [$($arg),*]);
+    };
+    (@one $name:ident, $t:ty, $module:ident::$core:ident, $n:literal, [$($arg:literal),*]) => {
+        #[doc = concat!("Propagates uncertainty through `", stringify!($core), "`.")]
+        ///
+        /// # Safety
+        ///
+        /// Each pointer is null or valid as the header says; `detail` is null, or aligned and
+        /// valid for a write of one struct, and does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            params: *const RmCosmoParams<$t>,
+            value: *const $t,
+            std_dev: *const $t,
+            corr: *const $t,
+            out_value: *mut $t,
+            out_std_dev: *mut $t,
+            out_note: *mut i32,
+            out_grad: *mut $t,
+            detail: *mut RmCosmoErrorDetail,
+        ) -> i32 {
+            let mut names = [""; $n];
+            for (d, s) in names.iter_mut().zip(MODEL_FIELDS.iter().copied().chain([$($arg),*])) {
+                *d = s;
+            }
+            // SAFETY: the caller's contract for each pointer is that of `propagate_call`.
+            let result = unsafe {
+                propagate_call::<$t, $n>(
+                    Some(params),
+                    value,
+                    std_dev,
+                    corr,
+                    (out_value, out_std_dev, out_note, out_grad),
+                    &names,
+                    |c, v, s, r| ricemath_cosmo::$module::$core(c, v, s, r),
+                )
+            };
+            // SAFETY: the caller supplies the detail pointer required by `finish`.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+/// Makes the `f64` and the `_f32` propagation export of one function without a model.
+macro_rules! export_propagate_plain {
+    ($name:ident | $name32:ident => $module:ident::$core:ident, $n:literal, [$($arg:literal),*]) => {
+        export_propagate_plain!(@one $name, f64, $module::$core, $n, [$($arg),*]);
+        export_propagate_plain!(@one $name32, f32, $module::$core, $n, [$($arg),*]);
+    };
+    (@one $name:ident, $t:ty, $module:ident::$core:ident, $n:literal, [$($arg:literal),*]) => {
+        #[doc = concat!("Propagates uncertainty through `", stringify!($core), "`.")]
+        ///
+        /// # Safety
+        ///
+        /// Each pointer is null or valid as the header says; `detail` is null, or aligned and
+        /// valid for a write of one struct, and does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            value: *const $t,
+            std_dev: *const $t,
+            corr: *const $t,
+            out_value: *mut $t,
+            out_std_dev: *mut $t,
+            out_note: *mut i32,
+            out_grad: *mut $t,
+            detail: *mut RmCosmoErrorDetail,
+        ) -> i32 {
+            // SAFETY: the caller's contract for each pointer is that of `propagate_call`.
+            let result = unsafe {
+                propagate_call::<$t, $n>(
+                    None,
+                    value,
+                    std_dev,
+                    corr,
+                    (out_value, out_std_dev, out_note, out_grad),
+                    &[$($arg),*],
+                    |_, v, s, r| ricemath_cosmo::$module::$core(v, s, r),
+                )
+            };
+            // SAFETY: the caller supplies the detail pointer required by `finish`.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+
+export_propagate!(rm_cosmo_omega_matter_propagate | rm_cosmo_omega_matter_propagate_f32 => density::omega_matter_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_omega_dark_energy_propagate | rm_cosmo_omega_dark_energy_propagate_f32 => density::omega_dark_energy_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_omega_photon_propagate | rm_cosmo_omega_photon_propagate_f32 => density::omega_photon_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_omega_neutrino_propagate | rm_cosmo_omega_neutrino_propagate_f32 => density::omega_neutrino_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_omega_curvature_propagate | rm_cosmo_omega_curvature_propagate_f32 => density::omega_curvature_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_critical_density_propagate | rm_cosmo_critical_density_propagate_f32 => density::critical_density_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_dark_energy_density_scale_propagate | rm_cosmo_dark_energy_density_scale_propagate_f32 => density::dark_energy_density_scale_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_dark_energy_w_propagate | rm_cosmo_dark_energy_w_propagate_f32 => density::dark_energy_w_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_growth_factor_propagate | rm_cosmo_growth_factor_propagate_f32 => density::growth_factor_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_growth_rate_propagate | rm_cosmo_growth_rate_propagate_f32 => density::growth_rate_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_comoving_distance_propagate | rm_cosmo_comoving_distance_propagate_f32 => distance::comoving_distance_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_luminosity_distance_propagate | rm_cosmo_luminosity_distance_propagate_f32 => distance::luminosity_distance_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_angular_diameter_distance_propagate | rm_cosmo_angular_diameter_distance_propagate_f32 => distance::angular_diameter_distance_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_e_function_propagate | rm_cosmo_e_function_propagate_f32 => hubble::e_function_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_inv_e_function_propagate | rm_cosmo_inv_e_function_propagate_f32 => hubble::inv_e_function_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_hubble_parameter_propagate | rm_cosmo_hubble_parameter_propagate_f32 => hubble::hubble_parameter_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_distance_modulus_propagate | rm_cosmo_distance_modulus_propagate_f32 => scale::distance_modulus_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_proper_kpc_per_arcmin_propagate | rm_cosmo_proper_kpc_per_arcmin_propagate_f32 => scale::proper_kpc_per_arcmin_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_comoving_kpc_per_arcmin_propagate | rm_cosmo_comoving_kpc_per_arcmin_propagate_f32 => scale::comoving_kpc_per_arcmin_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_lookback_time_propagate | rm_cosmo_lookback_time_propagate_f32 => time::lookback_time_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_age_propagate | rm_cosmo_age_propagate_f32 => time::age_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_transverse_comoving_distance_propagate | rm_cosmo_transverse_comoving_distance_propagate_f32 => transverse::transverse_comoving_distance_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_particle_horizon_propagate | rm_cosmo_particle_horizon_propagate_f32 => transverse::particle_horizon_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_comoving_volume_propagate | rm_cosmo_comoving_volume_propagate_f32 => volume::comoving_volume_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_differential_comoving_volume_propagate | rm_cosmo_differential_comoving_volume_propagate_f32 => volume::differential_comoving_volume_propagate, 8, ["z"]);
+export_propagate!(rm_cosmo_redshift_at_comoving_distance_propagate | rm_cosmo_redshift_at_comoving_distance_propagate_f32 => inverse::redshift_at_comoving_distance_propagate, 8, ["value"]);
+export_propagate!(rm_cosmo_redshift_at_luminosity_distance_propagate | rm_cosmo_redshift_at_luminosity_distance_propagate_f32 => inverse::redshift_at_luminosity_distance_propagate, 8, ["value"]);
+export_propagate!(rm_cosmo_redshift_at_distance_modulus_propagate | rm_cosmo_redshift_at_distance_modulus_propagate_f32 => inverse::redshift_at_distance_modulus_propagate, 8, ["value"]);
+export_propagate!(rm_cosmo_redshift_at_lookback_time_propagate | rm_cosmo_redshift_at_lookback_time_propagate_f32 => inverse_time::redshift_at_lookback_time_propagate, 8, ["value"]);
+export_propagate!(rm_cosmo_redshift_at_age_propagate | rm_cosmo_redshift_at_age_propagate_f32 => inverse_time::redshift_at_age_propagate, 8, ["value"]);
+export_propagate!(rm_cosmo_comoving_distance_between_propagate | rm_cosmo_comoving_distance_between_propagate_f32 => transverse::comoving_distance_between_propagate, 9, ["z1", "z2"]);
+export_propagate!(rm_cosmo_angular_diameter_distance_between_propagate | rm_cosmo_angular_diameter_distance_between_propagate_f32 => transverse::angular_diameter_distance_between_propagate, 9, ["z1", "z2"]);
+export_propagate!(rm_cosmo_comoving_volume_between_propagate | rm_cosmo_comoving_volume_between_propagate_f32 => volume::comoving_volume_between_propagate, 9, ["z1", "z2"]);
+export_propagate!(rm_cosmo_sound_horizon_propagate | rm_cosmo_sound_horizon_propagate_f32 => transverse::sound_horizon_propagate, 9, ["ob0", "z"]);
+export_propagate!(rm_cosmo_power_spectrum_eh98_propagate | rm_cosmo_power_spectrum_eh98_propagate_f32 => power_spectrum::power_spectrum_eh98_propagate, 13, ["k", "z", "n_s", "amplitude", "omega_b", "t_cmb"]);
+export_propagate!(rm_cosmo_sigma8_from_amplitude_propagate | rm_cosmo_sigma8_from_amplitude_propagate_f32 => power_spectrum::sigma8_from_amplitude_propagate, 11, ["n_s", "amplitude", "omega_b", "t_cmb"]);
+export_propagate!(rm_cosmo_amplitude_from_sigma8_propagate | rm_cosmo_amplitude_from_sigma8_propagate_f32 => power_spectrum::amplitude_from_sigma8_propagate, 11, ["n_s", "sigma8", "omega_b", "t_cmb"]);
+export_propagate_plain!(rm_cosmo_transfer_eh98_propagate | rm_cosmo_transfer_eh98_propagate_f32 => transfer_eh98::transfer_eh98_propagate, 5, ["k", "omega_m", "omega_b", "h", "t_cmb"]);
+export_propagate_plain!(rm_cosmo_transfer_eh98_nowiggle_propagate | rm_cosmo_transfer_eh98_nowiggle_propagate_f32 => transfer_eh98::transfer_eh98_nowiggle_propagate, 5, ["k", "omega_m", "omega_b", "h", "t_cmb"]);
+export_propagate_plain!(rm_cosmo_recombination_redshift_hs96_propagate | rm_cosmo_recombination_redshift_hs96_propagate_f32 => recombination::recombination_redshift_hs96_propagate, 2, ["baryon_h2", "matter_h2"]);
+export_propagate_plain!(rm_cosmo_drag_redshift_eh98_propagate | rm_cosmo_drag_redshift_eh98_propagate_f32 => recombination::drag_redshift_eh98_propagate, 2, ["baryon_h2", "matter_h2"]);
 
 /// The kind carried by a return code.
 #[must_use]
