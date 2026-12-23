@@ -5,6 +5,7 @@ generic
 package Ricemath_Cosmo.Recombination with
     SPARK_Mode => Off --  Floating point fits.
 is
+   use M;
    use M.Types;
    --  Last-scattering redshift, Hu and Sugiyama (1996) equation E-1.
    --  Baryon_H2 = Omega_b h^2 in [0.0025, 0.25]; Matter_H2 = Omega_m h^2 in

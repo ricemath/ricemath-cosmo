@@ -5,6 +5,7 @@ generic
 package Ricemath_Cosmo.Transfer with
     SPARK_Mode => Off --  Floating point fits.
 is
+   use M;
    use M.Types;
    --  Eisenstein and Hu (1998) transfer function with baryon wiggles.
    --  K in h/Mpc, H = H0/100, T_Cmb in K; the result is dimensionless.
