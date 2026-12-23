@@ -4,11 +4,8 @@ use ricemath_cosmo::uncertain::{Measured as M, MeasuredCosmology, Propagated, Un
 use ricemath_cosmo::{Cosmology, DarkEnergy, Error, Radiation};
 
 type Plain5 = fn(f64, f64, f64, f64, f64) -> Result<f64, Error>;
-type Prop5 = fn(
-    [f64; 5],
-    [f64; 5],
-    Option<[[f64; 5]; 5]>,
-) -> Result<Propagated<f64, 5>, UncertainError>;
+type Prop5 =
+    fn([f64; 5], [f64; 5], Option<[[f64; 5]; 5]>) -> Result<Propagated<f64, 5>, UncertainError>;
 
 fn close(a: f64, b: f64, tol: f64) -> bool {
     (a - b).abs() <= tol * (1.0 + a.abs().max(b.abs()))
@@ -56,7 +53,8 @@ fn transfer_u_value_bits_warning_and_bad_std_dev() {
         M::exact(2.725),
     )
     .unwrap();
-    let plain = ricemath_cosmo::transfer_eh98::transfer_eh98(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
+    let plain =
+        ricemath_cosmo::transfer_eh98::transfer_eh98(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
     assert_eq!(u.value.to_bits(), plain.to_bits());
     assert!(u.std_dev > 0.0);
     assert_eq!(u.warning.unwrap().input, "omega_b");

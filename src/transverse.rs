@@ -680,7 +680,12 @@ pub fn transverse_comoving_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
-    crate::uncertain::measured(c, z, crate::uncertain::Function::Transverse, transverse_comoving_distance)
+    crate::uncertain::measured(
+        c,
+        z,
+        crate::uncertain::Function::Transverse,
+        transverse_comoving_distance,
+    )
 }
 /// Propagates arrays through [`transverse_comoving_distance`] and returns the full gradient.
 /// # Usage

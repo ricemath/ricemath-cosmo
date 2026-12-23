@@ -254,8 +254,20 @@ pub fn transfer_eh98_u<T: Float>(
     t_cmb: crate::uncertain::Measured<T>,
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
     crate::uncertain::transfer_propagate(
-        [k.value(), omega_m.value(), omega_b.value(), h.value(), t_cmb.value()],
-        [k.std_dev(), omega_m.std_dev(), omega_b.std_dev(), h.std_dev(), t_cmb.std_dev()],
+        [
+            k.value(),
+            omega_m.value(),
+            omega_b.value(),
+            h.value(),
+            t_cmb.value(),
+        ],
+        [
+            k.std_dev(),
+            omega_m.std_dev(),
+            omega_b.std_dev(),
+            h.std_dev(),
+            t_cmb.std_dev(),
+        ],
         None,
         true,
         false,
@@ -310,8 +322,20 @@ pub fn transfer_eh98_nowiggle_u<T: Float>(
     t_cmb: crate::uncertain::Measured<T>,
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
     crate::uncertain::transfer_propagate(
-        [k.value(), omega_m.value(), omega_b.value(), h.value(), t_cmb.value()],
-        [k.std_dev(), omega_m.std_dev(), omega_b.std_dev(), h.std_dev(), t_cmb.std_dev()],
+        [
+            k.value(),
+            omega_m.value(),
+            omega_b.value(),
+            h.value(),
+            t_cmb.value(),
+        ],
+        [
+            k.std_dev(),
+            omega_m.std_dev(),
+            omega_b.std_dev(),
+            h.std_dev(),
+            t_cmb.std_dev(),
+        ],
         None,
         false,
         false,

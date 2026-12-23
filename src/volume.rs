@@ -509,7 +509,12 @@ pub fn differential_comoving_volume_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
-    crate::uncertain::measured(c, z, crate::uncertain::Function::DifferentialVolume, differential_comoving_volume)
+    crate::uncertain::measured(
+        c,
+        z,
+        crate::uncertain::Function::DifferentialVolume,
+        differential_comoving_volume,
+    )
 }
 /// Propagates arrays through [`differential_comoving_volume`] and returns the full gradient.
 /// # Usage

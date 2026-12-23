@@ -1262,7 +1262,8 @@ fn propagate_dual<T: Float, const N: usize>(
         }));
     }
     let rounded = T::from_f64(sd);
-    let gradient: [T; N] = core::array::from_fn(|i| T::from_f64(y.g.get(i).copied().unwrap_or(0.0)));
+    let gradient: [T; N] =
+        core::array::from_fn(|i| T::from_f64(y.g.get(i).copied().unwrap_or(0.0)));
     if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
         return Err(unavailable(
             "output uncertainty or gradient overflows the result type",
@@ -1299,8 +1300,8 @@ fn transfer_dual(inp: [Dual; 5], wiggle: bool) -> (Dual, f64) {
     let kk = k * h;
     if !wiggle {
         let s = c(44.5) * (c(9.83) / wm).ln() / (one + c(10.0) * wb.pow(0.75)).sqrt();
-        let alpha_g = one - c(0.328) * (c(431.0) * wm).ln() * fb
-            + c(0.38) * (c(22.3) * wm).ln() * fb * fb;
+        let alpha_g =
+            one - c(0.328) * (c(431.0) * wm).ln() * fb + c(0.38) * (c(22.3) * wm).ln() * fb * fb;
         let ks = kk * s;
         let gamma = om * h * (alpha_g + (one - alpha_g) / (one + (c(0.43) * ks).pow(4.0)));
         let q = k * th2 / gamma;
@@ -1314,8 +1315,8 @@ fn transfer_dual(inp: [Dual; 5], wiggle: bool) -> (Dual, f64) {
     let k_eq = c(7.46e-2) * wm / th2;
     let b1 = c(0.313) * wm.pow(-0.419) * (one + c(0.607) * wm.pow(0.674));
     let b2 = c(0.238) * wm.pow(0.223);
-    let z_d = c(1291.0) * wm.pow(0.251) / (one + c(0.659) * wm.pow(0.828))
-        * (one + b1 * wb.powd(b2));
+    let z_d =
+        c(1291.0) * wm.pow(0.251) / (one + c(0.659) * wm.pow(0.828)) * (one + b1 * wb.powd(b2));
     let r = |z: Dual| c(31.5) * wb / th4 * c(1000.0) / z;
     let (r_d, r_eq) = (r(z_d), r(z_eq));
     let s = c(2.0) / (c(3.0) * k_eq)
@@ -1349,8 +1350,16 @@ fn transfer_dual(inp: [Dual; 5], wiggle: bool) -> (Dual, f64) {
     let pre = t0(q, one, one) / (one + (ks / c(5.2)).pow(2.0))
         + alpha_b / (one + (beta_b / ks).pow(3.0)) * silk;
     // The plain code switches sin(x)/x to 1 at x = 1e-8: a corner whose step is added.
-    let j0 = if x.v < 1e-8 { one - x * x / c(6.0) } else { x.sin() / x };
-    let seam = if x.v < 2e-8 { 1.7e-17 * (fb * pre).v.abs() } else { 0.0 };
+    let j0 = if x.v < 1e-8 {
+        one - x * x / c(6.0)
+    } else {
+        x.sin() / x
+    };
+    let seam = if x.v < 2e-8 {
+        1.7e-17 * (fb * pre).v.abs()
+    } else {
+        0.0
+    };
     (fb * (pre * j0) + fc * t_c, seam)
 }
 pub(crate) fn transfer_propagate<T: Float>(
