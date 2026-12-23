@@ -796,16 +796,16 @@ static int32_t rmx_transfer_eh98(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
     if (single != 0) {
-        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         float r = 0;
-        int32_t s = rm_cosmo_transfer_eh98_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+        int32_t s = rm_cosmo_transfer_eh98_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
         out[0] = (double)r;
         return s;
     }
     {
-        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         double r = 0;
-        int32_t s = rm_cosmo_transfer_eh98(&q, a[0], a[1], a[2], a[3], a[4], &r, d);
+        int32_t s = rm_cosmo_transfer_eh98(a[0], a[1], a[2], a[3], a[4], &r, d);
         out[0] = r;
         return s;
     }
@@ -815,16 +815,16 @@ static int32_t rmx_transfer_eh98_nowiggle(int single, const double *p, const dou
     double *out, rm_cosmo_error_detail *d)
 {
     if (single != 0) {
-        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         float r = 0;
-        int32_t s = rm_cosmo_transfer_eh98_nowiggle_f32(&q, (float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
+        int32_t s = rm_cosmo_transfer_eh98_nowiggle_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &r, d);
         out[0] = (double)r;
         return s;
     }
     {
-        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         double r = 0;
-        int32_t s = rm_cosmo_transfer_eh98_nowiggle(&q, a[0], a[1], a[2], a[3], a[4], &r, d);
+        int32_t s = rm_cosmo_transfer_eh98_nowiggle(a[0], a[1], a[2], a[3], a[4], &r, d);
         out[0] = r;
         return s;
     }
@@ -834,16 +834,16 @@ static int32_t rmx_recombination_redshift_hs96(int single, const double *p, cons
     double *out, rm_cosmo_error_detail *d)
 {
     if (single != 0) {
-        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         float r = 0;
-        int32_t s = rm_cosmo_recombination_redshift_hs96_f32(&q, (float)a[0], (float)a[1], &r, d);
+        int32_t s = rm_cosmo_recombination_redshift_hs96_f32((float)a[0], (float)a[1], &r, d);
         out[0] = (double)r;
         return s;
     }
     {
-        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         double r = 0;
-        int32_t s = rm_cosmo_recombination_redshift_hs96(&q, a[0], a[1], &r, d);
+        int32_t s = rm_cosmo_recombination_redshift_hs96(a[0], a[1], &r, d);
         out[0] = r;
         return s;
     }
@@ -853,16 +853,16 @@ static int32_t rmx_drag_redshift_eh98(int single, const double *p, const double 
     double *out, rm_cosmo_error_detail *d)
 {
     if (single != 0) {
-        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         float r = 0;
-        int32_t s = rm_cosmo_drag_redshift_eh98_f32(&q, (float)a[0], (float)a[1], &r, d);
+        int32_t s = rm_cosmo_drag_redshift_eh98_f32((float)a[0], (float)a[1], &r, d);
         out[0] = (double)r;
         return s;
     }
     {
-        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        (void)p;
         double r = 0;
-        int32_t s = rm_cosmo_drag_redshift_eh98(&q, a[0], a[1], &r, d);
+        int32_t s = rm_cosmo_drag_redshift_eh98(a[0], a[1], &r, d);
         out[0] = r;
         return s;
     }

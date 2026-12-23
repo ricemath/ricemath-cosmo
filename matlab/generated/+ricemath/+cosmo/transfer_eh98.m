@@ -7,6 +7,7 @@ function out = transfer_eh98(c, k, omega_m, omega_b, h, t_cmb)
     %      n_eff, w0, wa, kind (0 flat, 1 curved),
     %      dark_energy (0 lambda, 1 w, 2 w0wa);
     %      a missing field is 0.
+    %      This function takes no model: c is not used.
     %   k  real array, dimensionless; a scalar is broadcast.
     %   omega_m  real array, dimensionless; a scalar is broadcast.
     %   omega_b  real array, dimensionless; a scalar is broadcast.

@@ -33,6 +33,7 @@ ARG_UNIT = {
     "redshift_at_lookback_time": "Gyr",
     "redshift_at_age": "Gyr",
 }
+NO_MODEL: set[str] = set()  # exports that take no model; the wrapper keeps c, unused
 SIG = re.compile(r"^int32_t rm_cosmo_(\w+)\((.*)\);$", re.MULTILINE)
 
 
@@ -43,6 +44,8 @@ def functions(text: str) -> list[tuple[str, list[str]]]:
         if name.endswith("_f32") or name == "error_kind":
             continue
         parts = [a.split()[-1].lstrip("*") for a in args.split(",")]
+        if "params" not in parts and name != "model":
+            NO_MODEL.add(name)
         found.append((name, [p for p in parts if p not in ("params", "out", "detail")]))
     return found
 
@@ -59,7 +62,7 @@ def adapter(name: str, args: list[str]) -> tuple[str, int]:
         pf = "rm_cosmo_params_f32" if suffix else "rm_cosmo_params"
         init = ", ".join(f"{cast}p[{i}]" for i in range(7)) + ", (int32_t)p[7], (int32_t)p[8]"
         widen = "(double)" if suffix else ""
-        call_args = ["&q"] + [f"{cast}a[{i}]" for i in range(len(args))]
+        call_args = ([] if name in NO_MODEL else ["&q"]) + [f"{cast}a[{i}]" for i in range(len(args))]
         if model:
             vt = "rm_cosmo_model_values" + suffix
             body = [f"        {vt} r = {{0}};",
@@ -73,7 +76,10 @@ def adapter(name: str, args: list[str]) -> tuple[str, int]:
                     f"        int32_t s = rm_cosmo_{name}{suffix}({', '.join(call_args)}, d);",
                     f"        out[0] = {widen}r;"]
         lines.append("    " + ("if (single != 0) {" if suffix else "{"))
-        lines.append(f"        {pf} q = {{{init}}};")
+        if name in NO_MODEL:
+            lines.append("        (void)p;")
+        else:
+            lines.append(f"        {pf} q = {{{init}}};")
         lines += [*body, "        return s;", "    }"]
     lines += ["}", ""]
     return "\n".join(lines), nout
@@ -113,7 +119,8 @@ def wrapper(name: str, args: list[str]) -> str:
              "    %   c  scalar struct of model fields h0 (km/s/Mpc), om0, ode0, t_cmb0 (K),",
              "    %      n_eff, w0, wa, kind (0 flat, 1 curved),",
              "    %      dark_energy (0 lambda, 1 w, 2 w0wa);",
-             "    %      a missing field is 0."]
+             "    %      a missing field is 0."
+             + ("\n    %      This function takes no model: c is not used." if name in NO_MODEL else "")]
     for a in args:
         au = ARG_UNIT.get(name, "dimensionless") if a == "value" else "dimensionless"
         lines.append(f"    %   {a}  real array, {au}; a scalar is broadcast.")
