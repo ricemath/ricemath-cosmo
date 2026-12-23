@@ -33,7 +33,8 @@ ARG_UNIT = {
     "redshift_at_lookback_time": "Gyr",
     "redshift_at_age": "Gyr",
 }
-NO_MODEL: set[str] = set()  # exports that take no model; the wrapper keeps c, unused
+NO_MODEL: set[str] = set()  # exports with no model; wrapper keeps c, unused
+NOTE = "\n    %      This function takes no model: c is unused."
 SIG = re.compile(r"^int32_t rm_cosmo_(\w+)\((.*)\);$", re.MULTILINE)
 
 
@@ -62,7 +63,8 @@ def adapter(name: str, args: list[str]) -> tuple[str, int]:
         pf = "rm_cosmo_params_f32" if suffix else "rm_cosmo_params"
         init = ", ".join(f"{cast}p[{i}]" for i in range(7)) + ", (int32_t)p[7], (int32_t)p[8]"
         widen = "(double)" if suffix else ""
-        call_args = ([] if name in NO_MODEL else ["&q"]) + [f"{cast}a[{i}]" for i in range(len(args))]
+        call_args = [] if name in NO_MODEL else ["&q"]
+        call_args += [f"{cast}a[{i}]" for i in range(len(args))]
         if model:
             vt = "rm_cosmo_model_values" + suffix
             body = [f"        {vt} r = {{0}};",
@@ -120,7 +122,7 @@ def wrapper(name: str, args: list[str]) -> str:
              "    %      n_eff, w0, wa, kind (0 flat, 1 curved),",
              "    %      dark_energy (0 lambda, 1 w, 2 w0wa);",
              "    %      a missing field is 0."
-             + ("\n    %      This function takes no model: c is not used." if name in NO_MODEL else "")]
+             + (NOTE if name in NO_MODEL else "")]
     for a in args:
         au = ARG_UNIT.get(name, "dimensionless") if a == "value" else "dimensionless"
         lines.append(f"    %   {a}  real array, {au}; a scalar is broadcast.")

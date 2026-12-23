@@ -7,7 +7,7 @@ function out = drag_redshift_eh98(c, baryon_h2, matter_h2)
     %      n_eff, w0, wa, kind (0 flat, 1 curved),
     %      dark_energy (0 lambda, 1 w, 2 w0wa);
     %      a missing field is 0.
-    %      This function takes no model: c is not used.
+    %      This function takes no model: c is unused.
     %   baryon_h2  real array, dimensionless; a scalar is broadcast.
     %   matter_h2  real array, dimensionless; a scalar is broadcast.
     % Outputs:
