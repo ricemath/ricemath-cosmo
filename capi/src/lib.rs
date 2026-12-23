@@ -396,6 +396,62 @@ export!(rm_cosmo_particle_horizon | rm_cosmo_particle_horizon_f32 => transverse:
 export!(rm_cosmo_sound_horizon | rm_cosmo_sound_horizon_f32 => transverse::sound_horizon(ob0, z); "Result in Mpc.");
 export!(rm_cosmo_comoving_volume_between | rm_cosmo_comoving_volume_between_f32 => volume::comoving_volume_between(z1, z2); "Result in Mpc^3.");
 
+export!(rm_cosmo_power_spectrum_eh98 | rm_cosmo_power_spectrum_eh98_f32 => power_spectrum::power_spectrum_eh98(k, z, n_s, amplitude, omega_b, t_cmb); "Result in (Mpc/h)^3; k in h/Mpc.");
+export!(rm_cosmo_sigma8_from_amplitude | rm_cosmo_sigma8_from_amplitude_f32 => power_spectrum::sigma8_from_amplitude(n_s, amplitude, omega_b, t_cmb); "Dimensionless; amplitude in (Mpc/h)^(3+n_s).");
+export!(rm_cosmo_amplitude_from_sigma8 | rm_cosmo_amplitude_from_sigma8_f32 => power_spectrum::amplitude_from_sigma8(n_s, sigma8, omega_b, t_cmb); "Result in (Mpc/h)^(3+n_s).");
+
+/// Makes the `f64` and the `_f32` export of one function that takes no model.
+macro_rules! export_plain {
+    ($name:ident | $name32:ident => $module:ident::$core:ident($($arg:ident),*)) => {
+        export_plain!(@one $name, f64, $module::$core, ($($arg),*));
+        export_plain!(@one $name32, f32, $module::$core, ($($arg),*));
+    };
+    (@one $name:ident, $t:ty, $module:ident::$core:ident, ($($arg:ident),*)) => {
+        #[doc = concat!("`", stringify!($core), "`; dimensionless inputs and result.")]
+        ///
+        /// # Safety
+        ///
+        /// `out` is null or valid for a write. `detail` is null, or aligned and valid for a
+        /// write of one struct, and does not overlap another argument (not checked).
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $($arg: $t,)*
+            out: *mut $t,
+            detail: *mut RmCosmoErrorDetail,
+        ) -> i32 {
+            let arguments: &[&str] = &[$(stringify!($arg),)* "out"];
+            let result = if out.is_null() {
+                Err(Fault {
+                    code: error_code(RM_COSMO_NULL_POINTER, "out", arguments),
+                    field: "out",
+                    reason: "the pointer is null",
+                })
+            } else {
+                match catch_unwind(AssertUnwindSafe(|| ricemath_cosmo::$module::$core($($arg),*))) {
+                    Ok(Ok(v)) => {
+                        // SAFETY: `out` is not null, and the caller gives a pointer valid for a write.
+                        unsafe { out.write(v) };
+                        Ok(())
+                    }
+                    Ok(Err(e)) => Err(fault_of(&e, arguments)),
+                    Err(_) => Err(Fault {
+                        code: RM_COSMO_PANIC,
+                        field: "",
+                        reason: "the library had an internal error",
+                    }),
+                }
+            };
+            // SAFETY: the caller supplies the detail pointer required by `finish`.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+export_plain!(rm_cosmo_transfer_eh98 | rm_cosmo_transfer_eh98_f32 => transfer_eh98::transfer_eh98(k, omega_m, omega_b, h, t_cmb));
+export_plain!(rm_cosmo_transfer_eh98_nowiggle | rm_cosmo_transfer_eh98_nowiggle_f32 => transfer_eh98::transfer_eh98_nowiggle(k, omega_m, omega_b, h, t_cmb));
+export_plain!(rm_cosmo_recombination_redshift_hs96 | rm_cosmo_recombination_redshift_hs96_f32 => recombination::recombination_redshift_hs96(baryon_h2, matter_h2));
+export_plain!(rm_cosmo_drag_redshift_eh98 | rm_cosmo_drag_redshift_eh98_f32 => recombination::drag_redshift_eh98(baryon_h2, matter_h2));
+
 /// The kind carried by a return code.
 #[must_use]
 #[unsafe(no_mangle)]

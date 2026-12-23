@@ -228,6 +228,23 @@ int32_t rm_cosmo_sound_horizon_f32(const rm_cosmo_params_f32 *params, float ob0,
 int32_t rm_cosmo_comoving_volume_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_comoving_volume_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
 
+/* Structure: power in (Mpc/h)^3 with k in h/Mpc, amplitude in (Mpc/h)^(3+n_s), sigma8 and transfer
+   dimensionless, t_cmb in K. Recombination and drag redshift take physical densities Omega h^2. */
+int32_t rm_cosmo_power_spectrum_eh98(const rm_cosmo_params *params, double k, double z, double n_s, double amplitude, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_power_spectrum_eh98_f32(const rm_cosmo_params_f32 *params, float k, float z, float n_s, float amplitude, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude(const rm_cosmo_params *params, double n_s, double amplitude, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude_f32(const rm_cosmo_params_f32 *params, float n_s, float amplitude, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8(const rm_cosmo_params *params, double n_s, double sigma8, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8_f32(const rm_cosmo_params_f32 *params, float n_s, float sigma8, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98(double k, double omega_m, double omega_b, double h, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_f32(float k, float omega_m, float omega_b, float h, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle(double k, double omega_m, double omega_b, double h, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle_f32(float k, float omega_m, float omega_b, float h, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif

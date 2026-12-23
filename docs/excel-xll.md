@@ -75,6 +75,9 @@ baryon density fraction. All C names below use double precision. See the
 | `COSMO.COMOVING_VOLUME` | z (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume` |
 | `COSMO.COMOVING_VOLUME_BETWEEN` | z1, z2 (dimensionless) | Mpc^3 | `rm_cosmo_comoving_volume_between` |
 | `COSMO.DIFFERENTIAL_COMOVING_VOLUME` | z (dimensionless) | Mpc^3/redshift/steradian | `rm_cosmo_differential_comoving_volume` |
+| `COSMO.POWER_SPECTRUM_EH98` | k, z, n_s, amplitude, omega_b, t_cmb | (Mpc/h)^3 | `rm_cosmo_power_spectrum_eh98` |
+| `COSMO.SIGMA8_FROM_AMPLITUDE` | n_s, amplitude, omega_b, t_cmb | dimensionless | `rm_cosmo_sigma8_from_amplitude` |
+| `COSMO.AMPLITUDE_FROM_SIGMA8` | n_s, sigma8, omega_b, t_cmb | (Mpc/h)^(3+n_s) | `rm_cosmo_amplitude_from_sigma8` |
 
 Growth factor and rate require Lambda dark energy, no radiation and positive
 matter. Sound horizon requires a valid baryon fraction and nonzero photon
@@ -198,3 +201,13 @@ COSMO.AGE(c,0) = 13.4669839471 Gyr
 COSMO.HUBBLE_PARAMETER(c,1) = 123.247718032 km/s/Mpc
 COSMO.DISTANCE_MODULUS(c,0) = #NUM!
 ```
+
+### Structure functions
+
+`=COSMO.POWER_SPECTRUM_EH98(c,0.1,0,0.96,25000,0.05,2.725)` gives approximately 45.3764021343 for a flat model with H0 = 70 and Omega_m = 0.3. The result is in (Mpc/h)^3. Inputs after c are k in h/Mpc, redshift, spectral index, amplitude in (Mpc/h)^(3+n_s), baryon fraction and CMB temperature in K.
+
+`=COSMO.SIGMA8_FROM_AMPLITUDE(c,0.96,25000,0.05,2.725)` gives approximately 0.0730170605086. The result is dimensionless at redshift zero in spheres of radius 8 Mpc/h. Inputs after c are spectral index, amplitude, baryon fraction and temperature.
+
+`=COSMO.AMPLITUDE_FROM_SIGMA8(c,0.96,0.8,0.05,2.725)` gives approximately 3001036.60007. The result is in (Mpc/h)^(3+n_s). Inputs after c are spectral index, dimensionless sigma8, baryon fraction and temperature. The harness checks these example rows against the independent reference file.
+
+The sigma8 conversions integrate over [1e-5, 30] h/Mpc, with no infinite-band accuracy guarantee. Invalid arguments give `#NUM!`; integration failures give `#VALUE!`. All XLL numeric arguments use double precision.

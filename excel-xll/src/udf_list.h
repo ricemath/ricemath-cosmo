@@ -4,6 +4,10 @@
 #define ARGS_C XLOPER12 *c
 #define ARGS_CZ XLOPER12 *c, double z
 #define ARGS_CZZ XLOPER12 *c, double z, double z2
+#define ARGS_C4 XLOPER12 *c, double a, double b, double d, double e
+#define ARGS_C6 XLOPER12 *c, double a, double b, double d, double e, double f, double g
+#define PASS_C4 c, a, b, d, e
+#define PASS_C6 c, a, b, d, e, f, g
 #define PASS_C c
 #define PASS_CZ c, z
 #define PASS_CZZ c, z, z2
@@ -47,3 +51,6 @@ UDF(sound_horizon, SOUND_HORIZON, CZZ, "Sound horizon with baryon fraction ob0 a
 UDF(comoving_volume, COMOVING_VOLUME, CZ, "Comoving volume (Mpc^3).")
 UDF(comoving_volume_between, COMOVING_VOLUME_BETWEEN, CZZ, "Comoving volume between redshifts (Mpc^3).")
 UDF(differential_comoving_volume, DIFFERENTIAL_COMOVING_VOLUME, CZ, "Differential comoving volume (Mpc^3/redshift/steradian).")
+UDF(power_spectrum_eh98, POWER_SPECTRUM_EH98, C6, "Linear matter power spectrum ((Mpc/h)^3).")
+UDF(sigma8_from_amplitude, SIGMA8_FROM_AMPLITUDE, C4, "Rms mass variance in 8 Mpc/h spheres at z=0 (dimensionless).")
+UDF(amplitude_from_sigma8, AMPLITUDE_FROM_SIGMA8, C4, "Power spectrum amplitude ((Mpc/h)^(3+n_s)).")

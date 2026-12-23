@@ -99,6 +99,26 @@ final class NativeLibrary {
         return pointer.reinterpret(4096).getString(0);
     }
 
+    static Number plain(String name, boolean single, Number... values) {
+        var scalar = single ? JAVA_FLOAT : JAVA_DOUBLE;
+        var layouts = new MemoryLayout[values.length + 2];
+        for (int i = 0; i < values.length; i++) layouts[i] = scalar;
+        layouts[values.length] = ADDRESS;
+        layouts[values.length + 1] = ADDRESS;
+        MethodHandle method = handle(name, FunctionDescriptor.of(JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment output = arena.allocate(scalar.byteSize(), single ? 4 : 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            var arguments = new Object[layouts.length];
+            System.arraycopy(values, 0, arguments, 0, values.length);
+            arguments[values.length] = output;
+            arguments[values.length + 1] = detail;
+            int code = (int) invoke(method, arguments);
+            if (code != 0) throw new CosmoException(code, detail);
+            return single ? output.get(JAVA_FLOAT, 0) : output.get(JAVA_DOUBLE, 0);
+        }
+    }
+
     static Number number(String name, Object params, boolean single, boolean model, Number... values) {
         return (Number) compute(name, params, single, model, values);
     }

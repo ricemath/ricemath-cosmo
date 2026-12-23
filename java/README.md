@@ -695,6 +695,76 @@ Inputs: `params, ob0, z; ob0 is the present baryon density fraction`. Redshifts 
 
 C functions: `rm_cosmo_sound_horizon`, `rm_cosmo_sound_horizon_f32`.
 
+### powerSpectrumEh98
+
+Linear matter power spectrum P(k, z) with the Eisenstein-Hu 1998 baryonic transfer function.
+
+Inputs: `params, k, z, nS, amplitude, omegaB, tCmb`. `k` is wave number in h/Mpc; `z` is dimensionless redshift; `nS` is spectral index; `amplitude` is amplitude in (Mpc/h)^(3+n_s); `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: (Mpc/h)^3. Invalid input throws `CosmoException`.
+
+Example: `Cosmo.powerSpectrumEh98(Params.flat(70, 0.3), 0.1, 0.0, 0.96, 25000.0, 0.05, 2.725)` gives `45.37640213427021`.
+
+C functions: `rm_cosmo_power_spectrum_eh98`, `rm_cosmo_power_spectrum_eh98_f32`.
+
+### sigma8FromAmplitude
+
+The rms mass variance sigma8 in 8 Mpc/h spheres at z = 0 for a given amplitude.
+
+Inputs: `params, nS, amplitude, omegaB, tCmb`. `nS` is spectral index; `amplitude` is amplitude in (Mpc/h)^(3+n_s); `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
+
+Example: `Cosmo.sigma8FromAmplitude(Params.flat(70, 0.3), 0.96, 25000.0, 0.05, 2.725)` gives `0.07301706050857619`.
+
+C functions: `rm_cosmo_sigma8_from_amplitude`, `rm_cosmo_sigma8_from_amplitude_f32`.
+
+### amplitudeFromSigma8
+
+The power spectrum amplitude that gives a chosen sigma8.
+
+Inputs: `params, nS, sigma8, omegaB, tCmb`. `nS` is spectral index; `sigma8` is dimensionless sigma8 at z = 0; `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: (Mpc/h)^(3+n_s). Invalid input throws `CosmoException`.
+
+Example: `Cosmo.amplitudeFromSigma8(Params.flat(70, 0.3), 0.96, 0.8, 0.05, 2.725)` gives `3001036.600067574`.
+
+C functions: `rm_cosmo_amplitude_from_sigma8`, `rm_cosmo_amplitude_from_sigma8_f32`.
+
+### transferEh98
+
+Eisenstein-Hu 1998 transfer function with baryon wiggles.
+
+Inputs: `k, omegaM, omegaB, h, tCmb`. `k` is wave number in h/Mpc; `omegaM` is matter density fraction; `omegaB` is baryon density fraction; `h` is dimensionless Hubble parameter; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
+
+Example: `Cosmo.transferEh98(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.12866043773814398`.
+
+C functions: `rm_cosmo_transfer_eh98`, `rm_cosmo_transfer_eh98_f32`.
+
+### transferEh98Nowiggle
+
+Eisenstein-Hu 1998 smooth transfer function without wiggles.
+
+Inputs: `k, omegaM, omegaB, h, tCmb`. `k` is wave number in h/Mpc; `omegaM` is matter density fraction; `omegaB` is baryon density fraction; `h` is dimensionless Hubble parameter; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
+
+Example: `Cosmo.transferEh98Nowiggle(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.13125706330829962`.
+
+C functions: `rm_cosmo_transfer_eh98_nowiggle`, `rm_cosmo_transfer_eh98_nowiggle_f32`.
+
+### recombinationRedshiftHs96
+
+Redshift of recombination from the Hu and Sugiyama 1996 fit.
+
+Inputs: `baryonH2, matterH2`. `baryonH2` is physical baryon density Omega_b h^2; `matterH2` is physical matter density Omega_m h^2. Result: dimensionless. Invalid input throws `CosmoException`.
+
+Example: `Cosmo.recombinationRedshiftHs96(0.0224, 0.14)` gives `1091.6045793375197`.
+
+C functions: `rm_cosmo_recombination_redshift_hs96`, `rm_cosmo_recombination_redshift_hs96_f32`.
+
+### dragRedshiftEh98
+
+Redshift of the drag epoch from the Eisenstein and Hu 1998 fit.
+
+Inputs: `baryonH2, matterH2`. `baryonH2` is physical baryon density Omega_b h^2; `matterH2` is physical matter density Omega_m h^2. Result: dimensionless. Invalid input throws `CosmoException`.
+
+Example: `Cosmo.dragRedshiftEh98(0.0224, 0.14)` gives `1020.523158586833`.
+
+C functions: `rm_cosmo_drag_redshift_eh98`, `rm_cosmo_drag_redshift_eh98_f32`.
+
 ### comovingVolumeBetween
 
 Whole-sky comoving volume between two redshifts.

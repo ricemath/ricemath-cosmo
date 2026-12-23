@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Excel XLL: expose linear matter power and sigma8/amplitude conversions, with reference replay and argument help.
+
+- MATLAB/Octave: document the seven structure and recombination bindings and replay their independent reference tables and invalid inputs.
+
 - Rust: add EH98 baryonic and smooth transfer functions, linear matter power and sigma8/amplitude conversions through public modules.
 
 - Rust: add `recombination_redshift_hs96` and `drag_redshift_eh98`, with checked physical-density ranges and independent reference tests.

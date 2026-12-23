@@ -29,11 +29,20 @@ public final class CoverageTest {
             int arity = declarations.group(2).equals("void") ? 0
                 : (int) declarations.group(2).chars().filter(ch -> ch == ',').count() + 1;
             boolean computing = declarations.group(2).contains("params");
-            int parameters = computing ? arity - 2 : arity;
+            boolean plain = !computing && declarations.group(2).contains("*out");
+            int parameters = computing || plain ? arity - 2 : arity;
             boolean found = false;
             for (Method method : Cosmo.class.getMethods()) {
                 if (!method.getName().equals(name) || method.getParameterCount() != parameters) continue;
                 if (computing && method.getParameterTypes()[0] != (single ? ParamsF32.class : Params.class)) continue;
+                if (plain) {
+                    Class<?> scalar = single ? float.class : double.class;
+                    if (method.getParameterTypes()[0] != scalar) continue;
+                    for (Class<?> type : method.getParameterTypes()) {
+                        if (type != scalar) throw new AssertionError("Wrong scalar precision: " + c);
+                    }
+                    if (method.getReturnType() != scalar) throw new AssertionError("Wrong return type: " + c);
+                }
                 if (computing) {
                     Class<?> scalar = single ? float.class : double.class;
                     for (int i = 1; i < parameters; i++) {

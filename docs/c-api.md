@@ -1895,6 +1895,345 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It takes the difference of the two comoving volumes.
 
+### power_spectrum_eh98 (`rm_cosmo_power_spectrum_eh98`)
+
+**In plain words:** Gives the power of matter fluctuations at a wave number and redshift. It uses the transfer function of Eisenstein and Hu (1998) and the growth of the model.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_power_spectrum_eh98(const rm_cosmo_params *params, double k, double z, double n_s, double amplitude, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_power_spectrum_eh98_f32(const rm_cosmo_params_f32 *params, float k, float z, float n_s, float amplitude, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | ``const rm_cosmo_params *`` | none | the model of the universe. Not null | h0 above 0; om0 above 0; no radiation (t_cmb0 and n_eff 0) |
+| `k` | ``double`` | h/Mpc | the wave number | finite, above 0 |
+| `z` | ``double`` | no unit | the redshift | finite, at least 0 |
+| `n_s` | ``double`` | no unit | the slope of the primordial spectrum | finite |
+| `amplitude` | ``double`` | (Mpc/h)^(3+n_s) | the amplitude of the spectrum | finite, above 0 |
+| `omega_b` | ``double`` | no unit | the density of baryons | above 0, below om0 |
+| `t_cmb` | ``double`` | K | the temperature of the CMB | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The power in (Mpc/h)^3. It goes to `*out` as a `double`. The `_f32` call takes `float` values and `rm_cosmo_params_f32` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or outside its limits, or the model is not valid. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_power_spectrum_eh98(&g, 0.1, 0.0, 0.96, 25000.0, 0.05, 2.725, &x, NULL));
+check(rm_cosmo_power_spectrum_eh98_f32(&gf, 0.1F, 0.0F, 0.96F, 25000.0F, 0.05F, 2.725F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+45.3764021342702
+45.3764
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It multiplies the amplitude, k to the power n_s, the squared transfer function and the squared growth factor.
+
+### sigma8_from_amplitude (`rm_cosmo_sigma8_from_amplitude`)
+
+**In plain words:** Gives sigma8, the size of the fluctuations in spheres of 8 Mpc/h, for a given amplitude of the spectrum.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_sigma8_from_amplitude(const rm_cosmo_params *params, double n_s, double amplitude, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude_f32(const rm_cosmo_params_f32 *params, float n_s, float amplitude, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | ``const rm_cosmo_params *`` | none | the model of the universe. Not null | h0 above 0; om0 above 0; no radiation (t_cmb0 and n_eff 0) |
+| `n_s` | ``double`` | no unit | the slope of the primordial spectrum | finite |
+| `amplitude` | ``double`` | (Mpc/h)^(3+n_s) | the amplitude of the spectrum | finite, above 0 |
+| `omega_b` | ``double`` | no unit | the density of baryons | above 0, below om0 |
+| `t_cmb` | ``double`` | K | the temperature of the CMB | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** Sigma8, with no unit. It goes to `*out` as a `double`. The `_f32` call takes `float` values and `rm_cosmo_params_f32` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or outside its limits, or the model is not valid. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_sigma8_from_amplitude(&g, 0.96, 25000.0, 0.05, 2.725, &x, NULL));
+check(rm_cosmo_sigma8_from_amplitude_f32(&gf, 0.96F, 25000.0F, 0.05F, 2.725F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.0730170605085762
+0.0730171
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h.
+
+### amplitude_from_sigma8 (`rm_cosmo_amplitude_from_sigma8`)
+
+**In plain words:** Gives the amplitude of the spectrum for a given sigma8. It is the inverse of `sigma8_from_amplitude`.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_amplitude_from_sigma8(const rm_cosmo_params *params, double n_s, double sigma8, double omega_b, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8_f32(const rm_cosmo_params_f32 *params, float n_s, float sigma8, float omega_b, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `params` | ``const rm_cosmo_params *`` | none | the model of the universe. Not null | h0 above 0; om0 above 0; no radiation (t_cmb0 and n_eff 0) |
+| `n_s` | ``double`` | no unit | the slope of the primordial spectrum | finite |
+| `sigma8` | ``double`` | no unit | the wanted sigma8 | finite, above 0 |
+| `omega_b` | ``double`` | no unit | the density of baryons | above 0, below om0 |
+| `t_cmb` | ``double`` | K | the temperature of the CMB | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The amplitude in (Mpc/h)^(3+n_s). It goes to `*out` as a `double`. The `_f32` call takes `float` values and `rm_cosmo_params_f32` and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or outside its limits, or the model is not valid. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_amplitude_from_sigma8(&g, 0.96, 0.8, 0.05, 2.725, &x, NULL));
+check(rm_cosmo_amplitude_from_sigma8_f32(&gf, 0.96F, 0.8F, 0.05F, 2.725F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+3001036.60006757
+3.00104e+06
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** The spectrum is linear in the amplitude, so it scales the amplitude by the square of the ratio of the wanted sigma8 to the sigma8 of amplitude 1.
+
+### transfer_eh98 (`rm_cosmo_transfer_eh98`)
+
+**In plain words:** Gives the transfer function of matter, with the baryon wiggles, of Eisenstein and Hu (1998).
+
+**Call:**
+
+```c
+int32_t rm_cosmo_transfer_eh98(double k, double omega_m, double omega_b, double h, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_f32(float k, float omega_m, float omega_b, float h, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | ``double`` | h/Mpc | the wave number | finite, above 0 |
+| `omega_m` | ``double`` | no unit | the matter density | above 0 |
+| `omega_b` | ``double`` | no unit | the density of baryons | above 0, below omega_m |
+| `h` | ``double`` | no unit | the Hubble parameter over 100 km/s/Mpc | above 0 |
+| `t_cmb` | ``double`` | K | the temperature of the CMB | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The transfer function, with no unit. It is 1 at very small k. It goes to `*out` as a `double`. The `_f32` call takes `float` values and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or outside its limits. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_transfer_eh98(0.1, 0.3, 0.05, 0.7, 2.725, &x, NULL));
+check(rm_cosmo_transfer_eh98_f32(0.1F, 0.3F, 0.05F, 0.7F, 2.725F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.128660437738144
+0.12866
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the fitting formulas of the paper for cold dark matter and baryons.
+
+### transfer_eh98_nowiggle (`rm_cosmo_transfer_eh98_nowiggle`)
+
+**In plain words:** Gives the smooth transfer function of Eisenstein and Hu (1998), without the baryon wiggles.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_transfer_eh98_nowiggle(double k, double omega_m, double omega_b, double h, double t_cmb, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle_f32(float k, float omega_m, float omega_b, float h, float t_cmb, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `k` | ``double`` | h/Mpc | the wave number | finite, above 0 |
+| `omega_m` | ``double`` | no unit | the matter density | above 0 |
+| `omega_b` | ``double`` | no unit | the density of baryons | above 0, below omega_m |
+| `h` | ``double`` | no unit | the Hubble parameter over 100 km/s/Mpc | above 0 |
+| `t_cmb` | ``double`` | K | the temperature of the CMB | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The transfer function, with no unit. It is 1 at very small k. It goes to `*out` as a `double`. The `_f32` call takes `float` values and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or outside its limits. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_transfer_eh98_nowiggle(0.1, 0.3, 0.05, 0.7, 2.725, &x, NULL));
+check(rm_cosmo_transfer_eh98_nowiggle_f32(0.1F, 0.3F, 0.05F, 0.7F, 2.725F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+0.1312570633083
+0.131257
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the no-wiggle fitting formula of the paper.
+
+### recombination_redshift_hs96 (`rm_cosmo_recombination_redshift_hs96`)
+
+**In plain words:** Gives the redshift of recombination, when the hydrogen becomes neutral. It uses the fit of Hu and Sugiyama (1996).
+
+**Call:**
+
+```c
+int32_t rm_cosmo_recombination_redshift_hs96(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `baryon_h2` | ``double`` | no unit | the physical baryon density, Omega_b h^2 | above 0 |
+| `matter_h2` | ``double`` | no unit | the physical matter density, Omega_m h^2 | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, with no unit. It goes to `*out` as a `double`. The `_f32` call takes `float` values and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or is not above 0. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_recombination_redshift_hs96(0.0224, 0.143, &x, NULL));
+check(rm_cosmo_recombination_redshift_hs96_f32(0.0224F, 0.143F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1091.86359170862
+1091.86
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the fitting formula of the paper.
+
+### drag_redshift_eh98 (`rm_cosmo_drag_redshift_eh98`)
+
+**In plain words:** Gives the redshift of the drag epoch, when the baryons stop to feel the photons. It uses the fit of Eisenstein and Hu (1998).
+
+**Call:**
+
+```c
+int32_t rm_cosmo_drag_redshift_eh98(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `baryon_h2` | ``double`` | no unit | the physical baryon density, Omega_b h^2 | above 0 |
+| `matter_h2` | ``double`` | no unit | the physical matter density, Omega_m h^2 | above 0 |
+| `out` | ``double *`` | see Result | where the result goes. Not null | valid and writable |
+| `detail` | ``rm_cosmo_error_detail *`` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The redshift, with no unit. It goes to `*out` as a `double`. The `_f32` call takes `float` values and writes a `float`. `*out` changes only when the status is 0.
+
+**Errors:**
+
+- status `RM_COSMO_INVALID_INPUT`: an input is not finite or is not above 0. Give valid values.
+- status `RM_COSMO_NO_VALUE`: the result has no value or does not fit in the number type. Choose other values.
+
+**Example:**
+
+```c
+double x = 0.0;
+float y = 0.0F;
+check(rm_cosmo_drag_redshift_eh98(0.0224, 0.143, &x, NULL));
+check(rm_cosmo_drag_redshift_eh98_f32(0.0224F, 0.143F, &y, NULL));
+printf("%.15g\n%.6g\n", x, (double)y);
+```
+
+```text
+1020.78208811562
+1020.78
+```
+
+The first line is the `f64` result. The second line is the `f32` result.
+
+**Method:** It evaluates the fitting formula of the paper.
+
 ## The model: `rm_cosmo_params`
 
 `rm_cosmo_params_f32` has the same fields with `float` in place of `double`.

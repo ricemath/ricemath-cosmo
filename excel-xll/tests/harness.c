@@ -17,6 +17,7 @@
 #define TYPES_CZZ L"QQBB$"
 #include "replay.h"
 #include "docs.h"
+#include "structure.h"
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures;
 static int frees;
@@ -51,7 +52,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
     } else if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) {
         if (reject_coerce != 0) { return 1; }
         *out = *args[0]; out->xltype |= xlbitXLFree;
-    } else if (fn == xlfRegister && count >= 11 && count <= 13) {
+    } else if (fn == xlfRegister && count >= 11 && count <= 17) {
         if (reject_register != 0) { return 1; }
         record_registration(args);
         *out = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
@@ -80,6 +81,8 @@ static void check_udf(HMODULE dll, size_t i)
     switch (rows[i].shape) {
     case C: status = rows[i].core.C(&params, &expected, NULL); break;
     case CZ: status = rows[i].core.CZ(&params, 1, &expected, NULL); break;
+    case C4: status = rows[i].core.C4(&params, 1, 1, 0.05, 2.725, &expected, NULL); break;
+    case C6: status = rows[i].core.C6(&params, 1, 1, 0.96, 25000, 0.05, 2.725, &expected, NULL); break;
     case CZZ: status = rows[i].core.CZZ(&params, 0.05, 1, &expected, NULL); break;
     }
     check(status == 0);
@@ -141,6 +144,7 @@ int main(int argc, char **argv)
             check(seen[i] == 1); check_udf(dll, i);
         }
         check(check_docs(dll) == 0);
+        check(check_structure(dll) == 0);
         check(check_coverage(argv[3]) == 0);
         check(replay(dll, argv[2]) == 0);
         reject_register = 1; check(open() == 0);

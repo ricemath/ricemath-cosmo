@@ -1,0 +1,20 @@
+function out = amplitude_from_sigma8(c, n_s, sigma8, omega_b, t_cmb)
+    % AMPLITUDE_FROM_SIGMA8  The C library function rm_cosmo_amplitude_from_sigma8 (amplitude from sigma8).
+    %   out = ricemath.cosmo.amplitude_from_sigma8(c, n_s, sigma8, omega_b, t_cmb)
+    %
+    % Inputs:
+    %   c  scalar struct of model fields h0 (km/s/Mpc), om0, ode0, t_cmb0 (K),
+    %      n_eff, w0, wa, kind (0 flat, 1 curved),
+    %      dark_energy (0 lambda, 1 w, 2 w0wa);
+    %      a missing field is 0.
+    %   n_s  real array, dimensionless; a scalar is broadcast.
+    %   sigma8  real array, dimensionless; a scalar is broadcast.
+    %   omega_b  real array, dimensionless; a scalar is broadcast.
+    %   t_cmb  real array, dimensionless; a scalar is broadcast.
+    % Outputs:
+    %   out  array of the input shape, unit: dimensionless.
+    %   A single input gives single (the _f32 export).
+    % Errors: ricemath:cosmo:<kind name> with the error detail text.
+    % Copyright (c) 2026 Kevin J. Rice
+    out = ricemath_cosmo_call('amplitude_from_sigma8', c, n_s, sigma8, omega_b, t_cmb);
+end
