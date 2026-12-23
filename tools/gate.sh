@@ -370,6 +370,46 @@ dotnet format csharp/tests/RiceMath.Cosmo.Tests.csproj --verify-no-changes --no-
 step "C#: header coverage, replay, errors, four threads, loader and page"
 RICEMATH_COSMO_LIB="$PWD/target/release/libricemath_cosmo_capi.so" timeout 60 dotnet target/csharp/bin/RiceMath.Cosmo.Tests/Release/net10.0/RiceMath.Cosmo.Tests.dll
 
+step "C#: pack the NuGet package for this platform, check its metadata, replay from the local package folder"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) cs_rid=linux-x64; cs_lib=libricemath_cosmo_capi.so ;;
+  Linux-aarch64) cs_rid=linux-arm64; cs_lib=libricemath_cosmo_capi.so ;;
+  Darwin-x86_64) cs_rid=osx-x64; cs_lib=libricemath_cosmo_capi.dylib ;;
+  Darwin-arm64) cs_rid=osx-arm64; cs_lib=libricemath_cosmo_capi.dylib ;;
+  *) fail "no C# runtime id for $(uname -s)-$(uname -m)" ;;
+esac
+cs_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+[ -n "$cs_version" ] || fail "Cargo.toml has no version"
+rm -rf target/csharp/native target/csharp/nupkg target/csharp/packages
+mkdir -p "target/csharp/native/$cs_rid" target/csharp/nupkg
+cp "target/release/$cs_lib" "target/csharp/native/$cs_rid/"
+dotnet restore csharp/src/RiceMath.Cosmo.csproj --configfile csharp/nuget.config
+dotnet pack csharp/src/RiceMath.Cosmo.csproj --no-restore -c Release -nodeReuse:false -p:Version="$cs_version" -o target/csharp/nupkg
+python3 -I - "$cs_version" "$cs_rid" "$cs_lib" <<'PY'
+import re, sys, zipfile
+version, rid, lib = sys.argv[1:4]
+z = zipfile.ZipFile("target/csharp/nupkg/RiceMath.Cosmo.%s.nupkg" % version)
+names = z.namelist()
+nuspec = z.read("RiceMath.Cosmo.nuspec").decode()
+def tag(name):
+    m = re.search(r"<%s[^>]*>([^<]*)</%s>" % (name, name), nuspec)
+    assert m, "nuspec lacks " + name
+    return m.group(1)
+assert tag("id") == "RiceMath.Cosmo"
+assert tag("version") == version, "package version %s is not Cargo.toml version %s" % (tag("version"), version)
+assert tag("license") == "MIT OR Apache-2.0"
+assert tag("readme") == "README.md" and "README.md" in names
+assert tag("projectUrl").rstrip("/") == "https://ricemath.com"
+assert re.search(r'<repository [^>]*url="https://[^"]+"', nuspec), "nuspec lacks the repository url"
+assert "<dependencies" not in nuspec or re.search(r"<dependencies>\s*<group [^>]*/>\s*</dependencies>|<dependencies\s*/>", nuspec), "package must have no dependency"
+assert "runtimes/%s/native/%s" % (rid, lib) in names, "package lacks the C library for " + rid
+assert any(n.startswith("lib/net10.0/RiceMath.Cosmo.") and n.endswith(".xml") for n in names), "package lacks the XML documentation"
+PY
+test "$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' csharp/src/RiceMath.Cosmo.csproj)" = "$cs_version" || fail "csharp/src/RiceMath.Cosmo.csproj version is not the Cargo.toml version"
+dotnet restore csharp/package-tests/RiceMath.Cosmo.PackageTests.csproj --source "$PWD/target/csharp/nupkg" --packages "$PWD/target/csharp/packages" -p:CosmoPackageVersion="$cs_version"
+dotnet build csharp/package-tests/RiceMath.Cosmo.PackageTests.csproj --no-restore -c Release -nodeReuse:false -p:CosmoPackageVersion="$cs_version"
+env -u RICEMATH_COSMO_LIB LD_LIBRARY_PATH= timeout 60 dotnet target/csharp/bin/RiceMath.Cosmo.PackageTests/Release/net10.0/RiceMath.Cosmo.PackageTests.dll
+
 step "COBOL: build and fixture replay (cobol/)"
 cobc --version | head -n 1 | grep -Eq ' ([3-9]|[1-9][0-9]+)\.' || fail "cobc is older than GnuCOBOL 3"
 cargo build --offline --locked $J --release -p ricemath-cosmo-capi
