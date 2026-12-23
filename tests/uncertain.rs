@@ -225,7 +225,8 @@ fn every_uncertain_value_preserves_plain_bits_in_both_precisions() {
     use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, uncertain::MeasuredCosmology};
     macro_rules! check {
         ($module:ident, $plain:ident, $uncertain:ident, $t:ty) => {{
-            let c = Cosmology::flat(70.0 as $t, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+            let c: Cosmology<$t> =
+                Cosmology::flat(70.0, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
             let measured = MeasuredCosmology::exact(c);
             for z in [0.0, 1e-8, 1.0, 100.0] {
                 let want = ricemath_cosmo::$module::$plain(&c, z).unwrap();

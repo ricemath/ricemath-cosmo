@@ -111,11 +111,15 @@ def main() -> None:
         (False, "constant", ["72", ".4", ".8", "2.8", "3", "-1.1", "0", "2"]),
     ]
     lines = [
-        "# Generator tools/oracle/uncertain_reference.py v1; "
-        f"{datetime.now(UTC).date()}; Python {platform.python_version()}",
+        (
+            "# Generator tools/oracle/uncertain_reference.py v1; "
+            f"{datetime.now(UTC).date()}; Python {platform.python_version()}"
+        ),
         f"# mpmath {mp.__version__}; 50 digits; no numpy or scipy used",
-        "# flat kind function values[8] std_dev[8] gradient[8] output_std_dev; "
-        "relative tolerance 1e-9",
+        (
+            "# flat kind function values[8] std_dev[8] gradient[8] output_std_dev; "
+            "relative tolerance 1e-9"
+        ),
     ]
     for flat, kind, texts in cases:
         x = list(map(mp.mpf, texts))
