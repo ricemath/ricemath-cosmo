@@ -123,6 +123,18 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 | `redshift_at_lookback_time_propagate` | in scope | value > 0 and below the age of the model; checked uncertainties | none found in src/ (smooth formula or integral) |
 | `redshift_at_age_u` | in scope | 0 < value <= age today; checked uncertainties | none found in src/ (smooth formula or integral) |
 | `redshift_at_age_propagate` | in scope | 0 < value <= age today; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `transfer_eh98_u` | in scope | k > 0; 0 < omega_b <= omega_m; h, t_cmb > 0; checked uncertainties | sinc at x = 1e-8 (series to sin x / x) |
+| `transfer_eh98_propagate` | in scope | k > 0; 0 < omega_b <= omega_m; h, t_cmb > 0; checked uncertainties | sinc at x = 1e-8 (series to sin x / x) |
+| `transfer_eh98_nowiggle_u` | in scope | k >= 0; 0 < omega_b <= omega_m; h, t_cmb > 0; checked uncertainties | sinc at x = 1e-8 is not used |
+| `transfer_eh98_nowiggle_propagate` | in scope | k >= 0; 0 < omega_b <= omega_m; h, t_cmb > 0; checked uncertainties | sinc at x = 1e-8 is not used |
+| `transverse_comoving_distance_u` | in scope | z >= 0, finite; closed model below the antipode; checked uncertainties | curvature sign at ok0 = 0 (sinh, linear, sin) |
+| `transverse_comoving_distance_propagate` | in scope | z >= 0, finite; closed model below the antipode; checked uncertainties | curvature sign at ok0 = 0 (sinh, linear, sin) |
+| `particle_horizon_u` | in scope | z >= 0, finite; integral finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `particle_horizon_propagate` | in scope | z >= 0, finite; integral finite; checked uncertainties | none found in src/ (smooth formula or integral) |
+| `comoving_volume_u` | in scope | z >= 0, finite; closed model below the antipode; checked uncertainties | volume_factor |v| = 4 (series to closed form); curvature sign at ok0 = 0 |
+| `comoving_volume_propagate` | in scope | z >= 0, finite; closed model below the antipode; checked uncertainties | volume_factor |v| = 4 (series to closed form); curvature sign at ok0 = 0 |
+| `differential_comoving_volume_u` | in scope | z >= 0, finite; checked uncertainties | curvature sign at ok0 = 0 |
+| `differential_comoving_volume_propagate` | in scope | z >= 0, finite; checked uncertainties | curvature sign at ok0 = 0 |
 
 ## Seams, calculated with mpmath at 50 digits
 
