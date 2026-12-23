@@ -788,7 +788,8 @@ pub(crate) fn propagate<T: Float>(
     full: bool,
 ) -> Result<Propagated<T, 8>, UncertainError> {
     let std64 = std_dev.map(Float::to_f64);
-    for (&s, &input) in std64.iter().zip(NAMES.iter()) {
+    let names = kind.names();
+    for (&s, &input) in std64.iter().zip(names.iter()) {
         if s < 0.0 || !s.is_finite() {
             return Err(UncertainError::BadStdDev { input });
         }
@@ -808,7 +809,13 @@ pub(crate) fn propagate<T: Float>(
             gradient: [T::ZERO; 8],
         });
     }
-    let v = values.map(Float::to_f64);
+    let v_in = values.map(Float::to_f64);
+    let mut v = v_in;
+    if kind.is_inverse() {
+        if let Some(x) = v.get_mut(7) {
+            *x = value.to_f64();
+        }
+    }
     // Reconstruct the model in f64 from the constructor coordinates; the plain
     // value above deliberately retains the caller's rounding and exact bits.
     let (h, m, de, t, n, w, wa) = (
@@ -831,7 +838,14 @@ pub(crate) fn propagate<T: Float>(
         Cosmology::new(h, m, de, dark, Radiation::new(t, n))?
     };
     let (mut y, m) = evaluate(&c64, v, kind)?;
-    for ((g, &s), &name) in y.g.iter_mut().zip(std64.iter()).zip(NAMES.iter()) {
+    if kind.is_inverse() {
+        // Implicit derivative of F(z, p) = value: dz/dp = -F_p / F_z, dz/dvalue = 1 / F_z.
+        let fz = y.g.get(7).copied().unwrap_or(f64::NAN);
+        for (i, g) in y.g.iter_mut().enumerate() {
+            *g = if i == 7 { 1.0 / fz } else { -*g / fz };
+        }
+    }
+    for ((g, &s), &name) in y.g.iter_mut().zip(std64.iter()).zip(names.iter()) {
         if !g.is_finite() {
             if full || s > 0.0 {
                 return Err(unavailable(name));
@@ -845,7 +859,17 @@ pub(crate) fn propagate<T: Float>(
         return Err(unavailable("t_cmb0: growth requires no radiation"));
     }
     let sd = deviation(y.g, std64, &l)?;
-    let warning = warnings(v, std64, &l, &m, kind, c.is_flat())?;
+    let mut warning = warnings(v_in, std64, &l, &m, kind, c.is_flat())?;
+    if matches!(kind, Function::InvAge) {
+        let now = crate::time::age(&c, T::ZERO)?.to_f64();
+        let s7 = std64.get(7).copied().unwrap_or(0.0);
+        if s7 > 0.0 && v_in.get(7).copied().unwrap_or(0.0) + 2.0 * s7 > now {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "value",
+            });
+        }
+    }
     let rounded_sd = T::from_f64(sd);
     let gradient = y.g.map(T::from_f64);
     if !rounded_sd.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
@@ -893,8 +917,10 @@ fn warnings(
     flat: bool,
 ) -> Result<Option<Warning>, UncertainError> {
     let mut warning = None;
-    for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(NAMES.iter()).enumerate() {
-        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && s > 0.0 && x - 2.0 * s < 0.0 {
+    let names = kind.names();
+    let value_free = matches!(kind, Function::InvDistanceModulus);
+    for (i, ((&x, &s), &name)) in v.iter().zip(std64.iter()).zip(names.iter()).enumerate() {
+        if matches!(i, 0 | 1 | 2 | 3 | 4 | 7) && !(i == 7 && value_free) && s > 0.0 && x - 2.0 * s < 0.0 {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
                 input: name,
@@ -908,7 +934,7 @@ fn warnings(
             input: "om0",
         });
     }
-    if matches!(kind, Function::Luminosity | Function::Angular) {
+    if kind.uses_curvature() {
         let s = deviation(m.k.g, std64, l)?;
         if s > 0.0 && m.k.v.abs() <= 2.0 * s {
             warning = Some(Warning {
@@ -918,4 +944,133 @@ fn warnings(
         }
     }
     Ok(warning)
+}
+
+const PAIR_NAMES: [&str; 2] = ["baryon_h2", "matter_h2"];
+/// Recombination and drag redshift with their derivatives in the two densities.
+fn pair_dual(v: [f64; 2], drag: bool) -> Dual {
+    let var = |i: usize| {
+        let mut g = [0.0; 8];
+        if let Some(x) = g.get_mut(i) {
+            *x = 1.0;
+        }
+        Dual {
+            v: v.get(i).copied().unwrap_or(0.0),
+            g,
+        }
+    };
+    let (b, m) = (var(0), var(1));
+    let (one, c) = (Dual::constant(1.0), Dual::constant);
+    let powd = |x: Dual, e: Dual| (x.ln() * e).exp();
+    if drag {
+        let b1 = c(0.313) * m.pow(-0.419) * (one + c(0.607) * m.pow(0.674));
+        let b2 = c(0.238) * m.pow(0.223);
+        c(1291.0) * m.pow(0.251) / (one + c(0.659) * m.pow(0.828)) * (one + b1 * powd(b, b2))
+    } else {
+        let g1 = c(0.0783) * b.pow(-0.238) / (one + c(39.5) * b.pow(0.763));
+        let g2 = c(0.560) / (one + c(21.1) * b.pow(1.81));
+        c(1048.0) * (one + c(0.00124) * b.pow(-0.738)) * (one + g1 * powd(m, g2))
+    }
+}
+pub(crate) fn propagate_pair<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    drag: bool,
+    plain: fn(T, T) -> Result<T, Error>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let std2 = std_dev.map(Float::to_f64);
+    for (&s, &input) in std2.iter().zip(PAIR_NAMES.iter()) {
+        if s < 0.0 || !s.is_finite() {
+            return Err(UncertainError::BadStdDev { input });
+        }
+    }
+    let mut r = [[0.0; 8]; 8];
+    for (i, row) in r.iter_mut().enumerate() {
+        if let Some(x) = row.get_mut(i) {
+            *x = 1.0;
+        }
+    }
+    if let Some(rows) = correlation {
+        for (i, row) in rows.iter().enumerate() {
+            for (j, &x) in row.iter().enumerate() {
+                if let Some(out) = r.get_mut(i).and_then(|q| q.get_mut(j)) {
+                    *out = x.to_f64();
+                }
+            }
+        }
+    }
+    let l = cholesky(Some(&r))?;
+    let value = plain(values[0], values[1])?;
+    if !full && std2.iter().all(|&s| s == 0.0) {
+        return Ok(Propagated {
+            output: Uncertain {
+                value,
+                std_dev: T::ZERO,
+                warning: None,
+            },
+            gradient: [T::ZERO; 2],
+        });
+    }
+    let v = values.map(Float::to_f64);
+    let mut g = pair_dual(v, drag).g;
+    let mut s8 = [0.0; 8];
+    for (o, &s) in s8.iter_mut().zip(std2.iter()) {
+        *o = s;
+    }
+    for (i, x) in g.iter_mut().enumerate().take(2) {
+        if !x.is_finite() {
+            if full || s8.get(i).copied().unwrap_or(0.0) > 0.0 {
+                return Err(unavailable(PAIR_NAMES.get(i).copied().unwrap_or("")));
+            }
+            *x = 0.0;
+        }
+    }
+    let sd = deviation(g, s8, &l)?;
+    let upper = if drag { 0.25 } else { 0.64 };
+    let mut warning = None;
+    let limits = [(0.0025, 0.25), (0.025, upper)];
+    for (i, &(lo, hi)) in limits.iter().enumerate() {
+        let (x, s) = (
+            v.get(i).copied().unwrap_or(0.0),
+            std2.get(i).copied().unwrap_or(0.0),
+        );
+        if s > 0.0 && (x - 2.0 * s < lo || x + 2.0 * s > hi) {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: PAIR_NAMES.get(i).copied().unwrap_or(""),
+            });
+            break;
+        }
+    }
+    // Ordering limit: baryons may not exceed total matter.
+    let mut order = [0.0; 8];
+    order[0] = -1.0;
+    order[1] = 1.0;
+    if warning.is_none()
+        && v.get(1).copied().unwrap_or(0.0) - v.first().copied().unwrap_or(0.0)
+            - 2.0 * deviation(order, s8, &l)?
+            < 0.0
+    {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "baryon_h2",
+        });
+    }
+    let rounded = T::from_f64(sd);
+    let gradient = [T::from_f64(g[0]), T::from_f64(g[1])];
+    if !rounded.is_finite() || gradient.iter().any(|x| !x.is_finite()) {
+        return Err(unavailable(
+            "output uncertainty or gradient overflows the result type",
+        ));
+    }
+    Ok(Propagated {
+        output: Uncertain {
+            value,
+            std_dev: rounded,
+            warning,
+        },
+        gradient,
+    })
 }
