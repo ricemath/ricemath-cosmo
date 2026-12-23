@@ -7,8 +7,8 @@ come from mpmath at 50 digits. Route O only: no code of the crate is called.
 
 import re
 from collections.abc import Callable
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
