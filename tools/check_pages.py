@@ -19,7 +19,7 @@ _L = [
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", U + "fortran/README.md"),
     ("MATLAB and Octave", U + "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"),
+    ("C# and .NET", U + "csharp/README.md"),
     ("Excel", U + "docs/excel.md"),
     ("PHP (under construction)", UC + "php"),
     ("Swift (under construction)", UC + "swift"),
@@ -53,6 +53,7 @@ BANNED = [
 ]
 PAGES = [
     "java/README.md",
+    "csharp/README.md",
     "README.md",
     "python/README.md",
     "wasm/js/README.md",
