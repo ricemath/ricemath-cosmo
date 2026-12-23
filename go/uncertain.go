@@ -23,19 +23,18 @@ type BadStdDevError struct {
 
 // Error returns the same text as the Rust Display.
 func (e *BadStdDevError) Error() string {
-	if e.Input == "" {
-		return "std_dev is negative, infinite or NaN"
+	of := ""
+	if e.Input != "" {
+		of = " of input `" + e.Input + "`"
 	}
-	return "std_dev of input `" + e.Input + "` is negative, infinite or NaN"
+	return "std_dev" + of + " is negative, infinite or NaN"
 }
 
 // Is reports whether target is ErrBadStdDev.
 func (e *BadStdDevError) Is(target error) bool { return target == ErrBadStdDev }
 
 // BadCorrelationError says that a correlation matrix is not a valid one.
-type BadCorrelationError struct {
-	Reason string // the violated condition
-}
+type BadCorrelationError struct{ Reason string } // Reason is the violated condition
 
 // Error returns the same text as the Rust Display.
 func (e *BadCorrelationError) Error() string { return "correlation matrix " + e.Reason }
@@ -44,9 +43,7 @@ func (e *BadCorrelationError) Error() string { return "correlation matrix " + e.
 func (e *BadCorrelationError) Is(target error) bool { return target == ErrBadCorrelation }
 
 // UnavailableError says that an output has no finite single-valued linear uncertainty.
-type UnavailableError struct {
-	Reason string // explanation naming the affected input
-}
+type UnavailableError struct{ Reason string } // Reason names the affected input
 
 // Error returns the same text as the Rust Display.
 func (e *UnavailableError) Error() string { return "unavailable: " + e.Reason }
@@ -83,11 +80,8 @@ func (m Measured[T]) Validate(input string) error {
 // WarningKind is the category of a nonfatal warning.
 type WarningKind int
 
-// The warning categories.
-const (
-	// NearLimit says that the two-standard-deviation interval crosses a domain edge or corner.
-	NearLimit WarningKind = iota + 1
-)
+// NearLimit says that the two-standard-deviation interval crosses a domain edge or corner.
+const NearLimit WarningKind = 1
 
 // Warning identifies the input that is responsible for a nonfatal condition.
 type Warning struct {
@@ -128,9 +122,7 @@ type Propagated[T Float] struct {
 }
 
 // Range is the closed domain of an input; use -Inf or +Inf for no bound.
-type Range struct {
-	Lo, Hi float64
-}
+type Range struct{ Lo, Hi float64 }
 
 // Unbounded is the range with no bound.
 var Unbounded = Range{Lo: math.Inf(-1), Hi: math.Inf(1)}
