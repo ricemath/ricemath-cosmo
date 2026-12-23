@@ -111,15 +111,11 @@ def _bind_extra(
 
     evaluate.__name__ = name + suffix
     parameters = (["model"] if takes_model else []) + list(names)
-    setattr(
-        evaluate,
-        "__signature__",
-        inspect.Signature(
-            [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in parameters]
-        ),
+    evaluate.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in parameters]
     )
     unit = _EXTRA_UNITS.get(name, "dimensionless")
-    setattr(evaluate, "__doc__", "Return " + name + " in " + unit + ".")
+    evaluate.__doc__ = "Return " + name + " in " + unit + "."
     return evaluate
 
 
