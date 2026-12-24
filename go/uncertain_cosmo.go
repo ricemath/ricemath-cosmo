@@ -80,9 +80,11 @@ func (a dual) sqrt() dual {
 	v := math.Sqrt(a.v)
 	return a.mapd(v, 0.5/v)
 }
+
 func (a dual) pow(n float64) dual {
 	return a.mapd(math.Pow(a.v, n), n*math.Pow(a.v, n-1))
 }
+
 func (a dual) add(b dual) dual {
 	r := dual{v: a.v + b.v}
 	for i := range r.g {
