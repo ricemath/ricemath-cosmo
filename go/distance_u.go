@@ -189,20 +189,47 @@ func betweenWarning(v, s []float64, l [][]float64, m *expansion, angular bool) (
 	return w, nil
 }
 
+// checkBetweenStdDev rejects a negative or non-finite deviation.
+func checkBetweenStdDev(s []float64) error {
+	for i, x := range s {
+		if x < 0 || math.IsNaN(x) || math.IsInf(x, 0) {
+			return &BadStdDevError{Input: betweenNames[i]}
+		}
+	}
+	return nil
+}
+
+// cleanBetweenGradient zeroes a non-finite derivative of an exact input and rejects the others.
+func cleanBetweenGradient(g, s []float64, full bool) error {
+	for i, x := range g {
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			if full || s[i] > 0 {
+				return unavailable(betweenNames[i])
+			}
+			g[i] = 0
+		}
+	}
+	return nil
+}
+
+// betweenInputs checks the lengths and the deviations and factors the correlation matrix.
+func betweenInputs[T Float](values, stdDev []T, corr [][]T) ([]float64, [][]float64, error) {
+	if len(values) != 9 || len(stdDev) != 9 {
+		return nil, nil, &InvalidInputError{Name: "values", Reason: "need nine coordinates and nine standard deviations"}
+	}
+	s := toF64(stdDev)
+	if err := checkBetweenStdDev(s); err != nil {
+		return nil, nil, err
+	}
+	l, err := cholesky(corr, 9)
+	return s, l, err
+}
+
 // propagateBetween is propagate_between of src/uncertain/between.rs. chi12 is the difference
 // of two integrals from 0, so its derivatives are exact; each redshift enters its own limit.
 func propagateBetween[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, angular bool, plain func(*Cosmology[T], T, T) (T, error), full bool) (Propagated[T], error) {
 	var none Propagated[T]
-	if len(values) != 9 || len(stdDev) != 9 {
-		return none, &InvalidInputError{Name: "values", Reason: "need nine coordinates and nine standard deviations"}
-	}
-	s := toF64(stdDev)
-	for i, x := range s {
-		if x < 0 || math.IsNaN(x) || math.IsInf(x, 0) {
-			return none, &BadStdDevError{Input: betweenNames[i]}
-		}
-	}
-	l, err := cholesky(corr, 9)
+	s, l, err := betweenInputs(values, stdDev, corr)
 	if err != nil {
 		return none, err
 	}
@@ -241,13 +268,8 @@ func propagateBetween[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T
 	g := make([]float64, 9)
 	copy(g, ya.g[:7])
 	g[7], g[8] = yb.g[7], ya.g[7]
-	for i, x := range g {
-		if math.IsNaN(x) || math.IsInf(x, 0) {
-			if full || s[i] > 0 {
-				return none, unavailable(betweenNames[i])
-			}
-			g[i] = 0
-		}
+	if err := cleanBetweenGradient(g, s, full); err != nil {
+		return none, err
 	}
 	sd, err := deviation(g, s, l)
 	if err != nil {
