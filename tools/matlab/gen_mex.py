@@ -68,7 +68,7 @@ def uadapter(name: str, args: list[str]) -> str:
     nm = len(MODEL_REALS) if model else 0
     n = nm + len(args)
     lines = [f"static int32_t rmx_u_{name}(int single, const double *p, const double *v,",
-             "    const double *s, double *out, rm_cosmo_error_detail *d)", "{"]
+             "    const double *s, const double *r, double *out, rm_cosmo_error_detail *d)", "{"]
     if not model:
         lines.append("    (void)p;")
     for suffix, ctype, cast in (("_f32", "float", "(float)"), ("", "double", "")):
@@ -80,18 +80,22 @@ def uadapter(name: str, args: list[str]) -> str:
         if suffix:
             lines += [f"        float fv[{n}] = {{0}};", f"        float fs[{n}] = {{0}};",
                       f"        float fg[{n}] = {{0}};",
+                      f"        float fr[{n * n}] = {{0}};",
                       f"        for (size_t i = 0; i < {n}U; i++) {{",
                       "            fv[i] = (float)v[i];", "            fs[i] = (float)s[i];",
-                      "        }"]
-            va, sa, ga = "fv", "fs", "fg"
+                      "        }",
+                      "        if (r != NULL) {",
+                      f"            for (size_t i = 0; i < {n * n}U; i++) {{",
+                      "                fr[i] = (float)r[i];", "            }", "        }"]
+            va, sa, ga, ra = "fv", "fs", "fg", "fr"
         else:
             lines.append(f"        double g[{n}] = {{0}};")
-            va, sa, ga = "v", "s", "g"
+            va, sa, ga, ra = "v", "s", "g", "r"
         lines += [f"        {ctype} rv = 0;", f"        {ctype} rs = 0;",
                   "        int32_t note = 0;"]
         first = "&q, " if model else ""
         lines.append(f"        int32_t st = rm_cosmo_{name}_propagate{suffix}({first}{va}, {sa}, "
-                     f"NULL, &rv, &rs, &note, {ga}, d);")
+                     f"r == NULL ? NULL : {ra}, &rv, &rs, &note, {ga}, d);")
         lines += ["        if (st == 0) {", "            out[0] = (double)rv;",
                   "            out[1] = (double)rs;", "            out[2] = (double)note;",
                   f"            for (size_t i = 0; i < {n}U; i++) {{",
@@ -146,7 +150,7 @@ def table(funcs: list[tuple[str, list[str]]]) -> str:
            "typedef int32_t (*rmx_fn)(int, const double *, const double *, double *,",
            "    rm_cosmo_error_detail *);",
            "typedef int32_t (*rmx_ufn)(int, const double *, const double *, const double *,",
-           "    double *, rm_cosmo_error_detail *);",
+           "    const double *, double *, rm_cosmo_error_detail *);",
            "typedef struct rmx_entry {", "    const char *name;", "    size_t nargs;",
            "    size_t nout;", "    rmx_fn call;", "    rmx_ufn ucall;", "    size_t nmodel;",
            "    const char *const *uargs;", "} rmx_entry;", "",
@@ -173,9 +177,11 @@ def table(funcs: list[tuple[str, list[str]]]) -> str:
 def wrapper(name: str, args: list[str]) -> str:
     """Return the text of one wrapper file."""
     sig = ", ".join(["c", *args])
+    full = sig + ", varargin" if name in UNCERTAIN else sig
+    tail = sig + ", varargin{:}" if name in UNCERTAIN else sig
     unit = RESULT_UNIT.get(name, "dimensionless")
     title = name.replace("_", " ")
-    lines = [f"function out = {name}({sig})",
+    lines = [f"function out = {name}({full})",
              f"    % {name.upper()}  The C library function rm_cosmo_{name} ({title}).",
              f"    %   out = ricemath.cosmo.{name}({sig})",
              "    %",
@@ -196,11 +202,13 @@ def wrapper(name: str, args: list[str]) -> str:
     if name in UNCERTAIN:
         lines += ["    % A scalar struct with fields value and std_dev may replace a number; then",
                   "    %   out is a struct with value, std_dev, gradient (1 by n, argument order)",
-                  "    %   and unavailable (cell of reasons). Inputs are independent."]
+                  "    %   and unavailable (cell of reasons). Inputs are independent unless a last",
+                  "    %   argument, a square correlation matrix over the model fields and the",
+                  "    %   arguments, links them."]
     lines += ["    %   A single input gives single (the _f32 export).",
               "    % Errors: ricemath:cosmo:<kind name> with the error detail text.",
               f"    % {COPYRIGHT}",
-              f"    out = ricemath_cosmo_call('{name}', {sig});",
+              f"    out = ricemath_cosmo_call('{name}', {tail});",
               "end", ""]
     return "\n".join(lines)
 

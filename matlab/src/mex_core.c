@@ -179,7 +179,7 @@ static void warn_notes(const rmx_entry *e, double note_value, mxArray *reasons)
 }
 
 /* The measured path: reached only when an argument is not a plain real array. */
-static void run_measured(const rmx_entry *e, mxArray *plhs[], const mxArray *prhs[])
+static void run_measured(const rmx_entry *e, mxArray *plhs[], const mxArray *prhs[], int nrhs)
 {
     double v[RMX_MAX_VALUES] = {0.0};
     double s[RMX_MAX_VALUES] = {0.0};
@@ -198,7 +198,16 @@ static void run_measured(const rmx_entry *e, mxArray *plhs[], const mxArray *prh
         read_measured(prhs[RMX_FIRST_ARG + k], e->uargs[e->nmodel + k], &v[e->nmodel + k],
                       &s[e->nmodel + k]);
     }
-    const int32_t status = e->ucall(mxGetScalar(prhs[1]) != 0.0, p, v, s, out, &d);
+    const double *corr = NULL;
+    const size_t n = e->nmodel + e->nargs;
+    if (nrhs > (int)(RMX_FIRST_ARG + e->nargs)) {
+        const mxArray *m = prhs[RMX_FIRST_ARG + e->nargs];
+        if (!is_real(m) || mxGetNumberOfElements(m) != n * n) {
+            invalid("correlation: must be a real square matrix over the model fields and arguments");
+        }
+        corr = mxGetPr(m);
+    }
+    const int32_t status = e->ucall(mxGetScalar(prhs[1]) != 0.0, p, v, s, corr, out, &d);
     if (status != 0) {
         fail(status, &d);
     }
@@ -217,8 +226,11 @@ static void run_measured(const rmx_entry *e, mxArray *plhs[], const mxArray *prh
     mxSetFieldByNumber(plhs[0], 0, 3, reasons);
 }
 
-static int has_struct(const rmx_entry *e, const mxArray *prhs[])
+static int has_struct(const rmx_entry *e, const mxArray *prhs[], int nrhs)
 {
+    if (nrhs > (int)(RMX_FIRST_ARG + e->nargs)) {
+        return 1;
+    }
     for (size_t k = 0; k < e->nargs; k++) {
         if (!is_real(prhs[RMX_FIRST_ARG + k]) && mxIsStruct(prhs[RMX_FIRST_ARG + k])) {
             return 1;
@@ -227,10 +239,10 @@ static int has_struct(const rmx_entry *e, const mxArray *prhs[])
     return 0;
 }
 
-static void run(const rmx_entry *e, mxArray *plhs[], const mxArray *prhs[])
+static void run(const rmx_entry *e, mxArray *plhs[], const mxArray *prhs[], int nrhs)
 {
-    if (has_struct(e, prhs)) {
-        run_measured(e, plhs, prhs);
+    if (has_struct(e, prhs, nrhs)) {
+        run_measured(e, plhs, prhs, nrhs);
         return;
     }
     const mxArray *shape = shape_of(e, prhs);
@@ -285,9 +297,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         invalid("unknown function name");
         return;
     }
-    if (nrhs != (int)(RMX_FIRST_ARG + e->nargs)) {
+    const int extra = e->ucall != NULL && nrhs == (int)(RMX_FIRST_ARG + e->nargs) + 1;
+    if (nrhs != (int)(RMX_FIRST_ARG + e->nargs) && !extra) {
         invalid("wrong number of arguments");
     }
     check_params(prhs[2]);
-    run(e, plhs, prhs);
+    run(e, plhs, prhs, nrhs);
 }
