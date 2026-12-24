@@ -133,7 +133,8 @@ def _propagate(name: str, suffix: str, args: tuple[object, ...]) -> float:
     values: list[float] = list(model.parameters[:7]) if takes_model else []  # type: ignore[union-attr]
     sigmas = [0.0] * len(values)
     objects: list[Any] = [None] * len(values)
-    for label, value in zip(names, scalars, strict=True):
+    for label, raw in zip(names, scalars, strict=True):
+        value: Any = raw
         if _measured(value):
             values.append(_number(value.nominal, label + ".nominal"))
             sigmas.append(_number(value.std_dev, label + ".std_dev"))
