@@ -4,6 +4,7 @@
  * An empty standard deviation cell counts as 0. */
 #ifndef RICEMATH_XLL_U_H
 #define RICEMATH_XLL_U_H
+#include "ricemath_cosmo_uncertain.h"
 typedef int32_t (*PropM)(const rm_cosmo_params *, const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_cosmo_error_detail *);
 typedef int32_t (*PropB)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_cosmo_error_detail *);
 
