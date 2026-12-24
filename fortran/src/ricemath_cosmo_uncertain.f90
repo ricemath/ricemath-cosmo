@@ -694,7 +694,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -704,7 +704,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_age(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function age_m
 
     function amplitude_from_sigma8_m(params, n_s, sigma8, omega_b, t_cmb, corr, grad, status, detail) result(out)
@@ -718,7 +718,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(11), s(11), c(11, 11), g(4), ov, os
+        real(c_double) :: v(11), s(11), c(11, 11), g(11), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -728,7 +728,7 @@ contains
         s(8:11) = [n_s%std_dev, sigma8%std_dev, omega_b%std_dev, t_cmb%std_dev]
         call embed_corr(7, 4, corr, c)
         code = c_amplitude_from_sigma8(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:11), grad, status, out)
     end function amplitude_from_sigma8_m
 
     function angular_diameter_distance_m(params, z, corr, grad, status, detail) result(out)
@@ -739,7 +739,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -749,7 +749,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_angular_diameter_distance(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function angular_diameter_distance_m
 
     function angular_diameter_distance_between_m(params, z1, z2, corr, grad, status, detail) result(out)
@@ -761,7 +761,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(9), s(9), c(9, 9), g(2), ov, os
+        real(c_double) :: v(9), s(9), c(9, 9), g(9), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -771,7 +771,7 @@ contains
         s(8:9) = [z1%std_dev, z2%std_dev]
         call embed_corr(7, 2, corr, c)
         code = c_angular_diameter_distance_between(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:9), grad, status, out)
     end function angular_diameter_distance_between_m
 
     function comoving_distance_m(params, z, corr, grad, status, detail) result(out)
@@ -782,7 +782,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -792,7 +792,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_comoving_distance(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function comoving_distance_m
 
     function comoving_distance_between_m(params, z1, z2, corr, grad, status, detail) result(out)
@@ -804,7 +804,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(9), s(9), c(9, 9), g(2), ov, os
+        real(c_double) :: v(9), s(9), c(9, 9), g(9), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -814,7 +814,7 @@ contains
         s(8:9) = [z1%std_dev, z2%std_dev]
         call embed_corr(7, 2, corr, c)
         code = c_comoving_distance_between(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:9), grad, status, out)
     end function comoving_distance_between_m
 
     function comoving_kpc_per_arcmin_m(params, z, corr, grad, status, detail) result(out)
@@ -825,7 +825,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -835,7 +835,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_comoving_kpc_per_arcmin(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function comoving_kpc_per_arcmin_m
 
     function comoving_volume_m(params, z, corr, grad, status, detail) result(out)
@@ -846,7 +846,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -856,7 +856,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_comoving_volume(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function comoving_volume_m
 
     function comoving_volume_between_m(params, z1, z2, corr, grad, status, detail) result(out)
@@ -868,7 +868,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(9), s(9), c(9, 9), g(2), ov, os
+        real(c_double) :: v(9), s(9), c(9, 9), g(9), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -878,7 +878,7 @@ contains
         s(8:9) = [z1%std_dev, z2%std_dev]
         call embed_corr(7, 2, corr, c)
         code = c_comoving_volume_between(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:9), grad, status, out)
     end function comoving_volume_between_m
 
     function critical_density_m(params, z, corr, grad, status, detail) result(out)
@@ -889,7 +889,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -899,7 +899,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_critical_density(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function critical_density_m
 
     function dark_energy_density_scale_m(params, z, corr, grad, status, detail) result(out)
@@ -910,7 +910,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -920,7 +920,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_dark_energy_density_scale(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function dark_energy_density_scale_m
 
     function dark_energy_w_m(params, z, corr, grad, status, detail) result(out)
@@ -931,7 +931,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -941,7 +941,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_dark_energy_w(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function dark_energy_w_m
 
     function differential_comoving_volume_m(params, z, corr, grad, status, detail) result(out)
@@ -952,7 +952,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -962,7 +962,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_differential_comoving_volume(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function differential_comoving_volume_m
 
     function distance_modulus_m(params, z, corr, grad, status, detail) result(out)
@@ -973,7 +973,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -983,7 +983,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_distance_modulus(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function distance_modulus_m
 
     function e_function_m(params, z, corr, grad, status, detail) result(out)
@@ -994,7 +994,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1004,7 +1004,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_e_function(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function e_function_m
 
     function growth_factor_m(params, z, corr, grad, status, detail) result(out)
@@ -1015,7 +1015,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1025,7 +1025,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_growth_factor(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function growth_factor_m
 
     function growth_rate_m(params, z, corr, grad, status, detail) result(out)
@@ -1036,7 +1036,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1046,7 +1046,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_growth_rate(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function growth_rate_m
 
     function hubble_parameter_m(params, z, corr, grad, status, detail) result(out)
@@ -1057,7 +1057,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1067,7 +1067,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_hubble_parameter(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function hubble_parameter_m
 
     function inv_e_function_m(params, z, corr, grad, status, detail) result(out)
@@ -1078,7 +1078,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1088,7 +1088,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_inv_e_function(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function inv_e_function_m
 
     function lookback_time_m(params, z, corr, grad, status, detail) result(out)
@@ -1099,7 +1099,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1109,7 +1109,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_lookback_time(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function lookback_time_m
 
     function luminosity_distance_m(params, z, corr, grad, status, detail) result(out)
@@ -1120,7 +1120,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1130,7 +1130,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_luminosity_distance(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function luminosity_distance_m
 
     function omega_curvature_m(params, z, corr, grad, status, detail) result(out)
@@ -1141,7 +1141,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1151,7 +1151,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_omega_curvature(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function omega_curvature_m
 
     function omega_dark_energy_m(params, z, corr, grad, status, detail) result(out)
@@ -1162,7 +1162,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1172,7 +1172,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_omega_dark_energy(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function omega_dark_energy_m
 
     function omega_matter_m(params, z, corr, grad, status, detail) result(out)
@@ -1183,7 +1183,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1193,7 +1193,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_omega_matter(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function omega_matter_m
 
     function omega_neutrino_m(params, z, corr, grad, status, detail) result(out)
@@ -1204,7 +1204,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1214,7 +1214,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_omega_neutrino(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function omega_neutrino_m
 
     function omega_photon_m(params, z, corr, grad, status, detail) result(out)
@@ -1225,7 +1225,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1235,7 +1235,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_omega_photon(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function omega_photon_m
 
     function particle_horizon_m(params, z, corr, grad, status, detail) result(out)
@@ -1246,7 +1246,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1256,7 +1256,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_particle_horizon(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function particle_horizon_m
 
     function power_spectrum_eh98_m(params, k, z, n_s, amplitude, omega_b, t_cmb, corr, grad, status, detail) result(out)
@@ -1272,7 +1272,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(13), s(13), c(13, 13), g(6), ov, os
+        real(c_double) :: v(13), s(13), c(13, 13), g(13), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1282,7 +1282,7 @@ contains
         s(8:13) = [k%std_dev, z%std_dev, n_s%std_dev, amplitude%std_dev, omega_b%std_dev, t_cmb%std_dev]
         call embed_corr(7, 6, corr, c)
         code = c_power_spectrum_eh98(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:13), grad, status, out)
     end function power_spectrum_eh98_m
 
     function proper_kpc_per_arcmin_m(params, z, corr, grad, status, detail) result(out)
@@ -1293,7 +1293,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1303,7 +1303,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_proper_kpc_per_arcmin(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function proper_kpc_per_arcmin_m
 
     function redshift_at_age_m(params, value, corr, grad, status, detail) result(out)
@@ -1314,7 +1314,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1324,7 +1324,7 @@ contains
         s(8:8) = [value%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_redshift_at_age(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function redshift_at_age_m
 
     function redshift_at_comoving_distance_m(params, value, corr, grad, status, detail) result(out)
@@ -1335,7 +1335,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1345,7 +1345,7 @@ contains
         s(8:8) = [value%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_redshift_at_comoving_distance(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function redshift_at_comoving_distance_m
 
     function redshift_at_distance_modulus_m(params, value, corr, grad, status, detail) result(out)
@@ -1356,7 +1356,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1366,7 +1366,7 @@ contains
         s(8:8) = [value%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_redshift_at_distance_modulus(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function redshift_at_distance_modulus_m
 
     function redshift_at_lookback_time_m(params, value, corr, grad, status, detail) result(out)
@@ -1377,7 +1377,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1387,7 +1387,7 @@ contains
         s(8:8) = [value%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_redshift_at_lookback_time(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function redshift_at_lookback_time_m
 
     function redshift_at_luminosity_distance_m(params, value, corr, grad, status, detail) result(out)
@@ -1398,7 +1398,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1408,7 +1408,7 @@ contains
         s(8:8) = [value%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_redshift_at_luminosity_distance(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function redshift_at_luminosity_distance_m
 
     function sigma8_from_amplitude_m(params, n_s, amplitude, omega_b, t_cmb, corr, grad, status, detail) result(out)
@@ -1422,7 +1422,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(11), s(11), c(11, 11), g(4), ov, os
+        real(c_double) :: v(11), s(11), c(11, 11), g(11), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1432,7 +1432,7 @@ contains
         s(8:11) = [n_s%std_dev, amplitude%std_dev, omega_b%std_dev, t_cmb%std_dev]
         call embed_corr(7, 4, corr, c)
         code = c_sigma8_from_amplitude(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:11), grad, status, out)
     end function sigma8_from_amplitude_m
 
     function sound_horizon_m(params, ob0, z, corr, grad, status, detail) result(out)
@@ -1444,7 +1444,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(9), s(9), c(9, 9), g(2), ov, os
+        real(c_double) :: v(9), s(9), c(9, 9), g(9), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1454,7 +1454,7 @@ contains
         s(8:9) = [ob0%std_dev, z%std_dev]
         call embed_corr(7, 2, corr, c)
         code = c_sound_horizon(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:9), grad, status, out)
     end function sound_horizon_m
 
     function transverse_comoving_distance_m(params, z, corr, grad, status, detail) result(out)
@@ -1465,7 +1465,7 @@ contains
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v(8), s(8), c(8, 8), g(1), ov, os
+        real(c_double) :: v(8), s(8), c(8, 8), g(8), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -1475,7 +1475,7 @@ contains
         s(8:8) = [z%std_dev]
         call embed_corr(7, 1, corr, c)
         code = c_transverse_comoving_distance(params, v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(8:8), grad, status, out)
     end function transverse_comoving_distance_m
 
     function drag_redshift_eh98_m(baryon_h2, matter_h2, corr, grad, status, detail) result(out)
@@ -1495,7 +1495,7 @@ contains
         s(1:2) = [baryon_h2%std_dev, matter_h2%std_dev]
         call embed_corr(0, 2, corr, c)
         code = c_drag_redshift_eh98(v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(1:2), grad, status, out)
     end function drag_redshift_eh98_m
 
     function recombination_redshift_hs96_m(baryon_h2, matter_h2, corr, grad, status, detail) result(out)
@@ -1515,7 +1515,7 @@ contains
         s(1:2) = [baryon_h2%std_dev, matter_h2%std_dev]
         call embed_corr(0, 2, corr, c)
         code = c_recombination_redshift_hs96(v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(1:2), grad, status, out)
     end function recombination_redshift_hs96_m
 
     function transfer_eh98_m(k, omega_m, omega_b, h, t_cmb, corr, grad, status, detail) result(out)
@@ -1538,7 +1538,7 @@ contains
         s(1:5) = [k%std_dev, omega_m%std_dev, omega_b%std_dev, h%std_dev, t_cmb%std_dev]
         call embed_corr(0, 5, corr, c)
         code = c_transfer_eh98(v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(1:5), grad, status, out)
     end function transfer_eh98_m
 
     function transfer_eh98_nowiggle_m(k, omega_m, omega_b, h, t_cmb, corr, grad, status, detail) result(out)
@@ -1561,7 +1561,7 @@ contains
         s(1:5) = [k%std_dev, omega_m%std_dev, omega_b%std_dev, h%std_dev, t_cmb%std_dev]
         call embed_corr(0, 5, corr, c)
         code = c_transfer_eh98_nowiggle(v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g(1:5), grad, status, out)
     end function transfer_eh98_nowiggle_m
 
 end module ricemath_cosmo_uncertain

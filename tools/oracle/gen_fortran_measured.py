@@ -130,7 +130,7 @@ def wrapper(n: str, args: list, model: bool) -> str:
         integer, intent(out), optional :: status
         type(cosmo_error_detail), intent(out), optional :: detail
         type(measured_out) :: out
-        real(c_double) :: v({tot}), s({tot}), c({tot}, {tot}), g({k}), ov, os
+        real(c_double) :: v({tot}), s({tot}), c({tot}, {tot}), g({tot}), ov, os
         integer(c_int32_t) :: note, code
 
         v = 0
@@ -139,7 +139,7 @@ def wrapper(n: str, args: list, model: bool) -> str:
         s({nm + 1}:{tot}) = [{sds}]
         call embed_corr({nm}, {k}, corr, c)
         code = c_{n}({pre}v, s, c, ov, os, note, g, detail)
-        call finish(code, ov, os, note, g, grad, status, out)
+        call finish(code, ov, os, note, g({nm + 1}:{tot}), grad, status, out)
     end function {n}_m
 """
 
