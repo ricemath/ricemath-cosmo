@@ -130,6 +130,12 @@ The index below links to the section of each function.
 - [`angular_diameter_distance_between`](#angular_diameter_distance_between): returns Angular diameter separation (Mpc); inputs z1, z2 (dimensionless). Includes curvature and the far-end scale factor.
 - [`distance_modulus`](#distance_modulus): returns m − M (magnitudes); inputs z (dimensionless). Requires z > 0.
 - [`proper_kpc_per_arcmin`](#proper_kpc_per_arcmin): returns Proper angular scale (kpc/arcmin); inputs z (dimensionless). Uses angular diameter distance.
+- [`proper_kpc_per_arcsec`](#proper_kpc_per_arcsec): returns Proper angular scale (kpc/arcsec); inputs z (dimensionless). It is `proper_kpc_per_arcmin` divided by 60.
+- [`lookback_time_between`](#lookback_time_between): returns Time from redshift z2 to redshift z1 (Gyr); inputs z1, z2 (dimensionless). One integral of dz / ((1+z) H(z)).
+- [`survey_comoving_volume`](#survey_comoving_volume): returns Comoving volume of a survey (Mpc^3); inputs z1, z2 (dimensionless), area_deg2 (square degrees). Uses `comoving_volume_between` and the sky fraction.
+- [`luminosity_erg_s`](#luminosity_erg_s): returns Luminosity (erg/s); inputs z (dimensionless), flux_erg_s_cm2 (erg/s/cm^2). It is 4 pi D_L^2 F; `f64` only.
+- [`flux_erg_s_cm2`](#flux_erg_s_cm2): returns Flux (erg/s/cm^2); inputs z (dimensionless), luminosity_erg_s (erg/s). The inverse of `luminosity_erg_s`; `f64` only.
+- [`band_luminosity_erg_s`](#band_luminosity_erg_s): returns Band luminosity (erg/s); inputs z (dimensionless), flux_erg_s_cm2 (erg/s/cm^2), photon_index (dimensionless). It is 4 pi D_L^2 F (1+z)^(Gamma-2); `f64` only.
 - [`comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin): returns Comoving angular scale (kpc/arcmin); inputs z (dimensionless). Uses transverse comoving distance.
 - [`comoving_volume`](#comoving_volume): returns Whole-sky comoving volume (Mpc³); inputs z (dimensionless). Enclosed volume to z.
 - [`differential_comoving_volume`](#differential_comoving_volume): returns dV / (dz dΩ) (Mpc³/sr); inputs z (dimensionless). Per unit redshift and steradian.
