@@ -1,1 +1,2 @@
 Plan: add go/uncertain_reference_test.go replaying tests/data/uncertain_reference.tsv through the Propagate forms (read table directly, no copy); add an uncertainty section to docs/go.md; no pytest in this project; run the gate.
+- 2026-12-24T18:12:12Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-35ee9bb62fb949b9bb8ba875b28dbf09.md, go/uncertain_example_test.go, go/uncertain_reference_test.go.
