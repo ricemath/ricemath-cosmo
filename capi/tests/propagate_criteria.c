@@ -28,9 +28,9 @@ static int call(const row *r, const double *s, const double *corr, double *ov, d
 
 static void check_one(const row *r)
 {
-    double zero[N_IN] = { 0 };
+    const double zero[N_IN] = { 0 };
     double s[N_IN];
-    double corr[N_IN * N_IN];
+    double corr[N_IN * N_IN] = { 0 };
     double g[N_IN];
     double ov = 111;
     double os = 222;
