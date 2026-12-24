@@ -109,14 +109,10 @@ static int check_uncertain(HMODULE dll)
     XLOPER12 nil_range = {.val.array = {nil, 3, 3}, .xltype = xltypeMulti};
     const XLOPER12 *got = u(&range, 1, &nil_range, 0);
     bad |= !u_is_row(got) || got->val.array.lparray[1].val.num != 0 || got->val.array.lparray[2].val.str[0] != 0;
-    fprintf(stderr, "edge1 bad=%d\n", bad);
     got = u(&range, 0.05, &nil_range, 0.1);
-    fprintf(stderr, "edge2 type %u len %d\n", (unsigned)got->xltype, got->xltype == xltypeMulti ? (int)got->val.array.lparray[2].val.str[0] : -1);
     bad |= !u_is_row(got) || got->val.array.lparray[2].val.str[0] < 12 || got->val.array.lparray[2].val.str[1] != L'n' ||
            got->val.array.lparray[2].val.str[got->val.array.lparray[2].val.str[0]] != L'z';
-    fprintf(stderr, "edge2 bad=%d\n", bad);
     got = u(&range, 1, &nil_range, -1);
-    fprintf(stderr, "edge3 type %u err %d\n", (unsigned)got->xltype, (int)got->val.err);
     bad |= got->xltype != xltypeErr || got->val.err != xlerrNum;
     got = u(&range, -1, &nil_range, 0.1);
     bad |= got->xltype != xltypeErr;

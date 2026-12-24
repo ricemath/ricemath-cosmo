@@ -54,11 +54,12 @@ static XLOPER12 *u_row(XLOPER12 first, XLOPER12 second, const char *note)
 static XLOPER12 *finish_u(int32_t status, const rm_cosmo_error_detail *detail, const double out[2], int32_t note,
     const char *fn, const char *const *labels, size_t count, size_t model_n)
 {
-    if (status == RM_COSMO_UNAVAILABLE) {
+    const int32_t kind = status & 0xff;
+    if (kind == RM_COSMO_UNAVAILABLE) {
         const XLOPER12 na = {.val.err = xlerrNA, .xltype = xltypeErr};
         return u_row(na, na, detail->reason[0] != '\0' ? detail->reason : rm_cosmo_note_text(RM_COSMO_NOTE_UNAVAILABLE));
     }
-    if (status == RM_COSMO_BAD_STD_DEV || status == RM_COSMO_BAD_CORRELATION) { return error_result(xlerrNum); }
+    if (kind == RM_COSMO_BAD_STD_DEV || kind == RM_COSMO_BAD_CORRELATION) { return error_result(xlerrNum); }
     if (status != 0) { return finish(status, 0); }
     char note_text[128] = "";
     if ((note & 0xff) != 0) {
@@ -68,7 +69,7 @@ static XLOPER12 *finish_u(int32_t status, const rm_cosmo_error_detail *detail, c
             const size_t k = (size_t)position - 1;
             name = k < model_n ? MODEL_LABELS[k] : input_label(fn, labels, count, k - model_n);
         }
-        (void)snprintf(note_text, sizeof note_text, "%s%s%s", rm_cosmo_note_text(note & 0xff), name != NULL ? ": " : "", name != NULL ? name : "");
+        (void)snprintf(note_text, sizeof note_text, "%s%s%s", (note & 0xff) == RM_COSMO_NOTE_NEAR_LIMIT ? "near_limit" : "unavailable", name != NULL ? ": " : "", name != NULL ? name : "");
     }
     return u_row((XLOPER12){.val.num = out[0], .xltype = xltypeNum}, (XLOPER12){.val.num = out[1], .xltype = xltypeNum}, note_text);
 }
