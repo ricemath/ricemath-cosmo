@@ -5066,3 +5066,73 @@ Build succeeded.
 Time Elapsed 00:00:08.39
 
 == C#: dotnet format verifies no change
+
+== C#: header coverage, replay, errors, four threads, loader and page
+done coverage of the header
+done replay of the f64 values
+done replay of the f32 values
+done replay of the f64 inverse functions
+done replay of the f32 inverse functions
+error: InvalidInput at argument 0 (field om0): must be finite and at least 0
+done errors and recovery
+done four threads
+done loader text
+done page
+C# tests passed
+
+== C#: pack the NuGet package for this platform, check its metadata, replay from the local package folder
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.Cosmo -> /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/csharp/bin/RiceMath.Cosmo/Release/net10.0/RiceMath.Cosmo.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/csharp/nupkg/RiceMath.Cosmo.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/csharp/package-tests/RiceMath.Cosmo.PackageTests.csproj (in 531 ms).
+  RiceMath.Cosmo.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/csharp/bin/RiceMath.Cosmo.PackageTests/Release/net10.0/RiceMath.Cosmo.PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.57
+done coverage of the header
+done replay of the f64 values
+done replay of the f32 values
+done replay of the f64 inverse functions
+done replay of the f32 inverse functions
+error: InvalidInput at argument 0 (field om0): must be finite and at least 0
+done errors and recovery
+done four threads
+done loader text
+done page
+C# tests passed
+
+== nuget.yml: publish on a v* tag only, environment nuget, pinned actions, no foreign workflow (standard-library check)
+
+== C#: dotnet format of the package tests
+
+== COBOL: build and fixture replay (cobol/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+cobol replay: rows 00017998 failed 00000000 functions 074 failed checks 0000
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+luminosity distance (Mpc): 6607.657611
+age (Gyr): 5.751646
+error: invalid_input
+cobol/tests/structure.cob: in paragraph 'replay-file':
+cobol/tests/structure.cob:78: warning: expression '1' EQUALS '2' is always FALSE [-Wconstant-numlit-expression]
+   76 |         STOP RUN RETURNING 1
+   77 |     END-IF
+   78 >     PERFORM UNTIL 1 = 2
+   79 |         READ ref-file AT END EXIT PERFORM END-READ
+   80 |         IF ref-line(1:1) NOT = "#" AND ref-line(1:8) NOT = "function"
+cobol/tests/structure.cob:78: warning: PERFORM FOREVER since UNTIL is always FALSE [-Wadditional]
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
+<command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
+<command-line>: note: this is the location of the previous definition
