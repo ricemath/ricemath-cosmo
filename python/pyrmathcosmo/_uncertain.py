@@ -33,7 +33,7 @@ _LAYOUT: dict[str, tuple[bool, tuple[str, ...]]] = {
     name: (True, tuple(arguments[1:-1])) for name, arguments in FUNCTIONS if name != "model"
 }
 _LAYOUT.update({name: (takes_model, names) for name, takes_model, names in EXTRA})
-_READY: set[str] = set()
+_READY: dict[str, Callable[..., int]] = {}
 
 
 class NearLimitWarning(UserWarning):
@@ -69,26 +69,22 @@ def _fail(status: int, name: str, detail: ErrorDetail) -> None:
 
 
 def _prepare(name: str, suffix: str) -> Callable[..., int]:
-    """Return the C function with its argument types set once."""
-    function = getattr(LIB, "rm_cosmo_" + name + "_propagate" + suffix)
-    if name + suffix not in _READY:
+    """Return the C function bound with its argument types, built once."""
+    key = name + suffix
+    if key not in _READY:
         scalar = ct.c_float if suffix else ct.c_double
         head = [ct.POINTER(PARAMS[suffix])] if _LAYOUT[name][0] else []
         pointer = ct.POINTER(scalar)
-        function.argtypes = [
+        prototype = ct.CFUNCTYPE(
+            ct.c_int32,
             *head,
-            pointer,
-            pointer,
-            pointer,
-            pointer,
-            pointer,
+            *[pointer] * 5,
             ct.POINTER(ct.c_int32),
             pointer,
             ct.POINTER(ErrorDetail),
-        ]
-        function.restype = ct.c_int32
-        _READY.add(name + suffix)
-    return function
+        )
+        _READY[key] = prototype(("rm_cosmo_" + name + "_propagate" + suffix, LIB))
+    return _READY[key]
 
 
 def _correlation(objects: list[Any], sigmas: list[float]) -> list[float] | None:
