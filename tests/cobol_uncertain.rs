@@ -3,7 +3,7 @@
 //!
 //! Given the COBOL -U copybooks, when cobc builds `cobol/tests/uncertain.cob` and the program replays
 //! `tests/data/uncertain_reference.tsv`, then values, gradients and deviations agree with the table,
-//! nominal bits equal the plain call, bad deviations name `std_dev` and a near_limit note has text.
+//! nominal bits equal the plain call, bad deviations name `std_dev` and a `near_limit` note has text.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -26,7 +26,14 @@ fn run(cmd: &mut Command) -> String {
 fn build(src: &str, extra: &[&str], exe: &str) -> (PathBuf, PathBuf) {
     let root = root();
     run(Command::new("cargo")
-        .args(["build", "--offline", "--locked", "--release", "-p", "ricemath-cosmo-capi"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "--release",
+            "-p",
+            "ricemath-cosmo-capi",
+        ])
         .current_dir(&root));
     let lib = root.join("target").join("release");
     let work = root.join("target").join("cobol-uncertain-test");
@@ -46,18 +53,26 @@ fn build(src: &str, extra: &[&str], exe: &str) -> (PathBuf, PathBuf) {
     for e in extra {
         cmd.arg(root.join(e));
     }
-    cmd.arg(format!("-L{}", lib.display())).arg("-lricemath_cosmo_capi");
+    cmd.arg(format!("-L{}", lib.display()))
+        .arg("-lricemath_cosmo_capi");
     run(&mut cmd);
     (exe, lib)
 }
 
 #[test]
 fn cobol_uncertain_program_passes() {
-    let (exe, lib) = build("cobol/tests/uncertain.cob", &["cobol/tests/parse.c"], "uncertain");
+    let (exe, lib) = build(
+        "cobol/tests/uncertain.cob",
+        &["cobol/tests/parse.c"],
+        "uncertain",
+    );
     let text = run(Command::new(&exe)
         .env("LD_LIBRARY_PATH", &lib)
         .env("RMC_DATA", root().join("tests/data")));
-    assert!(text.contains("cobol uncertain: all checks passed"), "{text}");
+    assert!(
+        text.contains("cobol uncertain: all checks passed"),
+        "{text}"
+    );
 }
 
 #[test]
@@ -65,20 +80,32 @@ fn cobol_uncertain_example_reads_the_note() {
     let (exe, lib) = build("cobol/examples/uncertain.cob", &[], "example");
     let text = run(Command::new(&exe).env("LD_LIBRARY_PATH", &lib));
     assert!(text.contains("near_limit"), "{text}");
-    assert!(text.contains("comoving distance (Mpc): 3303.8288"), "{text}");
+    assert!(
+        text.contains("comoving distance (Mpc): 3303.8288"),
+        "{text}"
+    );
 }
 
 #[test]
 fn every_fortran_function_has_a_cobol_u_paragraph() {
-    let calls = std::fs::read_to_string(root().join("cobol/copy/rmcosmo-uncertain-calls.cpy")).expect("calls");
+    let calls = std::fs::read_to_string(root().join("cobol/copy/rmcosmo-uncertain-calls.cpy"))
+        .expect("calls");
     assert!(calls.contains("tools/oracle/gen_cobol_measured.py"));
-    let fortran = std::fs::read_to_string(root().join("fortran/src/ricemath_cosmo_uncertain.f90")).expect("f90");
+    let fortran = std::fs::read_to_string(root().join("fortran/src/ricemath_cosmo_uncertain.f90"))
+        .expect("f90");
     let mut n = 0;
     for line in fortran.lines() {
-        if let Some(name) = line.trim().strip_prefix("module procedure ").and_then(|s| s.strip_suffix("_m")) {
+        if let Some(name) = line
+            .trim()
+            .strip_prefix("module procedure ")
+            .and_then(|s| s.strip_suffix("_m"))
+        {
             let label = format!("RM-{}-U.", name.to_uppercase().replace('_', "-"));
             assert!(calls.contains(&label), "{name}");
-            assert!(calls.contains(&format!("\"rm_cosmo_{name}_propagate\"")), "{name}");
+            assert!(
+                calls.contains(&format!("\"rm_cosmo_{name}_propagate\"")),
+                "{name}"
+            );
             n += 1;
         }
     }
