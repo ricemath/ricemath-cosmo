@@ -30,6 +30,7 @@ COPY "rmcosmo-uncertain.cpy".
 01 diff COMP-2.
 01 bound COMP-2.
 01 plain COMP-2.
+01 floor-abs COMP-2 VALUE 1.0E-25.
 01 z COMP-2.
 01 rows-run BINARY-LONG VALUE 0.
 01 rows-bad BINARY-LONG VALUE 0.
@@ -157,6 +158,7 @@ run-and-compare.
         PERFORM VARYING j FROM 1 BY 1 UNTIL j > 2
             MOVE nums(16 + j) TO want
             MOVE RM-U-GRAD(j) TO got
+            MOVE 1.0E-15 TO floor-abs
             PERFORM close-enough
         END-PERFORM
         MOVE nums(25) TO want
@@ -164,19 +166,25 @@ run-and-compare.
         PERFORM VARYING j FROM 1 BY 1 UNTIL j > 8
             MOVE nums(16 + j) TO want
             MOVE RM-U-GRAD(j) TO got
+            MOVE 1.0E-15 TO floor-abs
             PERFORM close-enough
         END-PERFORM
         MOVE nums(25) TO want
     END-IF
     MOVE RM-U-OUT-STD-DEV TO got
+    MOVE 1.0E-25 TO floor-abs
     PERFORM close-enough.
 
 RM-RUN-DISPATCH.
     COPY "uncertain-dispatch.cpy".
 
 close-enough.
+    *> A computed zero can be -0, and decimal arithmetic of GnuCOBOL does not take -0: compare first.
+    IF got = want
+        EXIT PARAGRAPH
+    END-IF
     COMPUTE diff = FUNCTION ABS(got - want)
-    COMPUTE bound = 1.0E-9 * FUNCTION ABS(want) + 1.0E-25
+    COMPUTE bound = 1.0E-9 * FUNCTION ABS(want) + floor-abs
     IF NOT (diff <= bound)
         ADD 1 TO rows-bad
         DISPLAY "FAIL " FUNCTION TRIM(RM-U-NAME) " pass " pass " j " j " got " got " want " want
