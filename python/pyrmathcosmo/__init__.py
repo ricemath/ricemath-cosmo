@@ -195,6 +195,11 @@ else:
 
     __version__ = LIB.rm_cosmo_version().decode()
 
+from . import _uncertain
+from ._uncertain import NearLimitWarning, UnavailableError
+
+_uncertain.install(globals())
+
 __all__ = [
     "ConstantW",
     "CosmoError",
@@ -203,8 +208,10 @@ __all__ = [
     "Lambda",
     "LibraryNotFoundError",
     "ModelValues",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
+    "UnavailableError",
     "W0Wa",
     "__version__",
     "age",
