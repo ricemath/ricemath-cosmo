@@ -35,6 +35,8 @@ class Meas:
     @property
     def std_dev(self) -> float:
         """Deviation of the expression."""
+        if self.terms == {id(self): 1.0}:
+            return _SD[id(self)]
         return math.sqrt(sum((c * _SD[s]) ** 2 for s, c in self.terms.items()))
 
     def covariance(self, other: "Meas") -> float:
@@ -120,8 +122,10 @@ def test_measured_arguments_match_reference() -> None:
     assert both.nominal == rc.comoving_distance_between.__wrapped__(MODEL, 0.2, 0.9)
     mixed = rc.comoving_distance_between(MODEL, 0.2, high)
     assert 0 < mixed.std_dev < both.std_dev
-    ob0 = rc.sound_horizon(MODEL, Meas(0.045, 0.001), 1000.0)
-    assert ob0.nominal == rc.sound_horizon.__wrapped__(MODEL, 0.045, 1000.0)
+    hot = rc.Cosmology.flat(70, 0.3, t_cmb0=2.725, n_eff=3.046)
+    ob0 = rc.sound_horizon(hot, Meas(0.045, 0.001), 1000.0)
+    assert ob0.nominal == rc.sound_horizon.__wrapped__(hot, 0.045, 1000.0)
+    assert ob0.std_dev > 0
     stub = (ROOT / "python/pyrmathcosmo/__init__.pyi").read_text()
     first = stub.index("def comoving_distance(")
     assert stub.index("@overload", first - 40) < first
