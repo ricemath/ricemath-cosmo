@@ -19,6 +19,7 @@ program uncertain
     r = comoving_distance(p, measured(1.0_c_double, 0.01_c_double), status=status, grad=grad)
     call check(status == COSMO_OK, "measured status")
     call check(transfer(r%value, 0_8) == transfer(plain, 0_8), "nominal bits")
+    print "(a,4es24.16,i0)", "dbg ", r%value, r%std_dev, grad(1), plain, r%note
     call check(r%std_dev > 0, "std_dev positive")
     call check(abs(r%std_dev - abs(grad(1)) * 0.01_c_double) < 1.0e-9_c_double * r%std_dev, "std_dev = |grad| * s")
 
