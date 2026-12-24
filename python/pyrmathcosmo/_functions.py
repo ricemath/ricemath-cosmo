@@ -67,9 +67,12 @@ def _bind(name: str, suffix: str) -> Callable[..., float]:
         return call(model)
 
     arguments = dict(FUNCTIONS)[name][1:-1]
-    evaluate = {(): model_only, ("z",): at_z, ("value",): at_value, ("z1", "z2"): between}[
-        arguments
-    ]
+    evaluate = {
+        (): model_only,
+        ("z",): at_z,
+        ("value",): at_value,
+        ("z1", "z2"): between,
+    }[arguments]
     evaluate.__name__ = name + suffix
     return _describe(evaluate, name, _unit(name))
 

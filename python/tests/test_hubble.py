@@ -88,7 +88,10 @@ def test_rust_bits(precision: int, model_index: int) -> None:
 
 def test_no_value() -> None:
     """Given overflow or a bounce, when evaluated, then the native kind survives."""
-    for model, z in [(rc.Cosmology.flat(70, 1), 1e300), (rc.Cosmology.curved(70, 0.1, 2), 1)]:
+    for model, z in (
+        (rc.Cosmology.flat(70, 1), 1e300),
+        (rc.Cosmology.curved(70, 0.1, 2), 1),
+    ):
         with pytest.raises(rc.NoValueError) as error:
             rc.e_function(model, z)
         assert error.value.status == 2
