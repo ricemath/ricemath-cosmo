@@ -178,7 +178,8 @@ pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
 
 /// A flat Lambda model from a set: `Cosmology::flat` with `h0` and `om0` of the set,
 /// `DarkEnergy::Lambda` and the radiation the caller gives (usually `set.radiation()`, or
-/// `Radiation::NONE` for the growth functions, which accept no radiation).
+/// `Radiation::NONE` for the growth functions, which accept no radiation). Both an `Option` and
+/// a plain `Radiation` are accepted; `None` means no radiation.
 ///
 /// The constructor derives the dark energy density, so it can differ a little from the printed
 /// `ode0`. The crate has massless neutrinos only, so the neutrino mass of a set counts as matter
@@ -196,13 +197,13 @@ pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
 /// ```
 pub fn cosmology_from_set(
     set: &CosmologySet,
-    radiation: Option<Radiation<f64>>,
+    radiation: impl Into<Option<Radiation<f64>>>,
 ) -> Result<Cosmology<f64>, Error> {
     Cosmology::flat(
         set.h0.value,
         set.om0.value,
         DarkEnergy::Lambda,
-        radiation.unwrap_or(Radiation::NONE),
+        radiation.into().unwrap_or(Radiation::NONE),
     )
 }
 
@@ -223,9 +224,9 @@ pub fn cosmology_from_set(
 /// ```
 pub fn measured_cosmology_from_set(
     set: &CosmologySet,
-    radiation: Option<Radiation<f64>>,
+    radiation: impl Into<Option<Radiation<f64>>>,
 ) -> Result<MeasuredCosmology<f64>, UncertainError> {
-    let r = radiation.unwrap_or(Radiation::NONE);
+    let r = radiation.into().unwrap_or(Radiation::NONE);
     let big = |n: SetNumber| n.err_plus.max(n.err_minus);
     MeasuredCosmology::flat_u(
         Measured::new(set.h0.value, big(set.h0))?,

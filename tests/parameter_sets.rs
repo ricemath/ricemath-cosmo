@@ -88,8 +88,8 @@ fn lookback_between_identities() {
 #[test]
 fn survey_volume_whole_sky_and_area_limits() {
     let c = model();
-    let deg = 180.0 / std::f64::consts::PI;
-    let sky = 4.0 * std::f64::consts::PI * deg * deg;
+    let deg = 180.0 / core::f64::consts::PI;
+    let sky = 4.0 * core::f64::consts::PI * deg * deg;
     let whole = survey_comoving_volume(&c, 0.5, 1.0, sky).unwrap();
     let shell = comoving_volume_between(&c, 0.5, 1.0).unwrap();
     assert!((whole / shell - 1.0).abs() < 1e-14);
