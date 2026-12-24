@@ -60,6 +60,24 @@ test('Quick start programs run on the built package and print the output of thei
   }
 });
 
+// Scenario: JavaScript usage pages. Given the page, when the sections are read, then the plain
+// introduction omits uncertainty, and the later section pairs both calls and shows the gradient check.
+test('the uncertainty section comes after the plain sections and its programs print their comments', () => {
+  const intro = [...section('## Install'), ...section('## Quick start')].join('\n');
+  assert(!/uncertain|stdDev/i.test(intro), 'the plain introduction omits uncertainty');
+  const part = section('## Measured inputs and uncertainty');
+  const text = part.join('\n');
+  assert(text.includes('does not change') && text.includes('independent') && text.includes('correlation'));
+  assert(text.includes('gradient'), 'the gradient is shown');
+  const run = runner();
+  const programs = blocks(part, 'js');
+  assert(programs.length >= 2);
+  for (const { code } of programs) {
+    const expected = code.filter(l => l.startsWith('// output: ')).map(l => l.slice('// output: '.length));
+    assert.deepEqual(run(code.join('\n') + '\n'), expected);
+  }
+});
+
 // Given the Functions section, when the example of each function runs, then it prints the text after it.
 test('function examples print the text that the page shows', () => {
   const run = runner();
