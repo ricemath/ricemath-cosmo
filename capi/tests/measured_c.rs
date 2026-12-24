@@ -81,3 +81,36 @@ fn every_propagate_function_has_both_measured_forms() -> Checked<()> {
     assert_eq!(count, 86);
     Ok(())
 }
+
+#[test]
+fn measured_example_builds_runs_and_shows_both_calls() -> Checked<()> {
+    let dir = std::env::temp_dir().join(format!("ricemath-cosmo-example-u-{}", std::process::id()));
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let exe = dir.join("example_u");
+    let build = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-I"])
+        .arg(root().join("capi/include"))
+        .arg(root().join("capi/examples/example_u.c"))
+        .arg(library()?)
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&exe)
+        .output()
+        .map_err(|e| e.to_string())?;
+    if !build.status.success() {
+        return Err(String::from_utf8_lossy(&build.stderr).into_owned());
+    }
+    let run = Command::new(&exe).output().map_err(|e| e.to_string())?;
+    let text = String::from_utf8_lossy(&run.stdout).into_owned();
+    let _ = fs::remove_dir_all(&dir);
+    assert!(run.status.success(), "{text}");
+    assert!(text.contains("plain: 6607.66 Mpc"), "{text}");
+    assert!(text.contains("measured: 6607.66 +- "), "{text}");
+    let page = fs::read_to_string(root().join("docs/c-api.md")).map_err(|e| e.to_string())?;
+    let at = page
+        .find("## Numbers with an uncertainty")
+        .ok_or("no section")?;
+    assert!(at > page.find("## The model: `rm_cosmo_params`").ok_or("no plain section")?);
+    assert!(page[at..].contains("rm_cosmo_luminosity_distance_u"));
+    assert!(page[at..].contains("_propagate"));
+    Ok(())
+}
