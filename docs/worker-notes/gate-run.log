@@ -5569,3 +5569,179 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 46 file(s) 
     Finished `release` profile [optimized] target(s) in 0.02s
 test_docs: 2 of 2 passed
 test_errors: 7 of 7 passed
+test_part1: 7 of 7 passed
+warning: doc_cache_create: unusable help text found in file 'ricemath_cosmo_mex'
+warning: called from
+    doc_cache_create>handle_function at line 98 column 5
+    doc_cache_create>create_cache at line 118 column 6
+    gen_doc_cache_in_dir>@<anonymous> at line 150 column 20
+    doc_cache_create>gen_doc_cache_in_dir at line 151 column 3
+    doc_cache_create at line 62 column 6
+    install>generate_lookfor_cache at line 846 column 5
+    install at line 241 column 7
+    pkg at line 692 column 9
+    __test__ at line 28 column 2
+    test at line 685 column 11
+    run_tests at line 12 column 10
+
+test_pkg: 1 of 1 passed
+scanned 17452 R lines (604 errors), replayed 305, END 17452, 0 differences, 1.3 s
+  test_replay: 3 of 3 passed
+MATLAB steps seconds: 39
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then registrations match every callable id
+ok 1 - Given JSDoc, when checked, then registrations match every callable id
+  ---
+  duration_ms: 67.753511
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then first difference names its function without writing
+ok 2 - Given changed param text, when checked, then first difference names its function without writing
+  ---
+  duration_ms: 105.389256
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, when generated, then the function is named
+ok 3 - Given missing descriptions, when generated, then the function is named
+  ---
+  duration_ms: 129.113808
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail
+ok 4 - Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail
+  ---
+  duration_ms: 259.590102
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then the repository layout and every browser resource exist
+ok 5 - Given tsc, when built, then the repository layout and every browser resource exist
+  ---
+  duration_ms: 1125.012462
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 1.855764
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper bit for bit
+ok 7 - functions equal the wrapper bit for bit
+  ---
+  duration_ms: 12.747005
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 1.070466
+  type: 'test'
+  ...
+# Subtest: error kinds reach the configured Excel error factory
+ok 9 - error kinds reach the configured Excel error factory
+  ---
+  duration_ms: 0.717216
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output equals the document
+ok 10 - Given the head, when the example runs, then its output equals the document
+  ---
+  duration_ms: 151.680198
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that document line
+ok 11 - Given a changed output line, when compared, then the failure names that document line
+  ---
+  duration_ms: 181.861202
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then its source, sections and every function ID are present
+ok 12 - Given the document, when checked, then its source, sections and every function ID are present
+  ---
+  duration_ms: 2.644365
+  type: 'test'
+  ...
+# Subtest: Given each formula line of the document, when replayed through the add-in code, then its shown value equals the replay
+ok 13 - Given each formula line of the document, when replayed through the add-in code, then its shown value equals the replay
+  ---
+  duration_ms: 282.857394
+  type: 'test'
+  ...
+# Subtest: Given README, when read, then the language bindings contain exactly one Excel link
+ok 14 - Given README, when read, then the language bindings contain exactly one Excel link
+  ---
+  duration_ms: 1.941221
+  type: 'test'
+  ...
+# Subtest: Given part 3 functions, when called with two valid inputs, then wrapper bits match
+ok 15 - Given part 3 functions, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 19.907957
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel errors name the input
+ok 16 - Given invalid inputs in each module, when called, then Excel errors name the input
+  ---
+  duration_ms: 2.94816
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the wrapper member
+ok 17 - Given a missing custom function, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 49.040742
+  type: 'test'
+  ...
+# Excel replay: 8960 f64 rows with equal bits or mapped errors
+# Subtest: Given native results, every bound function returns equal bits or an Excel error
+ok 18 - Given native results, every bound function returns equal bits or an Excel error
+  ---
+  duration_ms: 486.177143
+  type: 'test'
+  ...
+# Subtest: Given optional model codes, reject invalid enums and read ranges row by row
+ok 19 - Given optional model codes, reject invalid enums and read ranges row by row
+  ---
+  duration_ms: 1.143948
+  type: 'test'
+  ...
+# Subtest: Given the reference files, when the spectrum functions run, then they meet the Rust tolerance
+ok 20 - Given the reference files, when the spectrum functions run, then they meet the Rust tolerance
+  ---
+  duration_ms: 735.128561
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when the spectrum functions run, then Excel errors name the input
+ok 21 - Given invalid inputs, when the spectrum functions run, then Excel errors name the input
+  ---
+  duration_ms: 2.549721
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1888.015737
+
+== Excel: add-in build
+Excel steps seconds: 11
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work)
+   Compiling ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/capi)
