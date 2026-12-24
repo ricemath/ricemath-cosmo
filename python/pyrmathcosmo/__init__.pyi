@@ -8,7 +8,6 @@ class UncertainNumber(Protocol):
 
 _U = TypeVar("_U", bound=UncertainNumber)
 
-
 __version__: str
 
 class LibraryNotFoundError(OSError): ...
@@ -269,7 +268,9 @@ def angular_diameter_distance_between(model: Cosmology, z1: _U | float, z2: _U |
 @overload
 def angular_diameter_distance_between_f32(model: Cosmology, z1: float, z2: float) -> float: ...
 @overload
-def angular_diameter_distance_between_f32(model: Cosmology, z1: _U | float, z2: _U | float) -> _U: ...
+def angular_diameter_distance_between_f32(
+    model: Cosmology, z1: _U | float, z2: _U | float
+) -> _U: ...
 @overload
 def redshift_at_comoving_distance(model: Cosmology, value: float) -> float: ...
 @overload

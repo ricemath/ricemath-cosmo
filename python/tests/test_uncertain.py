@@ -41,7 +41,9 @@ class Meas:
 
     def covariance(self, other: "Meas") -> float:
         """Shared-source covariance."""
-        return sum(c * other.terms[s] * _SD[s] ** 2 for s, c in self.terms.items() if s in other.terms)
+        return sum(
+            c * other.terms[s] * _SD[s] ** 2 for s, c in self.terms.items() if s in other.terms
+        )
 
     def _lin(self, other: object, sign: float) -> "Meas":
         terms = dict(self.terms)
