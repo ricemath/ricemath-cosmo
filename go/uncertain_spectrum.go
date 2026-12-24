@@ -312,7 +312,8 @@ func pairPropagate[T Float](values, std []T, corr [][]T, drag bool, plain func(T
 		return zeroResult(val, 2), nil
 	}
 	v := toF64(values)
-	g := pairDual([2]float64{v[0], v[1]}, drag).g[:2]
+	pd := pairDual([2]float64{v[0], v[1]}, drag)
+	g := pd.g[:2]
 	upper := 0.64
 	if drag {
 		upper = 0.25
