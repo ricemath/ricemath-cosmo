@@ -4763,3 +4763,50 @@ test power_spectrum_at_k_zero_has_no_slope_for_a_small_index ... ok
 test power_spectrum_gradient_matches_central_differences ... ok
 test power_spectrum_u_bits_std_dev_and_warning ... ok
 test sound_horizon_gradient_bits_and_limit_warning ... ok
+test sigma8_pair_gradients_inverse_and_bits ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.00s
+
+     Running tests/uncertainty_scope_doc.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/356257286637be78/out/uncertainty_scope_doc-356257286637be78)
+
+running 1 test
+test every_public_function_is_in_the_scope_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+     Running tests/validation_pages.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/b359ad3d9b47819a/out/validation_pages-b359ad3d9b47819a)
+
+running 7 tests
+test refresh_preserves_prose_other_functions_and_precisions ... ok
+test refresh_measured_tolerance_range ... ok
+test routes_are_listed ... ok
+test every_function_has_a_page ... ok
+test citations_are_copied ... ok
+test row_counts_match_the_fixtures ... ok
+test report_lines_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+
+     Running tests/volume.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/390d92bd07d21cd6/out/volume-390d92bd07d21cd6)
+
+running 7 tests
+test volumes_are_zero_at_zero_redshift ... ok
+test differential_volume_is_the_volume_derivative_per_steradian ... ok
+test flat_volume_is_the_sphere_volume ... ok
+values_f32.tsv comoving_volume: Report { rows: 359, error_rows: 17, x_rows: 322, mono_steps: 318, twin_rows: 105, worst: 23.271820550016294 }
+values_f32.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 17.930128111974938 }
+values.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 51.04362733346334 }
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 13.149876382415323 }
+test comoving_volume_replays_f32 ... ok
+test differential_comoving_volume_replays_f32 ... ok
+test differential_comoving_volume_replays_f64 ... ok
+test comoving_volume_replays_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.83s
+
+     Running tests/volume_between.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/9af886162cf10b6f/out/volume_between-9af886162cf10b6f)
+
+running 3 tests
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test shell_volume_f32_routes_o_x_p ... ok
+test shell_volume_f64_routes_o_x_p ... ok
