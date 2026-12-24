@@ -107,6 +107,29 @@ Error classes: `CosmoError` is the base class. `InvalidInputError` (status 1), `
 (the kind), `status_name` (for example `invalid_input`), `name` (the core input name, for example
 `h0`, `om0`, `z`, `z1`, `z2` or `value`) and `reason` (the text of the detail struct of the call).
 
+## Uncertain numbers
+
+Use this section when an input has an uncertainty. The plain calls above do not change: a float gives
+a float, with the same bits, signature and errors as before.
+
+An uncertain input is any object with numeric `nominal` and `std_dev` attributes. The package imports no
+uncertainty package. Both calls side by side:
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(70, 0.3)
+print(pc.comoving_distance(model, 0.5))        # plain: a float
+print(pc.comoving_distance(model, measured))   # measured: the type of `measured`
+```
+
+The result is `value + g * (x - x.nominal)`, built with the operators of your own class. `value` is the
+plain result bit for bit and `g` is the derivative from the C library. A plain float among the inputs is
+exact. An object may offer `covariance(other)`; the package then passes the correlations to C.
+If an input is near a limit, `NearLimitWarning` (a `UserWarning`) names it. A bad `std_dev` raises
+`CosmoError` with the name `std_dev`. `UnavailableError` marks an output without a usable value.
+An array that holds an uncertain sample raises `TypeError`.
+
 ## Errors and threads
 
 The C library keeps no state. A failing call returns a code, `kind + 256 * (position + 1)` or the
