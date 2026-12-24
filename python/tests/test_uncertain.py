@@ -194,8 +194,8 @@ def test_output_availability(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario Python output availability: an unavailable output raises the binding error."""
 
     def fake(*args: object) -> int:
-        args[-3]._obj.value = 2  # type: ignore[attr-defined]  # noqa: SLF001 -- ctypes byref target
-        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]  # noqa: SLF001 -- ctypes byref target
+        args[-3]._obj.value = 2  # type: ignore[attr-defined]
+        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]
         return 0
 
     monkeypatch.setattr(_uncertain, "_prepare", lambda *_: fake)
