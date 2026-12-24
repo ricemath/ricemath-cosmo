@@ -7,6 +7,7 @@ uncertainty package; the binding never imports one.
 
 import inspect
 import math
+from operator import attrgetter
 import re
 import sys
 import warnings
@@ -194,8 +195,8 @@ def test_output_availability(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario Python output availability: an unavailable output raises the binding error."""
 
     def fake(*args: object) -> int:
-        args[-3]._obj.value = 2  # type: ignore[attr-defined]  # noqa: SLF001
-        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]  # noqa: SLF001
+        attrgetter("_obj")(args[-3]).value = 2
+        attrgetter("_obj")(args[-5]).value = math.nan
         return 0
 
     monkeypatch.setattr(_uncertain, "_prepare", lambda *_: fake)

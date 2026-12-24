@@ -122,7 +122,7 @@ def _reject_arrays(args: tuple[Any, ...]) -> None:
             raise TypeError(message)
 
 
-def _propagate(name: str, suffix: str, args: tuple[Any, ...]) -> Any:  # noqa: ANN401
+def _propagate(name: str, suffix: str, args: tuple[object, ...]) -> float:
     """Evaluate one function with uncertain scalar arguments."""
     takes_model, names = _LAYOUT[name]
     model = args[0] if takes_model and args else None
@@ -176,11 +176,11 @@ def _propagate(name: str, suffix: str, args: tuple[Any, ...]) -> Any:  # noqa: A
     return result
 
 
-def accept_uncertain(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., Any]:
+def accept_uncertain(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., float]:
     """Return ``plain`` with an overload for uncertain arguments after the plain path."""
 
     @functools.wraps(plain)
-    def call(*args: Any, **options: Any) -> Any:  # noqa: ANN401
+    def call(*args: object, **options: object) -> float:
         try:
             return plain(*args, **options)
         except TypeError:
