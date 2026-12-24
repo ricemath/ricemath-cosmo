@@ -4216,3 +4216,194 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/fn_docs.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/0984e04817ac7fca/out/fn_docs-0984e04817ac7fca)
 
 running 4 tests
+test documented_functions_and_internal_items_pass ... ok
+test unrelated_docs_and_fenced_headings_do_not_satisfy_sections ... ok
+test crate_public_functions_have_required_sections ... ok
+test missing_sections_are_reported_at_the_function_line ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/generated_table.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/9da8417c8baa6a53/out/generated_table-9da8417c8baa6a53)
+
+running 1 test
+test table_emitter_preserves_bits_and_emits_lint_clean_source ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/growth.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/cc41c43ca4b02424/out/growth-cc41c43ca4b02424)
+
+running 1 test
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+values.tsv omega_matter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 112, twin_rows: 105, worst: 1.6666665791666706 }
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.9222380104038507 }
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+inverse.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9884615303951633 }
+test growth_rows_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+
+     Running tests/horizon.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/49d2f6d9987483f8/out/horizon-49d2f6d9987483f8)
+
+running 7 tests
+test horizon_rejects_a_bad_redshift ... ok
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test horizon_replays_the_f64_data ... ok
+test horizon_replays_the_f32_data ... ok
+test horizon_falls_with_z ... ok
+test horizon_of_einstein_de_sitter_is_closed_form ... ok
+test horizon_difference_is_the_comoving_distance ... ok
+values.tsv transverse_comoving_distance: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 284, twin_rows: 105, worst: 25.728703575334787 }
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.9222380104038507 }
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+inverse.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9884615303951633 }
+test horizon_reference_helpers_replay_existing_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+
+     Running tests/hubble.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/cb5b05ed41a3a398/out/hubble-cb5b05ed41a3a398)
+
+running 4 tests
+test values_today_and_the_product_with_the_inverse ... ok
+values.tsv hubble_parameter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 1.2411952753281874 }
+values.tsv e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 1.0610683910464942 }
+values.tsv inv_e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 1.1413738979843546 }
+values_f32.tsv e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 1.1959018233317178 }
+values_f32.tsv inv_e_function: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 1.4898733872691554 }
+values_f32.tsv hubble_parameter: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 1.28642959793079 }
+test e_function_replays_the_fixtures ... ok
+test inv_e_function_replays_the_fixtures ... ok
+test hubble_parameter_replays_the_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.13s
+
+     Running tests/inverse.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/6399d697e2254d26/out/inverse-6399d697e2254d26)
+
+running 7 tests
+inverse_f32.tsv redshift_at_luminosity_distance: Report { rows: 56, error_rows: 0, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9179163429988337 }
+inverse.tsv redshift_at_distance_modulus: Report { rows: 49, error_rows: 0, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.2107255980387557 }
+inverse.tsv redshift_at_luminosity_distance: Report { rows: 56, error_rows: 0, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.8750802497767839 }
+inverse_f32.tsv redshift_at_distance_modulus: Report { rows: 49, error_rows: 0, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.2528254064436592 }
+test luminosity_f32 ... ok
+inverse_f32.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9431586076084449 }
+test modulus_f64 ... ok
+test luminosity_f64 ... ok
+test modulus_f32 ... ok
+test comoving_f32 ... ok
+test forward_round_trips_and_input_rules ... ok
+inverse.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9884615303951633 }
+test comoving_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/inverse_time.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/8784b657d8f252c9/out/inverse_time-8784b657d8f252c9)
+
+running 6 tests
+test endpoints_and_input_rules ... ok
+inverse_f32.tsv redshift_at_lookback_time: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 5.085696176508786 }
+inverse_f32.tsv redshift_at_age: Report { rows: 56, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 5.013494552101226 }
+test lookback_f32 ... ok
+test age_f32 ... ok
+test forward_round_trips_and_monotonicity ... ok
+inverse.tsv redshift_at_age: Report { rows: 56, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 2.2020447699781247 }
+test age_f64 ... ok
+inverse.tsv redshift_at_lookback_time: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9059237305750133 }
+test lookback_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/lint_standard.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/2075a7e165479aeb/out/lint_standard-2075a7e165479aeb)
+
+running 1 test
+test lint_standard_configuration_and_mutations ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.25s
+
+     Running tests/model.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/83d8fa6576db58cd/out/model-83d8fa6576db58cd)
+
+running 3 tests
+test the_error_has_a_message_and_is_an_error_type ... ok
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test the_density_parameters_add_to_one ... ok
+models_f32.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test constructors_replay_the_fixtures ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/mutants_1_inverse.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/c35e36a4c8198182/out/mutants_1_inverse-c35e36a4c8198182)
+
+running 2 tests
+test de_sitter_comoving_roots_and_zero_bits ... ok
+test de_sitter_luminosity_exact_pairs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_2_integrate_time.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/e75a723b6184dba0/out/mutants_2_integrate_time-e75a723b6184dba0)
+
+running 3 tests
+test pure_dark_energy_age_checks_the_early_equation_of_state ... ok
+test zero_expansion_density_reports_the_domain_error ... ok
+test zero_expansion_volume_reports_the_domain_error ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_3_aarch64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/adfbe987073ed19d/out/mutants_3_aarch64-adfbe987073ed19d)
+
+running 2 tests
+test mutation_lanes_and_tail_exact_f32 ... ok
+test mutation_lanes_and_tail_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_5_x86_64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/9a1a4146a958be7b/out/mutants_5_x86_64-9a1a4146a958be7b)
+
+running 2 tests
+test mutation_x86_lanes_and_tail_exact_f64 ... ok
+test mutation_x86_lanes_and_tail_exact_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/mutants_6_aarch64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/70aaab8da8cd8cdc/out/mutants_6_aarch64-70aaab8da8cd8cdc)
+
+running 2 tests
+test lanes_and_tail_period_three_f64 ... ok
+test lanes_and_tail_period_three_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_7_x86_64.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/dbbd5ad54480edf5/out/mutants_7_x86_64-dbbd5ad54480edf5)
+
+running 2 tests
+test mutation_x86_7_positions_exact_f32 ... ok
+test mutation_x86_7_positions_exact_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/oracle_density.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/7c06cf02c801a199/out/oracle_density-7c06cf02c801a199)
+
+running 3 tests
+test readme_describes_density_and_out ... ok
+test density_above_one_requires_a_folder_other_than_the_fixtures ... ok
+test density_guard_normalizes_parent_components_before_imports ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+
+     Running tests/plain_api_unchanged.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/91cb43102283060f/out/plain_api_unchanged-91cb43102283060f)
+
+running 2 tests
+test pinned_data_covers_both_types_and_the_c_header ... ok
+test plain_signatures_and_results_are_unchanged ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.21s
+
+     Running tests/plain_api_write.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/102b9e9cbfb16b5e/out/plain_api_write-102b9e9cbfb16b5e)
+
+running 1 test
+test write_plain_api_data ... ignored, writes tests/data/plain_api.txt; run by hand
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/power_spectrum.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/c88d57fdf970b0d3/out/power_spectrum-c88d57fdf970b0d3)
+
+running 6 tests
+test invalid_inputs_name_the_argument ... ok
+test power_scales_with_growth_squared_and_amplitude ... ok
