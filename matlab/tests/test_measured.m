@@ -32,7 +32,8 @@ end
 %!test
 %! % Mixed numbers and structs in argument order; both deviations count, independently.
 %! m = flat_model();
-%! r = ricemath_cosmo_call('comoving_distance_between', m, 0.5, struct('value', 1, 'std_dev', 0.02));
+%! z2 = struct('value', 1, 'std_dev', 0.02);
+%! r = ricemath_cosmo_call('comoving_distance_between', m, 0.5, z2);
 %! a = ricemath_cosmo_call('comoving_distance_between', m, 0.5, struct('value', 1, 'std_dev', 0));
 %! assert(r.value == a.value);
 %! assert(r.gradient(1) != 0);
