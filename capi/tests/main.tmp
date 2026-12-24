@@ -1,0 +1,16 @@
+
+int main(int argc, char **argv)
+{
+    if (argc < 2) {
+        printf("usage: propagate table.tsv\n");
+        return 2;
+    }
+    replay(argv[1]);
+    links_and_exact();
+    limits();
+    null_pointers();
+    bad_values();
+    threads();
+    printf("%d checks, %s\n", checks, failed ? "FAILED" : "ok");
+    return failed;
+}
