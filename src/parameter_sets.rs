@@ -8,8 +8,7 @@
 //! `sum_m_nu_ev` in eV. Sources: Planck Collaboration 2020 (2018 results VI), A&A 641, A6,
 //! arXiv:1807.06209, Table 2 (`read: direct`; the temperature is in the text of the paper).
 //!
-//! Sets still to add (their sources are not yet in `docs/sources/`): `planck2015_ttteee_lowp_lensing_ext`,
-//! `wmap9_ecmb_bao_h0`, `wmap7_bao_h0_mean`.
+//! Sets still to add (their sources are not yet in `docs/sources/`): `wmap9_ecmb_bao_h0`, `wmap7_bao_h0_mean`.
 //!
 //! ```
 //! use ricemath_cosmo::parameter_sets::{cosmology_set, cosmology_from_set};
@@ -159,13 +158,34 @@ pub const PLANCK2018_TTTEEE_LOWE_LENSING_BAO: CosmologySet = CosmologySet {
     sum_m_nu_ev: Some(0.06),
 };
 
-static SETS: [&CosmologySet; 2] = [
+/// Planck 2015 base LCDM, TT,TE,EE+lowP+lensing+ext (Table 4, last column; arXiv:1502.01589,
+/// `read: direct`). The temperature 2.7255 K, `N_eff` 3.046 and one massive neutrino of 0.06 eV
+/// are the base-model values stated in the text of the paper.
+pub const PLANCK2015_TTTEEE_LOWP_LENSING_EXT: CosmologySet = CosmologySet {
+    key: "planck2015_ttteee_lowp_lensing_ext",
+    citation: "Planck Collaboration 2016 (2015 results XIII), A&A 594, A13, arXiv:1502.01589",
+    table: "Table 4, column TT,TE,EE+lowP+lensing+ext",
+    h0: SetNumber::sym(67.74, 0.46),
+    om0: SetNumber::sym(0.3089, 0.0062),
+    ode0: SetNumber::sym(0.6911, 0.0062),
+    ob_h2: SetNumber::sym(0.02230, 0.00014),
+    oc_h2: SetNumber::sym(0.1188, 0.0010),
+    n_s: SetNumber::sym(0.9667, 0.0040),
+    sigma8: SetNumber::sym(0.8159, 0.0086),
+    t_cmb0: Some(2.7255),
+    n_eff: Some(3.046),
+    sum_m_nu_ev: Some(0.06),
+};
+
+static SETS: [&CosmologySet; 3] = [
     &PLANCK2018_TTTEEE_LOWE_LENSING,
     &PLANCK2018_TTTEEE_LOWE_LENSING_BAO,
+    &PLANCK2015_TTTEEE_LOWP_LENSING_EXT,
 ];
-static KEYS: [&str; 2] = [
+static KEYS: [&str; 3] = [
     "planck2018_ttteee_lowe_lensing",
     "planck2018_ttteee_lowe_lensing_bao",
+    "planck2015_ttteee_lowp_lensing_ext",
 ];
 
 /// The keys of all sets, newest paper first.

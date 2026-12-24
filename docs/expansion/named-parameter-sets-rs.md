@@ -8,7 +8,7 @@ In `parameter_sets`:
 - `cosmology_from_set(set: &CosmologySet, radiation: impl Into<Option<Radiation<f64>>>) -> Result<Cosmology<f64>, Error>`
 - `measured_cosmology_from_set(set, radiation) -> Result<MeasuredCosmology<f64>, UncertainError>`
 - `CosmologySet::ob0(&self) -> f64`, `CosmologySet::radiation(&self) -> Option<Radiation<f64>>`
-- Types `SetNumber`, `CosmologySet`; consts `PLANCK2018_TTTEEE_LOWE_LENSING`, `PLANCK2018_TTTEEE_LOWE_LENSING_BAO`.
+- Types `SetNumber`, `CosmologySet`; consts `PLANCK2018_TTTEEE_LOWE_LENSING`, `PLANCK2018_TTTEEE_LOWE_LENSING_BAO`, `PLANCK2015_TTTEEE_LOWP_LENSING_EXT`.
 
 Observers:
 - `proper_kpc_per_arcsec<T: Float>(c, z) -> Result<T, Error>` (scale)
@@ -26,9 +26,9 @@ index 2, bit-for-bit `Cosmology::flat`) and that each Planck set has om0 + ode0 
 ## Left out, with the reason
 
 The run is offline and these sources are not in `docs/sources/`; no number was written from memory.
-- `planck2015_ttteee_lowp_lensing_ext` (source arXiv:1502.01589 not fetched).
 - `wmap9_ecmb_bao_h0` (arXiv:1212.5226 not fetched).
 - `wmap7_bao_h0_mean` (arXiv:1001.4538 not fetched).
 - `SOLAR_MASS_PARAMETER_M3_S2` (arXiv:1605.09788 not fetched; planner reading 1.3271244e20 m^3 s^-2 not re-read).
+- `planck2015_ttteee_lowp_lensing_ext` is added: all numbers equal the planner reading in Table 4, last column of the fetched PDF.
 - The two Planck 2018 sets: the numbers match the planner readings from Table 2 of the fetched PDF.
 - Uncertainty (`_u`, `_propagate`) and `_f32` forms of the new functions: the observer functions e to g are generic over `Float`; h to j are `f64` only by the task. `_u` and `_propagate` forms of the new functions are not written yet.
