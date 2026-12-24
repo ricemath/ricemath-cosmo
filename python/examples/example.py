@@ -15,9 +15,7 @@ def main() -> None:
     model = rc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
     write(f"luminosity distance at z 1: {rc.luminosity_distance(model, 1.0):.15g} Mpc")
     write(f"age at z 1: {rc.age(model, 1.0):.15g} Gyr")
-    write(
-        f"f32 luminosity distance at z 1: {rc.luminosity_distance_f32(model, 1.0):.9g} Mpc"
-    )
+    write(f"f32 luminosity distance at z 1: {rc.luminosity_distance_f32(model, 1.0):.9g} Mpc")
     write(f"f32 age at z 1: {rc.age_f32(model, 1.0):.9g} Gyr")
     write(f"redshift at age 5 Gyr: {rc.redshift_at_age(model, 5.0):.15g}")
     try:

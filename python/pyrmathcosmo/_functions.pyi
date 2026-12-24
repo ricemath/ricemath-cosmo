@@ -193,15 +193,11 @@ def hubble_distance_f32(model: Cosmology) -> float: ...
 @overload
 def comoving_distance_between(model: Cosmology, z1: float, z2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def comoving_distance_between(
-    model: Cosmology, z1: _U | float, z2: _U | float
-) -> _U: ...  # pyright: ignore[reportOverlappingOverload]
+def comoving_distance_between(model: Cosmology, z1: _U | float, z2: _U | float) -> _U: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def comoving_distance_between_f32(model: Cosmology, z1: float, z2: float) -> float: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
-def comoving_distance_between_f32(
-    model: Cosmology, z1: _U | float, z2: _U | float
-) -> _U: ...  # pyright: ignore[reportOverlappingOverload]
+def comoving_distance_between_f32(model: Cosmology, z1: _U | float, z2: _U | float) -> _U: ...  # pyright: ignore[reportOverlappingOverload]
 @overload
 def angular_diameter_distance_between(  # pyright: ignore[reportOverlappingOverload]
     model: Cosmology, z1: float, z2: float

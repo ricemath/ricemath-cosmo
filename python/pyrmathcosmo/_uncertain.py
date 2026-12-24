@@ -37,9 +37,7 @@ _MODEL_FIELDS = ("h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa")
 _NOTE_NEAR_LIMIT = 1
 _NOTE_UNAVAILABLE = 2
 _LAYOUT: dict[str, tuple[bool, tuple[str, ...]]] = {
-    name: (True, tuple(arguments[1:-1]))
-    for name, arguments in FUNCTIONS
-    if name != "model"
+    name: (True, tuple(arguments[1:-1])) for name, arguments in FUNCTIONS if name != "model"
 }
 _LAYOUT.update({name: (takes_model, names) for name, takes_model, names in EXTRA})
 _READY: dict[str, Callable[..., int]] = {}
@@ -106,9 +104,7 @@ def _correlation(objects: list[Any], sigmas: list[float]) -> list[float] | None:
             elif objects[i] is not None and objects[j] is not None:
                 cov = getattr(objects[i], "covariance", None)
                 if cov is not None and sigmas[i] > 0.0 and sigmas[j] > 0.0:
-                    value = _number(cov(objects[j]), "covariance") / (
-                        sigmas[i] * sigmas[j]
-                    )
+                    value = _number(cov(objects[j]), "covariance") / (sigmas[i] * sigmas[j])
                     matrix[i * size + j] = value
                     dependent = dependent or value != 0.0
     return matrix if dependent else None
@@ -175,9 +171,7 @@ def _propagate(name: str, suffix: str, args: tuple[object, ...]) -> float:
     if kind == _NOTE_UNAVAILABLE or not math.isfinite(out_value.value):
         raise UnavailableError(9, where, "no usable output")
     if kind == _NOTE_NEAR_LIMIT:
-        warnings.warn(
-            f"{name}: {where} is near a limit of the method", NearLimitWarning, 4
-        )
+        warnings.warn(f"{name}: {where} is near a limit of the method", NearLimitWarning, 4)
     result: Any = out_value.value
     for index, item in enumerate(objects):
         if item is not None:
@@ -185,9 +179,7 @@ def _propagate(name: str, suffix: str, args: tuple[object, ...]) -> float:
     return result
 
 
-def accept_uncertain(
-    name: str, suffix: str, plain: Callable[..., float]
-) -> Callable[..., float]:
+def accept_uncertain(name: str, suffix: str, plain: Callable[..., float]) -> Callable[..., float]:
     """Return ``plain`` with an overload for uncertain arguments after the plain path."""
 
     @functools.wraps(plain)
@@ -210,6 +202,4 @@ def install(namespace: dict[str, Any]) -> None:
     for name in _LAYOUT:
         for suffix in ("", "_f32"):
             if name + suffix in namespace:
-                namespace[name + suffix] = accept_uncertain(
-                    name, suffix, namespace[name + suffix]
-                )
+                namespace[name + suffix] = accept_uncertain(name, suffix, namespace[name + suffix])

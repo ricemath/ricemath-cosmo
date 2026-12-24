@@ -30,9 +30,7 @@ def test_import_uses_pyo3() -> None:
     assert pyrmathcosmo.__version__ == rp.__version__
 
 
-@pytest.mark.parametrize(
-    "name", [n for n in vars(pyrmathcosmo)["__all__"] if n not in SHARED]
-)
+@pytest.mark.parametrize("name", [n for n in vars(pyrmathcosmo)["__all__"] if n not in SHARED])
 def test_same_signature(name: str) -> None:
     """Given a public ctypes name, when compared, then pyo3 has it with the same parameters."""
     assert hasattr(rp, name), name
@@ -47,9 +45,7 @@ def test_same_signature(name: str) -> None:
             ], name
         for method in ("flat", "curved"):
             if hasattr(left, method):
-                assert parameters(getattr(left, method)) == parameters(
-                    getattr(right, method)
-                )
+                assert parameters(getattr(left, method)) == parameters(getattr(right, method))
     else:
         assert parameters(left) == parameters(right), name
 

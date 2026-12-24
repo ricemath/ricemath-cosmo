@@ -19,9 +19,7 @@ def test_every_example_prints_the_output_after_it() -> None:
         re.MULTILINE,
     )
     assert len(pairs) >= 35, "every function has an example"
-    assert README.count("```python\n") == len(pairs) + 1, (
-        "only the import line has no output"
-    )
+    assert README.count("```python\n") == len(pairs) + 1, "only the import line has no output"
     for code, expected in pairs:
         result = subprocess.run(
             [sys.executable, "-"],
@@ -43,9 +41,7 @@ def test_pyproject_metadata() -> None:
     project = tomllib.loads(text)["project"]
     assert project["readme"] == "README.md"
     assert len(project["description"]) <= 120
-    assert {"Homepage", "Documentation", "Repository", "Issues"} <= project[
-        "urls"
-    ].keys()
+    assert {"Homepage", "Documentation", "Repository", "Issues"} <= project["urls"].keys()
 
 
 def test_readme_sections_are_in_order() -> None:
@@ -81,9 +77,7 @@ def test_every_link_is_absolute() -> None:
     }
     other = [link for link in links if not link.startswith(("https://", "#"))]
     assert not other
-    assert [
-        link for link in links if link.startswith("#") and link[1:] not in anchors
-    ] == []
+    assert [link for link in links if link.startswith("#") and link[1:] not in anchors] == []
 
 
 def test_readme_has_no_text_about_the_repository_work() -> None:

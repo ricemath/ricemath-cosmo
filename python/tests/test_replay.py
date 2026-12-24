@@ -87,9 +87,7 @@ def replay_row(
         encoding = "<f" if precision == "f32" else "<d"
         actual_bits = tuple(struct.pack(encoding, float(item)) for item in values)
         expected_bits = tuple(struct.pack(encoding, item) for item in expected)
-        assert actual_bits == expected_bits, (
-            f"result bits: {actual_bits} != {expected_bits}"
-        )
+        assert actual_bits == expected_bits, f"result bits: {actual_bits} != {expected_bits}"
     return public_name
 
 
@@ -157,9 +155,7 @@ def test_fixture_replay() -> None:
         for name in vars(rc)["__all__"]
         if inspect.isfunction(getattr(rc, name)) and name not in outside_transcript
     }
-    assert required <= seen, (
-        f"missing C-backed public functions: {sorted(required - seen)}"
-    )
+    assert required <= seen, f"missing C-backed public functions: {sorted(required - seen)}"
     print(
         f"Python replay: {end} rows with equal bits "
         f"(f64 {counts['f64']}, f32 {counts['f32']}) in {elapsed:.3f} s"
@@ -188,9 +184,7 @@ def test_public_errors_isolated() -> None:
             else:
                 message = f"status {status} call succeeded"
                 raise AssertionError(message)
-            assert struct.pack("<d", rc.e_function(flat, 1.0)) == struct.pack(
-                "<d", good
-            )
+            assert struct.pack("<d", rc.e_function(flat, 1.0)) == struct.pack("<d", good)
     assert all(reasons)
     assert rc.luminosity_distance(flat, 1.0) > 0
 

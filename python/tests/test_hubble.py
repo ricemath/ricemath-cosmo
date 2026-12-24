@@ -79,12 +79,8 @@ def test_rust_bits(precision: int, model_index: int) -> None:
         "luminosity_distance",
         "angular_diameter_distance",
     ]
-    for name, expected in zip(
-        names, EXPECTED[precision * 2 + model_index], strict=True
-    ):
-        result = getattr(rc, name + ("_f32" if precision else ""))(
-            models[model_index], 1.25
-        )
+    for name, expected in zip(names, EXPECTED[precision * 2 + model_index], strict=True):
+        result = getattr(rc, name + ("_f32" if precision else ""))(models[model_index], 1.25)
         assert struct.pack("<d", result).hex() == bytes.fromhex(expected)[::-1].hex()
         if precision:
             assert struct.unpack("<f", struct.pack("<f", result))[0] == result

@@ -14,9 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_stub_parameters() -> None:
     """Given each public name, when compared with the stub, then parameter names agree."""
     tree = ast.parse((ROOT.parent / "pyrmathcosmo" / "_native_pyo3.pyi").read_text())
-    stub = {
-        n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)
-    }
+    stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
 
     def names(node: ast.AST) -> list[str]:
         assert isinstance(node, ast.FunctionDef)
@@ -40,12 +38,8 @@ def test_stub_parameters() -> None:
                 n for n in names(stub[name]) if n != "self"
             ]
     for method in ("flat", "curved"):
-        node = next(
-            n for n in stub["Cosmology"].body if getattr(n, "name", "") == method
-        )
-        assert list(
-            inspect.signature(getattr(rp.Cosmology, method)).parameters
-        ) == names(node)
+        node = next(n for n in stub["Cosmology"].body if getattr(n, "name", "") == method)
+        assert list(inspect.signature(getattr(rp.Cosmology, method)).parameters) == names(node)
 
 
 def test_version() -> None:

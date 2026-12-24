@@ -25,9 +25,7 @@ _SD: dict[int, float] = {}
 class Meas:
     """A linear offline uncertain number: nominal plus coefficients on independent sources."""
 
-    def __init__(
-        self, nominal: float, std_dev: float = 0.0, terms: dict | None = None
-    ) -> None:
+    def __init__(self, nominal: float, std_dev: float = 0.0, terms: dict | None = None) -> None:
         """Make a fresh source, or an expression over existing sources."""
         self.nominal = nominal
         if terms is None:
@@ -45,9 +43,7 @@ class Meas:
     def covariance(self, other: "Meas") -> float:
         """Shared-source covariance."""
         return sum(
-            c * other.terms[s] * _SD[s] ** 2
-            for s, c in self.terms.items()
-            if s in other.terms
+            c * other.terms[s] * _SD[s] ** 2 for s, c in self.terms.items() if s in other.terms
         )
 
     def _lin(self, other: object, sign: float) -> "Meas":
@@ -77,9 +73,7 @@ class Meas:
 
     def __mul__(self, factor: float) -> "Meas":
         """Operator on the linear terms."""
-        return Meas(
-            self.nominal * factor, terms={s: c * factor for s, c in self.terms.items()}
-        )
+        return Meas(self.nominal * factor, terms={s: c * factor for s, c in self.terms.items()})
 
     __rmul__ = __mul__
 
@@ -116,16 +110,9 @@ def test_measured_arguments_match_reference() -> None:
             continue
         f = line.split("\t")
         name = f[2]
-        if (
-            f[0] != "1"
-            or f[1] != "lambda"
-            or float(f[10]) == 0.0
-            or not hasattr(rc, name)
-        ):
+        if f[0] != "1" or f[1] != "lambda" or float(f[10]) == 0.0 or not hasattr(rc, name):
             continue
-        values, sds, grad = (
-            list(map(float, f[3 + 8 * k : 11 + 8 * k])) for k in range(3)
-        )
+        values, sds, grad = (list(map(float, f[3 + 8 * k : 11 + 8 * k])) for k in range(3))
         model = rc.Cosmology.flat(values[0], values[1])
         try:
             plain = getattr(rc, name).__wrapped__(model, values[7])
@@ -133,9 +120,7 @@ def test_measured_arguments_match_reference() -> None:
             continue
         got = getattr(rc, name)(model, Meas(values[7], sds[7]))
         assert got.nominal == plain, name
-        assert got.std_dev == pytest.approx(
-            abs(grad[7]) * sds[7], rel=1e-9, abs=1e-300
-        ), name
+        assert got.std_dev == pytest.approx(abs(grad[7]) * sds[7], rel=1e-9, abs=1e-300), name
         checked += 1
     assert checked >= 10
     exact = rc.comoving_distance(MODEL, 0.5)

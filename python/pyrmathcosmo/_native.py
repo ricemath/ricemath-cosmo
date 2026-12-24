@@ -119,9 +119,7 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_COSMO_LIB")
-    candidates = (
-        [configured] if configured is not None else _existing(bundled, fallback)
-    )
+    candidates = [configured] if configured is not None else _existing(bundled, fallback)
     lib = None
     errors = []
     for candidate in candidates:
