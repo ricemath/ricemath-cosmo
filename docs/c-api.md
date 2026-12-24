@@ -2284,6 +2284,8 @@ A function with a model takes the seven real fields of the model first: `h0`, `o
 | [`rm_cosmo_transfer_eh98_propagate`](#transfer_eh98_propagate-rm_cosmo_transfer_eh98_propagate) | 5 numbers: `k`, `omega_m`, `omega_b`, `h`, `t_cmb` |
 | [`rm_cosmo_transfer_eh98_nowiggle_propagate`](#transfer_eh98_nowiggle_propagate-rm_cosmo_transfer_eh98_nowiggle_propagate) | 5 numbers: `k`, `omega_m`, `omega_b`, `h`, `t_cmb` |
 | [`rm_cosmo_recombination_redshift_hs96_propagate`](#recombination_redshift_hs96_propagate-rm_cosmo_recombination_redshift_hs96_propagate) | 2 numbers: `baryon_h2`, `matter_h2` |
+| [`rm_cosmo_hubble_time_propagate`](#hubble_time_propagate-rm_cosmo_hubble_time_propagate) | 7 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa` |
+| [`rm_cosmo_hubble_distance_propagate`](#hubble_distance_propagate-rm_cosmo_hubble_distance_propagate) | 7 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa` |
 | [`rm_cosmo_drag_redshift_eh98_propagate`](#drag_redshift_eh98_propagate-rm_cosmo_drag_redshift_eh98_propagate) | 2 numbers: `baryon_h2`, `matter_h2` |
 
 ### omega_matter_propagate (`rm_cosmo_omega_matter_propagate`)
@@ -3064,6 +3066,44 @@ int32_t rm_cosmo_drag_redshift_eh98_propagate_f32(const float *value, const floa
 **It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
 
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### hubble_time_propagate (`rm_cosmo_hubble_time_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_time_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 7 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`. `corr` is 7 x 7 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 7 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_hubble_time`, its standard deviation, a note, and optionally the partial derivative for each input. Only `h0` has a derivative that is not zero. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** The chain rule on one divided by `h0`, with the checks of the other model calls. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`.
+
+### hubble_distance_propagate (`rm_cosmo_hubble_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 7 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`. `corr` is 7 x 7 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 7 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_hubble_distance`, its standard deviation, a note, and optionally the partial derivative for each input. Only `h0` has a derivative that is not zero. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** The chain rule on one divided by `h0`, with the checks of the other model calls. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`.
 
 ## The model: `rm_cosmo_params`
 
