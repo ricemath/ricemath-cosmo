@@ -7,7 +7,7 @@ import pytest
 from pyrmathcosmo import _errors, _functions, _model
 from pyrmathcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
-SHARED = ("LibraryNotFoundError", "__version__")
+SHARED = ("LibraryNotFoundError", "NearLimitWarning", "UnavailableError", "__version__")
 
 
 def ctypes_object(name: str) -> object:
