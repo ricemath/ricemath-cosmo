@@ -225,6 +225,14 @@ func betweenInputs[T Float](values, stdDev []T, corr [][]T) ([]float64, [][]floa
 	return s, l, err
 }
 
+// cleanedDeviation cleans the gradient and gives the deviation of the output.
+func cleanedDeviation(g, s []float64, l [][]float64, full bool) (float64, error) {
+	if err := cleanBetweenGradient(g, s, full); err != nil {
+		return 0, err
+	}
+	return deviation(g, s, l)
+}
+
 // propagateBetween is propagate_between of src/uncertain/between.rs. chi12 is the difference
 // of two integrals from 0, so its derivatives are exact; each redshift enters its own limit.
 func propagateBetween[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, angular bool, plain func(*Cosmology[T], T, T) (T, error), full bool) (Propagated[T], error) {
@@ -268,10 +276,7 @@ func propagateBetween[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T
 	g := make([]float64, 9)
 	copy(g, ya.g[:7])
 	g[7], g[8] = yb.g[7], ya.g[7]
-	if err := cleanBetweenGradient(g, s, full); err != nil {
-		return none, err
-	}
-	sd, err := deviation(g, s, l)
+	sd, err := cleanedDeviation(g, s, l, full)
 	if err != nil {
 		return none, err
 	}
