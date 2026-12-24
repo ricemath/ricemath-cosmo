@@ -19,16 +19,6 @@ const SECTIONS: [&str; 4] = [
     "## How we know it is right",
     "## Measured",
 ];
-// Derived functions of the named-parameter-sets task have no scipy fixture pair; their
-// reference values are in tests/parameter_sets.rs.
-const DERIVED: [&str; 6] = [
-    "proper_kpc_per_arcsec",
-    "lookback_time_between",
-    "survey_comoving_volume",
-    "luminosity_erg_s",
-    "flux_erg_s_cm2",
-    "band_luminosity_erg_s",
-];
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -251,8 +241,7 @@ fn load() -> World {
         })
         .collect();
     stems.sort();
-    let mut reexports = reexported_functions(&read_at("src/lib.rs"));
-    reexports.retain(|f| !DERIVED.contains(&f.as_str()));
+    let reexports = reexported_functions(&read_at("src/lib.rs"));
     let mut specs = Vec::new();
     for stem in &stems {
         let text = read_at(&format!("spec/{stem}.yaml"));
