@@ -821,7 +821,6 @@ export_propagate_plain!(rm_cosmo_transfer_eh98_nowiggle_propagate | rm_cosmo_tra
 export_propagate_plain!(rm_cosmo_recombination_redshift_hs96_propagate | rm_cosmo_recombination_redshift_hs96_propagate_f32 => recombination::recombination_redshift_hs96_propagate, 2, ["baryon_h2", "matter_h2"]);
 export_propagate_plain!(rm_cosmo_drag_redshift_eh98_propagate | rm_cosmo_drag_redshift_eh98_propagate_f32 => recombination::drag_redshift_eh98_propagate, 2, ["baryon_h2", "matter_h2"]);
 
-
 /// A number with its standard deviation (the C type `rm_measured` or `rm_measured_f32`).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]

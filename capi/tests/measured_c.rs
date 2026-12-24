@@ -109,7 +109,11 @@ fn measured_example_builds_runs_and_shows_both_calls() -> Checked<()> {
     let at = page
         .find("## Numbers with an uncertainty")
         .ok_or("no section")?;
-    assert!(at > page.find("## The model: `rm_cosmo_params`").ok_or("no plain section")?);
+    assert!(
+        at > page
+            .find("## The model: `rm_cosmo_params`")
+            .ok_or("no plain section")?
+    );
     assert!(page[at..].contains("rm_cosmo_luminosity_distance_u"));
     assert!(page[at..].contains("_propagate"));
     Ok(())
