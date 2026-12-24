@@ -139,28 +139,33 @@ func localModels[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], *Cosmology[fl
 
 // ---- transfer functions ----
 
-// transferDual is the dual-number form of the Eisenstein and Hu (1998) transfer function. The
-// second result is the step of the corner at x = 1e-8 (zero when there is no corner).
-func transferDual(inp [5]dual, wiggle bool) (dual, float64) {
-	k, om, ob, h, tcmb := inp[0], inp[1], inp[2], inp[3], inp[4]
+// t0Dual is the zero-baryon part of equations 19 and 20 in dual numbers.
+func t0Dual(q, alpha, beta dual) dual {
 	c, one := dc, dc(1)
-	theta := tcmb.div(c(2.7))
-	th2 := theta.mul(theta)
-	wm := om.mul(h).mul(h)
-	wb := ob.mul(h).mul(h)
-	fb := ob.div(om)
-	kk := k.mul(h)
-	if !wiggle {
-		s := c(44.5).mul(c(9.83).div(wm).ln()).div(one.add(c(10).mul(wb.pow(0.75))).sqrt())
-		alphaG := one.sub(c(0.328).mul(c(431).mul(wm).ln()).mul(fb)).add(c(0.38).mul(c(22.3).mul(wm).ln()).mul(fb).mul(fb))
-		ks := kk.mul(s)
-		gamma := om.mul(h).mul(alphaG.add(one.sub(alphaG).div(one.add(c(0.43).mul(ks).pow(4)))))
-		q := k.mul(th2).div(gamma)
-		l0 := c(2 * math.E).add(c(1.8).mul(q)).ln()
-		c0 := c(14.2).add(c(731).div(one.add(c(62.5).mul(q))))
-		return l0.div(l0.add(c0.mul(q).mul(q))), 0
-	}
+	l := c(math.E).add(c(1.8).mul(beta).mul(q)).ln()
+	cc := c(14.2).div(alpha).add(c(386).div(one.add(c(69.9).mul(q.pow(1.08)))))
+	return l.div(l.add(cc.mul(q).mul(q)))
+}
+
+// ehCDMDual is the cold dark matter transfer function of equations 17 to 20.
+func ehCDMDual(q, ks, wm, fb dual) dual {
+	c, one := dc, dc(1)
 	fc := one.sub(fb)
+	a1 := c(46.9).mul(wm).pow(0.670).mul(one.add(c(32.1).mul(wm).pow(-0.532)))
+	a2 := c(12.0).mul(wm).pow(0.424).mul(one.add(c(45.0).mul(wm).pow(-0.582)))
+	alphaC := a1.powd(c(0).sub(fb)).mul(a2.powd(c(0).sub(fb.mul(fb).mul(fb))))
+	cb1 := c(0.944).div(one.add(c(458).mul(wm).pow(-0.708)))
+	cb2 := c(0.395).mul(wm).pow(-0.0266)
+	betaC := one.div(one.add(cb1.mul(fc.powd(cb2).sub(one))))
+	f := one.div(one.add(ks.div(c(5.4)).pow(4)))
+	return f.mul(t0Dual(q, one, betaC)).add(one.sub(f).mul(t0Dual(q, alphaC, betaC)))
+}
+
+// ehScales holds the redshifts, the ratios and the sound horizon scale of the wiggle form.
+type ehScales struct{ zEq, kEq, zD, rD, s dual }
+
+func newEHScales(wm, wb, th2 dual) ehScales {
+	c, one := dc, dc(1)
 	th4 := th2.mul(th2)
 	zEq := c(2.50e4).mul(wm).div(th4)
 	kEq := c(7.46e-2).mul(wm).div(th2)
@@ -171,22 +176,46 @@ func transferDual(inp [5]dual, wiggle bool) (dual, float64) {
 	rD, rEq := r(zD), r(zEq)
 	s := c(2).div(c(3).mul(kEq)).mul(c(6).div(rEq).sqrt()).
 		mul(one.add(rD).sqrt().add(rD.add(rEq).sqrt()).div(one.add(rEq.sqrt())).ln())
+	return ehScales{zEq, kEq, zD, rD, s}
+}
+
+// transferNoWiggleDual is the zero-baryon-oscillation form (equations 26 to 31).
+func transferNoWiggleDual(k, om, ob, h, th2 dual) dual {
+	c, one := dc, dc(1)
+	wm := om.mul(h).mul(h)
+	wb := ob.mul(h).mul(h)
+	fb := ob.div(om)
+	s := c(44.5).mul(c(9.83).div(wm).ln()).div(one.add(c(10).mul(wb.pow(0.75))).sqrt())
+	alphaG := one.sub(c(0.328).mul(c(431).mul(wm).ln()).mul(fb)).add(c(0.38).mul(c(22.3).mul(wm).ln()).mul(fb).mul(fb))
+	ks := k.mul(h).mul(s)
+	gamma := om.mul(h).mul(alphaG.add(one.sub(alphaG).div(one.add(c(0.43).mul(ks).pow(4)))))
+	q := k.mul(th2).div(gamma)
+	l0 := c(2 * math.E).add(c(1.8).mul(q)).ln()
+	c0 := c(14.2).add(c(731).div(one.add(c(62.5).mul(q))))
+	return l0.div(l0.add(c0.mul(q).mul(q)))
+}
+
+// transferDual is the dual-number form of the Eisenstein and Hu (1998) transfer function. The
+// second result is the step of the corner at x = 1e-8 (zero when there is no corner).
+func transferDual(inp [5]dual, wiggle bool) (dual, float64) {
+	k, om, ob, h, tcmb := inp[0], inp[1], inp[2], inp[3], inp[4]
+	c, one := dc, dc(1)
+	theta := tcmb.div(c(2.7))
+	th2 := theta.mul(theta)
+	if !wiggle {
+		return transferNoWiggleDual(k, om, ob, h, th2), 0
+	}
+	wm := om.mul(h).mul(h)
+	wb := ob.mul(h).mul(h)
+	fb := ob.div(om)
+	fc := one.sub(fb)
+	kk := k.mul(h)
+	sc := newEHScales(wm, wb, th2)
+	zEq, kEq, zD, rD, s := sc.zEq, sc.kEq, sc.zD, sc.rD, sc.s
 	kSilk := c(1.6).mul(wb.pow(0.52)).mul(wm.pow(0.73)).mul(one.add(c(10.4).mul(wm).pow(-0.95)))
 	q := kk.div(c(13.41).mul(kEq))
-	a1 := c(46.9).mul(wm).pow(0.670).mul(one.add(c(32.1).mul(wm).pow(-0.532)))
-	a2 := c(12.0).mul(wm).pow(0.424).mul(one.add(c(45.0).mul(wm).pow(-0.582)))
-	alphaC := a1.powd(c(0).sub(fb)).mul(a2.powd(c(0).sub(fb.mul(fb).mul(fb))))
-	cb1 := c(0.944).div(one.add(c(458).mul(wm).pow(-0.708)))
-	cb2 := c(0.395).mul(wm).pow(-0.0266)
-	betaC := one.div(one.add(cb1.mul(fc.powd(cb2).sub(one))))
-	t0 := func(q, alpha, beta dual) dual {
-		l := c(math.E).add(c(1.8).mul(beta).mul(q)).ln()
-		cc := c(14.2).div(alpha).add(c(386).div(one.add(c(69.9).mul(q.pow(1.08)))))
-		return l.div(l.add(cc.mul(q).mul(q)))
-	}
 	ks := kk.mul(s)
-	f := one.div(one.add(ks.div(c(5.4)).pow(4)))
-	tc := f.mul(t0(q, one, betaC)).add(one.sub(f).mul(t0(q, alphaC, betaC)))
+	tc := ehCDMDual(q, ks, wm, fb)
 	y := one.add(zEq).div(one.add(zD))
 	sy := one.add(y).sqrt()
 	g := y.mul(c(-6).mul(sy).add(c(2).add(c(3).mul(y)).mul(sy.add(one).div(sy.sub(one)).ln())))
@@ -196,14 +225,12 @@ func transferDual(inp [5]dual, wiggle bool) (dual, float64) {
 	betaB := c(0.5).add(fb).add(c(3).sub(c(2).mul(fb)).mul(c(17.2).mul(wm).pow(2).add(one).sqrt()))
 	x := kk.mul(sTilde)
 	silk := c(0).sub(kk.div(kSilk).pow(1.4)).exp()
-	pre := t0(q, one, one).div(one.add(ks.div(c(5.2)).pow(2))).
+	pre := t0Dual(q, one, one).div(one.add(ks.div(c(5.2)).pow(2))).
 		add(alphaB.div(one.add(betaB.div(ks).pow(3))).mul(silk))
 	// The plain code switches sin(x)/x to 1 at x = 1e-8: a corner whose step is added.
-	var j0 dual
+	j0 := x.sin().div(x)
 	if x.v < 1e-8 {
 		j0 = one.sub(x.mul(x).div(c(6)))
-	} else {
-		j0 = x.sin().div(x)
 	}
 	seam := 0.0
 	if x.v < 2e-8 {
@@ -376,51 +403,28 @@ func ParticleHorizonPropagate[T Float](c *Cosmology[T], values, stdDev []T, corr
 
 // ---- power spectrum ----
 
-func powerPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, full bool) (Propagated[T], error) {
-	var none Propagated[T]
-	if err := checkLength(values, 13); err != nil {
-		return none, err
-	}
-	st, err := newLocal(std, corr, namesPower)
-	if err != nil {
-		return none, err
-	}
-	c, c64, err := localModels(tpl, values)
-	if err != nil {
-		return none, err
-	}
-	val, err := PowerSpectrumEH98(&c, values[7], values[8], values[9], values[10], values[11], values[12])
-	if err != nil {
-		return none, err
-	}
-	if !full && allZero(st.s) {
-		return zeroResult(val, 13), nil
-	}
-	v := toF64(values)
-	k, z, n, amp, ob, tc := v[7], v[8], v[9], v[10], v[11], v[12]
-	v8 := [8]float64{v[0], v[1], float64(c.ode0), v[3], v[4], v[5], v[6], z}
-	dg, expansion, err := evaluate(c64, v8, fnGrowth)
-	if err != nil {
-		return none, err
-	}
-	if st.s[3] > 0 {
-		return none, unavailable("t_cmb0: growth requires no radiation")
-	}
-	td, seamT := transferDual([5]dual{localVar(0, k), localVar(1, v[1]), localVar(2, ob), localVar(3, v[0]/100), localVar(4, tc)}, true)
-	var kn, slopeK, slopeN float64
+// kPower is k^n and its slopes in k and n; at k = 0 the slope in k follows the exponent.
+func kPower(k, n float64) (kn, slopeK, slopeN float64) {
 	if k > 0 {
 		kn = math.Pow(k, n)
-		slopeK, slopeN = n*math.Pow(k, n-1), kn*math.Log(k)
-	} else {
-		switch {
-		case n > 1:
-			slopeK = 0
-		case n == 1:
-			slopeK = 1
-		default:
-			slopeK = math.Inf(1)
-		}
+		return kn, n * math.Pow(k, n-1), kn * math.Log(k)
 	}
+	switch {
+	case n > 1:
+		slopeK = 0
+	case n == 1:
+		slopeK = 1
+	default:
+		slopeK = math.Inf(1)
+	}
+	return 0, slopeK, 0
+}
+
+// powerGradient is the product rule over growth, transfer and power law. It returns the
+// gradient in the 13 inputs and k^n.
+func powerGradient(v []float64, td, dg dual) ([]float64, float64) {
+	k, n, amp := v[7], v[9], v[10]
+	kn, slopeK, slopeN := kPower(k, n)
 	tv, dv := td.v, dg.v
 	base := amp * kn
 	g := make([]float64, 13)
@@ -450,6 +454,43 @@ func powerPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, ful
 			g[j] = base * dv * dv * 2 * tv * td.g[4]
 		}
 	}
+	return g, kn
+}
+
+func powerPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, full bool) (Propagated[T], error) {
+	var none Propagated[T]
+	if err := checkLength(values, 13); err != nil {
+		return none, err
+	}
+	st, err := newLocal(std, corr, namesPower)
+	if err != nil {
+		return none, err
+	}
+	c, c64, err := localModels(tpl, values)
+	if err != nil {
+		return none, err
+	}
+	val, err := PowerSpectrumEH98(&c, values[7], values[8], values[9], values[10], values[11], values[12])
+	if err != nil {
+		return none, err
+	}
+	if !full && allZero(st.s) {
+		return zeroResult(val, 13), nil
+	}
+	v := toF64(values)
+	k, z, amp, ob, tc := v[7], v[8], v[10], v[11], v[12]
+	v8 := [8]float64{v[0], v[1], float64(c.ode0), v[3], v[4], v[5], v[6], z}
+	dg, expansion, err := evaluate(c64, v8, fnGrowth)
+	if err != nil {
+		return none, err
+	}
+	if st.s[3] > 0 {
+		return none, unavailable("t_cmb0: growth requires no radiation")
+	}
+	td, seamT := transferDual([5]dual{localVar(0, k), localVar(1, v[1]), localVar(2, ob), localVar(3, v[0]/100), localVar(4, tc)}, true)
+	g, kn := powerGradient(v, td, dg)
+	tv, dv := td.v, dg.v
+	base := amp * kn
 	seam := 2 * math.Abs(tv) * seamT * math.Abs(base*dv*dv)
 	lift := func(g8 *[8]float64) []float64 {
 		out := make([]float64, 13)
@@ -632,6 +673,31 @@ func AmplitudeFromSigma8Propagate[T Float](c *Cosmology[T], values, stdDev []T, 
 
 // ---- sound horizon ----
 
+// soundIntegrand is the integrand of the sound horizon in s = sqrt(a), with its derivatives.
+func soundIntegrand(e *expansion, ob dual) func(float64) dual {
+	r0 := dc(3).mul(ob).div(dc(4).mul(e.photon))
+	return func(x float64) dual {
+		a := dc(x * x)
+		p := e.p(a, math.Log(a.v))
+		return dc(2 * x).div(p.sqrt().mul(dc(3).mul(dc(1).add(r0.mul(a))).sqrt()))
+	}
+}
+
+// soundIntegral integrates the value and each derivative of f over [0, hi].
+func soundIntegral(f func(float64) dual, hi float64) (dual, error) {
+	var out dual
+	var err error
+	if out.v, err = integrate(func(x float64) float64 { return f(x).v }, 0, hi); err != nil {
+		return dual{}, err
+	}
+	for i := range out.g {
+		if out.g[i], err = integrate(func(x float64) float64 { return f(x).g[i] }, 0, hi); err != nil {
+			return dual{}, err
+		}
+	}
+	return out, nil
+}
+
 func soundPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, full bool) (Propagated[T], error) {
 	var none Propagated[T]
 	if err := checkLength(values, 9); err != nil {
@@ -655,22 +721,12 @@ func soundPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, ful
 	v := toF64(values)
 	// Local index 7 is the baryon density; the redshift only sets the upper limit.
 	e, ob := newExpansion(c64, [8]float64{v[0], v[1], float64(c.ode0), v[3], v[4], v[5], v[6], v[7]})
-	r0 := dc(3).mul(ob).div(dc(4).mul(e.photon))
-	f := func(x float64) dual {
-		a := dc(x * x)
-		p := e.p(a, math.Log(a.v))
-		return dc(2 * x).div(p.sqrt().mul(dc(3).mul(dc(1).add(r0.mul(a))).sqrt()))
-	}
 	z := v[8]
 	hi := 1 / math.Sqrt(1+z)
-	var integral dual
-	if integral.v, err = integrate(func(x float64) float64 { return f(x).v }, 0, hi); err != nil {
+	f := soundIntegrand(&e, ob)
+	integral, err := soundIntegral(f, hi)
+	if err != nil {
 		return none, err
-	}
-	for i := range integral.g {
-		if integral.g[i], err = integrate(func(x float64) float64 { return f(x).g[i] }, 0, hi); err != nil {
-			return none, err
-		}
 	}
 	dh := dc(SpeedOfLightKMS).div(e.h)
 	y := dh.mul(integral)

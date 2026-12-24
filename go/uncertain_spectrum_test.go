@@ -21,15 +21,9 @@ type specFn struct {
 	u      func(v, s []float64) (Uncertain[float64], error)
 }
 
-func specModel(t *testing.T, flat bool, rad Radiation[float64]) Cosmology[float64] {
+func specModel(t *testing.T, rad Radiation[float64]) Cosmology[float64] {
 	t.Helper()
-	var c Cosmology[float64]
-	var err error
-	if flat {
-		c, err = Flat(70.0, 0.3, Lambda[float64](), rad)
-	} else {
-		c, err = NewCosmology(70.0, 0.3, 0.69, Lambda[float64](), rad)
-	}
+	c, err := Flat(70.0, 0.3, Lambda[float64](), rad)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,29 +40,35 @@ func ms(v, s []float64, i int) Measured[float64] { return Measured[float64]{Valu
 
 func specFns(t *testing.T) []specFn {
 	t.Helper()
-	nr := specModel(t, true, NoRadiation[float64]())
-	rad := specModel(t, true, NewRadiation(2.725, 3.046))
+	nr := specModel(t, NoRadiation[float64]())
+	rad := specModel(t, NewRadiation(2.725, 3.046))
 	build := func(tpl *Cosmology[float64], v []float64) Cosmology[float64] {
 		c, err := modelFrom(tpl, v[:7:7])
-		if err != nil {
-			// modelFrom needs eight coordinates
-			c, err = modelFrom(tpl, append(append([]float64(nil), v[:7]...), 0))
-		}
 		if err != nil {
 			t.Fatal(err)
 		}
 		return c
 	}
-	model7 := []float64{70, 0.3, 0.7, 0, 0, -1, 0}
-	radio7 := []float64{70, 0.3, 0.7, 2.725, 3.046, -1, 0}
-	withModel := func(m []float64, rest ...float64) []float64 { return append(append([]float64(nil), m...), rest...) }
+	return append(append(append(transferFns(), powerFns(nr, build)...), pairFns()...), soundFns(rad, build)...)
+}
+
+func withModel(m []float64, rest ...float64) []float64 {
+	return append(append([]float64(nil), m...), rest...)
+}
+
+var (
+	model7 = []float64{70, 0.3, 0.7, 0, 0, -1, 0}
+	radio7 = []float64{70, 0.3, 0.7, 2.725, 3.046, -1, 0}
+)
+
+type buildFn = func(*Cosmology[float64], []float64) Cosmology[float64]
+
+func transferFns() []specFn {
 	return []specFn{
 		{
 			name: "transfer_eh98", values: []float64{0.1, 0.3, 0.05, 0.7, 2.725},
 			plain: func(v []float64) (float64, error) { return TransferEH98(v[0], v[1], v[2], v[3], v[4]) },
-			prop: func(v, s []float64, r [][]float64) (Propagated[float64], error) {
-				return TransferEH98Propagate(v, s, r)
-			},
+			prop:  TransferEH98Propagate[float64],
 			u: func(v, s []float64) (Uncertain[float64], error) {
 				return TransferEH98U(ms(v, s, 0), ms(v, s, 1), ms(v, s, 2), ms(v, s, 3), ms(v, s, 4))
 			},
@@ -76,13 +76,16 @@ func specFns(t *testing.T) []specFn {
 		{
 			name: "transfer_eh98_nowiggle", values: []float64{0.1, 0.3, 0.05, 0.7, 2.725},
 			plain: func(v []float64) (float64, error) { return TransferEH98NoWiggle(v[0], v[1], v[2], v[3], v[4]) },
-			prop: func(v, s []float64, r [][]float64) (Propagated[float64], error) {
-				return TransferEH98NoWigglePropagate(v, s, r)
-			},
+			prop:  TransferEH98NoWigglePropagate[float64],
 			u: func(v, s []float64) (Uncertain[float64], error) {
 				return TransferEH98NoWiggleU(ms(v, s, 0), ms(v, s, 1), ms(v, s, 2), ms(v, s, 3), ms(v, s, 4))
 			},
 		},
+	}
+}
+
+func powerFns(nr Cosmology[float64], build buildFn) []specFn {
+	return []specFn{
 		{
 			name: "power_spectrum_eh98", values: withModel(model7, 0.1, 0.5, 0.96, 2.0e-9, 0.05, 2.725),
 			skip: map[int]bool{3: true, 4: true},
@@ -125,12 +128,15 @@ func specFns(t *testing.T) []specFn {
 				return AmplitudeFromSigma8U(measuredOf(nr, s), ms(v, s, 7), ms(v, s, 8), ms(v, s, 9), ms(v, s, 10))
 			},
 		},
+	}
+}
+
+func pairFns() []specFn {
+	return []specFn{
 		{
 			name: "recombination_redshift_hs96", values: []float64{0.0224, 0.143},
 			plain: func(v []float64) (float64, error) { return RecombinationRedshiftHS96(v[0], v[1]) },
-			prop: func(v, s []float64, r [][]float64) (Propagated[float64], error) {
-				return RecombinationRedshiftHS96Propagate(v, s, r)
-			},
+			prop:  RecombinationRedshiftHS96Propagate[float64],
 			u: func(v, s []float64) (Uncertain[float64], error) {
 				return RecombinationRedshiftHS96U(ms(v, s, 0), ms(v, s, 1))
 			},
@@ -138,13 +144,16 @@ func specFns(t *testing.T) []specFn {
 		{
 			name: "drag_redshift_eh98", values: []float64{0.0224, 0.143},
 			plain: func(v []float64) (float64, error) { return DragRedshiftEH98(v[0], v[1]) },
-			prop: func(v, s []float64, r [][]float64) (Propagated[float64], error) {
-				return DragRedshiftEH98Propagate(v, s, r)
-			},
+			prop:  DragRedshiftEH98Propagate[float64],
 			u: func(v, s []float64) (Uncertain[float64], error) {
 				return DragRedshiftEH98U(ms(v, s, 0), ms(v, s, 1))
 			},
 		},
+	}
+}
+
+func soundFns(rad Cosmology[float64], build buildFn) []specFn {
+	return []specFn{
 		{
 			name: "sound_horizon", values: withModel(radio7, 0.049, 1100),
 			plain: func(v []float64) (float64, error) {
@@ -406,10 +415,15 @@ func TestSpectrumInputLimitsAndWarnings(t *testing.T) {
 		t.Errorf("interior point: %v %v", u, err)
 	}
 
+}
+
+// The sound and particle horizon limits: ob0 against om0, photons, and z.
+func TestSoundAndParticleHorizonLimits(t *testing.T) {
+	var in *InvalidInputError
 	sound := lookup(t, "sound_horizon")
-	rad := specModel(t, true, NewRadiation(2.725, 3.046))
+	rad := specModel(t, NewRadiation(2.725, 3.046))
 	m := measuredOf(rad, make([]float64, 7))
-	u, err = SoundHorizonU(m, Measured[float64]{Value: 0.3, StdDev: 0.01}, Measured[float64]{Value: 1100})
+	u, err := SoundHorizonU(m, Measured[float64]{Value: 0.3, StdDev: 0.01}, Measured[float64]{Value: 1100})
 	if err != nil || u.Warning == nil || u.Warning.Input != "ob0" {
 		t.Errorf("ob0 = om0 edge: %v %v", u, err)
 	}
@@ -419,7 +433,7 @@ func TestSpectrumInputLimitsAndWarnings(t *testing.T) {
 		t.Errorf("ob0 above om0: %v", err)
 	}
 	var nv *NoValueError
-	none := specModel(t, true, NoRadiation[float64]())
+	none := specModel(t, NoRadiation[float64]())
 	if _, err := SoundHorizonU(ExactCosmology(none), Measured[float64]{Value: 0.05}, Measured[float64]{Value: 1100}); !errors.As(err, &nv) {
 		t.Errorf("no photons: %v", err)
 	}
@@ -435,7 +449,7 @@ func TestSpectrumInputLimitsAndWarnings(t *testing.T) {
 // Seams: the k = 0 regime of the power spectrum, the sinc corner of the transfer function and
 // outputs that are not available.
 func TestSpectrumSeamsAndUnavailable(t *testing.T) {
-	nr := specModel(t, true, NoRadiation[float64]())
+	nr := specModel(t, NoRadiation[float64]())
 	ex := ExactCosmology(nr)
 	exact := func(v float64) Measured[float64] { return Measured[float64]{Value: v} }
 	var nv *NoValueError
@@ -479,7 +493,7 @@ func TestSpectrumSeamsAndUnavailable(t *testing.T) {
 		t.Errorf("amplitude 0: %v", err)
 	}
 	// The growth factor needs t_cmb0 without uncertainty.
-	rad := specModel(t, true, NoRadiation[float64]())
+	rad := specModel(t, NoRadiation[float64]())
 	s := make([]float64, 13)
 	s[3] = 0.01
 	_, err = PowerSpectrumEH98Propagate(&rad, []float64{70, 0.3, 0.7, 0, 0, -1, 0, 0.1, 0.5, 0.96, 1, 0.05, 2.725}, s, nil)
