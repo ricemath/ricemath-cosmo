@@ -34,6 +34,7 @@ public final class CoverageTest {
             boolean found = false;
             for (Method method : Cosmo.class.getMethods()) {
                 if (!method.getName().equals(name) || method.getParameterCount() != parameters) continue;
+                if (java.util.Arrays.asList(method.getParameterTypes()).contains(Measured.class)) continue;
                 if (computing && method.getParameterTypes()[0] != (single ? ParamsF32.class : Params.class)) continue;
                 if (plain) {
                     Class<?> scalar = single ? float.class : double.class;

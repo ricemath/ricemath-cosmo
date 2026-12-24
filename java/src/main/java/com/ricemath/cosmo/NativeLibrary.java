@@ -119,6 +119,67 @@ final class NativeLibrary {
         }
     }
 
+    private static final System.Logger LOG = System.getLogger("com.ricemath.cosmo");
+
+    /** Calls a C function ending in _propagate; params is null for a function with no model.
+     * The arrays are checked here, because the C function reads exactly n numbers from each. */
+    static Uncertain propagate(String name, Params params, int count, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(value, "value");
+        java.util.Objects.requireNonNull(stdDev, "stdDev");
+        if (value.length != count || stdDev.length != count) {
+            throw new IllegalArgumentException(name + " takes " + count + " values and " + count + " standard deviations");
+        }
+        if (corr != null && corr.length != count * count) {
+            throw new IllegalArgumentException(name + " takes a correlation matrix of " + count * count + " numbers, row-major");
+        }
+        var layouts = new MemoryLayout[params == null ? 8 : 9];
+        int at = 0;
+        if (params != null) layouts[at++] = ADDRESS;
+        for (int i = 0; i < 7; i++) layouts[at++] = ADDRESS;
+        layouts[at] = ADDRESS;
+        MethodHandle method = handle(name + "_propagate", FunctionDescriptor.of(JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            var arguments = new Object[layouts.length];
+            at = 0;
+            if (params != null) {
+                MemorySegment input = arena.allocate(64, 8);
+                double[] numbers = {params.h0(), params.om0(), params.ode0(), params.tCmb0(), params.nEff(), params.w0(), params.wa()};
+                for (int i = 0; i < 7; i++) input.set(JAVA_DOUBLE, i * 8L, numbers[i]);
+                input.set(JAVA_INT, 56, params.kind());
+                input.set(JAVA_INT, 60, params.darkEnergy());
+                arguments[at++] = input;
+            }
+            arguments[at++] = arena.allocateFrom(JAVA_DOUBLE, value);
+            arguments[at++] = arena.allocateFrom(JAVA_DOUBLE, stdDev);
+            arguments[at++] = corr == null ? MemorySegment.NULL : arena.allocateFrom(JAVA_DOUBLE, corr);
+            MemorySegment outValue = arena.allocate(8, 8);
+            MemorySegment outStd = arena.allocate(8, 8);
+            MemorySegment outNote = arena.allocate(4, 4);
+            MemorySegment outGrad = arena.allocate(8L * Math.max(count, 1), 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            arguments[at++] = outValue;
+            arguments[at++] = outStd;
+            arguments[at++] = outNote;
+            arguments[at++] = outGrad;
+            arguments[at] = detail;
+            int code = (int) invoke(method, arguments);
+            if (code != 0) throw new CosmoException(code, detail);
+            int note = outNote.get(JAVA_INT, 0);
+            String text = note == 0 ? "" : text("note_text", note);
+            if ((note & 255) == 2) return Uncertain.unavailable(name, text);
+            double[] gradient = outGrad.toArray(JAVA_DOUBLE);
+            if (gradient.length > count) gradient = java.util.Arrays.copyOf(gradient, count);
+            var warnings = new ArrayList<String>();
+            if ((note & 255) == 1) {
+                int input = (note >>> 8) - 1;
+                String warning = input >= 0 ? text + " (input " + input + ")" : text;
+                warnings.add(warning);
+                LOG.log(System.Logger.Level.WARNING, name + ": " + warning);
+            }
+            return Uncertain.available(outValue.get(JAVA_DOUBLE, 0), outStd.get(JAVA_DOUBLE, 0), gradient, warnings);
+        }
+    }
+
     static Number number(String name, Object params, boolean single, boolean model, Number... values) {
         return (Number) compute(name, params, single, model, values);
     }
