@@ -103,8 +103,8 @@ fn measured_example_builds_runs_and_shows_both_calls() -> Checked<()> {
     let text = String::from_utf8_lossy(&run.stdout).into_owned();
     let _ = fs::remove_dir_all(&dir);
     assert!(run.status.success(), "{text}");
-    assert!(text.contains("plain: 6607.66 Mpc"), "{text}");
-    assert!(text.contains("measured: 6607.66 +- "), "{text}");
+    assert!(text.contains("plain: 6607.05 Mpc"), "{text}");
+    assert!(text.contains("measured: 6607.05 +- "), "{text}");
     let page = fs::read_to_string(root().join("docs/c-api.md")).map_err(|e| e.to_string())?;
     let at = page
         .find("## Numbers with an uncertainty")

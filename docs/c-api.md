@@ -3232,6 +3232,31 @@ another argument. The library stores no error state.
 - Panic: a panic in the calculation is caught at the boundary and gives `RM_COSMO_PANIC`.
 - Thread: there is no stored error state. Decode a code on any thread.
 
+## Numbers with an uncertainty
+
+The plain calls above do not change. This part is optional. Include `ricemath_cosmo_uncertain.h` (it includes the plain header) to get, for each function, a call that takes numbers with a standard deviation. The names end in `_u` for `double` and `_f32_u` for `float`.
+
+Each call keeps the order of the plain call. Each real input becomes a measured number, `{value, std_dev}`, and a model becomes `rm_cosmo_params_u` (or `rm_cosmo_params_f32_u`): its seven real fields are measured, and `kind` and `dark_energy` are the same codes as before. The result is one `rm_measured_out` with `value`, `std_dev` and `note`. The `detail` pointer stays last. The inputs are independent. A `std_dev` of 0 marks an exact input.
+
+| Plain call | Call with an uncertainty |
+| --- | --- |
+| `rm_cosmo_luminosity_distance(&p, 1.0, &out, &d)` | `rm_cosmo_luminosity_distance_u(&u, z, &m, &d)` |
+| `rm_cosmo_age_f32(&q, 0.0F, &y, &d)` | `rm_cosmo_age_f32_u(&v, z32, &m32, &d)` |
+
+The `value` of the result is the plain result, bit for bit. The `std_dev` has the unit of the value: Mpc for distances, Gyr for times, K for a temperature. A deviation of a temperature difference is also in K, because a difference of two temperatures has no offset.
+
+Check `note` after each call. Status 0 does not say that the result has no note. A note of kind `near_limit` (1) says that the result is valid but an input is near a limit of the method. A note of kind `unavailable` (2) says that the value and the deviation are NaN. The note carries the zero-based position of the input in its high bits, as the error code does. `rm_cosmo_note_text(note)` gives a text.
+
+```c
+status = rm_cosmo_luminosity_distance_u(&u, z, &m, &d);
+if (status != RM_COSMO_OK) { /* d.reason says why; m is unchanged */ }
+if (m.note != 0) { printf("note: %s\n", rm_cosmo_note_text(m.note)); }
+```
+
+A negative, infinite or NaN `std_dev` gives the error `RM_COSMO_BAD_STD_DEV` with the field `std_dev`. A nominal value outside the range gives the same error as the plain call. After any error, `m` is unchanged. The full example is `capi/examples/example_u.c`.
+
+The lower-level form is the `_propagate` call, listed above. It takes arrays of values and deviations, an optional correlation matrix and gives the partial derivatives. Use it when the inputs are not independent.
+
 ## Number types
 
 The `double` functions take `rm_cosmo_params` and `double`. The `_f32` functions take `rm_cosmo_params_f32` and `float`. Units: km/s/Mpc for `h0` and the Hubble parameter, Mpc for distances, Gyr for times, kg/m^3 for densities, K for `t_cmb0`, Mpc^3 for volumes. Other values have no unit.
