@@ -76,6 +76,9 @@ cosmo_version <- function() .Call(C_rm_version)
 .call_vec <- function(fn, cosmo, ..., single = FALSE) {
   p <- .params(cosmo)
   args <- list(...)
+  if (.any_measured(args)) {
+    return(.propagate(fn, p, args, .arg_labels(substitute(list(...))), single, TRUE))
+  }
   n <- if (length(args)) max(lengths(args)) else 1L
   if (length(args) && any(lengths(args) == 0L)) return(numeric(0))
   out <- numeric(n)
@@ -176,6 +179,9 @@ comoving_volume_between <- .two("comoving_volume_between")
 
 .call_vec_np <- function(fn, ..., single = FALSE) {
   args <- list(...)
+  if (.any_measured(args)) {
+    return(.propagate(fn, numeric(9), args, .arg_labels(substitute(list(...))), single, FALSE))
+  }
   if (any(lengths(args) == 0L)) return(numeric(0))
   n <- max(lengths(args))
   out <- numeric(n)
@@ -215,4 +221,139 @@ recombination_redshift_hs96 <- function(baryon_h2, matter_h2, single = FALSE) {
 #' @export
 drag_redshift_eh98 <- function(baryon_h2, matter_h2, single = FALSE) {
   .call_vec_np("drag_redshift_eh98", baryon_h2, matter_h2, single = single)
+}
+
+# ---- Uncertain numbers -------------------------------------------------------------------------
+# An argument is uncertain when it is an S3 object whose accessors nominal() and std_dev() give
+# numbers (the class "uncertain" reads the elements of that name). The plain path above never
+# reaches this code. The C _propagate function gives the plain value and the gradient; the result
+# is value + sum(g[i] * (x[i] - nominal(x[i]))), built with the operators of the caller's class.
+
+#' Nominal value of an uncertain object (NULL when the object has none).
+#' @export
+nominal <- function(x) UseMethod("nominal")
+#' @export
+nominal.default <- function(x) if (is.list(x) && !is.null(names(x))) x[["nominal"]] else NULL
+
+#' Standard deviation of an uncertain object (NULL when the object has none).
+#' @export
+std_dev <- function(x) UseMethod("std_dev")
+#' @export
+std_dev.default <- function(x) if (is.list(x) && !is.null(names(x))) x[["std_dev"]] else NULL
+
+#' Covariance of two uncertain objects, or NULL when the class gives none.
+#' @export
+covariance <- function(x, y) UseMethod("covariance")
+#' @export
+covariance.default <- function(x, y) NULL
+
+.measured <- function(x) is.object(x) && !is.null(nominal(x)) && !is.null(std_dev(x))
+
+.any_measured <- function(args) {
+  for (a in args) {
+    if (is.object(a) && .measured(a)) return(TRUE)
+    if (is.list(a) && !is.object(a) && any(vapply(a, .measured, logical(1)))) return(TRUE)
+  }
+  FALSE
+}
+
+.arg_labels <- function(call) {
+  out <- as.character(call)[-1L]
+  vapply(out, function(s) if (grepl("^[A-Za-z_.][A-Za-z0-9_.]*$", s)) s else "argument", "")
+}
+
+.type_error <- function(msg) {
+  stop(structure(class = c("ricemath_type_error", "error", "condition"),
+                 list(message = msg, call = NULL)))
+}
+
+.num <- function(x, what) {
+  if (!is.numeric(x) || length(x) != 1L) .type_error(sprintf("%s must be one real number", what))
+  as.numeric(x)
+}
+
+.signal_u <- function(fn, res, labels) {
+  kind <- bitwAnd(res$code, 255L)
+  name <- .Call(C_rm_kind_name, kind)
+  place <- bitwShiftR(res$code, 8L)
+  field <- if (nzchar(res$field)) res$field else if (place >= 1L && place <= length(labels)) labels[[place]] else NA_character_
+  msg <- if (is.na(field)) sprintf("%s: %s", fn, name) else sprintf("%s: %s: %s", fn, name, field)
+  if (nzchar(res$reason)) msg <- sprintf("%s (%s)", msg, res$reason)
+  stop(structure(
+    class = c("ricemath_cosmo_error", name, "error", "condition"),
+    list(message = msg, call = NULL, code = res$code, kind = kind, kind_name = name, field = field)
+  ))
+}
+
+.correlation <- function(objs, sds) {
+  n <- length(objs)
+  m <- diag(1, n)
+  dependent <- FALSE
+  for (i in seq_len(n)) for (j in seq_len(n)) {
+    if (i == j || is.null(objs[[i]]) || is.null(objs[[j]])) next
+    if (identical(objs[[i]], objs[[j]])) {
+      m[i, j] <- 1
+      dependent <- TRUE
+    } else if (sds[[i]] > 0 && sds[[j]] > 0) {
+      cv <- covariance(objs[[i]], objs[[j]])
+      if (!is.null(cv)) {
+        m[i, j] <- .num(cv, "covariance") / (sds[[i]] * sds[[j]])
+        dependent <- dependent || m[i, j] != 0
+      }
+    }
+  }
+  if (dependent) m else NULL
+}
+
+.propagate <- function(fn, p, args, labels, single, takes_model) {
+  for (a in args) {
+    if (is.list(a) && !is.object(a) && any(vapply(a, .measured, logical(1)))) {
+      .type_error("uncertain numbers are not supported in array arguments; pass plain numbers")
+    }
+  }
+  is_m <- vapply(args, .measured, logical(1))
+  if (any(!is_m & lengths(args) != 1L)) {
+    .type_error("an uncertain argument needs scalar arguments; arrays are not supported")
+  }
+  noms <- numeric(length(args))
+  sds <- numeric(length(args))
+  objs <- vector("list", length(args))
+  for (i in seq_along(args)) {
+    if (is_m[[i]]) {
+      noms[[i]] <- .num(nominal(args[[i]]), paste0(labels[[i]], " nominal"))
+      sds[[i]] <- .num(std_dev(args[[i]]), "std_dev")
+      objs[[i]] <- args[[i]]
+    } else {
+      noms[[i]] <- .num(args[[i]], labels[[i]])
+    }
+  }
+  head <- if (takes_model) p[3:9] else numeric(0)
+  all_labels <- c(if (takes_model) c("h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"), labels)
+  values <- c(head, noms)
+  sigmas <- c(numeric(length(head)), sds)
+  corr <- .correlation(c(vector("list", length(head)), objs), sigmas)
+  res <- .Call(C_rm_propagate, fn, as.numeric(p), values, sigmas, if (is.null(corr)) NULL else as.numeric(t(corr)), isTRUE(single))
+  if (res$code != 0L) .signal_u(fn, res, all_labels)
+  kind <- bitwAnd(res$note, 255L)
+  place <- bitwShiftR(res$note, 8L)
+  where <- if (place >= 1L && place <= length(all_labels)) all_labels[[place]] else "result"
+  if (kind == 2L || !is.finite(res$value)) {
+    stop(structure(
+      class = c("ricemath_cosmo_error", "unavailable", "error", "condition"),
+      list(message = sprintf("%s: unavailable: %s", fn, where), call = NULL, code = 9L, kind = 9L,
+           kind_name = "unavailable", field = where)
+    ))
+  }
+  if (kind == 1L) {
+    warning(structure(
+      class = c("near_limit", "ricemath_cosmo_warning", "warning", "condition"),
+      list(message = sprintf("%s: %s is near a limit of the method", fn, where), call = NULL, input = where)
+    ))
+  }
+  result <- res$value
+  off <- length(head)
+  for (i in seq_along(args)) {
+    if (is_m[[i]]) result <- result + res$grad[[off + i]] * (objs[[i]] - noms[[i]])
+  }
+  result
 }
