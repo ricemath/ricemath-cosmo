@@ -78,6 +78,35 @@ H(0) = 70.0 km/s/Mpc
 INVALID_INPUT field=z
 ```
 
+## Uncertainty
+
+Plain calls do not change. `Cosmo.comovingDistance(model, 0.5)` still takes a `double` and returns a `double`, with the same bits as before. You add no cast and no import for it.
+
+To carry an uncertainty, pass a `Measured` value in the same input position. The call returns an `Uncertain` result with `value()`, `stdDev()`, `gradient()` and `warnings()`.
+
+```java
+import com.ricemath.cosmo.Cosmo;
+import com.ricemath.cosmo.Measured;
+import com.ricemath.cosmo.Params;
+import com.ricemath.cosmo.Uncertain;
+
+public class UncertainExample {
+    public static void main(String[] args) {
+        var model = Params.flat(70.0, 0.3);
+        double plain = Cosmo.comovingDistance(model, 0.5);
+        Uncertain measured = Cosmo.comovingDistance(model, new Measured(0.5, 0.02));
+        System.out.println(plain == measured.value());
+    }
+}
+```
+
+| Plain call | Call with an uncertainty |
+| --- | --- |
+| `Cosmo.comovingDistance(model, 0.5)` | `Cosmo.comovingDistance(model, new Measured(0.5, 0.02))` |
+| `Cosmo.hubbleParameter(model, 0.5)` | `Cosmo.hubbleParameter(model, new Measured(0.5, 0.02))` |
+
+The value of the result is the same as the plain result. A call that fails in the plain form fails the same way in the other form. An input close to its limit gives a result with a `near_limit` warning. When an output has no valid uncertainty, `isAvailable()` is false.
+
 ## Models and errors
 
 `Params` stores double inputs. `ParamsF32` stores float inputs. Both are immutable records.

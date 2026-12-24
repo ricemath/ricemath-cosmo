@@ -208,6 +208,45 @@ invalid input h0: must be finite and greater than 0
 true no value: the luminosity distance is not greater than 0
 ```
 
+## Uncertainty
+
+The plain calls above do not change: same signatures, same errors, same result bits. The `U` and `Propagate`
+forms are additional functions. The `U` form takes a measured model and a measured redshift. Here the model is
+exact and only `z` has a standard deviation, shown next to the plain call. The code is in
+`go/uncertain_example_test.go`.
+
+```go
+c, err := cosmo.Flat(70.0, 0.3, cosmo.Lambda[float64](), cosmo.NoRadiation[float64]())
+if err != nil {
+	panic(err)
+}
+plain, err := cosmo.LuminosityDistance(&c, 1.0)
+if err != nil {
+	panic(err)
+}
+z, err := cosmo.NewMeasured(1.0, 0.01)
+if err != nil {
+	panic(err)
+}
+u, err := cosmo.LuminosityDistanceU(cosmo.ExactCosmology(c), z)
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain: %.6g Mpc\n", plain)
+fmt.Printf("uncertain: %.6g +- %.3g Mpc\n", u.Value, u.StdDev)
+fmt.Println(u.Value == plain)
+```
+
+```text
+plain: 6607.66 Mpc
+uncertain: 6607.66 +- 81.7 Mpc
+true
+```
+
+The value of the uncertain call has the same bits as the plain call. The `Propagate` forms take the eight
+coordinates, their standard deviations and an optional correlation matrix, and return the full gradient. The
+Go tests replay every row of `tests/data/uncertain_reference.tsv` through them.
+
 ## cgo package
 
 Import `ricemath.com/cosmo/cgo` as `cosmocgo`; first run `cargo build --release -p ricemath-cosmo-capi` at the repository root;
