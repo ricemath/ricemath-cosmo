@@ -79,8 +79,12 @@ def test_rust_bits(precision: int, model_index: int) -> None:
         "luminosity_distance",
         "angular_diameter_distance",
     ]
-    for name, expected in zip(names, EXPECTED[precision * 2 + model_index], strict=True):
-        result = getattr(rc, name + ("_f32" if precision else ""))(models[model_index], 1.25)
+    for name, expected in zip(
+        names, EXPECTED[precision * 2 + model_index], strict=True
+    ):
+        result = getattr(rc, name + ("_f32" if precision else ""))(
+            models[model_index], 1.25
+        )
         assert struct.pack("<d", result).hex() == bytes.fromhex(expected)[::-1].hex()
         if precision:
             assert struct.unpack("<f", struct.pack("<f", result))[0] == result
@@ -88,7 +92,10 @@ def test_rust_bits(precision: int, model_index: int) -> None:
 
 def test_no_value() -> None:
     """Given overflow or a bounce, when evaluated, then the native kind survives."""
-    for model, z in ((rc.Cosmology.flat(70, 1), 1e300), (rc.Cosmology.curved(70, 0.1, 2), 1)):
+    for model, z in (
+        (rc.Cosmology.flat(70, 1), 1e300),
+        (rc.Cosmology.curved(70, 0.1, 2), 1),
+    ):
         with pytest.raises(rc.NoValueError) as error:
             rc.e_function(model, z)
         assert error.value.status == 2

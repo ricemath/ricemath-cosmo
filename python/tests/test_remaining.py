@@ -13,7 +13,11 @@ EPS = {"": 2.0**-52, "_f32": 2.0**-23}
 
 def rows(name: str) -> list[dict[str, str]]:
     """Read the rows of a reference file in place."""
-    lines = [line for line in (DATA / name).read_text().splitlines() if not line.startswith("#")]
+    lines = [
+        line
+        for line in (DATA / name).read_text().splitlines()
+        if not line.startswith("#")
+    ]
     head = lines[0].split("\t")
     return [dict(zip(head, line.split("\t"), strict=True)) for line in lines[1:]]
 
@@ -26,7 +30,9 @@ def test_flat_lcdm_rows(name: str) -> None:
         if row["model"] != "flat_lcdm" or row["o"] in ("c", "z", "-"):
             continue
         got = getattr(rc, row["function"])(LCDM, float(row["z"]))
-        assert abs(got - float(row["o"])) <= float(row["k"]) * EPS[""] * float(row["scale"]), row
+        assert abs(got - float(row["o"])) <= float(row["k"]) * EPS[""] * float(
+            row["scale"]
+        ), row
         checked += 1
     assert checked >= 4
 

@@ -31,7 +31,9 @@ def test_public_stub() -> None:
                 ]
     for method in ("flat", "curved"):
         stub = next(
-            node for node in definitions["Cosmology"].body if getattr(node, "name", "") == method
+            node
+            for node in definitions["Cosmology"].body
+            if getattr(node, "name", "") == method
         )
         assert list(inspect.signature(getattr(rc.Cosmology, method)).parameters) == [
             arg.arg for arg in stub.args.args if arg.arg != "cls"
@@ -69,7 +71,9 @@ def test_models_and_errors() -> None:
         assert model.ode0 == model.or0 == model.ok0 == 0
         with pytest.raises(FrozenInstanceError):
             model.h0 = 1
-    assert not rc.model_values(rc.Cosmology.curved(70, 0.3, 0.6, rc.ConstantW(-0.9))).flat
+    assert not rc.model_values(
+        rc.Cosmology.curved(70, 0.3, 0.6, rc.ConstantW(-0.9))
+    ).flat
     with pytest.raises(rc.InvalidInputError, match="h0") as error:
         rc.Cosmology.flat(-70, 0.3)
     assert error.value.status == 1

@@ -52,7 +52,16 @@ def outcome(
         values = (
             (
                 getattr(value, key)
-                for key in ("h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat")
+                for key in (
+                    "h0",
+                    "om0",
+                    "ode0",
+                    "ogamma0",
+                    "onu0",
+                    "or0",
+                    "ok0",
+                    "flat",
+                )
             )
             if name.startswith("model_values")
             else (value,)
@@ -75,7 +84,9 @@ def replay_transcript(*, remaining: bool) -> None:
         name += "_f32" if fields[1] == "f32" else ""
         args = tuple(map(from_bits, arguments[9:]))
         inputs = tuple(arguments[:9])
-        assert outcome(rc, inputs, name, *args) == outcome(rp, inputs, name, *args), line
+        assert outcome(rc, inputs, name, *args) == outcome(rp, inputs, name, *args), (
+            line
+        )
         seen.add((fields[1], fields[2]))
     assert len(seen) == (52 if remaining else 12)
 

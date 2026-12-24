@@ -10,13 +10,15 @@ from time import perf_counter
 def test_bench() -> None:
     """Given quick mode, when executed, then four positive rows finish within ten seconds."""
     started = perf_counter()
-    result = subprocess.run(  # Trusted repository script, using the current interpreter.
-        [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
-        cwd=Path(__file__).resolve().parents[3],
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=10,
+    result = (
+        subprocess.run(  # Trusted repository script, using the current interpreter.
+            [sys.executable, "python/pyo3/bench/overhead.py", "--quick"],
+            cwd=Path(__file__).resolve().parents[3],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        )
     )
     assert perf_counter() - started < 10
     lines = result.stdout.splitlines()
@@ -28,5 +30,7 @@ def test_bench() -> None:
         "redshift_at_age",
         "inv_e_function_batch (10 000)",
     ]
-    assert all(math.isfinite(float(x)) and float(x) > 0 for row in rows for x in row[1:])
+    assert all(
+        math.isfinite(float(x)) and float(x) > 0 for row in rows for x in row[1:]
+    )
     assert any(line.startswith("Machine:") for line in lines)

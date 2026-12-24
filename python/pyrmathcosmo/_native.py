@@ -111,14 +111,17 @@ def load() -> ct.CDLL:
 
     An explicit ``RICEMATH_COSMO_LIB`` is the only location tried when it is set.
     """
-    filename = {"darwin": "libricemath_cosmo_capi.dylib", "win32": "ricemath_cosmo_capi.dll"}.get(
-        sys.platform, "libricemath_cosmo_capi.so"
-    )
+    filename = {
+        "darwin": "libricemath_cosmo_capi.dylib",
+        "win32": "ricemath_cosmo_capi.dll",
+    }.get(sys.platform, "libricemath_cosmo_capi.so")
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_COSMO_LIB")
-    candidates = [configured] if configured is not None else _existing(bundled, fallback)
+    candidates = (
+        [configured] if configured is not None else _existing(bundled, fallback)
+    )
     lib = None
     errors = []
     for candidate in candidates:

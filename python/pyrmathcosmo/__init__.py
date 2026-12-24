@@ -6,6 +6,7 @@ standard-library ctypes interface to a self-built C library (``RICEMATH_COSMO_LI
 
 import importlib.util
 
+from ._errors import NearLimitWarning, UnavailableError
 from ._missing import LibraryNotFoundError
 
 if importlib.util.find_spec(__name__ + "._native_pyo3") is not None:

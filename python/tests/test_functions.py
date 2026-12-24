@@ -100,7 +100,9 @@ def test_core_bits(name: str, suffix: str, *, curved: bool) -> None:
     index = 2 * bool(suffix) + curved
     bits = int(REFERENCE[name].split()[index], 16)
     width = 4 if suffix else 8
-    assert struct.pack("<f" if suffix else "<d", value) == bits.to_bytes(width, "little")
+    assert struct.pack("<f" if suffix else "<d", value) == bits.to_bytes(
+        width, "little"
+    )
     if suffix:
         assert value == struct.unpack("<f", struct.pack("<f", value))[0]
 
@@ -109,7 +111,14 @@ def test_core_bits(name: str, suffix: str, *, curved: bool) -> None:
 @pytest.mark.parametrize("curved", [False, True])
 @pytest.mark.parametrize("z", [0.001, 1.0, 10.0])
 @pytest.mark.parametrize(
-    "name", ["comoving_distance", "luminosity_distance", "distance_modulus", "lookback_time", "age"]
+    "name",
+    [
+        "comoving_distance",
+        "luminosity_distance",
+        "distance_modulus",
+        "lookback_time",
+        "age",
+    ],
 )
 def test_inverse_roundtrip(name: str, suffix: str, z: float, *, curved: bool) -> None:
     """Given inverse results, when evaluated forwards, then core tolerances hold."""
@@ -141,5 +150,7 @@ def test_boundaries(suffix: str) -> None:
             getattr(rc, name + suffix)(model, *arguments)
         assert error.value.status == 1
         expected_name = "value" if name.startswith("redshift_at_") else "z"
-        assert error.value.name == ("z2" if name.endswith("_between") else expected_name)
+        assert error.value.name == (
+            "z2" if name.endswith("_between") else expected_name
+        )
         assert error.value.reason
