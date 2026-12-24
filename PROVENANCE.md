@@ -69,3 +69,4 @@ fits. Read directly: section 2 (temperature and h conventions), equations
 coefficients, and section 3.3 (calibrated parameter range). Section 2 following
 (1) specifies power proportional to the primordial power law times T squared.
 The same recorded terms and SHA256 apply; no paper text or tables are republished.
+| https://arxiv.org/pdf/1807.06209 | 2026-12-24 | 8e172730faf07c9f4ff3fdcc7043f76ed67df6f76066d47df30d693025b6ce77 | docs/sources/arxiv-1807.06209.pdf |
