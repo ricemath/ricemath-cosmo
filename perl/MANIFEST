@@ -9,6 +9,7 @@ MANIFEST
 t/00-dist.t
 t/01-smoke.t
 lib/Math/RiceMath/Cosmo/FFI.pm
+lib/Math/RiceMath/Cosmo/Measured.pm
 lib/Math/RiceMath/Cosmo/Error.pm
 t/02-part2.t
 t/03-part3.t
