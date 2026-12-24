@@ -23,6 +23,11 @@ function [out, err] = ricemath_cosmo_call(name, c, varargin)
     args = cell(size(varargin));
     for k = 1:numel(varargin)
         v = varargin{k};
+        if isstruct(v)
+            % The plain numeric path found a nonnumber: the gateway reads the struct.
+            args{k} = v;
+            continue
+        end
         if ~(isnumeric(v) || islogical(v)) || ~isreal(v)
             error('ricemath:cosmo:invalid_input', 'argument %d must be a real array', k);
         end

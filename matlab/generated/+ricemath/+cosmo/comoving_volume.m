@@ -1,4 +1,4 @@
-function out = comoving_volume(c, z)
+function out = comoving_volume(c, z, varargin)
     % COMOVING_VOLUME  The C library function rm_cosmo_comoving_volume (comoving volume).
     %   out = ricemath.cosmo.comoving_volume(c, z)
     %
@@ -10,8 +10,13 @@ function out = comoving_volume(c, z)
     %   z  real array, dimensionless; a scalar is broadcast.
     % Outputs:
     %   out  array of the input shape, unit: Mpc^3.
+    % A scalar struct with fields value and std_dev may replace a number; then
+    %   out is a struct with value, std_dev, gradient (1 by n, argument order)
+    %   and unavailable (cell of reasons). Inputs are independent unless a last
+    %   argument, a square correlation matrix over the model fields and the
+    %   arguments, links them.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cosmo_call('comoving_volume', c, z);
+    out = ricemath_cosmo_call('comoving_volume', c, z, varargin{:});
 end
