@@ -43,6 +43,7 @@ fn tested_examples() -> Vec<(&'static str, String)> {
     all.extend(group_3());
     all.extend(group_4());
     all.extend(group_5());
+    all.extend(group_6a());
     all.extend(group_6());
     all.extend(group_7());
     all.extend(group_8());
@@ -331,8 +332,8 @@ fn group_5() -> Vec<(&'static str, String)> {
     ]
 }
 
-/// Tested copies, part 6.
-fn group_6() -> Vec<(&'static str, String)> {
+/// Tested copies, part 6, first half.
+fn group_6a() -> Vec<(&'static str, String)> {
     vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcmin};
@@ -394,6 +395,12 @@ fn group_6() -> Vec<(&'static str, String)> {
             )?;
             println!("{:.4e}", flux_erg_s_cm2(&model, 1.0, 1.0e45)?);
         }),
+    ]
+}
+
+/// Tested copies, part 6, second half.
+fn group_6() -> Vec<(&'static str, String)> {
+    vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, band_luminosity_erg_s};
             let model = Cosmology::flat(
