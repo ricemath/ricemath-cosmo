@@ -3,10 +3,11 @@ package cosmo
 import (
 	"errors"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
+
+	"ricemath.com/cosmo/internal/repotest"
 )
 
 type densityFn struct {
@@ -35,10 +36,7 @@ func relNear(got, want float64) bool { return math.Abs(got-want) <= 1e-9*math.Ab
 // The mpmath rows of tests/data/uncertain_reference.tsv for the density group: gradients and
 // deviations agree, the value has the plain bits, and the U form agrees with Propagate.
 func TestDensityGroupReplaysReference(t *testing.T) {
-	text, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	text := repotest.File(t, "tests/data/uncertain_reference.tsv")
 	fns, seen := densityFns(), 0
 	for _, row := range strings.Split(string(text), "\n") {
 		cells := strings.Split(row, "\t")
