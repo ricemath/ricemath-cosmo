@@ -2,15 +2,22 @@
 #ifndef RICEMATH_COSMO_MEX_TABLE_H
 #define RICEMATH_COSMO_MEX_TABLE_H
 
-#include "ricemath_cosmo.h"
+#include "ricemath_cosmo_uncertain.h"
+
+#define RMX_MAX_VALUES 16U
 
 typedef int32_t (*rmx_fn)(int, const double *, const double *, double *,
     rm_cosmo_error_detail *);
+typedef int32_t (*rmx_ufn)(int, const double *, const double *, const double *,
+    double *, rm_cosmo_error_detail *);
 typedef struct rmx_entry {
     const char *name;
     size_t nargs;
     size_t nout;
     rmx_fn call;
+    rmx_ufn ucall;
+    size_t nmodel;
+    const char *const *uargs;
 } rmx_entry;
 
 static const char *const rmx_model_fields[] = {"h0", "om0", "ode0", "ogamma0", "onu0", "or0", "ok0", "flat"};
@@ -68,6 +75,53 @@ static int32_t rmx_e_function(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_e_function(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_e_function_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_e_function_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_e_function[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_inv_e_function(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -86,6 +140,53 @@ static int32_t rmx_inv_e_function(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_inv_e_function(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_inv_e_function_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_inv_e_function_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_inv_e_function[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_hubble_parameter(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -106,6 +207,53 @@ static int32_t rmx_hubble_parameter(int single, const double *p, const double *a
     }
 }
 
+static int32_t rmx_u_hubble_parameter(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_hubble_parameter_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_hubble_parameter_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_hubble_parameter[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_comoving_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -124,6 +272,53 @@ static int32_t rmx_comoving_distance(int single, const double *p, const double *
         return s;
     }
 }
+
+static int32_t rmx_u_comoving_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_comoving_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_luminosity_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -144,6 +339,53 @@ static int32_t rmx_luminosity_distance(int single, const double *p, const double
     }
 }
 
+static int32_t rmx_u_luminosity_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_luminosity_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_luminosity_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_luminosity_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_angular_diameter_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -162,6 +404,53 @@ static int32_t rmx_angular_diameter_distance(int single, const double *p, const 
         return s;
     }
 }
+
+static int32_t rmx_u_angular_diameter_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_angular_diameter_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_angular_diameter_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_angular_diameter_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_omega_matter(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -182,6 +471,53 @@ static int32_t rmx_omega_matter(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_omega_matter(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_matter_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_matter_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_omega_matter[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_omega_dark_energy(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -200,6 +536,53 @@ static int32_t rmx_omega_dark_energy(int single, const double *p, const double *
         return s;
     }
 }
+
+static int32_t rmx_u_omega_dark_energy(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_dark_energy_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_dark_energy_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_omega_dark_energy[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_omega_photon(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -220,6 +603,53 @@ static int32_t rmx_omega_photon(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_omega_photon(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_photon_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_photon_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_omega_photon[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_omega_neutrino(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -238,6 +668,53 @@ static int32_t rmx_omega_neutrino(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_omega_neutrino(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_neutrino_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_neutrino_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_omega_neutrino[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_omega_curvature(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -258,6 +735,53 @@ static int32_t rmx_omega_curvature(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_omega_curvature(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_curvature_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_omega_curvature_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_omega_curvature[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_dark_energy_density_scale(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -276,6 +800,53 @@ static int32_t rmx_dark_energy_density_scale(int single, const double *p, const 
         return s;
     }
 }
+
+static int32_t rmx_u_dark_energy_density_scale(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_dark_energy_density_scale_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_dark_energy_density_scale_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_dark_energy_density_scale[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_dark_energy_w(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -296,6 +867,53 @@ static int32_t rmx_dark_energy_w(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_dark_energy_w(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_dark_energy_w_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_dark_energy_w_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_dark_energy_w[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_critical_density(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -314,6 +932,53 @@ static int32_t rmx_critical_density(int single, const double *p, const double *a
         return s;
     }
 }
+
+static int32_t rmx_u_critical_density(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_critical_density_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_critical_density_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_critical_density[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_lookback_time(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -334,6 +999,53 @@ static int32_t rmx_lookback_time(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_lookback_time(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_lookback_time_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_lookback_time_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_lookback_time[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_age(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -352,6 +1064,53 @@ static int32_t rmx_age(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_age(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_age_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_age_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_age[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_transverse_comoving_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -372,6 +1131,53 @@ static int32_t rmx_transverse_comoving_distance(int single, const double *p, con
     }
 }
 
+static int32_t rmx_u_transverse_comoving_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_transverse_comoving_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_transverse_comoving_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_transverse_comoving_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_comoving_volume(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -390,6 +1196,53 @@ static int32_t rmx_comoving_volume(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_comoving_volume(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_volume_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_volume_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_comoving_volume[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_differential_comoving_volume(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -410,6 +1263,53 @@ static int32_t rmx_differential_comoving_volume(int single, const double *p, con
     }
 }
 
+static int32_t rmx_u_differential_comoving_volume(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_differential_comoving_volume_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_differential_comoving_volume_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_differential_comoving_volume[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_distance_modulus(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -428,6 +1328,53 @@ static int32_t rmx_distance_modulus(int single, const double *p, const double *a
         return s;
     }
 }
+
+static int32_t rmx_u_distance_modulus(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_distance_modulus_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_distance_modulus_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_distance_modulus[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_proper_kpc_per_arcmin(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -448,6 +1395,53 @@ static int32_t rmx_proper_kpc_per_arcmin(int single, const double *p, const doub
     }
 }
 
+static int32_t rmx_u_proper_kpc_per_arcmin(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_proper_kpc_per_arcmin_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_proper_kpc_per_arcmin_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_proper_kpc_per_arcmin[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_comoving_kpc_per_arcmin(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -466,6 +1460,53 @@ static int32_t rmx_comoving_kpc_per_arcmin(int single, const double *p, const do
         return s;
     }
 }
+
+static int32_t rmx_u_comoving_kpc_per_arcmin(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_kpc_per_arcmin_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_kpc_per_arcmin_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_comoving_kpc_per_arcmin[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_hubble_time(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -487,6 +1528,53 @@ static int32_t rmx_hubble_time(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_hubble_time(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[7] = {0};
+        float fs[7] = {0};
+        float fg[7] = {0};
+        for (size_t i = 0; i < 7U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_hubble_time_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 7U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[7] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_hubble_time_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 7U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_hubble_time[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"};
+
 static int32_t rmx_hubble_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -507,6 +1595,53 @@ static int32_t rmx_hubble_distance(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_hubble_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[7] = {0};
+        float fs[7] = {0};
+        float fg[7] = {0};
+        for (size_t i = 0; i < 7U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_hubble_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 7U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[7] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_hubble_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 7U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_hubble_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"};
+
 static int32_t rmx_comoving_distance_between(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -525,6 +1660,53 @@ static int32_t rmx_comoving_distance_between(int single, const double *p, const 
         return s;
     }
 }
+
+static int32_t rmx_u_comoving_distance_between(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[9] = {0};
+        float fs[9] = {0};
+        float fg[9] = {0};
+        for (size_t i = 0; i < 9U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_distance_between_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[9] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_distance_between_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_comoving_distance_between[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z1", "z2"};
 
 static int32_t rmx_angular_diameter_distance_between(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -545,6 +1727,53 @@ static int32_t rmx_angular_diameter_distance_between(int single, const double *p
     }
 }
 
+static int32_t rmx_u_angular_diameter_distance_between(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[9] = {0};
+        float fs[9] = {0};
+        float fg[9] = {0};
+        for (size_t i = 0; i < 9U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_angular_diameter_distance_between_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[9] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_angular_diameter_distance_between_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_angular_diameter_distance_between[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z1", "z2"};
+
 static int32_t rmx_redshift_at_comoving_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -563,6 +1792,53 @@ static int32_t rmx_redshift_at_comoving_distance(int single, const double *p, co
         return s;
     }
 }
+
+static int32_t rmx_u_redshift_at_comoving_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_comoving_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_comoving_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_redshift_at_comoving_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value"};
 
 static int32_t rmx_redshift_at_luminosity_distance(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -583,6 +1859,53 @@ static int32_t rmx_redshift_at_luminosity_distance(int single, const double *p, 
     }
 }
 
+static int32_t rmx_u_redshift_at_luminosity_distance(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_luminosity_distance_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_luminosity_distance_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_redshift_at_luminosity_distance[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value"};
+
 static int32_t rmx_redshift_at_distance_modulus(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -601,6 +1924,53 @@ static int32_t rmx_redshift_at_distance_modulus(int single, const double *p, con
         return s;
     }
 }
+
+static int32_t rmx_u_redshift_at_distance_modulus(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_distance_modulus_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_distance_modulus_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_redshift_at_distance_modulus[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value"};
 
 static int32_t rmx_redshift_at_lookback_time(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -621,6 +1991,53 @@ static int32_t rmx_redshift_at_lookback_time(int single, const double *p, const 
     }
 }
 
+static int32_t rmx_u_redshift_at_lookback_time(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_lookback_time_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_lookback_time_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_redshift_at_lookback_time[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value"};
+
 static int32_t rmx_redshift_at_age(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -639,6 +2056,53 @@ static int32_t rmx_redshift_at_age(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_redshift_at_age(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_age_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_redshift_at_age_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_redshift_at_age[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value"};
 
 static int32_t rmx_growth_factor(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -659,6 +2123,53 @@ static int32_t rmx_growth_factor(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_growth_factor(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_growth_factor_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_growth_factor_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_growth_factor[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_growth_rate(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -677,6 +2188,53 @@ static int32_t rmx_growth_rate(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_growth_rate(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_growth_rate_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_growth_rate_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_growth_rate[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
 
 static int32_t rmx_particle_horizon(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -697,6 +2255,53 @@ static int32_t rmx_particle_horizon(int single, const double *p, const double *a
     }
 }
 
+static int32_t rmx_u_particle_horizon(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[8] = {0};
+        float fs[8] = {0};
+        float fg[8] = {0};
+        for (size_t i = 0; i < 8U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_particle_horizon_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[8] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_particle_horizon_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 8U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_particle_horizon[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z"};
+
 static int32_t rmx_sound_horizon(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -715,6 +2320,53 @@ static int32_t rmx_sound_horizon(int single, const double *p, const double *a,
         return s;
     }
 }
+
+static int32_t rmx_u_sound_horizon(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[9] = {0};
+        float fs[9] = {0};
+        float fg[9] = {0};
+        for (size_t i = 0; i < 9U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_sound_horizon_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[9] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_sound_horizon_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_sound_horizon[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "ob0", "z"};
 
 static int32_t rmx_comoving_volume_between(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -735,6 +2387,53 @@ static int32_t rmx_comoving_volume_between(int single, const double *p, const do
     }
 }
 
+static int32_t rmx_u_comoving_volume_between(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[9] = {0};
+        float fs[9] = {0};
+        float fg[9] = {0};
+        for (size_t i = 0; i < 9U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_volume_between_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[9] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_comoving_volume_between_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 9U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_comoving_volume_between[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z1", "z2"};
+
 static int32_t rmx_power_spectrum_eh98(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -753,6 +2452,53 @@ static int32_t rmx_power_spectrum_eh98(int single, const double *p, const double
         return s;
     }
 }
+
+static int32_t rmx_u_power_spectrum_eh98(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[13] = {0};
+        float fs[13] = {0};
+        float fg[13] = {0};
+        for (size_t i = 0; i < 13U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_power_spectrum_eh98_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 13U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[13] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_power_spectrum_eh98_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 13U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_power_spectrum_eh98[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "k", "z", "n_s", "amplitude", "omega_b", "t_cmb"};
 
 static int32_t rmx_sigma8_from_amplitude(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -773,6 +2519,53 @@ static int32_t rmx_sigma8_from_amplitude(int single, const double *p, const doub
     }
 }
 
+static int32_t rmx_u_sigma8_from_amplitude(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[11] = {0};
+        float fs[11] = {0};
+        float fg[11] = {0};
+        for (size_t i = 0; i < 11U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_sigma8_from_amplitude_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 11U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[11] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_sigma8_from_amplitude_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 11U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_sigma8_from_amplitude[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "n_s", "amplitude", "omega_b", "t_cmb"};
+
 static int32_t rmx_amplitude_from_sigma8(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -791,6 +2584,53 @@ static int32_t rmx_amplitude_from_sigma8(int single, const double *p, const doub
         return s;
     }
 }
+
+static int32_t rmx_u_amplitude_from_sigma8(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float fv[11] = {0};
+        float fs[11] = {0};
+        float fg[11] = {0};
+        for (size_t i = 0; i < 11U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_amplitude_from_sigma8_propagate_f32(&q, fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 11U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double g[11] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_amplitude_from_sigma8_propagate(&q, v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 11U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_amplitude_from_sigma8[] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "n_s", "sigma8", "omega_b", "t_cmb"};
 
 static int32_t rmx_transfer_eh98(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -811,6 +2651,52 @@ static int32_t rmx_transfer_eh98(int single, const double *p, const double *a,
     }
 }
 
+static int32_t rmx_u_transfer_eh98(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    (void)p;
+    if (single != 0) {
+        float fv[5] = {0};
+        float fs[5] = {0};
+        float fg[5] = {0};
+        for (size_t i = 0; i < 5U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_transfer_eh98_propagate_f32(fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 5U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        double g[5] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_transfer_eh98_propagate(v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 5U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_transfer_eh98[] = {"k", "omega_m", "omega_b", "h", "t_cmb"};
+
 static int32_t rmx_transfer_eh98_nowiggle(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -829,6 +2715,52 @@ static int32_t rmx_transfer_eh98_nowiggle(int single, const double *p, const dou
         return s;
     }
 }
+
+static int32_t rmx_u_transfer_eh98_nowiggle(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    (void)p;
+    if (single != 0) {
+        float fv[5] = {0};
+        float fs[5] = {0};
+        float fg[5] = {0};
+        for (size_t i = 0; i < 5U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_transfer_eh98_nowiggle_propagate_f32(fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 5U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        double g[5] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_transfer_eh98_nowiggle_propagate(v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 5U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_transfer_eh98_nowiggle[] = {"k", "omega_m", "omega_b", "h", "t_cmb"};
 
 static int32_t rmx_recombination_redshift_hs96(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
@@ -849,6 +2781,52 @@ static int32_t rmx_recombination_redshift_hs96(int single, const double *p, cons
     }
 }
 
+static int32_t rmx_u_recombination_redshift_hs96(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    (void)p;
+    if (single != 0) {
+        float fv[2] = {0};
+        float fs[2] = {0};
+        float fg[2] = {0};
+        for (size_t i = 0; i < 2U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_recombination_redshift_hs96_propagate_f32(fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 2U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        double g[2] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_recombination_redshift_hs96_propagate(v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 2U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_recombination_redshift_hs96[] = {"baryon_h2", "matter_h2"};
+
 static int32_t rmx_drag_redshift_eh98(int single, const double *p, const double *a,
     double *out, rm_cosmo_error_detail *d)
 {
@@ -868,51 +2846,97 @@ static int32_t rmx_drag_redshift_eh98(int single, const double *p, const double 
     }
 }
 
+static int32_t rmx_u_drag_redshift_eh98(int single, const double *p, const double *v,
+    const double *s, double *out, rm_cosmo_error_detail *d)
+{
+    (void)p;
+    if (single != 0) {
+        float fv[2] = {0};
+        float fs[2] = {0};
+        float fg[2] = {0};
+        for (size_t i = 0; i < 2U; i++) {
+            fv[i] = (float)v[i];
+            fs[i] = (float)s[i];
+        }
+        float rv = 0;
+        float rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_drag_redshift_eh98_propagate_f32(fv, fs, NULL, &rv, &rs, &note, fg, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 2U; i++) {
+                out[3U + i] = (double)fg[i];
+            }
+        }
+        return st;
+    }
+    {
+        double g[2] = {0};
+        double rv = 0;
+        double rs = 0;
+        int32_t note = 0;
+        int32_t st = rm_cosmo_drag_redshift_eh98_propagate(v, s, NULL, &rv, &rs, &note, g, d);
+        if (st == 0) {
+            out[0] = (double)rv;
+            out[1] = (double)rs;
+            out[2] = (double)note;
+            for (size_t i = 0; i < 2U; i++) {
+                out[3U + i] = (double)g[i];
+            }
+        }
+        return st;
+    }
+}
+
+static const char *const rmx_names_drag_redshift_eh98[] = {"baryon_h2", "matter_h2"};
+
 static const rmx_entry rmx_table[] = {
-    {"model", 0, 8, rmx_model},
-    {"e_function", 1, 1, rmx_e_function},
-    {"inv_e_function", 1, 1, rmx_inv_e_function},
-    {"hubble_parameter", 1, 1, rmx_hubble_parameter},
-    {"comoving_distance", 1, 1, rmx_comoving_distance},
-    {"luminosity_distance", 1, 1, rmx_luminosity_distance},
-    {"angular_diameter_distance", 1, 1, rmx_angular_diameter_distance},
-    {"omega_matter", 1, 1, rmx_omega_matter},
-    {"omega_dark_energy", 1, 1, rmx_omega_dark_energy},
-    {"omega_photon", 1, 1, rmx_omega_photon},
-    {"omega_neutrino", 1, 1, rmx_omega_neutrino},
-    {"omega_curvature", 1, 1, rmx_omega_curvature},
-    {"dark_energy_density_scale", 1, 1, rmx_dark_energy_density_scale},
-    {"dark_energy_w", 1, 1, rmx_dark_energy_w},
-    {"critical_density", 1, 1, rmx_critical_density},
-    {"lookback_time", 1, 1, rmx_lookback_time},
-    {"age", 1, 1, rmx_age},
-    {"transverse_comoving_distance", 1, 1, rmx_transverse_comoving_distance},
-    {"comoving_volume", 1, 1, rmx_comoving_volume},
-    {"differential_comoving_volume", 1, 1, rmx_differential_comoving_volume},
-    {"distance_modulus", 1, 1, rmx_distance_modulus},
-    {"proper_kpc_per_arcmin", 1, 1, rmx_proper_kpc_per_arcmin},
-    {"comoving_kpc_per_arcmin", 1, 1, rmx_comoving_kpc_per_arcmin},
-    {"hubble_time", 0, 1, rmx_hubble_time},
-    {"hubble_distance", 0, 1, rmx_hubble_distance},
-    {"comoving_distance_between", 2, 1, rmx_comoving_distance_between},
-    {"angular_diameter_distance_between", 2, 1, rmx_angular_diameter_distance_between},
-    {"redshift_at_comoving_distance", 1, 1, rmx_redshift_at_comoving_distance},
-    {"redshift_at_luminosity_distance", 1, 1, rmx_redshift_at_luminosity_distance},
-    {"redshift_at_distance_modulus", 1, 1, rmx_redshift_at_distance_modulus},
-    {"redshift_at_lookback_time", 1, 1, rmx_redshift_at_lookback_time},
-    {"redshift_at_age", 1, 1, rmx_redshift_at_age},
-    {"growth_factor", 1, 1, rmx_growth_factor},
-    {"growth_rate", 1, 1, rmx_growth_rate},
-    {"particle_horizon", 1, 1, rmx_particle_horizon},
-    {"sound_horizon", 2, 1, rmx_sound_horizon},
-    {"comoving_volume_between", 2, 1, rmx_comoving_volume_between},
-    {"power_spectrum_eh98", 6, 1, rmx_power_spectrum_eh98},
-    {"sigma8_from_amplitude", 4, 1, rmx_sigma8_from_amplitude},
-    {"amplitude_from_sigma8", 4, 1, rmx_amplitude_from_sigma8},
-    {"transfer_eh98", 5, 1, rmx_transfer_eh98},
-    {"transfer_eh98_nowiggle", 5, 1, rmx_transfer_eh98_nowiggle},
-    {"recombination_redshift_hs96", 2, 1, rmx_recombination_redshift_hs96},
-    {"drag_redshift_eh98", 2, 1, rmx_drag_redshift_eh98},
+    {"model", 0, 8, rmx_model, NULL, 0, NULL},
+    {"e_function", 1, 1, rmx_e_function, rmx_u_e_function, 7, rmx_names_e_function},
+    {"inv_e_function", 1, 1, rmx_inv_e_function, rmx_u_inv_e_function, 7, rmx_names_inv_e_function},
+    {"hubble_parameter", 1, 1, rmx_hubble_parameter, rmx_u_hubble_parameter, 7, rmx_names_hubble_parameter},
+    {"comoving_distance", 1, 1, rmx_comoving_distance, rmx_u_comoving_distance, 7, rmx_names_comoving_distance},
+    {"luminosity_distance", 1, 1, rmx_luminosity_distance, rmx_u_luminosity_distance, 7, rmx_names_luminosity_distance},
+    {"angular_diameter_distance", 1, 1, rmx_angular_diameter_distance, rmx_u_angular_diameter_distance, 7, rmx_names_angular_diameter_distance},
+    {"omega_matter", 1, 1, rmx_omega_matter, rmx_u_omega_matter, 7, rmx_names_omega_matter},
+    {"omega_dark_energy", 1, 1, rmx_omega_dark_energy, rmx_u_omega_dark_energy, 7, rmx_names_omega_dark_energy},
+    {"omega_photon", 1, 1, rmx_omega_photon, rmx_u_omega_photon, 7, rmx_names_omega_photon},
+    {"omega_neutrino", 1, 1, rmx_omega_neutrino, rmx_u_omega_neutrino, 7, rmx_names_omega_neutrino},
+    {"omega_curvature", 1, 1, rmx_omega_curvature, rmx_u_omega_curvature, 7, rmx_names_omega_curvature},
+    {"dark_energy_density_scale", 1, 1, rmx_dark_energy_density_scale, rmx_u_dark_energy_density_scale, 7, rmx_names_dark_energy_density_scale},
+    {"dark_energy_w", 1, 1, rmx_dark_energy_w, rmx_u_dark_energy_w, 7, rmx_names_dark_energy_w},
+    {"critical_density", 1, 1, rmx_critical_density, rmx_u_critical_density, 7, rmx_names_critical_density},
+    {"lookback_time", 1, 1, rmx_lookback_time, rmx_u_lookback_time, 7, rmx_names_lookback_time},
+    {"age", 1, 1, rmx_age, rmx_u_age, 7, rmx_names_age},
+    {"transverse_comoving_distance", 1, 1, rmx_transverse_comoving_distance, rmx_u_transverse_comoving_distance, 7, rmx_names_transverse_comoving_distance},
+    {"comoving_volume", 1, 1, rmx_comoving_volume, rmx_u_comoving_volume, 7, rmx_names_comoving_volume},
+    {"differential_comoving_volume", 1, 1, rmx_differential_comoving_volume, rmx_u_differential_comoving_volume, 7, rmx_names_differential_comoving_volume},
+    {"distance_modulus", 1, 1, rmx_distance_modulus, rmx_u_distance_modulus, 7, rmx_names_distance_modulus},
+    {"proper_kpc_per_arcmin", 1, 1, rmx_proper_kpc_per_arcmin, rmx_u_proper_kpc_per_arcmin, 7, rmx_names_proper_kpc_per_arcmin},
+    {"comoving_kpc_per_arcmin", 1, 1, rmx_comoving_kpc_per_arcmin, rmx_u_comoving_kpc_per_arcmin, 7, rmx_names_comoving_kpc_per_arcmin},
+    {"hubble_time", 0, 1, rmx_hubble_time, rmx_u_hubble_time, 7, rmx_names_hubble_time},
+    {"hubble_distance", 0, 1, rmx_hubble_distance, rmx_u_hubble_distance, 7, rmx_names_hubble_distance},
+    {"comoving_distance_between", 2, 1, rmx_comoving_distance_between, rmx_u_comoving_distance_between, 7, rmx_names_comoving_distance_between},
+    {"angular_diameter_distance_between", 2, 1, rmx_angular_diameter_distance_between, rmx_u_angular_diameter_distance_between, 7, rmx_names_angular_diameter_distance_between},
+    {"redshift_at_comoving_distance", 1, 1, rmx_redshift_at_comoving_distance, rmx_u_redshift_at_comoving_distance, 7, rmx_names_redshift_at_comoving_distance},
+    {"redshift_at_luminosity_distance", 1, 1, rmx_redshift_at_luminosity_distance, rmx_u_redshift_at_luminosity_distance, 7, rmx_names_redshift_at_luminosity_distance},
+    {"redshift_at_distance_modulus", 1, 1, rmx_redshift_at_distance_modulus, rmx_u_redshift_at_distance_modulus, 7, rmx_names_redshift_at_distance_modulus},
+    {"redshift_at_lookback_time", 1, 1, rmx_redshift_at_lookback_time, rmx_u_redshift_at_lookback_time, 7, rmx_names_redshift_at_lookback_time},
+    {"redshift_at_age", 1, 1, rmx_redshift_at_age, rmx_u_redshift_at_age, 7, rmx_names_redshift_at_age},
+    {"growth_factor", 1, 1, rmx_growth_factor, rmx_u_growth_factor, 7, rmx_names_growth_factor},
+    {"growth_rate", 1, 1, rmx_growth_rate, rmx_u_growth_rate, 7, rmx_names_growth_rate},
+    {"particle_horizon", 1, 1, rmx_particle_horizon, rmx_u_particle_horizon, 7, rmx_names_particle_horizon},
+    {"sound_horizon", 2, 1, rmx_sound_horizon, rmx_u_sound_horizon, 7, rmx_names_sound_horizon},
+    {"comoving_volume_between", 2, 1, rmx_comoving_volume_between, rmx_u_comoving_volume_between, 7, rmx_names_comoving_volume_between},
+    {"power_spectrum_eh98", 6, 1, rmx_power_spectrum_eh98, rmx_u_power_spectrum_eh98, 7, rmx_names_power_spectrum_eh98},
+    {"sigma8_from_amplitude", 4, 1, rmx_sigma8_from_amplitude, rmx_u_sigma8_from_amplitude, 7, rmx_names_sigma8_from_amplitude},
+    {"amplitude_from_sigma8", 4, 1, rmx_amplitude_from_sigma8, rmx_u_amplitude_from_sigma8, 7, rmx_names_amplitude_from_sigma8},
+    {"transfer_eh98", 5, 1, rmx_transfer_eh98, rmx_u_transfer_eh98, 0, rmx_names_transfer_eh98},
+    {"transfer_eh98_nowiggle", 5, 1, rmx_transfer_eh98_nowiggle, rmx_u_transfer_eh98_nowiggle, 0, rmx_names_transfer_eh98_nowiggle},
+    {"recombination_redshift_hs96", 2, 1, rmx_recombination_redshift_hs96, rmx_u_recombination_redshift_hs96, 0, rmx_names_recombination_redshift_hs96},
+    {"drag_redshift_eh98", 2, 1, rmx_drag_redshift_eh98, rmx_u_drag_redshift_eh98, 0, rmx_names_drag_redshift_eh98},
 };
 #define RMX_COUNT 44
 

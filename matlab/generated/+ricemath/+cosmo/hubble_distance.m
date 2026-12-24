@@ -9,6 +9,9 @@ function out = hubble_distance(c)
     %      a missing field is 0.
     % Outputs:
     %   out  array of the input shape, unit: Mpc.
+    % A scalar struct with fields value and std_dev may replace a number; then
+    %   out is a struct with value, std_dev, gradient (1 by n, argument order)
+    %   and unavailable (cell of reasons). Inputs are independent.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice

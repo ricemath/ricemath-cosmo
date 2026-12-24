@@ -193,6 +193,10 @@ def wrapper(name: str, args: list[str]) -> str:
         lines.append(f"    % Outputs:\n    %   out  struct with the C fields {fields}.")
     else:
         lines.append(f"    % Outputs:\n    %   out  array of the input shape, unit: {unit}.")
+    if name in UNCERTAIN:
+        lines += ["    % A scalar struct with fields value and std_dev may replace a number; then",
+                  "    %   out is a struct with value, std_dev, gradient (1 by n, argument order)",
+                  "    %   and unavailable (cell of reasons). Inputs are independent."]
     lines += ["    %   A single input gives single (the _f32 export).",
               "    % Errors: ricemath:cosmo:<kind name> with the error detail text.",
               f"    % {COPYRIGHT}",
