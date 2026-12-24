@@ -320,7 +320,7 @@ fn require_order(label: &str, page: &str, title: &str) {
 #[test]
 fn every_function_has_a_page() {
     let world = load();
-    assert_eq!(world.reexports.len(), 31, "src/lib.rs function re-exports");
+    assert_eq!(world.reexports.len(), 37, "src/lib.rs function re-exports");
     let mut listed = Vec::new();
     for spec in &world.specs {
         let label = page_label(&spec.stem);
