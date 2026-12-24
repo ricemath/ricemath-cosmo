@@ -24,6 +24,41 @@ static int u_bits_equal(double a, double b)
     memcpy(&y, &b, sizeof y);
     return x == y;
 }
+static int u_model_code(const char *kind)
+{
+    if (strcmp(kind, "lambda") == 0) { return 0; }
+    return strcmp(kind, "constant") == 0 ? 1 : 2;
+}
+static const XLOPER12 *u_call_pair(FARPROC u_address, FARPROC p_address, const double *v, const double *s, double *plain)
+{
+    UFnB2 u = NULL;
+    PlainB2 p = NULL;
+    memcpy((void *)&u, (const void *)&u_address, sizeof u);
+    memcpy((void *)&p, (const void *)&p_address, sizeof p);
+    *plain = p(v[0], v[1])->val.num;
+    return u(v[0], v[1], s[0], s[1]);
+}
+static const XLOPER12 *u_call_model(FARPROC u_address, FARPROC p_address, char *const *fields, const double *v, const double *s,
+                                    double *plain)
+{
+    const double curved = strcmp(fields[0], "1") == 0 ? 0 : 1;
+    const double model[9] = {v[0], v[1], v[2], v[3], v[4], (double)u_model_code(fields[1]), v[5], v[6], curved};
+    const double model_sd[9] = {s[0], s[1], s[2], s[3], s[4], 0, s[5], s[6], 0};
+    XLOPER12 cells[9];
+    XLOPER12 sd_cells[9];
+    for (size_t j = 0; j < 9; ++j) {
+        cells[j] = (XLOPER12){.val.num = model[j], .xltype = xltypeNum};
+        sd_cells[j] = (XLOPER12){.val.num = model_sd[j], .xltype = xltypeNum};
+    }
+    XLOPER12 range = {.val.array = {cells, 3, 3}, .xltype = xltypeMulti};
+    XLOPER12 sd_range = {.val.array = {sd_cells, 3, 3}, .xltype = xltypeMulti};
+    UFnCZ u = NULL;
+    PlainCZ p = NULL;
+    memcpy((void *)&u, (const void *)&u_address, sizeof u);
+    memcpy((void *)&p, (const void *)&p_address, sizeof p);
+    *plain = p(&range, v[7])->val.num;
+    return u(&range, v[7], &sd_range, s[7]);
+}
 static int u_reference_row(HMODULE dll, char *line)
 {
     char *context = NULL;
@@ -45,37 +80,11 @@ static int u_reference_row(HMODULE dll, char *line)
     (void)snprintf(name, sizeof name, "xll_%s", fn);
     FARPROC p_address = GetProcAddress(dll, name);
     if (u_address == NULL || p_address == NULL) { return 1; }
-    const XLOPER12 *got = NULL;
     double plain = 0;
-    if (pair) {
-        UFnB2 u = NULL; PlainB2 p = NULL;
-        memcpy((void *)&u, (const void *)&u_address, sizeof u);
-        memcpy((void *)&p, (const void *)&p_address, sizeof p);
-        plain = p(v[0], v[1])->val.num;
-        got = u(v[0], v[1], s[0], s[1]);
-    } else {
-        const int code = strcmp(fields[1], "lambda") == 0 ? 0 : strcmp(fields[1], "constant") == 0 ? 1 : 2;
-        const double curved = strcmp(fields[0], "1") == 0 ? 0 : 1;
-        const double model[9] = {v[0], v[1], v[2], v[3], v[4], (double)code, v[5], v[6], curved};
-        const double model_sd[9] = {s[0], s[1], s[2], s[3], s[4], 0, s[5], s[6], 0};
-        XLOPER12 cells[9];
-        XLOPER12 sd_cells[9];
-        for (size_t j = 0; j < 9; ++j) {
-            cells[j] = (XLOPER12){.val.num = model[j], .xltype = xltypeNum};
-            sd_cells[j] = (XLOPER12){.val.num = model_sd[j], .xltype = xltypeNum};
-        }
-        XLOPER12 range = {.val.array = {cells, 3, 3}, .xltype = xltypeMulti};
-        XLOPER12 sd_range = {.val.array = {sd_cells, 3, 3}, .xltype = xltypeMulti};
-        UFnCZ u = NULL; PlainCZ p = NULL;
-        memcpy((void *)&u, (const void *)&u_address, sizeof u);
-        memcpy((void *)&p, (const void *)&p_address, sizeof p);
-        plain = p(&range, v[7])->val.num;
-        got = u(&range, v[7], &sd_range, s[7]);
-        if (!u_is_row(got)) { fprintf(stderr, "U %s: not a row (type %u err %d)\n", fn, (unsigned)got->xltype, (int)got->val.err); return 1; }
-    }
-    if (!u_is_row(got) || !u_bits_equal(got->val.array.lparray[0].val.num, plain) ||
-        !u_close(got->val.array.lparray[1].val.num, expected)) {
-        fprintf(stderr, "U difference: %s %s %.17g %.17g (plain %.17g) sd %.17g want %.17g\n", fn, fields[1], got->val.array.lparray[0].val.num, got->val.array.lparray[0].val.num, plain, got->val.array.lparray[1].val.num, expected);
+    const XLOPER12 *got = pair ? u_call_pair(u_address, p_address, v, s, &plain) : u_call_model(u_address, p_address, fields, v, s, &plain);
+    if (!u_is_row(got)) { fprintf(stderr, "U %s: not a row\n", fn); return 1; }
+    if (!u_bits_equal(got->val.array.lparray[0].val.num, plain) || !u_close(got->val.array.lparray[1].val.num, expected)) {
+        fprintf(stderr, "U difference: %s %s %.17g (plain %.17g) sd %.17g want %.17g\n", fn, fields[1], got->val.array.lparray[0].val.num, plain, got->val.array.lparray[1].val.num, expected);
         return 1;
     }
     return 0;

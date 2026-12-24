@@ -1,6 +1,5 @@
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
-#include "ricemath_cosmo_uncertain.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <minwindef.h>
