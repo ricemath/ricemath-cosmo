@@ -43,24 +43,24 @@ fn run(f: Export, sd: [f64; 7], grad: bool) -> (i32, f64, f64, i32, [f64; 7]) {
     let (mut val, mut dev, mut note) = (-7.0, -7.0, -7);
     let mut g = [-7.0; 7];
     // SAFETY: the detail record is plain data; all zero is a valid value.
-    let mut detail: RmCosmoErrorDetail = unsafe { std::mem::zeroed() };
+    let mut detail: RmCosmoErrorDetail = unsafe { core::mem::zeroed() };
     let gp = if grad {
         g.as_mut_ptr()
     } else {
-        std::ptr::null_mut()
+        core::ptr::null_mut()
     };
     // SAFETY: every pointer is valid for the sizes the export reads and writes.
     let code = unsafe {
         f(
-            &p,
+            core::ptr::from_ref(&p),
             v.as_ptr(),
             sd.as_ptr(),
-            std::ptr::null(),
-            &mut val,
-            &mut dev,
-            &mut note,
+            core::ptr::null(),
+            core::ptr::from_mut(&mut val),
+            core::ptr::from_mut(&mut dev),
+            core::ptr::from_mut(&mut note),
             gp,
-            &mut detail,
+            core::ptr::from_mut(&mut detail),
         )
     };
     (code, val, dev, note, g)

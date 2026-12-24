@@ -16,8 +16,8 @@ fn hubble_scale_propagate<T: Float>(
     s8[..7].copy_from_slice(&s);
     let r8 = r.map(|m| {
         let mut out = [[T::ZERO; 8]; 8];
-        for (i, row) in m.iter().enumerate() {
-            out[i][..7].copy_from_slice(row);
+        for (dst, row) in out.iter_mut().zip(m.iter()) {
+            dst[..7].copy_from_slice(row);
         }
         out[7][7] = T::ONE;
         out
