@@ -3997,3 +3997,20 @@ test fixture_lanes_equal_scalar_f64 ... ok
 test chunk_edges ... ok
 test fixture_lanes_equal_scalar_f32 ... ok
 test tenfold_fixture_lanes_equal_scalar_f64 ... ok
+test tenfold_fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.26s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/63802aec5f7dd31f/out/batch_kernels-63802aec5f7dd31f)
+
+running 4 tests
+test special_values ... ok
+test odd_lane_counts ... ok
+test batch_paths_bit_equal ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.97s
+
+
+== riscv64gc: crate tests under qemu-user, release build
+    Blocking waiting for file lock on build directory
