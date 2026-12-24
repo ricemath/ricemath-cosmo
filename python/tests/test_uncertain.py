@@ -57,17 +57,21 @@ class Meas:
         return Meas(nominal, terms=terms)
 
     def __add__(self, other: object) -> "Meas":
+        """Operator on the linear terms."""
         return self._lin(other, 1.0)
 
     __radd__ = __add__
 
     def __sub__(self, other: object) -> "Meas":
+        """Operator on the linear terms."""
         return self._lin(other, -1.0)
 
     def __rsub__(self, other: object) -> "Meas":
+        """Operator on the linear terms."""
         return (self * -1.0)._lin(other, 1.0)
 
     def __mul__(self, factor: float) -> "Meas":
+        """Operator on the linear terms."""
         return Meas(self.nominal * factor, terms={s: c * factor for s, c in self.terms.items()})
 
     __rmul__ = __mul__
@@ -80,7 +84,8 @@ def test_plain_compatibility() -> None:
     class Probe(float):
         @property
         def nominal(self) -> float:
-            raise AssertionError("nominal probed on the numeric path")
+            message = "nominal probed on the numeric path"
+            raise AssertionError(message)
 
         std_dev = nominal
 
@@ -189,11 +194,11 @@ def test_output_availability(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario Python output availability: an unavailable output raises the binding error."""
 
     def fake(*args: object) -> int:
-        args[-3]._obj.value = _uncertain._NOTE_UNAVAILABLE  # type: ignore[attr-defined]
-        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]
+        args[-3]._obj.value = 2  # type: ignore[attr-defined]  # noqa: SLF001 -- ctypes byref target
+        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]  # noqa: SLF001 -- ctypes byref target
         return 0
 
-    monkeypatch.setattr(_uncertain, "_prepare", lambda name, suffix: fake)
+    monkeypatch.setattr(_uncertain, "_prepare", lambda *_: fake)
     with pytest.raises(rc.UnavailableError) as error:
         rc.comoving_distance(MODEL, Meas(0.5, 0.01))
     assert isinstance(error.value, rc.CosmoError)
@@ -204,9 +209,10 @@ def test_usage_pages() -> None:
     """Scenario Python usage pages: plain usage first, uncertainty in a later section."""
     for page in ("docs/python.md", "python/README.md"):
         text = (ROOT / page).read_text()
-        match = re.search(r"^#+ .*[Uu]ncertain", text, re.M)
+        match = re.search(r"^#+ .*[Uu]ncertain", text, re.MULTILINE)
         assert match, page
         assert "uncertain" not in text[: match.start()].lower(), page
         assert text.index("```python") < match.start(), page
         later = text[match.start() :]
-        assert "plain" in later.lower() and "unchanged" in later.lower(), page
+        assert "plain" in later.lower(), page
+        assert "unchanged" in later.lower(), page

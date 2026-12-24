@@ -5,9 +5,9 @@ module read ``nominal`` and ``std_dev`` from the arguments. The C ``_propagate``
 plain value, the partial derivatives and any note; the result is then built with the operators of
 the caller's own class as ``value + sum(g[i] * (x[i] - x[i].nominal))``.
 
-The module needs no uncertainty package. An argument is uncertain when it has numeric ``nominal``
-and ``std_dev`` attributes. To pass correlations, an object may offer ``covariance(other)``; the same
-object used in two positions is fully correlated with itself.
+The module needs no uncertainty package. An argument is uncertain when it has numeric
+``nominal`` and ``std_dev`` attributes. To pass correlations, an object may offer
+``covariance(other)``; the same object used in two positions is fully correlated with itself.
 """
 
 from __future__ import annotations
@@ -16,13 +16,15 @@ import ctypes as ct
 import functools
 import math
 import warnings
-from collections.abc import Callable
 from numbers import Real
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._errors import CosmoError, InvalidInputError, NoConvergenceError, NoValueError
 from ._model import Cosmology, params
-from ._native import EXTRA, FUNCTIONS, LIB, ErrorDetail
+from ._native import EXTRA, FUNCTIONS, LIB, PARAMS, ErrorDetail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 _MODEL_FIELDS = ("h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa")
 _NOTE_NEAR_LIMIT = 1
@@ -71,8 +73,6 @@ def _prepare(name: str, suffix: str) -> Callable[..., int]:
     function = getattr(LIB, "rm_cosmo_" + name + "_propagate" + suffix)
     if name + suffix not in _READY:
         scalar = ct.c_float if suffix else ct.c_double
-        from ._native import PARAMS
-
         head = [ct.POINTER(PARAMS[suffix])] if _LAYOUT[name][0] else []
         pointer = ct.POINTER(scalar)
         function.argtypes = [
@@ -126,7 +126,7 @@ def _reject_arrays(args: tuple[Any, ...]) -> None:
             raise TypeError(message)
 
 
-def _propagate(name: str, suffix: str, args: tuple[Any, ...]) -> Any:
+def _propagate(name: str, suffix: str, args: tuple[Any, ...]) -> Any:  # noqa: ANN401 -- caller's type
     """Evaluate one function with uncertain scalar arguments."""
     takes_model, names = _LAYOUT[name]
     model = args[0] if takes_model and args else None
@@ -184,7 +184,7 @@ def accept_uncertain(name: str, suffix: str, plain: Callable[..., float]) -> Cal
     """Return ``plain`` with an overload for uncertain arguments after the plain path."""
 
     @functools.wraps(plain)
-    def call(*args: Any, **options: Any) -> Any:
+    def call(*args: Any, **options: Any) -> Any:  # noqa: ANN401 -- caller's types
         try:
             return plain(*args, **options)
         except TypeError:

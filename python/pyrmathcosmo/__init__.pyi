@@ -1,6 +1,5 @@
-from typing import Protocol, TypeVar, overload
-
 from dataclasses import dataclass
+from typing import Protocol, TypeVar, overload
 
 class UncertainNumber(Protocol):
     nominal: float
