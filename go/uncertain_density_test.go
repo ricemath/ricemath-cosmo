@@ -34,7 +34,7 @@ func relNear(got, want float64) bool { return math.Abs(got-want) <= 1e-9*math.Ab
 
 // The mpmath rows of tests/data/uncertain_reference.tsv for the density group: gradients and
 // deviations agree, the value has the plain bits, and the U form agrees with Propagate.
-func TestDensityGroupReplaysReference(t *testing.T) { //nolint:gocyclo,funlen // one table-driven replay over every function
+func TestDensityGroupReplaysReference(t *testing.T) {
 	text, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)

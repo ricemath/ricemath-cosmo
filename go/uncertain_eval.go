@@ -288,18 +288,51 @@ func cosmoWarning(v, s [8]float64, l [][]float64, m *expansion, kind fnKind) (*W
 	return w, nil
 }
 
+// checkStdDev rejects a negative or non-finite standard deviation.
+func checkStdDev(s []float64, names [8]string) error {
+	for i := range s {
+		if s[i] < 0 || math.IsNaN(s[i]) || math.IsInf(s[i], 0) {
+			return &BadStdDevError{Input: names[i]}
+		}
+	}
+	return nil
+}
+
+// invertGradient turns the gradient of f(.., z) into the gradient of its inverse z(f, ..).
+func invertGradient(g *[8]float64) {
+	fz := g[7]
+	for i := range g {
+		if i == 7 {
+			g[i] = 1 / fz
+		} else {
+			g[i] = -g[i] / fz
+		}
+	}
+}
+
+// cleanGradient reports a non-finite derivative of an input that matters, and zeroes the others.
+func cleanGradient(g *[8]float64, s []float64, names [8]string, full bool) error {
+	for i, x := range g {
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			if full || s[i] > 0 {
+				return unavailable(names[i])
+			}
+			g[i] = 0
+		}
+	}
+	return nil
+}
+
 // propagateCosmo is propagate of src/uncertain.rs. A full call keeps the gradient of exact
 // inputs and does not shortcut an all-exact call.
-func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, kind fnKind, plain func(*Cosmology[T], T) (T, error), full bool) (Propagated[T], error) { //nolint:gocyclo,funlen // one table-driven dispatch over every function kind
+func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, kind fnKind, plain func(*Cosmology[T], T) (T, error), full bool) (Propagated[T], error) {
 	var none Propagated[T]
 	if len(values) != 8 || len(stdDev) != 8 {
 		return none, &InvalidInputError{Name: "values", Reason: "need eight coordinates and eight standard deviations"}
 	}
 	s, names := toF64(stdDev), kind.names()
-	for i := range s {
-		if s[i] < 0 || math.IsNaN(s[i]) || math.IsInf(s[i], 0) {
-			return none, &BadStdDevError{Input: names[i]}
-		}
+	if err := checkStdDev(s, names); err != nil {
+		return none, err
 	}
 	l, err := cholesky(corr, 8)
 	if err != nil {
