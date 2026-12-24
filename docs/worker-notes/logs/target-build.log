@@ -1,4 +1,0 @@
-   Compiling libm v0.2.16
-   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157265-e139f6f2024d41c0a91369a6522f335c/demand-7c50a17b79434bc0b0571d81f0b41ae2-20261224-030248/work)
-   Compiling ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-157265-e139f6f2024d41c0a91369a6522f335c/demand-7c50a17b79434bc0b0571d81f0b41ae2-20261224-030248/work/capi)
-    Finished `release` profile [optimized] target(s) in 20.16s
