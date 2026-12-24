@@ -71,3 +71,4 @@ coefficients, and section 3.3 (calibrated parameter range). Section 2 following
 The same recorded terms and SHA256 apply; no paper text or tables are republished.
 | https://arxiv.org/pdf/1807.06209 | 2026-12-24 | 8e172730faf07c9f4ff3fdcc7043f76ed67df6f76066d47df30d693025b6ce77 | docs/sources/arxiv-1807.06209.pdf |
 | https://arxiv.org/pdf/1502.01589 | 2026-12-24 | f4726f0d78b1aada1f2511c8334574d9004acbc49ecb47a5aeb4629a2e1c6850 | docs/sources/arxiv-1502.01589.pdf |
+| https://arxiv.org/pdf/1212.5226 | 2026-12-24 | 1c760e4040ccd0397124153a6b8897d1c6a6887cf0772b56df0145922e426133 | docs/sources/arxiv-1212.5226.pdf |
