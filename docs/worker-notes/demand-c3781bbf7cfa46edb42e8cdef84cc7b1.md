@@ -13,3 +13,4 @@ gofumpt fixed uncertain_cosmo.go; gate running (slow). Next: check the om0 Inval
 - 2026-12-24T00:51:21Z launcher: no commit for 60 s; 755 s elapsed. Files changed so far: docs/worker-notes/demand-c3781bbf7cfa46edb42e8cdef84cc7b1.md, go/uncertain_cosmo.go.
 - 2026-12-24T00:53:22Z launcher: no commit for 60 s; 876 s elapsed. Files changed so far: docs/worker-notes/demand-c3781bbf7cfa46edb42e8cdef84cc7b1.md, go/uncertain_cosmo.go, go/uncertain_density_test.go, go/uncertain_eval.go.
 - 2026-12-24T00:57:24Z launcher: no commit for 60 s; 1117 s elapsed. Files changed so far: docs/worker-notes/demand-c3781bbf7cfa46edb42e8cdef84cc7b1.md, go/.golangci.yml, go/uncertain_cosmo.go, go/uncertain_density_test.go, go/uncertain_eval.go.
+- 2026-12-24T00:58:25Z launcher: no commit for 60 s; 1178 s elapsed. Files changed so far: docs/worker-notes/demand-c3781bbf7cfa46edb42e8cdef84cc7b1.md, go/.golangci.yml, go/uncertain_cosmo.go, go/uncertain_density_test.go, go/uncertain_eval.go.
