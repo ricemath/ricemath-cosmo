@@ -109,7 +109,7 @@ Error classes: `CosmoError` is the base class. `InvalidInputError` (status 1), `
 
 ## Uncertain numbers
 
-Use this section when an input has an uncertainty. The plain calls above do not change: a float gives
+Use this section when an input has an uncertainty. The plain calls above stay unchanged: a float gives
 a float, with the same bits, signature and errors as before.
 
 An uncertain input is any object with numeric `nominal` and `std_dev` attributes. The package imports no

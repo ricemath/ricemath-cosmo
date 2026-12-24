@@ -1241,29 +1241,6 @@ redshift for 5.0 Gyr: 1.243731
 
 - **Method:** It searches for the redshift with a bracket and bisection on `age`.
 
-## Uncertain numbers
-
-Use this section when an input has an uncertainty. The plain calls above do not change: a float gives
-a float, with the same bits, signature and errors as before.
-
-An uncertain input is any object with numeric `nominal` and `std_dev` attributes. The package imports no
-uncertainty package. Both calls side by side:
-
-```python
-import pyrmathcosmo as pc
-
-model = pc.Cosmology.flat(70, 0.3)
-print(pc.comoving_distance(model, 0.5))        # plain: a float
-print(pc.comoving_distance(model, measured))   # measured: the type of `measured`
-```
-
-The result is `value + g * (x - x.nominal)`, built with the operators of your own class. `value` is the
-plain result bit for bit and `g` is the derivative from the C library. A plain float among the inputs is
-exact. An object may offer `covariance(other)`; the package then passes the correlations to C.
-If an input is near a limit, `NearLimitWarning` (a `UserWarning`) names it. A bad `std_dev` raises
-`CosmoError` with the name `std_dev`. `UnavailableError` marks an output without a usable value.
-An array that holds an uncertain sample raises `TypeError`.
-
 ## Errors
 
 `CosmoError` is the base class of the calculation errors. It is a subclass of `Exception`. It has three subclasses:
@@ -1308,6 +1285,54 @@ The test suite compared the results with reference values. The reference values 
 The report gives the largest error as a multiple of the smallest step of the number type, scaled by the size of the test values. The largest error in f64 is 51.04 steps, for `differential_comoving_volume`. The largest error in f32 is 23.27 steps, for `comoving_volume`. These numbers are test measurements, not accuracy guarantees for the full domain.
 
 Read the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
+
+## Uncertain numbers
+
+Use this section when an input has an uncertainty. The plain calls above stay unchanged: a float gives
+a float, with the same bits, signature and errors as before.
+
+An uncertain input is any object with numeric `nominal` and `std_dev` attributes. The package imports no
+uncertainty package. The plain call and the uncertain call, side by side:
+
+```python
+import pyrmathcosmo as pc
+
+
+class Measured:
+    """A small stand-in for any class with nominal and std_dev."""
+
+    def __init__(self, nominal, std_dev):
+        self.nominal, self.std_dev = nominal, std_dev
+
+    def __sub__(self, other):
+        return Measured(self.nominal - other, self.std_dev)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, abs(factor) * self.std_dev)
+
+    def __radd__(self, value):
+        return Measured(value + self.nominal, self.std_dev)
+
+
+model = pc.Cosmology.flat(70, 0.3)
+print(pc.comoving_distance(model, 0.5))
+result = pc.comoving_distance(model, Measured(0.5, 0.01))
+print(result.nominal, result.std_dev)
+```
+
+Output:
+
+```text
+1888.6253959334058
+1888.6253959334058 32.72708864659019
+```
+
+The result is `value + g * (x - x.nominal)`, built with the operators of your own class. `value` is the
+plain result bit for bit and `g` is the derivative from the C library. A plain float among the inputs is
+exact. An object may offer `covariance(other)`; the package then passes the correlations to C.
+If an input is near a limit, `NearLimitWarning` (a `UserWarning`) names it. A bad `std_dev` raises
+`CosmoError` with the name `std_dev`. `UnavailableError` marks an output without a usable value.
+An array that holds an uncertain sample raises `TypeError`.
 
 ## Release notes
 
