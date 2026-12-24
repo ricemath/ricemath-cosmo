@@ -5057,3 +5057,12 @@ ReplayTest: 17364 forward/inverse rows, all models and both precisions passed
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/csharp/src/RiceMath.Cosmo.csproj (in 197 ms).
   Restored /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/csharp/tests/RiceMath.Cosmo.Tests.csproj (in 241 ms).
   RiceMath.Cosmo -> /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/csharp/bin/RiceMath.Cosmo/Release/net10.0/RiceMath.Cosmo.dll
+  RiceMath.Cosmo.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/csharp/bin/RiceMath.Cosmo.Tests/Release/net10.0/RiceMath.Cosmo.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:08.39
+
+== C#: dotnet format verifies no change
