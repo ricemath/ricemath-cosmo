@@ -195,10 +195,18 @@ else:
 
     __version__ = LIB.rm_cosmo_version().decode()
 
-from . import _uncertain
-from ._uncertain import NearLimitWarning, UnavailableError
+try:
+    from . import _uncertain
+    from ._uncertain import NearLimitWarning, UnavailableError
+except LibraryNotFoundError:
+    # The wheel holds the pyo3 module only; the uncertain overload needs the C library.
+    class NearLimitWarning(UserWarning):  # type: ignore[no-redef]
+        """An input is near a limit of the method; the result is still valid."""
 
-_uncertain.install(globals())
+    class UnavailableError(CosmoError):  # type: ignore[no-redef]
+        """No output has a usable value or uncertainty."""
+else:
+    _uncertain.install(globals())
 
 __all__ = [
     "ConstantW",
