@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from importlib import import_module
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    import ctypes
+
     from ._native import ErrorDetail
 
 
-def _library() -> Any:
+def _library() -> ctypes.CDLL:
     """Load the C library only when an error needs it."""
     return import_module(f"{__package__}._native").LIB
 
