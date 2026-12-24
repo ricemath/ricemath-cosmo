@@ -32,6 +32,13 @@ fn planck_sets_are_consistent() {
         let s = cosmology_set(k).unwrap();
         // om0 + ode0 is 1 within one unit of the last printed digit (4 digits).
         assert!((s.om0.value + s.ode0.value - 1.0).abs() <= 1.0001e-4, "{k}");
+        if k.starts_with("wmap") {
+            // ob0() agrees with the printed Omega_b (0.04628 +/- 0.00093) within its error.
+            assert!((s.ob0() - 0.04628).abs() <= 0.00093);
+            assert!(s.radiation().is_none());
+            assert!(s.t_cmb0.is_none() && s.sum_m_nu_ev.is_none());
+            continue;
+        }
         let h = s.h0.value / 100.0;
         let from_h2 = (s.ob_h2.value + s.oc_h2.value) / (h * h);
         assert!(

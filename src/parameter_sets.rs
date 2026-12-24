@@ -33,6 +33,13 @@ pub struct SetNumber {
 }
 
 impl SetNumber {
+    const fn asym(value: f64, err_plus: f64, err_minus: f64) -> Self {
+        Self {
+            value,
+            err_plus,
+            err_minus,
+        }
+    }
     const fn sym(value: f64, err: f64) -> Self {
         Self {
             value,
@@ -177,15 +184,37 @@ pub const PLANCK2015_TTTEEE_LOWP_LENSING_EXT: CosmologySet = CosmologySet {
     sum_m_nu_ev: Some(0.06),
 };
 
-static SETS: [&CosmologySet; 3] = [
+/// WMAP 9-year LCDM, WMAP+eCMB+BAO+H0 (Table 4, last column; arXiv:1212.5226, `read: direct`).
+/// The table has no total matter row, so `om0` is 1 minus `ode0` (the model is flat); its upper
+/// error is the lower error of `ode0` and the reverse. `t_cmb0` and `sum_m_nu_ev` are `None`:
+/// the reading gives no value for them. `n_eff` is the standard model value 3.046 of the paper.
+pub const WMAP9_ECMB_BAO_H0: CosmologySet = CosmologySet {
+    key: "wmap9_ecmb_bao_h0",
+    citation: "Hinshaw et al. 2013 (WMAP9), ApJS 208, 19, arXiv:1212.5226",
+    table: "Table 4, column WMAP+eCMB+BAO+H0",
+    h0: SetNumber::sym(69.32, 0.80),
+    om0: SetNumber::asym(0.2865, 0.0096, 0.0095),
+    ode0: SetNumber::asym(0.7135, 0.0095, 0.0096),
+    ob_h2: SetNumber::sym(0.02223, 0.00033),
+    oc_h2: SetNumber::sym(0.1153, 0.0019),
+    n_s: SetNumber::sym(0.9608, 0.0080),
+    sigma8: SetNumber::asym(0.820, 0.013, 0.014),
+    t_cmb0: None,
+    n_eff: Some(3.046),
+    sum_m_nu_ev: None,
+};
+
+static SETS: [&CosmologySet; 4] = [
     &PLANCK2018_TTTEEE_LOWE_LENSING,
     &PLANCK2018_TTTEEE_LOWE_LENSING_BAO,
     &PLANCK2015_TTTEEE_LOWP_LENSING_EXT,
+    &WMAP9_ECMB_BAO_H0,
 ];
-static KEYS: [&str; 3] = [
+static KEYS: [&str; 4] = [
     "planck2018_ttteee_lowe_lensing",
     "planck2018_ttteee_lowe_lensing_bao",
     "planck2015_ttteee_lowp_lensing_ext",
+    "wmap9_ecmb_bao_h0",
 ];
 
 /// The keys of all sets, newest paper first.
