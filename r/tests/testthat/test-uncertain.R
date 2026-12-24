@@ -117,7 +117,8 @@ test_that("R near limit", {
 })
 
 test_that("R rejected inputs", {
-  e <- tryCatch(comoving_distance(m, uc(0.5, -1)), error = function(e) e)
+  bad <- structure(list(nominal = 0.5, std_dev = -1), class = "bad_uncertain")
+  e <- tryCatch(comoving_distance(m, bad), error = function(e) e)
   expect_s3_class(e, "ricemath_cosmo_error")
   expect_equal(e$field, "std_dev")
   e <- tryCatch(comoving_distance(m, uc(-1, 0.1)), error = function(e) e)
@@ -135,10 +136,30 @@ test_that("R rejected inputs", {
 })
 
 test_that("R output availability", {
-  local_mocked_bindings(.cprop = function(...) {
+  local_mocked_bindings(.package = "ricemathcosmo", .cprop = function(...) {
     list(code = 0L, value = NaN, std_dev = NaN, note = 2L, grad = 0, field = "", reason = "")
   })
   e <- tryCatch(comoving_distance(m, uc(0.5, 0.01)), error = function(e) e)
   expect_s3_class(e, "ricemath_cosmo_error")
   expect_s3_class(e, "unavailable")
+})
+
+test_that("R usage page", {
+  path <- testthat::test_path("..", "..", "README.md")
+  skip_if(!file.exists(path), "README.md is not beside the tests")
+  text <- paste(readLines(path), collapse = "\n")
+  at <- regexpr("\n#+ [^\n]*[Uu]ncertain", text)
+  expect_gt(at, 0)
+  expect_false(grepl("uncertain", tolower(substr(text, 1, at))))
+  expect_lt(regexpr("```r", text), at)
+  later <- tolower(substr(text, at, nchar(text)))
+  expect_true(grepl("plain calls do not change", later))
+})
+
+test_that("every scoped function takes an uncertain argument", {
+  path <- Sys.getenv("RICEMATH_UNCERTAIN_REFERENCE")
+  skip_if(path == "", "RICEMATH_UNCERTAIN_REFERENCE is not set")
+  rows <- strsplit(grep("^[^#]", readLines(path), value = TRUE), "\t")
+  scoped <- unique(vapply(rows, function(r) r[[3]], ""))
+  expect_true(all(scoped %in% getNamespaceExports("ricemathcosmo")))
 })

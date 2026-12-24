@@ -59,6 +59,26 @@ age: invalid_input: z
 
 Every function takes the argument `single = TRUE` to use the single precision functions of the C library. A function takes a vector of redshifts and gives a vector of results.
 
+## Uncertainty
+
+Plain calls do not change. `comoving_distance(model, 0.5)` still takes a number and returns a number with the same bits as before. The package has no new required argument and no new dependency.
+
+To carry an uncertainty, pass an S3 object in the same input position. An object counts as uncertain when `nominal(x)` and `std_dev(x)` give numbers. The class `uncertain` reads the list elements of that name, and any other S3 class can add `nominal` and `std_dev` methods. The call gives the plain value and the slope of the result for each uncertain input from the C library, then builds the result with the operators of your own class: the plain value plus each slope times the input minus its nominal value.
+
+```r
+library(ricemathcosmo)
+model <- cosmology_flat(67.5, 0.31)
+plain <- comoving_distance(model, 0.5)
+measured <- comoving_distance(model, my_class(0.5, 0.02))
+```
+
+| Plain call | Call with an uncertainty |
+| --- | --- |
+| `comoving_distance(model, 0.5)` | `comoving_distance(model, my_class(0.5, 0.02))` |
+| `hubble_parameter(model, 0.5)` | `hubble_parameter(model, my_class(0.5, 0.02))` |
+
+Use the same object in two calls and subtract the results: the shared part cancels. If your class has a `covariance` method for two objects, the package passes the correlation to the C library. An input close to its limit gives the result with a warning of class `near_limit`; its `input` field names the input. A negative deviation, an input out of range or a C failure raises an error of class `ricemath_cosmo_error` with the input name in `field`. When no valid output exists, the error has class `unavailable`. An array that holds uncertain numbers raises an error of class `ricemath_type_error`: pass scalars.
+
 ## Functions
 
 Make a model with `cosmology_flat(h0, om0, dark_energy = "lambda", w0 = -1, wa = 0, t_cmb0 = 0, n_eff = 0)` or `cosmology_curved(h0, om0, ode0, ...)`. `dark_energy` is `"lambda"`, `"constant_w"` or `"w0wa"`. `model_values(model)` returns the checked values of a model.
