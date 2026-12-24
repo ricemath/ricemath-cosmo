@@ -867,6 +867,22 @@ pub struct RmCosmoParamsU<T> {
     pub dark_energy: i32,
 }
 
+/// The C argument names of a measured call, before `detail`, and their count.
+fn argument_list<'a>(has_params: bool, input_names: &[&'a str]) -> ([&'a str; 10], usize) {
+    let mut list: [&str; 10] = [""; 10];
+    let names = has_params
+        .then_some("params")
+        .into_iter()
+        .chain(input_names.iter().copied())
+        .chain(["out"]);
+    let mut count = 0;
+    for (slot, n) in list.iter_mut().zip(names) {
+        *slot = n;
+        count += 1;
+    }
+    (list, count)
+}
+
 /// The shared body of each exported measured function (independent inputs). It builds the
 /// arrays of the propagation call, and writes `out` only on success.
 ///
@@ -885,19 +901,8 @@ unsafe fn measured_call<T: Float, const N: usize>(
         Option<[[T; N]; N]>,
     ) -> Result<Propagated<T, N>, UncertainError>,
 ) -> Result<(), Fault> {
-    let mut list: [&str; 10] = [""; 10];
-    let mut count = 0;
-    if params.is_some() {
-        list[0] = "params";
-        count = 1;
-    }
-    for n in input_names {
-        list[count] = n;
-        count += 1;
-    }
-    list[count] = "out";
-    count += 1;
-    let arguments = &list[..count];
+    let (list, count) = argument_list(params.is_some(), input_names);
+    let arguments = list.get(..count).unwrap_or(&[]);
     let checks: [(&'static str, bool); 2] = [
         ("params", params.is_some_and(<*const _>::is_null)),
         ("out", out.is_null()),
@@ -909,9 +914,7 @@ unsafe fn measured_call<T: Float, const N: usize>(
             reason: "the pointer is null",
         });
     }
-    let mut v = [T::ZERO; N];
-    let mut s = [T::ZERO; N];
-    let mut slot = 0;
+    let mut fields: Vec<RmMeasured<T>> = Vec::with_capacity(N);
     let mut record = RmCosmoParams {
         h0: T::NAN,
         om0: T::NAN,
@@ -926,18 +929,16 @@ unsafe fn measured_call<T: Float, const N: usize>(
     if let Some(p) = params {
         // SAFETY: `p` is not null (checked above) and valid for a read.
         let m = unsafe { p.read() };
-        for f in [m.h0, m.om0, m.ode0, m.t_cmb0, m.n_eff, m.w0, m.wa] {
-            v[slot] = f.value;
-            s[slot] = f.std_dev;
-            slot += 1;
-        }
+        fields.extend([m.h0, m.om0, m.ode0, m.t_cmb0, m.n_eff, m.w0, m.wa]);
         record.kind = m.kind;
         record.dark_energy = m.dark_energy;
     }
-    for m in inputs {
-        v[slot] = m.value;
-        s[slot] = m.std_dev;
-        slot += 1;
+    fields.extend_from_slice(inputs);
+    let mut v = [T::ZERO; N];
+    let mut s = [T::ZERO; N];
+    for ((dv, ds), m) in v.iter_mut().zip(s.iter_mut()).zip(&fields) {
+        *dv = m.value;
+        *ds = m.std_dev;
     }
     let template = template_of(params.map(|_| &raw const record), &v)
         .map_err(|e| uncertain_fault(&UncertainError::Plain(e), &[], arguments))?;
