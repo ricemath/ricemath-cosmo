@@ -8,6 +8,8 @@ linters:
       min-complexity: 20
     funlen:
       lines: 80
+    exhaustive:
+      default-signifies-exhaustive: true
     nolintlint:
       require-explanation: true
       require-specific: true
