@@ -33,8 +33,9 @@ func measuredDE[T Float](d MeasuredDarkEnergy[T]) (DarkEnergy[T], T, T) {
 		return ConstantW(d.W.Value), d.W.StdDev, 0
 	case DarkEnergyW0Wa:
 		return W0Wa(d.W0.Value, d.Wa.Value), d.W0.StdDev, d.Wa.StdDev
+	default:
+		return Lambda[T](), 0, 0
 	}
-	return Lambda[T](), 0, 0
 }
 
 // NewMeasuredCosmology checks measured inputs of a curved model in the plain constructor's
@@ -137,6 +138,7 @@ func newExpansion(c *Cosmology[float64], v [8]float64) (expansion, dual) {
 		w, wa = dc(-1), dc(0)
 	case DarkEnergyConstantW:
 		wa = dc(0)
+	default: // the w0-wa model keeps both coordinates
 	}
 	return expansion{c.flat, h, m, de, photon, neutrino, k, w, wa}, z
 }
@@ -188,9 +190,10 @@ func (e *expansion) integral(hi dual, kind integrand) (dual, error) {
 		case intAge:
 			a := xd.pow(2)
 			return dc(2).mul(xd).mul(a).div(e.p(a, math.Log(a.v)).sqrt())
+		default: // the horizon integrand
+			a := xd.pow(2)
+			return dc(2).mul(xd).div(e.p(a, math.Log(a.v)).sqrt())
 		}
-		a := xd.pow(2)
-		return dc(2).mul(xd).div(e.p(a, math.Log(a.v)).sqrt())
 	}
 	var out dual
 	var err error

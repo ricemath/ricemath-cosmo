@@ -73,10 +73,12 @@ func (k fnKind) names() [8]string {
 // coordinates returns the eight constructor coordinates of a model and a redshift.
 func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 	w, wa := T(-1), T(0)
-	if c.darkEnergy.Kind == DarkEnergyConstantW {
+	switch c.darkEnergy.Kind {
+	case DarkEnergyConstantW:
 		w = c.darkEnergy.W
-	} else if c.darkEnergy.Kind == DarkEnergyW0Wa {
+	case DarkEnergyW0Wa:
 		w, wa = c.darkEnergy.W0, c.darkEnergy.Wa
+	default: // the cosmological constant has w = -1 and wa = 0
 	}
 	return [8]T{c.h0, c.om0, c.ode0, c.radiation.TCMB0, c.radiation.NEff, w, wa, z}
 }
@@ -84,10 +86,12 @@ func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 // modelFrom builds the model of the template's shape from coordinates.
 func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 	de := Lambda[T]()
-	if tpl.darkEnergy.Kind == DarkEnergyConstantW {
+	switch tpl.darkEnergy.Kind {
+	case DarkEnergyConstantW:
 		de = ConstantW(v[5])
-	} else if tpl.darkEnergy.Kind == DarkEnergyW0Wa {
+	case DarkEnergyW0Wa:
 		de = W0Wa(v[5], v[6])
+	default: // the cosmological constant is the starting value
 	}
 	r := NewRadiation(v[3], v[4])
 	if tpl.flat {
@@ -384,15 +388,41 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 		return none, err
 	}
 	if kind == fnInvAge {
-		now, aerr := Age(&c, 0)
-		if aerr != nil {
-			return none, aerr
-		}
-		if s[7] > 0 && vin[7]+2*s[7] > float64(now) {
-			w = &Warning{Kind: NearLimit, Input: "value"}
+		if w, err = ageWarning(&c, vin[7], s[7], w); err != nil {
+			return none, err
 		}
 	}
 	return finish(val, sd, y.g[:], w)
+}
+
+// ageWarning is the near_limit warning of an inverse age whose value is near the age today.
+func ageWarning[T Float](c *Cosmology[T], value, sd float64, w *Warning) (*Warning, error) {
+	now, err := Age(c, 0)
+	if err != nil {
+		return nil, err
+	}
+	if sd > 0 && value+2*sd > float64(now) {
+		return &Warning{Kind: NearLimit, Input: "value"}, nil
+	}
+	return w, nil
+}
+
+func allZero(s []float64) bool {
+	for _, x := range s {
+		if x != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// cosmology64 is the float64 copy of a checked model that the derivatives use.
+func cosmology64[T Float](c *Cosmology[T]) Cosmology[float64] {
+	c64 := Cosmology[float64]{h0: float64(c.h0), om0: float64(c.om0), ode0: float64(c.ode0), darkEnergy: DarkEnergy[float64]{Kind: c.darkEnergy.Kind}, flat: c.flat}
+	if c.flat {
+		c64.ode0 = 0
+	}
+	return c64
 }
 
 // measuredU is the measured wrapper of src/uncertain.rs: independent inputs.
