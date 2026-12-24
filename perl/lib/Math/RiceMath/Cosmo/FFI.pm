@@ -3,6 +3,7 @@ package Math::RiceMath::Cosmo::FFI;
 use strict;
 use warnings;
 use FFI::Platypus 2.00;
+use FFI::Platypus::Buffer        qw(scalar_to_buffer);
 use File::Basename               qw(dirname);
 use File::Spec                   ();
 use Math::RiceMath::Cosmo::Error ();
@@ -174,6 +175,43 @@ sub binding {
         my $code = $fn->call( ( $plain ? @_ : ( $p, @input ) ), $model ? $out : \$out, $d );
         Math::RiceMath::Cosmo::Error->from_detail($d)->throw if $code;
         return $model ? { map { $_ => $out->$_ } qw(h0 om0 ode0 ogamma0 onu0 or0 ok0 flat) } : $out;
+    };
+}
+
+# The C propagation function of one function name: takes arrays of nominal values, deviations and
+# an optional flat correlation matrix; returns value, std_dev, note and the gradient.
+sub measured_binding {
+    my ( $name, $single, $plain ) = @_;
+    my $suffix = $single ? '32' : q{};
+    my $params = __PACKAGE__ . '::Params' . $suffix;
+    my $detail = __PACKAGE__ . '::Detail';
+    my ( $pack, $width ) = $single ? ( 'f*', 4 ) : ( 'd*', 8 );
+    my $fn
+        = library()
+        ->function( $name,
+        [ ( $plain ? () : "record($params)*" ), ('opaque') x 7, "record($detail)*" ], 'sint32' );
+    return sub {
+        my ( $model, $value, $std_dev, $corr ) = @_;
+        my $count = scalar @{$std_dev};
+        my ( $v, $s ) = ( pack( $pack, @{$value} ), pack( $pack, @{$std_dev} ) );
+        my $c = $corr ? pack( $pack, @{$corr} ) : undef;
+        my ( $out_v, $out_s, $out_n, $out_g )
+            = ( "\0" x $width, "\0" x $width, "\0" x 4, "\0" x ( $width * $count ) );
+        my $d    = $detail->new;
+        my $code = $fn->call(
+            ( $plain ? () : $params->new( %{$model} ) ),
+            ( map { ( scalar_to_buffer($_) )[0] } $v, $s ),
+            ( defined $c ? ( scalar_to_buffer($c) )[0] : undef ),
+            ( map { ( scalar_to_buffer($_) )[0] } $out_v, $out_s, $out_n, $out_g ),
+            $d
+        );
+        Math::RiceMath::Cosmo::Error->from_detail($d)->throw if $code;
+        return (
+            unpack( $single ? 'f' : 'd', $out_v ),
+            unpack( $single ? 'f' : 'd', $out_s ),
+            unpack( 'l', $out_n ),
+            [ unpack( $pack, $out_g ) ]
+        );
     };
 }
 

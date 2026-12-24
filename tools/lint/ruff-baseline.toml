@@ -1,3 +1,5 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
+"tools/oracle/gen_fortran_measured.py" = ["D103", "E501", "FBT001", "FBT003", "PERF401"]
+"tools/java/gen_uncertain_java.py" = ["ANN001", "ANN201", "D103", "E501", "Q001"]

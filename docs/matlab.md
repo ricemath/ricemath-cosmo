@@ -1193,6 +1193,66 @@ fprintf('%.12g Mpc^3\n', ricemath.cosmo.comoving_volume_between(c, 0.5, 1.5));
 
 - **Method:** It takes the difference of the two comoving volumes.
 
+## Measured inputs and uncertainty
+
+Each function that takes a number also takes a measured number. The name is the same. A call with plain
+numbers does not change: it has the same signature, errors, result bits and speed as before. The gateway
+looks for structs only when an argument is not a plain number.
+
+A measured input is a scalar struct with the fields `value` and `std_dev`, in the unit of the value. A
+temperature deviation is a difference in K. Mix numbers and structs in the order of the arguments. A plain
+number is exact, and so is a struct with `std_dev` 0. The call returns a struct with `value`, `std_dev`,
+`gradient` and `unavailable`. The `value` has the same bits as the plain result. The `gradient` is a row
+with one partial derivative for each argument after the model, in argument order. `unavailable` is a cell
+array of reasons; it is empty when every output is available. The inputs are independent.
+
+<!-- example -->
+```octave
+c = struct('h0', 70, 'om0', 0.3, 'ode0', 0.7, 'kind', 0);
+d = ricemath.cosmo.comoving_distance(c, 1);
+r = ricemath.cosmo.comoving_distance(c, struct('value', 1, 'std_dev', 0.01));
+fprintf('plain: %.4f\n', d);
+fprintf('measured: %.4f +- %.4f, gradient %.4f\n', r.value, r.std_dev, r.gradient);
+```
+
+```text
+plain: 3303.8288
+measured: 3303.8288 +- 24.3244, gradient 2432.4382
+```
+
+To link inputs, pass a last argument: a real square matrix of correlations. It has one row for each model
+field (`h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`) and then one for each argument. The call then
+uses the full covariance formula. You can check the result with the gradient: the variance is the sum over
+`i` and `j` of `gradient(i) * std_dev(i) * correlation(i, j) * gradient(j) * std_dev(j)`.
+
+<!-- example -->
+```octave
+c = struct('h0', 70, 'om0', 0.3, 'ode0', 0.7, 'kind', 0);
+z1 = struct('value', 0.5, 'std_dev', 0.02);
+z2 = struct('value', 1, 'std_dev', 0.03);
+independent = ricemath.cosmo.comoving_distance_between(c, z1, z2);
+corr = eye(9);
+corr(8, 9) = -0.7;
+corr(9, 8) = -0.7;
+linked = ricemath.cosmo.comoving_distance_between(c, z1, z2, corr);
+fprintf('independent: %.4f\n', independent.std_dev);
+fprintf('linked: %.4f\n', linked.std_dev);
+```
+
+```text
+independent: 98.0272
+linked: 127.6569
+```
+
+An invalid `std_dev` (negative, infinite or NaN) throws `ricemath:cosmo:bad_std_dev`. A struct array or a
+struct without `value` and `std_dev` throws `ricemath:cosmo:invalid_input`. A result that is valid but
+near a limit of the method gives a MATLAB warning with the identifier `ricemath:cosmo:near_limit`. A value
+that is a jump gives NaN and the reason in `unavailable`; if no output remains the call throws
+`ricemath:cosmo:unavailable`.
+
+Limit: a RiceMath Uncertain handle that you pass as a plain double has lost its uncertainty. The gateway
+cannot recognize it, so the call treats it as an exact number. Pass the struct instead.
+
 ## Errors
 
 The two error forms are:

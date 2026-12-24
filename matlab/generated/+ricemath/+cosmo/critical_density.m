@@ -1,4 +1,4 @@
-function out = critical_density(c, z)
+function out = critical_density(c, z, varargin)
     % CRITICAL_DENSITY  The C library function rm_cosmo_critical_density (critical density).
     %   out = ricemath.cosmo.critical_density(c, z)
     %
@@ -10,8 +10,13 @@ function out = critical_density(c, z)
     %   z  real array, dimensionless; a scalar is broadcast.
     % Outputs:
     %   out  array of the input shape, unit: kg/m^3.
+    % A scalar struct with fields value and std_dev may replace a number; then
+    %   out is a struct with value, std_dev, gradient (1 by n, argument order)
+    %   and unavailable (cell of reasons). Inputs are independent unless a last
+    %   argument, a square correlation matrix over the model fields and the
+    %   arguments, links them.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cosmo_call('critical_density', c, z);
+    out = ricemath_cosmo_call('critical_density', c, z, varargin{:});
 end

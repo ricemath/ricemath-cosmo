@@ -1,4 +1,4 @@
-function out = comoving_volume_between(c, z1, z2)
+function out = comoving_volume_between(c, z1, z2, varargin)
     % COMOVING_VOLUME_BETWEEN  The C library function rm_cosmo_comoving_volume_between (comoving volume between).
     %   out = ricemath.cosmo.comoving_volume_between(c, z1, z2)
     %
@@ -11,8 +11,13 @@ function out = comoving_volume_between(c, z1, z2)
     %   z2  real array, dimensionless; a scalar is broadcast.
     % Outputs:
     %   out  array of the input shape, unit: Mpc^3.
+    % A scalar struct with fields value and std_dev may replace a number; then
+    %   out is a struct with value, std_dev, gradient (1 by n, argument order)
+    %   and unavailable (cell of reasons). Inputs are independent unless a last
+    %   argument, a square correlation matrix over the model fields and the
+    %   arguments, links them.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_cosmo_call('comoving_volume_between', c, z1, z2);
+    out = ricemath_cosmo_call('comoving_volume_between', c, z1, z2, varargin{:});
 end
