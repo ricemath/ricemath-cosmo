@@ -102,7 +102,7 @@ test('each function of the type declarations has a section with all labels', () 
 
 test('sections are in the order of the row', () => {
   const wanted = ['# @ricemath/cosmo, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-    '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+    '## Measured inputs and uncertainty', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
   let inFence = false;
   const found = [];
   for (const line of lines) {
