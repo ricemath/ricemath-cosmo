@@ -20,7 +20,7 @@ from collections.abc import Callable
 from numbers import Real
 from typing import Any
 
-from ._errors import CosmoError
+from ._errors import CosmoError, InvalidInputError, NoConvergenceError, NoValueError
 from ._model import Cosmology, params
 from ._native import EXTRA, FUNCTIONS, LIB, ErrorDetail
 
@@ -60,11 +60,9 @@ def _fail(status: int, name: str, detail: ErrorDetail) -> None:
     kind = LIB.rm_cosmo_error_kind(status)
     field = detail.field.decode("utf-8") or name
     reason = detail.reason.decode("utf-8")
-    error = UnavailableError if kind == 9 else CosmoError
-    if kind == 1:
-        from ._errors import InvalidInputError
-
-        error = InvalidInputError
+    error = {1: InvalidInputError, 2: NoValueError, 3: NoConvergenceError, 9: UnavailableError}.get(
+        kind, CosmoError
+    )
     raise error(kind, field, reason)
 
 
