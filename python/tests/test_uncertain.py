@@ -91,12 +91,12 @@ def test_plain_compatibility() -> None:
 
     value = rc.comoving_distance(MODEL, Probe(0.5))
     assert type(value) is float
-    assert value == rc.comoving_distance.__wrapped__(MODEL, 0.5)  # pyright: ignore
+    assert value == rc.comoving_distance.__wrapped__(MODEL, 0.5)  # pyright: ignore[reportAttributeAccessIssue]
     assert list(inspect.signature(rc.age).parameters) == list(
-        inspect.signature(rc.age.__wrapped__).parameters  # pyright: ignore
+        inspect.signature(rc.age.__wrapped__).parameters  # pyright: ignore[reportAttributeAccessIssue]
     )
     with pytest.raises(TypeError):
-        rc.comoving_distance(MODEL, "x")  # pyright: ignore
+        rc.comoving_distance(MODEL, "x")  # pyright: ignore[reportAttributeAccessIssue]
     with pytest.raises(rc.InvalidInputError):
         rc.comoving_distance(MODEL, -1.0)
 
@@ -126,12 +126,12 @@ def test_measured_arguments_match_reference() -> None:
     assert type(exact) is float
     low, high = Meas(0.2, 0.01), Meas(0.9, 0.02)
     both = rc.comoving_distance_between(MODEL, low, high)
-    assert both.nominal == rc.comoving_distance_between.__wrapped__(MODEL, 0.2, 0.9)  # pyright: ignore
+    assert both.nominal == rc.comoving_distance_between.__wrapped__(MODEL, 0.2, 0.9)  # pyright: ignore[reportAttributeAccessIssue]
     mixed = rc.comoving_distance_between(MODEL, 0.2, high)
     assert 0 < mixed.std_dev < both.std_dev
     hot = rc.Cosmology.flat(70, 0.3, t_cmb0=2.725, n_eff=3.046)
     ob0 = rc.sound_horizon(hot, Meas(0.045, 0.001), 1000.0)
-    assert ob0.nominal == rc.sound_horizon.__wrapped__(hot, 0.045, 1000.0)  # pyright: ignore
+    assert ob0.nominal == rc.sound_horizon.__wrapped__(hot, 0.045, 1000.0)  # pyright: ignore[reportAttributeAccessIssue]
     assert ob0.std_dev > 0
     stub = (ROOT / "python/pyrmathcosmo/__init__.pyi").read_text()
     first = stub.index("def comoving_distance(")
@@ -177,7 +177,7 @@ def test_rejected_inputs() -> None:
         rc.comoving_distance(MODEL, Meas(-1.0, 0.1))
     assert nominal.value.name == "z"
     with pytest.raises(TypeError, match="array"):
-        rc.comoving_distance(MODEL, [Meas(0.5, 0.1)])  # pyright: ignore
+        rc.comoving_distance(MODEL, [Meas(0.5, 0.1)])  # pyright: ignore[reportAttributeAccessIssue]
     with pytest.raises(TypeError, match="real number"):
         rc.comoving_distance(MODEL, Meas("x", 0.1))  # type: ignore[arg-type]
 
@@ -194,8 +194,8 @@ def test_output_availability(monkeypatch: pytest.MonkeyPatch) -> None:
     """Scenario Python output availability: an unavailable output raises the binding error."""
 
     def fake(*args: object) -> int:
-        args[-3]._obj.value = 2  # type: ignore[attr-defined]
-        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]
+        args[-3]._obj.value = 2  # type: ignore[attr-defined]  # noqa: SLF001
+        args[-5]._obj.value = math.nan  # type: ignore[attr-defined]  # noqa: SLF001
         return 0
 
     monkeypatch.setattr(_uncertain, "_prepare", lambda *_: fake)
