@@ -44,10 +44,24 @@ fn run(f: Export, sd: [f64; 7], grad: bool) -> (i32, f64, f64, i32, [f64; 7]) {
     let mut g = [-7.0; 7];
     // SAFETY: the detail record is plain data; all zero is a valid value.
     let mut detail: RmCosmoErrorDetail = unsafe { std::mem::zeroed() };
-    let gp = if grad { g.as_mut_ptr() } else { std::ptr::null_mut() };
+    let gp = if grad {
+        g.as_mut_ptr()
+    } else {
+        std::ptr::null_mut()
+    };
     // SAFETY: every pointer is valid for the sizes the export reads and writes.
     let code = unsafe {
-        f(&p, v.as_ptr(), sd.as_ptr(), std::ptr::null(), &mut val, &mut dev, &mut note, gp, &mut detail)
+        f(
+            &p,
+            v.as_ptr(),
+            sd.as_ptr(),
+            std::ptr::null(),
+            &mut val,
+            &mut dev,
+            &mut note,
+            gp,
+            &mut detail,
+        )
     };
     (code, val, dev, note, g)
 }
@@ -56,8 +70,14 @@ fn run(f: Export, sd: [f64; 7], grad: bool) -> (i32, f64, f64, i32, [f64; 7]) {
 fn hubble_scales_propagate_with_chain_rule() {
     let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
     let cases: [(Export, f64); 2] = [
-        (rm_cosmo_hubble_time_propagate, ricemath_cosmo::hubble_time(&c)),
-        (rm_cosmo_hubble_distance_propagate, ricemath_cosmo::hubble_distance(&c)),
+        (
+            rm_cosmo_hubble_time_propagate,
+            ricemath_cosmo::hubble_time(&c),
+        ),
+        (
+            rm_cosmo_hubble_distance_propagate,
+            ricemath_cosmo::hubble_distance(&c),
+        ),
     ];
     for (f, plain) in cases {
         let (code, val, dev, note, g) = run(f, [0.7, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], true);
