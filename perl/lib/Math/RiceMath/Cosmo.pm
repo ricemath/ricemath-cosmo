@@ -6,7 +6,8 @@ use warnings;
 our $VERSION = 'v0.1.2';
 
 use Exporter 'import';
-use Math::RiceMath::Cosmo::FFI ();
+use Math::RiceMath::Cosmo::FFI      ();
+use Math::RiceMath::Cosmo::Measured ();
 our @EXPORT_OK;
 my @table = (
     [ model                           => 'rm_cosmo_model',                           [] ],
@@ -73,8 +74,26 @@ for my $row (@table) {
         my $suffix = $single ? '_f32' : q{};
         my $public = $name . $suffix;
         my $call;
+        my $first = $plain ? 0 : 1;
+        my $info  = {
+            name   => $public,
+            c_name => $c_name,
+            args   => $args,
+            single => $single,
+            plain  => $plain
+        };
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
         *{$public} = sub {
+
+            # A reference argument or a reference model field starts the measured path.
+            for my $x ( @_[ $first .. $#_ ] ) {
+                return Math::RiceMath::Cosmo::Measured::call( $info, @_ ) if ref $x;
+            }
+            if ( !$plain && ref $_[0] eq 'HASH' ) {
+                for my $x ( values %{ $_[0] } ) {
+                    return Math::RiceMath::Cosmo::Measured::call( $info, @_ ) if ref $x;
+                }
+            }
             $call //= Math::RiceMath::Cosmo::FFI::binding( $c_name . $suffix, $args, $single,
                 $plain );
             return $call->(@_);

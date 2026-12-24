@@ -1542,6 +1542,73 @@ printf "%.12g\n", drag_redshift_eh98( 0.0224, 0.14 );
 
 - **Method:** It uses the fit of Eisenstein and Hu (1998).
 
+## Measured inputs and uncertainty
+
+Each function above also takes inputs with an uncertainty. The name is the same. A plain call with
+plain numbers does not change: it returns a number, with the same bits, errors and speed as before.
+The module looks for records only when an argument is a reference.
+
+Use a record `{ value => ..., std_dev => ... }` for each input that you measured, in the same unit as
+the value. Mix numbers and records in the order of the arguments. A plain number is exact, and so is a
+record with `std_dev` 0. A temperature deviation is a difference in K. The call returns a hash
+reference with `value`, `std_dev`, `gradient` and `warnings`. The `value` has the same bits as the plain
+result. The `gradient` holds the partial derivatives in this order: `h0`, `om0`, `ode0`, `t_cmb0`,
+`n_eff`, `w0`, `wa`, then the arguments after the model. The inputs are independent unless you say
+that they are not.
+
+- **Example:**
+
+```perl
+my $flat = { h0 => 70, om0 => 0.3 };
+printf "plain: %.2f\n", luminosity_distance( $flat, 1 );
+my $measured = { h0 => { value => 70, std_dev => 2 }, om0 => { value => 0.3, std_dev => 0.01 } };
+my $r = luminosity_distance( $measured, { value => 1, std_dev => 0.01 } );
+printf "measured: %.2f +- %.2f\n", $r->{value}, $r->{std_dev};
+print join( q{ }, map { sprintf '%.1f', $_ } @{ $r->{gradient} } ), "\n";
+```
+
+```text
+plain: 6607.66
+measured: 6607.66 +- 209.41
+-94.4 -3920.6 0.0 0.0 0.0 0.0 0.0 8168.7
+```
+
+To link inputs, pass a last argument `{ correlation => $matrix }`. It is a square array reference of
+array references, with one row for each coordinate in the order above. The call then uses the full
+covariance formula. You can check it with the gradient: the variance is the sum over `i` and `j` of
+`gradient[i] * std_dev[i] * correlation[i][j] * gradient[j] * std_dev[j]`.
+
+- **Example:**
+
+```perl
+my $measured = { h0 => { value => 70, std_dev => 2 }, om0 => { value => 0.3, std_dev => 0.01 } };
+my $z = { value => 1, std_dev => 0.01 };
+my @s = ( 2, 0.01, 0, 0, 0, 0, 0, 0.01 );
+my @corr = map { my $i = $_; [ map { $i == $_ ? 1 : 0 } 0 .. 7 ] } 0 .. 7;
+$corr[0][1] = $corr[1][0] = -0.8;
+my $linked = luminosity_distance( $measured, $z, { correlation => \@corr } );
+printf "linked: %.2f\n", $linked->{std_dev};
+my $variance = 0;
+for my $i ( 0 .. 7 ) {
+    for my $j ( 0 .. 7 ) {
+        $variance += $linked->{gradient}[$i] * $s[$i] * $corr[$i][$j] * $linked->{gradient}[$j] * $s[$j];
+    }
+}
+printf "check: %.2f\n", sqrt $variance;
+```
+
+```text
+linked: 178.91
+check: 178.91
+```
+
+An invalid `std_dev` (negative, infinite or NaN) throws a `BadStdDev` error with the field `std_dev`. An
+object that came from an earlier uncertain result is refused, because it has lost its correlations.
+A value outside the range of the function throws the same error as a plain call. When the interval of two
+standard deviations leaves the range of an input, `warnings` holds `near_limit` with the input name, and
+the module calls `carp` with the same text. At a seam, a step of at most one hundredth of the deviation is
+added to the deviation. A larger step has no single linear deviation, and the call throws `Unavailable`.
+
 ## Errors
 
 A failed call throws an object. Its class is under `Math::RiceMath::Cosmo::Error`:
@@ -1552,6 +1619,7 @@ A failed call throws an object. Its class is under `Math::RiceMath::Cosmo::Error
 | `NoValue` | The inputs are valid, but the result has no finite value there. |
 | `NoConvergence` | A repeated calculation did not finish within its limit. |
 | `NullPointer`, `Panic`, `UnknownError` | A fault in the C library or in the call. |
+| `BadStdDev`, `BadCorrelation`, `Unavailable` | A measured call has a bad `std_dev`, a bad correlation matrix or no valid result. |
 | `LibraryNotFound` | The C library file is missing. It has a message and no other field. |
 
 Catch an error with `eval`. Save `$@` at once. Use `->isa` to find the class:
