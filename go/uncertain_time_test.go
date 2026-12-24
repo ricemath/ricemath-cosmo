@@ -111,8 +111,10 @@ func TestTimeGroupExactInputs(t *testing.T) {
 	for name, f := range timeFns() {
 		x := 0.9
 		if strings.HasPrefix(name, "redshift_at_") {
-			x = map[string]float64{"redshift_at_comoving_distance": 2500, "redshift_at_luminosity_distance": 4000,
-				"redshift_at_distance_modulus": 43, "redshift_at_lookback_time": 5, "redshift_at_age": 6}[name]
+			x = map[string]float64{
+				"redshift_at_comoving_distance": 2500, "redshift_at_luminosity_distance": 4000,
+				"redshift_at_distance_modulus": 43, "redshift_at_lookback_time": 5, "redshift_at_age": 6,
+			}[name]
 		}
 		u, err := f.u(m, Measured[float64]{Value: x})
 		want, _ := f.plain(&c, x)
