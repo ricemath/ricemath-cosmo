@@ -13,7 +13,7 @@ class CosmoError(Exception):
 
     def __init__(self, status: int, name: str = "", reason: str = "") -> None:
         """Keep the error kind, input name and reason."""
-        from ._native import LIB  # noqa: PLC0415  # the wheel has no C library until needed
+        from ._native import LIB  # the wheel has no C library until needed
 
         self.status = status
         self.status_name: str = LIB.rm_cosmo_error_kind_name(status).decode()
@@ -37,7 +37,7 @@ class NoConvergenceError(CosmoError):
 def check(code: int, argument_names: tuple[str, ...], detail: ErrorDetail | None = None) -> None:
     """Raise from a code and optional caller-owned details."""
     if code:
-        from ._native import LIB  # noqa: PLC0415
+        from ._native import LIB
 
         status = LIB.rm_cosmo_error_kind(code)
         position = (code >> 8) - 1
