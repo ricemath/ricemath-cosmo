@@ -833,6 +833,1041 @@ public final class Cosmo {
     public static float dragRedshiftEh98(float baryonH2, float matterH2) {
         return NativeLibrary.plain("drag_redshift_eh98_f32", true, baryonH2, matterH2).floatValue();
     }
+    // BEGIN GENERATED UNCERTAIN METHODS (tools/java/gen_uncertain_java.py)
+    private static Uncertain measured(String name, Params params, Measured... inputs) {
+        int model = params == null ? 0 : 7;
+        double[] value = new double[model + inputs.length];
+        double[] stdDev = new double[model + inputs.length];
+        if (params != null) {
+            double[] fields = {params.h0(), params.om0(), params.ode0(), params.tCmb0(), params.nEff(), params.w0(), params.wa()};
+            System.arraycopy(fields, 0, value, 0, 7);
+        }
+        for (int i = 0; i < inputs.length; i++) {
+            value[model + i] = inputs[i].value();
+            stdDev[model + i] = inputs[i].stdDev();
+        }
+        return NativeLibrary.propagate(name, params, value.length, value, stdDev, null);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_e_function_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain eFunction(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("e_function", params, z);
+    }
+    /** Calls {@code rm_cosmo_e_function_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain eFunctionPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("e_function", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_inv_e_function_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain invEFunction(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("inv_e_function", params, z);
+    }
+    /** Calls {@code rm_cosmo_inv_e_function_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain invEFunctionPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("inv_e_function", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_hubble_parameter_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain hubbleParameter(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("hubble_parameter", params, z);
+    }
+    /** Calls {@code rm_cosmo_hubble_parameter_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain hubbleParameterPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("hubble_parameter", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_comoving_distance_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain comovingDistance(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("comoving_distance", params, z);
+    }
+    /** Calls {@code rm_cosmo_comoving_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain comovingDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("comoving_distance", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_luminosity_distance_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain luminosityDistance(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("luminosity_distance", params, z);
+    }
+    /** Calls {@code rm_cosmo_luminosity_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain luminosityDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("luminosity_distance", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_angular_diameter_distance_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain angularDiameterDistance(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("angular_diameter_distance", params, z);
+    }
+    /** Calls {@code rm_cosmo_angular_diameter_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain angularDiameterDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("angular_diameter_distance", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_omega_matter_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain omegaMatter(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("omega_matter", params, z);
+    }
+    /** Calls {@code rm_cosmo_omega_matter_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain omegaMatterPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("omega_matter", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_omega_dark_energy_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain omegaDarkEnergy(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("omega_dark_energy", params, z);
+    }
+    /** Calls {@code rm_cosmo_omega_dark_energy_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain omegaDarkEnergyPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("omega_dark_energy", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_omega_photon_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain omegaPhoton(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("omega_photon", params, z);
+    }
+    /** Calls {@code rm_cosmo_omega_photon_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain omegaPhotonPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("omega_photon", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_omega_neutrino_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain omegaNeutrino(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("omega_neutrino", params, z);
+    }
+    /** Calls {@code rm_cosmo_omega_neutrino_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain omegaNeutrinoPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("omega_neutrino", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_omega_curvature_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain omegaCurvature(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("omega_curvature", params, z);
+    }
+    /** Calls {@code rm_cosmo_omega_curvature_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain omegaCurvaturePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("omega_curvature", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_dark_energy_density_scale_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain darkEnergyDensityScale(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("dark_energy_density_scale", params, z);
+    }
+    /** Calls {@code rm_cosmo_dark_energy_density_scale_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain darkEnergyDensityScalePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("dark_energy_density_scale", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_dark_energy_w_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain darkEnergyW(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("dark_energy_w", params, z);
+    }
+    /** Calls {@code rm_cosmo_dark_energy_w_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain darkEnergyWPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("dark_energy_w", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_critical_density_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain criticalDensity(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("critical_density", params, z);
+    }
+    /** Calls {@code rm_cosmo_critical_density_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain criticalDensityPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("critical_density", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_lookback_time_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain lookbackTime(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("lookback_time", params, z);
+    }
+    /** Calls {@code rm_cosmo_lookback_time_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain lookbackTimePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("lookback_time", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_age_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain age(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("age", params, z);
+    }
+    /** Calls {@code rm_cosmo_age_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain agePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("age", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_transverse_comoving_distance_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain transverseComovingDistance(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("transverse_comoving_distance", params, z);
+    }
+    /** Calls {@code rm_cosmo_transverse_comoving_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain transverseComovingDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("transverse_comoving_distance", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_comoving_volume_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain comovingVolume(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("comoving_volume", params, z);
+    }
+    /** Calls {@code rm_cosmo_comoving_volume_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain comovingVolumePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("comoving_volume", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_differential_comoving_volume_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain differentialComovingVolume(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("differential_comoving_volume", params, z);
+    }
+    /** Calls {@code rm_cosmo_differential_comoving_volume_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain differentialComovingVolumePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("differential_comoving_volume", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_distance_modulus_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain distanceModulus(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("distance_modulus", params, z);
+    }
+    /** Calls {@code rm_cosmo_distance_modulus_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain distanceModulusPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("distance_modulus", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_proper_kpc_per_arcmin_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain properKpcPerArcmin(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("proper_kpc_per_arcmin", params, z);
+    }
+    /** Calls {@code rm_cosmo_proper_kpc_per_arcmin_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain properKpcPerArcminPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("proper_kpc_per_arcmin", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_comoving_kpc_per_arcmin_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain comovingKpcPerArcmin(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("comoving_kpc_per_arcmin", params, z);
+    }
+    /** Calls {@code rm_cosmo_comoving_kpc_per_arcmin_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain comovingKpcPerArcminPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("comoving_kpc_per_arcmin", params, 8, value, stdDev, corr);
+    }
+    /** Calls {@code rm_cosmo_hubble_time_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 7 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 7 by 7 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain hubbleTimePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("hubble_time", params, 7, value, stdDev, corr);
+    }
+    /** Calls {@code rm_cosmo_hubble_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 7 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 7 by 7 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain hubbleDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("hubble_distance", params, 7, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_comoving_distance_between_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z1 the input with its standard deviation
+     * @param z2 the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain comovingDistanceBetween(Params params, Measured z1, Measured z2) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("comoving_distance_between", params, z1, z2);
+    }
+    /** Calls {@code rm_cosmo_comoving_distance_between_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 9 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 9 by 9 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain comovingDistanceBetweenPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("comoving_distance_between", params, 9, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_angular_diameter_distance_between_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z1 the input with its standard deviation
+     * @param z2 the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain angularDiameterDistanceBetween(Params params, Measured z1, Measured z2) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("angular_diameter_distance_between", params, z1, z2);
+    }
+    /** Calls {@code rm_cosmo_angular_diameter_distance_between_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 9 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 9 by 9 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain angularDiameterDistanceBetweenPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("angular_diameter_distance_between", params, 9, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_redshift_at_comoving_distance_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param value the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain redshiftAtComovingDistance(Params params, Measured value) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("redshift_at_comoving_distance", params, value);
+    }
+    /** Calls {@code rm_cosmo_redshift_at_comoving_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain redshiftAtComovingDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("redshift_at_comoving_distance", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_redshift_at_luminosity_distance_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param value the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain redshiftAtLuminosityDistance(Params params, Measured value) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("redshift_at_luminosity_distance", params, value);
+    }
+    /** Calls {@code rm_cosmo_redshift_at_luminosity_distance_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain redshiftAtLuminosityDistancePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("redshift_at_luminosity_distance", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_redshift_at_distance_modulus_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param value the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain redshiftAtDistanceModulus(Params params, Measured value) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("redshift_at_distance_modulus", params, value);
+    }
+    /** Calls {@code rm_cosmo_redshift_at_distance_modulus_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain redshiftAtDistanceModulusPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("redshift_at_distance_modulus", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_redshift_at_lookback_time_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param value the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain redshiftAtLookbackTime(Params params, Measured value) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("redshift_at_lookback_time", params, value);
+    }
+    /** Calls {@code rm_cosmo_redshift_at_lookback_time_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain redshiftAtLookbackTimePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("redshift_at_lookback_time", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_redshift_at_age_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param value the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain redshiftAtAge(Params params, Measured value) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("redshift_at_age", params, value);
+    }
+    /** Calls {@code rm_cosmo_redshift_at_age_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain redshiftAtAgePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("redshift_at_age", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_growth_factor_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain growthFactor(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("growth_factor", params, z);
+    }
+    /** Calls {@code rm_cosmo_growth_factor_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain growthFactorPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("growth_factor", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_growth_rate_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain growthRate(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("growth_rate", params, z);
+    }
+    /** Calls {@code rm_cosmo_growth_rate_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain growthRatePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("growth_rate", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_particle_horizon_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain particleHorizon(Params params, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("particle_horizon", params, z);
+    }
+    /** Calls {@code rm_cosmo_particle_horizon_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 8 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 8 by 8 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain particleHorizonPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("particle_horizon", params, 8, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_sound_horizon_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param ob0 the input with its standard deviation
+     * @param z the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain soundHorizon(Params params, Measured ob0, Measured z) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("sound_horizon", params, ob0, z);
+    }
+    /** Calls {@code rm_cosmo_sound_horizon_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 9 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 9 by 9 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain soundHorizonPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("sound_horizon", params, 9, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_comoving_volume_between_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param z1 the input with its standard deviation
+     * @param z2 the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain comovingVolumeBetween(Params params, Measured z1, Measured z2) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("comoving_volume_between", params, z1, z2);
+    }
+    /** Calls {@code rm_cosmo_comoving_volume_between_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 9 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 9 by 9 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain comovingVolumeBetweenPropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("comoving_volume_between", params, 9, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_power_spectrum_eh98_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param k the input with its standard deviation
+     * @param z the input with its standard deviation
+     * @param nS the input with its standard deviation
+     * @param amplitude the input with its standard deviation
+     * @param omegaB the input with its standard deviation
+     * @param tCmb the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain powerSpectrumEh98(Params params, Measured k, Measured z, Measured nS, Measured amplitude, Measured omegaB, Measured tCmb) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("power_spectrum_eh98", params, k, z, nS, amplitude, omegaB, tCmb);
+    }
+    /** Calls {@code rm_cosmo_power_spectrum_eh98_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 13 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 13 by 13 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain powerSpectrumEh98Propagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("power_spectrum_eh98", params, 13, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_sigma8_from_amplitude_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param nS the input with its standard deviation
+     * @param amplitude the input with its standard deviation
+     * @param omegaB the input with its standard deviation
+     * @param tCmb the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain sigma8FromAmplitude(Params params, Measured nS, Measured amplitude, Measured omegaB, Measured tCmb) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("sigma8_from_amplitude", params, nS, amplitude, omegaB, tCmb);
+    }
+    /** Calls {@code rm_cosmo_sigma8_from_amplitude_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 11 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 11 by 11 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain sigma8FromAmplitudePropagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("sigma8_from_amplitude", params, 11, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_amplitude_from_sigma8_propagate}
+     * with independent inputs and exact model fields.
+     * @param params model parameters
+     * @param nS the input with its standard deviation
+     * @param sigma8 the input with its standard deviation
+     * @param omegaB the input with its standard deviation
+     * @param tCmb the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain amplitudeFromSigma8(Params params, Measured nS, Measured sigma8, Measured omegaB, Measured tCmb) {
+        java.util.Objects.requireNonNull(params, "params");
+        return measured("amplitude_from_sigma8", params, nS, sigma8, omegaB, tCmb);
+    }
+    /** Calls {@code rm_cosmo_amplitude_from_sigma8_propagate} with arrays and a correlation matrix.
+     * @param params model parameters
+     * @param value the 11 numbers of the C call: the seven model fields h0, om0, ode0, tCmb0, nEff, w0, wa, then the inputs
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 11 by 11 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain amplitudeFromSigma8Propagate(Params params, double[] value, double[] stdDev, double[] corr) {
+        java.util.Objects.requireNonNull(params, "params");
+        return NativeLibrary.propagate("amplitude_from_sigma8", params, 11, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_transfer_eh98_propagate}
+     * with independent inputs and exact model fields.
+     * @param k the input with its standard deviation
+     * @param omegaM the input with its standard deviation
+     * @param omegaB the input with its standard deviation
+     * @param h the input with its standard deviation
+     * @param tCmb the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain transferEh98(Measured k, Measured omegaM, Measured omegaB, Measured h, Measured tCmb) {
+        return measured("transfer_eh98", null, k, omegaM, omegaB, h, tCmb);
+    }
+    /** Calls {@code rm_cosmo_transfer_eh98_propagate} with arrays and a correlation matrix.
+     * @param value the 5 numbers of the C call
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 5 by 5 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain transferEh98Propagate(double[] value, double[] stdDev, double[] corr) {
+        return NativeLibrary.propagate("transfer_eh98", null, 5, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_transfer_eh98_nowiggle_propagate}
+     * with independent inputs and exact model fields.
+     * @param k the input with its standard deviation
+     * @param omegaM the input with its standard deviation
+     * @param omegaB the input with its standard deviation
+     * @param h the input with its standard deviation
+     * @param tCmb the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain transferEh98Nowiggle(Measured k, Measured omegaM, Measured omegaB, Measured h, Measured tCmb) {
+        return measured("transfer_eh98_nowiggle", null, k, omegaM, omegaB, h, tCmb);
+    }
+    /** Calls {@code rm_cosmo_transfer_eh98_nowiggle_propagate} with arrays and a correlation matrix.
+     * @param value the 5 numbers of the C call
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 5 by 5 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain transferEh98NowigglePropagate(double[] value, double[] stdDev, double[] corr) {
+        return NativeLibrary.propagate("transfer_eh98_nowiggle", null, 5, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_recombination_redshift_hs96_propagate}
+     * with independent inputs and exact model fields.
+     * @param baryonH2 the input with its standard deviation
+     * @param matterH2 the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain recombinationRedshiftHs96(Measured baryonH2, Measured matterH2) {
+        return measured("recombination_redshift_hs96", null, baryonH2, matterH2);
+    }
+    /** Calls {@code rm_cosmo_recombination_redshift_hs96_propagate} with arrays and a correlation matrix.
+     * @param value the 2 numbers of the C call
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 2 by 2 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain recombinationRedshiftHs96Propagate(double[] value, double[] stdDev, double[] corr) {
+        return NativeLibrary.propagate("recombination_redshift_hs96", null, 2, value, stdDev, corr);
+    }
+    /** Same as the plain method with every real input measured; calls {@code rm_cosmo_drag_redshift_eh98_propagate}
+     * with independent inputs and exact model fields.
+     * @param baryonH2 the input with its standard deviation
+     * @param matterH2 the input with its standard deviation
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static Uncertain dragRedshiftEh98(Measured baryonH2, Measured matterH2) {
+        return measured("drag_redshift_eh98", null, baryonH2, matterH2);
+    }
+    /** Calls {@code rm_cosmo_drag_redshift_eh98_propagate} with arrays and a correlation matrix.
+     * @param value the 2 numbers of the C call
+     * @param stdDev the standard deviations in the same order, zero for an exact input
+     * @param corr the 2 by 2 correlation matrix in row-major order, or null for independent inputs
+     * @return the plain result, its standard deviation, the gradient and any warnings
+     * @throws CosmoException if the C library rejects the call
+     * @throws IllegalArgumentException if an array has the wrong length
+     */
+    public static Uncertain dragRedshiftEh98Propagate(double[] value, double[] stdDev, double[] corr) {
+        return NativeLibrary.propagate("drag_redshift_eh98", null, 2, value, stdDev, corr);
+    }
+    // END GENERATED UNCERTAIN METHODS
     /** Returns the native library version.
      * @return semantic version string
      */
