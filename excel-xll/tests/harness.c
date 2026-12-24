@@ -20,7 +20,9 @@
 #include "replay.h"
 #include "docs.h"
 #include "structure.h"
+#include "uncertain.h"
 static unsigned seen[sizeof rows / sizeof rows[0]];
+static unsigned seen_u[sizeof rows / sizeof rows[0]];
 static int failures;
 static int frees;
 static int reject_coerce;
@@ -40,6 +42,16 @@ static void record_registration(XLOPER12 **args)
             if (!equal_text(args[1], rows[i].proc) || !equal_text(args[9], rows[i].help) || !equal_text(args[2], rows[i].types)) { ++failures; }
         }
     }
+    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+        const size_t n = wcslen(rows[i].name);
+        const size_t m = wcslen(rows[i].proc);
+        if (args[3]->xltype == xltypeStr && args[3]->val.str[0] == n + 2 &&
+            wmemcmp(args[3]->val.str + 1, rows[i].name, n) == 0 && wmemcmp(args[3]->val.str + 1 + n, L"_U", 2) == 0) {
+            ++seen_u[i]; found = 1;
+            if (args[1]->val.str[0] != m + 2 || wmemcmp(args[1]->val.str + 1, rows[i].proc, m) != 0 ||
+                wmemcmp(args[1]->val.str + 1 + m, L"_u", 2) != 0) { ++failures; }
+        }
+    }
     if (found == 0 ||
         !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
 }
@@ -54,7 +66,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *out)
     } else if (fn == xlCoerce && count == 2 && args[1]->val.w == xltypeMulti) {
         if (reject_coerce != 0) { return 1; }
         *out = *args[0]; out->xltype |= xlbitXLFree;
-    } else if (fn == xlfRegister && count >= 11 && count <= 17) {
+    } else if (fn == xlfRegister && count >= 11 && count <= 28) {
         if (reject_register != 0) { return 1; }
         record_registration(args);
         *out = (XLOPER12){.val.num = 1, .xltype = xltypeNum};
@@ -166,10 +178,11 @@ int main(int argc, char **argv)
     if (open != NULL && close != NULL) {
         check(open() == 1); check_manager(dll);
         for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
-            check(seen[i] == 1); check_udf(dll, i);
+            check(seen[i] == 1); check(seen_u[i] == 1); check_udf(dll, i);
         }
         check(check_docs(dll) == 0);
         check(check_structure(dll) == 0);
+        check(check_uncertain(dll) == 0);
         check(check_coverage(argv[3]) == 0);
         check(replay(dll, argv[2]) == 0);
         reject_register = 1; check(open() == 0);

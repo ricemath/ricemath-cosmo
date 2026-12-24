@@ -42,3 +42,8 @@ export function call<T>(fn: () => T): T {
     throw makeError(code, `${named}${error.reason}`);
   }
 }
+
+/** Build an Excel error with the factory in use (the add-in passes `CustomFunctions.Error`). */
+export function excelError(code: ExcelErrorCode, message: string): Error {
+  return makeError(code, message);
+}
