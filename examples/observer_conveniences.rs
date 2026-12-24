@@ -2,7 +2,12 @@
 use ricemath_cosmo::*;
 
 fn main() -> Result<(), Error> {
-    let m = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+    let m = Cosmology::flat(
+        70.0_f64,
+        0.3,
+        DarkEnergy::Lambda,
+        Radiation::new(2.725, 3.046),
+    )?;
     println!("{:.3}", proper_kpc_per_arcsec(&m, 1.0)?);
     println!("{:.3}", lookback_time_between(&m, 0.5, 1.0)?);
     println!("{:.4e}", survey_comoving_volume(&m, 0.5, 1.0, 100.0)?);
