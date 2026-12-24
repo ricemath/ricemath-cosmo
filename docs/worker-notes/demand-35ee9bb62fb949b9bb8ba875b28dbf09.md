@@ -1,0 +1,1 @@
+Plan: add go/uncertain_reference_test.go replaying tests/data/uncertain_reference.tsv through the Propagate forms (read table directly, no copy); add an uncertainty section to docs/go.md; no pytest in this project; run the gate.
