@@ -2234,6 +2234,877 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It evaluates the fitting formula of the paper.
 
+## Uncertainty propagation
+
+The optional header `ricemath_cosmo_uncertain.h` declares a `_propagate` call for each function below, in `double` and in `_f32` form (`rm_cosmo_<name>_propagate` and `rm_cosmo_<name>_propagate_f32`). Each call takes the real inputs in plain argument order as the array `value`, a matching array `std_dev` (0 marks an exact input), and an optional row-major correlation matrix `corr` (`NULL` means independent inputs).
+
+Every call writes `*out_value` (the plain result, bit for bit), `*out_std_dev`, `*out_note` (0, `RM_COSMO_NOTE_NEAR_LIMIT` or `RM_COSMO_NOTE_UNAVAILABLE`; read the text with `rm_cosmo_note_text`) and, when `out_grad` is not `NULL`, every partial derivative, also for exact inputs. A call that gives a note returns status 0, so check `*out_note` after each call. The statuses 1 to 6 are those of the plain call. Status 7 `RM_COSMO_BAD_STD_DEV` and status 8 `RM_COSMO_BAD_CORRELATION` name the field `std_dev` or `corr` in the detail, and status 9 `RM_COSMO_UNAVAILABLE` means that no output is valid. With any status other than 0, no result buffer changes. The result is a first-order linear estimate.
+
+A function with a model takes the seven real fields of the model first: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`; `params` gives only `kind` and `dark_energy`. The next arguments follow in plain order.
+
+| Function | Inputs in `value` |
+| --- | --- |
+| [`rm_cosmo_omega_matter_propagate`](#omega_matter_propagate-rm_cosmo_omega_matter_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_omega_dark_energy_propagate`](#omega_dark_energy_propagate-rm_cosmo_omega_dark_energy_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_omega_photon_propagate`](#omega_photon_propagate-rm_cosmo_omega_photon_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_omega_neutrino_propagate`](#omega_neutrino_propagate-rm_cosmo_omega_neutrino_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_omega_curvature_propagate`](#omega_curvature_propagate-rm_cosmo_omega_curvature_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_critical_density_propagate`](#critical_density_propagate-rm_cosmo_critical_density_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_dark_energy_density_scale_propagate`](#dark_energy_density_scale_propagate-rm_cosmo_dark_energy_density_scale_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_dark_energy_w_propagate`](#dark_energy_w_propagate-rm_cosmo_dark_energy_w_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_growth_factor_propagate`](#growth_factor_propagate-rm_cosmo_growth_factor_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_growth_rate_propagate`](#growth_rate_propagate-rm_cosmo_growth_rate_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_comoving_distance_propagate`](#comoving_distance_propagate-rm_cosmo_comoving_distance_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_luminosity_distance_propagate`](#luminosity_distance_propagate-rm_cosmo_luminosity_distance_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_angular_diameter_distance_propagate`](#angular_diameter_distance_propagate-rm_cosmo_angular_diameter_distance_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_e_function_propagate`](#e_function_propagate-rm_cosmo_e_function_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_inv_e_function_propagate`](#inv_e_function_propagate-rm_cosmo_inv_e_function_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_hubble_parameter_propagate`](#hubble_parameter_propagate-rm_cosmo_hubble_parameter_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_distance_modulus_propagate`](#distance_modulus_propagate-rm_cosmo_distance_modulus_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_proper_kpc_per_arcmin_propagate`](#proper_kpc_per_arcmin_propagate-rm_cosmo_proper_kpc_per_arcmin_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_comoving_kpc_per_arcmin_propagate`](#comoving_kpc_per_arcmin_propagate-rm_cosmo_comoving_kpc_per_arcmin_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_lookback_time_propagate`](#lookback_time_propagate-rm_cosmo_lookback_time_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_age_propagate`](#age_propagate-rm_cosmo_age_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_transverse_comoving_distance_propagate`](#transverse_comoving_distance_propagate-rm_cosmo_transverse_comoving_distance_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_particle_horizon_propagate`](#particle_horizon_propagate-rm_cosmo_particle_horizon_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_comoving_volume_propagate`](#comoving_volume_propagate-rm_cosmo_comoving_volume_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_differential_comoving_volume_propagate`](#differential_comoving_volume_propagate-rm_cosmo_differential_comoving_volume_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z` |
+| [`rm_cosmo_redshift_at_comoving_distance_propagate`](#redshift_at_comoving_distance_propagate-rm_cosmo_redshift_at_comoving_distance_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value` |
+| [`rm_cosmo_redshift_at_luminosity_distance_propagate`](#redshift_at_luminosity_distance_propagate-rm_cosmo_redshift_at_luminosity_distance_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value` |
+| [`rm_cosmo_redshift_at_distance_modulus_propagate`](#redshift_at_distance_modulus_propagate-rm_cosmo_redshift_at_distance_modulus_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value` |
+| [`rm_cosmo_redshift_at_lookback_time_propagate`](#redshift_at_lookback_time_propagate-rm_cosmo_redshift_at_lookback_time_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value` |
+| [`rm_cosmo_redshift_at_age_propagate`](#redshift_at_age_propagate-rm_cosmo_redshift_at_age_propagate) | 8 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value` |
+| [`rm_cosmo_comoving_distance_between_propagate`](#comoving_distance_between_propagate-rm_cosmo_comoving_distance_between_propagate) | 9 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z1`, `z2` |
+| [`rm_cosmo_angular_diameter_distance_between_propagate`](#angular_diameter_distance_between_propagate-rm_cosmo_angular_diameter_distance_between_propagate) | 9 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z1`, `z2` |
+| [`rm_cosmo_comoving_volume_between_propagate`](#comoving_volume_between_propagate-rm_cosmo_comoving_volume_between_propagate) | 9 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z1`, `z2` |
+| [`rm_cosmo_sound_horizon_propagate`](#sound_horizon_propagate-rm_cosmo_sound_horizon_propagate) | 9 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `ob0`, `z` |
+| [`rm_cosmo_power_spectrum_eh98_propagate`](#power_spectrum_eh98_propagate-rm_cosmo_power_spectrum_eh98_propagate) | 13 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `k`, `z`, `n_s`, `amplitude`, `omega_b`, `t_cmb` |
+| [`rm_cosmo_sigma8_from_amplitude_propagate`](#sigma8_from_amplitude_propagate-rm_cosmo_sigma8_from_amplitude_propagate) | 11 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `n_s`, `amplitude`, `omega_b`, `t_cmb` |
+| [`rm_cosmo_amplitude_from_sigma8_propagate`](#amplitude_from_sigma8_propagate-rm_cosmo_amplitude_from_sigma8_propagate) | 11 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `n_s`, `sigma8`, `omega_b`, `t_cmb` |
+| [`rm_cosmo_transfer_eh98_propagate`](#transfer_eh98_propagate-rm_cosmo_transfer_eh98_propagate) | 5 numbers: `k`, `omega_m`, `omega_b`, `h`, `t_cmb` |
+| [`rm_cosmo_transfer_eh98_nowiggle_propagate`](#transfer_eh98_nowiggle_propagate-rm_cosmo_transfer_eh98_nowiggle_propagate) | 5 numbers: `k`, `omega_m`, `omega_b`, `h`, `t_cmb` |
+| [`rm_cosmo_recombination_redshift_hs96_propagate`](#recombination_redshift_hs96_propagate-rm_cosmo_recombination_redshift_hs96_propagate) | 2 numbers: `baryon_h2`, `matter_h2` |
+| [`rm_cosmo_hubble_time_propagate`](#hubble_time_propagate-rm_cosmo_hubble_time_propagate) | 7 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa` |
+| [`rm_cosmo_hubble_distance_propagate`](#hubble_distance_propagate-rm_cosmo_hubble_distance_propagate) | 7 numbers: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa` |
+| [`rm_cosmo_drag_redshift_eh98_propagate`](#drag_redshift_eh98_propagate-rm_cosmo_drag_redshift_eh98_propagate) | 2 numbers: `baryon_h2`, `matter_h2` |
+
+### omega_matter_propagate (`rm_cosmo_omega_matter_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_matter_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_matter_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_omega_matter`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### omega_dark_energy_propagate (`rm_cosmo_omega_dark_energy_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_dark_energy_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_dark_energy_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_omega_dark_energy`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### omega_photon_propagate (`rm_cosmo_omega_photon_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_photon_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_photon_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_omega_photon`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### omega_neutrino_propagate (`rm_cosmo_omega_neutrino_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_neutrino_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_neutrino_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_omega_neutrino`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### omega_curvature_propagate (`rm_cosmo_omega_curvature_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_omega_curvature_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_curvature_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_omega_curvature`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### critical_density_propagate (`rm_cosmo_critical_density_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_critical_density_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_critical_density_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_critical_density`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### dark_energy_density_scale_propagate (`rm_cosmo_dark_energy_density_scale_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_dark_energy_density_scale_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_density_scale_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_dark_energy_density_scale`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### dark_energy_w_propagate (`rm_cosmo_dark_energy_w_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_dark_energy_w_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_w_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_dark_energy_w`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### growth_factor_propagate (`rm_cosmo_growth_factor_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_growth_factor_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_factor_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_growth_factor`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### growth_rate_propagate (`rm_cosmo_growth_rate_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_growth_rate_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_rate_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_growth_rate`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### comoving_distance_propagate (`rm_cosmo_comoving_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_comoving_distance`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### luminosity_distance_propagate (`rm_cosmo_luminosity_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_luminosity_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_luminosity_distance`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### angular_diameter_distance_propagate (`rm_cosmo_angular_diameter_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_angular_diameter_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_angular_diameter_distance`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### e_function_propagate (`rm_cosmo_e_function_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_e_function_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_e_function_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_e_function`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### inv_e_function_propagate (`rm_cosmo_inv_e_function_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_inv_e_function_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_inv_e_function_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_inv_e_function`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### hubble_parameter_propagate (`rm_cosmo_hubble_parameter_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_parameter_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_parameter_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_hubble_parameter`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### distance_modulus_propagate (`rm_cosmo_distance_modulus_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_distance_modulus_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_distance_modulus_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_distance_modulus`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### proper_kpc_per_arcmin_propagate (`rm_cosmo_proper_kpc_per_arcmin_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_proper_kpc_per_arcmin_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcmin_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_proper_kpc_per_arcmin`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### comoving_kpc_per_arcmin_propagate (`rm_cosmo_comoving_kpc_per_arcmin_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_kpc_per_arcmin_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_kpc_per_arcmin_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_comoving_kpc_per_arcmin`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### lookback_time_propagate (`rm_cosmo_lookback_time_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_lookback_time_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_lookback_time`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### age_propagate (`rm_cosmo_age_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_age_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_age_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_age`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### transverse_comoving_distance_propagate (`rm_cosmo_transverse_comoving_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_transverse_comoving_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transverse_comoving_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_transverse_comoving_distance`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### particle_horizon_propagate (`rm_cosmo_particle_horizon_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_particle_horizon_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_particle_horizon_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_particle_horizon`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### comoving_volume_propagate (`rm_cosmo_comoving_volume_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_volume_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_comoving_volume`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### differential_comoving_volume_propagate (`rm_cosmo_differential_comoving_volume_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_differential_comoving_volume_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_differential_comoving_volume_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_differential_comoving_volume`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### redshift_at_comoving_distance_propagate (`rm_cosmo_redshift_at_comoving_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_comoving_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_comoving_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_redshift_at_comoving_distance`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### redshift_at_luminosity_distance_propagate (`rm_cosmo_redshift_at_luminosity_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_luminosity_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_luminosity_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_redshift_at_luminosity_distance`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### redshift_at_distance_modulus_propagate (`rm_cosmo_redshift_at_distance_modulus_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_distance_modulus_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_distance_modulus_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_redshift_at_distance_modulus`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### redshift_at_lookback_time_propagate (`rm_cosmo_redshift_at_lookback_time_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_lookback_time_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_lookback_time_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_redshift_at_lookback_time`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### redshift_at_age_propagate (`rm_cosmo_redshift_at_age_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_redshift_at_age_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_age_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 8 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `value`. `corr` is 8 x 8 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 8 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_redshift_at_age`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### comoving_distance_between_propagate (`rm_cosmo_comoving_distance_between_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_distance_between_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_between_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 9 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z1`, `z2`. `corr` is 9 x 9 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 9 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_comoving_distance_between`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### angular_diameter_distance_between_propagate (`rm_cosmo_angular_diameter_distance_between_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_angular_diameter_distance_between_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_between_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 9 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z1`, `z2`. `corr` is 9 x 9 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 9 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_angular_diameter_distance_between`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### comoving_volume_between_propagate (`rm_cosmo_comoving_volume_between_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_comoving_volume_between_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_between_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 9 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `z1`, `z2`. `corr` is 9 x 9 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 9 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_comoving_volume_between`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### sound_horizon_propagate (`rm_cosmo_sound_horizon_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_sound_horizon_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sound_horizon_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 9 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `ob0`, `z`. `corr` is 9 x 9 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 9 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_sound_horizon`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### power_spectrum_eh98_propagate (`rm_cosmo_power_spectrum_eh98_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_power_spectrum_eh98_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_power_spectrum_eh98_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 13 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `k`, `z`, `n_s`, `amplitude`, `omega_b`, `t_cmb`. `corr` is 13 x 13 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 13 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_power_spectrum_eh98`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### sigma8_from_amplitude_propagate (`rm_cosmo_sigma8_from_amplitude_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_sigma8_from_amplitude_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 11 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `n_s`, `amplitude`, `omega_b`, `t_cmb`. `corr` is 11 x 11 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 11 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_sigma8_from_amplitude`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### amplitude_from_sigma8_propagate (`rm_cosmo_amplitude_from_sigma8_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_amplitude_from_sigma8_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 11 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `n_s`, `sigma8`, `omega_b`, `t_cmb`. `corr` is 11 x 11 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 11 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_amplitude_from_sigma8`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### transfer_eh98_propagate (`rm_cosmo_transfer_eh98_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_transfer_eh98_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 5 numbers in this order: `k`, `omega_m`, `omega_b`, `h`, `t_cmb`. `corr` is 5 x 5 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 5 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_transfer_eh98`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### transfer_eh98_nowiggle_propagate (`rm_cosmo_transfer_eh98_nowiggle_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_transfer_eh98_nowiggle_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 5 numbers in this order: `k`, `omega_m`, `omega_b`, `h`, `t_cmb`. `corr` is 5 x 5 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 5 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_transfer_eh98_nowiggle`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### recombination_redshift_hs96_propagate (`rm_cosmo_recombination_redshift_hs96_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_recombination_redshift_hs96_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 2 numbers in this order: `baryon_h2`, `matter_h2`. `corr` is 2 x 2 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 2 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_recombination_redshift_hs96`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### drag_redshift_eh98_propagate (`rm_cosmo_drag_redshift_eh98_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_drag_redshift_eh98_propagate(const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98_propagate_f32(const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 2 numbers in this order: `baryon_h2`, `matter_h2`. `corr` is 2 x 2 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 2 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_drag_redshift_eh98`, its standard deviation, a note, and optionally the partial derivative for each input. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`; an unavailable result gives `RM_COSMO_NOTE_UNAVAILABLE` with a reason.
+
+### hubble_time_propagate (`rm_cosmo_hubble_time_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_time_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 7 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`. `corr` is 7 x 7 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 7 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_hubble_time`, its standard deviation, a note, and optionally the partial derivative for each input. Only `h0` has a derivative that is not zero. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** The chain rule on one divided by `h0`, with the checks of the other model calls. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`.
+
+### hubble_distance_propagate (`rm_cosmo_hubble_distance_propagate`)
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_hubble_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:** `value` and `std_dev` hold 7 numbers in this order: `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`. `corr` is 7 x 7 in row-major order, or `NULL`. `out_value`, `out_std_dev` and `out_note` are not null; `out_grad` (row-major, 7 numbers) and `detail` may be `NULL`.
+
+**Result:** The plain result of `rm_cosmo_hubble_distance`, its standard deviation, a note, and optionally the partial derivative for each input. Only `h0` has a derivative that is not zero. The `_f32` call takes and writes `float`.
+
+**It fails when:** A nominal input fails the plain call (status 1 to 6), a standard deviation is negative, infinite or not a number (status 7), `corr` is not a valid correlation matrix (status 8), or no output is valid (status 9). A required pointer is `NULL`. No result buffer changes.
+
+**Method:** The chain rule on one divided by `h0`, with the checks of the other model calls. A two-standard-deviation interval that leaves an input limit gives the note `RM_COSMO_NOTE_NEAR_LIMIT`.
+
 ## The model: `rm_cosmo_params`
 
 `rm_cosmo_params_f32` has the same fields with `float` in place of `double`.
@@ -2390,7 +3261,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 - Each call builds the model again from `params`; the library keeps no model.
 - Each example of the Functions section is compiled and run by the test `capi/tests/page_examples.rs`, which compares the output with the page. The gate also builds `capi/examples/example.c` with the static and the shared library and compares its output with the block in Quick start.
 
-Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
+Not in this language: omega_matter_u, omega_dark_energy_u, omega_photon_u, omega_neutrino_u, omega_curvature_u, critical_density_u, dark_energy_density_scale_u, dark_energy_w_u, growth_factor_u, growth_rate_u, comoving_distance_u, luminosity_distance_u, angular_diameter_distance_u, e_function_u, inv_e_function_u, hubble_parameter_u, redshift_at_comoving_distance_u, redshift_at_luminosity_distance_u, redshift_at_distance_modulus_u, proper_kpc_per_arcmin_u, comoving_kpc_per_arcmin_u, lookback_time_u, age_u, redshift_at_lookback_time_u, redshift_at_age_u, distance_modulus_u, transfer_eh98_u, transfer_eh98_nowiggle_u, transverse_comoving_distance_u, particle_horizon_u, comoving_volume_u, differential_comoving_volume_u, angular_diameter_distance_between_u, comoving_distance_between_u, comoving_volume_between_u., power_spectrum_eh98_u, sigma8_from_amplitude_u, amplitude_from_sigma8_u, sound_horizon_u
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

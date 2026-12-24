@@ -1643,3 +1643,39 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+### hubble_distance_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `hubble_distance`, in its order; `_propagate` takes the seven-coordinate arrays (`h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns. No jump occurs in this function.
+
+### hubble_time_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `hubble_time`, in its order; `_propagate` takes the seven-coordinate arrays (`h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns. No jump occurs in this function.
+
+### recombination_redshift_hs96_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `recombination_redshift_hs96`, in its order; `_propagate` takes the two-coordinate arrays (`baryon_h2`, `matter_h2`) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input range warns. No jump occurs in this function.
+
+### drag_redshift_eh98_propagate
+
+**In plain words:** Tells you the value with its uncertainty.
+
+**Inputs:** The measured inputs of `drag_redshift_eh98`, in its order; `_propagate` takes the two-coordinate arrays (`baryon_h2`, `matter_h2`) and optional correlations.
+**Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
+**It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
+**Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input range warns. No jump occurs in this function.
