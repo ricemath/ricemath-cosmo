@@ -71,11 +71,11 @@ static int u_reference_row(HMODULE dll, char *line)
         memcpy((void *)&p, (const void *)&p_address, sizeof p);
         got = u(&range, v[7], &sd_range, s[7]);
         plain = p(&range, v[7])->val.num;
-        if (!u_is_row(got)) { fprintf(stderr, "U %s: not a row\n", fn); return 1; }
+        if (!u_is_row(got)) { fprintf(stderr, "U %s: not a row (type %u err %d)\n", fn, (unsigned)got->xltype, (int)got->val.err); return 1; }
     }
     if (!u_is_row(got) || !u_bits_equal(got->val.array.lparray[0].val.num, plain) ||
         !u_close(got->val.array.lparray[1].val.num, expected)) {
-        fprintf(stderr, "U difference: %s %s\n", fn, fields[1]);
+        fprintf(stderr, "U difference: %s %s %.17g %.17g (plain %.17g) sd %.17g want %.17g\n", fn, fields[1], got->val.array.lparray[0].val.num, got->val.array.lparray[0].val.num, plain, got->val.array.lparray[1].val.num, expected);
         return 1;
     }
     return 0;
