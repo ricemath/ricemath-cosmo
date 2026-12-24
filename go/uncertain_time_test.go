@@ -201,7 +201,13 @@ func TestTimeGroupLimitsAndSeams(t *testing.T) {
 	if err != nil || u.Warning == nil || u.Warning.Input != "ok0" {
 		t.Errorf("near limit ok0: %v %v", u, err)
 	}
-	// the between form: order of the checks, empty interval, warnings, wrong length
+}
+
+// The between form: order of the checks, empty interval, warnings, wrong length.
+func TestTimeGroupBetweenSeams(t *testing.T) {
+	flat, _ := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	var in *InvalidInputError
+	var err error
 	z := Measured[float64]{Value: 1}
 	if _, err = ComovingVolumeBetweenU(ExactCosmology(flat), z, Measured[float64]{Value: 0.5}); !errors.As(err, &in) || in.Name != "z2" {
 		t.Errorf("z2 < z1: %v", err)
@@ -213,7 +219,7 @@ func TestTimeGroupLimitsAndSeams(t *testing.T) {
 	if err != nil || e.Value != 0 || e.StdDev != 0 {
 		t.Errorf("empty interval: %v %v", e, err)
 	}
-	u, err = ComovingVolumeBetweenU(ExactCosmology(flat), Measured[float64]{Value: 1, StdDev: 0.7}, Measured[float64]{Value: 2})
+	u, err := ComovingVolumeBetweenU(ExactCosmology(flat), Measured[float64]{Value: 1, StdDev: 0.7}, Measured[float64]{Value: 2})
 	if err != nil || u.Warning == nil || u.Warning.Input != "z1" {
 		t.Errorf("between near limit z1: %v %v", u, err)
 	}
