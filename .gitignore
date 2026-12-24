@@ -17,3 +17,4 @@ __pycache__/
 # Run logs and scratch output; never committed.
 /.scratch/
 /docs/logs/
+capi/example_u.bin
