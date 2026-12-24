@@ -51,7 +51,10 @@ fn c99_measured_replay_errors_notes_and_threads() -> Checked<()> {
     if !build.status.success() {
         return Err(String::from_utf8_lossy(&build.stderr).into_owned());
     }
-    let run = Command::new(&exe).output().map_err(|e| e.to_string())?;
+    let run = Command::new(&exe)
+        .arg(root().join("tests/data/uncertain_reference.tsv"))
+        .output()
+        .map_err(|e| e.to_string())?;
     let text = String::from_utf8_lossy(&run.stdout).into_owned();
     let _ = fs::remove_dir_all(&dir);
     if run.status.success() {

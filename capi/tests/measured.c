@@ -113,6 +113,124 @@ static void replay(void)
     }
 }
 
+#define REF_ROWS 76
+
+typedef struct {
+    const char *name;
+    u1_fn u;
+    plain1_fn plain;
+} ref_fn;
+
+#define RF(n) { #n, rm_cosmo_##n##_u, rm_cosmo_##n }
+static const ref_fn REFS[] = {
+    RF(omega_matter), RF(omega_dark_energy), RF(omega_photon), RF(omega_neutrino),
+    RF(omega_curvature), RF(critical_density), RF(dark_energy_density_scale), RF(dark_energy_w),
+    RF(growth_factor), RF(growth_rate), RF(comoving_distance), RF(luminosity_distance),
+    RF(angular_diameter_distance), RF(e_function), RF(inv_e_function), RF(hubble_parameter),
+    RF(distance_modulus), RF(proper_kpc_per_arcmin), RF(comoving_kpc_per_arcmin),
+    RF(lookback_time), RF(age), RF(redshift_at_comoving_distance),
+    RF(redshift_at_luminosity_distance), RF(redshift_at_distance_modulus),
+    RF(redshift_at_lookback_time), RF(redshift_at_age),
+};
+
+static const char *next_field(void)
+{
+    const char *t = strtok(NULL, "\t\n");
+    return t ? t : "";
+}
+
+static int ref_row(char *line, int *seen)
+{
+    const char *tok = strtok(line, "\t\n");
+    char de[32];
+    char fn[64];
+    double x[25];
+    rm_cosmo_params pm;
+    rm_cosmo_params_u um;
+    rm_measured_out out;
+    rm_measured z;
+    double plain = -2;
+    size_t k;
+    int i;
+    int flat;
+    if (tok == NULL) {
+        return 0;
+    }
+    flat = (int)strtol(tok, NULL, 10);
+    snprintf(de, sizeof de, "%s", next_field());
+    snprintf(fn, sizeof fn, "%s", next_field());
+    for (i = 0; i < 25; i++) {
+        x[i] = strtod(next_field(), NULL);
+    }
+    memset(&pm, 0, sizeof pm);
+    memset(&um, 0, sizeof um);
+    um.h0.value = pm.h0 = x[0];
+    um.om0.value = pm.om0 = x[1];
+    um.ode0.value = pm.ode0 = x[2];
+    um.t_cmb0.value = pm.t_cmb0 = x[3];
+    um.n_eff.value = pm.n_eff = x[4];
+    um.w0.value = pm.w0 = x[5];
+    um.wa.value = pm.wa = x[6];
+    um.h0.std_dev = x[8];
+    um.om0.std_dev = x[9];
+    um.ode0.std_dev = x[10];
+    um.t_cmb0.std_dev = x[11];
+    um.n_eff.std_dev = x[12];
+    um.w0.std_dev = x[13];
+    um.wa.std_dev = x[14];
+    pm.kind = um.kind = flat ? RM_COSMO_KIND_FLAT : RM_COSMO_KIND_CURVED;
+    pm.dark_energy = um.dark_energy = strcmp(de, "lambda") == 0 ? RM_COSMO_DE_LAMBDA
+                                      : strcmp(de, "constant") == 0 ? RM_COSMO_DE_CONSTANT_W
+                                                                    : RM_COSMO_DE_W0WA;
+    z.value = x[7];
+    z.std_dev = x[15];
+    for (k = 0; k < sizeof REFS / sizeof REFS[0]; k++) {
+        if (strcmp(REFS[k].name, fn) == 0) {
+            expect(REFS[k].u(&um, z, &out, NULL) == 0, "reference status", fn);
+            expect(REFS[k].plain(&pm, z.value, &plain, NULL) == 0, "reference plain", fn);
+            expect(same_bits(out.value, plain), "reference value bits", fn);
+            expect(fabs(out.std_dev - x[24]) <= 1e-9 * fabs(x[24]) + 1e-15, "reference std_dev", fn);
+            (*seen)++;
+            return 1;
+        }
+    }
+    /* Two-input functions (recombination, drag) have no measured form of this shape. */
+    return 1;
+}
+
+static void reference_replay(const char *path)
+{
+    static char line[8192];
+    int rows = 0;
+    int seen = 0;
+    FILE *f = fopen(path, "r");
+    if (f == NULL) {
+        expect(0, "open", path);
+        return;
+    }
+    while (fgets(line, sizeof line, f) != NULL) {
+        if (line[0] != '#' && ref_row(line, &seen)) {
+            rows++;
+        }
+    }
+    fclose(f);
+    expect(rows == REF_ROWS, "reference row count", path);
+    expect(seen > 0, "reference rows replayed", path);
+}
+
+static void near_limit(void)
+{
+    rm_cosmo_params_u um = measured_model(0, 0);
+    rm_measured_out out;
+    rm_measured near_z = { 0.01, 0.02 };
+    rm_measured inside = { 1.0, 0.02 };
+    expect(rm_cosmo_comoving_distance_u(&um, near_z, &out, NULL) == 0, "near limit", "status");
+    expect(out.note == RM_COSMO_NOTE_NEAR_LIMIT + 256 * 8, "near limit", "note names z");
+    expect(strncmp(rm_cosmo_note_text(out.note), "near_limit", 10) == 0, "near limit", "text");
+    expect(rm_cosmo_comoving_distance_u(&um, inside, &out, NULL) == 0 && out.note == 0,
+           "inside range", "no note");
+}
+
 static void exact_and_errors(void)
 {
     rm_cosmo_params_u um = measured_model(0, 0);
@@ -210,9 +328,13 @@ static void threads(void)
     }
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     replay();
+    if (argc > 1) {
+        reference_replay(argv[1]);
+    }
+    near_limit();
     exact_and_errors();
     single_precision();
     threads();
