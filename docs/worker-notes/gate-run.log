@@ -5229,3 +5229,23 @@ ok  	ricemath.com/cosmo/cgo	0.016s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/cosmo	8.979s
+?   	ricemath.com/cosmo/cgo	[no test files]
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (75 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
