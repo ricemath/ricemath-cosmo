@@ -1765,6 +1765,63 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It inverts `sigma8FromAmplitude`; the amplitude scales the square of sigma8.
 
+## Measured inputs and uncertainty
+
+Each function above also takes inputs with an uncertainty. The name is the same. A plain call with
+plain numbers does not change: it returns a number, with the same bits, errors and speed as before.
+The library looks for `{ value, stdDev }` records only when an argument is not a number.
+
+Use a record `{ value, stdDev }` for each input that you measured, in the same unit as the value.
+Mix numbers and records in the order of the arguments. A plain number is exact. A temperature
+deviation is a difference in K. The call returns `{ value, stdDev, gradient, warnings }`. The `value`
+has the same bits as the plain result. The `gradient` holds the partial derivatives, in the order of
+the coordinates: `h0`, `om0`, `ode0`, `tCmb0`, `nEff`, `w0` (or `w`), `wa`, then the arguments after
+the model. The inputs are independent unless you say they are not.
+
+```js
+import { load } from '@ricemath/cosmo';
+const cosmo = await load();
+const flat = { h0: 70, om0: 0.3 };
+console.log(cosmo.f64.luminosityDistance(flat, 1).toFixed(2));
+// output: 6607.66
+const measured = { h0: { value: 70, stdDev: 2 }, om0: { value: 0.3, stdDev: 0.01 } };
+const r = cosmo.f64.luminosityDistance(measured, { value: 1, stdDev: 0.01 });
+console.log(r.value.toFixed(2), r.stdDev.toFixed(2));
+// output: 6607.66 209.41
+console.log(r.gradient.map((g) => g.toFixed(1)).join(' '));
+// output: -94.4 -3920.6 0.0 0.0 0.0 0.0 0.0 8168.7
+```
+
+To link inputs, pass a last argument `{ correlation }`: a square array of correlations, with one row
+for each coordinate in the order above. The call then uses the full covariance formula. You can check
+it with the gradient: the variance is the sum over `i` and `j` of `gradient[i] * stdDev[i] *
+correlation[i][j] * gradient[j] * stdDev[j]`.
+
+```js
+import { load } from '@ricemath/cosmo';
+const cosmo = await load();
+const measured = { h0: { value: 70, stdDev: 2 }, om0: { value: 0.3, stdDev: 0.01 } };
+const z = { value: 1, stdDev: 0.01 };
+const correlation = Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => (i === j ? 1 : 0)));
+correlation[0][1] = correlation[1][0] = -0.8;
+const linked = cosmo.f64.luminosityDistance(measured, z, { correlation });
+console.log(linked.stdDev.toFixed(2));
+// output: 178.91
+const s = [2, 0.01, 0, 0, 0, 0, 0, 0.01];
+let variance = 0;
+for (let i = 0; i < 8; i += 1) {
+  for (let j = 0; j < 8; j += 1) variance += linked.gradient[i] * s[i] * correlation[i][j] * linked.gradient[j] * s[j];
+}
+console.log(Math.sqrt(variance).toFixed(2));
+// output: 178.91
+```
+
+An invalid `stdDev` (negative, infinite or NaN) throws a `CosmoError` with the input `std_dev`. An object
+that came from an earlier uncertain result is refused, because it has lost its correlations. When the
+interval of two standard deviations leaves the range of an input, `warnings` holds `near_limit` with the
+input name, and `console.warn` prints it. At a seam, a step of at most one hundredth of the deviation is
+added to the deviation. A larger step has no single linear deviation, and the call throws `unavailable`.
+
 ## Errors
 
 A call that the module rejects throws `CosmoError`. `CosmoError` extends `Error`. It has these fields: `name` (`"CosmoError"`), `status` (number), `code` (text), `input` (the name of the invalid input, or an empty string) and `reason` (text). The message starts with `code (status N)`.

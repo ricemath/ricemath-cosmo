@@ -16,7 +16,10 @@ public final class CosmoException extends RuntimeException {
         /** Iteration did not converge. */ NO_CONVERGENCE,
         /** Null pointer. */ NULL_POINTER,
         /** Native panic. */ PANIC,
-        /** Unknown failure. */ UNKNOWN_ERROR;
+        /** Unknown failure. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** A correlation matrix is not valid. */ BAD_CORRELATION,
+        /** An uncertain output is not available. */ UNAVAILABLE;
         static Kind of(int code) {
             int kind = code & 255;
             return kind < values().length ? values()[kind] : UNKNOWN_ERROR;
@@ -44,6 +47,26 @@ public final class CosmoException extends RuntimeException {
     public final String reason;
     /** Zero-based C argument position, or -1 when absent. */
     public final int argumentPosition;
+
+    /** Builds an error of the uncertainty types, with no native detail.
+     * @param kind the error category
+     * @param field the core field name, or the output name
+     * @param reason the explanation
+     */
+    CosmoException(Kind kind, String field, String reason) {
+        super(kind + " field=" + field + ": " + reason);
+        this.code = kind.ordinal();
+        this.kind = kind;
+        argumentPosition = -1;
+        set = 0;
+        expected = 0;
+        found = 0;
+        index = 0;
+        expectedValue = 0;
+        foundValue = 0;
+        this.field = field;
+        this.reason = reason;
+    }
 
     CosmoException(int code, MemorySegment detail) {
         super(Kind.of(code) + " field=" + detail.getString(48) + ": " + detail.getString(80));
