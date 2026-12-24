@@ -1,5 +1,7 @@
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
+#include "ricemath_cosmo_uncertain.h"
+#include <stdio.h>
 #include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
@@ -35,13 +37,14 @@ static int read_cells(const XLOPER12 *multi, double v[9])
     }
     return 0;
 }
-static int model(XLOPER12 *input, rm_cosmo_params *params)
+static int model_full(XLOPER12 *input, rm_cosmo_params *params, double v[9])
 {
     XLOPER12 multi = {0};
     XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
     if (excel == NULL || input == NULL || excel(xlCoerce, 2, args, &multi) != xlretSuccess) { return xlerrValue; }
-    double v[9] = {0, 0, 0, 0, 0, 0, -1, 0, 1};
+    const double start[9] = {0, 0, 0, 0, 0, 0, -1, 0, 1};
+    memcpy(v, start, sizeof start);
     const int error = read_cells(&multi, v);
     XLOPER12 *release[] = {&multi};
     (void)excel(xlFree, 1, release, NULL);
@@ -49,6 +52,11 @@ static int model(XLOPER12 *input, rm_cosmo_params *params)
     if (!(v[5] == 0 || v[5] == 1 || v[5] == 2) || !(v[8] == 0 || v[8] == 1)) { return xlerrNum; }
     *params = (rm_cosmo_params){v[0], v[1], v[2], v[3], v[4], v[6], v[7], (int32_t)v[8], (int32_t)v[5]};
     return 0;
+}
+static int model(XLOPER12 *input, rm_cosmo_params *params)
+{
+    double v[9];
+    return model_full(input, params, v);
 }
 static XLOPER12 *finish(int32_t status, double value)
 {
@@ -104,6 +112,7 @@ typedef XLOPER12 *XllResult;
 #define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+#include "xll_u.h"
 #define TYPES_C4 "QQBBBB$"
 #define TYPES_C6 "QQBBBBBB$"
 #define TYPES_B2 "QBB$"
@@ -169,6 +178,37 @@ static int register_row(XLOPER12 *module, size_t i)
     XLOPER12 registered = {0};
     return excel(xlfRegister, rows[i].count, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
+static int register_u_row(XLOPER12 *module, size_t i)
+{
+    const size_t nargs = (size_t)urows[i].nin * 2;
+    char help[300];
+    (void)snprintf(help, sizeof help, "%s Gives value, standard deviation and note in one row (uncertainty form of COSMO.%s).",
+        urows[i].help, urows[i].name + 6);
+    const char *strings[10 + 14];
+    strings[0] = urows[i].proc; strings[1] = urows[i].types; strings[2] = urows[i].name; strings[3] = urows[i].labels;
+    strings[4] = "ricemath cosmo"; strings[5] = ""; strings[6] = ""; strings[7] = help;
+    for (size_t j = 0; j < nargs; ++j) {
+        strings[8 + j] = j < (size_t)urows[i].nin ? "Input value, as in the plain function (a range for the cosmology)."
+            : "Standard deviation of the matching input; an empty cell counts as 0 (a range for the cosmology).";
+    }
+    if (urows[i].has_model != 0) {
+        strings[8] = "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).";
+        strings[8 + urows[i].nin] = "Standard deviations of the cosmology range, same cell layout; an empty cell counts as 0.";
+    }
+    XCHAR storage[10 + 14][256];
+    XLOPER12 values[10 + 14];
+    XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum};
+    XLOPER12 *args[2 + 8 + 14];
+    size_t n = 0;
+    args[n++] = module;
+    for (size_t j = 0; j < 8 + nargs; ++j) {
+        values[j] = text(strings[j], storage[j]);
+        args[n++] = &values[j];
+        if (j == 3) { args[n++] = &macro; }
+    }
+    XLOPER12 registered = {0};
+    return excel(xlfRegister, (int)n, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+}
 int WINAPI xlAutoOpen(void)
 {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -179,6 +219,9 @@ int WINAPI xlAutoOpen(void)
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (register_row(&module, i) == 0) { ok = 0; break; }
+    }
+    for (size_t i = 0; ok != 0 && i < sizeof urows / sizeof urows[0]; ++i) {
+        if (register_u_row(&module, i) == 0) { ok = 0; }
     }
     XLOPER12 *args[] = {&module};
     (void)excel(xlFree, 1, args, NULL);
