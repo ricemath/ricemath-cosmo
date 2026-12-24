@@ -197,14 +197,9 @@ else:
 
 try:
     from . import _uncertain
-    from ._uncertain import NearLimitWarning, UnavailableError
 except LibraryNotFoundError:
     # The wheel holds the pyo3 module only; the uncertain overload needs the C library.
-    class NearLimitWarning(UserWarning):  # type: ignore[no-redef]
-        """An input is near a limit of the method; the result is still valid."""
-
-    class UnavailableError(CosmoError):  # type: ignore[no-redef]
-        """No output has a usable value or uncertainty."""
+    pass
 else:
     _uncertain.install(globals())
 

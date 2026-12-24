@@ -19,7 +19,14 @@ import warnings
 from numbers import Real
 from typing import TYPE_CHECKING, Any
 
-from ._errors import CosmoError, InvalidInputError, NoConvergenceError, NoValueError
+from ._errors import (
+    CosmoError,
+    InvalidInputError,
+    NearLimitWarning,
+    NoConvergenceError,
+    NoValueError,
+    UnavailableError,
+)
 from ._model import Cosmology, params
 from ._native import EXTRA, FUNCTIONS, LIB, PARAMS, ErrorDetail
 
@@ -34,14 +41,6 @@ _LAYOUT: dict[str, tuple[bool, tuple[str, ...]]] = {
 }
 _LAYOUT.update({name: (takes_model, names) for name, takes_model, names in EXTRA})
 _READY: dict[str, Callable[..., int]] = {}
-
-
-class NearLimitWarning(UserWarning):
-    """An input is near a limit of the method; the result is still valid."""
-
-
-class UnavailableError(CosmoError):
-    """No output has a usable value or uncertainty."""
 
 
 def _measured(value: object) -> bool:

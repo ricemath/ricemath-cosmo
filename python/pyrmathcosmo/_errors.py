@@ -40,3 +40,11 @@ def check(code: int, argument_names: tuple[str, ...], detail: ErrorDetail | None
             name = detail.field.decode("utf-8")
         reason = detail.reason.decode("utf-8") if detail is not None else ""
         raise error(status, name, reason)
+
+
+class NearLimitWarning(UserWarning):
+    """An input is near a limit of the method; the result is still valid."""
+
+
+class UnavailableError(CosmoError):
+    """No output has a usable value or uncertainty."""
