@@ -32,3 +32,14 @@ The run is offline and these sources are not in `docs/sources/`; no number was w
 - `planck2015_ttteee_lowp_lensing_ext` is added: all numbers equal the planner reading in Table 4, last column of the fetched PDF.
 - The two Planck 2018 sets: the numbers match the planner readings from Table 2 of the fetched PDF.
 - Uncertainty (`_u`, `_propagate`) and `_f32` forms of the new functions: the observer functions e to g are generic over `Float`; h to j are `f64` only by the task. `_u` and `_propagate` forms of the new functions are not written yet.
+
+## Open work (gate not green)
+
+`tools/gate.sh` stops at `tests/validation_pages.rs` (`every_function_has_a_page`, `report_lines_match`).
+That test pins 31 function re-exports and wants, for each re-export, a spec in `spec/`, a page in
+`docs/validation/` and f32 and f64 rows in `docs/validation-report.json` from an oracle fixture. The six new
+root functions (`proper_kpc_per_arcsec`, `lookback_time_between`, `survey_comoving_volume`,
+`luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`) have no such fixture rows or pages yet. The
+f64-only functions need the validation test to accept one row type. This is the next task.
+Other open items: sets `wmap9_ecmb_bao_h0` and `wmap7_bao_h0_mean`, and `SOLAR_MASS_PARAMETER_M3_S2`,
+wait for their sources (requested one at a time).
