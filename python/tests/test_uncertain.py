@@ -7,10 +7,10 @@ uncertainty package; the binding never imports one.
 
 import inspect
 import math
-from operator import attrgetter
 import re
 import sys
 import warnings
+from operator import attrgetter
 from pathlib import Path
 
 import pyrmathcosmo as rc
