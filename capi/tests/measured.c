@@ -22,7 +22,16 @@ static void expect(int cond, const char *tag, const char *name)
 
 static int same_bits(double a, double b)
 {
-    return memcmp(&a, &b, sizeof a) == 0;
+    uint64_t x;
+    uint64_t y;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
+
+static int same_out(const rm_measured_out *a, const rm_measured_out *b)
+{
+    return same_bits(a->value, b->value) && same_bits(a->std_dev, b->std_dev) && a->note == b->note;
 }
 
 static rm_cosmo_params plain_model(void)
@@ -128,22 +137,22 @@ static void exact_and_errors(void)
     expect(rm_cosmo_comoving_distance_u(&um, bad, &out, &d) % 256 == RM_COSMO_BAD_STD_DEV,
            "bad std_dev", "negative");
     expect(strcmp(d.field, "std_dev") == 0, "detail field", "negative");
-    expect(memcmp(&out, &sentinel, sizeof out) == 0, "unchanged", "negative");
+    expect(same_out(&out, &sentinel), "unchanged", "negative");
     expect(rm_cosmo_comoving_distance_u(&um, nan_sd, &out, &d) % 256 == RM_COSMO_BAD_STD_DEV,
            "bad std_dev", "nan");
-    expect(memcmp(&out, &sentinel, sizeof out) == 0, "unchanged", "nan");
+    expect(same_out(&out, &sentinel), "unchanged", "nan");
 
     plain_status = rm_cosmo_comoving_distance(&pm, neg_z.value, &plain_out, NULL);
     expect(plain_status != 0, "plain error", "negative z");
     expect(rm_cosmo_comoving_distance_u(&um, neg_z, &out, &d) % 256 == plain_status % 256,
            "same kind as plain", "negative z");
-    expect(memcmp(&out, &sentinel, sizeof out) == 0, "unchanged", "negative z");
+    expect(same_out(&out, &sentinel), "unchanged", "negative z");
 
     expect(rm_cosmo_comoving_distance_u(&um, z, NULL, &d) % 256 == RM_COSMO_NULL_POINTER,
            "null out", "out");
     expect(rm_cosmo_comoving_distance_u(NULL, z, &out, &d) % 256 == RM_COSMO_NULL_POINTER,
            "null params", "params");
-    expect(memcmp(&out, &sentinel, sizeof out) == 0, "unchanged", "null");
+    expect(same_out(&out, &sentinel), "unchanged", "null");
 }
 
 static void single_precision(void)
@@ -165,7 +174,7 @@ static void single_precision(void)
     um.w0.value = -1;
     expect(rm_cosmo_age_f32_u(&um, z, &out, NULL) == 0, "f32 status", "age");
     expect(rm_cosmo_age_f32(&pm, z.value, &plain_out, NULL) == 0, "f32 plain", "age");
-    expect(memcmp(&out.value, &plain_out, sizeof plain_out) == 0, "f32 bits", "age");
+    expect((double)out.value == (double)plain_out, "f32 bits", "age");
     expect(out.std_dev > 0, "f32 deviation", "age");
 }
 
@@ -180,7 +189,7 @@ static void *worker(void *arg)
     for (i = 0; i < 100; i++) {
         rm_measured_out o;
         rm_cosmo_luminosity_distance_u(&um, z, &o, NULL);
-        if (memcmp(&o, &serial, sizeof o) != 0) {
+        if (!same_out(&o, &serial)) {
             *bad = 1;
         }
     }
