@@ -69,11 +69,6 @@ static int same_bits(double a, double b)
     return x == y;
 }
 
-static int close_to(double a, double ref, double scale)
-{
-    return fabs(a - ref) <= 1e-9 * fabs(ref) + 1e-12 * scale;
-}
-
 static int de_code(const char *de)
 {
     if (strcmp(de, "lambda") == 0) {
@@ -126,38 +121,5 @@ static int parse_row(char *line, row *r)
         r->x[i] = strtod(field(), NULL);
     }
     return 1;
-}
-
-/* Calls the function of the row; false when no function has that name. */
-static int run_row(const row *r, double *ov, double *os, double *og)
-{
-    const double *v = r->x;
-    const double *s = r->x + N_IN;
-    int32_t note = -1;
-    int32_t st;
-    int32_t pst;
-    double plain = -2;
-    size_t k;
-    rm_cosmo_params p;
-    set_params(&p, r->flat, r->de, v);
-    for (k = 0; k < sizeof MODELS / sizeof MODELS[0]; k++) {
-        if (strcmp(MODELS[k].name, r->fn) == 0) {
-            st = MODELS[k].prop(&p, v, s, NULL, ov, os, &note, og, NULL);
-            pst = MODELS[k].plain(&p, v[7], &plain, NULL);
-            expect(st == 0 && pst == 0, "status", r->fn);
-            expect(same_bits(*ov, plain), "nominal bits", r->fn);
-            return 1;
-        }
-    }
-    for (k = 0; k < sizeof PAIRS / sizeof PAIRS[0]; k++) {
-        if (strcmp(PAIRS[k].name, r->fn) == 0) {
-            st = PAIRS[k].prop(v, s, NULL, ov, os, &note, og, NULL);
-            pst = PAIRS[k].plain(v[0], v[1], &plain, NULL);
-            expect(st == 0 && pst == 0, "status", r->fn);
-            expect(same_bits(*ov, plain), "nominal bits", r->fn);
-            return 1;
-        }
-    }
-    return 0;
 }
 
