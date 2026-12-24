@@ -350,11 +350,7 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 	if err != nil {
 		return none, err
 	}
-	exact := true
-	for _, x := range s {
-		exact = exact && x == 0
-	}
-	if !full && exact {
+	if !full && allZero(s) {
 		return Propagated[T]{Output: Uncertain[T]{Value: val}, Gradient: make([]T, 8)}, nil
 	}
 	vin := [8]float64(toF64(values))
@@ -362,11 +358,8 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 	if kind.isInverse() {
 		v[7] = float64(val)
 	}
-	c64 := Cosmology[float64]{h0: float64(c.h0), om0: float64(c.om0), ode0: float64(c.ode0), darkEnergy: DarkEnergy[float64]{Kind: c.darkEnergy.Kind}, flat: c.flat}
-	if c.flat {
-		c64.ode0 = 0
-	}
-	y, m, err := evaluate(&c64, v, kind)
+
+	y, m, err := evaluate(cosmology64(&c), v, kind)
 	if err != nil {
 		return none, err
 	}
@@ -417,12 +410,12 @@ func allZero(s []float64) bool {
 }
 
 // cosmology64 is the float64 copy of a checked model that the derivatives use.
-func cosmology64[T Float](c *Cosmology[T]) Cosmology[float64] {
+func cosmology64[T Float](c *Cosmology[T]) *Cosmology[float64] {
 	c64 := Cosmology[float64]{h0: float64(c.h0), om0: float64(c.om0), ode0: float64(c.ode0), darkEnergy: DarkEnergy[float64]{Kind: c.darkEnergy.Kind}, flat: c.flat}
 	if c.flat {
 		c64.ode0 = 0
 	}
-	return c64
+	return &c64
 }
 
 // measuredU is the measured wrapper of src/uncertain.rs: independent inputs.
