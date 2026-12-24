@@ -66,7 +66,9 @@ func specFns(t *testing.T) []specFn {
 		{
 			name: "transfer_eh98", values: []float64{0.1, 0.3, 0.05, 0.7, 2.725},
 			plain: func(v []float64) (float64, error) { return TransferEH98(v[0], v[1], v[2], v[3], v[4]) },
-			prop:  func(v, s []float64, r [][]float64) (Propagated[float64], error) { return TransferEH98Propagate(v, s, r) },
+			prop: func(v, s []float64, r [][]float64) (Propagated[float64], error) {
+				return TransferEH98Propagate(v, s, r)
+			},
 			u: func(v, s []float64) (Uncertain[float64], error) {
 				return TransferEH98U(ms(v, s, 0), ms(v, s, 1), ms(v, s, 2), ms(v, s, 3), ms(v, s, 4))
 			},
@@ -136,7 +138,9 @@ func specFns(t *testing.T) []specFn {
 		{
 			name: "drag_redshift_eh98", values: []float64{0.0224, 0.143},
 			plain: func(v []float64) (float64, error) { return DragRedshiftEH98(v[0], v[1]) },
-			prop:  func(v, s []float64, r [][]float64) (Propagated[float64], error) { return DragRedshiftEH98Propagate(v, s, r) },
+			prop: func(v, s []float64, r [][]float64) (Propagated[float64], error) {
+				return DragRedshiftEH98Propagate(v, s, r)
+			},
 			u: func(v, s []float64) (Uncertain[float64], error) {
 				return DragRedshiftEH98U(ms(v, s, 0), ms(v, s, 1))
 			},
@@ -435,17 +439,22 @@ func TestSpectrumSeamsAndUnavailable(t *testing.T) {
 	ex := ExactCosmology(nr)
 	exact := func(v float64) Measured[float64] { return Measured[float64]{Value: v} }
 	var nv *NoValueError
-	if _, err := PowerSpectrumEH98U(ex, exact(0), exact(0.5), exact(0.96), exact(1), exact(0.05), exact(2.725)); !errors.As(err, &nv) {
-		t.Errorf("k = 0 with n_s < 1: %v", err)
+	if _, err := PowerSpectrumEH98U(ex, exact(0), exact(0.5), exact(0), exact(1), exact(0.05), exact(2.725)); !errors.As(err, &nv) {
+		t.Errorf("k = 0 with n_s = 0: %v", err)
 	}
-	u, err := PowerSpectrumEH98U(ex, Measured[float64]{Value: 0, StdDev: 0}, exact(0.5), Measured[float64]{Value: 2, StdDev: 0.01}, exact(1), exact(0.05), exact(2.725))
+	u, err := PowerSpectrumEH98U(ex, exact(0), exact(0.5), Measured[float64]{Value: 2, StdDev: 0.01}, exact(1), exact(0.05), exact(2.725))
 	if err != nil || u.Value != 0 || !isFinite(u.StdDev) {
 		t.Errorf("k = 0 with n_s = 2: %v %v", u, err)
 	}
-	// k = 0 with n_s = 1 gives a slope in k, and the plain value is 0.
-	p, err := PowerSpectrumEH98Propagate(&nr, []float64{70, 0.3, 0.7, 0, 0, -1, 0, 0, 0.5, 1, 1, 0.05, 2.725}, make([]float64, 13), nil)
-	if err != nil || p.Gradient[7] <= 0 {
-		t.Errorf("k = 0, n_s = 1: %v %v", p, err)
+	// k = 0 with n_s = 1: the slope in k is finite and the plain value is 0.
+	u, err = PowerSpectrumEH98U(ex, Measured[float64]{Value: 0, StdDev: 1e-3}, exact(0.5), exact(1), exact(1), exact(0.05), exact(2.725))
+	if err != nil || u.Value != 0 || !(u.StdDev > 0) {
+		t.Errorf("k = 0, n_s = 1: %v %v", u, err)
+	}
+	// k = 0 with 0 < n_s < 1: the slope in k is infinite.
+	_, err = PowerSpectrumEH98U(ex, Measured[float64]{Value: 0, StdDev: 1e-3}, exact(0.5), exact(0.96), exact(1), exact(0.05), exact(2.725))
+	if !errors.Is(err, ErrUnavailable) {
+		t.Errorf("k = 0, n_s < 1: %v", err)
 	}
 	// The sinc corner at x = 1e-8: the step is added and the warning names k.
 	tiny, err := TransferEH98U(Measured[float64]{Value: 1e-11, StdDev: 1e-12}, exact(0.3), exact(0.05), exact(0.7), exact(2.725))
