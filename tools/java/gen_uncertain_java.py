@@ -6,6 +6,7 @@ Run from the repository root: python3 tools/java/gen_uncertain_java.py
 """
 import re
 import sys
+from pathlib import Path
 
 COSMO = "java/src/main/java/com/ricemath/cosmo/Cosmo.java"
 HEADER = "capi/include/ricemath_cosmo_uncertain.h"
@@ -19,12 +20,10 @@ def snake(name):
 
 
 def main():
-    with open(COSMO) as f:
-        text = f.read()
+    text = Path(COSMO).read_text()
     if BEGIN in text:
         text = text[:text.index(BEGIN)] + text[text.index(END) + len(END):]
-    with open(HEADER) as f:
-        header = f.read()
+    header = Path(HEADER).read_text()
     out = [BEGIN]
     helper = '''    private static Uncertain measured(String name, Params params, Measured... inputs) {
         int model = params == null ? 0 : 7;
@@ -85,8 +84,7 @@ def main():
     if ANCHOR not in text:
         sys.exit("anchor missing")
     text = text.replace(ANCHOR, block + ANCHOR, 1)
-    with open(COSMO, "w") as f:
-        f.write(text)
+    Path(COSMO).write_text(text)
     print("methods:", count)
 
 
