@@ -1313,3 +1313,49 @@ Existing formulas do not change. A function name with `_U` at the end takes the 
 | `=COSMO.LUMINOSITY_DISTANCE(A1:I1, 1)` | `=COSMO.LUMINOSITY_DISTANCE_U(A1:I1, 1, A2:I2, 0.01)` |
 
 A refused call (a standard deviation that is negative or not a number, or a nominal value outside its range) shows `#NUM!` with the reason. An output without a usable uncertainty (a jump at a seam) shows `#N/A` with the reason. Every function of this page that is in scope in `docs/uncertainty-scope.md` has a `_U` form; `hubble_time` and `hubble_distance` take only the cosmology ranges. The XLL add-in does not have the `_U` functions yet.
+
+| Function | Inputs, then one standard deviation for each |
+|---|---|
+| `COSMO.OMEGA_MATTER_U` | c, z, c_sd, z_sd |
+| `COSMO.OMEGA_DARK_ENERGY_U` | c, z, c_sd, z_sd |
+| `COSMO.OMEGA_PHOTON_U` | c, z, c_sd, z_sd |
+| `COSMO.OMEGA_NEUTRINO_U` | c, z, c_sd, z_sd |
+| `COSMO.OMEGA_CURVATURE_U` | c, z, c_sd, z_sd |
+| `COSMO.CRITICAL_DENSITY_U` | c, z, c_sd, z_sd |
+| `COSMO.DARK_ENERGY_DENSITY_SCALE_U` | c, z, c_sd, z_sd |
+| `COSMO.DARK_ENERGY_W_U` | c, z, c_sd, z_sd |
+| `COSMO.GROWTH_FACTOR_U` | c, z, c_sd, z_sd |
+| `COSMO.GROWTH_RATE_U` | c, z, c_sd, z_sd |
+| `COSMO.COMOVING_DISTANCE_U` | c, z, c_sd, z_sd |
+| `COSMO.LUMINOSITY_DISTANCE_U` | c, z, c_sd, z_sd |
+| `COSMO.ANGULAR_DIAMETER_DISTANCE_U` | c, z, c_sd, z_sd |
+| `COSMO.E_FUNCTION_U` | c, z, c_sd, z_sd |
+| `COSMO.INV_E_FUNCTION_U` | c, z, c_sd, z_sd |
+| `COSMO.HUBBLE_PARAMETER_U` | c, z, c_sd, z_sd |
+| `COSMO.REDSHIFT_AT_COMOVING_DISTANCE_U` | c, value, c_sd, value_sd |
+| `COSMO.REDSHIFT_AT_LUMINOSITY_DISTANCE_U` | c, value, c_sd, value_sd |
+| `COSMO.REDSHIFT_AT_DISTANCE_MODULUS_U` | c, value, c_sd, value_sd |
+| `COSMO.DISTANCE_MODULUS_U` | c, z, c_sd, z_sd |
+| `COSMO.PROPER_KPC_PER_ARCMIN_U` | c, z, c_sd, z_sd |
+| `COSMO.COMOVING_KPC_PER_ARCMIN_U` | c, z, c_sd, z_sd |
+| `COSMO.HUBBLE_TIME_U` | c, c_sd |
+| `COSMO.LOOKBACK_TIME_U` | c, z, c_sd, z_sd |
+| `COSMO.AGE_U` | c, z, c_sd, z_sd |
+| `COSMO.REDSHIFT_AT_LOOKBACK_TIME_U` | c, value, c_sd, value_sd |
+| `COSMO.REDSHIFT_AT_AGE_U` | c, value, c_sd, value_sd |
+| `COSMO.HUBBLE_DISTANCE_U` | c, c_sd |
+| `COSMO.TRANSVERSE_COMOVING_DISTANCE_U` | c, z, c_sd, z_sd |
+| `COSMO.COMOVING_DISTANCE_BETWEEN_U` | c, z1, z2, c_sd, z1_sd, z2_sd |
+| `COSMO.ANGULAR_DIAMETER_DISTANCE_BETWEEN_U` | c, z1, z2, c_sd, z1_sd, z2_sd |
+| `COSMO.PARTICLE_HORIZON_U` | c, z, c_sd, z_sd |
+| `COSMO.SOUND_HORIZON_U` | c, ob0, z, c_sd, ob0_sd, z_sd |
+| `COSMO.COMOVING_VOLUME_U` | c, z, c_sd, z_sd |
+| `COSMO.COMOVING_VOLUME_BETWEEN_U` | c, z1, z2, c_sd, z1_sd, z2_sd |
+| `COSMO.DIFFERENTIAL_COMOVING_VOLUME_U` | c, z, c_sd, z_sd |
+| `COSMO.TRANSFER_EH98_U` | k, omega_m, omega_b, h, t_cmb, k_sd, omega_m_sd, omega_b_sd, h_sd, t_cmb_sd |
+| `COSMO.TRANSFER_EH98_NOWIGGLE_U` | k, omega_m, omega_b, h, t_cmb, k_sd, omega_m_sd, omega_b_sd, h_sd, t_cmb_sd |
+| `COSMO.RECOMBINATION_REDSHIFT_HS96_U` | baryon_h2, matter_h2, baryon_h2_sd, matter_h2_sd |
+| `COSMO.DRAG_REDSHIFT_EH98_U` | baryon_h2, matter_h2, baryon_h2_sd, matter_h2_sd |
+| `COSMO.POWER_SPECTRUM_EH98_U` | c, k, z, n_s, amplitude, omega_b, t_cmb, c_sd, k_sd, z_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
+| `COSMO.SIGMA8_FROM_AMPLITUDE_U` | c, n_s, amplitude, omega_b, t_cmb, c_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
+| `COSMO.AMPLITUDE_FROM_SIGMA8_U` | c, n_s, sigma8, omega_b, t_cmb, c_sd, n_s_sd, sigma8_sd, omega_b_sd, t_cmb_sd |
