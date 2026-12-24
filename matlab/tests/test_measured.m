@@ -66,6 +66,28 @@ end
 %! end
 
 %!test
+%! % Linked inputs: a correlation matrix over the model fields and arguments uses full covariance.
+%! m = flat_model();
+%! z1 = struct('value', 0.5, 'std_dev', 0.02);
+%! z2 = struct('value', 1, 'std_dev', 0.03);
+%! ind = ricemath_cosmo_call('comoving_distance_between', m, z1, z2);
+%! corr = eye(9);
+%! corr(8, 9) = -0.7;
+%! corr(9, 8) = -0.7;
+%! linked = ricemath_cosmo_call('comoving_distance_between', m, z1, z2, corr);
+%! g = ind.gradient .* [0.02, 0.03];
+%! want = sqrt(g * [1 -0.7; -0.7 1] * g');
+%! assert(linked.std_dev, want, 1e-9 * want);
+%! assert(linked.std_dev != ind.std_dev);
+%! assert(linked.value == ind.value);
+%! try
+%!   ricemath_cosmo_call('comoving_distance_between', m, z1, z2, eye(3));
+%!   error('no error');
+%! catch e
+%!   assert(e.identifier, 'ricemath:cosmo:invalid_input');
+%! end
+
+%!test
 %! % Range warning: the two-deviation interval leaves z >= 0; the result is still returned.
 %! m = flat_model();
 %! lastwarn('');
