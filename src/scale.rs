@@ -225,6 +225,10 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 
 /// Tells you how many kiloparsecs one arcsecond covers in the sky at a redshift.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// The proper length, in kpc, that one arcsecond spans at redshift `z`:
 /// [`proper_kpc_per_arcmin`] divided by 60.
 ///
@@ -243,6 +247,10 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 /// let s = proper_kpc_per_arcsec(&c, 1.0).unwrap();
 /// assert!(s > 8.0 && s < 8.5);
 /// ```
+///
+/// # See also
+///
+/// - [`proper_kpc_per_arcmin`]: per arcminute.
 pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(proper_kpc_per_arcmin(c, z)? / T::from_f64(60.0))
 }

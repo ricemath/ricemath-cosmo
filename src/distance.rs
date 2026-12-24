@@ -454,6 +454,10 @@ fn luminosity_distance_cm(c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 /// Tells you the luminosity of a source from its flux, in erg/s. `f64` only: a usual luminosity
 /// is above the largest `f32`.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// `4 pi D_L^2 F`, with `D_L` from [`luminosity_distance`] in cm and `flux_erg_s_cm2` in
 /// erg/s/cm^2. It holds for a bolometric flux, and for `nu F_nu` or `lambda F_lambda`, where the
 /// result is `nu L_nu` or `lambda L_lambda` at the rest frequency or rest wavelength.
@@ -471,6 +475,10 @@ fn luminosity_distance_cm(c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 /// let l = luminosity_erg_s(&c, 0.1, 1e-12).unwrap();
 /// assert!(l > 1e42 && l < 1e44);
 /// ```
+///
+/// # See also
+///
+/// - [`flux_erg_s_cm2`]: the inverse.
 pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error> {
     crate::error::check_non_negative("flux_erg_s_cm2", flux_erg_s_cm2)?;
     let d = luminosity_distance_cm(c, z)?;
@@ -478,6 +486,10 @@ pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Resu
 }
 
 /// Tells you the flux of a source from its luminosity: the inverse of [`luminosity_erg_s`].
+///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
 ///
 /// `L / (4 pi D_L^2)`, in erg/s/cm^2, with `luminosity_erg_s` in erg/s. `f64` only.
 ///
@@ -495,6 +507,10 @@ pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Resu
 /// let f = flux_erg_s_cm2(&c, 0.1, l).unwrap();
 /// assert!((f / 1e-12 - 1.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`luminosity_erg_s`]: the inverse.
 pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Result<f64, Error> {
     crate::error::check_non_negative("luminosity_erg_s", luminosity_erg_s)?;
     let d = luminosity_distance_cm(c, z)?;
@@ -503,6 +519,10 @@ pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Resu
 
 /// Tells you the rest-frame band luminosity from the flux in the same observed band, in erg/s.
 /// `f64` only.
+///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
 ///
 /// For a photon spectrum `N(E)` proportional to `E^(-Gamma)`: `4 pi D_L^2 F (1+z)^(Gamma - 2)`.
 /// `photon_index` (Gamma) has no default; with `Gamma = 2` the result equals [`luminosity_erg_s`].
@@ -520,6 +540,10 @@ pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Resu
 /// let l = band_luminosity_erg_s(&c, 0.1, 1e-12, 1.8).unwrap();
 /// assert!(l > 1e42 && l < 1e44);
 /// ```
+///
+/// # See also
+///
+/// - [`luminosity_erg_s`]: the bolometric case.
 pub fn band_luminosity_erg_s(
     c: &Cosmology<f64>,
     z: f64,

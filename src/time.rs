@@ -228,6 +228,10 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 
 /// Tells you the time light needs to travel between two redshifts, in Gyr.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// The time from redshift `z2` to redshift `z1` (with `z2 >= z1`): one integral of
 /// `dz / ((1 + z) H(z))` over `z1..z2`, not a difference of two lookback times. It is exactly 0
 /// when `z1 == z2`, and equals [`lookback_time`] when `z1 == 0`.
@@ -245,6 +249,10 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// let t = lookback_time_between(&c, 0.5, 1.0).unwrap();
 /// assert!(t > 2.0 && t < 3.0);
 /// ```
+///
+/// # See also
+///
+/// - [`lookback_time`]: from now.
 pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     crate::error::check_non_negative("z1", z1)?;
     crate::error::check_non_negative("z2", z2)?;

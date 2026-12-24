@@ -43,6 +43,10 @@ pub use crate::uncertain::between::{comoving_volume_between_propagate, comoving_
 
 /// Tells you the comoving volume of a survey: a redshift shell seen over part of the sky.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// `comoving_volume_between(c, z1, z2)` times `area_deg2` divided by the area of the whole sky,
 /// `4 pi (180/pi)^2` square degrees. The result is in Mpc^3.
 ///
@@ -59,6 +63,10 @@ pub use crate::uncertain::between::{comoving_volume_between_propagate, comoving_
 /// let v = survey_comoving_volume(&c, 0.5, 1.0, 100.0).unwrap();
 /// assert!(v > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`comoving_volume_between`]: the whole sky.
 pub fn survey_comoving_volume<T: Float>(
     c: &Cosmology<T>,
     z1: T,

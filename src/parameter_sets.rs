@@ -77,12 +77,22 @@ pub struct CosmologySet {
 impl CosmologySet {
     /// The baryon fraction `ob_h2 / (h0 / 100)^2`, the input of `power_spectrum_eh98`.
     ///
+    /// # Usage
+    ///
+    /// Pass checked inputs in the units named above; call it once per value.
+    ///
+    /// # Examples
+    ///
     /// ```
     /// use ricemath_cosmo::parameter_sets::cosmology_set;
     /// let s = cosmology_set("planck2018_ttteee_lowe_lensing").unwrap();
     /// assert!((s.ob0() - 0.0493).abs() < 1e-3);
     /// ```
     #[must_use]
+    ///
+    /// # See also
+    ///
+    /// - [`CosmologySet`]: the set type.
     pub fn ob0(&self) -> f64 {
         let h = self.h0.value / 100.0;
         self.ob_h2.value / (h * h)
@@ -90,6 +100,18 @@ impl CosmologySet {
 
     /// `Some(Radiation)` when both `t_cmb0` and `n_eff` are present, else `None`.
     #[must_use]
+    ///
+    /// # Usage
+    ///
+    /// Pass checked inputs in the units named above; call it once per value.
+    ///
+    /// # Examples
+    ///
+    /// See the module example.
+    ///
+    /// # See also
+    ///
+    /// - [`cosmology_from_set`]: builds a model.
     pub fn radiation(&self) -> Option<Radiation<f64>> {
         match (self.t_cmb0, self.n_eff) {
             (Some(t), Some(n)) => Some(Radiation::new(t, n)),
@@ -148,24 +170,44 @@ static KEYS: [&str; 2] = [
 
 /// The keys of all sets, newest paper first.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
+/// # Examples
+///
 /// ```
 /// assert!(ricemath_cosmo::parameter_sets::cosmology_set_keys().len() >= 2);
 /// ```
 #[must_use]
+///
+/// # See also
+///
+/// - [`cosmology_set`]: look up a set.
 pub fn cosmology_set_keys() -> &'static [&'static str] {
     &KEYS
 }
 
 /// The set with exactly this key.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `key` for an unknown key.
+///
+/// # Examples
 ///
 /// ```
 /// use ricemath_cosmo::parameter_sets::cosmology_set;
 /// assert!(cosmology_set("nope").is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`cosmology_set_keys`]: the keys.
 pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
     SETS.iter()
         .copied()
@@ -181,6 +223,10 @@ pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
 /// `Radiation::NONE` for the growth functions, which accept no radiation). Both an `Option` and
 /// a plain `Radiation` are accepted; `None` means no radiation.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// The constructor derives the dark energy density, so it can differ a little from the printed
 /// `ode0`. The crate has massless neutrinos only, so the neutrino mass of a set counts as matter
 /// at every redshift.
@@ -189,12 +235,18 @@ pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
 ///
 /// The errors of [`Cosmology::flat`].
 ///
+/// # Examples
+///
 /// ```
 /// use ricemath_cosmo::{Radiation, parameter_sets::{cosmology_set, cosmology_from_set}};
 /// let s = cosmology_set("planck2018_ttteee_lowe_lensing_bao").unwrap();
 /// let c = cosmology_from_set(s, Radiation::NONE).unwrap();
 /// assert_eq!(c.om0(), 0.3111);
 /// ```
+///
+/// # See also
+///
+/// - [`measured_cosmology_from_set`]: with errors.
 pub fn cosmology_from_set(
     set: &CosmologySet,
     radiation: impl Into<Option<Radiation<f64>>>,
@@ -210,6 +262,10 @@ pub fn cosmology_from_set(
 /// The same model as [`cosmology_from_set`], as a `MeasuredCosmology`. The standard deviation of
 /// `h0` and of `om0` is the larger of the two errors; the radiation inputs are exact.
 ///
+/// # Usage
+///
+/// Pass checked inputs in the units named above; call it once per value.
+///
 /// This treats correlated parameters as independent. A caller with the covariance uses a
 /// `_propagate` form.
 ///
@@ -217,11 +273,17 @@ pub fn cosmology_from_set(
 ///
 /// [`UncertainError`] from the constructor.
 ///
+/// # Examples
+///
 /// ```
 /// use ricemath_cosmo::{Radiation, parameter_sets::{cosmology_set, measured_cosmology_from_set}};
 /// let s = cosmology_set("planck2018_ttteee_lowe_lensing").unwrap();
 /// assert!(measured_cosmology_from_set(s, s.radiation()).is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`cosmology_from_set`]: the plain model.
 pub fn measured_cosmology_from_set(
     set: &CosmologySet,
     radiation: impl Into<Option<Radiation<f64>>>,
