@@ -159,10 +159,6 @@ pub fn call_u<T: Float>(
 }
 
 /// The functions with a model: the core propagation call of each.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one line for each function of the numbered list"
-)]
 fn call_model<T: Float>(
     function: u32,
     c: &Cosmology<T>,
