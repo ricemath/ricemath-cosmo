@@ -6,7 +6,7 @@ use core::ffi::{CStr, c_char};
 use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
 
-mod measured;
+pub mod measured;
 
 /// The low 32 bits of an address or a count; exact in a 32-bit WebAssembly instance.
 fn low32(value: usize) -> u32 {
