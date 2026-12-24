@@ -1286,7 +1286,7 @@ println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
 
 ### `proper_kpc_per_arcsec`
 
-- **In plain words:** Tells you how many kiloparsecs one arcsecond covers in the sky at a redshift, as the object was when its light left.
+- **In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
 
 - **Call:**
 
@@ -1332,7 +1332,7 @@ println!("{:.3}", proper_kpc_per_arcsec(&model, 1.0)?);
 
 ### `lookback_time_between`
 
-- **In plain words:** Tells you how much time passes between two redshifts, in Gyr.
+- **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
 
 - **Call:**
 
@@ -1380,7 +1380,7 @@ println!("{:.3}", lookback_time_between(&model, 0.5, 1.0)?);
 
 ### `survey_comoving_volume`
 
-- **In plain words:** Tells you the comoving volume that a survey of a given sky area covers between two redshifts.
+- **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
 
 - **Call:**
 
@@ -1430,7 +1430,7 @@ println!("{:.4e}", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?);
 
 ### `luminosity_erg_s`
 
-- **In plain words:** Turns an observed flux into a luminosity. It works for a bolometric flux, and for nu F_nu or lambda F_lambda (the result is then nu L_nu or lambda L_lambda at the rest frequency or wavelength).
+- **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
 
 - **Call:**
 
@@ -1478,7 +1478,7 @@ println!("{:.4e}", luminosity_erg_s(&model, 1.0, 1.0e-13)?);
 
 ### `flux_erg_s_cm2`
 
-- **In plain words:** Turns a luminosity into the flux that an observer sees. It is the inverse of `luminosity_erg_s`.
+- **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
 
 - **Call:**
 
@@ -1526,7 +1526,7 @@ println!("{:.4e}", flux_erg_s_cm2(&model, 1.0, 1.0e45)?);
 
 ### `band_luminosity_erg_s`
 
-- **In plain words:** Turns the flux in one observed energy band into the luminosity in the same band at the source, for a power-law photon spectrum.
+- **In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
 
 - **Call:**
 
