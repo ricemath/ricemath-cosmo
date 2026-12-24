@@ -3,7 +3,7 @@ import type { Params } from "../../wasm/js/cosmo.js";
 import { call, engine } from "./engine.ts";
 
 /** Range cells: h0, om0, ode0, tCmb0, nEff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved). */
-function cosmology(c: number[][]): Params {
+export function cosmology(c: number[][]): Params {
   const [h0, om0, ode0, tCmb0, nEff, dark = 0, w0, wa, kind = 1] = c.flat();
   const darkEnergy = (["lambda", "w", "w0wa"] as const)[dark];
   if (!Number.isInteger(dark) || darkEnergy === undefined || (kind !== 0 && kind !== 1)) {
