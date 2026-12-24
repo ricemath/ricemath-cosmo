@@ -1,6 +1,7 @@
 /* C99 criteria test of the _propagate exports. Usage: propagate_criteria <uncertain_reference.tsv>.
  * Built as one unit with propagate.c (its main is renamed). For every row of the reference table it
  * checks exact inputs, a bad deviation at every position, and the correlated variance formula. */
+int replay_main(int argc, char **argv);
 #define main replay_main
 #include "propagate.c"
 #undef main
