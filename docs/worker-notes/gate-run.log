@@ -5136,3 +5136,67 @@ cobol/tests/structure.cob:78: warning: PERFORM FOREVER since UNTIL is always FAL
 <command-line>: note: this is the location of the previous definition
 <command-line>: warning: ‘_FORTIFY_SOURCE’ redefined
 <command-line>: note: this is the location of the previous definition
+cobol structure: rows +0000000376 failed +0000000000
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work)
+   Compiling ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/capi)
+   Compiling ricemath-cosmo-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/wasm)
+    Finished `release` profile [optimized] target(s) in 19.44s
+types check: 3 exports, 13 declarations, 50 members match
+wasm independent replay: 3220 numeric and named wrapper checks
+wasm replay: 17452 fixture rows with equal bits (f64 8731, f32 8721), 50 wrapper checks
+TAP version 13
+# Subtest: Quick start programs run on the built package and print the output of their comments
+ok 1 - Quick start programs run on the built package and print the output of their comments
+  ---
+  duration_ms: 284.924305
+  type: 'test'
+  ...
+# Subtest: the uncertainty section comes after the plain sections and its programs print their comments
+ok 2 - the uncertainty section comes after the plain sections and its programs print their comments
+  ---
+  duration_ms: 279.155098
+  type: 'test'
+  ...
+# Subtest: function examples print the text that the page shows
+ok 3 - function examples print the text that the page shows
+  ---
+  duration_ms: 697.775727
+  type: 'test'
+  ...
+# Subtest: each function of the type declarations has a section with all labels
+ok 4 - each function of the type declarations has a section with all labels
+  ---
+  duration_ms: 3.980783
+  type: 'test'
+  ...
+# Subtest: sections are in the order of the row
+ok 5 - sections are in the order of the row
+  ---
+  duration_ms: 1.029339
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or is a link inside the page, and no line names ricemath-cosmo-rust
+ok 6 - every link starts with https:// or is a link inside the page, and no line names ricemath-cosmo-rust
+  ---
+  duration_ms: 1.804471
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1379.129726
+wasm spectrum functions: 186 reference rows, 7 invalid inputs
+near_limit: ok0
+uncertain.mjs: ok, 75 reference rows
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
