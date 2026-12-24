@@ -39,6 +39,8 @@ export const STATUS = Object.freeze({
 
 /** Names of the model values that can be measured, in the order of the module's coordinates. */
 const MODEL_KEYS = ["h0", "om0", "ode0", "tCmb0", "nEff", "w0", "wa"];
+/** Model fields that can hold a record: the same, with the constant w. */
+const RECORD_KEYS = [...MODEL_KEYS, "w"];
 /** Names of the same coordinates in the module, for warnings. */
 const isRecord = (/** @type {unknown} */ x) => typeof x === "object" && x !== null;
 
@@ -121,7 +123,7 @@ const MEMBERS = [
 function allNumbers(params, args, count) {
   if (args.length !== count) return false;
   for (let i = 0; i < count; i += 1) if (typeof args[i] !== "number") return false;
-  for (const key of MODEL_KEYS) if (isRecord(/** @type {any} */ (params)?.[key])) return false;
+  for (const key of RECORD_KEYS) if (isRecord(/** @type {any} */ (params)?.[key])) return false;
   return true;
 }
 
@@ -292,7 +294,7 @@ export async function load(source) {
         const args = plain ? given : given.slice(1);
         // The plain numeric path comes first; records are looked for only when it fails.
         if (member !== "model" && !allNumbers(params, args, count)
-          && (args.some(isRecord) || (!plain && MODEL_KEYS.some((k) => isRecord(/** @type {any} */ (params)?.[k]))))) {
+          && (args.some(isRecord) || (!plain && RECORD_KEYS.some((k) => isRecord(/** @type {any} */ (params)?.[k]))))) {
           return callMeasured(member, name, plain, count, params, args);
         }
         if (args.length !== count) throw badCall(member, "wrong argument count");
