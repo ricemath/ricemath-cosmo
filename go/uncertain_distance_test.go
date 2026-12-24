@@ -191,7 +191,8 @@ func TestDistanceGroupLinkedInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := linked.Gradient
-	want := math.Sqrt(math.Pow(g[0]*s[0], 2) + math.Pow(g[1]*s[1], 2) + math.Pow(g[7]*s[7], 2) + 2*(-0.6)*g[0]*s[0]*g[1]*s[1])
+	a0, a1, a7 := g[0]*s[0], g[1]*s[1], g[7]*s[7]
+	want := math.Sqrt(a0*a0 + a1*a1 + a7*a7 + 2*(-0.6)*a0*a1)
 	if math.Abs(linked.Output.StdDev-want) > 1e-9*want {
 		t.Errorf("linked deviation %g, want %g", linked.Output.StdDev, want)
 	}
