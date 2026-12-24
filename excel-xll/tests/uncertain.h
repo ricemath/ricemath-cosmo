@@ -51,8 +51,8 @@ static int u_reference_row(HMODULE dll, char *line)
         UFnB2 u = NULL; PlainB2 p = NULL;
         memcpy((void *)&u, (const void *)&u_address, sizeof u);
         memcpy((void *)&p, (const void *)&p_address, sizeof p);
-        got = u(v[0], v[1], s[0], s[1]);
         plain = p(v[0], v[1])->val.num;
+        got = u(v[0], v[1], s[0], s[1]);
     } else {
         const int code = strcmp(fields[1], "lambda") == 0 ? 0 : strcmp(fields[1], "constant") == 0 ? 1 : 2;
         const double curved = strcmp(fields[0], "1") == 0 ? 0 : 1;
@@ -69,8 +69,8 @@ static int u_reference_row(HMODULE dll, char *line)
         UFnCZ u = NULL; PlainCZ p = NULL;
         memcpy((void *)&u, (const void *)&u_address, sizeof u);
         memcpy((void *)&p, (const void *)&p_address, sizeof p);
-        got = u(&range, v[7], &sd_range, s[7]);
         plain = p(&range, v[7])->val.num;
+        got = u(&range, v[7], &sd_range, s[7]);
         if (!u_is_row(got)) { fprintf(stderr, "U %s: not a row (type %u err %d)\n", fn, (unsigned)got->xltype, (int)got->val.err); return 1; }
     }
     if (!u_is_row(got) || !u_bits_equal(got->val.array.lparray[0].val.num, plain) ||
@@ -109,10 +109,14 @@ static int check_uncertain(HMODULE dll)
     XLOPER12 nil_range = {.val.array = {nil, 3, 3}, .xltype = xltypeMulti};
     const XLOPER12 *got = u(&range, 1, &nil_range, 0);
     bad |= !u_is_row(got) || got->val.array.lparray[1].val.num != 0 || got->val.array.lparray[2].val.str[0] != 0;
+    fprintf(stderr, "edge1 bad=%d\n", bad);
     got = u(&range, 0.05, &nil_range, 0.1);
+    fprintf(stderr, "edge2 type %u len %d\n", (unsigned)got->xltype, got->xltype == xltypeMulti ? (int)got->val.array.lparray[2].val.str[0] : -1);
     bad |= !u_is_row(got) || got->val.array.lparray[2].val.str[0] < 12 || got->val.array.lparray[2].val.str[1] != L'n' ||
            got->val.array.lparray[2].val.str[got->val.array.lparray[2].val.str[0]] != L'z';
+    fprintf(stderr, "edge2 bad=%d\n", bad);
     got = u(&range, 1, &nil_range, -1);
+    fprintf(stderr, "edge3 type %u err %d\n", (unsigned)got->xltype, (int)got->val.err);
     bad |= got->xltype != xltypeErr || got->val.err != xlerrNum;
     got = u(&range, -1, &nil_range, 0.1);
     bad |= got->xltype != xltypeErr;
