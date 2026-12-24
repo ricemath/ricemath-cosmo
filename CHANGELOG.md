@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- C: `rm_cosmo_<name>_u` and `_f32_u` measured calls for every in-scope function that has a `_propagate` export (86 declarations in `ricemath_cosmo_uncertain.h`): independent inputs, plain parameter order, measured-field structs, a measured output and detail last; the plain header and plain calls are unchanged. A C99 test replays `tests/data/uncertain_reference.tsv`, the `near_limit` note, errors and four threads; `docs/c-api.md` has a new section 'Numbers with an uncertainty'. Binding inventories list these as uncertain call, next rows.
+
 - C: `rm_cosmo_hubble_time_propagate` and `rm_cosmo_hubble_distance_propagate` (and `_f32`), declared in `ricemath_cosmo_uncertain.h`; the gradient is `-scale / h0` for h0 and zero for the other inputs.
 
 - C: `_propagate` exports (and `_f32`) for 41 in-scope functions, declared in `ricemath_cosmo_uncertain.h`: correlated propagation with row-major `corr` (or NULL), `out_value`, `out_std_dev`, `out_note` and optional `out_grad`; new status codes 7 to 9; checked by a C99 replay of `tests/data/uncertain_reference.tsv`.
