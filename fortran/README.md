@@ -583,6 +583,31 @@ Each function takes `params` first, then the inputs below, then the optional `st
 
 The functions above work in `f64` and `f32` through the Fortran binding. Each result shows the error of the C library: a status code and a detail record.
 
+## Uncertain inputs
+
+This section is optional. The plain calls above do not change: same names, same arguments, same results to the last bit.
+
+The module `ricemath_cosmo_uncertain` adds a second call with the same name. Give each input as a `measured` value: the number and its standard deviation (the size of the measurement error). The call returns a `measured_out` with the result, its standard deviation and a note.
+
+```fortran
+use ricemath_cosmo
+use ricemath_cosmo_uncertain
+type(cosmo_params) :: p
+type(measured_out) :: r
+real(c_double) :: d, grad(1)
+
+p = cosmo_params(h0=70.0_c_double, om0=0.3_c_double)
+d = comoving_distance(p, 1.0_c_double)                                    ! plain call
+r = comoving_distance(p, measured(1.0_c_double, 0.01_c_double), grad=grad) ! measured call
+print *, d, r%value, r%std_dev, grad(1)
+```
+
+`r%value` is the same number as `d`. `r%std_dev` is the standard deviation of the result. A standard deviation of 0 marks an exact input. The model parameters are exact. Add `corr=` (a square matrix, one row for each measured input) when the inputs are correlated; the default is independent inputs. `grad=` receives the partial derivative of the result for each measured input. A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
+
+A note tells you about a result that is valid but needs care. `r%note_kind` is 0 (no note), 1 (near a limit: an input is in range but two standard deviations away from it leave the range) or 2 (not available). `cosmo_note_text(r%note)` gives the text, which names the input. Look at the note after each call: status 0 alone does not say that the result has no note.
+
+The measured call exists for the double precision functions, except `hubble_time` and `hubble_distance` (they have no input that you measure). The page of each function above gives the order of the inputs.
+
 ## Release notes
 
 ### 0.1.1
