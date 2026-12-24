@@ -74,7 +74,6 @@ for my $row (@table) {
         my $suffix = $single ? '_f32' : q{};
         my $public = $name . $suffix;
         my $call;
-        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
         my $first = $plain ? 0 : 1;
         my $info  = {
             name   => $public,
@@ -83,6 +82,7 @@ for my $row (@table) {
             single => $single,
             plain  => $plain
         };
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
         *{$public} = sub {
 
             # A reference argument or a reference model field starts the measured path.

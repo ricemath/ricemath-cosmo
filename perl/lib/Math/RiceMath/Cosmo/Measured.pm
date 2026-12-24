@@ -32,9 +32,9 @@ sub _pair {
         || exists $x->{warnings};
     my ( $value, $s ) = @{$x}{qw(value std_dev)};
     _invalid( $name, 'value must be a number' )
-        unless defined $value && looks_like_number($value);
+        if !( defined $value && looks_like_number($value) );
     $error->raise( 7, 'std_dev', "std_dev of $name is negative, infinite or NaN" )
-        unless defined $s && looks_like_number($s) && $s == $s && $s >= 0 && $s < 9**9**9;
+        if !( defined $s && looks_like_number($s) && $s == $s && $s >= 0 && $s < 9**9**9 );
     return ( $value, $s );
 }
 
@@ -48,7 +48,10 @@ sub _matrix {
         || exists $options->{value}
         || @{$m} != $n
         || grep {
-        ref $_ ne 'ARRAY' || @{$_} != $n || grep { !looks_like_number($_) } @{$_}
+               ref $_ ne 'ARRAY'
+            || @{$_} != $n
+            || grep { !looks_like_number($_) }
+            @{$_}
         } @{$m};
     return [ map { @{$_} } @{$m} ];
 }

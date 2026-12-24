@@ -25,7 +25,8 @@ sub close_to {
 }
 
 open my $fh, '<', $path or croak "$path: $!";
-my @rows = map { [ split /\t/x ] } grep { length && !/^\#/x } map { chomp; $_ } <$fh>;
+chomp( my @lines = <$fh> );
+my @rows = map { [ split /\t/x ] } grep { length && !/^\#/x } @lines;
 close $fh or croak "$path: $!";
 
 # Scenario: Perl reference agreement (model functions, every measured input at once).
@@ -118,14 +119,13 @@ ok( $corner->{std_dev} > 0 && $corner->{std_dev} == $corner->{std_dev}, 'corner:
 my $m    = { h0    => { value => 70, std_dev => 2 }, om0 => { value => 0.3, std_dev => 0.01 } };
 my $z    = { value => 1, std_dev => 0.01 };
 my @s    = ( 2, 0.01, 0, 0, 0, 0, 0, 0.01 );
-my @corr = map {
-    my $i = $_;
-    [ map { $i == $_ ? 1 : 0 } 0 .. 7 ]
-} 0 .. 7;
+my @corr = map { [ (0) x 8 ] } 0 .. 7;
+$corr[$_][$_] = 1 for 0 .. 7;
 $corr[0][1] = $corr[1][0] = -0.8;
 my $free   = luminosity_distance( $m, $z );
 my $linked = luminosity_distance( $m, $z, { correlation => \@corr } );
 my $var    = 0;
+
 for my $i ( 0 .. 7 ) {
     for my $j ( 0 .. 7 ) {
         $var += $linked->{gradient}[$i] * $s[$i] * $corr[$i][$j] * $linked->{gradient}[$j] * $s[$j];
