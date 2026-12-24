@@ -414,7 +414,6 @@ func TestSpectrumInputLimitsAndWarnings(t *testing.T) {
 	if u, err = DragRedshiftEH98U(Measured[float64]{Value: 0.0224, StdDev: 1e-4}, Measured[float64]{Value: 0.143, StdDev: 1e-3}); err != nil || u.Warning != nil {
 		t.Errorf("interior point: %v %v", u, err)
 	}
-
 }
 
 // The sound and particle horizon limits: ob0 against om0, photons, and z.
