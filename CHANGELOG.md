@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- Go: `U` and `Propagate` forms of `LookbackTime`, `Age`, `ComovingVolume`, `ComovingVolumeBetween`, `DifferentialComovingVolume` and the five `RedshiftAt...` inverses (`go/time_volume_u.go`); plain calls are unchanged.
+
 - C: `rm_cosmo_hubble_time_propagate` and `rm_cosmo_hubble_distance_propagate` (and `_f32`), declared in `ricemath_cosmo_uncertain.h`; the gradient is `-scale / h0` for h0 and zero for the other inputs.
 
 - C: `_propagate` exports (and `_f32`) for 41 in-scope functions, declared in `ricemath_cosmo_uncertain.h`: correlated propagation with row-major `corr` (or NULL), `out_value`, `out_std_dev`, `out_note` and optional `out_grad`; new status codes 7 to 9; checked by a C99 replay of `tests/data/uncertain_reference.tsv`.
