@@ -186,13 +186,10 @@ sub measured_binding {
     my $params = __PACKAGE__ . '::Params' . $suffix;
     my $detail = __PACKAGE__ . '::Detail';
     my ( $pack, $width ) = $single ? ( 'f*', 4 ) : ( 'd*', 8 );
-    my $fn = library()->function(
-        $name,
-        [   ( $plain ? () : "record($params)*" ),
-            ('opaque') x 7, "record($detail)*"
-        ],
-        'sint32'
-    );
+    my $fn
+        = library()
+        ->function( $name,
+        [ ( $plain ? () : "record($params)*" ), ('opaque') x 7, "record($detail)*" ], 'sint32' );
     return sub {
         my ( $model, $value, $std_dev, $corr ) = @_;
         my $count = scalar @{$std_dev};
@@ -205,13 +202,14 @@ sub measured_binding {
             ( $plain ? () : $params->new( %{$model} ) ),
             ( map { ( scalar_to_buffer($_) )[0] } $v, $s ),
             ( defined $c ? ( scalar_to_buffer($c) )[0] : undef ),
-            ( map { ( scalar_to_buffer($_) )[0] } $out_v, $out_s, $out_n, $out_g ), $d
+            ( map { ( scalar_to_buffer($_) )[0] } $out_v, $out_s, $out_n, $out_g ),
+            $d
         );
         Math::RiceMath::Cosmo::Error->from_detail($d)->throw if $code;
         return (
             unpack( $single ? 'f' : 'd', $out_v ),
             unpack( $single ? 'f' : 'd', $out_s ),
-            unpack( 'l',                 $out_n ),
+            unpack( 'l', $out_n ),
             [ unpack( $pack, $out_g ) ]
         );
     };

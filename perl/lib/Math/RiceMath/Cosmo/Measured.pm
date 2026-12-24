@@ -20,7 +20,7 @@ sub _invalid {
 # One input as a pair (value, std_dev): a number is exact, a plain record carries a deviation.
 sub _pair {
     my ( $x, $name ) = @_;
-    return ( 0, 0 ) unless defined $x;
+    return ( 0,  0 ) unless defined $x;
     return ( $x, 0 ) unless ref $x;
     _invalid( $name,
         'an uncertain result loses its correlations; pass { value, std_dev } and a correlation matrix'
@@ -47,17 +47,19 @@ sub _matrix {
         if ref $m ne 'ARRAY'
         || exists $options->{value}
         || @{$m} != $n
-        || grep { ref $_ ne 'ARRAY' || @{$_} != $n || grep { !looks_like_number($_) } @{$_} } @{$m};
+        || grep {
+        ref $_ ne 'ARRAY' || @{$_} != $n || grep { !looks_like_number($_) } @{$_}
+        } @{$m};
     return [ map { @{$_} } @{$m} ];
 }
 
 # The measured call. $info holds name, c_name, args, plain and single of the public function.
 sub call {
-    my ( $info, @given ) = @_;
+    my ( $info,  @given ) = @_;
     my ( $model, @input ) = $info->{plain} ? ( undef, @given ) : @given;
     my @names = @{ $info->{args} };
     my $options;
-    $options = pop @input if @input == @names + 1;
+    $options = pop @input                             if @input == @names + 1;
     _invalid( $info->{name}, 'wrong argument count' ) if @input != @names;
     my ( @value, @std_dev, %nominal, @all_names );
     if ( !$info->{plain} ) {
@@ -84,7 +86,9 @@ sub call {
     push @all_names, @names;
     my $matrix = _matrix( $options, scalar @value );
     my $key    = $info->{c_name} . ( $info->{single} ? '_f32' : q{} );
-    $bound{$key} //= Math::RiceMath::Cosmo::FFI::measured_binding( $info->{c_name} . '_propagate' . ( $info->{single} ? '_f32' : q{} ),
+    $bound{$key}
+        //= Math::RiceMath::Cosmo::FFI::measured_binding(
+        $info->{c_name} . '_propagate' . ( $info->{single} ? '_f32' : q{} ),
         $info->{single}, $info->{plain} );
     my ( $v, $s, $note, $gradient ) = $bound{$key}->( \%nominal, \@value, \@std_dev, $matrix );
     my @warnings;

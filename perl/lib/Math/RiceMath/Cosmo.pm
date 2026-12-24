@@ -6,7 +6,7 @@ use warnings;
 our $VERSION = 'v0.1.2';
 
 use Exporter 'import';
-use Math::RiceMath::Cosmo::FFI ();
+use Math::RiceMath::Cosmo::FFI      ();
 use Math::RiceMath::Cosmo::Measured ();
 our @EXPORT_OK;
 my @table = (
@@ -76,7 +76,13 @@ for my $row (@table) {
         my $call;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
         my $first = $plain ? 0 : 1;
-        my $info  = { name => $public, c_name => $c_name, args => $args, single => $single, plain => $plain };
+        my $info  = {
+            name   => $public,
+            c_name => $c_name,
+            args   => $args,
+            single => $single,
+            plain  => $plain
+        };
         *{$public} = sub {
 
             # A reference argument or a reference model field starts the measured path.
