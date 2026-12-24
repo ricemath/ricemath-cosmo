@@ -59,9 +59,9 @@ pub mod constants;
 pub mod density;
 pub mod distance;
 pub mod hubble;
-pub mod parameter_sets;
 pub mod inverse;
 pub mod inverse_time;
+pub mod parameter_sets;
 pub mod power_spectrum;
 pub mod recombination;
 pub mod scale;
@@ -102,9 +102,7 @@ pub use transverse::{
     angular_diameter_distance_between, comoving_distance_between, hubble_distance,
     transverse_comoving_distance,
 };
-pub use volume::{
-    comoving_volume, differential_comoving_volume, survey_comoving_volume,
-};
+pub use volume::{comoving_volume, differential_comoving_volume, survey_comoving_volume};
 
 /// The crate version, from `Cargo.toml`.
 /// A unitless string, independent of numeric type and precision.

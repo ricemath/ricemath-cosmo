@@ -598,5 +598,5 @@ pub fn band_luminosity_erg_s(
 ) -> Result<f64, Error> {
     crate::error::check_finite("photon_index", photon_index)?;
     let l = luminosity_erg_s(c, z, flux_erg_s_cm2)?;
-    value(l * crate::float::Float::powf(1.0 + z, photon_index - 2.0))
+    value(l * Float::powf(1.0 + z, photon_index - 2.0))
 }

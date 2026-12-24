@@ -167,10 +167,13 @@ pub fn cosmology_set_keys() -> &'static [&'static str] {
 /// assert!(cosmology_set("nope").is_err());
 /// ```
 pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
-    SETS.iter().copied().find(|s| s.key == key).ok_or(Error::InvalidInput {
-        name: "key",
-        reason: "unknown cosmology set key",
-    })
+    SETS.iter()
+        .copied()
+        .find(|s| s.key == key)
+        .ok_or(Error::InvalidInput {
+            name: "key",
+            reason: "unknown cosmology set key",
+        })
 }
 
 /// A flat Lambda model from a set: `Cosmology::flat` with `h0` and `om0` of the set,
