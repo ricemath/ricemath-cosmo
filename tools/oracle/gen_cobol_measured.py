@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from gen_fortran_measured import FREE, MODEL  # noqa: E402
+from gen_fortran_measured import FREE, MODEL
 
 GEN = "tools/oracle/gen_cobol_measured.py"
 
