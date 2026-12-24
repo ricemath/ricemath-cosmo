@@ -50,6 +50,18 @@ func TestDensityGroupReplaysReference(t *testing.T) {
 			continue
 		}
 		seen++
+		replayDensityRow(t, cells, f)
+	}
+	if seen < 20 {
+		t.Fatalf("replayed %d rows", seen)
+	}
+}
+
+// replayDensityRow checks one reference row against the plain, Propagate and U forms.
+func replayDensityRow(t *testing.T, cells []string, f densityFn) {
+	t.Helper()
+	var err error
+	{
 		nums := make([]float64, 0, 25)
 		for _, s := range cells[3:] {
 			x, err := strconv.ParseFloat(s, 64)
@@ -101,9 +113,6 @@ func TestDensityGroupReplaysReference(t *testing.T) {
 		if err != nil || exact.Output.StdDev != 0 {
 			t.Errorf("%s: all-exact call: %v %v", cells[2], exact.Output, err)
 		}
-	}
-	if seen < 20 {
-		t.Fatalf("replayed %d rows", seen)
 	}
 }
 

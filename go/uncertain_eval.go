@@ -137,28 +137,28 @@ func volumeFunction(w dual) dual {
 // evalDensity evaluates the kinds that need no integral; ok is false for any other kind.
 func evalDensity(kind fnKind, m *expansion, a, p dual) (y dual, ok bool) {
 	one := dc(1)
-	switch {
-	case kind == fnMatter:
+	switch kind {
+	case fnMatter:
 		y = m.m.mul(a).div(p)
-	case kind == fnDarkEnergy:
+	case fnDarkEnergy:
 		y = m.de.mul(m.term(a)).div(p)
-	case kind == fnPhoton:
+	case fnPhoton:
 		y = m.photon.div(p)
-	case kind == fnNeutrino:
+	case fnNeutrino:
 		y = m.neutrino.div(p)
-	case kind == fnCurvature:
+	case fnCurvature:
 		y = m.k.mul(a.pow(2)).div(p)
-	case kind == fnCritical:
+	case fnCritical:
 		y = dc(CriticalDensityKGM3PerH2).mul(m.h.pow(2)).mul(p).div(a.pow(4))
-	case kind == fnScale:
+	case fnScale:
 		y = m.term(a).div(a.pow(4))
-	case kind == fnW:
+	case fnW:
 		y = m.w.add(m.wa.mul(one.sub(a)))
-	case kind == fnE:
+	case fnE:
 		y = p.sqrt().div(a.pow(2))
-	case kind == fnInvE:
+	case fnInvE:
 		y = a.pow(2).div(p.sqrt())
-	case kind == fnHubble:
+	case fnHubble:
 		y = m.h.mul(p.sqrt()).div(a.pow(2))
 	default:
 		return dual{}, false
@@ -210,24 +210,24 @@ func evalDistance(kind fnKind, m *expansion, a, p, z dual) (dual, error) {
 	kpc := dc(1000 * ArcminuteRad)
 	f := curvatureFunction(m.k.mul(chi.pow(2)))
 	var y dual
-	switch {
-	case kind == fnComoving:
+	switch kind {
+	case fnComoving:
 		y = dh.mul(chi)
-	case kind == fnTransverse:
+	case fnTransverse:
 		y = dh.mul(chi).mul(f)
-	case kind == fnVolume:
+	case fnVolume:
 		d := dh.mul(chi)
 		y = dc(4 * math.Pi / 3).mul(d).mul(d).mul(d).mul(volumeFunction(dc(4).mul(m.k).mul(chi.pow(2))))
-	case kind == fnDifferentialVolume:
+	case fnDifferentialVolume:
 		mm := dh.mul(chi.mul(f))
 		y = dh.mul(mm).mul(mm).mul(a).mul(a).div(p.sqrt())
-	case kind == fnLuminosity:
+	case fnLuminosity:
 		y = dh.mul(chi).mul(f).div(a)
-	case kind == fnDistanceModulus:
+	case fnDistanceModulus:
 		y = dc(5 / math.Ln10).mul(dh.mul(chi).mul(f).div(a).ln()).add(dc(25))
-	case kind == fnProperKpc:
+	case fnProperKpc:
 		y = dh.mul(chi).mul(f).mul(a).mul(kpc)
-	case kind == fnComovingKpc:
+	case fnComovingKpc:
 		y = dh.mul(chi).mul(f).mul(kpc)
 	default:
 		y = dh.mul(chi).mul(f).mul(a)
@@ -246,10 +246,10 @@ func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion
 	}
 	var y dual
 	var err error
-	switch {
-	case kind == fnGrowth || kind == fnRate:
+	switch kind {
+	case fnGrowth, fnRate:
 		y, err = evalGrowth(kind, &m, a, p)
-	case kind == fnLookback || kind == fnAge || kind == fnHorizon:
+	case fnLookback, fnAge, fnHorizon:
 		y, err = evalTime(kind, &m, a, z)
 	default:
 		y, err = evalDistance(kind, &m, a, p, z)
