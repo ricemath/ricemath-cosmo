@@ -3918,3 +3918,82 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == SIMD: aarch64 NEON kernels pass clippy and build without std (aarch64-unknown-linux-gnu)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
    Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.90s
+
+== SIMD: aarch64 batch tests under qemu-user
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.88s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/99f4466634cf73df/out/ricemath_cosmo-99f4466634cf73df)
+
+running 56 tests
+test distance::tests::curvature_factor_branches ... ok
+test distance::tests::zero_expansion_integrand_is_nan ... ok
+test error::tests::finite_checks ... ok
+test distance::tests::errors ... ok
+test error::tests::non_negative_checks ... ok
+test error::tests::errors_display ... ok
+test distance::tests::closed_forms ... ok
+test error::tests::positive_checks ... ok
+test error::tests::redshift_checks ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test hubble::tests::exact_values_and_errors ... ok
+test integrate::tests::absolute_budget_accepts_equality_and_rejects_twice_the_budget ... ok
+test integrate::tests::an_end_point_with_a_fractional_power_converges ... ok
+test integrate::tests::a_small_interval_keeps_its_relative_accuracy ... ok
+test integrate::tests::nonfinite_whole_or_halves_is_rejected_before_refinement ... ok
+test integrate::tests::adjacent_endpoints_stop_before_another_bisection ... ok
+test integrate::tests::tolerances_are_powers_of_two ... ok
+test integrate::tests::polynomials_of_degree_15_are_exact_in_one_step ... ok
+test integrate::tests::singular_endpoint_stops_at_the_exact_stack_capacity ... ok
+test integrate::tests::empty_interval_and_errors ... ok
+test inverse::tests::mutation_exact_bracket_endpoint ... ok
+test integrate::tests::absolute_acceptance_reaches_a_few_epsilon ... ok
+test inverse::tests::mutation_bracket_limit_and_work ... ok
+test inverse::tests::mutation_first_secant_and_residual ... ok
+test integrate::tests::oscillations_stop_at_the_interval_limit ... ok
+test inverse::tests::mutation_full_width_secant_uses_bisection ... ok
+test inverse::tests::mutation_exact_roots_and_work ... ok
+test inverse::tests::mutation_narrow_bracket_residual_tie ... ok
+test inverse::tests::mutation_repeated_high_side_work ... ok
+test inverse::tests::rising_solver_propagates_errors ... ok
+test inverse::tests::mutation_rounding_returns_nearest_endpoint ... ok
+test integrate::tests::comoving_distance_reaches_a_few_epsilon_for_decaying_integrands ... ok
+test inverse::tests::rising_solver_roots_and_zero_boundary ... ok
+test inverse::tests::mutation_zero_secant_uses_bisection ... ok
+test model::tests::flat_and_curved_sums ... ok
+test model::tests::radiation_validation_accepts_large_finite_components ... ok
+test model::tests::radiation_validation_rejects_overflow_of_the_sum ... ok
+test integrate::tests::smooth_integrands_reach_a_few_epsilon ... ok
+test inverse::tests::rising_solver_search_limit ... ok
+test model::tests::bad_inputs_name_the_input ... ok
+test simd::aarch64::tests::next_is_xorshift_13_7_17 ... ok
+test simd::aarch64::tests::bits_maps_nan_to_max ... ok
+test model::tests::scaled_e2_is_one_today_and_the_models_agree ... ok
+test simd::aarch64::tests::bits_preserves_order_length_and_ieee_classes ... ok
+test simd::aarch64::tests::inputs_shape ... ok
+test simd::aarch64::tests::rest_bounds ... ok
+test tests::version_is_set ... ok
+test simd::aarch64::tests::suffix_helpers_borrow_the_original_storage ... ok
+test simd::aarch64::tests::inputs_keep_special_bits_and_a_finite_bounded_tail ... ok
+test simd::aarch64::tests::next_preserves_zero_and_distinguishes_basis_states ... ok
+test volume::tests::series_matches_closed_forms_at_boundaries ... ok
+test volume::tests::origin_small_curvature_and_antipode ... ok
+test simd::aarch64::tests::single_matches_scalar ... ok
+test simd::aarch64::tests::double_matches_scalar ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.02s
+
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/4e2643a51e07666b/out/batch-4e2643a51e07666b)
+
+running 8 tests
+test kernel_name ... ok
+test length_mismatch ... ok
+test edge_lanes ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test tenfold_fixture_lanes_equal_scalar_f64 ... ok
