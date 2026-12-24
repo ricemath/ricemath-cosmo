@@ -18,7 +18,8 @@ try {
     assert(body, `missing interface ${name}`);
     return [...body[1].matchAll(/^\s+([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm)].map(x => x[1]);
   };
-  const functions = members('Functions');
+  // Each function has a plain declaration and a measured overload of the same name.
+  const functions = [...new Set(members('Functions'))];
   equal(functions, Object.keys(m.f64), 'Functions members vs f64');
   equal(functions, Object.keys(m.f32), 'Functions members vs f32');
   equal(members('Cosmo'), Object.keys(m), 'Cosmo members');

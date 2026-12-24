@@ -5,6 +5,9 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 ## Unreleased
 
 - Go: `U` and `Propagate` forms of `LookbackTime`, `Age`, `ComovingVolume`, `ComovingVolumeBetween`, `DifferentialComovingVolume` and the five `RedshiftAt...` inverses (`go/time_volume_u.go`); plain calls are unchanged.
+- JavaScript and WebAssembly: every function of `wasm/js/cosmo.js` takes `{ value, stdDev }` records next to plain numbers (same name, plain declaration first in `cosmo.d.ts`) and returns `{ value, stdDev, gradient, warnings }`; optional `{ correlation }` last argument; new module exports `rm_cosmo_wasm_call_u`, `rm_cosmo_wasm_call_u_f32` and `rm_cosmo_wasm_warning_ptr`; plain calls are unchanged. `wasm/tests/uncertain.mjs` replays `tests/data/uncertain_reference.tsv`; both JavaScript pages have a section 'Measured inputs and uncertainty'.
+
+- C: `rm_cosmo_<name>_u` and `_f32_u` measured calls for every in-scope function that has a `_propagate` export (86 declarations in `ricemath_cosmo_uncertain.h`): independent inputs, plain parameter order, measured-field structs, a measured output and detail last; the plain header and plain calls are unchanged. A C99 test replays `tests/data/uncertain_reference.tsv`, the `near_limit` note, errors and four threads; `docs/c-api.md` has a new section 'Numbers with an uncertainty'. Binding inventories list these as uncertain call, next rows.
 
 - C: `rm_cosmo_hubble_time_propagate` and `rm_cosmo_hubble_distance_propagate` (and `_f32`), declared in `ricemath_cosmo_uncertain.h`; the gradient is `-scale / h0` for h0 and zero for the other inputs.
 

@@ -159,6 +159,130 @@ int32_t rm_cosmo_hubble_time_propagate_f32(const rm_cosmo_params_f32 *params, co
 int32_t rm_cosmo_hubble_distance_propagate(const rm_cosmo_params *params, const double *value, const double *std_dev, const double *corr, double *out_value, double *out_std_dev, int32_t *out_note, double *out_grad, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_hubble_distance_propagate_f32(const rm_cosmo_params_f32 *params, const float *value, const float *std_dev, const float *corr, float *out_value, float *out_std_dev, int32_t *out_note, float *out_grad, rm_cosmo_error_detail *detail);
 
+/*
+ * Measured calls (the _u and _f32_u functions). Each is the plain function with every real input
+ * replaced by a measured number {value, std_dev}, in the same order. A function with a model takes
+ * rm_cosmo_params_u (or rm_cosmo_params_f32_u): the seven real fields are measured, and kind and
+ * dark_energy are codes as in the plain header. The result is one rm_measured_out (or
+ * rm_measured_out_f32) with the plain result bit for bit as `value`, its deviation and a note.
+ * Inputs are independent. A deviation of 0 marks an exact input. The detail pointer comes last, as
+ * in the plain header. On any status other than 0, `*out` is unchanged. Errors are those of the
+ * plain call (codes 1 to 6, the same detail), and 7 RM_COSMO_BAD_STD_DEV (field "std_dev") or 9
+ * RM_COSMO_UNAVAILABLE as for the _propagate functions. A note (see above) comes with status 0:
+ * check `out->note` after each call. Deviations have the unit of the value; for a temperature,
+ * t_cmb0 and its deviation are in K, a difference of temperatures in K.
+ */
+typedef struct rm_cosmo_params_u {
+    rm_measured h0;
+    rm_measured om0;
+    rm_measured ode0;
+    rm_measured t_cmb0;
+    rm_measured n_eff;
+    rm_measured w0;
+    rm_measured wa;
+    int32_t kind;
+    int32_t dark_energy;
+} rm_cosmo_params_u;
+
+typedef struct rm_cosmo_params_f32_u {
+    rm_measured_f32 h0;
+    rm_measured_f32 om0;
+    rm_measured_f32 ode0;
+    rm_measured_f32 t_cmb0;
+    rm_measured_f32 n_eff;
+    rm_measured_f32 w0;
+    rm_measured_f32 wa;
+    int32_t kind;
+    int32_t dark_energy;
+} rm_cosmo_params_f32_u;
+
+int32_t rm_cosmo_omega_matter_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_matter_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_dark_energy_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_dark_energy_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_photon_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_photon_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_neutrino_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_neutrino_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_curvature_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_omega_curvature_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_critical_density_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_critical_density_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_density_scale_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_density_scale_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_w_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_dark_energy_w_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_factor_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_factor_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_rate_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_growth_rate_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_distance_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_e_function_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_e_function_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_inv_e_function_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_inv_e_function_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_parameter_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_parameter_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_distance_modulus_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_distance_modulus_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcmin_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcmin_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_kpc_per_arcmin_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_kpc_per_arcmin_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_age_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_age_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transverse_comoving_distance_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transverse_comoving_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_particle_horizon_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_particle_horizon_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_differential_comoving_volume_u(const rm_cosmo_params_u *params, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_differential_comoving_volume_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_comoving_distance_u(const rm_cosmo_params_u *params, rm_measured value, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_comoving_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 value, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_luminosity_distance_u(const rm_cosmo_params_u *params, rm_measured value, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_luminosity_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 value, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_distance_modulus_u(const rm_cosmo_params_u *params, rm_measured value, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_distance_modulus_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 value, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_lookback_time_u(const rm_cosmo_params_u *params, rm_measured value, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_lookback_time_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 value, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_age_u(const rm_cosmo_params_u *params, rm_measured value, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_redshift_at_age_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 value, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_between_u(const rm_cosmo_params_u *params, rm_measured z1, rm_measured z2, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_distance_between_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z1, rm_measured_f32 z2, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_between_u(const rm_cosmo_params_u *params, rm_measured z1, rm_measured z2, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_angular_diameter_distance_between_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z1, rm_measured_f32 z2, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_between_u(const rm_cosmo_params_u *params, rm_measured z1, rm_measured z2, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_comoving_volume_between_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 z1, rm_measured_f32 z2, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sound_horizon_u(const rm_cosmo_params_u *params, rm_measured ob0, rm_measured z, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sound_horizon_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 ob0, rm_measured_f32 z, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_power_spectrum_eh98_u(const rm_cosmo_params_u *params, rm_measured k, rm_measured z, rm_measured n_s, rm_measured amplitude, rm_measured omega_b, rm_measured t_cmb, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_power_spectrum_eh98_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 k, rm_measured_f32 z, rm_measured_f32 n_s, rm_measured_f32 amplitude, rm_measured_f32 omega_b, rm_measured_f32 t_cmb, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude_u(const rm_cosmo_params_u *params, rm_measured n_s, rm_measured amplitude, rm_measured omega_b, rm_measured t_cmb, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_sigma8_from_amplitude_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 n_s, rm_measured_f32 amplitude, rm_measured_f32 omega_b, rm_measured_f32 t_cmb, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8_u(const rm_cosmo_params_u *params, rm_measured n_s, rm_measured sigma8, rm_measured omega_b, rm_measured t_cmb, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_amplitude_from_sigma8_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_f32 n_s, rm_measured_f32 sigma8, rm_measured_f32 omega_b, rm_measured_f32 t_cmb, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_u(rm_measured k, rm_measured omega_m, rm_measured omega_b, rm_measured h, rm_measured t_cmb, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_f32_u(rm_measured_f32 k, rm_measured_f32 omega_m, rm_measured_f32 omega_b, rm_measured_f32 h, rm_measured_f32 t_cmb, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle_u(rm_measured k, rm_measured omega_m, rm_measured omega_b, rm_measured h, rm_measured t_cmb, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_transfer_eh98_nowiggle_f32_u(rm_measured_f32 k, rm_measured_f32 omega_m, rm_measured_f32 omega_b, rm_measured_f32 h, rm_measured_f32 t_cmb, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96_u(rm_measured baryon_h2, rm_measured matter_h2, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_recombination_redshift_hs96_f32_u(rm_measured_f32 baryon_h2, rm_measured_f32 matter_h2, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98_u(rm_measured baryon_h2, rm_measured matter_h2, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_drag_redshift_eh98_f32_u(rm_measured_f32 baryon_h2, rm_measured_f32 matter_h2, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_u(const rm_cosmo_params_u *params, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_time_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_u(const rm_cosmo_params_u *params, rm_measured_out *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_hubble_distance_f32_u(const rm_cosmo_params_f32_u *params, rm_measured_out_f32 *out, rm_cosmo_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif

@@ -821,8 +821,279 @@ export_propagate_plain!(rm_cosmo_transfer_eh98_nowiggle_propagate | rm_cosmo_tra
 export_propagate_plain!(rm_cosmo_recombination_redshift_hs96_propagate | rm_cosmo_recombination_redshift_hs96_propagate_f32 => recombination::recombination_redshift_hs96_propagate, 2, ["baryon_h2", "matter_h2"]);
 export_propagate_plain!(rm_cosmo_drag_redshift_eh98_propagate | rm_cosmo_drag_redshift_eh98_propagate_f32 => recombination::drag_redshift_eh98_propagate, 2, ["baryon_h2", "matter_h2"]);
 
+/// A number with its standard deviation (the C type `rm_measured` or `rm_measured_f32`).
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasured<T> {
+    /// The nominal value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+}
+
+/// A result with its standard deviation and a note.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasuredOut<T> {
+    /// The nominal value.
+    pub value: T,
+    /// The standard deviation.
+    pub std_dev: T,
+    /// The note code of the header; 0 for none.
+    pub note: i32,
+}
+
+/// The parameters of a model with a measured value for each real field.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCosmoParamsU<T> {
+    /// The Hubble constant, in km/s/Mpc.
+    pub h0: RmMeasured<T>,
+    /// The matter density parameter today.
+    pub om0: RmMeasured<T>,
+    /// The dark energy density parameter today.
+    pub ode0: RmMeasured<T>,
+    /// The temperature of the cosmic microwave background today, in K.
+    pub t_cmb0: RmMeasured<T>,
+    /// The effective number of massless neutrino species.
+    pub n_eff: RmMeasured<T>,
+    /// The constant `w` or `w0`.
+    pub w0: RmMeasured<T>,
+    /// The change `wa`.
+    pub wa: RmMeasured<T>,
+    /// [`RM_COSMO_KIND_FLAT`] or [`RM_COSMO_KIND_CURVED`].
+    pub kind: i32,
+    /// One of the `RM_COSMO_DE_*` codes.
+    pub dark_energy: i32,
+}
+
+/// The C argument names of a measured call, before `detail`, and their count.
+fn argument_list<'a>(has_params: bool, input_names: &[&'a str]) -> ([&'a str; 10], usize) {
+    let mut list: [&str; 10] = [""; 10];
+    let names = has_params
+        .then_some("params")
+        .into_iter()
+        .chain(input_names.iter().copied())
+        .chain(["out"]);
+    let mut count = 0;
+    for (slot, n) in list.iter_mut().zip(names) {
+        *slot = n;
+        count += 1;
+    }
+    (list, count)
+}
+
+/// The shared body of each exported measured function (independent inputs). It builds the
+/// arrays of the propagation call, and writes `out` only on success.
+///
+/// # Safety
+///
+/// `params` is null or valid for a read of one record; `out` is null or valid for one write.
+unsafe fn measured_call<T: Float, const N: usize>(
+    params: Option<*const RmCosmoParamsU<T>>,
+    inputs: &[RmMeasured<T>],
+    out: *mut RmMeasuredOut<T>,
+    input_names: &[&str],
+    f: impl FnOnce(
+        &Cosmology<T>,
+        [T; N],
+        [T; N],
+        Option<[[T; N]; N]>,
+    ) -> Result<Propagated<T, N>, UncertainError>,
+) -> Result<(), Fault> {
+    let (list, count) = argument_list(params.is_some(), input_names);
+    let arguments = list.get(..count).unwrap_or(&[]);
+    let checks: [(&'static str, bool); 2] = [
+        ("params", params.is_some_and(<*const _>::is_null)),
+        ("out", out.is_null()),
+    ];
+    if let Some((name, _)) = checks.iter().find(|c| c.1) {
+        return Err(Fault {
+            code: error_code(RM_COSMO_NULL_POINTER, name, arguments),
+            field: name,
+            reason: "the pointer is null",
+        });
+    }
+    let mut fields: Vec<RmMeasured<T>> = Vec::with_capacity(N);
+    let mut record = RmCosmoParams {
+        h0: T::NAN,
+        om0: T::NAN,
+        ode0: T::NAN,
+        t_cmb0: T::NAN,
+        n_eff: T::NAN,
+        w0: T::NAN,
+        wa: T::NAN,
+        kind: 0,
+        dark_energy: 0,
+    };
+    if let Some(p) = params {
+        // SAFETY: `p` is not null (checked above) and valid for a read.
+        let m = unsafe { p.read() };
+        fields.extend([m.h0, m.om0, m.ode0, m.t_cmb0, m.n_eff, m.w0, m.wa]);
+        record.kind = m.kind;
+        record.dark_energy = m.dark_energy;
+    }
+    fields.extend_from_slice(inputs);
+    let mut v = [T::ZERO; N];
+    let mut s = [T::ZERO; N];
+    for ((dv, ds), m) in v.iter_mut().zip(s.iter_mut()).zip(&fields) {
+        *dv = m.value;
+        *ds = m.std_dev;
+    }
+    let template = template_of(params.map(|_| &raw const record), &v)
+        .map_err(|e| uncertain_fault(&UncertainError::Plain(e), &[], arguments))?;
+    let outcome = match catch_unwind(AssertUnwindSafe(|| f(&template, v, s, None))) {
+        Ok(Ok(p)) => p,
+        Ok(Err(e)) => return Err(uncertain_fault(&e, &[], arguments)),
+        Err(_) => {
+            return Err(Fault {
+                code: RM_COSMO_PANIC,
+                field: "",
+                reason: "the library had an internal error",
+            });
+        }
+    };
+    let note = outcome.output.warning.map_or(0, |w| {
+        let place = if MODEL_FIELDS.contains(&w.input) {
+            "params"
+        } else {
+            w.input
+        };
+        NOTE_KIND_NEAR_LIMIT
+            + arguments
+                .iter()
+                .position(|n| *n == place)
+                .and_then(|p| i32::try_from(p + 1).ok())
+                .unwrap_or(0)
+                * 256
+    });
+    // SAFETY: `out` is not null, and the caller gives a pointer valid for a write.
+    unsafe {
+        out.write(RmMeasuredOut {
+            value: outcome.output.value,
+            std_dev: outcome.output.std_dev,
+            note,
+        });
+    }
+    Ok(())
+}
+
+/// Makes the `f64` and the `_f32` measured export of one model function.
+macro_rules! export_measured {
+    ($name:ident | $name32:ident => $module:ident::$core:ident, $n:literal, [$($arg:ident),*]) => {
+        export_measured!(@one $name, f64, $module::$core, $n, [$($arg),*]);
+        export_measured!(@one $name32, f32, $module::$core, $n, [$($arg),*]);
+    };
+    (@one $name:ident, $t:ty, $module:ident::$core:ident, $n:literal, [$($arg:ident),*]) => {
+        #[doc = concat!("Measured form of `", stringify!($core), "`; independent inputs.")]
+        ///
+        /// # Safety
+        ///
+        /// Each pointer is null or valid as the header says; `detail` is null, or aligned and
+        /// valid for a write of one struct, and does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            params: *const RmCosmoParamsU<$t>,
+            $($arg: RmMeasured<$t>,)*
+            out: *mut RmMeasuredOut<$t>,
+            detail: *mut RmCosmoErrorDetail,
+        ) -> i32 {
+            // SAFETY: the caller's contract for each pointer is that of `measured_call`.
+            let result = unsafe {
+                measured_call::<$t, $n>(
+                    Some(params),
+                    &[$($arg),*],
+                    out,
+                    &[$(stringify!($arg)),*],
+                    |c, v, s, r| ricemath_cosmo::$module::$core(c, v, s, r),
+                )
+            };
+            // SAFETY: the caller supplies the detail pointer required by `finish`.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+/// Makes the `f64` and the `_f32` measured export of one function without a model.
+macro_rules! export_measured_plain {
+    ($name:ident | $name32:ident => $module:ident::$core:ident, $n:literal, [$($arg:ident),*]) => {
+        export_measured_plain!(@one $name, f64, $module::$core, $n, [$($arg),*]);
+        export_measured_plain!(@one $name32, f32, $module::$core, $n, [$($arg),*]);
+    };
+    (@one $name:ident, $t:ty, $module:ident::$core:ident, $n:literal, [$($arg:ident),*]) => {
+        #[doc = concat!("Measured form of `", stringify!($core), "`; independent inputs.")]
+        ///
+        /// # Safety
+        ///
+        /// Each pointer is null or valid as the header says; `detail` is null, or aligned and
+        /// valid for a write of one struct, and does not overlap another argument.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            $($arg: RmMeasured<$t>,)*
+            out: *mut RmMeasuredOut<$t>,
+            detail: *mut RmCosmoErrorDetail,
+        ) -> i32 {
+            // SAFETY: the caller's contract for each pointer is that of `measured_call`.
+            let result = unsafe {
+                measured_call::<$t, $n>(
+                    None,
+                    &[$($arg),*],
+                    out,
+                    &[$(stringify!($arg)),*],
+                    |_, v, s, r| ricemath_cosmo::$module::$core(v, s, r),
+                )
+            };
+            // SAFETY: the caller supplies the detail pointer required by `finish`.
+            unsafe { finish(result, detail) }
+        }
+    };
+}
+
+export_measured!(rm_cosmo_omega_matter_u | rm_cosmo_omega_matter_f32_u => density::omega_matter_propagate, 8, [z]);
+export_measured!(rm_cosmo_omega_dark_energy_u | rm_cosmo_omega_dark_energy_f32_u => density::omega_dark_energy_propagate, 8, [z]);
+export_measured!(rm_cosmo_omega_photon_u | rm_cosmo_omega_photon_f32_u => density::omega_photon_propagate, 8, [z]);
+export_measured!(rm_cosmo_omega_neutrino_u | rm_cosmo_omega_neutrino_f32_u => density::omega_neutrino_propagate, 8, [z]);
+export_measured!(rm_cosmo_omega_curvature_u | rm_cosmo_omega_curvature_f32_u => density::omega_curvature_propagate, 8, [z]);
+export_measured!(rm_cosmo_critical_density_u | rm_cosmo_critical_density_f32_u => density::critical_density_propagate, 8, [z]);
+export_measured!(rm_cosmo_dark_energy_density_scale_u | rm_cosmo_dark_energy_density_scale_f32_u => density::dark_energy_density_scale_propagate, 8, [z]);
+export_measured!(rm_cosmo_dark_energy_w_u | rm_cosmo_dark_energy_w_f32_u => density::dark_energy_w_propagate, 8, [z]);
+export_measured!(rm_cosmo_growth_factor_u | rm_cosmo_growth_factor_f32_u => density::growth_factor_propagate, 8, [z]);
+export_measured!(rm_cosmo_growth_rate_u | rm_cosmo_growth_rate_f32_u => density::growth_rate_propagate, 8, [z]);
+export_measured!(rm_cosmo_comoving_distance_u | rm_cosmo_comoving_distance_f32_u => distance::comoving_distance_propagate, 8, [z]);
+export_measured!(rm_cosmo_luminosity_distance_u | rm_cosmo_luminosity_distance_f32_u => distance::luminosity_distance_propagate, 8, [z]);
+export_measured!(rm_cosmo_angular_diameter_distance_u | rm_cosmo_angular_diameter_distance_f32_u => distance::angular_diameter_distance_propagate, 8, [z]);
+export_measured!(rm_cosmo_e_function_u | rm_cosmo_e_function_f32_u => hubble::e_function_propagate, 8, [z]);
+export_measured!(rm_cosmo_inv_e_function_u | rm_cosmo_inv_e_function_f32_u => hubble::inv_e_function_propagate, 8, [z]);
+export_measured!(rm_cosmo_hubble_parameter_u | rm_cosmo_hubble_parameter_f32_u => hubble::hubble_parameter_propagate, 8, [z]);
+export_measured!(rm_cosmo_distance_modulus_u | rm_cosmo_distance_modulus_f32_u => scale::distance_modulus_propagate, 8, [z]);
+export_measured!(rm_cosmo_proper_kpc_per_arcmin_u | rm_cosmo_proper_kpc_per_arcmin_f32_u => scale::proper_kpc_per_arcmin_propagate, 8, [z]);
+export_measured!(rm_cosmo_comoving_kpc_per_arcmin_u | rm_cosmo_comoving_kpc_per_arcmin_f32_u => scale::comoving_kpc_per_arcmin_propagate, 8, [z]);
+export_measured!(rm_cosmo_lookback_time_u | rm_cosmo_lookback_time_f32_u => time::lookback_time_propagate, 8, [z]);
+export_measured!(rm_cosmo_age_u | rm_cosmo_age_f32_u => time::age_propagate, 8, [z]);
+export_measured!(rm_cosmo_transverse_comoving_distance_u | rm_cosmo_transverse_comoving_distance_f32_u => transverse::transverse_comoving_distance_propagate, 8, [z]);
+export_measured!(rm_cosmo_particle_horizon_u | rm_cosmo_particle_horizon_f32_u => transverse::particle_horizon_propagate, 8, [z]);
+export_measured!(rm_cosmo_comoving_volume_u | rm_cosmo_comoving_volume_f32_u => volume::comoving_volume_propagate, 8, [z]);
+export_measured!(rm_cosmo_differential_comoving_volume_u | rm_cosmo_differential_comoving_volume_f32_u => volume::differential_comoving_volume_propagate, 8, [z]);
+export_measured!(rm_cosmo_redshift_at_comoving_distance_u | rm_cosmo_redshift_at_comoving_distance_f32_u => inverse::redshift_at_comoving_distance_propagate, 8, [value]);
+export_measured!(rm_cosmo_redshift_at_luminosity_distance_u | rm_cosmo_redshift_at_luminosity_distance_f32_u => inverse::redshift_at_luminosity_distance_propagate, 8, [value]);
+export_measured!(rm_cosmo_redshift_at_distance_modulus_u | rm_cosmo_redshift_at_distance_modulus_f32_u => inverse::redshift_at_distance_modulus_propagate, 8, [value]);
+export_measured!(rm_cosmo_redshift_at_lookback_time_u | rm_cosmo_redshift_at_lookback_time_f32_u => inverse_time::redshift_at_lookback_time_propagate, 8, [value]);
+export_measured!(rm_cosmo_redshift_at_age_u | rm_cosmo_redshift_at_age_f32_u => inverse_time::redshift_at_age_propagate, 8, [value]);
+export_measured!(rm_cosmo_comoving_distance_between_u | rm_cosmo_comoving_distance_between_f32_u => transverse::comoving_distance_between_propagate, 9, [z1, z2]);
+export_measured!(rm_cosmo_angular_diameter_distance_between_u | rm_cosmo_angular_diameter_distance_between_f32_u => transverse::angular_diameter_distance_between_propagate, 9, [z1, z2]);
+export_measured!(rm_cosmo_comoving_volume_between_u | rm_cosmo_comoving_volume_between_f32_u => volume::comoving_volume_between_propagate, 9, [z1, z2]);
+export_measured!(rm_cosmo_sound_horizon_u | rm_cosmo_sound_horizon_f32_u => transverse::sound_horizon_propagate, 9, [ob0, z]);
+export_measured!(rm_cosmo_power_spectrum_eh98_u | rm_cosmo_power_spectrum_eh98_f32_u => power_spectrum::power_spectrum_eh98_propagate, 13, [k, z, n_s, amplitude, omega_b, t_cmb]);
+export_measured!(rm_cosmo_sigma8_from_amplitude_u | rm_cosmo_sigma8_from_amplitude_f32_u => power_spectrum::sigma8_from_amplitude_propagate, 11, [n_s, amplitude, omega_b, t_cmb]);
+export_measured!(rm_cosmo_amplitude_from_sigma8_u | rm_cosmo_amplitude_from_sigma8_f32_u => power_spectrum::amplitude_from_sigma8_propagate, 11, [n_s, sigma8, omega_b, t_cmb]);
+export_measured_plain!(rm_cosmo_transfer_eh98_u | rm_cosmo_transfer_eh98_f32_u => transfer_eh98::transfer_eh98_propagate, 5, [k, omega_m, omega_b, h, t_cmb]);
+export_measured_plain!(rm_cosmo_transfer_eh98_nowiggle_u | rm_cosmo_transfer_eh98_nowiggle_f32_u => transfer_eh98::transfer_eh98_nowiggle_propagate, 5, [k, omega_m, omega_b, h, t_cmb]);
+export_measured_plain!(rm_cosmo_recombination_redshift_hs96_u | rm_cosmo_recombination_redshift_hs96_f32_u => recombination::recombination_redshift_hs96_propagate, 2, [baryon_h2, matter_h2]);
+export_measured_plain!(rm_cosmo_drag_redshift_eh98_u | rm_cosmo_drag_redshift_eh98_f32_u => recombination::drag_redshift_eh98_propagate, 2, [baryon_h2, matter_h2]);
+
 // The Hubble scale exports (`hubble_time`, `hubble_distance`) live in their own file.
 include!("hubble_scale.rs.inc");
+include!("hubble_scale_u.rs.inc");
 
 /// The kind carried by a return code.
 #[must_use]

@@ -34,7 +34,16 @@
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
   NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
+  BAD_STD_DEV: 101, BAD_CORRELATION: 102, UNAVAILABLE: 103,
 });
+
+/** Names of the model values that can be measured, in the order of the module's coordinates. */
+const MODEL_KEYS = ["h0", "om0", "ode0", "tCmb0", "nEff", "w0", "wa"];
+/** Model fields that can hold a record: the same, with the constant w. */
+const RECORD_KEYS = [...MODEL_KEYS, "w"];
+/** Names of the same coordinates in the module, for warnings. */
+const isRecord = (/** @type {unknown} */ x) => typeof x === "object" && x !== null;
+
 
 /** A module error, or an invalid wrapper call. */
 export class CosmoError extends Error {
@@ -107,6 +116,17 @@ const MEMBERS = [
   ["amplitudeFromSigma8", "amplitude_from_sigma8", 4],
 ];
 
+/**
+ * True when every argument is a number and the count is right, so the plain path applies.
+ * @param {Params} params @param {any[]} args @param {number} count
+ */
+function allNumbers(params, args, count) {
+  if (args.length !== count) return false;
+  for (let i = 0; i < count; i += 1) if (typeof args[i] !== "number") return false;
+  for (const key of RECORD_KEYS) if (isRecord(/** @type {any} */ (params)?.[key])) return false;
+  return true;
+}
+
 /** File name of the module that the npm package holds next to this file. */
 const PACKAGED_WASM = "cosmo.wasm";
 
@@ -157,8 +177,31 @@ export async function load(source) {
   const badCallCode = text(exports.rm_cosmo_wasm_status_name(STATUS.BAD_CALL));
   /** @param {string} input @param {string} reason */
   const badCall = (input, reason) => new CosmoError(STATUS.BAD_CALL, badCallCode, input, reason);
-  /** @param {(number: number) => number} run */
-  const functions = (run) => {
+  /**
+   * One measured input: a number, or a plain { value, stdDev } record.
+   * @param {unknown} x @param {string} input
+   * @returns {[number, number]}
+   */
+  const measured = (x, input) => {
+    if (typeof x === "number") return [x, 0];
+    if (x === undefined) return [0, 0];
+    if (!isRecord(x)) throw badCall(input, "must be a number or { value, stdDev }");
+    const record = /** @type {Record<string, unknown>} */ (x);
+    const proto = Object.getPrototypeOf(x);
+    if ((proto !== Object.prototype && proto !== null)
+      || "gradient" in record || "correlations" in record || "warnings" in record) {
+      throw badCall(input, "an uncertain result loses its correlations; pass { value, stdDev } and a correlation matrix");
+    }
+    const { value, stdDev } = record;
+    if (typeof value !== "number") throw badCall(input, "value must be a number");
+    if (typeof stdDev !== "number" || !(stdDev >= 0) || stdDev === Infinity) {
+      throw new CosmoError(STATUS.BAD_STD_DEV, text(exports.rm_cosmo_wasm_status_name(STATUS.BAD_STD_DEV)),
+        "std_dev", `std_dev of ${input} is negative, infinite or NaN`);
+    }
+    return [value, stdDev];
+  };
+  /** @param {(number: number) => number} run @param {(number: number) => number} runU */
+  const functions = (run, runU) => {
     /** @param {string} name @param {Params} params @param {number[]} args */
     const call = (name, params, args) => {
       const number = functionNames.indexOf(name);
@@ -172,9 +215,13 @@ export async function load(source) {
         dark === 1 ? (params.w ?? 0) : dark === 2 ? (params.w0 ?? 0) : 0,
         dark === 2 ? (params.wa ?? 0) : 0, ...args,
       ];
+      return send(number, values, run);
+    };
+    /** @param {number} number @param {number[]} values @param {(number: number) => number} runner */
+    const send = (number, values, runner) => {
       const address = exports.rm_cosmo_wasm_args(values.length);
       new Float64Array(exports.memory.buffer, address, values.length).set(values);
-      const status = run(number);
+      const status = runner(number);
       if (status !== STATUS.OK) {
         const pointer = exports.rm_cosmo_wasm_error_ptr();
         const recordedStatus = new DataView(exports.memory.buffer).getInt32(pointer, true);
@@ -187,6 +234,57 @@ export async function load(source) {
       const pointer = exports.rm_cosmo_wasm_result_ptr();
       return new Float64Array(exports.memory.buffer, pointer, length).slice();
     };
+    /**
+     * The measured form of a member: nominal values, deviations and optional correlations.
+     * @param {string} member @param {string} name @param {boolean|undefined} plain
+     * @param {number} count @param {Params} params @param {any[]} args
+     */
+    const callMeasured = (member, name, plain, count, params, args) => {
+      const number = functionNames.indexOf(name);
+      let correlation;
+      if (args.length === count + 1) {
+        const options = args[args.length - 1];
+        if (!isRecord(options) || "value" in options || !("correlation" in options)) {
+          throw badCall(member, "wrong argument count");
+        }
+        correlation = options.correlation;
+        args = args.slice(0, count);
+      }
+      if (args.length !== count) throw badCall(member, "wrong argument count");
+      const { flat = true, darkEnergy = "lambda" } = params;
+      const dark = ["lambda", "w", "w0wa"].indexOf(darkEnergy);
+      if (dark < 0) throw badCall("darkEnergy", "must be lambda, w or w0wa");
+      /** @type {Record<string, unknown>} */
+      const p = /** @type {any} */ (params);
+      const fields = plain ? [] : [
+        measured(p.h0, "h0"), measured(p.om0, "om0"), measured(flat ? 0 : p.ode0, "ode0"),
+        measured(p.tCmb0, "tCmb0"), measured(p.nEff, "nEff"),
+        dark === 1 ? measured(p.w, "w") : dark === 2 ? measured(p.w0, "w0") : [0, 0],
+        dark === 2 ? measured(p.wa, "wa") : [0, 0],
+      ];
+      const inputs = args.map((x, i) => measured(x, `argument ${i + 1}`));
+      const all = [...fields, ...inputs];
+      const n = all.length;
+      /** @type {number[]} */
+      let matrix = [];
+      if (correlation !== undefined) {
+        if (!Array.isArray(correlation) || correlation.length !== n
+          || correlation.some((row) => !Array.isArray(row) || row.length !== n
+            || row.some((x) => typeof x !== "number"))) {
+          throw badCall("correlation", `must be a ${n} by ${n} array of numbers`);
+        }
+        matrix = correlation.flat();
+      }
+      const model = plain ? [0, 0, 0, 0, 0, 0, 0, 0, 0] : [
+        flat ? 0 : 1, dark, ...fields.map((f) => f[0]),
+      ];
+      const values = [...model, ...inputs.map((f) => f[0]), ...all.map((f) => f[1]), ...matrix];
+      const result = send(number, values, runU);
+      const input = text(exports.rm_cosmo_wasm_warning_ptr(), 28);
+      const warnings = input ? [{ kind: "near_limit", input }] : [];
+      for (const w of warnings) globalThis.console?.warn(`${w.kind}: ${w.input}`);
+      return { value: result[0], stdDev: result[1], gradient: Array.from(result.subarray(2)), warnings };
+    };
     /** @type {Functions} */
     const api = { call };
     for (const [member, name, count, plain] of MEMBERS) {
@@ -194,6 +292,11 @@ export async function load(source) {
       api[member] = (...given) => {
         const params = plain ? {} : /** @type {Params} */ (given[0]);
         const args = plain ? given : given.slice(1);
+        // The plain numeric path comes first; records are looked for only when it fails.
+        if (member !== "model" && !allNumbers(params, args, count)
+          && (args.some(isRecord) || (!plain && RECORD_KEYS.some((k) => isRecord(/** @type {any} */ (params)?.[k]))))) {
+          return callMeasured(member, name, plain, count, params, args);
+        }
         if (args.length !== count) throw badCall(member, "wrong argument count");
         const result = call(name, params, args);
         if (member !== "model") return result[0];
@@ -204,5 +307,6 @@ export async function load(source) {
     return api;
   };
   return { version, exports, functionNames,
-    f64: functions(exports.rm_cosmo_wasm_call), f32: functions(exports.rm_cosmo_wasm_call_f32) };
+    f64: functions(exports.rm_cosmo_wasm_call, exports.rm_cosmo_wasm_call_u),
+    f32: functions(exports.rm_cosmo_wasm_call_f32, exports.rm_cosmo_wasm_call_u_f32) };
 }
