@@ -446,10 +446,10 @@ func TestSpectrumSeamsAndUnavailable(t *testing.T) {
 	if err != nil || u.Value != 0 || !isFinite(u.StdDev) {
 		t.Errorf("k = 0 with n_s = 2: %v %v", u, err)
 	}
-	// k = 0 with n_s = 1: the slope in k is finite and the plain value is 0.
-	u, err = PowerSpectrumEH98U(ex, Measured[float64]{Value: 0, StdDev: 1e-3}, exact(0.5), exact(1), exact(1), exact(0.05), exact(2.725))
-	if err != nil || u.Value != 0 || !(u.StdDev > 0) {
-		t.Errorf("k = 0, n_s = 1: %v %v", u, err)
+	// k = 0 with n_s = 1: the plain value is 0, and the transfer slope in k is not finite.
+	_, err = PowerSpectrumEH98U(ex, Measured[float64]{Value: 0, StdDev: 1e-3}, exact(0.5), exact(1), exact(1), exact(0.05), exact(2.725))
+	if !errors.Is(err, ErrUnavailable) {
+		t.Errorf("k = 0, n_s = 1: %v", err)
 	}
 	// k = 0 with 0 < n_s < 1: the slope in k is infinite.
 	_, err = PowerSpectrumEH98U(ex, Measured[float64]{Value: 0, StdDev: 1e-3}, exact(0.5), exact(0.96), exact(1), exact(0.05), exact(2.725))
