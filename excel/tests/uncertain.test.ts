@@ -54,7 +54,10 @@ await test("Given the reference table, when the _U functions run, then value bit
     }
     assert.equal(got.length, 3, fn);
     assert.ok(Object.is(got[0], want), `${fn} value bits`);
-    assert.ok(close(Number(got[1]), out), `${fn} ${kind} std_dev ${String(got[1])} vs ${String(out)}`);
+    assert.ok(
+      close(Number(got[1]), out),
+      `${fn} ${kind} std_dev ${String(got[1])} vs ${String(out)}`,
+    );
     assert.equal(typeof got[2], "string", fn);
     checked += 1;
   }
