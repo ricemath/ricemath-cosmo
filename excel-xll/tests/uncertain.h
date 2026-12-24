@@ -29,17 +29,24 @@ static int u_model_code(const char *kind)
     if (strcmp(kind, "lambda") == 0) { return 0; }
     return strcmp(kind, "constant") == 0 ? 1 : 2;
 }
-static const XLOPER12 *u_call_pair(FARPROC u_address, FARPROC p_address, const double *v, const double *s, double *plain)
+static int u_take(const XLOPER12 *r, double *got)
+{
+    if (!u_is_row(r)) { return 0; }
+    got[0] = r->val.array.lparray[0].val.num;
+    got[1] = r->val.array.lparray[1].val.num;
+    return 1;
+}
+static int u_call_pair(FARPROC u_address, FARPROC p_address, const double *v, const double *s, double *plain, double *got)
 {
     UFnB2 u = NULL;
     PlainB2 p = NULL;
     memcpy((void *)&u, (const void *)&u_address, sizeof u);
     memcpy((void *)&p, (const void *)&p_address, sizeof p);
     *plain = p(v[0], v[1])->val.num;
-    return u(v[0], v[1], s[0], s[1]);
+    return u_take(u(v[0], v[1], s[0], s[1]), got);
 }
-static const XLOPER12 *u_call_model(FARPROC u_address, FARPROC p_address, char *const *fields, const double *v, const double *s,
-                                    double *plain)
+static int u_call_model(FARPROC u_address, FARPROC p_address, char *const *fields, const double *v, const double *s,
+                        double *plain, double *got)
 {
     const double curved = strcmp(fields[0], "1") == 0 ? 0 : 1;
     const double model[9] = {v[0], v[1], v[2], v[3], v[4], (double)u_model_code(fields[1]), v[5], v[6], curved};
@@ -57,7 +64,7 @@ static const XLOPER12 *u_call_model(FARPROC u_address, FARPROC p_address, char *
     memcpy((void *)&u, (const void *)&u_address, sizeof u);
     memcpy((void *)&p, (const void *)&p_address, sizeof p);
     *plain = p(&range, v[7])->val.num;
-    return u(&range, v[7], &sd_range, s[7]);
+    return u_take(u(&range, v[7], &sd_range, s[7]), got);
 }
 static int u_reference_row(HMODULE dll, char *line)
 {
@@ -81,10 +88,11 @@ static int u_reference_row(HMODULE dll, char *line)
     FARPROC p_address = GetProcAddress(dll, name);
     if (u_address == NULL || p_address == NULL) { return 1; }
     double plain = 0;
-    const XLOPER12 *got = pair ? u_call_pair(u_address, p_address, v, s, &plain) : u_call_model(u_address, p_address, fields, v, s, &plain);
-    if (!u_is_row(got)) { fprintf(stderr, "U %s: not a row\n", fn); return 1; }
-    if (!u_bits_equal(got->val.array.lparray[0].val.num, plain) || !u_close(got->val.array.lparray[1].val.num, expected)) {
-        fprintf(stderr, "U difference: %s %s %.17g (plain %.17g) sd %.17g want %.17g\n", fn, fields[1], got->val.array.lparray[0].val.num, plain, got->val.array.lparray[1].val.num, expected);
+    double got[2] = {0, 0};
+    const int row = pair ? u_call_pair(u_address, p_address, v, s, &plain, got) : u_call_model(u_address, p_address, fields, v, s, &plain, got);
+    if (!row) { fprintf(stderr, "U %s: not a row\n", fn); return 1; }
+    if (!u_bits_equal(got[0], plain) || !u_close(got[1], expected)) {
+        fprintf(stderr, "U difference: %s %s %.17g (plain %.17g) sd %.17g want %.17g\n", fn, fields[1], got[0], plain, got[1], expected);
         return 1;
     }
     return 0;
