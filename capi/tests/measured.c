@@ -179,9 +179,13 @@ static int ref_row(char *line, int *seen)
     um.w0.std_dev = x[13];
     um.wa.std_dev = x[14];
     pm.kind = um.kind = flat ? RM_COSMO_KIND_FLAT : RM_COSMO_KIND_CURVED;
-    pm.dark_energy = um.dark_energy = strcmp(de, "lambda") == 0 ? RM_COSMO_DE_LAMBDA
-                                      : strcmp(de, "constant") == 0 ? RM_COSMO_DE_CONSTANT_W
-                                                                    : RM_COSMO_DE_W0WA;
+    if (strcmp(de, "lambda") == 0) {
+        pm.dark_energy = um.dark_energy = RM_COSMO_DE_LAMBDA;
+    } else if (strcmp(de, "constant") == 0) {
+        pm.dark_energy = um.dark_energy = RM_COSMO_DE_CONSTANT_W;
+    } else {
+        pm.dark_energy = um.dark_energy = RM_COSMO_DE_W0WA;
+    }
     z.value = x[7];
     z.std_dev = x[15];
     for (k = 0; k < sizeof REFS / sizeof REFS[0]; k++) {
