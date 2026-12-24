@@ -97,13 +97,13 @@ def c_iface(n: str, model: bool) -> str:
     p = "        type(cosmo_params), intent(in) :: params\n" if model else ""
     pa = "params, " if model else ""
     imp = "c_int32_t, c_double, cosmo_error_detail" + (", cosmo_params" if model else "")
-    return f"""        function c_{n}({pa}value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+    return f"""        function c_{n}({pa}v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_{n}_propagate") result(code)
             import :: {imp}
-{p}            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+{p}            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
 """

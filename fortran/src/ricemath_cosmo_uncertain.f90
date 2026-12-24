@@ -209,410 +209,410 @@ module ricemath_cosmo_uncertain
     public :: transfer_eh98_nowiggle
 
     interface
-        function c_age(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_age(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_age_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_amplitude_from_sigma8(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_amplitude_from_sigma8(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_amplitude_from_sigma8_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_angular_diameter_distance(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_angular_diameter_distance(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_angular_diameter_distance_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_angular_diameter_distance_between(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_angular_diameter_distance_between(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_angular_diameter_distance_between_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_comoving_distance(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_comoving_distance(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_comoving_distance_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_comoving_distance_between(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_comoving_distance_between(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_comoving_distance_between_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_comoving_kpc_per_arcmin(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_comoving_kpc_per_arcmin(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_comoving_kpc_per_arcmin_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_comoving_volume(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_comoving_volume(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_comoving_volume_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_comoving_volume_between(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_comoving_volume_between(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_comoving_volume_between_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_critical_density(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_critical_density(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_critical_density_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_dark_energy_density_scale(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_dark_energy_density_scale(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_dark_energy_density_scale_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_dark_energy_w(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_dark_energy_w(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_dark_energy_w_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_differential_comoving_volume(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_differential_comoving_volume(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_differential_comoving_volume_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_distance_modulus(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_distance_modulus(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_distance_modulus_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_e_function(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_e_function(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_e_function_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_growth_factor(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_growth_factor(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_growth_factor_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_growth_rate(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_growth_rate(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_growth_rate_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_hubble_parameter(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_hubble_parameter(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_hubble_parameter_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_inv_e_function(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_inv_e_function(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_inv_e_function_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_lookback_time(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_lookback_time(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_lookback_time_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_luminosity_distance(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_luminosity_distance(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_luminosity_distance_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_omega_curvature(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_omega_curvature(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_omega_curvature_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_omega_dark_energy(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_omega_dark_energy(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_omega_dark_energy_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_omega_matter(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_omega_matter(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_omega_matter_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_omega_neutrino(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_omega_neutrino(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_omega_neutrino_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_omega_photon(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_omega_photon(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_omega_photon_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_particle_horizon(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_particle_horizon(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_particle_horizon_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_power_spectrum_eh98(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_power_spectrum_eh98(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_power_spectrum_eh98_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_proper_kpc_per_arcmin(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_proper_kpc_per_arcmin(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_proper_kpc_per_arcmin_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_redshift_at_age(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_redshift_at_age(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_redshift_at_age_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_redshift_at_comoving_distance(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_redshift_at_comoving_distance(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_redshift_at_comoving_distance_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_redshift_at_distance_modulus(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_redshift_at_distance_modulus(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_redshift_at_distance_modulus_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_redshift_at_lookback_time(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_redshift_at_lookback_time(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_redshift_at_lookback_time_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_redshift_at_luminosity_distance(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_redshift_at_luminosity_distance(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_redshift_at_luminosity_distance_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_sigma8_from_amplitude(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_sigma8_from_amplitude(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_sigma8_from_amplitude_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_sound_horizon(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_sound_horizon(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_sound_horizon_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_transverse_comoving_distance(params, value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_transverse_comoving_distance(params, v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_transverse_comoving_distance_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail, cosmo_params
         type(cosmo_params), intent(in) :: params
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_drag_redshift_eh98(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_drag_redshift_eh98(v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_drag_redshift_eh98_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_recombination_redshift_hs96(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_recombination_redshift_hs96(v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_recombination_redshift_hs96_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_transfer_eh98(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_transfer_eh98(v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_transfer_eh98_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
-        function c_transfer_eh98_nowiggle(value, std_dev, corr, out_value, out_std_dev, out_note, out_grad, detail) &
+        function c_transfer_eh98_nowiggle(v, s, c, ov, os, on, og, dt) &
                 bind(c, name="rm_cosmo_transfer_eh98_nowiggle_propagate") result(code)
             import :: c_int32_t, c_double, cosmo_error_detail
-            real(c_double), intent(in) :: value(*), std_dev(*), corr(*)
-            real(c_double), intent(out) :: out_value, out_std_dev, out_grad(*)
-            integer(c_int32_t), intent(out) :: out_note
-            type(cosmo_error_detail), intent(out), optional :: detail
+            real(c_double), intent(in) :: v(*), s(*), c(*)
+            real(c_double), intent(out) :: ov, os, og(*)
+            integer(c_int32_t), intent(out) :: on
+            type(cosmo_error_detail), intent(out), optional :: dt
             integer(c_int32_t) :: code
         end function
     end interface

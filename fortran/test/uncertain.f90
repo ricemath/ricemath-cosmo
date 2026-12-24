@@ -29,7 +29,7 @@ program uncertain
 
     ! Exact input gives zero deviation.
     r = comoving_distance(p, measured(1.0_c_double, 0.0_c_double))
-    call check(r%std_dev == 0, "exact input")
+    call check(abs(r%std_dev) < tiny(1.0_c_double),"exact input")
 
     ! Two inputs.
     r = comoving_distance_between(p, measured(0.5_c_double, 0.01_c_double), measured(1.5_c_double, 0.01_c_double), grad=g2)
