@@ -1,3 +1,0 @@
-/* C99 test of the _propagate exports. Usage: propagate <uncertain_reference.tsv>.
- * Replays the reference table, then checks links, limits, errors and four threads. */
-#include "propagate_common.h"

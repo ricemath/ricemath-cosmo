@@ -1,5 +1,0 @@
-static int close_to(double a, double ref, double scale)
-{
-    return fabs(a - ref) <= 1e-9 * fabs(ref) + 1e-12 * scale;
-}
-
