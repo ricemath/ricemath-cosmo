@@ -40,29 +40,27 @@ const (
 
 func (k fnKind) isInverse() bool { return k >= fnInvComoving && k <= fnInvAge }
 
+var forwardKinds = map[fnKind]fnKind{
+	fnInvComoving:        fnComoving,
+	fnInvLuminosity:      fnLuminosity,
+	fnInvDistanceModulus: fnDistanceModulus,
+	fnInvLookback:        fnLookback,
+	fnInvAge:             fnAge,
+}
+
+var curvatureKinds = map[fnKind]bool{
+	fnLuminosity: true, fnTransverse: true, fnVolume: true, fnDifferentialVolume: true,
+	fnAngular: true, fnDistanceModulus: true, fnProperKpc: true, fnComovingKpc: true,
+}
+
 func (k fnKind) forward() fnKind {
-	switch k { //nolint:exhaustive // other kinds use the default branch
-	case fnInvComoving:
-		return fnComoving
-	case fnInvLuminosity:
-		return fnLuminosity
-	case fnInvDistanceModulus:
-		return fnDistanceModulus
-	case fnInvLookback:
-		return fnLookback
-	case fnInvAge:
-		return fnAge
+	if f, ok := forwardKinds[k]; ok {
+		return f
 	}
 	return k
 }
 
-func (k fnKind) usesCurvature() bool {
-	switch k.forward() { //nolint:exhaustive // other kinds use the default branch
-	case fnLuminosity, fnTransverse, fnVolume, fnDifferentialVolume, fnAngular, fnDistanceModulus, fnProperKpc, fnComovingKpc:
-		return true
-	}
-	return false
-}
+func (k fnKind) usesCurvature() bool { return curvatureKinds[k.forward()] }
 
 func (k fnKind) names() [8]string {
 	n := coordNames
@@ -75,10 +73,9 @@ func (k fnKind) names() [8]string {
 // coordinates returns the eight constructor coordinates of a model and a redshift.
 func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 	w, wa := T(-1), T(0)
-	switch c.darkEnergy.Kind { //nolint:exhaustive // other kinds use the default branch
-	case DarkEnergyConstantW:
+	if c.darkEnergy.Kind == DarkEnergyConstantW {
 		w = c.darkEnergy.W
-	case DarkEnergyW0Wa:
+	} else if c.darkEnergy.Kind == DarkEnergyW0Wa {
 		w, wa = c.darkEnergy.W0, c.darkEnergy.Wa
 	}
 	return [8]T{c.h0, c.om0, c.ode0, c.radiation.TCMB0, c.radiation.NEff, w, wa, z}
@@ -87,10 +84,9 @@ func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 // modelFrom builds the model of the template's shape from coordinates.
 func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 	de := Lambda[T]()
-	switch tpl.darkEnergy.Kind { //nolint:exhaustive // other kinds use the default branch
-	case DarkEnergyConstantW:
+	if tpl.darkEnergy.Kind == DarkEnergyConstantW {
 		de = ConstantW(v[5])
-	case DarkEnergyW0Wa:
+	} else if tpl.darkEnergy.Kind == DarkEnergyW0Wa {
 		de = W0Wa(v[5], v[6])
 	}
 	r := NewRadiation(v[3], v[4])
@@ -100,128 +96,163 @@ func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 	return NewCosmology(v[0], v[1], v[2], de, r)
 }
 
+// curvatureFunction is sinh(sqrt(q))/sqrt(q) continued to every sign of q.
+func curvatureFunction(q dual) dual {
+	one := dc(1)
+	if math.Abs(q.v) < 0.01 {
+		term, sum := one, one
+		for n := 1; n <= 10; n++ {
+			term = term.mul(q).div(dc(float64((2 * n) * (2*n + 1))))
+			sum = sum.add(term)
+		}
+		return sum
+	}
+	if q.v > 0 {
+		t := q.sqrt()
+		return t.mapd(math.Sinh(t.v), math.Cosh(t.v)).div(t)
+	}
+	t := q.mul(dc(-1)).sqrt()
+	return t.mapd(math.Sin(t.v), math.Cos(t.v)).div(t)
+}
+
+// volumeFunction is the comoving volume factor of the curvature argument w.
+func volumeFunction(w dual) dual {
+	one := dc(1)
+	if math.Abs(w.v) <= 4 {
+		term, sum := one, one
+		for n := 0; n < 40; n++ {
+			term = term.mul(w).div(dc(float64((2*n + 4) * (2*n + 5))))
+			sum = sum.add(term)
+		}
+		return sum
+	}
+	if w.v > 4 {
+		t := w.sqrt()
+		return dc(6).mul(t.mapd(math.Sinh(t.v), math.Cosh(t.v)).div(t).sub(one)).div(w)
+	}
+	t := w.mul(dc(-1)).sqrt()
+	return dc(6).mul(t.mapd(math.Sin(t.v), math.Cos(t.v)).div(t).sub(one)).div(w)
+}
+
+// evalDensity evaluates the kinds that need no integral; ok is false for any other kind.
+func evalDensity(kind fnKind, m *expansion, a, p dual) (y dual, ok bool) {
+	one := dc(1)
+	switch {
+	case kind == fnMatter:
+		y = m.m.mul(a).div(p)
+	case kind == fnDarkEnergy:
+		y = m.de.mul(m.term(a)).div(p)
+	case kind == fnPhoton:
+		y = m.photon.div(p)
+	case kind == fnNeutrino:
+		y = m.neutrino.div(p)
+	case kind == fnCurvature:
+		y = m.k.mul(a.pow(2)).div(p)
+	case kind == fnCritical:
+		y = dc(CriticalDensityKGM3PerH2).mul(m.h.pow(2)).mul(p).div(a.pow(4))
+	case kind == fnScale:
+		y = m.term(a).div(a.pow(4))
+	case kind == fnW:
+		y = m.w.add(m.wa.mul(one.sub(a)))
+	case kind == fnE:
+		y = p.sqrt().div(a.pow(2))
+	case kind == fnInvE:
+		y = a.pow(2).div(p.sqrt())
+	case kind == fnHubble:
+		y = m.h.mul(p.sqrt()).div(a.pow(2))
+	default:
+		return dual{}, false
+	}
+	return y, true
+}
+
+// evalGrowth evaluates the growth factor and the growth rate.
+func evalGrowth(kind fnKind, m *expansion, a, p dual) (dual, error) {
+	one := dc(1)
+	integral, err := m.integral(a.sqrt(), intGrowth)
+	if err != nil {
+		return dual{}, err
+	}
+	if kind == fnGrowth {
+		today, err := m.integral(one, intGrowth)
+		if err != nil {
+			return dual{}, err
+		}
+		return p.sqrt().mul(integral).div(a.pow(2)).div(m.p(one, 0).sqrt().mul(today)), nil
+	}
+	dp := m.m.add(dc(2).mul(m.k).mul(a)).add(dc(4).mul(m.de).mul(a.pow(3)))
+	return a.mul(dp).div(dc(2).mul(p)).sub(dc(2)).add(a.pow(4).div(p.mul(p.sqrt()).mul(integral))), nil
+}
+
+// evalTime evaluates the lookback time, the age and the horizon.
+func evalTime(kind fnKind, m *expansion, a, z dual) (dual, error) {
+	if kind == fnHorizon {
+		x, err := m.integral(a.sqrt(), intHorizon)
+		return dc(SpeedOfLightKMS).div(m.h).mul(x), err
+	}
+	var x dual
+	var err error
+	if kind == fnLookback {
+		x, err = m.integral(dc(1).add(z).ln(), intLookback)
+	} else {
+		x, err = m.integral(a.sqrt(), intAge)
+	}
+	return dc(HubbleTimeGyrKMSMpc).div(m.h).mul(x), err
+}
+
+// evalDistance evaluates every kind that depends on the comoving distance integral.
+func evalDistance(kind fnKind, m *expansion, a, p, z dual) (dual, error) {
+	chi, err := m.integral(dc(1).add(z).ln(), intDistance)
+	if err != nil {
+		return dual{}, err
+	}
+	dh := dc(SpeedOfLightKMS).div(m.h)
+	kpc := dc(1000 * ArcminuteRad)
+	f := curvatureFunction(m.k.mul(chi.pow(2)))
+	var y dual
+	switch {
+	case kind == fnComoving:
+		y = dh.mul(chi)
+	case kind == fnTransverse:
+		y = dh.mul(chi).mul(f)
+	case kind == fnVolume:
+		d := dh.mul(chi)
+		y = dc(4 * math.Pi / 3).mul(d).mul(d).mul(d).mul(volumeFunction(dc(4).mul(m.k).mul(chi.pow(2))))
+	case kind == fnDifferentialVolume:
+		mm := dh.mul(chi.mul(f))
+		y = dh.mul(mm).mul(mm).mul(a).mul(a).div(p.sqrt())
+	case kind == fnLuminosity:
+		y = dh.mul(chi).mul(f).div(a)
+	case kind == fnDistanceModulus:
+		y = dc(5 / math.Ln10).mul(dh.mul(chi).mul(f).div(a).ln()).add(dc(25))
+	case kind == fnProperKpc:
+		y = dh.mul(chi).mul(f).mul(a).mul(kpc)
+	case kind == fnComovingKpc:
+		y = dh.mul(chi).mul(f).mul(kpc)
+	default:
+		y = dh.mul(chi).mul(f).mul(a)
+	}
+	return y, nil
+}
+
 // evaluate returns the output with its gradient, and the expansion for the warnings.
-func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion, error) { //nolint:gocyclo,funlen // one table-driven dispatch over every function kind
+func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion, error) {
 	kind = kind.forward()
 	m, z := newExpansion(c, v)
-	one := dc(1)
-	a := one.div(one.add(z))
+	a := dc(1).div(dc(1).add(z))
 	p := m.p(a, math.Log(a.v))
-	curv := func(q dual) dual {
-		if math.Abs(q.v) < 0.01 {
-			term, sum := one, one
-			for n := 1; n <= 10; n++ {
-				term = term.mul(q).div(dc(float64((2 * n) * (2*n + 1))))
-				sum = sum.add(term)
-			}
-			return sum
-		}
-		if q.v > 0 {
-			t := q.sqrt()
-			return t.mapd(math.Sinh(t.v), math.Cosh(t.v)).div(t)
-		}
-		t := q.mul(dc(-1)).sqrt()
-		return t.mapd(math.Sin(t.v), math.Cos(t.v)).div(t)
-	}
-	volume := func(w dual) dual {
-		if math.Abs(w.v) <= 4 {
-			term, sum := one, one
-			for n := 0; n < 40; n++ {
-				term = term.mul(w).div(dc(float64((2*n + 4) * (2*n + 5))))
-				sum = sum.add(term)
-			}
-			return sum
-		}
-		if w.v > 4 {
-			t := w.sqrt()
-			return dc(6).mul(t.mapd(math.Sinh(t.v), math.Cosh(t.v)).div(t).sub(one)).div(w)
-		}
-		t := w.mul(dc(-1)).sqrt()
-		return dc(6).mul(t.mapd(math.Sin(t.v), math.Cos(t.v)).div(t).sub(one)).div(w)
+	if y, ok := evalDensity(kind, &m, a, p); ok {
+		return y, m, nil
 	}
 	var y dual
 	var err error
-	switch kind { //nolint:exhaustive // other kinds use the default branch
-	case fnMatter:
-		y = m.m.mul(a).div(p)
-	case fnDarkEnergy:
-		y = m.de.mul(m.term(a)).div(p)
-	case fnPhoton:
-		y = m.photon.div(p)
-	case fnNeutrino:
-		y = m.neutrino.div(p)
-	case fnCurvature:
-		y = m.k.mul(a.pow(2)).div(p)
-	case fnCritical:
-		y = dc(CriticalDensityKGM3PerH2).mul(m.h.pow(2)).mul(p).div(a.pow(4))
-	case fnScale:
-		y = m.term(a).div(a.pow(4))
-	case fnW:
-		y = m.w.add(m.wa.mul(one.sub(a)))
-	case fnE:
-		y = p.sqrt().div(a.pow(2))
-	case fnGrowth, fnRate:
-		var integral dual
-		if integral, err = m.integral(a.sqrt(), intGrowth); err != nil {
-			return dual{}, m, err
-		}
-		if kind == fnGrowth {
-			var today dual
-			if today, err = m.integral(one, intGrowth); err != nil {
-				return dual{}, m, err
-			}
-			y = p.sqrt().mul(integral).div(a.pow(2)).div(m.p(one, 0).sqrt().mul(today))
-		} else {
-			dp := m.m.add(dc(2).mul(m.k).mul(a)).add(dc(4).mul(m.de).mul(a.pow(3)))
-			y = a.mul(dp).div(dc(2).mul(p)).sub(dc(2)).add(a.pow(4).div(p.mul(p.sqrt()).mul(integral)))
-		}
-	case fnInvE:
-		y = a.pow(2).div(p.sqrt())
-	case fnHubble:
-		y = m.h.mul(p.sqrt()).div(a.pow(2))
-	case fnLookback, fnAge:
-		ht := dc(HubbleTimeGyrKMSMpc).div(m.h)
-		var x dual
-		if kind == fnLookback {
-			x, err = m.integral(one.add(z).ln(), intLookback)
-		} else {
-			x, err = m.integral(a.sqrt(), intAge)
-		}
-		y = ht.mul(x)
-	case fnHorizon:
-		var x dual
-		x, err = m.integral(a.sqrt(), intHorizon)
-		y = dc(SpeedOfLightKMS).div(m.h).mul(x)
+	switch {
+	case kind == fnGrowth || kind == fnRate:
+		y, err = evalGrowth(kind, &m, a, p)
+	case kind == fnLookback || kind == fnAge || kind == fnHorizon:
+		y, err = evalTime(kind, &m, a, z)
 	default:
-		var chi dual
-		if chi, err = m.integral(one.add(z).ln(), intDistance); err != nil {
-			return dual{}, m, err
-		}
-		dh := dc(SpeedOfLightKMS).div(m.h)
-		kpc := dc(1000 * ArcminuteRad)
-		f := curv(m.k.mul(chi.pow(2)))
-		switch kind { //nolint:exhaustive // other kinds use the default branch
-		case fnComoving:
-			y = dh.mul(chi)
-		case fnTransverse:
-			y = dh.mul(chi).mul(f)
-		case fnVolume:
-			d := dh.mul(chi)
-			y = dc(4 * math.Pi / 3).mul(d).mul(d).mul(d).mul(volume(dc(4).mul(m.k).mul(chi.pow(2))))
-		case fnDifferentialVolume:
-			mm := dh.mul(chi.mul(f))
-			y = dh.mul(mm).mul(mm).mul(a).mul(a).div(p.sqrt())
-		case fnLuminosity:
-			y = dh.mul(chi).mul(f).div(a)
-		case fnDistanceModulus:
-			y = dc(5 / math.Ln10).mul(dh.mul(chi).mul(f).div(a).ln()).add(dc(25))
-		case fnProperKpc:
-			y = dh.mul(chi).mul(f).mul(a).mul(kpc)
-		case fnComovingKpc:
-			y = dh.mul(chi).mul(f).mul(kpc)
-		default:
-			y = dh.mul(chi).mul(f).mul(a)
-		}
+		y, err = evalDistance(kind, &m, a, p, z)
 	}
 	return y, m, err
 }
@@ -231,7 +262,7 @@ func cosmoWarning(v, s [8]float64, l [][]float64, m *expansion, kind fnKind) (*W
 	var w *Warning
 	names := kind.names()
 	for i := range v {
-		if (i <= 4 || i == 7) && !(i == 7 && kind == fnInvDistanceModulus) && s[i] > 0 && v[i]-2*s[i] < 0 { //nolint:staticcheck // De Morgan form is less readable here
+		if (i <= 4 || i == 7) && (i != 7 || kind != fnInvDistanceModulus) && s[i] > 0 && v[i]-2*s[i] < 0 {
 			w = &Warning{Kind: NearLimit, Input: names[i]}
 			break
 		}
@@ -303,22 +334,10 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 		return none, err
 	}
 	if kind.isInverse() {
-		fz := y.g[7]
-		for i := range y.g {
-			if i == 7 {
-				y.g[i] = 1 / fz
-			} else {
-				y.g[i] = -y.g[i] / fz
-			}
-		}
+		invertGradient(&y.g)
 	}
-	for i, g := range y.g {
-		if math.IsNaN(g) || math.IsInf(g, 0) {
-			if full || s[i] > 0 {
-				return none, unavailable(names[i])
-			}
-			y.g[i] = 0
-		}
+	if err = cleanGradient(&y.g, s, names, full); err != nil {
+		return none, err
 	}
 	if (kind == fnGrowth || kind == fnRate) && s[3] > 0 {
 		return none, unavailable("t_cmb0: growth requires no radiation")
