@@ -6,7 +6,7 @@
 //! functions without a model. The result is: value, standard deviation, then `N` gradient values.
 use crate::{Fault, model_args};
 use ricemath_cosmo::uncertain::{Propagated, UncertainError};
-use ricemath_cosmo::{Cosmology, Float};
+use ricemath_cosmo::{self as rc, Cosmology, Float};
 
 /// Status: a standard deviation is negative, infinite or NaN.
 pub const STATUS_BAD_STD_DEV: i32 = 101;
@@ -28,10 +28,9 @@ pub enum UFault {
 const fn argument_count(function: u32) -> Option<usize> {
     match function {
         14 | 16 => Some(0),
-        3 | 5 | 35 | 36 => Some(2),
+        3 | 5 | 35 | 36 | 39 | 40 => Some(2),
         1..=2 | 4 | 6..=13 | 15 | 17..=34 => Some(1),
         37 | 38 => Some(5),
-        39 | 40 => Some(2),
         41 => Some(6),
         42 | 43 => Some(4),
         _ => None,
@@ -56,7 +55,11 @@ fn finish<T: Float, const N: usize>(
     f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
 ) -> Result<(), UFault> {
     let values: [T; N] = array(list);
-    let (sd, rest) = list.get(N..).unwrap_or(&[]).split_at_checked(N).unwrap_or((&[], &[]));
+    let (sd, rest) = list
+        .get(N..)
+        .unwrap_or(&[])
+        .split_at_checked(N)
+        .unwrap_or((&[], &[]));
     let std_dev: [T; N] = array(sd);
     let correlation = (!rest.is_empty()).then(|| matrix::<T, N>(rest));
     let p = f(values, std_dev, correlation).map_err(UFault::Uncertain)?;
@@ -116,7 +119,10 @@ pub fn call_u<T: Float>(
     let base = 9 + count;
     let plain = (37..=40).contains(&function);
     let n = if plain { count } else { 7 + count };
-    let extra = args.len().checked_sub(base).ok_or_else(|| bad("wrong argument count"))?;
+    let extra = args
+        .len()
+        .checked_sub(base)
+        .ok_or_else(|| bad("wrong argument count"))?;
     if extra != n && extra != n + n * n {
         return Err(bad("wrong argument count"));
     }
@@ -149,16 +155,33 @@ pub fn call_u<T: Float>(
     if function == 0 {
         return Err(bad("unknown function number"));
     }
+    call_model(function, &c, l, out, warning)
+}
+
+/// The functions with a model: the core propagation call of each.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one line for each function of the numbered list"
+)]
+fn call_model<T: Float>(
+    function: u32,
+    c: &Cosmology<T>,
+    l: &[f64],
+    out: &mut Vec<f64>,
+    warning: &mut Option<&'static str>,
+) -> Result<(), UFault> {
     macro_rules! go {
         ($n:literal, $f:path) => {
-            finish::<T, $n>(l, out, warning, |v, s, r| $f(&c, v, s, r))
+            finish::<T, $n>(l, out, warning, |v, s, r| $f(c, v, s, r))
         };
     }
-    use ricemath_cosmo as rc;
     match function {
         1 => go!(8, rc::time::age_propagate),
         2 => go!(8, rc::distance::angular_diameter_distance_propagate),
-        3 => go!(9, rc::transverse::angular_diameter_distance_between_propagate),
+        3 => go!(
+            9,
+            rc::transverse::angular_diameter_distance_between_propagate
+        ),
         4 => go!(8, rc::distance::comoving_distance_propagate),
         5 => go!(9, rc::transverse::comoving_distance_between_propagate),
         6 => go!(8, rc::scale::comoving_kpc_per_arcmin_propagate),
@@ -170,11 +193,11 @@ pub fn call_u<T: Float>(
         12 => go!(8, rc::scale::distance_modulus_propagate),
         13 => go!(8, rc::hubble::e_function_propagate),
         14 => finish::<T, 7>(l, out, warning, |v, s, r| {
-            hubble_scale(&c, v, s, r, rc::transverse::hubble_distance)
+            hubble_scale(c, v, s, r, rc::transverse::hubble_distance)
         }),
         15 => go!(8, rc::hubble::hubble_parameter_propagate),
         16 => finish::<T, 7>(l, out, warning, |v, s, r| {
-            hubble_scale(&c, v, s, r, rc::time::hubble_time)
+            hubble_scale(c, v, s, r, rc::time::hubble_time)
         }),
         17 => go!(8, rc::hubble::inv_e_function_propagate),
         18 => go!(8, rc::time::lookback_time_propagate),
@@ -211,7 +234,9 @@ pub fn describe(e: &UncertainError) -> (i32, &'static str, &'static str) {
             "std_dev",
             "std_dev is negative, infinite or NaN",
         ),
-        UncertainError::BadCorrelation { reason } => (STATUS_BAD_CORRELATION, "correlation", reason),
+        UncertainError::BadCorrelation { reason } => {
+            (STATUS_BAD_CORRELATION, "correlation", reason)
+        }
         UncertainError::Unavailable(u) => (STATUS_UNAVAILABLE, "", u.reason),
         UncertainError::Plain(ref p) => {
             let r = crate::error_record(p);
