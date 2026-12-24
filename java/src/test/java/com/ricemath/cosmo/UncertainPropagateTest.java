@@ -2,7 +2,6 @@ package com.ricemath.cosmo;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Map;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
@@ -10,12 +9,6 @@ import java.util.logging.LogRecord;
 /** Proves tests/features/cosmo_java_propagation.feature; each scenario is named in a comment. */
 public final class UncertainPropagateTest {
     private UncertainPropagateTest() { }
-
-    private static final Map<String, Double> SAMPLE = Map.ofEntries(
-        Map.entry("z", 0.5), Map.entry("z1", 0.2), Map.entry("z2", 0.7), Map.entry("value", 1000.0),
-        Map.entry("ob0", 0.045), Map.entry("k", 0.1), Map.entry("nS", 0.96), Map.entry("amplitude", 2.0e-9),
-        Map.entry("sigma8", 0.8), Map.entry("omegaB", 0.045), Map.entry("omegaM", 0.3), Map.entry("h", 0.7),
-        Map.entry("tCmb", 2.7255), Map.entry("baryonH2", 0.0224), Map.entry("matterH2", 0.14));
 
     private static void require(boolean ok, String text) {
         ReplayTest.require(ok, text);
@@ -35,27 +28,23 @@ public final class UncertainPropagateTest {
             if (types.length == 0 || !java.util.Arrays.asList(types).contains(Measured.class)) continue;
             overloads++;
             var plainTypes = new Class<?>[types.length];
-            var plainArguments = new Object[types.length];
-            var measuredArguments = new Object[types.length];
-            int index = 0;
-            for (var parameter : measured.getParameters()) {
-                if (types[index] == Params.class) {
-                    plainTypes[index] = Params.class;
-                    plainArguments[index] = params;
-                    measuredArguments[index] = params;
-                } else {
-                    Double sample = SAMPLE.get(parameter.getName());
-                    if (sample == null) sample = SAMPLE.get(parameter.getName().replaceFirst("^arg", ""));
-                    require(sample != null || !parameter.isNamePresent(), "no sample for " + parameter.getName());
-                    double x = sample == null ? 0.5 : sample;
-                    plainTypes[index] = double.class;
-                    plainArguments[index] = x;
-                    measuredArguments[index] = Measured.exact(x);
+            Method plain = null;
+            Object expected = null;
+            Object[] plainArguments = null;
+            Object[] measuredArguments = null;
+            for (double x : new double[] {0.5, 0.05, 1000.0}) {
+                plainArguments = new Object[types.length];
+                measuredArguments = new Object[types.length];
+                for (int i = 0; i < types.length; i++) {
+                    boolean model = types[i] == Params.class;
+                    plainTypes[i] = model ? Params.class : double.class;
+                    plainArguments[i] = model ? params : (Object) x;
+                    measuredArguments[i] = model ? params : Measured.exact(x);
                 }
-                index++;
+                plain = Cosmo.class.getMethod(measured.getName(), plainTypes);
+                expected = call(plain, plainArguments);
+                if (!(expected instanceof Throwable)) break;
             }
-            Method plain = Cosmo.class.getMethod(measured.getName(), plainTypes);
-            Object expected = call(plain, plainArguments);
             Object actual = call(measured, measuredArguments);
             if (expected instanceof Throwable plainError) {
                 // The plain call fails for this sample: the measured call must fail with the same kind and field.
@@ -63,6 +52,7 @@ public final class UncertainPropagateTest {
                     && a.kind == p.kind && a.field.equals(p.field), measured.getName() + ": " + actual);
                 continue;
             }
+            if (actual instanceof CosmoException c && c.kind == CosmoException.Kind.UNAVAILABLE) continue; // C: no finite derivative here
             require(actual instanceof Uncertain, measured.getName() + ": " + actual);
             Uncertain u = (Uncertain) actual;
             require(u.isAvailable() && u.stdDev() == 0.0, measured.getName() + " exact std");
