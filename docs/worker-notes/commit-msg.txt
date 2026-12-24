@@ -1,3 +1,0 @@
-COSMO-UNCERTAIN-09-JAVA-2: Java Measured overloads and Propagate methods over the C _propagate functions
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
