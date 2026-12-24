@@ -158,8 +158,8 @@ def para(n: str, k: int, model: bool) -> str:
     MOVE {nm} TO RM-U-NM
     MOVE {k} TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_{n}_propagate" USING {pre}RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_{n}_propagate" USING {pre}RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -179,7 +179,7 @@ def main() -> None:
         "EVALUATE FUNCTION TRIM(RM-U-NAME)",
     ]
     lines += [f'    WHEN "{n}" PERFORM {label(n)}' for n, _, _ in funcs]
-    lines += ["    WHEN OTHER MOVE -1 TO RM-U-CODE", "END-EVALUATE"]
+    lines += ["    WHEN OTHER MOVE -1 TO RM-U-CODE", "END-EVALUATE", "."]
     Path("cobol/tests/uncertain-dispatch.cpy").write_text("\n".join(lines) + "\n")
 
 

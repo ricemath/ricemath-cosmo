@@ -69,8 +69,8 @@ RM-AGE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_age_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_age_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -79,8 +79,8 @@ RM-AMPLITUDE-FROM-SIGMA8-U.
     MOVE 7 TO RM-U-NM
     MOVE 4 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_amplitude_from_sigma8_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_amplitude_from_sigma8_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -89,8 +89,8 @@ RM-ANGULAR-DIAMETER-DISTANCE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_angular_diameter_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_angular_diameter_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -99,8 +99,8 @@ RM-ANGULAR-DIAMETER-DISTANCE-BETWEEN-U.
     MOVE 7 TO RM-U-NM
     MOVE 2 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_angular_diameter_distance_between_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_angular_diameter_distance_between_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -109,8 +109,8 @@ RM-COMOVING-DISTANCE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_comoving_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_comoving_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -119,8 +119,8 @@ RM-COMOVING-DISTANCE-BETWEEN-U.
     MOVE 7 TO RM-U-NM
     MOVE 2 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_comoving_distance_between_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_comoving_distance_between_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -129,8 +129,8 @@ RM-COMOVING-KPC-PER-ARCMIN-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_comoving_kpc_per_arcmin_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_comoving_kpc_per_arcmin_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -139,8 +139,8 @@ RM-COMOVING-VOLUME-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_comoving_volume_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_comoving_volume_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -149,8 +149,8 @@ RM-COMOVING-VOLUME-BETWEEN-U.
     MOVE 7 TO RM-U-NM
     MOVE 2 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_comoving_volume_between_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_comoving_volume_between_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -159,8 +159,8 @@ RM-CRITICAL-DENSITY-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_critical_density_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_critical_density_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -169,8 +169,8 @@ RM-DARK-ENERGY-DENSITY-SCALE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_dark_energy_density_scale_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_dark_energy_density_scale_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -179,8 +179,8 @@ RM-DARK-ENERGY-W-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_dark_energy_w_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_dark_energy_w_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -189,8 +189,8 @@ RM-DIFFERENTIAL-COMOVING-VOLUME-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_differential_comoving_volume_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_differential_comoving_volume_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -199,8 +199,8 @@ RM-DISTANCE-MODULUS-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_distance_modulus_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_distance_modulus_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -209,8 +209,8 @@ RM-E-FUNCTION-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_e_function_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_e_function_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -219,8 +219,8 @@ RM-GROWTH-FACTOR-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_growth_factor_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_growth_factor_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -229,8 +229,8 @@ RM-GROWTH-RATE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_growth_rate_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_growth_rate_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -239,8 +239,8 @@ RM-HUBBLE-PARAMETER-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_hubble_parameter_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_hubble_parameter_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -249,8 +249,8 @@ RM-INV-E-FUNCTION-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_inv_e_function_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_inv_e_function_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -259,8 +259,8 @@ RM-LOOKBACK-TIME-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_lookback_time_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_lookback_time_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -269,8 +269,8 @@ RM-LUMINOSITY-DISTANCE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_luminosity_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_luminosity_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -279,8 +279,8 @@ RM-OMEGA-CURVATURE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_omega_curvature_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_omega_curvature_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -289,8 +289,8 @@ RM-OMEGA-DARK-ENERGY-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_omega_dark_energy_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_omega_dark_energy_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -299,8 +299,8 @@ RM-OMEGA-MATTER-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_omega_matter_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_omega_matter_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -309,8 +309,8 @@ RM-OMEGA-NEUTRINO-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_omega_neutrino_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_omega_neutrino_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -319,8 +319,8 @@ RM-OMEGA-PHOTON-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_omega_photon_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_omega_photon_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -329,8 +329,8 @@ RM-PARTICLE-HORIZON-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_particle_horizon_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_particle_horizon_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -339,8 +339,8 @@ RM-POWER-SPECTRUM-EH98-U.
     MOVE 7 TO RM-U-NM
     MOVE 6 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_power_spectrum_eh98_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_power_spectrum_eh98_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -349,8 +349,8 @@ RM-PROPER-KPC-PER-ARCMIN-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_proper_kpc_per_arcmin_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_proper_kpc_per_arcmin_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -359,8 +359,8 @@ RM-REDSHIFT-AT-AGE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_redshift_at_age_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_redshift_at_age_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -369,8 +369,8 @@ RM-REDSHIFT-AT-COMOVING-DISTANCE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_redshift_at_comoving_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_redshift_at_comoving_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -379,8 +379,8 @@ RM-REDSHIFT-AT-DISTANCE-MODULUS-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_redshift_at_distance_modulus_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_redshift_at_distance_modulus_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -389,8 +389,8 @@ RM-REDSHIFT-AT-LOOKBACK-TIME-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_redshift_at_lookback_time_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_redshift_at_lookback_time_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -399,8 +399,8 @@ RM-REDSHIFT-AT-LUMINOSITY-DISTANCE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_redshift_at_luminosity_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_redshift_at_luminosity_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -409,8 +409,8 @@ RM-SIGMA8-FROM-AMPLITUDE-U.
     MOVE 7 TO RM-U-NM
     MOVE 4 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_sigma8_from_amplitude_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_sigma8_from_amplitude_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -419,8 +419,8 @@ RM-SOUND-HORIZON-U.
     MOVE 7 TO RM-U-NM
     MOVE 2 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_sound_horizon_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_sound_horizon_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -429,8 +429,8 @@ RM-TRANSVERSE-COMOVING-DISTANCE-U.
     MOVE 7 TO RM-U-NM
     MOVE 1 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_transverse_comoving_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_transverse_comoving_distance_propagate" USING RM-COSMO-PARAMS RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -439,8 +439,8 @@ RM-DRAG-REDSHIFT-EH98-U.
     MOVE 0 TO RM-U-NM
     MOVE 2 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_drag_redshift_eh98_propagate" USING RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_drag_redshift_eh98_propagate" USING RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -449,8 +449,8 @@ RM-RECOMBINATION-REDSHIFT-HS96-U.
     MOVE 0 TO RM-U-NM
     MOVE 2 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_recombination_redshift_hs96_propagate" USING RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_recombination_redshift_hs96_propagate" USING RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -459,8 +459,8 @@ RM-TRANSFER-EH98-U.
     MOVE 0 TO RM-U-NM
     MOVE 5 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_transfer_eh98_propagate" USING RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_transfer_eh98_propagate" USING RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
@@ -469,8 +469,8 @@ RM-TRANSFER-EH98-NOWIGGLE-U.
     MOVE 0 TO RM-U-NM
     MOVE 5 TO RM-U-K
     PERFORM RM-U-PACK
-    CALL "rm_cosmo_transfer_eh98_nowiggle_propagate" USING RM-U-PV RM-U-PS RM-U-PC
-        RM-U-OV RM-U-OS RM-U-ON RM-U-PG RM-COSMO-ERROR-DETAIL
+    CALL "rm_cosmo_transfer_eh98_nowiggle_propagate" USING RM-U-PV(1) RM-U-PS(1) RM-U-PC(1)
+        RM-U-OV RM-U-OS RM-U-ON RM-U-PG(1) RM-COSMO-ERROR-DETAIL
         RETURNING RM-U-CODE
     PERFORM RM-U-FINISH
     .
