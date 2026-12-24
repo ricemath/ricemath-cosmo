@@ -1,9 +1,9 @@
-//! Fortran measured interfaces (fortran/src/ricemath_cosmo_uncertain.f90): builds the module with
-//! gfortran and runs fortran/test/uncertain.f90 against the C library.
+//! Fortran measured interfaces (`fortran/src/ricemath_cosmo_uncertain.f90`): builds the module with
+//! gfortran and runs `fortran/test/uncertain.f90` against the C library.
 //!
 //! Given the Fortran measured module and its test program,
-//! when gfortran builds them with -std=f2018 -Werror and the program runs,
-//! then every check passes: nominal bits equal the plain call, std_dev named in errors, near_limit note text.
+//! when gfortran builds them with `-std=f2018 -Werror` and the program runs,
+//! then every check passes: nominal bits equal the plain call, `std_dev` named in errors, `near_limit` note text.
 
 use std::path::PathBuf;
 use std::process::Command;
