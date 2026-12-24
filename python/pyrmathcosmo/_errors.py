@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from importlib import import_module
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from ._native import ErrorDetail
+
+
+def _library() -> Any:
+    """Load the C library only when an error needs it."""
+    return import_module(f"{__package__}._native").LIB
 
 
 class CosmoError(Exception):
@@ -13,8 +19,7 @@ class CosmoError(Exception):
 
     def __init__(self, status: int, name: str = "", reason: str = "") -> None:
         """Keep the error kind, input name and reason."""
-        from ._native import LIB  # the wheel has no C library until needed
-
+        LIB = _library()  # the wheel has no C library until needed
         self.status = status
         self.status_name: str = LIB.rm_cosmo_error_kind_name(status).decode()
         self.name = name
@@ -37,8 +42,7 @@ class NoConvergenceError(CosmoError):
 def check(code: int, argument_names: tuple[str, ...], detail: ErrorDetail | None = None) -> None:
     """Raise from a code and optional caller-owned details."""
     if code:
-        from ._native import LIB
-
+        LIB = _library()
         status = LIB.rm_cosmo_error_kind(code)
         position = (code >> 8) - 1
         name = argument_names[position] if 0 <= position < len(argument_names) else ""
