@@ -5484,3 +5484,50 @@ Result: PASS
     Checking ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work)
    Compiling pyo3-macros v0.30.1
     Checking ricemath-cosmo-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.72s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-cosmo-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 13.25s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-cosmo-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 8.70s
+📦 Including files matching "pyrmathcosmo/py.typed"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-156488-a49e0f6c10e247d59f3fca5ffe0e327d/demand-0c3857da519c4ab5a5f9fcea50668b07-20261224-050933/work/target/pyo3/wheels/pyrmathcosmo-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+....................................                                     [100%]
+180 passed in 1.62s
+pyo3 step seconds: 40
+
+== Fortran: fpm build and tests (fortran/), results of the native library
+    Finished `release` profile [optimized] target(s) in 0.01s
+ + mkdir -p build/dependencies
+[  0%]             ricemath_cosmo.f90
+[ 10%]             ricemath_cosmo.f90  done.
+[ 10%]            libricemath_cosmo.a
+[ 20%]            libricemath_cosmo.a  done.
+[ 20%]                  distances.f90
+[ 30%]                  distances.f90  done.
+[ 30%]                     errors.f90
+[ 40%]                     errors.f90  done.
+[ 40%]                     replay.f90
+[ 50%]                     replay.f90  done.
+[ 50%]                  structure.f90
+[ 60%]                  structure.f90  done.
+[ 60%]                      distances
+[ 70%]                      distances  done.
+[ 70%]                         errors
+[ 80%]                         errors  done.
+[ 80%]                         replay
+[ 90%]                         replay  done.
+[ 90%]                      structure
+[100%]                      structure  done.
+[100%] Project compiled successfully.
+errors: ok
+replay: 17998 rows, 0 failed
