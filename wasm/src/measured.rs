@@ -56,7 +56,7 @@ fn finish<T: Float, const N: usize>(
     f: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<Propagated<T, N>, UncertainError>,
 ) -> Result<(), UFault> {
     let values: [T; N] = array(list);
-    let (sd, rest) = list.split_at(N);
+    let (sd, rest) = list.get(N..).unwrap_or(&[]).split_at_checked(N).unwrap_or((&[], &[]));
     let std_dev: [T; N] = array(sd);
     let correlation = (!rest.is_empty()).then(|| matrix::<T, N>(rest));
     let p = f(values, std_dev, correlation).map_err(UFault::Uncertain)?;
