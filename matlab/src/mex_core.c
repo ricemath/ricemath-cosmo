@@ -13,7 +13,16 @@
 static void fail(int32_t status, const rm_cosmo_error_detail *d)
 {
     char id[96];
-    (void)snprintf(id, sizeof id, "ricemath:cosmo:%s", rm_cosmo_error_kind_name(status));
+    const int32_t kind = status % 256;
+    const char *kind_name = rm_cosmo_error_kind_name(status);
+    if (kind == RM_COSMO_BAD_STD_DEV) {
+        kind_name = "bad_std_dev";
+    } else if (kind == RM_COSMO_BAD_CORRELATION) {
+        kind_name = "bad_correlation";
+    } else if (kind == RM_COSMO_UNAVAILABLE) {
+        kind_name = "unavailable";
+    }
+    (void)snprintf(id, sizeof id, "ricemath:cosmo:%s", kind_name);
     if (d->field[0] != '\0') {
         mexErrMsgIdAndTxt(id, "%s: %s", d->field, d->reason);
     }

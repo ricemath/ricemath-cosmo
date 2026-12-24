@@ -66,6 +66,19 @@ end
 %! end
 
 %!test
+%! % Range warning: the two-deviation interval leaves z >= 0; the result is still returned.
+%! m = flat_model();
+%! lastwarn('');
+%! [r, ~] = ricemath_cosmo_call('comoving_distance', m, struct('value', 0.05, 'std_dev', 0.1));
+%! [~, id] = lastwarn();
+%! assert(id, 'ricemath:cosmo:near_limit');
+%! assert(isfinite(r.value));
+%! lastwarn('');
+%! ricemath_cosmo_call('comoving_distance', m, struct('value', 1, 'std_dev', 0.001));
+%! [~, id] = lastwarn();
+%! assert(isempty(id));
+
+%!test
 %! % Reference agreement: nominal bits, gradient and std_dev of the redshift input.
 %! % The gate runs the tests from the repository root.
 %! lines = strsplit(fileread(fullfile(pwd, 'tests', 'data', 'uncertain_reference.tsv')), "\n");
