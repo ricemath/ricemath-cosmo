@@ -1,6 +1,15 @@
 /* C99 test of the _propagate exports. Usage: propagate <uncertain_reference.tsv>.
  * Replays the reference table, then checks links, limits, errors and four threads. */
 #include "propagate_common.h"
+/* Same bits, for values that are not NaN (NaN would also match itself here). */
+static int same_bits(double a, double b)
+{
+    uint64_t x = 0;
+    uint64_t y = 0;
+    memcpy(&x, &a, sizeof x);
+    memcpy(&y, &b, sizeof y);
+    return x == y;
+}
 static int close_to(double a, double ref, double scale)
 {
     return fabs(a - ref) <= 1e-9 * fabs(ref) + 1e-12 * scale;

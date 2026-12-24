@@ -59,15 +59,6 @@ static const pair_row PAIRS[] = {
     { "drag_redshift_eh98", rm_cosmo_drag_redshift_eh98_propagate, rm_cosmo_drag_redshift_eh98 },
 };
 
-/* Same bits, for values that are not NaN (NaN would also match itself here). */
-static int same_bits(double a, double b)
-{
-    uint64_t x = 0;
-    uint64_t y = 0;
-    memcpy(&x, &a, sizeof x);
-    memcpy(&y, &b, sizeof y);
-    return x == y;
-}
 
 static int de_code(const char *de)
 {
