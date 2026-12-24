@@ -54,7 +54,6 @@ for (const [, block, name, args, body] of blocks) {
     ` * ${description} With standard deviations: one row of value, std_dev and note.`,
     ` * @customfunction ${id}_U`,
     ...docs,
-    " * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.",
     " */",
     `export function ${name}_u(${sig.join(", ")}): (number | string)[][] {`,
     `  return row(() => engine().f64.${method}(${pass.join(", ")}));`,

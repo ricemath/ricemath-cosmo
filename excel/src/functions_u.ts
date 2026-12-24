@@ -9,7 +9,6 @@ import { measured, modelU, row } from "./uncertain.ts";
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function omega_matter_u(
   c: number[][],
@@ -26,7 +25,6 @@ export function omega_matter_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function omega_dark_energy_u(
   c: number[][],
@@ -43,7 +41,6 @@ export function omega_dark_energy_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function omega_photon_u(
   c: number[][],
@@ -60,7 +57,6 @@ export function omega_photon_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function omega_neutrino_u(
   c: number[][],
@@ -77,7 +73,6 @@ export function omega_neutrino_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function omega_curvature_u(
   c: number[][],
@@ -94,7 +89,6 @@ export function omega_curvature_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function critical_density_u(
   c: number[][],
@@ -111,7 +105,6 @@ export function critical_density_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function dark_energy_density_scale_u(
   c: number[][],
@@ -128,7 +121,6 @@ export function dark_energy_density_scale_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function dark_energy_w_u(
   c: number[][],
@@ -145,7 +137,6 @@ export function dark_energy_w_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function growth_factor_u(
   c: number[][],
@@ -162,7 +153,6 @@ export function growth_factor_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function growth_rate_u(
   c: number[][],
@@ -179,7 +169,6 @@ export function growth_rate_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function comoving_distance_u(
   c: number[][],
@@ -196,7 +185,6 @@ export function comoving_distance_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function luminosity_distance_u(
   c: number[][],
@@ -213,7 +201,6 @@ export function luminosity_distance_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function angular_diameter_distance_u(
   c: number[][],
@@ -230,7 +217,6 @@ export function angular_diameter_distance_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function e_function_u(
   c: number[][],
@@ -247,7 +233,6 @@ export function e_function_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function inv_e_function_u(
   c: number[][],
@@ -264,7 +249,6 @@ export function inv_e_function_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function hubble_parameter_u(
   c: number[][],
@@ -281,7 +265,6 @@ export function hubble_parameter_u(
  * @param value Distance (Mpc, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param value_sd Standard deviation of value, in the unit of value (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function redshift_at_comoving_distance_u(
   c: number[][],
@@ -300,7 +283,6 @@ export function redshift_at_comoving_distance_u(
  * @param value Distance (Mpc, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param value_sd Standard deviation of value, in the unit of value (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function redshift_at_luminosity_distance_u(
   c: number[][],
@@ -319,7 +301,6 @@ export function redshift_at_luminosity_distance_u(
  * @param value Distance modulus (magnitudes, finite).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param value_sd Standard deviation of value, in the unit of value (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function redshift_at_distance_modulus_u(
   c: number[][],
@@ -338,7 +319,6 @@ export function redshift_at_distance_modulus_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function distance_modulus_u(
   c: number[][],
@@ -355,7 +335,6 @@ export function distance_modulus_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function proper_kpc_per_arcmin_u(
   c: number[][],
@@ -372,7 +351,6 @@ export function proper_kpc_per_arcmin_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function comoving_kpc_per_arcmin_u(
   c: number[][],
@@ -387,7 +365,6 @@ export function comoving_kpc_per_arcmin_u(
  * @customfunction HUBBLE_TIME_U
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function hubble_time_u(c: number[][], c_sd: number[][]): (number | string)[][] {
   return row(() => engine().f64.hubbleTime(modelU(c, c_sd)));
@@ -399,7 +376,6 @@ export function hubble_time_u(c: number[][], c_sd: number[][]): (number | string
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function lookback_time_u(
   c: number[][],
@@ -416,7 +392,6 @@ export function lookback_time_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function age_u(
   c: number[][],
@@ -433,7 +408,6 @@ export function age_u(
  * @param value Lookback time (Gyr, finite, at least 0 and below the age today).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param value_sd Standard deviation of value, in the unit of value (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function redshift_at_lookback_time_u(
   c: number[][],
@@ -450,7 +424,6 @@ export function redshift_at_lookback_time_u(
  * @param value Age (Gyr, finite, positive and at most the age today).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param value_sd Standard deviation of value, in the unit of value (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function redshift_at_age_u(
   c: number[][],
@@ -465,7 +438,6 @@ export function redshift_at_age_u(
  * @customfunction HUBBLE_DISTANCE_U
  * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function hubble_distance_u(c: number[][], c_sd: number[][]): (number | string)[][] {
   return row(() => engine().f64.hubbleDistance(modelU(c, c_sd)));
@@ -477,7 +449,6 @@ export function hubble_distance_u(c: number[][], c_sd: number[][]): (number | st
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function transverse_comoving_distance_u(
   c: number[][],
@@ -496,7 +467,6 @@ export function transverse_comoving_distance_u(
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z1_sd Standard deviation of z1, in the unit of z1 (empty counts as 0).
  * @param z2_sd Standard deviation of z2, in the unit of z2 (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function comoving_distance_between_u(
   c: number[][],
@@ -519,7 +489,6 @@ export function comoving_distance_between_u(
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z1_sd Standard deviation of z1, in the unit of z1 (empty counts as 0).
  * @param z2_sd Standard deviation of z2, in the unit of z2 (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function angular_diameter_distance_between_u(
   c: number[][],
@@ -544,7 +513,6 @@ export function angular_diameter_distance_between_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function particle_horizon_u(
   c: number[][],
@@ -563,7 +531,6 @@ export function particle_horizon_u(
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param ob0_sd Standard deviation of ob0, in the unit of ob0 (empty counts as 0).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function sound_horizon_u(
   c: number[][],
@@ -584,7 +551,6 @@ export function sound_horizon_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function comoving_volume_u(
   c: number[][],
@@ -603,7 +569,6 @@ export function comoving_volume_u(
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z1_sd Standard deviation of z1, in the unit of z1 (empty counts as 0).
  * @param z2_sd Standard deviation of z2, in the unit of z2 (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function comoving_volume_between_u(
   c: number[][],
@@ -624,7 +589,6 @@ export function comoving_volume_between_u(
  * @param z Redshift (dimensionless, finite and at least 0).
  * @param c_sd Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).
  * @param z_sd Standard deviation of z, in the unit of z (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function differential_comoving_volume_u(
   c: number[][],
@@ -647,7 +611,6 @@ export function differential_comoving_volume_u(
  * @param omega_b_sd Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).
  * @param h_sd Standard deviation of h, in the unit of h (empty counts as 0).
  * @param t_cmb_sd Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function transfer_eh98_u(
   k: number,
@@ -684,7 +647,6 @@ export function transfer_eh98_u(
  * @param omega_b_sd Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).
  * @param h_sd Standard deviation of h, in the unit of h (empty counts as 0).
  * @param t_cmb_sd Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function transfer_eh98_nowiggle_u(
   k: number,
@@ -715,7 +677,6 @@ export function transfer_eh98_nowiggle_u(
  * @param matter_h2 Physical matter density omega_m h^2 (finite, positive).
  * @param baryon_h2_sd Standard deviation of baryon_h2, in the unit of baryon_h2 (empty counts as 0).
  * @param matter_h2_sd Standard deviation of matter_h2, in the unit of matter_h2 (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function recombination_redshift_hs96_u(
   baryon_h2: number,
@@ -737,7 +698,6 @@ export function recombination_redshift_hs96_u(
  * @param matter_h2 Physical matter density omega_m h^2 (finite, positive).
  * @param baryon_h2_sd Standard deviation of baryon_h2, in the unit of baryon_h2 (empty counts as 0).
  * @param matter_h2_sd Standard deviation of matter_h2, in the unit of matter_h2 (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function drag_redshift_eh98_u(
   baryon_h2: number,
@@ -769,7 +729,6 @@ export function drag_redshift_eh98_u(
  * @param amplitude_sd Standard deviation of amplitude, in the unit of amplitude (empty counts as 0).
  * @param omega_b_sd Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).
  * @param t_cmb_sd Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function power_spectrum_eh98_u(
   c: number[][],
@@ -812,7 +771,6 @@ export function power_spectrum_eh98_u(
  * @param amplitude_sd Standard deviation of amplitude, in the unit of amplitude (empty counts as 0).
  * @param omega_b_sd Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).
  * @param t_cmb_sd Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function sigma8_from_amplitude_u(
   c: number[][],
@@ -849,7 +807,6 @@ export function sigma8_from_amplitude_u(
  * @param sigma8_sd Standard deviation of sigma8, in the unit of sigma8 (empty counts as 0).
  * @param omega_b_sd Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).
  * @param t_cmb_sd Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).
- * @returns One row: value, std_dev, note. The note is empty or names an input near its limit.
  */
 export function amplitude_from_sigma8_u(
   c: number[][],
