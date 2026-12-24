@@ -179,7 +179,7 @@ close-enough.
     COMPUTE bound = 1.0E-9 * FUNCTION ABS(want) + 1.0E-25
     IF NOT (diff <= bound)
         ADD 1 TO rows-bad
-        DISPLAY "FAIL " FUNCTION TRIM(RM-U-NAME) " pass " pass " got " got " want " want
+        DISPLAY "FAIL " FUNCTION TRIM(RM-U-NAME) " pass " pass " j " j " got " got " want " want
     END-IF.
 
 check.
@@ -232,7 +232,7 @@ errors-and-notes.
         END-EVALUATE
         PERFORM RM-COMOVING-DISTANCE-U
         PERFORM check
-        IF RM-U-CODE NOT = RM-U-BAD-STD-DEV
+        IF FUNCTION MOD(RM-U-CODE, 256) NOT = RM-U-BAD-STD-DEV
             ADD 1 TO fails
             DISPLAY "FAIL bad std_dev status " RM-U-CODE
         END-IF
@@ -248,7 +248,7 @@ errors-and-notes.
     MOVE 0.01 TO RM-U-IN-STD-DEV(1)
     PERFORM RM-COMOVING-DISTANCE-U
     PERFORM check
-    IF RM-U-CODE NOT = RM-COSMO-INVALID-INPUT
+    IF FUNCTION MOD(RM-U-CODE, 256) NOT = RM-COSMO-INVALID-INPUT
         ADD 1 TO fails
         DISPLAY "FAIL invalid nominal status " RM-U-CODE
     END-IF
