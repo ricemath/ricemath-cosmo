@@ -3,8 +3,10 @@ from typing import Protocol, TypeVar, overload
 from ._model import Cosmology
 
 class UncertainNumber(Protocol):
-    nominal: float
-    std_dev: float
+    @property
+    def nominal(self) -> float: ...
+    @property
+    def std_dev(self) -> float: ...
 
 _U = TypeVar("_U", bound=UncertainNumber)
 
