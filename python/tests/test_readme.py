@@ -76,7 +76,7 @@ def test_every_link_is_absolute() -> None:
         if line.startswith("#")
     }
     other = [link for link in links if not link.startswith(("https://", "#"))]
-    assert other == []
+    assert not other
     assert [link for link in links if link.startswith("#") and link[1:] not in anchors] == []
 
 

@@ -47,7 +47,7 @@ class Meas:
         )
 
     def _lin(self, other: object, sign: float) -> "Meas":
-        terms = dict(self.terms)
+        terms = self.terms.copy()
         nominal = self.nominal
         if isinstance(other, Meas):
             for s, c in other.terms.items():
