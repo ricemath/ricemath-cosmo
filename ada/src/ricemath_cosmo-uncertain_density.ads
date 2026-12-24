@@ -1,0 +1,19 @@
+with Ricemath_Cosmo.Model;
+with Ricemath_Cosmo.Uncertain;
+
+generic
+   with package M is new Ricemath_Cosmo.Model (<>);
+   with package U is new Ricemath_Cosmo.Uncertain (M);
+package Ricemath_Cosmo.Uncertain_Density with
+    SPARK_Mode => Off --  Floating point density formulas.
+is
+   use M;
+   use M.Types;
+   use U;
+   --  Same name as the plain Dark_Energy_W; Z is a measured redshift.
+   --  Gradient 1 is dw/dz = wa/(1+z)^2. Invalid z or std_dev gives an error;
+   --  a two-standard-deviation interval below z = 0 gives a near_limit note.
+   function Dark_Energy_W
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+end Ricemath_Cosmo.Uncertain_Density;
