@@ -59,6 +59,7 @@ pub mod constants;
 pub mod density;
 pub mod distance;
 pub mod hubble;
+pub mod parameter_sets;
 pub mod inverse;
 pub mod inverse_time;
 pub mod power_spectrum;
@@ -84,19 +85,26 @@ pub use density::{
     critical_density, dark_energy_density_scale, dark_energy_w, omega_curvature, omega_dark_energy,
     omega_matter, omega_neutrino, omega_photon,
 };
-pub use distance::{angular_diameter_distance, comoving_distance, luminosity_distance};
+pub use distance::{
+    angular_diameter_distance, band_luminosity_erg_s, comoving_distance, flux_erg_s_cm2,
+    luminosity_distance, luminosity_erg_s,
+};
 pub use hubble::{e_function, hubble_parameter, inv_e_function};
 pub use inverse::{
     redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance,
 };
 pub use inverse_time::{redshift_at_age, redshift_at_lookback_time};
-pub use scale::{comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin};
-pub use time::{age, hubble_time, lookback_time};
+pub use scale::{
+    comoving_kpc_per_arcmin, distance_modulus, proper_kpc_per_arcmin, proper_kpc_per_arcsec,
+};
+pub use time::{age, hubble_time, lookback_time, lookback_time_between};
 pub use transverse::{
     angular_diameter_distance_between, comoving_distance_between, hubble_distance,
     transverse_comoving_distance,
 };
-pub use volume::{comoving_volume, differential_comoving_volume};
+pub use volume::{
+    comoving_volume, differential_comoving_volume, survey_comoving_volume,
+};
 
 /// The crate version, from `Cargo.toml`.
 /// A unitless string, independent of numeric type and precision.

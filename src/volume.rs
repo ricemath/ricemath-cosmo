@@ -41,6 +41,42 @@ use crate::model::Cosmology;
 
 pub use crate::uncertain::between::{comoving_volume_between_propagate, comoving_volume_between_u};
 
+/// Tells you the comoving volume of a survey: a redshift shell seen over part of the sky.
+///
+/// `comoving_volume_between(c, z1, z2)` times `area_deg2` divided by the area of the whole sky,
+/// `4 pi (180/pi)^2` square degrees. The result is in Mpc^3.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `area_deg2`) when the area is not above 0, is above the whole
+/// sky, or is not finite; the errors of [`comoving_volume_between`] for `z1` and `z2`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, volume::survey_comoving_volume};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let v = survey_comoving_volume(&c, 0.5, 1.0, 100.0).unwrap();
+/// assert!(v > 0.0);
+/// ```
+pub fn survey_comoving_volume<T: Float>(
+    c: &Cosmology<T>,
+    z1: T,
+    z2: T,
+    area_deg2: T,
+) -> Result<T, Error> {
+    let deg = T::from_f64(180.0) / T::PI;
+    let sky = T::from_f64(4.0) * T::PI * deg * deg;
+    if !(area_deg2 > T::ZERO && area_deg2 <= sky) {
+        return Err(Error::InvalidInput {
+            name: "area_deg2",
+            reason: "must be above 0 and at most the whole sky (about 41253 square degrees)",
+        });
+    }
+    let shell = comoving_volume_between(c, z1, z2)?;
+    value(shell * (area_deg2 / sky))
+}
+
 /// The curvature factor `g(v)` defined in the module documentation.
 fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
     let four = T::from_f64(4.0);

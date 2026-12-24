@@ -516,3 +516,87 @@ mod tests {
         assert!(super::comoving_integrand(&c, -libm::log(2.0)).is_nan());
     }
 }
+
+fn luminosity_distance_cm(c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
+    value(luminosity_distance(c, z)? * crate::constants::MEGAPARSEC_M * 100.0)
+}
+
+/// Tells you the luminosity of a source from its flux, in erg/s. `f64` only: a usual luminosity
+/// is above the largest `f32`.
+///
+/// `4 pi D_L^2 F`, with `D_L` from [`luminosity_distance`] in cm and `flux_erg_s_cm2` in
+/// erg/s/cm^2. It holds for a bolometric flux, and for `nu F_nu` or `lambda F_lambda`, where the
+/// result is `nu L_nu` or `lambda L_lambda` at the rest frequency or rest wavelength.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `flux_erg_s_cm2`) when the flux is below 0 or not finite, or
+/// (name `z`) for a bad redshift; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, distance::luminosity_erg_s};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let l = luminosity_erg_s(&c, 0.1, 1e-12).unwrap();
+/// assert!(l > 1e42 && l < 1e44);
+/// ```
+pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error> {
+    crate::error::check_non_negative("flux_erg_s_cm2", flux_erg_s_cm2)?;
+    let d = luminosity_distance_cm(c, z)?;
+    value(4.0 * core::f64::consts::PI * d * d * flux_erg_s_cm2)
+}
+
+/// Tells you the flux of a source from its luminosity: the inverse of [`luminosity_erg_s`].
+///
+/// `L / (4 pi D_L^2)`, in erg/s/cm^2, with `luminosity_erg_s` in erg/s. `f64` only.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `luminosity_erg_s`) when the luminosity is below 0 or not
+/// finite; [`Error::NoValue`] at `z = 0`, where `D_L` is 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, distance::{flux_erg_s_cm2, luminosity_erg_s}};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let l = luminosity_erg_s(&c, 0.1, 1e-12).unwrap();
+/// let f = flux_erg_s_cm2(&c, 0.1, l).unwrap();
+/// assert!((f / 1e-12 - 1.0).abs() < 1e-12);
+/// ```
+pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Result<f64, Error> {
+    crate::error::check_non_negative("luminosity_erg_s", luminosity_erg_s)?;
+    let d = luminosity_distance_cm(c, z)?;
+    value(luminosity_erg_s / (4.0 * core::f64::consts::PI * d * d))
+}
+
+/// Tells you the rest-frame band luminosity from the flux in the same observed band, in erg/s.
+/// `f64` only.
+///
+/// For a photon spectrum `N(E)` proportional to `E^(-Gamma)`: `4 pi D_L^2 F (1+z)^(Gamma - 2)`.
+/// `photon_index` (Gamma) has no default; with `Gamma = 2` the result equals [`luminosity_erg_s`].
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `flux_erg_s_cm2`) when the flux is below 0 or not finite, or
+/// (name `photon_index`) when it is not finite; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, distance::band_luminosity_erg_s};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let l = band_luminosity_erg_s(&c, 0.1, 1e-12, 1.8).unwrap();
+/// assert!(l > 1e42 && l < 1e44);
+/// ```
+pub fn band_luminosity_erg_s(
+    c: &Cosmology<f64>,
+    z: f64,
+    flux_erg_s_cm2: f64,
+    photon_index: f64,
+) -> Result<f64, Error> {
+    crate::error::check_finite("photon_index", photon_index)?;
+    let l = luminosity_erg_s(c, z, flux_erg_s_cm2)?;
+    value(l * crate::float::Float::powf(1.0 + z, photon_index - 2.0))
+}

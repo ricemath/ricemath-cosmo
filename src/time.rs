@@ -226,6 +226,53 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(hubble_time(c) * integral)
 }
 
+/// Tells you the time light needs to travel between two redshifts, in Gyr.
+///
+/// The time from redshift `z2` to redshift `z1` (with `z2 >= z1`): one integral of
+/// `dz / ((1 + z) H(z))` over `z1..z2`, not a difference of two lookback times. It is exactly 0
+/// when `z1 == z2`, and equals [`lookback_time`] when `z1 == 0`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `z1` or `z2`) when a redshift is below 0 or not finite, or when
+/// `z2 < z1`; [`Error::NoValue`] when the integral has no finite value.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, time::lookback_time_between};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let t = lookback_time_between(&c, 0.5, 1.0).unwrap();
+/// assert!(t > 2.0 && t < 3.0);
+/// ```
+pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
+    crate::error::check_non_negative("z1", z1)?;
+    crate::error::check_non_negative("z2", z2)?;
+    if z2 < z1 {
+        return Err(Error::InvalidInput {
+            name: "z2",
+            reason: "must be at least z1",
+        });
+    }
+    if z1 == z2 {
+        return Ok(T::ZERO);
+    }
+    let integral = integrate(
+        |x| {
+            let a = (-x).exp();
+            let p = c.scaled_e2(a);
+            if p > T::ZERO {
+                a * a / p.sqrt()
+            } else {
+                T::NAN
+            }
+        },
+        z1.ln_1p(),
+        z2.ln_1p(),
+    )?;
+    value(hubble_time(c) * integral)
+}
+
 /// Tells you how old the universe was when the light of an object left it. Use it to date events
 /// in the history of the universe.
 ///

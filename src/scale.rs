@@ -223,6 +223,30 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
     value(crate::distance::angular_diameter_distance(c, z)? * kpc)
 }
 
+/// Tells you how many kiloparsecs one arcsecond covers in the sky at a redshift.
+///
+/// The proper length, in kpc, that one arcsecond spans at redshift `z`:
+/// [`proper_kpc_per_arcmin`] divided by 60.
+///
+/// `z` must be finite and at least 0. The result is in kpc per arcsecond.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] (name `z`) when `z` is below 0 or not finite; [`Error::NoValue`]
+/// when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, scale::proper_kpc_per_arcsec};
+/// let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+/// let s = proper_kpc_per_arcsec(&c, 1.0).unwrap();
+/// assert!(s > 8.0 && s < 8.5);
+/// ```
+pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
+    value(proper_kpc_per_arcmin(c, z)? / T::from_f64(60.0))
+}
+
 /// Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as
 /// today. Use it for maps in comoving units.
 ///
