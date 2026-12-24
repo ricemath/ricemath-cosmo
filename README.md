@@ -1321,7 +1321,7 @@ let model = Cosmology::flat(
     DarkEnergy::Lambda,
     Radiation::new(2.725, 3.046),
 )?;
-println!("{:.3}", proper_kpc_per_arcsec(&model, 1.0)?");
+println!("{:.3}", proper_kpc_per_arcsec(&model, 1.0)?);
 ```
 
 ```text
@@ -1369,7 +1369,7 @@ let model = Cosmology::flat(
     DarkEnergy::Lambda,
     Radiation::new(2.725, 3.046),
 )?;
-println!("{:.3}", lookback_time_between(&model, 0.5, 1.0)?");
+println!("{:.3}", lookback_time_between(&model, 0.5, 1.0)?);
 ```
 
 ```text
@@ -1419,7 +1419,7 @@ let model = Cosmology::flat(
     DarkEnergy::Lambda,
     Radiation::new(2.725, 3.046),
 )?;
-println!("{:.4e}", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?");
+println!("{:.4e}", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?);
 ```
 
 ```text
@@ -1467,7 +1467,7 @@ let model = Cosmology::flat(
     DarkEnergy::Lambda,
     Radiation::new(2.725, 3.046),
 )?;
-println!("{:.4e}", luminosity_erg_s(&model, 1.0, 1.0e-13)?");
+println!("{:.4e}", luminosity_erg_s(&model, 1.0, 1.0e-13)?);
 ```
 
 ```text
@@ -1515,7 +1515,7 @@ let model = Cosmology::flat(
     DarkEnergy::Lambda,
     Radiation::new(2.725, 3.046),
 )?;
-println!("{:.4e}", flux_erg_s_cm2(&model, 1.0, 1.0e45)?");
+println!("{:.4e}", flux_erg_s_cm2(&model, 1.0, 1.0e45)?);
 ```
 
 ```text
@@ -1565,7 +1565,7 @@ let model = Cosmology::flat(
     DarkEnergy::Lambda,
     Radiation::new(2.725, 3.046),
 )?;
-println!("{:.4e}", band_luminosity_erg_s(&model, 1.0, 1.0e-13, 1.7)?");
+println!("{:.4e}", band_luminosity_erg_s(&model, 1.0, 1.0e-13, 1.7)?);
 ```
 
 ```text
