@@ -305,6 +305,8 @@ covariance.default <- function(x, y) NULL
   if (dependent) m else NULL
 }
 
+.cprop <- function(...) .Call(C_rm_propagate, ...)
+
 .propagate <- function(fn, p, args, labels, single, takes_model) {
   for (a in args) {
     if (is.list(a) && !is.object(a) && any(vapply(a, .measured, logical(1)))) {
@@ -332,7 +334,7 @@ covariance.default <- function(x, y) NULL
   values <- c(head, noms)
   sigmas <- c(numeric(length(head)), sds)
   corr <- .correlation(c(vector("list", length(head)), objs), sigmas)
-  res <- .Call(C_rm_propagate, fn, as.numeric(p), values, sigmas, if (is.null(corr)) NULL else as.numeric(t(corr)), isTRUE(single))
+  res <- .cprop(fn, as.numeric(p), values, sigmas, if (is.null(corr)) NULL else as.numeric(t(corr)), isTRUE(single))
   if (res$code != 0L) .signal_u(fn, res, all_labels)
   kind <- bitwAnd(res$note, 255L)
   place <- bitwShiftR(res$note, 8L)
