@@ -187,6 +187,35 @@ console.log(cosmo.f64.model(params).flat); // true
 console.log(cosmo.f64.lookbackTime(params, 0)); // 0 Gyr
 ```
 
+## Measured inputs and uncertainty
+
+Every function of the wrapper has a second form with the same name. The first form is the plain
+one and does not change: plain numbers give a number, with the same bits, errors and speed. The
+second form takes a `{ value, stdDev }` record for each measured input, mixed with plain numbers in
+the order of the arguments, and returns `{ value, stdDev, gradient, warnings }`. In `cosmo.d.ts`
+the plain declaration comes first. The wrapper looks for records only when an argument is not a number.
+
+```js
+const params = { h0: { value: 70, stdDev: 2 }, om0: 0.3 };
+console.log(cosmo.f64.lookbackTime({ h0: 70, om0: 0.3 }, 1)); // a number, as before
+const r = cosmo.f64.lookbackTime(params, { value: 1, stdDev: 0.01 }); // an object
+console.log(r.value, r.stdDev, r.gradient); // gradient: h0, om0, ode0, tCmb0, nEff, w0, wa, z
+```
+
+The inputs are independent by default. For linked inputs pass `{ correlation }` as the last
+argument: a square array with one row for each coordinate, in the order of the gradient. The
+module then uses the full covariance formula, and you can check it with the gradient. Invalid
+deviations throw a `CosmoError` for input `std_dev`; a result of an earlier call is refused,
+because it has lost its correlations. Near a limit, `warnings` holds `near_limit` with the input
+name and `console.warn` prints it. At a seam with a step of at most one hundredth of the deviation,
+the step is added to the deviation; a larger step throws `unavailable`.
+
+The module exports `rm_cosmo_wasm_call_u` and `rm_cosmo_wasm_call_u_f32`. They read the same
+argument list as the plain call, followed by one deviation for each coordinate and, optionally, the
+row-major correlations. They write value, deviation and gradient to the result list, and
+`rm_cosmo_wasm_warning_ptr` gives the name of the input of a warning. The status codes 101 to 103
+are `bad_std_dev`, `bad_correlation` and `unavailable`.
+
 ## Rules
 
 - One instance is for one thread. The module has no imports or host callbacks.

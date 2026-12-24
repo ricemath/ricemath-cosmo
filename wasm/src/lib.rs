@@ -6,6 +6,8 @@ use core::ffi::{CStr, c_char};
 use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
 
+pub mod measured;
+
 /// The low 32 bits of an address or a count; exact in a 32-bit WebAssembly instance.
 fn low32(value: usize) -> u32 {
     u32::try_from(value & 0xFFFF_FFFF).unwrap_or(0)
@@ -247,9 +249,38 @@ struct State {
     args: Vec<f64>,
     out: Vec<f64>,
     error: RmCosmoError,
+    warning: [c_char; 28],
 }
 std::thread_local! {
-    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), error: CLEAR }) };
+    static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), error: CLEAR, warning: [0; 28] }) };
+}
+/// Runs an uncertainty call; the near-limit input name is kept for `rm_cosmo_wasm_warning_ptr`.
+fn run_u<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        let mut warning = None;
+        let result = measured::call_u::<T>(function, &s.args, &mut s.out, &mut warning);
+        s.warning = record(0, warning.unwrap_or(""), "").name;
+        s.error = match result {
+            Ok(()) => CLEAR,
+            Err(measured::UFault::Plain(Fault::Core(e))) => error_record(&e),
+            Err(measured::UFault::Plain(Fault::BadCall(reason))) => {
+                let mut r = CLEAR;
+                r.status = RM_COSMO_WASM_BAD_CALL;
+                for (to, from) in r.reason.iter_mut().take(95).zip(reason.bytes()) {
+                    *to = c_char::from_ne_bytes([from]);
+                }
+                r
+            }
+            Err(measured::UFault::Uncertain(e)) => {
+                let (status, name, reason) = measured::describe(&e);
+                record(status, name, reason)
+            }
+        };
+        if s.error.status != 0 {
+            s.out.clear();
+        }
+        s.error.status
+    })
 }
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with_borrow_mut(|s| {
@@ -292,12 +323,15 @@ macro_rules! export {
 export!(rm_cosmo_wasm_args(count: u32) -> u32 => "Allocates and zeros the argument list; returns its address."; address(args_ptr(count)));
 export!(rm_cosmo_wasm_call(function: u32) -> i32 => "Runs a function in f64 precision."; run::<f64>(function));
 export!(rm_cosmo_wasm_call_f32(function: u32) -> i32 => "Runs a function in f32 precision, with f64 input and output lists."; run::<f32>(function));
+export!(rm_cosmo_wasm_call_u(function: u32) -> i32 => "Runs a function with standard deviations in f64 precision."; run_u::<f64>(function));
+export!(rm_cosmo_wasm_call_u_f32(function: u32) -> i32 => "Runs a function with standard deviations in f32 precision."; run_u::<f32>(function));
+export!(rm_cosmo_wasm_warning_ptr() -> u32 => "Returns the near-limit input name of the last uncertainty call, or an empty text."; STATE.with_borrow(|s| address(s.warning.as_ptr())));
 export!(rm_cosmo_wasm_result_ptr() -> u32 => "Returns the result list address."; STATE.with_borrow(|s| address(s.out.as_ptr())));
 export!(rm_cosmo_wasm_result_len() -> u32 => "Returns the result count."; STATE.with_borrow(|s| low32(s.out.len())));
 export!(rm_cosmo_wasm_error_ptr() -> u32 => "Returns the last error record address."; STATE.with_borrow(|s| address(core::ptr::from_ref(&s.error))));
 export!(rm_cosmo_wasm_function_count() -> u32 => "Returns the function count."; low32(FUNCTION_NAMES.len()));
 export!(rm_cosmo_wasm_function_name(function: u32) -> u32 => "Returns a zero-terminated name, or zero for an unknown number."; usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |s| address(s.as_ptr())));
-export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(ricemath_cosmo_capi::rm_cosmo_status_name(status)) });
+export!(rm_cosmo_wasm_status_name(status: i32) -> u32 => "Returns a zero-terminated status name."; if status == RM_COSMO_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else if status == measured::STATUS_BAD_STD_DEV { address(c"bad_std_dev".as_ptr()) } else if status == measured::STATUS_BAD_CORRELATION { address(c"bad_correlation".as_ptr()) } else if status == measured::STATUS_UNAVAILABLE { address(c"unavailable".as_ptr()) } else { address(ricemath_cosmo_capi::rm_cosmo_status_name(status)) });
 export!(rm_cosmo_wasm_version() -> u32 => "Returns the zero-terminated core version."; address(ricemath_cosmo_capi::rm_cosmo_version()));
 #[cfg(test)]
 #[rustfmt::skip]
