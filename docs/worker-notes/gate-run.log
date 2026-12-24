@@ -5207,3 +5207,23 @@ uncertain.mjs: ok, 75 reference rows
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/cosmo	45.535s
+ok  	ricemath.com/cosmo/cgo	3.892s
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+PASS
+ok  	ricemath.com/cosmo	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/cosmo/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkLuminosityDistanceGo-88     	       1	      5946 ns/op
+BenchmarkLuminosityDistanceCgo-88    	       1	     41434 ns/op
+BenchmarkAgeGo-88                    	       1	      6818 ns/op
+BenchmarkAgeCgo-88                   	       1	     38723 ns/op
+PASS
+ok  	ricemath.com/cosmo/cgo	0.016s
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
