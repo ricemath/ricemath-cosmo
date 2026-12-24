@@ -41,7 +41,7 @@ const (
 func (k fnKind) isInverse() bool { return k >= fnInvComoving && k <= fnInvAge }
 
 func (k fnKind) forward() fnKind {
-	switch k {
+	switch k { //nolint:exhaustive // other kinds use the default branch
 	case fnInvComoving:
 		return fnComoving
 	case fnInvLuminosity:
@@ -57,7 +57,7 @@ func (k fnKind) forward() fnKind {
 }
 
 func (k fnKind) usesCurvature() bool {
-	switch k.forward() {
+	switch k.forward() { //nolint:exhaustive // other kinds use the default branch
 	case fnLuminosity, fnTransverse, fnVolume, fnDifferentialVolume, fnAngular, fnDistanceModulus, fnProperKpc, fnComovingKpc:
 		return true
 	}
@@ -75,7 +75,7 @@ func (k fnKind) names() [8]string {
 // coordinates returns the eight constructor coordinates of a model and a redshift.
 func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 	w, wa := T(-1), T(0)
-	switch c.darkEnergy.Kind {
+	switch c.darkEnergy.Kind { //nolint:exhaustive // other kinds use the default branch
 	case DarkEnergyConstantW:
 		w = c.darkEnergy.W
 	case DarkEnergyW0Wa:
@@ -87,7 +87,7 @@ func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 // modelFrom builds the model of the template's shape from coordinates.
 func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 	de := Lambda[T]()
-	switch tpl.darkEnergy.Kind {
+	switch tpl.darkEnergy.Kind { //nolint:exhaustive // other kinds use the default branch
 	case DarkEnergyConstantW:
 		de = ConstantW(v[5])
 	case DarkEnergyW0Wa:
@@ -101,7 +101,7 @@ func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 }
 
 // evaluate returns the output with its gradient, and the expansion for the warnings.
-func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion, error) {
+func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion, error) { //nolint:gocyclo,funlen // one table-driven dispatch over every function kind
 	kind = kind.forward()
 	m, z := newExpansion(c, v)
 	one := dc(1)
@@ -141,7 +141,7 @@ func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion
 	}
 	var y dual
 	var err error
-	switch kind {
+	switch kind { //nolint:exhaustive // other kinds use the default branch
 	case fnMatter:
 		y = m.m.mul(a).div(p)
 	case fnDarkEnergy:
@@ -200,7 +200,7 @@ func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion
 		dh := dc(SpeedOfLightKMS).div(m.h)
 		kpc := dc(1000 * ArcminuteRad)
 		f := curv(m.k.mul(chi.pow(2)))
-		switch kind {
+		switch kind { //nolint:exhaustive // other kinds use the default branch
 		case fnComoving:
 			y = dh.mul(chi)
 		case fnTransverse:
@@ -231,7 +231,7 @@ func cosmoWarning(v, s [8]float64, l [][]float64, m *expansion, kind fnKind) (*W
 	var w *Warning
 	names := kind.names()
 	for i := range v {
-		if (i <= 4 || i == 7) && !(i == 7 && kind == fnInvDistanceModulus) && s[i] > 0 && v[i]-2*s[i] < 0 {
+		if (i <= 4 || i == 7) && !(i == 7 && kind == fnInvDistanceModulus) && s[i] > 0 && v[i]-2*s[i] < 0 { //nolint:staticcheck // De Morgan form is less readable here
 			w = &Warning{Kind: NearLimit, Input: names[i]}
 			break
 		}
@@ -259,7 +259,7 @@ func cosmoWarning(v, s [8]float64, l [][]float64, m *expansion, kind fnKind) (*W
 
 // propagateCosmo is propagate of src/uncertain.rs. A full call keeps the gradient of exact
 // inputs and does not shortcut an all-exact call.
-func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, kind fnKind, plain func(*Cosmology[T], T) (T, error), full bool) (Propagated[T], error) {
+func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, kind fnKind, plain func(*Cosmology[T], T) (T, error), full bool) (Propagated[T], error) { //nolint:gocyclo,funlen // one table-driven dispatch over every function kind
 	var none Propagated[T]
 	if len(values) != 8 || len(stdDev) != 8 {
 		return none, &InvalidInputError{Name: "values", Reason: "need eight coordinates and eight standard deviations"}

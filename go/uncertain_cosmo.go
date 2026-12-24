@@ -28,7 +28,7 @@ func ExactCosmology[T Float](c Cosmology[T]) *MeasuredCosmology[T] {
 }
 
 func measuredDE[T Float](d MeasuredDarkEnergy[T]) (DarkEnergy[T], T, T) {
-	switch d.Kind {
+	switch d.Kind { //nolint:exhaustive // other kinds use the default branch
 	case DarkEnergyConstantW:
 		return ConstantW(d.W.Value), d.W.StdDev, 0
 	case DarkEnergyW0Wa:
@@ -132,7 +132,7 @@ func newExpansion(c *Cosmology[float64], v [8]float64) (expansion, dual) {
 	} else {
 		k = dc(1).sub(m).sub(de).sub(photon).sub(neutrino)
 	}
-	switch c.darkEnergy.Kind {
+	switch c.darkEnergy.Kind { //nolint:exhaustive // other kinds use the default branch
 	case DarkEnergyLambda:
 		w, wa = dc(-1), dc(0)
 	case DarkEnergyConstantW:
@@ -174,7 +174,7 @@ func (e *expansion) p(a dual, loga float64) dual {
 func (e *expansion) integral(hi dual, kind integrand) (dual, error) {
 	f := func(x float64) dual {
 		xd := dc(x)
-		switch kind {
+		switch kind { //nolint:exhaustive // other kinds use the default branch
 		case intGrowth:
 			a := xd.pow(2)
 			p := e.p(a, math.Log(a.v))
