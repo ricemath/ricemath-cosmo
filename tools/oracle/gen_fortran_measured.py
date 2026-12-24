@@ -88,8 +88,10 @@ def names(d: dict) -> list:
 def generic_blocks() -> str:
     out = []
     for n in names(MODEL) + names(FREE):
-        out.append(f"    interface {n}\n        module procedure {n}_m\n    end interface {n}\n")
-        out.append(f"    public :: {n}\n")
+        out.extend((
+            f"    interface {n}\n        module procedure {n}_m\n    end interface {n}\n",
+            f"    public :: {n}\n",
+        ))
     return "".join(out)
 
 
@@ -150,8 +152,7 @@ def main() -> None:
         parts.append(c_iface(n, True))
     for n in names(FREE):
         parts.append(c_iface(n, False))
-    parts.append("    end interface\n\ncontains\n")
-    parts.append("""
+    parts.extend(("    end interface\n\ncontains\n", """
     !> Text of a note code; empty for no note.
     function cosmo_note_text(note) result(text)
         integer, intent(in) :: note
@@ -218,7 +219,7 @@ def main() -> None:
             if (size(grad) >= size(g)) grad(1:size(g)) = g
         end if
     end subroutine finish
-""")
+"""))
     for n in names(MODEL):
         parts.append(wrapper(n, MODEL[n], True))
     for n in names(FREE):
