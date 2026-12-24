@@ -6,7 +6,6 @@ package Ricemath_Cosmo.Uncertain with
     SPARK_Mode => Off --  Floating point propagation.
 is
    use M;
-   use M.Types;
    Max_Inputs : constant := 8;
    subtype Input_Index is Positive range 1 .. Max_Inputs;
 
