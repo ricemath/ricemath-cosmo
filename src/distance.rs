@@ -447,76 +447,6 @@ pub fn angular_diameter_distance_propagate<T: Float>(
     )
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{
-        angular_diameter_distance, comoving_distance, curvature_factor, luminosity_distance,
-    };
-    use crate::error::Error;
-    use crate::float::Float;
-    use crate::model::{Cosmology, DarkEnergy, Radiation};
-
-    #[test]
-    fn closed_forms() {
-        // Einstein-de Sitter: chi = 2 (1 - 1 / sqrt(1 + z)). Milne: chi = ln(1 + z).
-        let eds = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        let d = comoving_distance(&eds, 3.0).unwrap();
-        assert!(Float::abs(d - 2997.92458) < 8.0 * f64::EPSILON * d, "{d}");
-        let milne =
-            Cosmology::new(100.0_f64, 0.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        let d = comoving_distance(&milne, 1.0).unwrap();
-        let want = 2997.92458 * core::f64::consts::LN_2;
-        assert!(Float::abs(d - want) < 8.0 * f64::EPSILON * d, "{d}");
-        // Milne: D_M = D_H sinh(ln(1 + z)) = D_H ((1+z) - 1/(1+z)) / 2.
-        let dl = luminosity_distance(&milne, 1.0).unwrap();
-        assert!(Float::abs(dl - 2.0 * 2997.92458 * 0.75) < 8.0 * f64::EPSILON * dl);
-        assert_eq!(comoving_distance(&eds, 0.0), Ok(0.0));
-        assert_eq!(luminosity_distance(&eds, 0.0), Ok(0.0));
-        assert_eq!(angular_diameter_distance(&eds, 0.0), Ok(0.0));
-    }
-
-    #[test]
-    fn curvature_factor_branches() {
-        assert_eq!(curvature_factor(0.0_f64), Ok(1.0));
-        let up = curvature_factor(1e-12_f64).unwrap();
-        let down = curvature_factor(-1e-12_f64).unwrap();
-        assert!(Float::abs(up - 1.0) < 1e-12 && Float::abs(down - 1.0) < 1e-12);
-        assert!(up >= 1.0 && down <= 1.0);
-        assert!(matches!(
-            curvature_factor(-10.0_f64),
-            Err(Error::NoValue { .. })
-        ));
-        assert!(curvature_factor(-9.0_f32).unwrap() > 0.0);
-    }
-
-    #[test]
-    fn errors() {
-        let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        for bad in [-1.0, f64::NAN, f64::INFINITY] {
-            for r in [
-                comoving_distance(&c, bad),
-                luminosity_distance(&c, bad),
-                angular_diameter_distance(&c, bad),
-            ] {
-                assert!(matches!(r, Err(Error::InvalidInput { name: "z", .. })));
-            }
-        }
-        // No big bang: E(z)^2 is below 0 between z = 0.5 and z = 2.
-        let bounce = Cosmology::new(70.0_f64, 0.1, 2.0, DarkEnergy::Lambda, Radiation::NONE);
-        assert!(matches!(
-            comoving_distance(&bounce.unwrap(), 30.0),
-            Err(Error::NoValue { .. })
-        ));
-    }
-
-    #[test]
-    fn zero_expansion_integrand_is_nan() {
-        // Given a = 2 and P(a) = 2a - a^2 = 0, when sampled, then reject with NaN.
-        let c = Cosmology::new(70.0_f64, 2.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-        assert!(super::comoving_integrand(&c, -libm::log(2.0)).is_nan());
-    }
-}
-
 fn luminosity_distance_cm(c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
     value(luminosity_distance(c, z)? * crate::constants::MEGAPARSEC_M * 100.0)
 }
@@ -599,4 +529,74 @@ pub fn band_luminosity_erg_s(
     crate::error::check_finite("photon_index", photon_index)?;
     let l = luminosity_erg_s(c, z, flux_erg_s_cm2)?;
     value(l * Float::powf(1.0 + z, photon_index - 2.0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        angular_diameter_distance, comoving_distance, curvature_factor, luminosity_distance,
+    };
+    use crate::error::Error;
+    use crate::float::Float;
+    use crate::model::{Cosmology, DarkEnergy, Radiation};
+
+    #[test]
+    fn closed_forms() {
+        // Einstein-de Sitter: chi = 2 (1 - 1 / sqrt(1 + z)). Milne: chi = ln(1 + z).
+        let eds = Cosmology::flat(100.0_f64, 1.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        let d = comoving_distance(&eds, 3.0).unwrap();
+        assert!(Float::abs(d - 2997.92458) < 8.0 * f64::EPSILON * d, "{d}");
+        let milne =
+            Cosmology::new(100.0_f64, 0.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        let d = comoving_distance(&milne, 1.0).unwrap();
+        let want = 2997.92458 * core::f64::consts::LN_2;
+        assert!(Float::abs(d - want) < 8.0 * f64::EPSILON * d, "{d}");
+        // Milne: D_M = D_H sinh(ln(1 + z)) = D_H ((1+z) - 1/(1+z)) / 2.
+        let dl = luminosity_distance(&milne, 1.0).unwrap();
+        assert!(Float::abs(dl - 2.0 * 2997.92458 * 0.75) < 8.0 * f64::EPSILON * dl);
+        assert_eq!(comoving_distance(&eds, 0.0), Ok(0.0));
+        assert_eq!(luminosity_distance(&eds, 0.0), Ok(0.0));
+        assert_eq!(angular_diameter_distance(&eds, 0.0), Ok(0.0));
+    }
+
+    #[test]
+    fn curvature_factor_branches() {
+        assert_eq!(curvature_factor(0.0_f64), Ok(1.0));
+        let up = curvature_factor(1e-12_f64).unwrap();
+        let down = curvature_factor(-1e-12_f64).unwrap();
+        assert!(Float::abs(up - 1.0) < 1e-12 && Float::abs(down - 1.0) < 1e-12);
+        assert!(up >= 1.0 && down <= 1.0);
+        assert!(matches!(
+            curvature_factor(-10.0_f64),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(curvature_factor(-9.0_f32).unwrap() > 0.0);
+    }
+
+    #[test]
+    fn errors() {
+        let c = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        for bad in [-1.0, f64::NAN, f64::INFINITY] {
+            for r in [
+                comoving_distance(&c, bad),
+                luminosity_distance(&c, bad),
+                angular_diameter_distance(&c, bad),
+            ] {
+                assert!(matches!(r, Err(Error::InvalidInput { name: "z", .. })));
+            }
+        }
+        // No big bang: E(z)^2 is below 0 between z = 0.5 and z = 2.
+        let bounce = Cosmology::new(70.0_f64, 0.1, 2.0, DarkEnergy::Lambda, Radiation::NONE);
+        assert!(matches!(
+            comoving_distance(&bounce.unwrap(), 30.0),
+            Err(Error::NoValue { .. })
+        ));
+    }
+
+    #[test]
+    fn zero_expansion_integrand_is_nan() {
+        // Given a = 2 and P(a) = 2a - a^2 = 0, when sampled, then reject with NaN.
+        let c = Cosmology::new(70.0_f64, 2.0, 0.0, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+        assert!(super::comoving_integrand(&c, -libm::log(2.0)).is_nan());
+    }
 }
