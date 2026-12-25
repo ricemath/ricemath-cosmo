@@ -115,6 +115,8 @@ The answers are the same on every computer. The library takes all its maths from
 
 **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
 
+**Uncertain form:** `e_function_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `e_function_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### inv_e_function
 
 **In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
@@ -133,6 +135,8 @@ The answers are the same on every computer. The library takes all its maths from
 
 **Method:** It computes one divided by `e_function`.
 
+**Uncertain form:** `inv_e_function_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `inv_e_function_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### hubble_parameter
 
 **In plain words:** Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when you need the real expansion rate, not a ratio.
@@ -150,6 +154,8 @@ The answers are the same on every computer. The library takes all its maths from
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+**Uncertain form:** `hubble_parameter_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_parameter_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ## Density and dark energy
 
@@ -171,6 +177,8 @@ The answers are the same on every computer. The library takes all its maths from
 
 **Method:** It scales the matter density of today to this redshift and divides by the total.
 
+**Uncertain form:** `omega_matter_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_matter_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### omega_dark_energy
 
 **In plain words:** Tells you what share of the total density is dark energy at a redshift. Use it to see when dark energy began to matter.
@@ -188,6 +196,8 @@ The answers are the same on every computer. The library takes all its maths from
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the dark energy density to this redshift and divides by the total.
+
+**Uncertain form:** `omega_dark_energy_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_dark_energy_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### omega_photon
 
@@ -207,6 +217,8 @@ The answers are the same on every computer. The library takes all its maths from
 
 **Method:** It scales the photon density to this redshift and divides by the total.
 
+**Uncertain form:** `omega_photon_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_photon_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### omega_neutrino
 
 **In plain words:** Tells you what share of the total density is neutrinos at a redshift. Neutrinos are very light particles. Use it for the early universe.
@@ -224,6 +236,8 @@ The answers are the same on every computer. The library takes all its maths from
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the neutrino density to this redshift and divides by the total.
+
+**Uncertain form:** `omega_neutrino_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_neutrino_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### omega_curvature
 
@@ -243,6 +257,8 @@ The answers are the same on every computer. The library takes all its maths from
 
 **Method:** It scales the curvature term to this redshift and divides by the total.
 
+**Uncertain form:** `omega_curvature_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_curvature_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### critical_density
 
 **In plain words:** Tells you how much mass in each cubic metre makes the universe exactly flat, at a redshift. Use it to turn density fractions into real densities.
@@ -260,6 +276,8 @@ The answers are the same on every computer. The library takes all its maths from
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+**Uncertain form:** `critical_density_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `critical_density_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### dark_energy_density_scale
 
@@ -279,6 +297,8 @@ The answers are the same on every computer. The library takes all its maths from
 
 **Method:** It uses the closed formula of the dark energy model of `c`.
 
+**Uncertain form:** `dark_energy_density_scale_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `dark_energy_density_scale_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### dark_energy_w
 
 **In plain words:** Tells you the pressure ratio of dark energy at a redshift. This ratio is called `w`. Use it to see how a dark energy model changes with time.
@@ -296,6 +316,8 @@ The answers are the same on every computer. The library takes all its maths from
 **It fails when:** `z` is not finite or is below 0.
 
 **Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+**Uncertain form:** `dark_energy_w_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `dark_energy_w_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ## Distances
 
@@ -322,6 +344,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides the speed of light by the Hubble constant.
 
+**Uncertain form:** `hubble_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: none (model values only), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### comoving_distance
 
 **In plain words:** Tells you how far away an object is today, along the line of sight, when you know its redshift. Use it for maps of galaxies.
@@ -339,6 +363,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
+
+**Uncertain form:** `comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### transverse_comoving_distance
 
@@ -358,6 +384,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It takes the comoving distance and bends it by the curvature of the model.
 
+**Uncertain form:** `transverse_comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `transverse_comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; closed model below the antipode, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (sinh, linear, sin); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ### luminosity_distance
 
 **In plain words:** Tells you the distance that links how bright an object looks to how bright it really is. Use it for supernovae and other standard candles.
@@ -375,6 +403,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the transverse comoving distance by one plus `z`.
+
+**Uncertain form:** `luminosity_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `luminosity_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (analytic corner, step 0); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### angular_diameter_distance
 
@@ -394,6 +424,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides the transverse comoving distance by one plus `z`.
 
+**Uncertain form:** `angular_diameter_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `angular_diameter_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (analytic corner, step 0); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ### comoving_distance_between
 
 **In plain words:** Tells you how far apart two objects are along the line of sight, when you know both redshifts.
@@ -411,6 +443,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
+
+**Uncertain form:** `comoving_distance_between_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_distance_between_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z1, z2 >= 0, finite; either order, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### angular_diameter_distance_between
 
@@ -430,6 +464,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
 
+**Uncertain form:** `angular_diameter_distance_between_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `angular_diameter_distance_between_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z1, z2 >= 0, finite; either order, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ### distance_modulus
 
 **In plain words:** Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. Use it to compare supernova data with a model.
@@ -447,6 +483,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or the luminosity distance is 0, which happens at `z` = 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
+
+**Uncertain form:** `distance_modulus_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `distance_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z > 0 (distance must be positive), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### proper_kpc_per_arcmin
 
@@ -466,6 +504,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
 
+**Uncertain form:** `proper_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `proper_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### comoving_kpc_per_arcmin
 
 **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. Use it for maps in comoving units.
@@ -483,6 +523,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+**Uncertain form:** `comoving_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ## Volumes
 
@@ -522,6 +564,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
 
+**Uncertain form:** `differential_comoving_volume_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `differential_comoving_volume_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ## Times
 
 ### hubble_time
@@ -541,6 +585,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides a fixed constant by the Hubble constant.
 
+**Uncertain form:** `hubble_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: none (model values only), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### lookback_time
 
 **In plain words:** Tells you how long ago the light of an object left it, when you know its redshift. Use it to say how old the light is.
@@ -559,6 +605,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
 
+**Uncertain form:** `lookback_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `lookback_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### age
 
 **In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
@@ -576,6 +624,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+**Uncertain form:** `age_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `age_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ## Redshift from a measured value
 
@@ -597,6 +647,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
 
+**Uncertain form:** `redshift_at_comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: value > 0 and below the horizon of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### redshift_at_luminosity_distance
 
 **In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
@@ -614,6 +666,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
 **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+**Uncertain form:** `redshift_at_luminosity_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_luminosity_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: value > 0 and below the horizon of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### redshift_at_distance_modulus
 
@@ -633,6 +687,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
 
+**Uncertain form:** `redshift_at_distance_modulus_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_distance_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning: finite value in the range of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### redshift_at_lookback_time
 
 **In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
@@ -651,6 +707,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
 
+**Uncertain form:** `redshift_at_lookback_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_lookback_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: value > 0 and below the age of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 ### redshift_at_age
 
 **In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
@@ -668,6 +726,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
 **Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+**Uncertain form:** `redshift_at_age_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_age_propagate` also takes a correlation matrix. Limits that give a near_limit warning: 0 < value <= age today, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### transfer_eh98
 
@@ -694,6 +754,8 @@ let t = transfer_eh98(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
 assert!(t > 0.0 && t < 1.0);
 ```
 
+**Uncertain form:** `transfer_eh98_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `transfer_eh98_propagate` also takes a correlation matrix. Limits that give a near_limit warning: k > 0; 0 < omega_b <= omega_m; h, t_cmb > 0, when the nominal value is within 2 std_dev of the limit. Corners: seam: sinc at x = 1e-8 (series to sin x / x); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ### transfer_eh98_nowiggle
 
 **In plain words:** Tells you the smooth change in matter clumping across scales, with the baryon oscillations removed.
@@ -716,6 +778,8 @@ use ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle;
 let t = transfer_eh98_nowiggle(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
 assert!(t > 0.0 && t < 1.0);
 ```
+
+**Uncertain form:** `transfer_eh98_nowiggle_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `transfer_eh98_nowiggle_propagate` also takes a correlation matrix. Limits that give a near_limit warning: k >= 0; 0 < omega_b <= omega_m; h, t_cmb > 0, when the nominal value is within 2 std_dev of the limit. Corners: seam: sinc at x = 1e-8 is not used; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### power_spectrum_eh98
 
@@ -740,6 +804,8 @@ assert!(t > 0.0 && t < 1.0);
 
 **Method:** It multiplies the amplitude, `k` to the power `n_s`, the square of the transfer function of Eisenstein and Hu (1998) and the square of the growth factor.
 
+**Uncertain form:** `power_spectrum_eh98_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `power_spectrum_eh98_propagate` also takes a correlation matrix. Limits that give a near_limit warning: k >= 0, z >= 0, finite n_s, amplitude >= 0, when the nominal value is within 2 std_dev of the limit. Corners: seam: k = 0 regime; integration pieces; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ### sigma8_from_amplitude
 
 **In plain words:** Tells you how lumpy matter is inside spheres of 8 Mpc/h, for a given amplitude. Use it to check the amplitude against the usual sigma8 number.
@@ -762,6 +828,8 @@ assert!(t > 0.0 && t < 1.0);
 **Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h
 over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral indices.
 
+**Uncertain form:** `sigma8_from_amplitude_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `sigma8_from_amplitude_propagate` also takes a correlation matrix. Limits that give a near_limit warning: amplitude >= 0, finite n_s, when the nominal value is within 2 std_dev of the limit. Corners: seam: integration pieces at x = 0.5; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
+
 ### amplitude_from_sigma8
 
 **In plain words:** Tells you which amplitude gives a chosen sigma8. Use it to fix the size of the power spectrum from a measured sigma8.
@@ -782,6 +850,8 @@ over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral
 **It fails when:** an input is outside its range, or the integral does not converge or is not positive.
 
 **Method:** It computes the variance for amplitude 1 and scales it to the target sigma8.
+
+**Uncertain form:** `amplitude_from_sigma8_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `amplitude_from_sigma8_propagate` also takes a correlation matrix. Limits that give a near_limit warning: sigma8 > 0, finite n_s, when the nominal value is within 2 std_dev of the limit. Corners: seam: integration pieces at x = 0.5; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ## Make a model
 
@@ -872,6 +942,9 @@ assumptions listed below.
 use ricemath_cosmo::recombination::recombination_redshift_hs96;
 let z = recombination_redshift_hs96(0.0224_f64, 0.143)?;
 assert!(z > 1000.0 && z < 1200.0);
+
+**Uncertain form:** `recombination_redshift_hs96_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `recombination_redshift_hs96_propagate` also takes a correlation matrix. Limits that give a near_limit warning: 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 # Ok::<(), ricemath_cosmo::Error>(())
 ```
 
@@ -901,6 +974,9 @@ that paper.
 use ricemath_cosmo::recombination::drag_redshift_eh98;
 let z = drag_redshift_eh98(0.0224_f32, 0.143)?;
 assert!(z > 900.0 && z < 1100.0);
+
+**Uncertain form:** `drag_redshift_eh98_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `drag_redshift_eh98_propagate` also takes a correlation matrix. Limits that give a near_limit warning: 0.0025 <= baryon_h2 <= 0.25; 0.025 <= matter_h2; baryon_h2 <= matter_h2, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
 # Ok::<(), ricemath_cosmo::Error>(())
 ```
 
@@ -934,6 +1010,16 @@ Their warnings name `ok0` when the two-standard-deviation curvature interval cro
 An unavailable result reports a reason; it never contains a NaN or infinite uncertainty.
 Growth accepts Lambda without radiation; uncertain CMB temperature at zero is unavailable
 because nearby models do not satisfy that restriction. The plain-domain errors remain errors.
+
+## Uncertain form of functions without their own section
+
+**growth_factor:** `growth_factor_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `growth_factor_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; Lambda model, no radiation, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
+**growth_rate:** `growth_rate_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `growth_rate_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; Lambda model, no radiation, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
+**particle_horizon:** `particle_horizon_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `particle_horizon_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
+
+**sound_horizon:** `sound_horizon_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `sound_horizon_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; 0 < ob0 <= om0, when the nominal value is within 2 std_dev of the limit. Corners: seam: ogamma0 = 0 regime; ob0 = om0 edge; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### omega_matter_u
 
