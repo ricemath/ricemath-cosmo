@@ -1,0 +1,510 @@
+//! The error type and the text scanners of the config text of [`Settings`](crate::settings::Settings).
+//!
+//! The core reads no file and no environment. It scans text that the caller gives it, without
+//! memory allocation. The grammar is a small subset of YAML 1.2 (the section `cosmo` of a `.yml`
+//! file) and the `.env` form `RICEMATH_COSMO_<KEY>=value`. The scanners are written from the
+//! grammar in `docs/pages/settings.md`; no YAML library was read.
+//!
+//! ```
+//! use ricemath_cosmo::settings::Settings;
+//! let mut s = Settings::DEFAULT;
+//! let n = s.apply_yaml("cosmo:\n  halo_overdensity: 500\n").unwrap();
+//! assert_eq!(n, 1);
+//! assert_eq!(s.halo_overdensity, 500.0);
+//! ```
+
+use core::fmt;
+
+/// The kind of a config text error.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ConfigErrorKind {
+    /// A key that the library does not have.
+    UnknownKey,
+    /// A set name that is not a named set of the field.
+    UnknownSet,
+    /// A value that is not a finite number.
+    BadNumber,
+    /// A number outside the range of its key.
+    OutOfRange,
+    /// A standard deviation below 0.
+    NegativeStdDev,
+    /// Text that is not in the accepted subset.
+    BadSyntax,
+    /// A block deeper than two levels below the section name.
+    TooDeep,
+    /// A key that occurs two times.
+    DuplicateKey,
+    /// The section `cosmo` occurs two times.
+    DuplicateSection,
+    /// Correct YAML outside the subset (a list, an anchor, a flow mapping).
+    NotSupported,
+}
+
+impl ConfigErrorKind {
+    /// The text of the kind.
+    #[must_use]
+    pub const fn text(self) -> &'static str {
+        match self {
+            Self::UnknownKey => "unknown key",
+            Self::UnknownSet => "unknown set name",
+            Self::BadNumber => "not a finite number",
+            Self::OutOfRange => "value outside its range",
+            Self::NegativeStdDev => "negative standard deviation",
+            Self::BadSyntax => "text outside the accepted syntax",
+            Self::TooDeep => "block deeper than two levels",
+            Self::DuplicateKey => "key occurs two times",
+            Self::DuplicateSection => "section occurs two times",
+            Self::NotSupported => "YAML outside the accepted subset",
+        }
+    }
+}
+
+/// An error of the config text: the kind, the line (first line 1; 0 for a call of `set`) and the
+/// byte range of the key or value that is wrong.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ConfigError {
+    /// What is wrong.
+    pub kind: ConfigErrorKind,
+    /// The line number, first line 1; 0 for a call of `set`.
+    pub line: u32,
+    /// The first byte of the key or value in the text.
+    pub start: u32,
+    /// The byte after the last byte of the key or value in the text.
+    pub end: u32,
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.kind.text())
+    }
+}
+
+impl core::error::Error for ConfigError {}
+
+pub(crate) const ENV_PREFIX: &str = "RICEMATH_COSMO_";
+
+/// One `key: value` line (or a block header) of a text.
+#[derive(Clone, Copy)]
+pub(crate) struct Entry {
+    pub line: u32,
+    pub ks: usize,
+    pub ke: usize,
+    pub vs: usize,
+    pub ve: usize,
+    /// The key range of the block header, or `ps == pe` for none.
+    pub ps: usize,
+    pub pe: usize,
+    pub header: bool,
+    pub env: bool,
+}
+
+pub(crate) type Sink<'a> = &'a mut dyn FnMut(&Entry) -> Result<(), ConfigError>;
+
+pub(crate) fn err(kind: ConfigErrorKind, line: u32, start: usize, end: usize) -> ConfigError {
+    ConfigError {
+        kind,
+        line,
+        start: u32::try_from(start).unwrap_or(u32::MAX),
+        end: u32::try_from(end).unwrap_or(u32::MAX),
+    }
+}
+
+/// The full key of an entry in `buf`: `parent.key`, `set` giving the parent, `.env` names in
+/// lower case with `__` as `.`.
+pub(crate) fn full_key<'a>(
+    text: &str,
+    e: &Entry,
+    buf: &'a mut [u8; 96],
+) -> Result<&'a str, ConfigError> {
+    let bad = || err(ConfigErrorKind::UnknownKey, e.line, e.ks, e.ke);
+    let b = text.as_bytes();
+    let mut n = 0usize;
+    let mut put = |c: u8, n: &mut usize| -> Result<(), ConfigError> {
+        if *n >= buf.len() {
+            return Err(bad());
+        }
+        buf[*n] = c;
+        *n += 1;
+        Ok(())
+    };
+    if e.env {
+        let mut i = e.ks;
+        while i < e.ke {
+            let c = b[i];
+            if !(c.is_ascii_alphanumeric() || c == b'_') {
+                return Err(bad());
+            }
+            if c == b'_' && i + 1 < e.ke && b[i + 1] == b'_' {
+                put(b'.', &mut n)?;
+                i += 2;
+            } else {
+                put(c.to_ascii_lowercase(), &mut n)?;
+                i += 1;
+            }
+        }
+    } else if e.pe > e.ps {
+        for &c in &b[e.ps..e.pe] {
+            put(c, &mut n)?;
+        }
+        if &b[e.ks..e.ke] != b"set" {
+            put(b'.', &mut n)?;
+            for &c in &b[e.ks..e.ke] {
+                put(c, &mut n)?;
+            }
+        }
+    } else {
+        for &c in &b[e.ks..e.ke] {
+            put(c, &mut n)?;
+        }
+    }
+    core::str::from_utf8(&buf[..n]).map_err(|_| bad())
+}
+
+fn is_ws(c: u8) -> bool {
+    c == b' ' || c == b'\t'
+}
+
+/// The end of the content of `[s, e)` without the comment and trailing white space.
+fn content_end(b: &[u8], s: usize, e: usize) -> usize {
+    let mut q = 0u8;
+    let mut i = s;
+    let mut cut = e;
+    while i < e {
+        let c = b[i];
+        if q != 0 {
+            if c == q {
+                q = 0;
+            }
+        } else if c == b'\'' || c == b'"' {
+            q = c;
+        } else if c == b'#' && (i == s || is_ws(b[i - 1])) {
+            cut = i;
+            break;
+        }
+        i += 1;
+    }
+    while cut > s && is_ws(b[cut - 1]) {
+        cut -= 1;
+    }
+    cut
+}
+
+/// Splits `[cs, ce)` into `key: value`. Returns the key range and the value range (inside the
+/// quotes when quoted); an empty value range means a block header.
+fn parse_kv(
+    b: &[u8],
+    line: u32,
+    cs: usize,
+    ce: usize,
+) -> Result<(usize, usize, usize, usize), ConfigError> {
+    let whole = |k| err(k, line, cs, ce);
+    let c0 = b[cs];
+    if c0 == b'[' || c0 == b'{' || c0 == b'&' || c0 == b'*' || c0 == b'!' || c0 == b'?' {
+        return Err(whole(ConfigErrorKind::NotSupported));
+    }
+    if c0 == b'-' && (cs + 1 == ce || is_ws(b[cs + 1])) {
+        return Err(whole(ConfigErrorKind::NotSupported));
+    }
+    let mut colon = None;
+    for (i, &c) in b[cs..ce].iter().enumerate() {
+        if c == b':' && (cs + i + 1 == ce || is_ws(b[cs + i + 1])) {
+            colon = Some(cs + i);
+            break;
+        }
+    }
+    let Some(colon) = colon else {
+        return Err(whole(ConfigErrorKind::BadSyntax));
+    };
+    let mut ke = colon;
+    while ke > cs && is_ws(b[ke - 1]) {
+        ke -= 1;
+    }
+    if ke == cs
+        || !b[cs..ke]
+            .iter()
+            .all(|&c| c.is_ascii_alphanumeric() || c == b'_' || c == b'.' || c == b'-')
+    {
+        return Err(err(ConfigErrorKind::BadSyntax, line, cs, ke.max(cs + 1).min(ce)));
+    }
+    let mut vs = colon + 1;
+    while vs < ce && is_ws(b[vs]) {
+        vs += 1;
+    }
+    let ve = ce;
+    if vs == ve {
+        return Ok((cs, ke, vs, ve));
+    }
+    let v0 = b[vs];
+    if matches!(v0, b'[' | b'{' | b'&' | b'*' | b'!' | b'|' | b'>' | b'%' | b'@' | b'`')
+        || (v0 == b'-' && vs + 1 < ve && is_ws(b[vs + 1]))
+    {
+        return Err(err(ConfigErrorKind::NotSupported, line, vs, ve));
+    }
+    if v0 == b'"' || v0 == b'\'' {
+        if ve - vs < 2 || b[ve - 1] != v0 || b[vs + 1..ve - 1].contains(&v0) {
+            return Err(err(ConfigErrorKind::BadSyntax, line, vs, ve));
+        }
+        return Ok((cs, ke, vs + 1, ve - 1));
+    }
+    if !b[vs..ve]
+        .iter()
+        .all(|&c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'+' | b'-'))
+    {
+        return Err(err(ConfigErrorKind::BadSyntax, line, vs, ve));
+    }
+    Ok((cs, ke, vs, ve))
+}
+
+#[derive(Clone, Copy)]
+struct Pending {
+    level2: bool,
+    line: u32,
+    ks: usize,
+    ke: usize,
+}
+
+/// Scans the `.yml` text. Stops before the line `stop_line` when it is not 0.
+pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), ConfigError> {
+    let b = text.as_bytes();
+    let (mut pos, mut line_no) = (0usize, 0u32);
+    let (mut seen_content, mut seen_doc, mut in_cosmo, mut seen_cosmo) = (false, false, false, false);
+    let (mut base, mut blk): (Option<usize>, Option<usize>) = (None, None);
+    let mut parent = (0usize, 0usize);
+    let mut pend: Option<Pending> = None;
+    let pend_err = |p: Pending| err(ConfigErrorKind::BadSyntax, p.line, p.ks, p.ke);
+    while pos < b.len() {
+        let mut end = pos;
+        while end < b.len() && b[end] != b'\n' {
+            end += 1;
+        }
+        let next = end + 1;
+        let mut lend = end;
+        if lend > pos && b[lend - 1] == b'\r' {
+            lend -= 1;
+        }
+        line_no += 1;
+        if stop_line != 0 && line_no >= stop_line {
+            return Ok(());
+        }
+        let mut cs = pos;
+        while cs < lend && is_ws(b[cs]) {
+            cs += 1;
+        }
+        let ce = content_end(b, cs, lend);
+        if ce <= cs {
+            pos = next;
+            continue;
+        }
+        let top = cs == pos;
+        if top && &b[cs..ce] == b"---" {
+            if seen_content || seen_doc {
+                return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+            }
+            seen_doc = true;
+            pos = next;
+            continue;
+        }
+        seen_content = true;
+        if top {
+            if let Some(p) = pend.take() {
+                return Err(pend_err(p));
+            }
+            blk = None;
+            parent = (0, 0);
+            base = None;
+            let is_cosmo = b[cs..ce].starts_with(b"cosmo")
+                && b[cs + 5..ce].iter().skip_while(|&&c| is_ws(c)).next() == Some(&b':');
+            in_cosmo = false;
+            if is_cosmo {
+                let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
+                if seen_cosmo {
+                    return Err(err(ConfigErrorKind::DuplicateSection, line_no, ks, ke));
+                }
+                if vs != ve {
+                    return Err(err(ConfigErrorKind::BadSyntax, line_no, vs, ve));
+                }
+                seen_cosmo = true;
+                in_cosmo = true;
+            }
+            pos = next;
+            continue;
+        }
+        if !in_cosmo {
+            pos = next;
+            continue;
+        }
+        if b[pos..cs].contains(&b'\t') {
+            let t = pos + b[pos..cs].iter().position(|&c| c == b'\t').unwrap_or(0);
+            return Err(err(ConfigErrorKind::BadSyntax, line_no, t, t + 1));
+        }
+        let indent = cs - pos;
+        let base_i = *base.get_or_insert(indent);
+        if indent < base_i {
+            return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+        }
+        let mut entry = Entry {
+            line: line_no,
+            ks: 0,
+            ke: 0,
+            vs: 0,
+            ve: 0,
+            ps: 0,
+            pe: 0,
+            header: false,
+            env: false,
+        };
+        if indent == base_i {
+            if let Some(p) = pend.take() {
+                return Err(pend_err(p));
+            }
+            blk = None;
+            let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
+            entry.ks = ks;
+            entry.ke = ke;
+            entry.vs = vs;
+            entry.ve = ve;
+            if vs == ve {
+                parent = (ks, ke);
+                entry.header = true;
+                pend = Some(Pending {
+                    level2: false,
+                    line: line_no,
+                    ks,
+                    ke,
+                });
+            } else {
+                parent = (0, 0);
+            }
+            f(&entry)?;
+        } else {
+            let first = match blk {
+                None => {
+                    if pend.is_some_and(|p| !p.level2) {
+                        blk = Some(indent);
+                        true
+                    } else {
+                        return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+                    }
+                }
+                Some(_) => false,
+            };
+            let bi = blk.unwrap_or(indent);
+            let _ = first;
+            if indent > bi {
+                let kend = parse_kv(b, line_no, cs, ce).map_or(ce, |t| t.1);
+                return Err(err(ConfigErrorKind::TooDeep, line_no, cs, kend));
+            }
+            if indent < bi {
+                return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+            }
+            if let Some(p) = pend.take() {
+                if p.level2 {
+                    return Err(pend_err(p));
+                }
+            }
+            let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
+            if vs == ve {
+                pend = Some(Pending {
+                    level2: true,
+                    line: line_no,
+                    ks,
+                    ke,
+                });
+                pos = next;
+                continue;
+            }
+            entry.ks = ks;
+            entry.ke = ke;
+            entry.vs = vs;
+            entry.ve = ve;
+            entry.ps = parent.0;
+            entry.pe = parent.1;
+            f(&entry)?;
+        }
+        pos = next;
+    }
+    match pend {
+        Some(p) if stop_line == 0 => Err(pend_err(p)),
+        _ => Ok(()),
+    }
+}
+
+/// Scans the text of a `.env` file.
+pub(crate) fn scan_env(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), ConfigError> {
+    let b = text.as_bytes();
+    let (mut pos, mut line_no) = (0usize, 0u32);
+    while pos < b.len() {
+        let mut end = pos;
+        while end < b.len() && b[end] != b'\n' {
+            end += 1;
+        }
+        let next = end + 1;
+        let mut lend = end;
+        if lend > pos && b[lend - 1] == b'\r' {
+            lend -= 1;
+        }
+        line_no += 1;
+        if stop_line != 0 && line_no >= stop_line {
+            return Ok(());
+        }
+        let mut s = pos;
+        while s < lend && is_ws(b[s]) {
+            s += 1;
+        }
+        while lend > s && is_ws(b[lend - 1]) {
+            lend -= 1;
+        }
+        if s < lend && b[s] != b'#' {
+            if b[s..lend].starts_with(b"export ") {
+                s += 7;
+                while s < lend && is_ws(b[s]) {
+                    s += 1;
+                }
+            }
+            if b[s..lend].starts_with(ENV_PREFIX.as_bytes()) {
+                let ks = s + ENV_PREFIX.len();
+                let Some(eq) = b[s..lend].iter().position(|&c| c == b'=').map(|i| s + i) else {
+                    return Err(err(ConfigErrorKind::BadSyntax, line_no, s, lend));
+                };
+                let mut ke = eq;
+                while ke > ks && is_ws(b[ke - 1]) {
+                    ke -= 1;
+                }
+                let (mut vs, mut ve) = (eq + 1, lend);
+                while vs < ve && is_ws(b[vs]) {
+                    vs += 1;
+                }
+                if ve - vs >= 1 && (b[vs] == b'"' || b[vs] == b'\'') {
+                    let q = b[vs];
+                    if ve - vs < 2 || b[ve - 1] != q {
+                        return Err(err(ConfigErrorKind::BadSyntax, line_no, vs, ve));
+                    }
+                    vs += 1;
+                    ve -= 1;
+                }
+                f(&Entry {
+                    line: line_no,
+                    ks,
+                    ke,
+                    vs,
+                    ve,
+                    ps: 0,
+                    pe: 0,
+                    header: false,
+                    env: true,
+                })?;
+            }
+        }
+        pos = next;
+    }
+    Ok(())
+}
+
+pub(crate) fn scan(text: &str, env: bool, stop: u32, f: Sink<'_>) -> Result<(), ConfigError> {
+    if env {
+        scan_env(text, stop, f)
+    } else {
+        scan_yaml(text, stop, f)
+    }
+}
