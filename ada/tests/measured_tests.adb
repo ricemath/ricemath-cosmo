@@ -23,8 +23,6 @@ procedure Measured_Tests is
    O      : Output;
    Raised : Boolean := False;
    Z      : constant Measured := (Value => 1.0, Std_Dev => 0.1);
-   function Id (X : Long_Float) return Long_Float is (X);
-   Inf    : constant Long_Float := Long_Float'Last * Id (2.0);
 begin
    Assert (Mr.Ok, "model");
    --  Given a measured z, when W runs, then value, gradient and deviation agree.

@@ -1,0 +1,9 @@
+COSMO-UNCERTAIN-ALL-FUNCTIONS-ADA-1: Measured overloads for seven density functions
+
+Adds Measured overloads of Omega_Matter, Omega_Dark_Energy, Omega_Photon,
+Omega_Neutrino, Omega_Curvature, Critical_Density and
+Dark_Energy_Density_Scale to Uncertain_Density, with the z gradient.
+Tests compare with tests/data/uncertain_reference.tsv. Measured_Tests was
+not run before; it is now wired into run_tests.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

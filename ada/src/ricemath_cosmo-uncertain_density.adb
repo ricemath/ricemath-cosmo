@@ -7,13 +7,7 @@ is
 
    --  Selector of the plain function that an overload wraps.
    type Kind_Of is
-     (Matter,
-      Dark,
-      Photon,
-      Neutrino,
-      Curvature,
-      Critical,
-      Density_Scale);
+     (Matter, Dark, Photon, Neutrino, Curvature, Critical, Density_Scale);
 
    --  dP/da for P(a) = (Og+Onu) + Om a + Ok a^2 + Ode Dt(a).
    function Dp (C : Cosmology; A : Real) return Real is
@@ -91,8 +85,7 @@ is
                when W0_Wa      =>
                   return
                     Plain_Value
-                    * (3.0 * (1.0 + Dk.W0 + Dk.Wa) * A
-                       - 3.0 * Dk.Wa * A * A);
+                    * (3.0 * (1.0 + Dk.W0 + Dk.Wa) * A - 3.0 * Dk.Wa * A * A);
             end case;
       end case;
       return -A * A * Da;
@@ -155,9 +148,8 @@ is
    function Dark_Energy_Density_Scale
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
       return Measured_Result
-   is
-     (Wrap
-        (C, Z, R, Density_Scale, D.Dark_Energy_Density_Scale (C, Z.Value)));
+   is (Wrap
+         (C, Z, R, Density_Scale, D.Dark_Energy_Density_Scale (C, Z.Value)));
 
    function Dark_Energy_W
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
