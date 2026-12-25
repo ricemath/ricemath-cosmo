@@ -19,6 +19,14 @@ const SECTIONS: [&str; 4] = [
     "## How we know it is right",
     "## Measured",
 ];
+const F64_DERIVED: [&str; 6] = [
+    "proper_kpc_per_arcsec",
+    "lookback_time_between",
+    "survey_comoving_volume",
+    "luminosity_erg_s",
+    "flux_erg_s_cm2",
+    "band_luminosity_erg_s",
+];
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
@@ -309,7 +317,7 @@ fn require_order(label: &str, page: &str, title: &str) {
 #[test]
 fn every_function_has_a_page() {
     let world = load();
-    assert_eq!(world.reexports.len(), 31, "src/lib.rs function re-exports");
+    assert_eq!(world.reexports.len(), 37, "src/lib.rs function re-exports");
     let mut listed = Vec::new();
     for spec in &world.specs {
         let label = page_label(&spec.stem);
@@ -369,8 +377,14 @@ fn routes_are_listed() {
 #[test]
 fn report_lines_match() {
     let world = load();
-    assert_eq!(world.entries.len(), world.reexports.len() * 2);
-    for name in &world.reexports {
+    // The derived f64-only functions have no fixture rows; tests/parameter_sets.rs checks them.
+    let plain: Vec<&String> = world
+        .reexports
+        .iter()
+        .filter(|name| !F64_DERIVED.contains(&name.as_str()))
+        .collect();
+    assert_eq!(world.entries.len(), plain.len() * 2);
+    for name in plain {
         for kind in ["f32", "f64"] {
             let found = world
                 .entries

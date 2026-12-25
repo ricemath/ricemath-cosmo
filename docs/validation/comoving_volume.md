@@ -1,12 +1,13 @@
 # comoving_volume
 
-Functions: `comoving_volume`, `differential_comoving_volume`.
+Functions: `comoving_volume`, `differential_comoving_volume`, `survey_comoving_volume`.
 
 ## What each function computes
 
 the comoving volume of the whole sky to z (Mpc^3) and its derivative per unit z and steradian
 
 ```
+pub fn survey_comoving_volume<T: Float>(c: &Cosmology<T>, z1: T, z2: T, area_deg2: T) -> Result<T, Error>
 pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ```

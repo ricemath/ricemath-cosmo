@@ -1,12 +1,13 @@
 # lookback_time
 
-Functions: `hubble_time`, `lookback_time`.
+Functions: `hubble_time`, `lookback_time`, `lookback_time_between`.
 
 ## What each function computes
 
 the Hubble time 1 / H0 and the lookback time to z, in Gyr
 
 ```
+pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
 pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
 pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ```

@@ -1,12 +1,15 @@
 # luminosity_distance
 
-Functions: `luminosity_distance`, `angular_diameter_distance`.
+Functions: `luminosity_distance`, `angular_diameter_distance`, `luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`.
 
 ## What each function computes
 
 the luminosity distance D_L(z) and the angular diameter distance D_A(z), in Mpc
 
 ```
+pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error>
+pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Result<f64, Error>
+pub fn band_luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64, photon_index: f64) -> Result<f64, Error>
 pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ```
