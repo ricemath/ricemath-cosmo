@@ -5,8 +5,6 @@ namespace RiceMath.Cosmo.Tests;
 
 internal static partial class Program
 {
-    private static string Pascal(string s) => string.Concat(s.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p[1..]));
-
     /// <summary>Plain calls with double and float arguments compile with no cast: no overload is ambiguous.</summary>
     private static void PlainCalls()
     {
@@ -81,7 +79,7 @@ internal static partial class Program
         var m = MeasuredParams.Exact(CosmoParams.FlatLambda(70.0, 0.3));
         foreach (double bad in new[] { -1.0, double.PositiveInfinity, double.NaN })
         {
-            var e = Assert.Throws(() => new Measured(1.0, bad));
+            var e = Raises(() => new Measured(1.0, bad));
             Check(e.Kind == CosmoErrorKind.BadStdDev && e.Message.Contains("std_dev", StringComparison.Ordinal), "bad std_dev names std_dev");
         }
 
@@ -89,9 +87,9 @@ internal static partial class Program
         Check(near.Warnings.Count == 1 && near.ToString().Contains("(warning: near_limit: z)", StringComparison.Ordinal), $"near_limit warning: {near}");
         var far = Cosmology.ComovingDistance(m, new Measured(0.5, 0.01));
         Check(far.Warnings.Count == 0 && far.IsAvailable, "no warning away from the limit");
-        var outside = Assert.Throws(() => Cosmology.ComovingDistance(m, new Measured(-1.0, 0.01)));
+        var outside = Raises(() => Cosmology.ComovingDistance(m, new Measured(-1.0, 0.01)));
         Check(outside.Kind == CosmoErrorKind.InvalidInput, "a nominal value outside the range is an error");
-        var size = Assert.Throws(() => CosmologyUncertain.ComovingDistancePropagate(CosmoParams.FlatLambda(70.0, 0.3), new double[3], new double[8], default));
+        var size = Raises(() => CosmologyUncertain.ComovingDistancePropagate(CosmoParams.FlatLambda(70.0, 0.3), new double[3], new double[8], default));
         Check(size.Kind == CosmoErrorKind.InvalidInput, "a wrong array size is an error");
         var linked = new double[64];
         for (int i = 0; i < 8; i++)
@@ -106,20 +104,17 @@ internal static partial class Program
         Check(a.StdDev == b.StdDev, "an identity correlation matrix equals none");
     }
 
-    private static class Assert
+    private static CosmoException Raises(Action a)
     {
-        internal static CosmoException Throws(Action a)
+        try
         {
-            try
-            {
-                a();
-            }
-            catch (CosmoException e)
-            {
-                return e;
-            }
-
-            throw new InvalidOperationException("no CosmoException was thrown");
+            a();
         }
+        catch (CosmoException e)
+        {
+            return e;
+        }
+
+        throw new InvalidOperationException("no CosmoException was thrown");
     }
 }
