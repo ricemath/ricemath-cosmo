@@ -106,14 +106,14 @@ pub const DUFFY2008_200C_FULL_Z0_2: ConcentrationRelation = ConcentrationRelatio
     key: "duffy2008_200c_full_z0_2",
     citation: "Duffy, Schaye, Kay & Dalla Vecchia 2008, MNRAS 390, L64, arXiv:0804.2486, Table 1",
     form: ConcentrationForm::PowerLaw {
-        a: coef(5.71, 0.12),
-        b: coef(-0.084, 0.006),
-        d: coef(-0.47, 0.04),
+        a: coef(5.71, 0.12), // cited: Duffy et al. 2008, Table 1, row F, A200 block
+        b: coef(-0.084, 0.006), // cited: Duffy et al. 2008, Table 1, row F, A200 block
+        d: coef(-0.47, 0.04), // cited: Duffy et al. 2008, Table 1, row F, A200 block
     },
     pivot_mass_msun_per_h: 2.0e12,
     z_range: Some((0.0, 2.0)),
     definition: HaloDefinition::Critical(200.0),
-    scatter_log10_c: Some(0.15),
+    scatter_log10_c: Some(0.15), // cited: Duffy et al. 2008, Table 1, row F, A200 block
 };
 
 /// Dutton and Maccio 2014, Eqs. 8, 10 and 11, NFW, 200 times critical (`read: direct`).
@@ -121,12 +121,12 @@ pub const DUTTONMACCIO2014_NFW_200C: ConcentrationRelation = ConcentrationRelati
     key: "duttonmaccio2014_nfw_200c",
     citation: "Dutton & Maccio 2014, MNRAS 441, 3359, arXiv:1402.7073, Eqs. 8, 10, 11",
     form: ConcentrationForm::LogLinear {
-        a_0: 0.905,
-        a_inf: 0.520,
-        k: 0.617,
-        p: 1.21,
-        b_0: -0.101,
-        b_1: 0.026,
+        a_0: 0.905, // cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+        a_inf: 0.520, // cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+        k: 0.617, // cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+        p: 1.21, // cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+        b_0: -0.101, // cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+        b_1: 0.026, // cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
     },
     pivot_mass_msun_per_h: 1.0e12,
     z_range: None,
@@ -139,12 +139,12 @@ pub const DUTTONMACCIO2014_NFW_VIR: ConcentrationRelation = ConcentrationRelatio
     key: "duttonmaccio2014_nfw_vir",
     citation: "Dutton & Maccio 2014, MNRAS 441, 3359, arXiv:1402.7073, Eqs. 9, 12, 13",
     form: ConcentrationForm::LogLinear {
-        a_0: 1.025,
-        a_inf: 0.537,
-        k: 0.718,
-        p: 1.08,
-        b_0: -0.097,
-        b_1: 0.024,
+        a_0: 1.025, // cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+        a_inf: 0.537, // cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+        k: 0.718, // cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+        p: 1.08, // cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+        b_0: -0.097, // cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+        b_1: 0.024, // cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
     },
     pivot_mass_msun_per_h: 1.0e12,
     z_range: None,
@@ -242,11 +242,18 @@ pub struct MultiplicitySet {
 pub const TINKER2008_TABLE2_DELTA200: MultiplicitySet = MultiplicitySet {
     key: "tinker2008_table2_delta200",
     citation: "Tinker et al. 2008, ApJ 688, 709, arXiv:0803.2706, Table 2 and Eqs. 2, 3, 5-8",
-    a_amp: 0.186,
-    a_slope: 1.47,
-    b_scale: 2.57,
-    c_cut: 1.19,
-    z_exponents: [-0.14, -0.06, -0.010_675_628_652_295_906, 0.0],
+    a_amp: 0.186, // cited: Tinker et al. 2008, Table 2 row 200
+    a_slope: 1.47, // cited: Tinker et al. 2008, Table 2 row 200
+    b_scale: 2.57, // cited: Tinker et al. 2008, Table 2 row 200
+    c_cut: 1.19, // cited: Tinker et al. 2008, Table 2 row 200
+    z_exponents: [
+        -0.14, // cited: Tinker et al. 2008, Eqs. 5-8
+        -0.06, // cited: Tinker et al. 2008, Eqs. 5-8
+        // exact-ok-begin: -10^(-(0.75 / log10(200/75))^1.2), one 17-digit constant (tools/oracle/gen_halo.py)
+        -0.010_675_628_652_295_906,
+        // exact-ok-end
+        0.0,
+    ],
     z_range: Some((0.0, 2.5)),
     definition: HaloDefinition::Mean(200.0),
 };
