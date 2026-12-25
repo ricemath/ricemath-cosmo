@@ -228,4 +228,5 @@ def main() -> None:
     Path("fortran/src/ricemath_cosmo_uncertain.f90").write_text("".join(parts))
 
 
-main()
+if __name__ == "__main__":
+    main()
