@@ -75,7 +75,7 @@ fn tally(
     eps: f64,
 ) {
     let err = (got - o).abs();
-    if !common::within(err, bound) {
+    if err.partial_cmp(&bound) != Some(core::cmp::Ordering::Less) && err != bound {
         common::fail::fail(&format!("{name}: outside tolerance: {line}: got {got}"));
     }
     report.rows += 1;
