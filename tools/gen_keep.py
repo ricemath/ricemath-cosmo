@@ -11,9 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ["ricemath_cosmo.h", "ricemath_cosmo_uncertain.h"]
 TARGET = ROOT / "python/pyo3/src/keep.rs"
-DECLARATION = re.compile(
-    r"^[A-Za-z_][\w \*]*?\b(rm_cosmo_\w+)\(", re.MULTILINE
-)
+DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_cosmo_\w+)\(", re.MULTILINE)
 
 
 def names() -> list[str]:
@@ -29,7 +27,7 @@ def names() -> list[str]:
 def render(functions: list[str]) -> str:
     """Return the text of keep.rs."""
     lines = [
-        "//! Pointers to every exported C function, so that the linker keeps them in the module file.",
+        "//! Pointers to every exported C function, so the linker keeps them in the module file.",
         "//! Made by tools/gen_keep.py from the C headers. Do not edit by hand.",
         "",
         "use core::sync::atomic::AtomicPtr;",

@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import subprocess
-import sys
+import multiprocessing
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from gil_probe import probe
 from test_threads import chosen_lines, outcome
 
 
@@ -21,18 +21,8 @@ def test_four_threads_equal_serial() -> None:
 
 def test_import_keeps_gil_off() -> None:
     """Given a Python with the GIL off before the import, then it is still off after the import."""
-    probe = (
-        "import sys\n"
-        "before = sys._is_gil_enabled()\n"
-        "import pyrmathcosmo\n"
-        "print(int(before), int(sys._is_gil_enabled()))\n"
-    )
-    gil_enabled = getattr(sys, "_is_gil_enabled", None)
-    if gil_enabled is None:
-        pytest.skip("this Python has no sys._is_gil_enabled")
-    if gil_enabled():
-        pytest.skip("the GIL is on before the import in this Python")
-    done = subprocess.run(
-        [sys.executable, "-c", probe], capture_output=True, text=True, check=True, timeout=30
-    )
-    assert done.stdout.split() == ["0", "0"]
+    with multiprocessing.get_context("spawn").Pool(1) as pool:
+        before, after = pool.apply(probe)
+    if before:
+        pytest.skip("the GIL is on before the import (no free-threaded Python)")
+    assert after is False
