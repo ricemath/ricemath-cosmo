@@ -91,7 +91,8 @@ def complete(funcs: dict, name: str, root: Path, seen: tuple = ()) -> bool:
     if not anchors(root, e.get("method", "")):
         return False
     if e.get("kind") in ("definition", "derived"):
-        return True
+        # A number that no one read (role constants, read none) leaves the function open.
+        return not any(r.get("role") == "constants" and r.get("read") == "none" for r in e.get("refs", []))
     return any(
         r.get("locator", "missing") not in ("", "missing") and r.get("read") in ("direct", "via")
         for r in e.get("refs", [])
