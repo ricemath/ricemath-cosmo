@@ -31,3 +31,4 @@ validation_pages excludes halo fns; rerun gate
 - 2026-12-25T02:18:49Z launcher: no commit for 60 s; 2064 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, cobol/README.md, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel-xll.md, docs/excel.md, docs/expansion/halo-functions-rs.md, docs/go.md, docs/matlab.md.
 - 2026-12-25T02:19:50Z launcher: no commit for 60 s; 2124 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, cobol/README.md, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel-xll.md, docs/excel.md, docs/expansion/halo-functions-rs.md, docs/go.md, docs/matlab.md.
 - 2026-12-25T02:20:51Z launcher: no commit for 60 s; 2185 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, cobol/README.md, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel-xll.md, docs/excel.md, docs/expansion/halo-functions-rs.md, docs/go.md, docs/matlab.md.
+GATE GREEN; done. _u/_propagate left out (noted).
