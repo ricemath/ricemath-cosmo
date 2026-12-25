@@ -15,6 +15,7 @@ The key "row:" of a spec file stays: no page shows it.
 import re
 import sys
 import tempfile
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -41,12 +42,12 @@ RULES = [
 ]
 
 
-def check_line(text):
+def check_line(text: str) -> list[str]:
     """Return the list of problems in one line of text."""
     return [label for pattern, label in RULES if pattern.search(text)]
 
 
-def check_lines(path, keep=None):
+def check_lines(path: Path, keep: Callable[[str], bool] | None = None) -> list[tuple[Path, int, str, str]]:
     """Check the lines of a file; keep(line) selects the lines to read (None: all)."""
     failures = []
     in_code = False
@@ -60,23 +61,23 @@ def check_lines(path, keep=None):
     return failures
 
 
-def check_markdown(path):
+def check_markdown(path: Path) -> list[tuple[Path, int, str, str]]:
     """Check a Markdown file, skipping fenced code blocks."""
     return check_lines(path)
 
 
-def check_spec(path):
+def check_spec(path: Path) -> list[tuple[Path, int, str, str]]:
     """Check the citation fields of a spec file (not the row: key)."""
     return check_lines(path, lambda line: SPEC_CITATION.match(line) is not None)
 
 
-def check_rust(path):
+def check_rust(path: Path) -> list[tuple[Path, int, str, str]]:
     """Check the doc comments of a Rust file."""
     return check_lines(path, lambda line: RUST_DOC.match(line) is not None)
 
 
-def user_files(root):
-    """The files a user can read, in a fixed order."""
+def user_files(root: Path) -> list[Path]:
+    """List the files a user can read, in a fixed order."""
     files = {root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()}
     files |= {p for p in root.glob("*/README.md") if p.parent.name != "cobol"}
     files |= set(root.glob("docs/*.md"))
@@ -86,15 +87,16 @@ def user_files(root):
     return sorted(p for p in files if p.is_file())
 
 
-def skipped(path, root):
-    """True when a path is one the check does not read."""
+def skipped(path: Path, root: Path) -> bool:
+    """Return True when a path is one the check does not read."""
     rel = path.relative_to(root).as_posix()
     if rel.startswith(SKIP_PREFIXES) or rel in SKIP_FILES:
         return True
     return any(rel == note or rel.startswith(note + "/") for note in WORK_NOTES)
 
 
-def run_checks(root):
+def run_checks(root: Path) -> list[tuple[Path, int, str, str]]:
+    """Check every user-facing file and the Rust doc comments under src/."""
     failures = []
     for path in user_files(root):
         if skipped(path, root):
@@ -107,13 +109,14 @@ def run_checks(root):
     return failures
 
 
-def report(failures, root):
+def report(failures: list[tuple[Path, int, str, str]], root: Path) -> None:
+    """Print each failure as file:line: label: text on standard error."""
     for path, number, label, text in failures:
         rel = path.relative_to(root).as_posix()
         print(f"{rel}:{number}: {label}: {text}", file=sys.stderr)
 
 
-def self_test():
+def self_test() -> int:
     """Fail on the bad words, pass on a COBOL name and on the row: key."""
     cases = [
         ("the plan row ASTRO-3 names", ["plan row"]),
@@ -147,7 +150,8 @@ def self_test():
     return 0 if ok else 1
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or the check; return the exit status."""
     if "--self-test" in argv:
         return self_test()
     failures = run_checks(ROOT)
