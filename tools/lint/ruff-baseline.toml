@@ -7,4 +7,5 @@ extend = "ruff.toml"
 "tools/oracle/gen_halo.py" = ["ANN001", "ANN201", "ANN202", "D103", "E501", "PLR0913", "PLR0917", "PLW2901"]
 "tools/gen_csharp_uncertain.py" = ["ANN001", "ANN201", "D103", "E501"]
 "tools/check_c_exports.py" = ["S603"]
+"tools/check_exact_numbers.py" = ["ANN001", "ANN201", "B905", "C901", "D103", "D400", "D415", "E501", "E701", "E702", "EXE001", "PLR0912", "PLR0915", "RUF059"]
 "tools/test_check_c_exports.py" = ["PT009"]
