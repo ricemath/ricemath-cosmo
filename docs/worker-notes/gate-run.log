@@ -6007,3 +6007,19 @@ Excel steps seconds: 15
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/excel-xll/src/xll.c.
 81841 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/excel-xll/tests/harness.c.
+164117 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/target/xll/wine'
+COSMO.LUMINOSITY_DISTANCE(c,1) = 6607.65761177 Mpc
+COSMO.AGE(c,0) = 13.4669839471 Gyr
+COSMO.HUBBLE_PARAMETER(c,1) = 123.247718032 km/s/Mpc
+COSMO.DISTANCE_MODULUS(c,0) = #NUM!
+XLL docs: function table and example match
+XLL structure: 16 reference rows and invalid inputs, 0 failures
+XLL uncertain: 76 reference rows and edge cases, 0 failures
+XLL replay: 8687 rows, 44 unregistered, 8721 f32, 0 differences
+XLL: 43 UDFs, registration and edge cases: 0 failures
+XLL steps seconds: 78
+
+GATE GREEN
