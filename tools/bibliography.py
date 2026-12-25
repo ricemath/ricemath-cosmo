@@ -67,8 +67,7 @@ def load_lines(path: Path) -> list[str]:
 
 def slug(heading: str) -> str:
     """Make the anchor of a heading."""
-    text = re.sub(r"[^a-z0-9 _-]", "", heading.strip().strip("`").lower())
-    return text.replace(" ", "-")
+    return re.sub(r"[^a-z0-9 _-]", "", heading.strip().strip("`").lower()).replace(" ", "-")
 
 
 def anchors(root: Path, method: str) -> bool:
@@ -161,7 +160,7 @@ def _name_faults(funcs: dict, gaps: dict, first: set, names: dict) -> list[str]:
         for n in names
         if lookup(funcs, n) is None and n not in gaps
     ]
-    for name in [*funcs, *gaps]:
+    for name in (*funcs, *gaps):
         base = name.replace("::*", "")
         covers = name.endswith("::*") and any(n.startswith(base + "::") for n in names)
         if name not in names and not covers:
@@ -210,7 +209,7 @@ def check(root: Path) -> list[str]:
     names = scan(root / "src")
     faults = _name_faults(funcs, gaps, first, names)
     for name, e in funcs.items():
-        faults += _entry_faults(root, name, e, works, {**names, **funcs})
+        faults += _entry_faults(root, name, e, works, names | funcs)
     faults += _complete_faults(root, funcs, gaps, names)
     faults += spec_faults(root, works, funcs)
     faults += generated_faults(root, works, funcs, gaps, names)
@@ -242,7 +241,7 @@ def ref_text(works: dict, r: dict) -> str:
     """One reference in words."""
     w = works.get(str(r.get("work")), {})
     first = (w.get("authors") or ["?"])[0].split(",")[0].title()
-    text = f"{first} ({w.get('year', '?')}), {r.get('role', '')}, locator: {r.get('locator', 'missing')}; {READ_WORDS.get(r.get('read'), '?')}"
+    text = f"{first} ({w.get('year', '?')}), {r.get('role', '')}, locator: {r.get('locator', 'missing')}; {READ_WORDS.get(str(r.get('read')), '?')}"
     if r.get("read") == "via":
         text += f" ({r.get('via')})"
     return text + "."
