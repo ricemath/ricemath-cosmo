@@ -1,0 +1,146 @@
+# One table per work. `checked` says where the publication data were checked.
+
+[heath1977]
+kind = "paper"
+authors = ["Heath, D. J."]
+title = "The growth of density perturbations in zero pressure Friedmann-Lemaitre universes"
+year = 1977
+container = "Monthly Notices of the Royal Astronomical Society"
+volume = "179"
+issue = "3"
+pages = "351-358"
+doi = "10.1093/mnras/179.3.351"
+checked = "Crossref register, 2026-12-25"
+
+[chevallier2001]
+kind = "paper"
+authors = ["Chevallier, M.", "Polarski, D."]
+title = "Accelerating universes with scaling dark matter"
+year = 2001
+container = "International Journal of Modern Physics D"
+volume = "10"
+issue = "02"
+pages = "213-223"
+doi = "10.1142/s0218271801000822"
+checked = "Crossref register, 2026-12-25"
+
+[linder2003]
+kind = "paper"
+authors = ["Linder, E. V."]
+title = "Exploring the Expansion History of the Universe"
+year = 2003
+container = "Physical Review Letters"
+volume = "90"
+issue = "9"
+doi = "10.1103/physrevlett.90.091301"
+checked = "Crossref register, 2026-12-25"
+
+[hogg1999]
+kind = "paper"
+authors = ["Hogg, D. W."]
+title = "Distance measures in cosmology"
+year = 1999
+url = "https://arxiv.org/abs/astro-ph/9905116"
+checked = "no"
+
+[bryan1998]
+kind = "paper"
+authors = ["Bryan, G. L.", "Norman, M. L."]
+title = "Statistical Properties of X-Ray Clusters: Analytic and Numerical Comparisons"
+year = 1998
+container = "The Astrophysical Journal"
+volume = "495"
+pages = "80"
+url = "https://arxiv.org/abs/astro-ph/9710107"
+checked = "no"
+
+[navarro1997]
+kind = "paper"
+authors = ["Navarro, J. F.", "Frenk, C. S.", "White, S. D. M."]
+title = "A Universal Density Profile from Hierarchical Clustering"
+year = 1997
+container = "The Astrophysical Journal"
+volume = "490"
+pages = "493"
+url = "https://arxiv.org/abs/astro-ph/9611107"
+checked = "no"
+
+[duffy2008]
+kind = "paper"
+authors = ["Duffy, A. R.", "Schaye, J.", "Kay, S. T.", "Dalla Vecchia, C."]
+title = "Dark matter halo concentrations in the WMAP5 cosmology"
+year = 2008
+container = "Monthly Notices of the Royal Astronomical Society"
+volume = "390"
+pages = "L64"
+url = "https://arxiv.org/abs/0804.2486"
+checked = "no"
+
+[dutton2014]
+kind = "paper"
+authors = ["Dutton, A. A.", "Maccio, A. V."]
+title = "Cold dark matter haloes in the Planck era: evolution of structural parameters for Einasto and NFW profiles"
+year = 2014
+container = "Monthly Notices of the Royal Astronomical Society"
+volume = "441"
+pages = "3359"
+url = "https://arxiv.org/abs/1402.7073"
+checked = "no"
+
+[tinker2008]
+kind = "paper"
+authors = ["Tinker, J. L.", "others"]
+title = "Toward a halo mass function for precision cosmology: the limits of universality"
+year = 2008
+container = "The Astrophysical Journal"
+volume = "688"
+pages = "709"
+url = "https://arxiv.org/abs/0803.2706"
+checked = "no"
+
+[planck2018vi]
+kind = "paper"
+authors = ["Planck Collaboration"]
+title = "Planck 2018 results. VI. Cosmological parameters"
+year = 2020
+container = "Astronomy and Astrophysics"
+volume = "641"
+pages = "A6"
+url = "https://arxiv.org/abs/1807.06209"
+checked = "no"
+
+[planck2015xiii]
+kind = "paper"
+authors = ["Planck Collaboration"]
+title = "Planck 2015 results. XIII. Cosmological parameters"
+year = 2016
+container = "Astronomy and Astrophysics"
+volume = "594"
+pages = "A13"
+url = "https://arxiv.org/abs/1502.01589"
+checked = "no"
+
+[hinshaw2013]
+kind = "paper"
+authors = ["Hinshaw, G.", "others"]
+title = "Nine-year WMAP observations: cosmological parameter results"
+year = 2013
+container = "The Astrophysical Journal Supplement Series"
+volume = "208"
+pages = "19"
+url = "https://arxiv.org/abs/1212.5226"
+checked = "no"
+
+[codata2018]
+kind = "dataset"
+authors = ["CODATA"]
+title = "CODATA 2018 recommended values of the fundamental physical constants"
+year = 2018
+checked = "no"
+
+[iau2015b3]
+kind = "report"
+authors = ["IAU"]
+title = "IAU 2015 Resolution B3, nominal conversion constants (GM of the Sun)"
+year = 2015
+checked = "no"
