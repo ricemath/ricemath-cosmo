@@ -178,7 +178,7 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/inverse.md#redshift_at_comoving_distance
+/// - Method: `docs/methods/inverse.md#redshift_at_comoving_distance`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
@@ -236,7 +236,7 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
 ///
 /// # References
 ///
-/// - Method: docs/methods/inverse.md#redshift_at_luminosity_distance
+/// - Method: `docs/methods/inverse.md#redshift_at_luminosity_distance`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
@@ -294,7 +294,7 @@ pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> 
 ///
 /// # References
 ///
-/// - Method: docs/methods/inverse.md#redshift_at_distance_modulus
+/// - Method: `docs/methods/inverse.md#redshift_at_distance_modulus`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_finite("value", value)?;

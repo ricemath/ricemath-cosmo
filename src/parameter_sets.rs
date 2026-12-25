@@ -102,7 +102,7 @@ impl CosmologySet {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/parameter_sets.md#cosmologysetob0
+    /// - Method: `docs/methods/parameter_sets.md#cosmologysetob0`
     pub fn ob0(&self) -> f64 {
         let h = self.h0.value / 100.0;
         self.ob_h2.value / (h * h)
@@ -125,7 +125,7 @@ impl CosmologySet {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/parameter_sets.md#cosmologysetradiation
+    /// - Method: `docs/methods/parameter_sets.md#cosmologysetradiation`
     pub fn radiation(&self) -> Option<Radiation<f64>> {
         match (self.t_cmb0, self.n_eff) {
             (Some(t), Some(n)) => Some(Radiation::new(t, n)),
@@ -244,7 +244,7 @@ static KEYS: [&str; 4] = [
 ///
 /// # References
 ///
-/// - Method: docs/methods/parameter_sets.md#cosmology_set_keys
+/// - Method: `docs/methods/parameter_sets.md#cosmology_set_keys`
 pub fn cosmology_set_keys() -> &'static [&'static str] {
     &KEYS
 }
@@ -272,7 +272,7 @@ pub fn cosmology_set_keys() -> &'static [&'static str] {
 ///
 /// # References
 ///
-/// - Method: docs/methods/parameter_sets.md#cosmology_set
+/// - Method: `docs/methods/parameter_sets.md#cosmology_set`
 pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
     SETS.iter()
         .copied()
@@ -315,7 +315,7 @@ pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/parameter_sets.md#cosmology_from_set
+/// - Method: `docs/methods/parameter_sets.md#cosmology_from_set`
 pub fn cosmology_from_set(
     set: &CosmologySet,
     radiation: impl Into<Option<Radiation<f64>>>,
@@ -356,7 +356,7 @@ pub fn cosmology_from_set(
 ///
 /// # References
 ///
-/// - Method: docs/methods/parameter_sets.md#measured_cosmology_from_set
+/// - Method: `docs/methods/parameter_sets.md#measured_cosmology_from_set`
 pub fn measured_cosmology_from_set(
     set: &CosmologySet,
     radiation: impl Into<Option<Radiation<f64>>>,

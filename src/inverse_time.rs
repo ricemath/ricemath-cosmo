@@ -81,7 +81,7 @@ use crate::{Cosmology, Error, Float};
 ///
 /// # References
 ///
-/// - Method: docs/methods/inverse_time.md#redshift_at_lookback_time
+/// - Method: `docs/methods/inverse_time.md#redshift_at_lookback_time`
 pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     crate::inverse::solve_rising(|z| crate::time::lookback_time(c, z), value)
@@ -138,7 +138,7 @@ pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result
 ///
 /// # References
 ///
-/// - Method: docs/methods/inverse_time.md#redshift_at_age
+/// - Method: `docs/methods/inverse_time.md#redshift_at_age`
 pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_positive("value", value)?;
     crate::inverse::solve_rising(|z| crate::time::age(c, z).map(|t| -t), -value)

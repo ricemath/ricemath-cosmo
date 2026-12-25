@@ -82,7 +82,7 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/hubble.md#e_function
+/// - Method: `docs/methods/hubble.md#e_function`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
@@ -137,7 +137,7 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/hubble.md#inv_e_function
+/// - Method: `docs/methods/hubble.md#inv_e_function`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
@@ -192,7 +192,7 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/hubble.md#hubble_parameter
+/// - Method: `docs/methods/hubble.md#hubble_parameter`
 pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(c.h0() * (y * y * p.sqrt()))

@@ -127,7 +127,7 @@ fn check_halo<T: Float>(mass: T, radius: T, conc: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#virial_overdensity_bn98
+/// - Method: `docs/methods/halo.md#virial_overdensity_bn98`
 /// - Bryan (1998), formula, locator: Eq. 6; read directly.
 pub fn virial_overdensity_bn98<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     if !c.is_flat() || !matches!(c.dark_energy(), DarkEnergy::Lambda) {
@@ -172,9 +172,9 @@ pub fn virial_overdensity_bn98<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#halo_radius_kpc
+/// - Method: `docs/methods/halo.md#halo_radius_kpc`
 /// - Iau (2015), constants, locator: missing; not read.
-/// - Not complete: The number G M_sun (IAU 2015 B3) was not read..
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_radius_kpc<T: Float>(
     c: &Cosmology<T>,
     z: T,
@@ -218,9 +218,9 @@ pub fn halo_radius_kpc<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#halo_mass_msun
+/// - Method: `docs/methods/halo.md#halo_mass_msun`
 /// - Iau (2015), constants, locator: missing; not read.
-/// - Not complete: The number G M_sun (IAU 2015 B3) was not read..
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_mass_msun<T: Float>(
     c: &Cosmology<T>,
     z: T,
@@ -263,7 +263,7 @@ pub fn halo_mass_msun<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#nfw_density_msun_kpc3
+/// - Method: `docs/methods/halo.md#nfw_density_msun_kpc3`
 /// - Navarro (1997), formula, locator: Eqs. 1 and 2; read directly.
 pub fn nfw_density_msun_kpc3<T: Float>(
     mass_msun: T,
@@ -306,7 +306,7 @@ pub fn nfw_density_msun_kpc3<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#nfw_enclosed_mass_msun
+/// - Method: `docs/methods/halo.md#nfw_enclosed_mass_msun`
 /// - Navarro (1997), see-also, locator: Eqs. 1 and 2; read directly.
 pub fn nfw_enclosed_mass_msun<T: Float>(
     mass_msun: T,
@@ -350,9 +350,9 @@ pub fn nfw_enclosed_mass_msun<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#nfw_circular_velocity_km_s
+/// - Method: `docs/methods/halo.md#nfw_circular_velocity_km_s`
 /// - Iau (2015), constants, locator: missing; not read.
-/// - Not complete: The number G M_sun (IAU 2015 B3) was not read..
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn nfw_circular_velocity_km_s<T: Float>(
     mass_msun: T,
     radius_kpc: T,
@@ -393,9 +393,9 @@ pub fn nfw_circular_velocity_km_s<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#nfw_potential_km2_s2
+/// - Method: `docs/methods/halo.md#nfw_potential_km2_s2`
 /// - Iau (2015), constants, locator: missing; not read.
-/// - Not complete: The number G M_sun (IAU 2015 B3) was not read..
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn nfw_potential_km2_s2<T: Float>(
     mass_msun: T,
     radius_kpc: T,
@@ -443,7 +443,7 @@ pub fn nfw_potential_km2_s2<T: Float>(
 ///
 /// # References
 ///
-/// - Method: docs/methods/halo.md#nfw_convert_concentration
+/// - Method: `docs/methods/halo.md#nfw_convert_concentration`
 /// - Navarro (1997), see-also, locator: Eqs. 1 and 2; read directly.
 pub fn nfw_convert_concentration<T: Float>(
     concentration: T,

@@ -126,7 +126,7 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 ///
 /// # References
 ///
-/// - Method: docs/methods/distance.md#comoving_distance
+/// - Method: `docs/methods/distance.md#comoving_distance`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
@@ -191,7 +191,7 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/distance.md#luminosity_distance
+/// - Method: `docs/methods/distance.md#luminosity_distance`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
@@ -254,7 +254,7 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ///
 /// # References
 ///
-/// - Method: docs/methods/distance.md#angular_diameter_distance
+/// - Method: `docs/methods/distance.md#angular_diameter_distance`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
@@ -521,7 +521,7 @@ fn luminosity_distance_cm(c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/distance.md#luminosity_erg_s
+/// - Method: `docs/methods/distance.md#luminosity_erg_s`
 pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error> {
     crate::error::check_non_negative("flux_erg_s_cm2", flux_erg_s_cm2)?;
     let d = luminosity_distance_cm(c, z)?;
@@ -557,7 +557,7 @@ pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Resu
 ///
 /// # References
 ///
-/// - Method: docs/methods/distance.md#flux_erg_s_cm2
+/// - Method: `docs/methods/distance.md#flux_erg_s_cm2`
 pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Result<f64, Error> {
     crate::error::check_non_negative("luminosity_erg_s", luminosity_erg_s)?;
     let d = luminosity_distance_cm(c, z)?;
@@ -594,7 +594,7 @@ pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Resu
 ///
 /// # References
 ///
-/// - Method: docs/methods/distance.md#band_luminosity_erg_s
+/// - Method: `docs/methods/distance.md#band_luminosity_erg_s`
 pub fn band_luminosity_erg_s(
     c: &Cosmology<f64>,
     z: f64,

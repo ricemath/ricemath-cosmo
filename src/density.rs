@@ -99,7 +99,7 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#omega_matter
+/// - Method: `docs/methods/density.md#omega_matter`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
@@ -169,7 +169,7 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#omega_dark_energy
+/// - Method: `docs/methods/density.md#omega_dark_energy`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
@@ -243,7 +243,7 @@ pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#omega_photon
+/// - Method: `docs/methods/density.md#omega_photon`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, _, p) = scaled(c, z)?;
@@ -312,7 +312,7 @@ pub fn omega_photon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#omega_neutrino
+/// - Method: `docs/methods/density.md#omega_neutrino`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, _, p) = scaled(c, z)?;
@@ -382,7 +382,7 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#omega_curvature
+/// - Method: `docs/methods/density.md#omega_curvature`
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
@@ -454,10 +454,10 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#critical_density
+/// - Method: `docs/methods/density.md#critical_density`
 /// - Hogg (1999), see-also, locator: missing; not read.
 /// - Codata (2018), constants, locator: missing; not read.
-/// - Not complete: The factor K uses G (CODATA 2018 value); the value was not read..
+/// - Not complete: The factor K uses G (CODATA 2018 value); the value was not read.
 pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, _, p) = scaled(c, z)?;
     let e = y * y * p.sqrt();
@@ -525,7 +525,7 @@ pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#dark_energy_density_scale
+/// - Method: `docs/methods/density.md#dark_energy_density_scale`
 /// - Chevallier (2001), see-also, locator: missing; not read.
 /// - Linder (2003), see-also, locator: missing; not read.
 pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
@@ -600,7 +600,7 @@ pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#dark_energy_w
+/// - Method: `docs/methods/density.md#dark_energy_w`
 /// - Chevallier (2001), see-also, locator: missing; not read.
 /// - Linder (2003), see-also, locator: missing; not read.
 pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
@@ -685,9 +685,9 @@ fn growth_input<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#growth_factor
+/// - Method: `docs/methods/density.md#growth_factor`
 /// - Heath (1977), formula, locator: missing; not read.
-/// - Not complete: Spec cites Heath (1977) with read none; the code uses D(a) proportional to E(a) times the integral of 1/(a E)^3 (see the method section); not derived here..
+/// - Not complete: Spec cites Heath (1977) with read none; the code uses D(a) proportional to E(a) times the integral of 1/(a E)^3 (see the method section); not derived here.
 pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = growth_input(c, z)?;
     let i0 = growth_integral(c, T::ONE)?;
@@ -747,9 +747,9 @@ pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - Method: docs/methods/density.md#growth_rate
+/// - Method: `docs/methods/density.md#growth_rate`
 /// - Heath (1977), formula, locator: missing; not read.
-/// - Not complete: Same formula as growth_factor, differentiated; not read, not derived here..
+/// - Not complete: Same formula as `growth_factor`, differentiated; not read, not derived here.
 pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = growth_input(c, z)?;
     let i = growth_integral(c, a)?;

@@ -114,7 +114,7 @@ impl<T: Float> Radiation<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#radiationnew
+    /// - Method: `docs/methods/model.md#radiationnew`
     pub fn new(t_cmb0: T, n_eff: T) -> Self {
         Self { t_cmb0, n_eff }
     }
@@ -236,9 +236,9 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmologyflat
+    /// - Method: `docs/methods/model.md#cosmologyflat`
     /// - Codata (2018), constants, locator: missing; not read.
-    /// - Not complete: The photon density uses G; the neutrino ratio is a textbook value. Neither was read..
+    /// - Not complete: The photon density uses G; the neutrino ratio is a textbook value. Neither was read.
     pub fn flat(
         h0: T,
         om0: T,
@@ -312,9 +312,9 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmologynew
+    /// - Method: `docs/methods/model.md#cosmologynew`
     /// - Codata (2018), constants, locator: missing; not read.
-    /// - Not complete: The photon density uses G; the neutrino ratio is a textbook value. Neither was read..
+    /// - Not complete: The photon density uses G; the neutrino ratio is a textbook value. Neither was read.
     pub fn new(
         h0: T,
         om0: T,
@@ -362,7 +362,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn h0(&self) -> T {
         self.h0
     }
@@ -390,7 +390,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn om0(&self) -> T {
         self.om0
     }
@@ -420,7 +420,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn ode0(&self) -> T {
         self.ode0
     }
@@ -452,7 +452,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn ogamma0(&self) -> T {
         self.ogamma0
     }
@@ -486,7 +486,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn onu0(&self) -> T {
         self.onu0
     }
@@ -516,7 +516,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn or0(&self) -> T {
         self.ogamma0 + self.onu0
     }
@@ -547,7 +547,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn ok0(&self) -> T {
         self.ok0
     }
@@ -578,7 +578,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn dark_energy(&self) -> DarkEnergy<T> {
         self.dark_energy
     }
@@ -608,7 +608,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn radiation(&self) -> Radiation<T> {
         self.radiation
     }
@@ -643,7 +643,7 @@ impl<T: Float> Cosmology<T> {
     ///
     /// # References
     ///
-    /// - Method: docs/methods/model.md#cosmology-accessors
+    /// - Method: `docs/methods/model.md#cosmology-accessors`
     pub fn is_flat(&self) -> bool {
         self.flat
     }
