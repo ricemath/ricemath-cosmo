@@ -21,6 +21,7 @@ is
       N    : Positive;
       X    : Measures;
       Low  : Inputs;
+      High : Inputs;
       R    : Correlation;
       Name : String) return Measured_Result
    is
@@ -65,15 +66,16 @@ is
             end;
          end;
       end loop;
-      O := Make (P.Value, G, W, R, X (1), Low (1), Real'Last, Name);
+      O := Make (P.Value, G, W, R, X (1), Low (1), High (1), Name);
       for I in 2 .. N loop
          exit when O.Note /= No_Note;
-         O := Make (P.Value, G, W, R, X (I), Low (I), Real'Last, Name);
+         O := Make (P.Value, G, W, R, X (I), Low (I), High (I), Name);
       end loop;
       return (True, O);
    end Run;
 
    No_Low : constant Inputs := [others => 0.0];
+   Top    : constant Inputs := [others => Real'Last];
    Any    : constant Real := -Real'Last;
 
    function Growth_Factor
@@ -89,6 +91,7 @@ is
            1,
            [1 => Z, others => <>],
            [others => -1.0],
+           Top,
            R,
            "z");
    end Growth_Factor;
@@ -106,6 +109,7 @@ is
            1,
            [1 => Z, others => <>],
            [others => -1.0],
+           Top,
            R,
            "z");
    end Growth_Rate;
@@ -123,6 +127,7 @@ is
            2,
            [1 => Ob0, 2 => Z, others => <>],
            [1 => 0.0, 2 => -1.0, others => 0.0],
+           [1 => Om0 (C), others => Real'Last],
            R,
            "input");
    end Sound_Horizon;
@@ -142,6 +147,7 @@ is
            [1 => K, 2 => Omega_M, 3 => Omega_B, 4 => H, 5 => T_Cmb,
             others => <>],
            No_Low,
+           [3 => Omega_M.Value, others => Real'Last],
            R,
            "input");
    end Transfer_Eh98;
@@ -161,6 +167,7 @@ is
            [1 => K, 2 => Omega_M, 3 => Omega_B, 4 => H, 5 => T_Cmb,
             others => <>],
            No_Low,
+           [3 => Omega_M.Value, others => Real'Last],
            R,
            "input");
    end Transfer_Eh98_Nowiggle;
@@ -182,6 +189,7 @@ is
            [1 => K, 2 => Z, 3 => N_S, 4 => Amplitude, 5 => Omega_B,
             6 => T_Cmb, others => <>],
            [1 => 0.0, 2 => -1.0, 3 => Any, others => 0.0],
+           [5 => Om0 (C), others => Real'Last],
            R,
            "input");
    end Power_Spectrum_Eh98;
@@ -202,6 +210,7 @@ is
            [1 => N_S, 2 => Amplitude, 3 => Omega_B, 4 => T_Cmb,
             others => <>],
            [1 => Any, others => 0.0],
+           [3 => Om0 (C), others => Real'Last],
            R,
            "input");
    end Sigma8_From_Amplitude;
@@ -221,6 +230,7 @@ is
            4,
            [1 => N_S, 2 => Sigma8, 3 => Omega_B, 4 => T_Cmb, others => <>],
            [1 => Any, others => 0.0],
+           [3 => Om0 (C), others => Real'Last],
            R,
            "input");
    end Amplitude_From_Sigma8;

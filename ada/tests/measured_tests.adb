@@ -105,7 +105,16 @@ begin
          "growth gradient");
       Assert (abs (Q.Out_Put.Std_Dev - 0.05 * abs Q.Out_Put.Grad (1)) < 1.0e-12, "growth std");
       Assert (US.Growth_Rate (L, Zl).Ok, "growth rate");
-      Assert (US.Sound_Horizon (L, Bm, Zl).Ok, "sound horizon");
+      declare
+         Rm : constant Model_Result :=
+           Create
+             (70.0, 0.3, 0.7, (Kind => Lambda), (2.725, 3.046), False);
+         Sh : constant Measured_Result :=
+           US.Sound_Horizon (Rm.Value, Bm, (Value => 1000.0, Std_Dev => 10.0));
+      begin
+         Assert (Rm.Ok and then Sh.Ok, "sound horizon");
+         Assert (Sh.Out_Put.Grad (2) < 0.0, "sound horizon falls with z");
+      end;
       T := US.Transfer_Eh98 (Km, Mm, Bm, Hm, Tc);
       Assert (T.Ok and then T.Out_Put.Std_Dev > 0.0, "transfer");
       Assert (T.Out_Put.Grad (1) < 0.0, "transfer falls with k");
