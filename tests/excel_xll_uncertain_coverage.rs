@@ -15,7 +15,10 @@ fn run(args: &[&str]) -> Option<(bool, String)> {
         .args(args)
         .output()
         .ok()?;
-    Some((out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned()))
+    Some((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    ))
 }
 
 #[test]
@@ -34,7 +37,10 @@ fn the_check_names_a_function_missing_from_an_empty_xll_copy() {
     let inc = root().join("capi/include").to_string_lossy().into_owned();
     if let Some((ok, text)) = run(&[&inc, &xll]) {
         assert!(!ok);
-        assert!(text.contains("missing Excel XLL uncertainty form: age"), "{text}");
+        assert!(
+            text.contains("missing Excel XLL uncertainty form: age"),
+            "{text}"
+        );
     }
 }
 
@@ -50,7 +56,10 @@ fn the_user_page_has_each_function_and_both_examples() {
     let list = std::fs::read_to_string(root().join("excel-xll/src/udf_list.h")).unwrap();
     for row in list.lines().filter(|l| l.starts_with("UDF(")) {
         let upper = row[4..].split(',').nth(1).unwrap().trim();
-        assert!(page.contains(&format!("`COSMO.{upper}`")), "{upper} is not on the page");
+        assert!(
+            page.contains(&format!("`COSMO.{upper}`")),
+            "{upper} is not on the page"
+        );
     }
     assert!(page.contains("`=COSMO.LUMINOSITY_DISTANCE(c, 1)`"));
     assert!(page.contains("`=COSMO.LUMINOSITY_DISTANCE_U(c, 1, c_sd, 0.01)`"));
