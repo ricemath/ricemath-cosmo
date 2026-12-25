@@ -30,7 +30,13 @@ def hubble(h0, om, z):
 
 
 def kpc_m():
-    return 648000 / mp.pi * mp.mpf(149597870700) * 1000 / 1000
+    """One kpc in m: 1000 parsec, parsec = 648000 / pi au."""
+    return 648000 / mp.pi * mp.mpf(149597870700) * 1000
+
+
+def hubble_s(h0, om, z):
+    """H(z) in 1/s: km/s/Mpc times 1000 m/km over (1000 kpc) in m."""
+    return hubble(h0, om, z) * 1000 / (kpc_m() * 1000)
 
 
 def mfun(x):
@@ -38,9 +44,8 @@ def mfun(x):
 
 
 def radius(h0, om, z, mass, delta):
-    h_s = hubble(h0, om, z) * 1000 / (mp.mpf(10) ** 6 * kpc_m() / 1000 * 1000)
-    h_s = hubble(h0, om, z) * 1000 / (kpc_m() * 1000 * 1000)
-    return (2 * GM * mass / (delta * h_s**2)) ** (mp.mpf(1) / 3) / kpc_m()
+    """Radius in kpc: R^3 = 2 G M / (delta H^2)."""
+    return (2 * GM * mass / (delta * hubble_s(h0, om, z) ** 2)) ** (mp.mpf(1) / 3) / kpc_m()
 
 
 def rows() -> list[str]:
@@ -67,7 +72,7 @@ def rows() -> list[str]:
                 add("halo_radius_kpc", ty, "-", [h0, om, z, mass, delta], rad)
                 rr = r(float(rad))
                 # mass at the type-rounded radius, by the inverse definition
-                m2 = (rr * kpc_m()) ** 3 * delta * (hubble(h0, om, z) * 1000 / (kpc_m() * 1000 * 1000)) ** 2 / (2 * GM)
+                m2 = (rr * kpc_m()) ** 3 * delta * hubble_s(h0, om, z) ** 2 / (2 * GM)
                 add("halo_mass_msun", ty, "-", [h0, om, z, rr, delta], m2)
         for mass, rad, c in [(1e12, 200, 10), (3e14, 1500, 4.5), (1e9, 30, 15), (1e12, 250, 1.0)]:
             mass, rad, c = r(mass), r(rad), r(c)
@@ -79,7 +84,7 @@ def rows() -> list[str]:
                     mass / (4 * mp.pi * rs**3 * mfun(c)) / (y * (1 + y) ** 2))
                 menc = mass * mfun(y) / mfun(c)
                 add("nfw_enclosed_mass_msun", ty, "-", [mass, rad, c, rk], menc)
-                g_kpc = GM / (kpc_m() * 1000 * 1000)
+                g_kpc = GM / (kpc_m() * 1000)
                 add("nfw_circular_velocity_km_s", ty, "-", [mass, rad, c, rk],
                     mp.sqrt(g_kpc * menc / rk))
                 add("nfw_potential_km2_s2", ty, "-", [mass, rad, c, rk],
@@ -87,7 +92,7 @@ def rows() -> list[str]:
         for c, d1, d2 in [(5, 200, 500), (10, 200, 98), (3, 500, 200), (8, 100, 1000)]:
             c, d1, d2 = r(c), r(d1), r(d2)
             target = mfun(c) / c**3 * d2 / d1
-            c2 = mp.findroot(lambda x: mfun(x) / x**3 - target, c)
+            c2 = mp.exp(mp.findroot(lambda t: mp.log(mfun(mp.exp(t)) / mp.exp(3 * t)) - mp.log(target), mp.log(c)))
             add("nfw_convert_concentration", ty, "-", [c, d1, d2], c2)
         for key, ms in [("duffy2008_200c_full_z0_2", 2e12), ("duttonmaccio2014_nfw_200c", 1e12),
                         ("duttonmaccio2014_nfw_vir", 1e12)]:
