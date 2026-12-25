@@ -2,7 +2,8 @@
 
 Usage: check_excel_xll_coverage.py [--self-test] [C_INCLUDE_DIR] [EXCEL_XLL_DIR]
 It uses tools/check_excel_xll_uncertain.py for the comparison (no second parser). A function that
-cannot have a form goes in REASONED with a technical reason. An empty reason or "not written yet" fails.
+cannot have a form goes in REASONED with a technical reason.
+An empty reason or "not written yet" fails.
 """
 from __future__ import annotations
 
@@ -19,7 +20,9 @@ REASONED: dict[str, str] = {}
 BAD_REASONS = {"", "not written yet"}
 
 
-def problems(include_dir, xll_dir, reasoned=None) -> list[str]:
+def problems(
+    include_dir: str | Path, xll_dir: str | Path, reasoned: dict[str, str] | None = None
+) -> list[str]:
     """Return one message per failure."""
     reasoned = REASONED if reasoned is None else reasoned
     out = [
@@ -27,9 +30,11 @@ def problems(include_dir, xll_dir, reasoned=None) -> list[str]:
         for name, reason in sorted(reasoned.items())
         if reason.strip().lower() in BAD_REASONS
     ]
-    for name in tool.missing(include_dir, xll_dir):
-        if name not in reasoned:
-            out.append(f"missing Excel XLL uncertainty form: {name}")
+    out.extend(
+        f"missing Excel XLL uncertainty form: {name}"
+        for name in tool.missing(include_dir, xll_dir)
+        if name not in reasoned
+    )
     return out
 
 
