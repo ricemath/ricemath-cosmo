@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Exact numbers check (standard library only). Run: python3 -I tools/check_exact_numbers.py [--self-test]
 
 Reads the code (not comments, strings or character literals) of each file of tools/exact_scope.txt up to
