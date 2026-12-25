@@ -16,6 +16,15 @@ pub struct Measured<T> {
     value: T,
     std_dev: T,
 }
+impl Measured<f64> {
+    /// An exact `f64` measurement in a `const` context (crate use).
+    pub(crate) const fn exact_const(value: f64) -> Self {
+        Self {
+            value,
+            std_dev: 0.0,
+        }
+    }
+}
 impl<T: Float> Measured<T> {
     /// Packs a value and standard deviation without checking the value's domain.
     /// # Usage
