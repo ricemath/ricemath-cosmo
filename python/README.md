@@ -27,6 +27,14 @@ import pyrmathcosmo as pc
 
 Read the [install guide](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python-notes.md). The [Python document](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/python.md) has the details of how the package loads its library.
 
+### Platforms and packages
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or later | abi3 wheel | On PyPI when a release is made |
+| Any other platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | free-threaded wheel | Built for each major release; not on PyPI yet |
+
 ## Quick start
 
 First, a program that gets a result. H0 is in km/s/Mpc, the CMB temperature is in K, and the matter density and the neutrino count have no unit.
@@ -1350,14 +1358,6 @@ See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricem
 - It uses a compiled module that works with Python 3.11 and later.
 
 Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
-
-## Platforms
-
-| Platform | Package | State |
-| --- | --- | --- |
-| Linux, macOS and Windows with Python 3.11 or later | abi3 wheel | On PyPI when a release is made |
-| Any other platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | Not on PyPI yet |
-| Free-threaded Python 3.14t | free-threaded wheel | Built for each major release; not on PyPI yet |
 
 ## Help
 
