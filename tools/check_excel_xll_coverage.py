@@ -11,8 +11,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_excel_xll_uncertain as tool  # noqa: E402
-
+import check_excel_xll_uncertain as tool
 # name -> technical reason. Empty today: every header form has an excel-xll form.
 REASONED: dict[str, str] = {}
 
@@ -22,10 +21,11 @@ BAD_REASONS = {"", "not written yet"}
 def problems(include_dir, xll_dir, reasoned=None) -> list[str]:
     """Return one message per failure."""
     reasoned = REASONED if reasoned is None else reasoned
-    out = []
-    for name, reason in sorted(reasoned.items()):
-        if reason.strip().lower() in BAD_REASONS:
-            out.append(f"reasoned entry {name}: the reason is empty or 'not written yet'")
+    out = [
+        f"reasoned entry {name}: the reason is empty or 'not written yet'"
+        for name, reason in sorted(reasoned.items())
+        if reason.strip().lower() in BAD_REASONS
+    ]
     for name in tool.missing(include_dir, xll_dir):
         if name not in reasoned:
             out.append(f"missing Excel XLL uncertainty form: {name}")
