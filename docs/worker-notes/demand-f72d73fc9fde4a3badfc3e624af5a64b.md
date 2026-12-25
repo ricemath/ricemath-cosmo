@@ -21,3 +21,4 @@ added baseline entry; rerunning gate
 - 2026-12-25T04:24:00Z launcher: no commit for 60 s; 1210 s elapsed. Files changed so far: docs/worker-notes/demand-f72d73fc9fde4a3badfc3e624af5a64b.md, tools/lint/ruff-baseline.toml.
 lint check passes; running full gate to /tmp/g11.log
 - 2026-12-25T04:26:01Z launcher: no commit for 60 s; 1331 s elapsed. Files changed so far: docs/worker-notes/demand-f72d73fc9fde4a3badfc3e624af5a64b.md, tools/lint/ruff-baseline.toml.
+- 2026-12-25T04:27:02Z launcher: no commit for 60 s; 1392 s elapsed. Files changed so far: docs/worker-notes/demand-f72d73fc9fde4a3badfc3e624af5a64b.md, tools/lint/ruff-baseline.toml.
