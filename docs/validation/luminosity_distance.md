@@ -26,7 +26,7 @@ Range: z finite and at least 0; NoValue as comoving_distance, and at or beyond t
 - locator: "missing"
 - read: none
 
-- Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)
+- Hogg, D. W. (1999), Distance measures in cosmology
 - locator: "missing"
 - read: none
 
