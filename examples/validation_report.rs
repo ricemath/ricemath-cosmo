@@ -156,12 +156,7 @@ fn transfer_report<T: Float>(name: &str) -> common::Report {
 }
 
 fn power_report<T: Float>(name: &str) -> common::Report {
-    let (kind, tol_scale) = if T::MANTISSA_DIGITS == 53 {
-        ("power", 1.0)
-    } else {
-        ("power", 1e5)
-    };
-    let _ = kind;
+    let tol_scale = if T::MANTISSA_DIGITS == 53 { 1.0 } else { 1e5 };
     let want = match name {
         "power_spectrum_eh98" => "power",
         "sigma8_from_amplitude" => "sigma8",
