@@ -132,7 +132,7 @@ begin
       end;
       --  Near limit: the interval of omega_b reaches omega_m.
       T := US.Transfer_Eh98 (Km, Mm, (Value => 0.29, Std_Dev => 0.01), Hm, Tc);
-      Assert ((not T.Ok) or else T.Out_Put.Note = Near_Limit, "near limit or error");
+      Assert (T.Ok and then T.Out_Put.Note = Near_Limit, "near limit");
       T := US.Power_Spectrum_Eh98 (L, Km, Zl, (0.96, 0.01), (1.0, 0.1), Bm, Tc);
       Assert (T.Ok and then T.Out_Put.Std_Dev > 0.0, "power spectrum");
       T := US.Sigma8_From_Amplitude (L, (0.96, 0.01), (1.0, 0.1), Bm, Tc);
