@@ -822,6 +822,8 @@ C functions: `rm_cosmo_comoving_volume_between`, `rm_cosmo_comoving_volume_betwe
 
 Each `double` method with a model has a same-name overload that takes a `Measured` for each real input and returns an `Uncertain`; the model fields are exact. A method ending in `Propagate` takes the C arrays (`value`, `stdDev`, and a row-major correlation matrix or `null`) and calls `rm_cosmo_<name>_propagate`; with a model, `value` starts with the seven model fields. A note of kind near_limit is in `warnings()` and goes to `System.Logger` at WARNING; an unavailable output throws `CosmoException` of kind `UNAVAILABLE`.
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 ### 0.1
