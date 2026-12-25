@@ -6,7 +6,7 @@ using RiceMath.Cosmo;
 namespace RiceMath.Cosmo.Tests;
 
 /// <summary>A console test run: the exit code is not zero when a check fails.</summary>
-internal static class Program
+internal static partial class Program
 {
     private static int failures;
 
@@ -21,6 +21,9 @@ internal static class Program
         Run("errors and recovery", Errors);
         Run("four threads", Threads);
         Run("loader text", Loader);
+        Run("plain calls compile and keep their bits", PlainCalls);
+        Run("replay of uncertain_reference.tsv", () => ReplayUncertain(root));
+        Run("uncertain edge cases", UncertainEdges);
         Run("page", () => Page(root));
         Console.WriteLine(failures == 0 ? "C# tests passed" : $"C# tests failed: {failures}");
         return failures == 0 ? 0 : 1;
