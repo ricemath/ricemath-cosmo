@@ -1033,7 +1033,16 @@ impl Settings {
             Some(v) => self.set(key, v),
             None => {
                 let unknown = lookup(key).is_none();
-                Err(err(if unknown { Kind::UnknownKey } else { Kind::BadNumber }, 0, 0, 0))
+                Err(err(
+                    if unknown {
+                        Kind::UnknownKey
+                    } else {
+                        Kind::BadNumber
+                    },
+                    0,
+                    0,
+                    0,
+                ))
             }
         }
     }
