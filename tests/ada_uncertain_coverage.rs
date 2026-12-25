@@ -92,7 +92,11 @@ fn header_scan_finds_the_known_functions() {
     let text = std::fs::read_to_string(header()).expect("header");
     let found = header_functions(&text);
     assert!(found.len() >= 40, "{}", found.len());
-    for name in ["omega_matter", "comoving_distance", "transfer_eh98_nowiggle"] {
+    for name in [
+        "omega_matter",
+        "comoving_distance",
+        "transfer_eh98_nowiggle",
+    ] {
         assert!(found.contains(name), "{name}");
     }
     // The f32 form counts with its f64 form.
