@@ -57,5 +57,8 @@ fn the_guide_example_code_is_the_tested_code() {
 #[test]
 fn the_guide_puts_the_nothing_changes_section_second() {
     let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
-    assert_eq!(heads.get(1), Some(&"## Without uncertainty nothing changes"));
+    assert_eq!(
+        heads.get(1),
+        Some(&"## Without uncertainty nothing changes")
+    );
 }
