@@ -1,0 +1,1 @@
+Plan: add docs/guide/numbers-with-an-uncertainty.md (Rust example, Python/other sides), link in guide index, test tests/guide_uncertainty.rs runs example and compares output; check functions.md coverage.
