@@ -1,5 +1,0 @@
-- Plan: add tools/check_c_exports.py + unittest, wire gate step, fix header diffs. Checking AGENTS.md first.
-- Wrote tools/check_c_exports.py; running it against the header to see diffs.
-- Wrote unittest; header has 265 == 265 names, no diff. Next: gate step, DoD copy test.
-- DoD removed-copy check exits 1 (rm_cosmo_model). Gate step added. Running gate now (log in /tmp).
-- 2026-12-25T01:38:51Z launcher: no commit for 60 s; 209 s elapsed. Files changed so far: docs/worker-notes/demand-fc279801cf864bf3aaaeb634d051c61b.md, tools/check_c_exports.py, tools/gate.sh, tools/test_check_c_exports.py.
