@@ -694,7 +694,7 @@ RICEMATH_COSMO_INCLUDE_DIR="$PWD/capi/include" RICEMATH_COSMO_LIB_DIR="$PWD/targ
   R CMD INSTALL --no-docs --library="$r_work/lib" "$r_work/src"
 (
   cd r/tests
-  R_LIBS="$r_work/lib" RICEMATH_COSMO_RESULTS="$PWD/../../target/r/fixture_results.tsv" Rscript testthat.R
+  R_LIBS="$r_work/lib" RICEMATH_COSMO_RESULTS="$PWD/../../target/r/fixture_results.tsv" RICEMATH_UNCERTAIN_REFERENCE="$PWD/../../tests/data/uncertain_reference.tsv" Rscript testthat.R
 )
 
 step "MATLAB: generated files match the C header"

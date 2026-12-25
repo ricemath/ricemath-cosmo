@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "ricemath_cosmo.h"
+#include "ricemath_cosmo_uncertain.h"
 
 typedef void (*any_fn)(void);
 
@@ -204,6 +205,107 @@ SEXP C_rm_model(SEXP params, SEXP single) {
     return result(code, v, 8, &d);
 }
 
+
+/* Correlated propagation: the _propagate functions of the C library, f64 and f32. */
+typedef struct pentry {
+    const char *name;
+    int takes_model;
+    any_fn f64;
+    any_fn f32;
+} pentry;
+
+#define P(n) {#n, 1, (any_fn)rm_cosmo_##n##_propagate, (any_fn)rm_cosmo_##n##_propagate_f32}
+#define PN(n) {#n, 0, (any_fn)rm_cosmo_##n##_propagate, (any_fn)rm_cosmo_##n##_propagate_f32}
+
+static const pentry ptable[] = {
+    P(e_function), P(inv_e_function), P(hubble_parameter), P(comoving_distance),
+    P(luminosity_distance), P(angular_diameter_distance), P(omega_matter), P(omega_dark_energy),
+    P(omega_photon), P(omega_neutrino), P(omega_curvature), P(dark_energy_density_scale),
+    P(dark_energy_w), P(critical_density), P(lookback_time), P(age),
+    P(transverse_comoving_distance), P(comoving_volume), P(differential_comoving_volume),
+    P(distance_modulus), P(proper_kpc_per_arcmin), P(comoving_kpc_per_arcmin), P(hubble_time),
+    P(hubble_distance), P(comoving_distance_between), P(angular_diameter_distance_between),
+    P(redshift_at_comoving_distance), P(redshift_at_luminosity_distance),
+    P(redshift_at_distance_modulus), P(redshift_at_lookback_time), P(redshift_at_age),
+    P(growth_factor), P(growth_rate), P(particle_horizon), P(sound_horizon),
+    P(comoving_volume_between), P(power_spectrum_eh98), P(sigma8_from_amplitude),
+    P(amplitude_from_sigma8),
+    PN(transfer_eh98), PN(transfer_eh98_nowiggle), PN(recombination_redshift_hs96),
+    PN(drag_redshift_eh98),
+};
+
+/* list(code, value, std_dev, note, grad, field, reason) */
+SEXP C_rm_propagate(SEXP name, SEXP params, SEXP value, SEXP sd, SEXP corr, SEXP single) {
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) error("name must be one string");
+    check_params(params);
+    if (TYPEOF(value) != REALSXP || TYPEOF(sd) != REALSXP || XLENGTH(value) != XLENGTH(sd))
+        error("value and std_dev must be numeric vectors of the same length");
+    const R_xlen_t n = XLENGTH(value);
+    if (corr != R_NilValue && (TYPEOF(corr) != REALSXP || XLENGTH(corr) != n * n))
+        error("corr must be NULL or a numeric n x n matrix");
+    const char *nm = CHAR(STRING_ELT(name, 0));
+    const pentry *e = NULL;
+    for (size_t i = 0; i < sizeof ptable / sizeof ptable[0]; i++) {
+        if (strcmp(ptable[i].name, nm) == 0) { e = &ptable[i]; break; }
+    }
+    if (e == NULL) error("unknown function: %s", nm);
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    int32_t code, note = 0;
+    double ov = 0.0, os = 0.0;
+    double *g = (double *)R_alloc((size_t)n + 1, sizeof(double));
+    for (R_xlen_t i = 0; i <= n; i++) g[i] = 0.0;
+    if (asLogical(single) == 1) {
+        float *v = (float *)R_alloc((size_t)n + 1, sizeof(float));
+        float *s = (float *)R_alloc((size_t)n + 1, sizeof(float));
+        float *c = (float *)R_alloc((size_t)(n * n) + 1, sizeof(float));
+        float *gf = (float *)R_alloc((size_t)n + 1, sizeof(float));
+        float fv = 0.0f, fs = 0.0f;
+        for (R_xlen_t i = 0; i < n; i++) { v[i] = (float)REAL(value)[i]; s[i] = (float)REAL(sd)[i]; gf[i] = 0.0f; }
+        if (corr != R_NilValue) for (R_xlen_t i = 0; i < n * n; i++) c[i] = (float)REAL(corr)[i];
+        const float *cp = corr == R_NilValue ? NULL : c;
+        if (e->takes_model) {
+            rm_cosmo_params_f32 q;
+            fill32(REAL(params), &q);
+            code = ((int32_t (*)(const rm_cosmo_params_f32 *, const float *, const float *, const float *, float *, float *, int32_t *, float *, rm_cosmo_error_detail *))e->f32)(&q, v, s, cp, &fv, &fs, &note, gf, &d);
+        } else {
+            code = ((int32_t (*)(const float *, const float *, const float *, float *, float *, int32_t *, float *, rm_cosmo_error_detail *))e->f32)(v, s, cp, &fv, &fs, &note, gf, &d);
+        }
+        ov = (double)fv; os = (double)fs;
+        for (R_xlen_t i = 0; i < n; i++) g[i] = (double)gf[i];
+    } else {
+        const double *cp = corr == R_NilValue ? NULL : REAL(corr);
+        if (e->takes_model) {
+            rm_cosmo_params q;
+            fill64(REAL(params), &q);
+            code = ((int32_t (*)(const rm_cosmo_params *, const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_cosmo_error_detail *))e->f64)(&q, REAL(value), REAL(sd), cp, &ov, &os, &note, g, &d);
+        } else {
+            code = ((int32_t (*)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_cosmo_error_detail *))e->f64)(REAL(value), REAL(sd), cp, &ov, &os, &note, g, &d);
+        }
+    }
+    static const char *const labels[] = {"code", "value", "std_dev", "note", "grad", "field", "reason"};
+    SEXP out = PROTECT(allocVector(VECSXP, 7));
+    SEXP names = PROTECT(allocVector(STRSXP, 7));
+    for (int i = 0; i < 7; i++) SET_STRING_ELT(names, i, mkChar(labels[i]));
+    setAttrib(out, R_NamesSymbol, names);
+    SET_VECTOR_ELT(out, 0, ScalarInteger(code));
+    SET_VECTOR_ELT(out, 1, ScalarReal(ov));
+    SET_VECTOR_ELT(out, 2, ScalarReal(os));
+    SET_VECTOR_ELT(out, 3, ScalarInteger(note));
+    SEXP gv = PROTECT(allocVector(REALSXP, n));
+    for (R_xlen_t i = 0; i < n; i++) REAL(gv)[i] = g[i];
+    SET_VECTOR_ELT(out, 4, gv);
+    char field[sizeof d.field + 1], reason[sizeof d.reason + 1];
+    memcpy(field, d.field, sizeof d.field);
+    field[sizeof d.field] = '\0';
+    memcpy(reason, d.reason, sizeof d.reason);
+    reason[sizeof d.reason] = '\0';
+    SET_VECTOR_ELT(out, 5, mkString(field));
+    SET_VECTOR_ELT(out, 6, mkString(reason));
+    UNPROTECT(3);
+    return out;
+}
+
 SEXP C_rm_version(void) { return mkString(rm_cosmo_version()); }
 
 SEXP C_rm_kind_name(SEXP code) { return mkString(rm_cosmo_error_kind_name(asInteger(code))); }
@@ -212,6 +314,7 @@ static const R_CallMethodDef calls[] = {
     {"rm_call", (DL_FUNC)&C_rm_call, 4},
     {"rm_call_np", (DL_FUNC)&C_rm_call_np, 3},
     {"rm_model", (DL_FUNC)&C_rm_model, 2},
+    {"rm_propagate", (DL_FUNC)&C_rm_propagate, 6},
     {"rm_version", (DL_FUNC)&C_rm_version, 0},
     {"rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
     {NULL, NULL, 0}};
