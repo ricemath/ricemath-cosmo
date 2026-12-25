@@ -1379,7 +1379,16 @@ impl Dual {
     }
 }
 /// Dual-number form of the Eisenstein and Hu (1998) transfer function.
-fn transfer_dual(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) -> Sides {
+fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
+    let (sides, legacy) = transfer_core(inp, wiggle, &|_| 0.0);
+    (sides.list.first().map_or(Dual::constant(0.0), |s| s.y), legacy)
+}
+/// The transfer function as sides of its seam, and the fixed step that the power-spectrum code adds.
+fn transfer_core(
+    inp: &[Dual; 5],
+    wiggle: bool,
+    reach: &dyn Fn(&Dual) -> f64,
+) -> (Sides, f64) {
     let [k, om, ob, h, tcmb] = *inp;
     let c = Dual::constant;
     let one = c(1.0);
@@ -1398,7 +1407,7 @@ fn transfer_dual(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
         let q = k * th2 / gamma;
         let l0 = (c(2.0 * core::f64::consts::E) + c(1.8) * q).ln();
         let c0 = c(14.2) + c(731.0) / (one + c(62.5) * q);
-        return Sides::one(l0 / (l0 + c0 * q * q));
+        return (Sides::one(l0 / (l0 + c0 * q * q)), 0.0);
     }
     let fc = one - fb;
     let th4 = th2 * th2;
@@ -1443,15 +1452,16 @@ fn transfer_dual(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
     // The plain code switches sin(x)/x to 1 at x = 1e-8. The step of the value across this seam is
     // fb * pre * (1 - sin(x)/x), written as the series x^2/6 - x^4/120 so no digit is lost.
     let at_seam = 1e-8;
-    let low = fb * (pre * c(1.0)) + fc * t_c;
-    let high_j0 = if x.v < 1e-4 {
+    let low = fb * (pre * (one - x * x / c(6.0))) + fc * t_c;
+    // Above the seam the plain side keeps sin(x)/x; the other side below it uses the series.
+    let first_is_low = x.v < at_seam;
+    let high_j0 = if first_is_low && x.v < 1e-4 {
         one - x * x / c(6.0) + x * x * x * x / c(120.0)
     } else {
         x.sin() / x
     };
     let high = fb * (pre * high_j0) + fc * t_c;
     let step = (fb * pre).v * (x.v * x.v / 6.0 - x.v * x.v * x.v * x.v / 120.0);
-    let first_is_low = x.v < at_seam;
     let (plain_side, other_side) = if first_is_low {
         (low, high)
     } else {
@@ -1467,7 +1477,12 @@ fn transfer_dual(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
             first.step = if first_is_low { 0.0 } else { step };
         }
     }
-    sides
+    let legacy = if x.v < 2e-8 {
+        1.7e-17 * (fb * pre).v.abs()
+    } else {
+        0.0
+    };
+    (sides, legacy)
 }
 pub(crate) fn transfer_propagate<T: Float>(
     values: [T; 5],
@@ -1492,6 +1507,6 @@ pub(crate) fn transfer_propagate<T: Float>(
         [Some(0.0); 5],
         full,
         plain,
-        |d, reach| transfer_dual(&d, wiggle, reach),
+        |d, reach| transfer_core(&d, wiggle, reach).0,
     )
 }
