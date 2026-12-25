@@ -2956,3 +2956,16 @@ all doctests ran in 6.44s; merged doctests compilation took 1.58s
  Documenting ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
     Checking ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi)
  Documenting ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi)
+ Documenting ricemath-cosmo-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.94s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/target/doc/ricemath_cosmo/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.15s
+
+== SIMD feature: clippy and tests with --features simd
+    Checking ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.20s
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
