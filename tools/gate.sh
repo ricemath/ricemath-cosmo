@@ -556,7 +556,27 @@ fi
 
 step "Ada: gnatcheck"
 if ada_have gnatcheck; then
-  gnatcheck -q -P ada/ricemath_cosmo.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out in the object folder.
+  # Remove an old file first, so that this run prints only its own findings.
+  gnatcheck_out="$RICEMATH_ADA_BUILD/obj/gnatcheck.out"
+  rm -f "$gnatcheck_out"
+  gnatcheck_rc=0
+  gnatcheck_text=$(gnatcheck -q -P ada/ricemath_cosmo.gpr -rules -from=ada/gnatcheck.rules 2>&1) || gnatcheck_rc=$?
+  if [ "$gnatcheck_rc" -ne 0 ]; then
+    findings=""
+    if [ -f "$gnatcheck_out" ]; then
+      findings=$(grep -E '^[^:]+:[0-9]+:[0-9]+:' "$gnatcheck_out" || true)
+    fi
+    if [ -n "$findings" ]; then
+      printf 'gnatcheck findings (file:line:column: rule text):\n%s\n' "$findings"
+    else
+      echo "gnatcheck failed (exit $gnatcheck_rc) with no finding that names a file, line and column."
+      echo "gnatcheck looked for findings in: $gnatcheck_out"
+      echo "gnatcheck output:"
+      printf '%s\n' "$gnatcheck_text"
+    fi
+    exit 1
+  fi
 fi
 
 step "Ada: gnatprove level 2 on the SPARK units"
