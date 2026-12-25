@@ -115,11 +115,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "ricemath-cosmo-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-cosmo",
+]
+
+[[package]]
 name = "ricemath-cosmo-pyo3"
 version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-cosmo",
+ "ricemath-cosmo-capi",
 ]
 
 [[package]]
