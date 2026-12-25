@@ -17,6 +17,8 @@ with Transverse_Tests;
 with Spectrum_Tests;
 with Volume_Tests;
 with Doc_Tests;
+with Measured_Tests;
+with Uncertain_Reference_Tests;
 
 procedure Run_Tests is
    type Test_Case is new AUnit.Test_Cases.Test_Case with null record;
@@ -276,9 +278,17 @@ procedure Run_Tests is
    begin
       Doc_Tests;
    end Test_Doc;
+   procedure Test_Measured (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Measured_Tests;
+      Uncertain_Reference_Tests;
+   end Test_Measured;
    overriding procedure Register_Tests (T : in out Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine
+        (T, Test_Measured'Unrestricted_Access, "measured overloads and reference");
       Register_Routine (T, Test_Doc'Unrestricted_Access, "docs/ada.md equals example and functions");
       Register_Routine (T, Test_Volume'Unrestricted_Access, "volume replay");
       Register_Routine

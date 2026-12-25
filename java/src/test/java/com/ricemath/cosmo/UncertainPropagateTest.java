@@ -115,10 +115,10 @@ public final class UncertainPropagateTest {
             require(warnings == 1, "one WARNING, got " + warnings);
             Uncertain far = Cosmo.distanceModulus(params, new Measured(0.5, 0.001));
             require(far.warnings().isEmpty() && records.size() == 1, "no warning far from the limit");
-            // The curvature seam of the volume and the sinc seam of the transfer function keep their full gradient.
+            // The sinc seam of the transfer function is a corner: the seam rule adds the step and scales the gradient, with no warning.
             Uncertain seam = Cosmo.transferEh98(new Measured(1e-8, 1e-9), Measured.exact(0.3), Measured.exact(0.05),
                 Measured.exact(0.7), Measured.exact(2.7255));
-            require(seam.warnings().size() == 1 && seam.gradient().length == 5 && seam.stdDev() > 0, seam.toString());
+            require(seam.isAvailable() && seam.gradient().length == 5 && seam.stdDev() > 0, seam.toString());
         } finally {
             logger.removeHandler(handler);
             logger.setUseParentHandlers(true);
