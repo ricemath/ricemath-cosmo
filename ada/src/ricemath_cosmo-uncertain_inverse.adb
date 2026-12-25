@@ -45,7 +45,7 @@ is
      (C : Cosmology; V : Measured; R : Correlation; K : Kind_Of)
       return Measured_Result
    is
-      Err  : Error := Check_Std_Dev (V.Std_Dev);
+      Err  : constant Error := Check_Std_Dev (V.Std_Dev);
       P    : Result;
       F    : Measured_Result;
       G, W : Gradient := [others => 0.0];
