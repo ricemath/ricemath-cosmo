@@ -73,8 +73,8 @@ fn finite_result<T: Float>(v: T) -> Result<T, Error> {
 
 /// `m(x) = ln(1+x) - x/(1+x)`, with a series for small `x` (no loss of digits).
 fn nfw_m<T: Float>(x: T) -> T {
-    if x < T::from_f64(0.1) {
-        // exact-ok: switch limit of the series, not a number of the formula
+    let limit = T::from_f64(0.1); // exact-ok: switch limit of the series
+    if x < limit {
         // m(x) = sum_{k>=2} (-1)^k (k-1)/k x^k
         let mut term = x * x;
         let mut sum = T::ZERO;
