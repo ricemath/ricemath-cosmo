@@ -12,7 +12,7 @@ internal static partial class Program
         var pf = CosmoParamsF32.FlatLambda(70.0f, 0.3f);
         double d = Cosmology.ComovingDistance(p, 0.5);
         float f = Cosmology.ComovingDistance(pf, 0.5f);
-        double sh = Cosmology.SoundHorizon(p, 0.04, 1000.0);
+        double sh = Cosmology.SoundHorizon(new CosmoParams(70.0, 0.3, 0.0, 2.725, 3.046, -1.0, 0.0, CosmologyKind.Flat, DarkEnergyModel.Lambda), 0.04, 1000.0);
         double t = Cosmology.TransferEh98(0.1, 0.3, 0.05, 0.7, 2.725);
         float tf = Cosmology.TransferEh98(0.1f, 0.3f, 0.05f, 0.7f, 2.725f);
         double r = Cosmology.RecombinationRedshiftHs96(0.02, 0.14);
