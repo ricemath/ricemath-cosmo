@@ -233,7 +233,12 @@ fn parse_kv(
             .iter()
             .all(|&c| c.is_ascii_alphanumeric() || c == b'_' || c == b'.' || c == b'-')
     {
-        return Err(err(ConfigErrorKind::BadSyntax, line, cs, ke.max(cs + 1).min(ce)));
+        return Err(err(
+            ConfigErrorKind::BadSyntax,
+            line,
+            cs,
+            ke.max(cs + 1).min(ce),
+        ));
     }
     let mut vs = colon + 1;
     while vs < ce && is_ws(b[vs]) {
@@ -244,8 +249,10 @@ fn parse_kv(
         return Ok((cs, ke, vs, ve));
     }
     let v0 = b[vs];
-    if matches!(v0, b'[' | b'{' | b'&' | b'*' | b'!' | b'|' | b'>' | b'%' | b'@' | b'`')
-        || (v0 == b'-' && vs + 1 < ve && is_ws(b[vs + 1]))
+    if matches!(
+        v0,
+        b'[' | b'{' | b'&' | b'*' | b'!' | b'|' | b'>' | b'%' | b'@' | b'`'
+    ) || (v0 == b'-' && vs + 1 < ve && is_ws(b[vs + 1]))
     {
         return Err(err(ConfigErrorKind::NotSupported, line, vs, ve));
     }
@@ -276,7 +283,8 @@ struct Pending {
 pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), ConfigError> {
     let b = text.as_bytes();
     let (mut pos, mut line_no) = (0usize, 0u32);
-    let (mut seen_content, mut seen_doc, mut in_cosmo, mut seen_cosmo) = (false, false, false, false);
+    let (mut seen_content, mut seen_doc, mut in_cosmo, mut seen_cosmo) =
+        (false, false, false, false);
     let (mut base, mut blk): (Option<usize>, Option<usize>) = (None, None);
     let mut parent = (0usize, 0usize);
     let mut pend: Option<Pending> = None;

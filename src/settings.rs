@@ -191,40 +191,346 @@ const NONNEG: (f64, bool, f64) = (0.0, false, INF);
 
 /// The one table of keys: the setters, the parser and the written text use it, in this order.
 static KEYS: [Key; 34] = [
-    key("parameters", Slot::Parameters, false, "name", PL, PL_TABLE, ANY, "named set of cosmological parameters"),
-    key("parameters.h0", Slot::H0, true, "km/s/Mpc", PL, PL_TABLE, POS, "Hubble constant"),
-    key("parameters.om0", Slot::Om0, true, "1", PL, PL_TABLE, (0.0, true, 1.0), "matter density, fraction of critical"),
-    key("parameters.ob_h2", Slot::ObH2, true, "1", PL, PL_TABLE, POS, "baryon density Omega_b h^2"),
-    key("parameters.n_s", Slot::Ns, true, "1", PL, PL_TABLE, ANY, "scalar spectral index"),
-    key("parameters.sigma8", Slot::Sigma8, true, "1", PL, PL_TABLE, POS, "matter fluctuation amplitude sigma_8"),
-    key("parameters.t_cmb0", Slot::TCmb0, true, "K", PL, "text of the paper", NONNEG, "CMB temperature today"),
-    key("parameters.n_eff", Slot::NEff, true, "1", PL, "text of the paper", NONNEG, "effective number of neutrino species"),
-    key("include_radiation", Slot::IncludeRadiation, false, "1", LIB, "missing", (0.0, false, 1.0), "1 with photons and massless neutrinos, 0 without"),
-    key("w0", Slot::W0, true, "1", LIB, "missing", ANY, "dark energy equation of state today"),
-    key("wa", Slot::Wa, true, "1", LIB, "missing", ANY, "change of the equation of state with 1 - a"),
-    key("halo_overdensity", Slot::HaloOverdensity, false, "1", LIB, "missing", POS, "halo overdensity; not used with virial_bn98"),
-    key("halo_reference", Slot::HaloReference, false, "name", LIB, "missing", ANY, "critical, mean or virial_bn98"),
-    key("concentration_relation", Slot::Concentration, false, "name", DM, "Eqs. 8, 10, 11", ANY, "named concentration-mass relation"),
-    key("concentration_relation.a", Slot::CA, true, "1", DM, "missing", ANY, "power law amplitude"),
-    key("concentration_relation.b", Slot::CB, true, "1", DM, "missing", ANY, "power law mass exponent"),
-    key("concentration_relation.d", Slot::CD, true, "1", DM, "missing", ANY, "power law redshift exponent"),
-    key("concentration_relation.a_0", Slot::CA0, false, "1", DM, "Eq. 10", ANY, "log-linear a at z = 0"),
-    key("concentration_relation.a_inf", Slot::CAInf, false, "1", DM, "Eq. 10", ANY, "log-linear a at high z"),
-    key("concentration_relation.k", Slot::CK, false, "1", DM, "Eq. 10", ANY, "log-linear rate k"),
-    key("concentration_relation.p", Slot::CP, false, "1", DM, "Eq. 10", ANY, "log-linear exponent p"),
-    key("concentration_relation.b_0", Slot::CB0, false, "1", DM, "Eq. 11", ANY, "log-linear b at z = 0"),
-    key("concentration_relation.b_1", Slot::CB1, false, "1", DM, "Eq. 11", ANY, "log-linear change of b with z"),
-    key("concentration_relation.pivot_mass_msun_per_h", Slot::CPivot, false, "M_sun/h", DM, "missing", POS, "pivot mass"),
-    key("concentration_relation.scatter_log10_c", Slot::CScatter, false, "dex", DM, "missing", NONNEG, "scatter in log10 c; not used by the functions"),
-    key("multiplicity_function", Slot::Multiplicity, false, "name", TK, "Table 2", ANY, "named halo multiplicity function"),
-    key("multiplicity_function.a_amp", Slot::MA, false, "1", TK, "Table 2", ANY, "amplitude A at z = 0"),
-    key("multiplicity_function.a_slope", Slot::MSlope, false, "1", TK, "Table 2", ANY, "slope a at z = 0"),
-    key("multiplicity_function.b_scale", Slot::MB, false, "1", TK, "Table 2", ANY, "scale b at z = 0"),
-    key("multiplicity_function.c_cut", Slot::MC, false, "1", TK, "Table 2", ANY, "cut c at z = 0"),
-    key("multiplicity_function.z_exponents_0", Slot::MZ0, false, "1", TK, "missing", ANY, "exponent of (1+z) of A"),
-    key("multiplicity_function.z_exponents_1", Slot::MZ1, false, "1", TK, "missing", ANY, "exponent of (1+z) of a"),
-    key("multiplicity_function.z_exponents_2", Slot::MZ2, false, "1", TK, "missing", ANY, "exponent of (1+z) of b"),
-    key("multiplicity_function.z_exponents_3", Slot::MZ3, false, "1", TK, "missing", ANY, "exponent of (1+z) of c"),
+    key(
+        "parameters",
+        Slot::Parameters,
+        false,
+        "name",
+        PL,
+        PL_TABLE,
+        ANY,
+        "named set of cosmological parameters",
+    ),
+    key(
+        "parameters.h0",
+        Slot::H0,
+        true,
+        "km/s/Mpc",
+        PL,
+        PL_TABLE,
+        POS,
+        "Hubble constant",
+    ),
+    key(
+        "parameters.om0",
+        Slot::Om0,
+        true,
+        "1",
+        PL,
+        PL_TABLE,
+        (0.0, true, 1.0),
+        "matter density, fraction of critical",
+    ),
+    key(
+        "parameters.ob_h2",
+        Slot::ObH2,
+        true,
+        "1",
+        PL,
+        PL_TABLE,
+        POS,
+        "baryon density Omega_b h^2",
+    ),
+    key(
+        "parameters.n_s",
+        Slot::Ns,
+        true,
+        "1",
+        PL,
+        PL_TABLE,
+        ANY,
+        "scalar spectral index",
+    ),
+    key(
+        "parameters.sigma8",
+        Slot::Sigma8,
+        true,
+        "1",
+        PL,
+        PL_TABLE,
+        POS,
+        "matter fluctuation amplitude sigma_8",
+    ),
+    key(
+        "parameters.t_cmb0",
+        Slot::TCmb0,
+        true,
+        "K",
+        PL,
+        "text of the paper",
+        NONNEG,
+        "CMB temperature today",
+    ),
+    key(
+        "parameters.n_eff",
+        Slot::NEff,
+        true,
+        "1",
+        PL,
+        "text of the paper",
+        NONNEG,
+        "effective number of neutrino species",
+    ),
+    key(
+        "include_radiation",
+        Slot::IncludeRadiation,
+        false,
+        "1",
+        LIB,
+        "missing",
+        (0.0, false, 1.0),
+        "1 with photons and massless neutrinos, 0 without",
+    ),
+    key(
+        "w0",
+        Slot::W0,
+        true,
+        "1",
+        LIB,
+        "missing",
+        ANY,
+        "dark energy equation of state today",
+    ),
+    key(
+        "wa",
+        Slot::Wa,
+        true,
+        "1",
+        LIB,
+        "missing",
+        ANY,
+        "change of the equation of state with 1 - a",
+    ),
+    key(
+        "halo_overdensity",
+        Slot::HaloOverdensity,
+        false,
+        "1",
+        LIB,
+        "missing",
+        POS,
+        "halo overdensity; not used with virial_bn98",
+    ),
+    key(
+        "halo_reference",
+        Slot::HaloReference,
+        false,
+        "name",
+        LIB,
+        "missing",
+        ANY,
+        "critical, mean or virial_bn98",
+    ),
+    key(
+        "concentration_relation",
+        Slot::Concentration,
+        false,
+        "name",
+        DM,
+        "Eqs. 8, 10, 11",
+        ANY,
+        "named concentration-mass relation",
+    ),
+    key(
+        "concentration_relation.a",
+        Slot::CA,
+        true,
+        "1",
+        DM,
+        "missing",
+        ANY,
+        "power law amplitude",
+    ),
+    key(
+        "concentration_relation.b",
+        Slot::CB,
+        true,
+        "1",
+        DM,
+        "missing",
+        ANY,
+        "power law mass exponent",
+    ),
+    key(
+        "concentration_relation.d",
+        Slot::CD,
+        true,
+        "1",
+        DM,
+        "missing",
+        ANY,
+        "power law redshift exponent",
+    ),
+    key(
+        "concentration_relation.a_0",
+        Slot::CA0,
+        false,
+        "1",
+        DM,
+        "Eq. 10",
+        ANY,
+        "log-linear a at z = 0",
+    ),
+    key(
+        "concentration_relation.a_inf",
+        Slot::CAInf,
+        false,
+        "1",
+        DM,
+        "Eq. 10",
+        ANY,
+        "log-linear a at high z",
+    ),
+    key(
+        "concentration_relation.k",
+        Slot::CK,
+        false,
+        "1",
+        DM,
+        "Eq. 10",
+        ANY,
+        "log-linear rate k",
+    ),
+    key(
+        "concentration_relation.p",
+        Slot::CP,
+        false,
+        "1",
+        DM,
+        "Eq. 10",
+        ANY,
+        "log-linear exponent p",
+    ),
+    key(
+        "concentration_relation.b_0",
+        Slot::CB0,
+        false,
+        "1",
+        DM,
+        "Eq. 11",
+        ANY,
+        "log-linear b at z = 0",
+    ),
+    key(
+        "concentration_relation.b_1",
+        Slot::CB1,
+        false,
+        "1",
+        DM,
+        "Eq. 11",
+        ANY,
+        "log-linear change of b with z",
+    ),
+    key(
+        "concentration_relation.pivot_mass_msun_per_h",
+        Slot::CPivot,
+        false,
+        "M_sun/h",
+        DM,
+        "missing",
+        POS,
+        "pivot mass",
+    ),
+    key(
+        "concentration_relation.scatter_log10_c",
+        Slot::CScatter,
+        false,
+        "dex",
+        DM,
+        "missing",
+        NONNEG,
+        "scatter in log10 c; not used by the functions",
+    ),
+    key(
+        "multiplicity_function",
+        Slot::Multiplicity,
+        false,
+        "name",
+        TK,
+        "Table 2",
+        ANY,
+        "named halo multiplicity function",
+    ),
+    key(
+        "multiplicity_function.a_amp",
+        Slot::MA,
+        false,
+        "1",
+        TK,
+        "Table 2",
+        ANY,
+        "amplitude A at z = 0",
+    ),
+    key(
+        "multiplicity_function.a_slope",
+        Slot::MSlope,
+        false,
+        "1",
+        TK,
+        "Table 2",
+        ANY,
+        "slope a at z = 0",
+    ),
+    key(
+        "multiplicity_function.b_scale",
+        Slot::MB,
+        false,
+        "1",
+        TK,
+        "Table 2",
+        ANY,
+        "scale b at z = 0",
+    ),
+    key(
+        "multiplicity_function.c_cut",
+        Slot::MC,
+        false,
+        "1",
+        TK,
+        "Table 2",
+        ANY,
+        "cut c at z = 0",
+    ),
+    key(
+        "multiplicity_function.z_exponents_0",
+        Slot::MZ0,
+        false,
+        "1",
+        TK,
+        "missing",
+        ANY,
+        "exponent of (1+z) of A",
+    ),
+    key(
+        "multiplicity_function.z_exponents_1",
+        Slot::MZ1,
+        false,
+        "1",
+        TK,
+        "missing",
+        ANY,
+        "exponent of (1+z) of a",
+    ),
+    key(
+        "multiplicity_function.z_exponents_2",
+        Slot::MZ2,
+        false,
+        "1",
+        TK,
+        "missing",
+        ANY,
+        "exponent of (1+z) of b",
+    ),
+    key(
+        "multiplicity_function.z_exponents_3",
+        Slot::MZ3,
+        false,
+        "1",
+        TK,
+        "missing",
+        ANY,
+        "exponent of (1+z) of c",
+    ),
 ];
 
 fn is_select(s: Slot) -> bool {
@@ -239,7 +545,9 @@ fn lookup(name: &str) -> Option<(&'static Key, bool)> {
         return Some((k, false));
     }
     let base = name.strip_suffix("_sd")?;
-    KEYS.iter().find(|k| k.name == base && k.sd).map(|k| (k, true))
+    KEYS.iter()
+        .find(|k| k.name == base && k.sd)
+        .map(|k| (k, true))
 }
 
 fn parse_num(v: &str) -> Result<f64, Kind> {
@@ -284,7 +592,10 @@ impl Settings {
     };
 
     fn accepts(&self, slot: Slot) -> bool {
-        let power = matches!(self.concentration_relation.form, ConcentrationForm::PowerLaw { .. });
+        let power = matches!(
+            self.concentration_relation.form,
+            ConcentrationForm::PowerLaw { .. }
+        );
         match slot {
             Slot::CA | Slot::CB | Slot::CD => power,
             Slot::CA0 | Slot::CAInf | Slot::CK | Slot::CP | Slot::CB0 | Slot::CB1 => !power,
@@ -434,8 +745,14 @@ impl Settings {
                 Slot::Sigma8 => with_sd(&mut p.sigma8, sd),
                 Slot::TCmb0 if p.t_cmb0.is_some() => self.t_cmb0_sd = sd,
                 Slot::NEff if p.n_eff.is_some() => self.n_eff_sd = sd,
-                Slot::W0 => self.w0 = Measured::new(self.w0.value(), sd).map_err(|_| Kind::NegativeStdDev)?,
-                Slot::Wa => self.wa = Measured::new(self.wa.value(), sd).map_err(|_| Kind::NegativeStdDev)?,
+                Slot::W0 => {
+                    self.w0 =
+                        Measured::new(self.w0.value(), sd).map_err(|_| Kind::NegativeStdDev)?
+                }
+                Slot::Wa => {
+                    self.wa =
+                        Measured::new(self.wa.value(), sd).map_err(|_| Kind::NegativeStdDev)?
+                }
                 _ => return Err(Kind::UnknownKey),
             },
         }
@@ -492,10 +809,17 @@ impl Settings {
     pub fn get(&self, key: &str) -> Result<f64, ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
-        if matches!(k.slot, Slot::Parameters | Slot::Concentration | Slot::Multiplicity) {
+        if matches!(
+            k.slot,
+            Slot::Parameters | Slot::Concentration | Slot::Multiplicity
+        ) {
             return Err(e(Kind::NotSupported));
         }
-        let r = if sd { self.sd_of(k.slot) } else { self.value_of(k.slot) };
+        let r = if sd {
+            self.sd_of(k.slot)
+        } else {
+            self.value_of(k.slot)
+        };
         r.ok_or_else(|| e(Kind::UnknownKey))
     }
 
@@ -576,7 +900,11 @@ impl Settings {
             unit: k.unit,
             citation: k.cite,
             locator: k.loc,
-            default: if is_select(k.slot) { None } else { Self::DEFAULT.value_of(k.slot) },
+            default: if is_select(k.slot) {
+                None
+            } else {
+                Self::DEFAULT.value_of(k.slot)
+            },
             default_name: Self::DEFAULT.name_of(k.slot),
             min: k.lo,
             min_open: k.lo_open,
@@ -610,12 +938,15 @@ impl Settings {
     fn apply_text(&mut self, text: &str, env: bool) -> Result<usize, ConfigError> {
         let mut work = *self;
         scan(text, env, 0, &mut |e| {
+            if e.header {
+                return Ok(());
+            }
             let mut b = [0u8; 96];
             let k = full_key(text, e, &mut b)?;
             let mut dup = false;
             scan(text, env, e.line, &mut |p| {
                 let mut b2 = [0u8; 96];
-                if full_key(text, p, &mut b2).is_ok_and(|k2| k2 == k) {
+                if !p.header && full_key(text, p, &mut b2).is_ok_and(|k2| k2 == k) {
                     dup = true;
                 }
                 Ok(())
@@ -633,8 +964,15 @@ impl Settings {
                 }
                 let mut b = [0u8; 96];
                 let name = full_key(text, e, &mut b)?;
-                let (k, sd) = lookup(name).ok_or_else(|| err(Kind::UnknownKey, e.line, e.ks, e.ke))?;
-                let p = if is_select(k.slot) { 1 } else if sd { 3 } else { 2 };
+                let (k, sd) =
+                    lookup(name).ok_or_else(|| err(Kind::UnknownKey, e.line, e.ks, e.ke))?;
+                let p = if is_select(k.slot) {
+                    1
+                } else if sd {
+                    3
+                } else {
+                    2
+                };
                 if p != phase {
                     return Ok(());
                 }
@@ -687,7 +1025,8 @@ impl Settings {
         let key = env_key(rest.as_bytes(), &mut b).ok_or_else(|| err(Kind::UnknownKey, 0, 0, 0))?;
         let (k, sd) = lookup(key).ok_or_else(|| err(Kind::UnknownKey, 0, 0, 0))?;
         let mut w = *self;
-        w.apply_one(k, sd, value.trim()).map_err(|kind| err(kind, 0, 0, 0))?;
+        w.apply_one(k, sd, value.trim())
+            .map_err(|kind| err(kind, 0, 0, 0))?;
         *self = w;
         Ok(true)
     }
@@ -896,31 +1235,38 @@ macro_rules! with_fn {
 
 with_fn!(
     /// `comoving_distance` for the model of the settings, in Mpc.
-    comoving_distance_with, crate::comoving_distance
+    comoving_distance_with,
+    crate::comoving_distance
 );
 with_fn!(
     /// `luminosity_distance` for the model of the settings, in Mpc.
-    luminosity_distance_with, crate::luminosity_distance
+    luminosity_distance_with,
+    crate::luminosity_distance
 );
 with_fn!(
     /// `angular_diameter_distance` for the model of the settings, in Mpc.
-    angular_diameter_distance_with, crate::angular_diameter_distance
+    angular_diameter_distance_with,
+    crate::angular_diameter_distance
 );
 with_fn!(
     /// `distance_modulus` for the model of the settings, in mag.
-    distance_modulus_with, crate::distance_modulus
+    distance_modulus_with,
+    crate::distance_modulus
 );
 with_fn!(
     /// `lookback_time` for the model of the settings, in Gyr.
-    lookback_time_with, crate::lookback_time
+    lookback_time_with,
+    crate::lookback_time
 );
 with_fn!(
     /// `age` for the model of the settings, in Gyr.
-    age_with, crate::age
+    age_with,
+    crate::age
 );
 with_fn!(
     /// `proper_kpc_per_arcsec` for the model of the settings, in kpc per arcsecond.
-    proper_kpc_per_arcsec_with, crate::proper_kpc_per_arcsec
+    proper_kpc_per_arcsec_with,
+    crate::proper_kpc_per_arcsec
 );
 
 /// `luminosity_erg_s` for the model of the settings: the flux in erg/s/cm^2 gives erg/s.
@@ -928,7 +1274,11 @@ with_fn!(
 /// # Errors
 ///
 /// The errors of [`cosmology`] and of the function.
-pub fn luminosity_erg_s_with(settings: &Settings, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error> {
+pub fn luminosity_erg_s_with(
+    settings: &Settings,
+    z: f64,
+    flux_erg_s_cm2: f64,
+) -> Result<f64, Error> {
     crate::luminosity_erg_s(&cosmology(settings)?, z, flux_erg_s_cm2)
 }
 
@@ -969,7 +1319,10 @@ pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Resu
 /// and `halo_reference` give; the function does not convert in silence. Otherwise the errors of
 /// the function.
 pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> Result<f64, Error> {
-    let same = match (settings.concentration_relation.definition, settings.halo_reference) {
+    let same = match (
+        settings.concentration_relation.definition,
+        settings.halo_reference,
+    ) {
         (HaloDefinition::Critical(d), HaloReference::Critical)
         | (HaloDefinition::Mean(d), HaloReference::Mean) => d == settings.halo_overdensity,
         (HaloDefinition::VirialBn98, HaloReference::VirialBn98) => true,
