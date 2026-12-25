@@ -47,7 +47,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     result = subprocess.run(
         [sys.executable, "-c", "import pyrmathcosmo"],
-        env={**os.environ, "RICEMATH_COSMO_LIB": str(missing)},
+        env=os.environ | {"RICEMATH_COSMO_LIB": str(missing)},
         capture_output=True,
         text=True,
         check=False,

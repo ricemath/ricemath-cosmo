@@ -117,10 +117,22 @@ def sound_horizon_f32(model: Cosmology, ob0: float, z: float) -> float: ...
 def comoving_volume_between(model: Cosmology, z1: float, z2: float) -> float: ...
 def comoving_volume_between_f32(model: Cosmology, z1: float, z2: float) -> float: ...
 def power_spectrum_eh98(
-    model: Cosmology, k: float, z: float, n_s: float, amplitude: float, omega_b: float, t_cmb: float
+    model: Cosmology,
+    k: float,
+    z: float,
+    n_s: float,
+    amplitude: float,
+    omega_b: float,
+    t_cmb: float,
 ) -> float: ...
 def power_spectrum_eh98_f32(
-    model: Cosmology, k: float, z: float, n_s: float, amplitude: float, omega_b: float, t_cmb: float
+    model: Cosmology,
+    k: float,
+    z: float,
+    n_s: float,
+    amplitude: float,
+    omega_b: float,
+    t_cmb: float,
 ) -> float: ...
 def sigma8_from_amplitude(
     model: Cosmology, n_s: float, amplitude: float, omega_b: float, t_cmb: float

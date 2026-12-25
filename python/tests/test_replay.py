@@ -114,7 +114,13 @@ def test_fixture_replay() -> None:
             counts[precision] += 1
             try:
                 seen.add(replay_row(fields, models))
-            except (AssertionError, AttributeError, TypeError, ValueError, OverflowError) as error:
+            except (
+                AssertionError,
+                AttributeError,
+                TypeError,
+                ValueError,
+                OverflowError,
+            ) as error:
                 differences.append(f"{precision} {function} {row_id}: {error}")
     elapsed = perf_counter() - started
     assert end is not None, "missing END line"

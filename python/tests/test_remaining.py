@@ -68,7 +68,7 @@ def test_invalid_input_errors() -> None:
 
 def test_all_names_exist() -> None:
     """Every function of the row exists in both precisions."""
-    for name in [
+    for name in (
         "amplitude_from_sigma8",
         "comoving_volume_between",
         "drag_redshift_eh98",
@@ -81,7 +81,7 @@ def test_all_names_exist() -> None:
         "sound_horizon",
         "transfer_eh98",
         "transfer_eh98_nowiggle",
-    ]:
+    ):
         assert callable(getattr(rc, name))
         assert callable(getattr(rc, name + "_f32"))
 

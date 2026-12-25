@@ -126,7 +126,10 @@ def test_code_decodes_on_another_thread() -> None:
         message = "the code must decode to an error"
         raise AssertionError(message)
 
-    with ThreadPoolExecutor(max_workers=1) as first, ThreadPoolExecutor(max_workers=1) as second:
+    with (
+        ThreadPoolExecutor(max_workers=1) as first,
+        ThreadPoolExecutor(max_workers=1) as second,
+    ):
         code = first.submit(failing_call).result()
         error = second.submit(other_failure_then_decode, code).result()
     assert code != 0

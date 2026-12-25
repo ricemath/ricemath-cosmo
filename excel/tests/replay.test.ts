@@ -117,6 +117,7 @@ await test("Given native results, every bound function returns equal bits or an 
   // These functions take no model rows in the native transcripts; the wasm tests and the document lines check them.
   const unreplayed = new Set([
     "amplitude_from_sigma8",
+    "cosmology",
     "drag_redshift_eh98",
     "power_spectrum_eh98",
     "recombination_redshift_hs96",

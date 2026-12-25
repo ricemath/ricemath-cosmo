@@ -109,7 +109,14 @@ def test_core_bits(name: str, suffix: str, *, curved: bool) -> None:
 @pytest.mark.parametrize("curved", [False, True])
 @pytest.mark.parametrize("z", [0.001, 1.0, 10.0])
 @pytest.mark.parametrize(
-    "name", ["comoving_distance", "luminosity_distance", "distance_modulus", "lookback_time", "age"]
+    "name",
+    [
+        "comoving_distance",
+        "luminosity_distance",
+        "distance_modulus",
+        "lookback_time",
+        "age",
+    ],
 )
 def test_inverse_roundtrip(name: str, suffix: str, z: float, *, curved: bool) -> None:
     """Given inverse results, when evaluated forwards, then core tolerances hold."""
