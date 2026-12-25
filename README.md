@@ -225,6 +225,16 @@ The index below links to the section of each function.
 - [`amplitude_from_sigma8_propagate`](#amplitude_from_sigma8_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 - [`sound_horizon_u`](#sound_horizon_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 - [`sound_horizon_propagate`](#sound_horizon_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`virial_overdensity_bn98`](#virial_overdensity_bn98): returns overdensity (dimensionless); inputs z (dimensionless). Virial overdensity, flat Lambda model.
+- [`halo_radius_kpc`](#halo_radius_kpc): returns radius (kpc); inputs z, mass (solar masses), overdensity. Halo radius from mass.
+- [`halo_mass_msun`](#halo_mass_msun): returns mass (solar masses); inputs z, radius (kpc), overdensity. Halo mass from radius.
+- [`nfw_density_msun_kpc3`](#nfw_density_msun_kpc3): returns density (solar masses/kpc^3); inputs mass, radius, concentration, r. NFW density.
+- [`nfw_enclosed_mass_msun`](#nfw_enclosed_mass_msun): returns mass (solar masses); inputs mass, radius, concentration, r. NFW enclosed mass.
+- [`nfw_circular_velocity_km_s`](#nfw_circular_velocity_km_s): returns speed (km/s); inputs mass, radius, concentration, r. NFW circular speed.
+- [`nfw_potential_km2_s2`](#nfw_potential_km2_s2): returns potential (km^2/s^2); inputs mass, radius, concentration, r. NFW potential.
+- [`nfw_convert_concentration`](#nfw_convert_concentration): returns concentration (dimensionless); inputs concentration, two overdensities. Concentration at another overdensity.
+- [`halo_concentration`](#halo_concentration): returns concentration (dimensionless); inputs relation, mass (solar masses per h), z. Median NFW concentration.
+- [`halo_multiplicity`](#halo_multiplicity): returns multiplicity (dimensionless); inputs set, sigma, z. Halo mass function multiplicity.
 
 ### `Cosmology::flat`
 
