@@ -1449,8 +1449,7 @@ fn transfer_core(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
     let pre = t0(q, one, one) / (one + (ks / c(5.2)).pow(2.0))
         + alpha_b / (one + (beta_b / ks).pow(3.0)) * silk;
     let bao = fb * pre;
-    let rest = fc * t_c;
-    let sides = j0_sides(x, bao, rest, reach);
+    let sides = j0_sides(x, [fb, pre], fc * t_c, reach);
     let legacy = if x.v < 2e-8 {
         1.7e-17 * bao.v.abs()
     } else {
@@ -1461,11 +1460,12 @@ fn transfer_core(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
 /// The sides of the seam of the plain code at `x = 1e-8`, where `sin(x)/x` becomes 1. The value is
 /// `bao * j0 + rest`. The step across the seam is `bao * (1 - sin(x)/x)`, written as the series
 /// `x^2/6 - x^4/120` so that no digit is lost.
-fn j0_sides(x: Dual, bao: Dual, rest: Dual, reach: &dyn Fn(&Dual) -> f64) -> Sides {
+fn j0_sides(x: Dual, parts: [Dual; 2], rest: Dual, reach: &dyn Fn(&Dual) -> f64) -> Sides {
+    let [fb, pre] = parts;
     let at_seam = 1e-8;
     let one = Dual::constant(1.0);
     let c = Dual::constant;
-    let low = bao * (one - x * x / c(6.0)) + rest;
+    let low = fb * (pre * (one - x * x / c(6.0))) + rest;
     // Above the seam the plain side keeps sin(x)/x; the other side below it uses the series.
     let first_is_low = x.v < at_seam;
     let high_j0 = if first_is_low && x.v < 1e-4 {
@@ -1473,8 +1473,8 @@ fn j0_sides(x: Dual, bao: Dual, rest: Dual, reach: &dyn Fn(&Dual) -> f64) -> Sid
     } else {
         x.sin() / x
     };
-    let high = bao * high_j0 + rest;
-    let step = bao.v * (x.v * x.v / 6.0 - x.v * x.v * x.v * x.v / 120.0);
+    let high = fb * (pre * high_j0) + rest;
+    let step = (fb * pre).v * (x.v * x.v / 6.0 - x.v * x.v * x.v * x.v / 120.0);
     let (plain_side, other_side) = if first_is_low {
         (low, high)
     } else {
