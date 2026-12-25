@@ -10,7 +10,7 @@ import re
 import sys
 from pathlib import Path
 
-HEADER_FORM = re.compile(r"\brm_cosmo_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\(")
+HEADER_FORM = re.compile(r"\bint32_t\s+rm_cosmo_([a-z0-9_]+?)(?:_f32)?_(?:u|propagate)\s*\(")
 UDF_ROW = re.compile(r"^\s*UDF\(\s*([a-z0-9_]+)\s*,", re.M)
 XLL_U = re.compile(r"\bxll_([a-z0-9_]+?)_u\s*\(")
 
