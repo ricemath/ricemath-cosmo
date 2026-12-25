@@ -1,0 +1,1 @@
+- Review failed on rustfmt diff in tests/bibliography.rs (gate fmt step). Plan: run rustfmt on that file, run the bibliography test, commit.

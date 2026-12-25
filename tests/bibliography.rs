@@ -17,7 +17,10 @@ fn run(root: &Path, flag: &str) -> (bool, String) {
         .arg(root)
         .output()
         .expect("python3 runs");
-    (out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned())
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    )
 }
 
 fn put(root: &Path, rel: &str, text: &str) {
@@ -39,8 +42,16 @@ fn sample(tag: &str) -> PathBuf {
     put(&root, "docs/methods/m.md", METHODS);
     put(&root, "docs/bibliography/works.toml", WORKS);
     put(&root, "docs/bibliography/functions.toml", FUNCS);
-    put(&root, "docs/bibliography/first-gaps.txt", "alpha\nbeta\ngamma\n");
-    put(&root, "docs/missing-citations.txt", "beta\tonly a paper that was not read\n");
+    put(
+        &root,
+        "docs/bibliography/first-gaps.txt",
+        "alpha\nbeta\ngamma\n",
+    );
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        "beta\tonly a paper that was not read\n",
+    );
     assert!(run(&root, "--write").0);
     root
 }
@@ -76,7 +87,11 @@ fn incomplete_function_not_in_gap_list_fails() {
 #[test]
 fn complete_function_in_gap_list_fails() {
     let root = sample("completegap");
-    put(&root, "docs/missing-citations.txt", "alpha\twrong\nbeta\tr\n");
+    put(
+        &root,
+        "docs/missing-citations.txt",
+        "alpha\twrong\nbeta\tr\n",
+    );
     fails_with(&root, "alpha: complete, so remove it");
 }
 
@@ -84,7 +99,10 @@ fn complete_function_in_gap_list_fails() {
 fn gap_name_not_in_first_gaps_fails() {
     let root = sample("firstgaps");
     put(&root, "docs/bibliography/first-gaps.txt", "alpha\n");
-    fails_with(&root, "beta: gap name is not in docs/bibliography/first-gaps.txt");
+    fails_with(
+        &root,
+        "beta: gap name is not in docs/bibliography/first-gaps.txt",
+    );
 }
 
 #[test]
@@ -97,14 +115,22 @@ fn name_not_in_src_fails() {
 #[test]
 fn ref_to_unknown_work_fails() {
     let root = sample("nowork");
-    put(&root, "docs/bibliography/functions.toml", &FUNCS.replace("heath1977", "nobody1900"));
+    put(
+        &root,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("heath1977", "nobody1900"),
+    );
     fails_with(&root, "names work 'nobody1900'");
 }
 
 #[test]
 fn missing_heading_fails() {
     let root = sample("noheading");
-    put(&root, "docs/methods/m.md", "# Methods\n\n## alpha\nSteps.\n");
+    put(
+        &root,
+        "docs/methods/m.md",
+        "# Methods\n\n## alpha\nSteps.\n",
+    );
     fails_with(&root, "beta: method heading missing");
 }
 
@@ -119,7 +145,11 @@ fn via_without_a_work_fails() {
 #[test]
 fn direct_ref_without_locator_fails() {
     let root = sample("noloc");
-    put(&root, "docs/bibliography/functions.toml", &FUNCS.replace("read = \"none\"", "read = \"direct\""));
+    put(
+        &root,
+        "docs/bibliography/functions.toml",
+        &FUNCS.replace("read = \"none\"", "read = \"direct\""),
+    );
     fails_with(&root, "needs a locator");
 }
 
@@ -133,6 +163,10 @@ fn written_file_that_differs_fails() {
 #[test]
 fn spec_read_above_register_fails() {
     let root = sample("spec");
-    put(&root, "spec/s.yaml", "citations:\n  - source: \"x\"\n    work: heath1977\n    locator: \"p. 1\"\n    read: direct\n");
+    put(
+        &root,
+        "spec/s.yaml",
+        "citations:\n  - source: \"x\"\n    work: heath1977\n    locator: \"p. 1\"\n    read: direct\n",
+    );
     fails_with(&root, "read direct of heath1977 is above the register");
 }
