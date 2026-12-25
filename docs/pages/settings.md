@@ -13,6 +13,12 @@ and gives it to `apply_yaml`, `apply_env_text` or `apply_env_var`.
 
 | key | `_sd` | unit | range | source | text |
 |---|---|---|---|---|---|
+| `parameters` | no | name | a key of `cosmology_set_keys()` | Planck 2018 Table 2 (default set); locator: Table 2, column TT,TE,EE+lowE+lensing | named set of cosmological parameters |
+| `parameters.h0` | yes | km/s/Mpc | above 0 | Planck 2018 Table 2 (default set); locator: Table 2, column TT,TE,EE+lowE+lensing | Hubble constant |
+| `parameters.om0` | yes | 1 | above 0, at most 1 | Planck 2018 Table 2 (default set); locator: Table 2, column TT,TE,EE+lowE+lensing | matter density, fraction of critical |
+| `parameters.ob_h2` | yes | 1 | above 0 | Planck 2018 Table 2 (default set); locator: Table 2, column TT,TE,EE+lowE+lensing | baryon density Omega_b h^2 |
+| `parameters.n_s` | yes | 1 | any finite | Planck 2018 Table 2 (default set); locator: Table 2, column TT,TE,EE+lowE+lensing | scalar spectral index |
+| `parameters.sigma8` | yes | 1 | above 0 | Planck 2018 Table 2 (default set); locator: Table 2, column TT,TE,EE+lowE+lensing | matter fluctuation amplitude sigma_8 |
 | `parameters.t_cmb0` | yes | K | at least 0 | Planck 2018 Table 2 (default set); locator: text of the paper | CMB temperature today |
 | `parameters.n_eff` | yes | 1 | at least 0 | Planck 2018 Table 2 (default set); locator: text of the paper | effective number of neutrino species |
 | `include_radiation` | no | 1 | 0 or 1 | choice of the library; locator: missing | 1 with photons and massless neutrinos, 0 without |

@@ -2055,3 +2055,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ## Excel: results with standard deviations
 
 The Excel add-in (`excel-xll`) has a `_U` function beside each plain function. A plain call is `=COSMO.LUMINOSITY_DISTANCE(c, 1)`. A call with an uncertainty is `=COSMO.LUMINOSITY_DISTANCE_U(c, 1, c_sd, 0.01)`: it gives the value, its standard deviation and a note. The value is the same number as the plain call. See the [Excel XLL page](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel-xll.md).
+## Settings
+
+The Rust module `settings` holds the numbers and choices of a calculation in one record, with `.yml` and `.env` config text. It has `cosmology`, `measured_cosmology` and the `_with` functions (`comoving_distance_with`, `luminosity_distance_with`, `angular_diameter_distance_with`, `distance_modulus_with`, `lookback_time_with`, `age_with`, `proper_kpc_per_arcsec_with`, `luminosity_erg_s_with`, `halo_radius_kpc_with`, `halo_mass_msun_with`, `halo_concentration_with`, `halo_multiplicity_with`). See [settings](settings.md).
