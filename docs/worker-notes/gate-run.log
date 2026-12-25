@@ -1,0 +1,614 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool aarch64-linux-gnu-gcc
+ok 1 - missing tool aarch64-linux-gnu-gcc
+  ---
+  duration_ms: 13.731881
+  type: 'test'
+  ...
+# Subtest: missing tool c++
+ok 2 - missing tool c++
+  ---
+  duration_ms: 7.22542
+  type: 'test'
+  ...
+# Subtest: missing tool cargo
+ok 3 - missing tool cargo
+  ---
+  duration_ms: 5.29832
+  type: 'test'
+  ...
+# Subtest: missing tool cc
+ok 4 - missing tool cc
+  ---
+  duration_ms: 6.104999
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy
+ok 5 - missing tool clang-tidy
+  ---
+  duration_ms: 4.90623
+  type: 'test'
+  ...
+# Subtest: missing tool cobc
+ok 6 - missing tool cobc
+  ---
+  duration_ms: 5.719484
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck
+ok 7 - missing tool cppcheck
+  ---
+  duration_ms: 6.066227
+  type: 'test'
+  ...
+# Subtest: missing tool fpm
+ok 8 - missing tool fpm
+  ---
+  duration_ms: 5.652087
+  type: 'test'
+  ...
+# Subtest: missing tool g++
+ok 9 - missing tool g++
+  ---
+  duration_ms: 5.547294
+  type: 'test'
+  ...
+# Subtest: missing tool gcc
+ok 10 - missing tool gcc
+  ---
+  duration_ms: 5.418812
+  type: 'test'
+  ...
+# Subtest: missing tool gfortran
+ok 11 - missing tool gfortran
+  ---
+  duration_ms: 4.758015
+  type: 'test'
+  ...
+# Subtest: missing tool go
+ok 12 - missing tool go
+  ---
+  duration_ms: 4.713626
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt
+ok 13 - missing tool gofumpt
+  ---
+  duration_ms: 4.677122
+  type: 'test'
+  ...
+# Subtest: missing tool goimports
+ok 14 - missing tool goimports
+  ---
+  duration_ms: 6.016732
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint
+ok 15 - missing tool golangci-lint
+  ---
+  duration_ms: 4.370994
+  type: 'test'
+  ...
+# Subtest: missing tool maturin
+ok 16 - missing tool maturin
+  ---
+  duration_ms: 4.862419
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint
+ok 17 - missing tool mh_lint
+  ---
+  duration_ms: 5.568408
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric
+ok 18 - missing tool mh_metric
+  ---
+  duration_ms: 5.658404
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style
+ok 19 - missing tool mh_style
+  ---
+  duration_ms: 4.502941
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile
+ok 20 - missing tool mkoctfile
+  ---
+  duration_ms: 4.777649
+  type: 'test'
+  ...
+# Subtest: missing tool node
+ok 21 - missing tool node
+  ---
+  duration_ms: 5.306797
+  type: 'test'
+  ...
+# Subtest: missing tool octave
+ok 22 - missing tool octave
+  ---
+  duration_ms: 5.32664
+  type: 'test'
+  ...
+# Subtest: missing tool perl
+ok 23 - missing tool perl
+  ---
+  duration_ms: 6.804253
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic
+ok 24 - missing tool perlcritic
+  ---
+  duration_ms: 4.928114
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy
+ok 25 - missing tool perltidy
+  ---
+  duration_ms: 6.495257
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker
+ok 26 - missing tool podchecker
+  ---
+  duration_ms: 8.825366
+  type: 'test'
+  ...
+# Subtest: missing tool prove
+ok 27 - missing tool prove
+  ---
+  duration_ms: 7.76035
+  type: 'test'
+  ...
+# Subtest: missing tool python3
+ok 28 - missing tool python3
+  ---
+  duration_ms: 5.735957
+  type: 'test'
+  ...
+# Subtest: missing tool R
+ok 29 - missing tool R
+  ---
+  duration_ms: 4.009138
+  type: 'test'
+  ...
+# Subtest: missing tool Rscript
+ok 30 - missing tool Rscript
+  ---
+  duration_ms: 4.270576
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64
+ok 31 - missing tool qemu-aarch64
+  ---
+  duration_ms: 4.751801
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-riscv64
+ok 32 - missing tool qemu-riscv64
+  ---
+  duration_ms: 4.61718
+  type: 'test'
+  ...
+# Subtest: missing tool riscv64-linux-gnu-gcc
+ok 33 - missing tool riscv64-linux-gnu-gcc
+  ---
+  duration_ms: 4.304092
+  type: 'test'
+  ...
+# Subtest: missing tool ruff
+ok 34 - missing tool ruff
+  ---
+  duration_ms: 4.45363
+  type: 'test'
+  ...
+# Subtest: missing tool rustup
+ok 35 - missing tool rustup
+  ---
+  duration_ms: 4.963055
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck
+ok 36 - missing tool staticcheck
+  ---
+  duration_ms: 4.784589
+  type: 'test'
+  ...
+# Subtest: missing tool tsc
+ok 37 - missing tool tsc
+  ---
+  duration_ms: 5.148218
+  type: 'test'
+  ...
+# Subtest: missing tool wine
+ok 38 - missing tool wine
+  ---
+  duration_ms: 5.770956
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc
+ok 39 - missing tool x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 4.208036
+  type: 'test'
+  ...
+# Subtest: missing Rust target aarch64-unknown-linux-gnu
+ok 40 - missing Rust target aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 8.309829
+  type: 'test'
+  ...
+# Subtest: missing Rust target riscv64gc-unknown-linux-gnu
+ok 41 - missing Rust target riscv64gc-unknown-linux-gnu
+  ---
+  duration_ms: 12.822476
+  type: 'test'
+  ...
+# Subtest: missing Rust target thumbv7em-none-eabihf
+ok 42 - missing Rust target thumbv7em-none-eabihf
+  ---
+  duration_ms: 13.849459
+  type: 'test'
+  ...
+# Subtest: missing Rust target wasm32-unknown-unknown
+ok 43 - missing Rust target wasm32-unknown-unknown
+  ---
+  duration_ms: 13.477183
+  type: 'test'
+  ...
+# Subtest: missing Rust target x86_64-pc-windows-gnu
+ok 44 - missing Rust target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 15.715132
+  type: 'test'
+  ...
+# Subtest: failing rustup
+ok 45 - failing rustup
+  ---
+  duration_ms: 6.358486
+  type: 'test'
+  ...
+# Subtest: missing Perl module FFI::Platypus
+ok 46 - missing Perl module FFI::Platypus
+  ---
+  duration_ms: 13.47562
+  type: 'test'
+  ...
+# Subtest: missing Perl module Test2::V0
+ok 47 - missing Perl module Test2::V0
+  ---
+  duration_ms: 16.049729
+  type: 'test'
+  ...
+# Subtest: missing Python.h
+ok 48 - missing Python.h
+  ---
+  duration_ms: 27.380676
+  type: 'test'
+  ...
+# Subtest: missing Python module pytest
+ok 49 - missing Python module pytest
+  ---
+  duration_ms: 23.777997
+  type: 'test'
+  ...
+# Subtest: missing rustfmt component
+ok 50 - missing rustfmt component
+  ---
+  duration_ms: 20.149927
+  type: 'test'
+  ...
+# Subtest: missing clippy component
+ok 51 - missing clippy component
+  ---
+  duration_ms: 22.92357
+  type: 'test'
+  ...
+# Subtest: sysroot check is in the gate
+ok 52 - sysroot check is in the gate
+  ---
+  duration_ms: 0.383873
+  type: 'test'
+  ...
+# Subtest: pin check: an unpinned uses line fails
+ok 53 - pin check: an unpinned uses line fails
+  ---
+  duration_ms: 9.931951
+  type: 'test'
+  ...
+# Subtest: pin check: a pinned uses line passes
+ok 54 - pin check: a pinned uses line passes
+  ---
+  duration_ms: 9.592255
+  type: 'test'
+  ...
+# Subtest: pin check: a hash without a tag comment fails
+ok 55 - pin check: a hash without a tag comment fails
+  ---
+  duration_ms: 6.828646
+  type: 'test'
+  ...
+# Subtest: pin check: a folder without a workflow passes
+ok 56 - pin check: a folder without a workflow passes
+  ---
+  duration_ms: 3.222167
+  type: 'test'
+  ...
+# Subtest: pin check: the workflows of this repository pass
+ok 57 - pin check: the workflows of this repository pass
+  ---
+  duration_ms: 137.519114
+  type: 'test'
+  ...
+# Subtest: CI setup installs the Office.js packages required by the gate
+ok 58 - CI setup installs the Office.js packages required by the gate
+  ---
+  duration_ms: 26.89546
+  type: 'test'
+  ...
+# Subtest: XLL cross builds do not need MinGW runtime DLLs
+ok 59 - XLL cross builds do not need MinGW runtime DLLs
+  ---
+  duration_ms: 116.103113
+  type: 'test'
+  ...
+# Subtest: gate shell syntax is valid
+ok 60 - gate shell syntax is valid
+  ---
+  duration_ms: 6.114362
+  type: 'test'
+  ...
+# Subtest: release files: the real files pass
+ok 61 - release files: the real files pass
+  ---
+  duration_ms: 49.803784
+  type: 'test'
+  ...
+# Subtest: release files: a filled doi in CITATION.cff fails
+ok 62 - release files: a filled doi in CITATION.cff fails
+  ---
+  duration_ms: 53.550989
+  type: 'test'
+  ...
+# Subtest: release files: a filled doi in .zenodo.json fails
+ok 63 - release files: a filled doi in .zenodo.json fails
+  ---
+  duration_ms: 51.277885
+  type: 'test'
+  ...
+# Subtest: crates.io package: the list of this repository passes
+ok 64 - crates.io package: the list of this repository passes
+  ---
+  duration_ms: 85.579032
+  type: 'test'
+  ...
+# Subtest: crates.io package: an extra path fails and is named
+ok 65 - crates.io package: an extra path fails and is named
+  ---
+  duration_ms: 98.932125
+  type: 'test'
+  ...
+# Subtest: crates.io package: a list without LICENSE-MIT fails
+ok 66 - crates.io package: a list without LICENSE-MIT fails
+  ---
+  duration_ms: 89.856629
+  type: 'test'
+  ...
+# Subtest: crates.io package: a failing cargo fails
+ok 67 - crates.io package: a failing cargo fails
+  ---
+  duration_ms: 90.863551
+  type: 'test'
+  ...
+# Subtest: release workflow: tag trigger, trusted publishing, pinned actions
+ok 68 - release workflow: tag trigger, trusted publishing, pinned actions
+  ---
+  duration_ms: 1.77932
+  type: 'test'
+  ...
+# Subtest: release workflow: a stored secret fails
+ok 69 - release workflow: a stored secret fails
+  ---
+  duration_ms: 2.424985
+  type: 'test'
+  ...
+# Subtest: release workflow: id-token outside publish-crate fails
+ok 70 - release workflow: id-token outside publish-crate fails
+  ---
+  duration_ms: 0.755829
+  type: 'test'
+  ...
+# Subtest: release workflow: missing crates-io environment fails
+ok 71 - release workflow: missing crates-io environment fails
+  ---
+  duration_ms: 0.565033
+  type: 'test'
+  ...
+# Subtest: setup covers gate prerequisites with fixed versions
+ok 72 - setup covers gate prerequisites with fixed versions
+  ---
+  duration_ms: 38.759102
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed riscv64gc-unknown-linux-gnu
+ok 73 - setup audit detects removed riscv64gc-unknown-linux-gnu
+  ---
+  duration_ms: 28.025678
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed gcc-riscv64-linux-gnu
+ok 74 - setup audit detects removed gcc-riscv64-linux-gnu
+  ---
+  duration_ms: 36.674111
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed qemu-user
+ok 75 - setup audit detects removed qemu-user
+  ---
+  duration_ms: 34.117257
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed python3-venv
+ok 76 - setup audit detects removed python3-venv
+  ---
+  duration_ms: 52.382381
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed ruff==0.17.6
+ok 77 - setup audit detects removed ruff==0.17.6
+  ---
+  duration_ms: 51.753309
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed cargo fetch --locked
+ok 78 - setup audit detects removed cargo fetch --locked
+  ---
+  duration_ms: 30.68329
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed typescript-eslint@8.74.0
+ok 79 - setup audit detects removed typescript-eslint@8.74.0
+  ---
+  duration_ms: 20.670361
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed mvdan.cc/gofumpt@v0.8.0
+ok 80 - setup audit detects removed mvdan.cc/gofumpt@v0.8.0
+  ---
+  duration_ms: 42.178016
+  type: 'test'
+  ...
+# Subtest: setup audit detects removed python/pyo3/Cargo.toml
+ok 81 - setup audit detects removed python/pyo3/Cargo.toml
+  ---
+  duration_ms: 23.688976
+  type: 'test'
+  ...
+# Subtest: setup shell syntax is valid
+ok 82 - setup shell syntax is valid
+  ---
+  duration_ms: 5.349809
+  type: 'test'
+  ...
+# Subtest: setup pins Rust targets to the gate toolchain
+ok 83 - setup pins Rust targets to the gate toolchain
+  ---
+  duration_ms: 34.12247
+  type: 'test'
+  ...
+# Subtest: setup creates the Octave package-list parent folder
+ok 84 - setup creates the Octave package-list parent folder
+  ---
+  duration_ms: 24.280794
+  type: 'test'
+  ...
+# Subtest: gate Octave tests disable command history
+ok 85 - gate Octave tests disable command history
+  ---
+  duration_ms: 0.414947
+  type: 'test'
+  ...
+# Subtest: gate isolates Octave package state on a fresh home
+ok 86 - gate isolates Octave package state on a fresh home
+  ---
+  duration_ms: 342.824867
+  type: 'test'
+  ...
+# Subtest: Octave isolation check rejects the default package list
+ok 87 - Octave isolation check rejects the default package list
+  ---
+  duration_ms: 295.40503
+  type: 'test'
+  ...
+# Subtest: platform workflows own their jobs and use portable runners
+ok 88 - platform workflows own their jobs and use portable runners
+  ---
+  duration_ms: 0.943983
+  type: 'test'
+  ...
+# Subtest: platform workflows retain template matrices and library values
+ok 89 - platform workflows retain template matrices and library values
+  ---
+  duration_ms: 2.362442
+  type: 'test'
+  ...
+1..89
+# tests 89
+# suites 0
+# pass 89
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2545.356651
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml publish job: py-v trigger, pypi environment, id-token only in publish, no retired macOS runner (standard-library check)
+check_wheels_publish self-test: ok
+
+== npm.yml publish: tag npm-v* only, environment npm, dry run on manual run, pinned actions (standard-library check)
+check_npm_workflow self-test: 6 failure cases and 1 good file: ok
+
+== python/pyproject.toml has the version of the root Cargo.toml (standard-library check)
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 134 files, archive 702149 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 11 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 25 specs, 77 functions, 117 implemented, all consistent
+
+== user pages: plain words, Languages line, footer (standard-library check)
+self-test ok
+check_pages: 111 functions, 16 user pages ok
+
+== public function rustdoc sections (standard-library check)
+function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+    Checking ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi)
+    Checking ricemath-cosmo-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.69s
+
+== lint standard v1
+lint standard v1: ok, 9 baseline exceptions
+lint standard v1: ok, 9 baseline exceptions
+lint standard v1: self-test ok (23 mutations rejected)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.04s
+[1/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi/examples/example.c.
+1693 warnings generated.
+[2/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi/examples/example_u.c.
+3386 warnings generated.
+[3/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi/tests/measured.c.
+8682 warnings generated.
+[4/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi/tests/propagate.c.
+13978 warnings generated.
+[5/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi/tests/propagate_criteria.c.
+19274 warnings generated.
+[6/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi/tests/smoke.c.
+23395 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
