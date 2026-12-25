@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import NoReturn
 
 PREFIX = "rm_"
-NAME = re.compile(r"\brm_\w+")
 CALL = re.compile(r"\b(rm_\w+)\s*\(")
 EXTERN_C_OPEN = re.compile(r'extern\s+"C"\s*\{')
 
