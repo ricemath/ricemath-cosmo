@@ -1,0 +1,45 @@
+# Milestone COSMO-MS-RELEASE-3bd6c601: Release: the next version
+
+- COSMO-CSHARP-1-BINDING-TESTS-AND-PAGE | cosmo: C# binding in csharp/ over the C library, with replay tests and the user page | 626958b7d4dbad54574173202c488bca4cf3daf6
+  - COSMO-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | cosmo: Java jar with the C library for each platform, and the Maven Central workflow | 929d25a685c7bc1644287f02b544bba3f780224f
+    - COSMO-JAVA-1-BINDING-TESTS-AND-PAGE | cosmo: Java binding in java/ over the C library, with replay tests and the user page | f2d938554136e0bed95a44249b94e583529fb275
+- COSMO-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | cosmo: NuGet package with the C library for each platform, and its publish workflow | e6cf66d26cf57d79077e7d7de7dc7219befd6ab8
+- COSMO-LANG-REST-FORTRAN-COBOL | cosmo: the functions that are still missing in Fortran and COBOL | f530a11dbc0a8b7aa1aefba1d5ba6eb0ad282bc6
+- COSMO-LANG-REST-GO-ADA | cosmo: the functions that are still missing in Go and Ada | 3478448c0e8f2f677cf73a0f5a24b12017c0cfac
+- COSMO-LANG-REST-PYTHON-PERL-R | cosmo: the functions that are still missing in Python, Perl and R | bd4c37f4fd659fcb032b74be1a762e9e28abfabb
+- COSMO-LANG-REST-WASM-EXCEL | cosmo: the functions that are still missing in WebAssembly and JavaScript and the Excel add-in | 5d2bc9893ceaf00e725140532da8c6df1744d63a
+- COSMO-LANG-REST-XLL | cosmo: the functions that are still missing in the Excel XLL | 89d2597ea5dd1af906df1398b29c9bc4aadb1f28
+- COSMO-UNCERTAIN-04-PYTHON-AND-R | cosmo: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - COSMO-UNCERTAIN-03-C-ABI | cosmo: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - COSMO-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | cosmo: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | 4475f54aa5383c9a041057a3aca6ea3cf054a505
+      - COSMO-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | cosmo: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | 00e404dd220aa302addbb056749d40f1ade59691
+        - COSMO-UNCERTAIN-02-RUST-U-FUNCTIONS | cosmo: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | 1fbc4ad522a34439c6b57cf8e3d048e8035eaba2
+          - COSMO-UNCERTAIN-01-PLAIN-CALLS-PINNED | cosmo: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 7b3fd317f1b7cf8af8642757429c0a9926c81d18
+    - COSMO-UNCERTAIN-03-C-ABI-1 | cosmo: Add the optional C uncertainty header, shared types and note API | 26d0561d9cbc0b55ff584723fbfe8e10f517593e
+    - COSMO-UNCERTAIN-03-C-ABI-2 | cosmo: Export correlated C uncertainty propagation for every in-scope function | 3654bc9f9ebb7f09f8fa4c30580c7da57e3025f9
+    - COSMO-UNCERTAIN-03-C-ABI-3 | cosmo: Complete measured C calls, examples and end-to-end uncertainty checks | 2f4cd53234b037edbf7f3def34d5ad18818d4167
+  - COSMO-UNCERTAIN-04-PYTHON-AND-R-1 | cosmo: Verify shared C uncertainty propagation for all scoped functions | 3913b824f8a847f21d1d3ead36e0645e5e354853
+  - COSMO-UNCERTAIN-04-PYTHON-AND-R-2 | cosmo: Accept uncertain numbers in existing Python functions | a964568f5d576a715b079463b6e4240083f3c0ce
+  - COSMO-UNCERTAIN-04-PYTHON-AND-R-3 | cosmo: Accept uncertain numbers in existing R functions and verify the integrated gate | 97a71bfaa7696243451edbcf03070b07ea69143b
+- COSMO-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | cosmo: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - COSMO-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | cosmo: Accept measured inputs in JavaScript and export uncertainty calculations from WASM | 085edea1c0d9db30ab2785694e295d6825d1efbc
+  - COSMO-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | cosmo: Accept measured inputs in Perl and preserve uncertainty diagnostics | 074eda8836e8ec7b3962664b49a91d2812f02f0c
+  - COSMO-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | cosmo: Accept measured scalar structs through MATLAB MEX and verify all available bindings | 307e9dc76ce179f9a2b48539b18da73a76943843
+- COSMO-UNCERTAIN-06-ADA-FORTRAN-COBOL | cosmo: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - COSMO-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | cosmo: add same-name measured overloads and uncertainty notes in Ada | e4502a6c7c218070a2d0bc9490278390d63858d1
+  - COSMO-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | cosmo: add measured generic interfaces and uncertainty notes in Fortran | 9c8b226925a48ffe3077f9e227af12cbb1dba1f3
+  - COSMO-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | cosmo: add COBOL -U calls and verify all scoped language bindings | a685016d7b399620048bead8f0ad7ecb8789c0af
+- COSMO-UNCERTAIN-08-EXCEL | cosmo: Excel functions with _U take values and standard deviations from cells | 36a405f7666c686295e7fd862f9ce233dd5eeae1
+- COSMO-UNCERTAIN-09-JAVA | cosmo: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - COSMO-UNCERTAIN-09-JAVA-1 | cosmo: Add Java measured inputs, uncertainty results and error handling | be9af76c743924a0d836371a039a2f269bb871b4
+  - COSMO-UNCERTAIN-09-JAVA-2 | cosmo: Bind every in-scope Java overload to C uncertainty propagation | e08db1c13f418989a8b052619ea4a5677314622d
+  - COSMO-UNCERTAIN-09-JAVA-3 | cosmo: Verify Java compatibility and reference results and document both call forms | 361378235d93c1441cac9313be171b0acdd147aa
+- COSMO-UNCERTAIN-10-USER-DOCUMENTATION | cosmo: user pages explain numbers with an uncertainty and that plain calls do not change | 1f3ae418fdb1e0598174381f51c421d2f1c7d7dc
+  - COSMO-UNCERTAIN-07-GO | cosmo: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - COSMO-UNCERTAIN-07-GO-1 | cosmo: Add native Go measured values and uncertainty propagation | 2e7e7dda1a5efadb0f7d318ee35ea0bb1a36454c
+    - COSMO-UNCERTAIN-07-GO-2 | cosmo: Implement U and Propagate for every in-scope Go function | d64a4d2654b465bd5f8f59cbbb20603ed2541062
+    - COSMO-UNCERTAIN-07-GO-3 | cosmo: Replay Go uncertainty references and document the verified API | ca16e617a900dc782a56baa7676d1eefbc2d438c
+      - COSMO-UNCERTAIN-07-GO-2-REST-B-TIMES-VOLUMES | Go: uncertainty forms of the time, volume and inverse functions | c9b6cbb4bffd22617f3b56de74db57b5e939a51c
+        - COSMO-UNCERTAIN-07-GO-2-REST-A-DISTANCES | Go: uncertainty forms of the distance and expansion functions | db5fe3e4ddf61e91591ade0efb816d05a4ea1f42
+      - COSMO-UNCERTAIN-07-GO-2-REST-C-SPECTRUM-HORIZONS | Go: uncertainty forms of the spectrum and horizon functions | f7be0ed019b8fc3dcb8aeec698718ef23698e74c
+- COSMO-UNCERTAIN-11-CSHARP | cosmo: C# methods accept uncertain numbers under the same name | 82acb2e7885c0fa0afa8b89d05dd8765495e4223
