@@ -1,8 +1,8 @@
 //! The example of docs/guide/numbers-with-an-uncertainty.md runs and prints the shown output.
 //! Given the guide page, when its Rust example runs, then the text it prints equals the page.
 
-use ricemath_cosmo::{Cosmology, DarkEnergy, Measured, MeasuredCosmology, Radiation};
 use core::fmt::Write as _;
+use ricemath_cosmo::{Cosmology, DarkEnergy, Measured, MeasuredCosmology, Radiation};
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
