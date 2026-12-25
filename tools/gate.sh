@@ -531,6 +531,9 @@ ada_have() {
   return 1
 }
 
+step "Ada: uncertainty coverage (C header against ada/src)"
+cargo test --offline --test ada_uncertain_coverage
+
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
   gprbuild -P ada/ricemath_cosmo.gpr -p -q
