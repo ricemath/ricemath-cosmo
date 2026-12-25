@@ -4140,3 +4140,22 @@ test fixture_lanes_equal_scalar_f32 ... ok
 test kernel_name ... ok
 test length_mismatch ... ok
 test fixture_lanes_equal_scalar_f64 ... ok
+test tenfold_fixture_lanes_equal_scalar_f32 ... ok
+test tenfold_fixture_lanes_equal_scalar_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.73s
+
+     Running tests/batch_kernels.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-cosmo/240122aea114cdfc/out/batch_kernels-240122aea114cdfc)
+
+running 4 tests
+test batch_paths_bit_equal ... ok
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.98s
+
+
+== riscv64gc: crate tests under qemu-user, release build
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
