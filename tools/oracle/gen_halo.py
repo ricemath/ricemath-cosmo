@@ -57,8 +57,8 @@ def add(out, fn, ty, key, args, val, extra=0):
     if ty == "f32" and abs(val) < mp.mpf("1e-30"):
         return  # below the f32 range: the result is 0, tested in tests/halo.rs
     a = list(args) + ["-"] * (5 - len(args))
-    cells = [mp.nstr(x, 20) if x != "-" else "-" for x in a]
-    out.append("\t".join([fn, ty, key, *cells, mp.nstr(val, 20), str(K[ty] + int(extra))]))
+    cells = [str(mp.nstr(x, 20)) if x != "-" else "-" for x in a]
+    out.append("\t".join([fn, ty, key, *cells, str(mp.nstr(val, 20)), str(K[ty] + int(extra))]))
 
 
 def rows_background(out, ty):
