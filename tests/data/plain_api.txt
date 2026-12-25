@@ -9,17 +9,62 @@ sig src/density.rs pub fn dark_energy_density_scale<T: Float>(c: &Cosmology<T>, 
 sig src/density.rs pub fn dark_energy_w<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/density.rs pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/density.rs pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/density.rs pub fn omega_matter_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_matter_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_dark_energy_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_dark_energy_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_photon_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_photon_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_neutrino_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_neutrino_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_curvature_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn omega_curvature_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn critical_density_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn critical_density_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn dark_energy_density_scale_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn dark_energy_density_scale_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn dark_energy_w_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn dark_energy_w_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn growth_factor_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn growth_factor_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn growth_rate_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/density.rs pub fn growth_rate_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 sig src/distance.rs pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/distance.rs pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/distance.rs pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/distance.rs pub fn comoving_distance_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/distance.rs pub fn comoving_distance_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/distance.rs pub fn luminosity_distance_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/distance.rs pub fn luminosity_distance_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/distance.rs pub fn angular_diameter_distance_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/distance.rs pub fn angular_diameter_distance_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/distance.rs pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error>
+sig src/distance.rs pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Result<f64, Error>
+sig src/distance.rs pub fn band_luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64, photon_index: f64) -> Result<f64, Error>
 sig src/hubble.rs pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/hubble.rs pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/hubble.rs pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/hubble.rs pub fn e_function_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/hubble.rs pub fn e_function_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/hubble.rs pub fn inv_e_function_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/hubble.rs pub fn inv_e_function_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/hubble.rs pub fn hubble_parameter_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/hubble.rs pub fn hubble_parameter_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 sig src/inverse.rs pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
 sig src/inverse.rs pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
 sig src/inverse.rs pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/inverse.rs pub fn redshift_at_comoving_distance_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, value: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/inverse.rs pub fn redshift_at_comoving_distance_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/inverse.rs pub fn redshift_at_luminosity_distance_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, value: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/inverse.rs pub fn redshift_at_luminosity_distance_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/inverse.rs pub fn redshift_at_distance_modulus_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, value: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/inverse.rs pub fn redshift_at_distance_modulus_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 sig src/inverse_time.rs pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
 sig src/inverse_time.rs pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
+sig src/inverse_time.rs pub fn redshift_at_lookback_time_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, value: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/inverse_time.rs pub fn redshift_at_lookback_time_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/inverse_time.rs pub fn redshift_at_age_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, value: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/inverse_time.rs pub fn redshift_at_age_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 sig src/model.rs pub fn new(t_cmb0: T, n_eff: T) -> Self
 sig src/model.rs pub fn flat(h0: T, om0: T, dark_energy: DarkEnergy<T>, radiation: Radiation<T>) -> Result<Self, Error>
 sig src/model.rs pub fn new(h0: T, om0: T, ode0: T, dark_energy: DarkEnergy<T>, radiation: Radiation<T>) -> Result<Self, Error>
@@ -38,23 +83,52 @@ sig src/power_spectrum.rs pub fn sigma8_from_amplitude<T: Float>(c: &Cosmology<T
 sig src/power_spectrum.rs pub fn amplitude_from_sigma8<T: Float>(c: &Cosmology<T>, n_s: T, sigma8: T, omega_b: T, t_cmb: T) -> Result<T, Error>
 sig src/recombination.rs pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
 sig src/recombination.rs pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error>
+sig src/recombination.rs pub fn recombination_redshift_hs96_u<T: Float>(baryon_h2: crate::uncertain::Measured<T>, matter_h2: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/recombination.rs pub fn recombination_redshift_hs96_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<crate::uncertain::Propagated<T, 2>, crate::uncertain::UncertainError>
+sig src/recombination.rs pub fn drag_redshift_eh98_u<T: Float>(baryon_h2: crate::uncertain::Measured<T>, matter_h2: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/recombination.rs pub fn drag_redshift_eh98_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<crate::uncertain::Propagated<T, 2>, crate::uncertain::UncertainError>
 sig src/scale.rs pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/scale.rs pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/scale.rs pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/scale.rs pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/scale.rs pub fn distance_modulus_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/scale.rs pub fn distance_modulus_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/scale.rs pub fn proper_kpc_per_arcmin_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/scale.rs pub fn proper_kpc_per_arcmin_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/scale.rs pub fn comoving_kpc_per_arcmin_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/scale.rs pub fn comoving_kpc_per_arcmin_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 sig src/time.rs pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T
 sig src/time.rs pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/time.rs pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
 sig src/time.rs pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/time.rs pub fn lookback_time_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/time.rs pub fn lookback_time_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/time.rs pub fn age_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/time.rs pub fn age_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 sig src/transfer_eh98.rs pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error>
 sig src/transfer_eh98.rs pub fn transfer_eh98_nowiggle<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error>
+sig src/transfer_eh98.rs pub fn transfer_eh98_u<T: Float>(k: crate::uncertain::Measured<T>, omega_m: crate::uncertain::Measured<T>, omega_b: crate::uncertain::Measured<T>, h: crate::uncertain::Measured<T>, t_cmb: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/transfer_eh98.rs pub fn transfer_eh98_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<crate::uncertain::Propagated<T, 5>, crate::uncertain::UncertainError>
+sig src/transfer_eh98.rs pub fn transfer_eh98_nowiggle_u<T: Float>(k: crate::uncertain::Measured<T>, omega_m: crate::uncertain::Measured<T>, omega_b: crate::uncertain::Measured<T>, h: crate::uncertain::Measured<T>, t_cmb: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/transfer_eh98.rs pub fn transfer_eh98_nowiggle_propagate<T: Float>(values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>) -> Result<crate::uncertain::Propagated<T, 5>, crate::uncertain::UncertainError>
 sig src/transverse.rs pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T
 sig src/transverse.rs pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/transverse.rs pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
 sig src/transverse.rs pub fn angular_diameter_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
 sig src/transverse.rs pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/transverse.rs pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Error>
+sig src/transverse.rs pub fn transverse_comoving_distance_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/transverse.rs pub fn transverse_comoving_distance_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/transverse.rs pub fn particle_horizon_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/transverse.rs pub fn particle_horizon_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/volume.rs pub fn survey_comoving_volume<T: Float>(c: &Cosmology<T>, z1: T, z2: T, area_deg2: T) -> Result<T, Error>
 sig src/volume.rs pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 sig src/volume.rs pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error>
 sig src/volume.rs pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+sig src/volume.rs pub fn comoving_volume_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/volume.rs pub fn comoving_volume_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
+sig src/volume.rs pub fn differential_comoving_volume_u<T: Float>(c: &crate::uncertain::MeasuredCosmology<T>, z: crate::uncertain::Measured<T>) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError>
+sig src/volume.rs pub fn differential_comoving_volume_propagate<T: Float>(c: &Cosmology<T>, values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>) -> Result<crate::uncertain::Propagated<T, 8>, crate::uncertain::UncertainError>
 capi int32_t rm_cosmo_model(const rm_cosmo_params *params, rm_cosmo_model_values *out, rm_cosmo_error_detail *detail);
 capi int32_t rm_cosmo_model_f32(const rm_cosmo_params_f32 *params, rm_cosmo_model_values_f32 *out, rm_cosmo_error_detail *detail);
 capi int32_t rm_cosmo_e_function(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);

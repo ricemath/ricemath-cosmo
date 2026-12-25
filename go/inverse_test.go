@@ -254,6 +254,13 @@ var goFunctions = [][2]any{
 // empties it. The test fails when a Rust function is missing in Go and not in this list, and also
 // when a name in this list has a Go function or is no longer in Rust.
 var pendingGo = map[string]bool{
+	// The named-parameter-sets task adds these to Rust only; a later Go task ports them.
+	"proper_kpc_per_arcsec":                       true,
+	"lookback_time_between":                       true,
+	"survey_comoving_volume":                      true,
+	"luminosity_erg_s":                            true,
+	"flux_erg_s_cm2":                              true,
+	"band_luminosity_erg_s":                       true,
 	"power_spectrum_eh98_u":                       true,
 	"power_spectrum_eh98_propagate":               true,
 	"sigma8_from_amplitude_u":                     true,

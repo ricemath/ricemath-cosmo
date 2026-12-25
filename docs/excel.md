@@ -1359,3 +1359,5 @@ A refused call (a standard deviation that is negative or not a number, or a nomi
 | `COSMO.POWER_SPECTRUM_EH98_U` | c, k, z, n_s, amplitude, omega_b, t_cmb, c_sd, k_sd, z_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
 | `COSMO.SIGMA8_FROM_AMPLITUDE_U` | c, n_s, amplitude, omega_b, t_cmb, c_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
 | `COSMO.AMPLITUDE_FROM_SIGMA8_U` | c, n_s, sigma8, omega_b, t_cmb, c_sd, n_s_sd, sigma8_sd, omega_b_sd, t_cmb_sd |
+
+Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s

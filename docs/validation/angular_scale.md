@@ -1,12 +1,13 @@
 # angular_scale
 
-Functions: `proper_kpc_per_arcmin`, `comoving_kpc_per_arcmin`.
+Functions: `proper_kpc_per_arcmin`, `comoving_kpc_per_arcmin`, `proper_kpc_per_arcsec`.
 
 ## What each function computes
 
 the proper and the comoving length, in kpc, that one arcminute spans at z
 
 ```
+pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 ```

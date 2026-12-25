@@ -130,6 +130,12 @@ The index below links to the section of each function.
 - [`angular_diameter_distance_between`](#angular_diameter_distance_between): returns Angular diameter separation (Mpc); inputs z1, z2 (dimensionless). Includes curvature and the far-end scale factor.
 - [`distance_modulus`](#distance_modulus): returns m − M (magnitudes); inputs z (dimensionless). Requires z > 0.
 - [`proper_kpc_per_arcmin`](#proper_kpc_per_arcmin): returns Proper angular scale (kpc/arcmin); inputs z (dimensionless). Uses angular diameter distance.
+- [`proper_kpc_per_arcsec`](#proper_kpc_per_arcsec): returns Proper angular scale (kpc/arcsec); inputs z (dimensionless). It is `proper_kpc_per_arcmin` divided by 60.
+- [`lookback_time_between`](#lookback_time_between): returns Time from redshift z2 to redshift z1 (Gyr); inputs z1, z2 (dimensionless). One integral of dz / ((1+z) H(z)).
+- [`survey_comoving_volume`](#survey_comoving_volume): returns Comoving volume of a survey (Mpc^3); inputs z1, z2 (dimensionless), area_deg2 (square degrees). Uses `comoving_volume_between` and the sky fraction.
+- [`luminosity_erg_s`](#luminosity_erg_s): returns Luminosity (erg/s); inputs z (dimensionless), flux_erg_s_cm2 (erg/s/cm^2). It is 4 pi D_L^2 F; `f64` only.
+- [`flux_erg_s_cm2`](#flux_erg_s_cm2): returns Flux (erg/s/cm^2); inputs z (dimensionless), luminosity_erg_s (erg/s). The inverse of `luminosity_erg_s`; `f64` only.
+- [`band_luminosity_erg_s`](#band_luminosity_erg_s): returns Band luminosity (erg/s); inputs z (dimensionless), flux_erg_s_cm2 (erg/s/cm^2), photon_index (dimensionless). It is 4 pi D_L^2 F (1+z)^(Gamma-2); `f64` only.
 - [`comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin): returns Comoving angular scale (kpc/arcmin); inputs z (dimensionless). Uses transverse comoving distance.
 - [`comoving_volume`](#comoving_volume): returns Whole-sky comoving volume (Mpc³); inputs z (dimensionless). Enclosed volume to z.
 - [`differential_comoving_volume`](#differential_comoving_volume): returns dV / (dz dΩ) (Mpc³/sr); inputs z (dimensionless). Per unit redshift and steradian.
@@ -1277,6 +1283,296 @@ println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
 ```
 
 - **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
+
+### `proper_kpc_per_arcsec`
+
+- **In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+- **Call:**
+
+```rust
+pub fn proper_kpc_per_arcsec<T: Float>(
+    c: &Cosmology<T>,
+    z: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `c`: type `&Cosmology<T>`; unit none. The universe model.
+- `z`: type `T`; unit no unit. the redshift. Limits: Finite and at least 0.
+
+- **Result:** `T`. Unit: kpc/arcsec. Meaning: Proper angular scale. It comes in `Result<T, Error>`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: an input is not finite or is outside its limits. Correct the input so that it is inside the limits.
+- `Error::NoValue`: the result does not fit in the number type. Use a different model or a smaller redshift.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcsec,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!("{:.3}", proper_kpc_per_arcsec(&model, 1.0)?);
+```
+
+```text
+8.008
+```
+
+- **Method:** It divides `proper_kpc_per_arcmin` by 60.
+
+### `lookback_time_between`
+
+- **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+- **Call:**
+
+```rust
+pub fn lookback_time_between<T: Float>(
+    c: &Cosmology<T>,
+    z1: T,
+    z2: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `c`: type `&Cosmology<T>`; unit none. The universe model.
+- `z1`: type `T`; unit no unit. the nearer redshift. Limits: Finite and at least 0.
+- `z2`: type `T`; unit no unit. the farther redshift. Limits: Finite and at least `z1`.
+
+- **Result:** `T`. Unit: Gyr. Meaning: time from redshift `z2` to redshift `z1`. It comes in `Result<T, Error>`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: an input is not finite or is outside its limits. Correct the input so that it is inside the limits.
+- `Error::NoValue`: the result does not fit in the number type. Use a different model or a smaller redshift.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, lookback_time_between,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!("{:.3}", lookback_time_between(&model, 0.5, 1.0)?);
+```
+
+```text
+2.674
+```
+
+- **Method:** It integrates dz / ((1+z) H(z)) from `z1` to `z2` as one integral, not as a difference.
+
+### `survey_comoving_volume`
+
+- **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+- **Call:**
+
+```rust
+pub fn survey_comoving_volume<T: Float>(
+    c: &Cosmology<T>,
+    z1: T,
+    z2: T,
+    area_deg2: T,
+) -> Result<T, Error>
+```
+
+- **Inputs:**
+
+- `c`: type `&Cosmology<T>`; unit none. The universe model.
+- `z1`: type `T`; unit no unit. the nearer redshift. Limits: Finite and at least 0.
+- `z2`: type `T`; unit no unit. the farther redshift. Limits: Finite and at least `z1`.
+- `area_deg2`: type `T`; unit square degrees. the survey area. Limits: Above 0 and at most the whole sky, 4 pi (180/pi)^2.
+
+- **Result:** `T`. Unit: Mpc^3. Meaning: comoving volume of the survey. It comes in `Result<T, Error>`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: an input is not finite or is outside its limits. Correct the input so that it is inside the limits.
+- `Error::NoValue`: the result does not fit in the number type. Use a different model or a smaller redshift.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, survey_comoving_volume,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!("{:.4e}", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?);
+```
+
+```text
+2.9768e8
+```
+
+- **Method:** It multiplies `comoving_volume_between` by the area divided by the area of the whole sky.
+
+### `luminosity_erg_s`
+
+- **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+- **Call:**
+
+```rust
+pub fn luminosity_erg_s(
+    c: &Cosmology<f64>,
+    z: f64,
+    flux_erg_s_cm2: f64,
+) -> Result<f64, Error>
+```
+
+- **Inputs:**
+
+- `c`: type `&Cosmology<f64>`; unit none. The universe model.
+- `z`: type `f64`; unit no unit. the redshift. Limits: Finite and at least 0.
+- `flux_erg_s_cm2`: type `f64`; unit erg/s/cm^2. the flux. Limits: Finite and at least 0.
+
+- **Result:** `f64`. Unit: erg/s. Meaning: luminosity. It comes in `Result<f64, Error>`. Only `f64` is offered: a usual luminosity is above the largest `f32`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: an input is not finite or is outside its limits. Correct the input so that it is inside the limits.
+- `Error::NoValue`: the result is not finite, or `z` is 0 where the function needs a distance above 0.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, luminosity_erg_s,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!("{:.4e}", luminosity_erg_s(&model, 1.0, 1.0e-13)?);
+```
+
+```text
+5.2231e44
+```
+
+- **Method:** It computes 4 pi D_L^2 F, with D_L from `luminosity_distance` in cm.
+
+### `flux_erg_s_cm2`
+
+- **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+- **Call:**
+
+```rust
+pub fn flux_erg_s_cm2(
+    c: &Cosmology<f64>,
+    z: f64,
+    luminosity_erg_s: f64,
+) -> Result<f64, Error>
+```
+
+- **Inputs:**
+
+- `c`: type `&Cosmology<f64>`; unit none. The universe model.
+- `z`: type `f64`; unit no unit. the redshift. Limits: Finite and above 0.
+- `luminosity_erg_s`: type `f64`; unit erg/s. the luminosity. Limits: Finite and at least 0.
+
+- **Result:** `f64`. Unit: erg/s/cm^2. Meaning: flux. It comes in `Result<f64, Error>`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: an input is not finite or is outside its limits. Correct the input so that it is inside the limits.
+- `Error::NoValue`: the result is not finite, or `z` is 0 where the function needs a distance above 0.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, flux_erg_s_cm2,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!("{:.4e}", flux_erg_s_cm2(&model, 1.0, 1.0e45)?);
+```
+
+```text
+1.9146e-13
+```
+
+- **Method:** It divides the luminosity by 4 pi D_L^2; z = 0 gives `NoValue`.
+
+### `band_luminosity_erg_s`
+
+- **In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+- **Call:**
+
+```rust
+pub fn band_luminosity_erg_s(
+    c: &Cosmology<f64>,
+    z: f64,
+    flux_erg_s_cm2: f64,
+    photon_index: f64,
+) -> Result<f64, Error>
+```
+
+- **Inputs:**
+
+- `c`: type `&Cosmology<f64>`; unit none. The universe model.
+- `z`: type `f64`; unit no unit. the redshift. Limits: Finite and at least 0.
+- `flux_erg_s_cm2`: type `f64`; unit erg/s/cm^2. the flux in the observed band. Limits: Finite and at least 0.
+- `photon_index`: type `f64`; unit no unit. Gamma of N(E) proportional to E^(-Gamma). Limits: Finite. No default.
+
+- **Result:** `f64`. Unit: erg/s. Meaning: luminosity in the rest-frame band. It comes in `Result<f64, Error>`.
+
+- **Errors:**
+
+- `Error::InvalidInput`: an input is not finite or is outside its limits. Correct the input so that it is inside the limits.
+- `Error::NoValue`: the result is not finite, or `z` is 0 where the function needs a distance above 0.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::{
+    Cosmology, DarkEnergy, Radiation, band_luminosity_erg_s,
+};
+let model = Cosmology::flat(
+    70.0_f64,
+    0.3,
+    DarkEnergy::Lambda,
+    Radiation::new(2.725, 3.046),
+)?;
+println!("{:.4e}", band_luminosity_erg_s(&model, 1.0, 1.0e-13, 1.7)?);
+```
+
+```text
+4.2425e44
+```
+
+- **Method:** It computes 4 pi D_L^2 F (1+z)^(Gamma - 2); Gamma = 2 gives `luminosity_erg_s`.
 
 ### `comoving_kpc_per_arcmin`
 
