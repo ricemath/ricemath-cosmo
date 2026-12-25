@@ -4939,3 +4939,295 @@ test power_spectrum_gradient_matches_central_differences ... ok
 test power_spectrum_rejects_a_bad_correlation_matrix ... ok
 test power_spectrum_u_bits_std_dev_and_warning ... ok
 test sound_horizon_gradient_bits_and_limit_warning ... ok
+test sigma8_pair_gradients_inverse_and_bits ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.85s
+
+     Running tests/uncertainty_scope_doc.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/7906167f074cd061/out/uncertainty_scope_doc-7906167f074cd061)
+
+running 1 test
+test every_public_function_is_in_the_scope_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/validation_pages.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/ce84fbcf88db077e/out/validation_pages-ce84fbcf88db077e)
+
+running 7 tests
+test every_function_has_a_page ... ok
+test citations_are_copied ... ok
+test refresh_preserves_prose_other_functions_and_precisions ... ok
+test refresh_measured_tolerance_range ... ok
+test report_lines_match ... ok
+test routes_are_listed ... ok
+test row_counts_match_the_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+
+     Running tests/volume.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/3d04ec3a057e0d3e/out/volume-3d04ec3a057e0d3e)
+
+running 7 tests
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 13.149876382415323 }
+values_f32.tsv comoving_volume: Report { rows: 359, error_rows: 17, x_rows: 322, mono_steps: 318, twin_rows: 105, worst: 23.271820550016294 }
+test comoving_volume_replays_f64 ... ok
+test comoving_volume_replays_f32 ... ok
+values_f32.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 17.930128111974938 }
+values.tsv differential_comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 32, twin_rows: 105, worst: 51.04362733346334 }
+test differential_comoving_volume_replays_f32 ... ok
+test differential_volume_is_the_volume_derivative_per_steradian ... ok
+test differential_comoving_volume_replays_f64 ... ok
+test volumes_are_zero_at_zero_redshift ... ok
+test flat_volume_is_the_sphere_volume ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+     Running tests/volume_between.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/93596051b83f2361/out/volume_between-93596051b83f2361)
+
+running 3 tests
+models.tsv: Report { rows: 44, error_rows: 20, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.0 }
+test shell_volume_f32_routes_o_x_p ... ok
+test shell_volume_f64_routes_o_x_p ... ok
+values.tsv comoving_volume: Report { rows: 360, error_rows: 17, x_rows: 323, mono_steps: 319, twin_rows: 105, worst: 13.149876382415323 }
+values.tsv hubble_distance: Report { rows: 24, error_rows: 0, x_rows: 24, mono_steps: 0, twin_rows: 0, worst: 0.9222380104038507 }
+values.tsv comoving_distance_between: Report { rows: 216, error_rows: 5, x_rows: 202, mono_steps: 0, twin_rows: 63, worst: 7.451379738354563 }
+inverse.tsv redshift_at_comoving_distance: Report { rows: 63, error_rows: 7, x_rows: 0, mono_steps: 0, twin_rows: 0, worst: 0.9884615303951633 }
+test shell_reference_helpers ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+
+   Doc-tests ricemath_cosmo
+WARNING: No rustdoc doctest environment variable provided so doctests will be run in the same process
+
+running 210 tests
+test src/batch.rs - batch::batch_kernel (line 54) ... ok
+test src/batch.rs - batch::e_function_batch (line 101) ... ok
+test src/batch.rs - batch::hubble_parameter_batch (line 207) ... ok
+test src/constants.rs - constants (line 20) ... ok
+test src/batch.rs - batch::inv_e_function_batch (line 155) ... ok
+test src/density.rs - density::critical_density (line 396) ... ok
+test src/density.rs - density::critical_density (line 409) ... ok
+test src/density.rs - density::critical_density_u (line 1029) ... ok
+test src/density.rs - density::dark_energy_density_scale (line 464) ... ok
+test src/density.rs - density::critical_density_propagate (line 1055) ... ok
+test src/density.rs - density::dark_energy_density_scale (line 472) ... ok
+test src/density.rs - density::dark_energy_density_scale_u (line 1091) ... ok
+test src/density.rs - density::dark_energy_density_scale_propagate (line 1122) ... ok
+test src/density.rs - density::dark_energy_w (line 533) ... ok
+test src/density.rs - density::dark_energy_w (line 541) ... ok
+test src/density.rs - density::dark_energy_w_propagate (line 1184) ... ok
+test src/density.rs - density::dark_energy_w_u (line 1158) ... ok
+test src/density.rs - density::growth_factor (line 612) ... ok
+test src/density.rs - density::growth_factor (line 622) ... ok
+test src/density.rs - density::growth_factor_u (line 1220) ... ok
+test src/density.rs - density::growth_rate (line 669) ... ok
+test src/density.rs - density::growth_rate (line 679) ... ok
+test src/density.rs - density::growth_rate_propagate (line 1308) ... ok
+test src/density.rs - density::growth_rate_u (line 1282) ... ok
+test src/density.rs - density::omega_curvature (line 332) ... ok
+test src/density.rs - density::omega_curvature (line 340) ... ok
+test src/density.rs - density::omega_curvature_propagate (line 993) ... ok
+test src/density.rs - density::growth_factor_propagate (line 1246) ... ok
+test src/density.rs - density::omega_curvature_u (line 967) ... ok
+test src/density.rs - density::omega_dark_energy (line 134) ... ok
+test src/density.rs - density::omega_dark_energy (line 142) ... ok
+test src/density.rs - density::omega_dark_energy_propagate (line 807) ... ok
+test src/density.rs - density::omega_matter (line 69) ... ok
+test src/density.rs - density::omega_dark_energy_u (line 776) ... ok
+test src/density.rs - density::omega_matter (line 77) ... ok
+test src/density.rs - density::omega_matter_propagate (line 740) ... ok
+test src/density.rs - density::omega_matter_u (line 714) ... ok
+test src/density.rs - density::omega_neutrino (line 268) ... ok
+test src/density.rs - density::omega_neutrino (line 276) ... ok
+test src/density.rs - density::omega_neutrino_propagate (line 931) ... ok
+test src/density.rs - density::omega_neutrino_u (line 905) ... ok
+test src/density.rs - density::omega_photon (line 203) ... ok
+test src/density.rs - density::omega_photon (line 211) ... ok
+test src/density.rs - density::omega_photon_propagate (line 869) ... ok
+test src/density.rs - density::omega_photon_u (line 843) ... ok
+test src/distance.rs - distance::angular_diameter_distance (line 219) ... ok
+test src/distance.rs - distance::angular_diameter_distance_u (line 392) ... ok
+test src/distance.rs - distance::band_luminosity_erg_s (line 537) ... ok
+test src/distance.rs - distance::angular_diameter_distance_propagate (line 423) ... ok
+test src/distance.rs - distance::comoving_distance (line 100) ... ok
+test src/distance.rs - distance::comoving_distance_u (line 258) ... ok
+test src/distance.rs - distance::flux_erg_s_cm2 (line 503) ... ok
+test src/distance.rs - distance::comoving_distance_propagate (line 289) ... ok
+test src/distance.rs - distance::luminosity_distance (line 159) ... ok
+test src/distance.rs - distance::luminosity_distance_u (line 325) ... ok
+test src/distance.rs - distance::luminosity_erg_s (line 472) ... ok
+test src/distance.rs - distance::luminosity_distance_propagate (line 356) ... ok
+test src/float.rs - float::Float (line 55) ... ok
+test src/error.rs - error::Error (line 15) ... ok
+test src/hubble.rs - hubble::e_function (line 60) ... ok
+test src/hubble.rs - hubble::e_function_propagate (line 222) ... ok
+test src/hubble.rs - hubble::e_function_u (line 196) ... ok
+test src/hubble.rs - hubble::hubble_parameter (line 162) ... ok
+test src/hubble.rs - hubble::hubble_parameter_propagate (line 353) ... ok
+test src/hubble.rs - hubble::hubble_parameter_u (line 322) ... ok
+test src/hubble.rs - hubble::inv_e_function (line 113) ... ok
+test src/hubble.rs - hubble::inv_e_function_propagate (line 285) ... ok
+test src/hubble.rs - hubble::inv_e_function_u (line 259) ... ok
+test src/inverse.rs - inverse::redshift_at_comoving_distance (line 155) ... ok
+test src/inverse.rs - inverse::redshift_at_comoving_distance_u (line 305) ... ok
+test src/inverse.rs - inverse::redshift_at_distance_modulus (line 261) ... ok
+test src/inverse.rs - inverse::redshift_at_comoving_distance_propagate (line 336) ... ok
+test src/inverse.rs - inverse::redshift_at_distance_modulus_u (line 441) ... ok
+test src/inverse.rs - inverse::redshift_at_luminosity_distance (line 208) ... ok
+test src/inverse.rs - inverse::redshift_at_distance_modulus_propagate (line 472) ... ok
+test src/inverse.rs - inverse::redshift_at_luminosity_distance_u (line 373) ... ok
+test src/inverse.rs - inverse::redshift_at_luminosity_distance_propagate (line 404) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_age (line 112) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_age_u (line 217) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_lookback_time (line 58) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_age_propagate (line 248) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_lookback_time_u (line 149) ... ok
+test src/lib.rs - (line 20) ... ok
+test src/lib.rs - (line 30) ... ok
+test src/lib.rs - VERSION (line 110) ... ok
+test src/inverse_time.rs - inverse_time::redshift_at_lookback_time_propagate (line 180) ... ok
+test src/model.rs - model::Cosmology (line 124) ... ok
+test src/model.rs - model::Cosmology<T>::dark_energy (line 520) ... ok
+test src/model.rs - model::Cosmology<T>::flat (line 210) ... ok
+test src/model.rs - model::Cosmology<T>::h0 (line 334) ... ok
+test src/model.rs - model::Cosmology<T>::is_flat (line 579) ... ok
+test src/model.rs - model::Cosmology<T>::new (line 281) ... ok
+test src/model.rs - model::Cosmology<T>::ode0 (line 384) ... ok
+test src/model.rs - model::Cosmology<T>::ogamma0 (line 410) ... ok
+test src/model.rs - model::Cosmology<T>::ok0 (line 495) ... ok
+test src/model.rs - model::Cosmology<T>::om0 (line 359) ... ok
+test src/model.rs - model::Cosmology<T>::onu0 (line 439) ... ok
+test src/model.rs - model::Cosmology<T>::or0 (line 466) ... ok
+test src/model.rs - model::Cosmology<T>::radiation (line 546) ... ok
+test src/model.rs - model::DarkEnergy (line 18) ... ok
+test src/model.rs - model::Radiation (line 52) ... ok
+test src/model.rs - model::Radiation<T>::new (line 91) ... ok
+test src/parameter_sets.rs - parameter_sets::CosmologySet::ob0 (line 92) ... ok
+test src/parameter_sets.rs - parameter_sets (line 13) ... ok
+test src/parameter_sets.rs - parameter_sets::cosmology_from_set (line 289) ... ok
+test src/parameter_sets.rs - parameter_sets::cosmology_set (line 252) ... ok
+test src/parameter_sets.rs - parameter_sets::cosmology_set_keys (line 228) ... ok
+test src/parameter_sets.rs - parameter_sets::measured_cosmology_from_set (line 327) ... ok
+test src/power_spectrum.rs - power_spectrum::power_spectrum_eh98 (line 64) ... ok
+test src/power_spectrum.rs - power_spectrum::amplitude_from_sigma8 (line 250) ... ok
+test src/recombination.rs - recombination::drag_redshift_eh98 (line 105) ... ok
+test src/recombination.rs - recombination::drag_redshift_eh98_propagate (line 241) ... ok
+test src/recombination.rs - recombination::drag_redshift_eh98_u (line 211) ... ok
+test src/recombination.rs - recombination::recombination_redshift_hs96 (line 54) ... ok
+test src/recombination.rs - recombination::recombination_redshift_hs96_propagate (line 178) ... ok
+test src/recombination.rs - recombination::recombination_redshift_hs96_u (line 148) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 305) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 321) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin (line 333) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin_propagate (line 538) ... ok
+test src/scale.rs - scale::comoving_kpc_per_arcmin_u (line 507) ... ok
+test src/scale.rs - scale::distance_modulus (line 68) ... ok
+test src/scale.rs - scale::distance_modulus (line 83) ... ok
+test src/scale.rs - scale::distance_modulus (line 95) ... ok
+test src/scale.rs - scale::distance_modulus_propagate (line 402) ... ok
+test src/scale.rs - scale::distance_modulus_u (line 371) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 175) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 188) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin (line 200) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin_propagate (line 470) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcmin_u (line 439) ... ok
+test src/scale.rs - scale::proper_kpc_per_arcsec (line 244) ... ok
+test src/time.rs - time::age (line 329) ... ok
+test src/time.rs - time::age (line 339) ... ok
+test src/time.rs - time::age (line 351) ... ok
+test src/time.rs - time::age_propagate (line 504) ... ok
+test src/time.rs - time::age_u (line 478) ... ok
+test src/time.rs - time::hubble_time (line 77) ... ok
+test src/time.rs - time::hubble_time (line 86) ... ok
+test src/time.rs - time::hubble_time (line 98) ... ok
+test src/time.rs - time::lookback_time (line 167) ... ok
+test src/time.rs - time::lookback_time (line 175) ... ok
+test src/time.rs - time::lookback_time (line 187) ... ok
+test src/time.rs - time::lookback_time_between (line 246) ... ok
+test src/time.rs - time::lookback_time_propagate (line 441) ... ok
+test src/time.rs - time::lookback_time_u (line 415) ... ok
+test src/transfer_eh98.rs - transfer_eh98::transfer_eh98 (line 95) ... ok
+test src/transfer_eh98.rs - transfer_eh98::transfer_eh98_nowiggle (line 199) ... ok
+test src/transfer_eh98.rs - transfer_eh98::transfer_eh98_nowiggle_propagate (line 353) ... ok
+test src/transfer_eh98.rs - transfer_eh98::transfer_eh98_nowiggle_u (line 308) ... ok
+test src/transfer_eh98.rs - transfer_eh98::transfer_eh98_propagate (line 285) ... ok
+test src/transfer_eh98.rs - transfer_eh98::transfer_eh98_u (line 240) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 384) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 392) ... ok
+test src/transverse.rs - transverse::angular_diameter_distance_between (line 404) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 290) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 298) ... ok
+test src/transverse.rs - transverse::comoving_distance_between (line 310) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 108) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 87) ... ok
+test src/transverse.rs - transverse::hubble_distance (line 96) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 487) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 497) ... ok
+test src/transverse.rs - transverse::particle_horizon (line 509) ... ok
+test src/transverse.rs - transverse::particle_horizon_propagate (line 761) ... ok
+test src/transverse.rs - transverse::particle_horizon_u (line 738) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 596) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 605) ... ok
+test src/transverse.rs - transverse::sound_horizon (line 617) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 178) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 186) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance (line 198) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance_propagate (line 704) ... ok
+test src/transverse.rs - transverse::transverse_comoving_distance_u (line 676) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 43) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 26) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 70) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 58) ... ok
+test src/uncertain.rs - uncertain::MeasuredCosmology<T>::exact (line 192) ... ok
+test src/uncertain.rs - uncertain::MeasuredCosmology<T>::flat_u (line 257) ... ok
+test src/uncertain.rs - uncertain::MeasuredCosmology<T>::new_u (line 213) ... ok
+test src/uncertain/between.rs - uncertain::between::angular_diameter_distance_between_propagate (line 286) ... ok
+test src/uncertain/between.rs - uncertain::between::angular_diameter_distance_between_u (line 262) ... ok
+test src/uncertain/between.rs - uncertain::between::comoving_distance_between_propagate (line 228) ... ok
+test src/uncertain/between.rs - uncertain::between::comoving_distance_between_u (line 204) ... ok
+test src/uncertain/between.rs - uncertain::between::comoving_volume_between_propagate (line 462) ... ok
+test src/uncertain/between.rs - uncertain::between::comoving_volume_between_u (line 428) ... ok
+test src/power_spectrum.rs - power_spectrum::sigma8_from_amplitude (line 198) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::amplitude_from_sigma8_propagate (line 642) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::power_spectrum_eh98_propagate (line 394) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::power_spectrum_eh98_u (line 362) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::amplitude_from_sigma8_u (line 612) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::sigma8_from_amplitude_propagate (line 586) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::sound_horizon_propagate (line 769) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::sound_horizon_u (line 742) ... ok
+test src/volume.rs - volume::comoving_volume (line 162) ... ok
+test src/volume.rs - volume::comoving_volume (line 170) ... ok
+test src/volume.rs - volume::comoving_volume (line 182) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 254) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 262) ... ok
+test src/volume.rs - volume::comoving_volume_between (line 274) ... ok
+test src/volume.rs - volume::comoving_volume_propagate (line 470) ... ok
+test src/volume.rs - volume::comoving_volume_u (line 447) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 382) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 390) ... ok
+test src/volume.rs - volume::differential_comoving_volume (line 402) ... ok
+test src/volume.rs - volume::differential_comoving_volume_propagate (line 532) ... ok
+test src/volume.rs - volume::differential_comoving_volume_u (line 504) ... ok
+test src/volume.rs - volume::survey_comoving_volume (line 60) ... ok
+test src/uncertain/spectrum.rs - uncertain::spectrum::sigma8_from_amplitude_u (line 556) ... ok
+
+test result: ok. 210 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.46s
+
+all doctests ran in 8.78s; merged doctests compilation took 1.27s
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: header equals exports
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.001s
+
+OK
+
+== C library: C99 smoke test
+354 checks
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Java: release 22, all compiler warnings are errors
