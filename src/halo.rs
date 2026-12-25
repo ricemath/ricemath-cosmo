@@ -1,10 +1,10 @@
 //! Halo overdensity, radius, mass and the NFW profile.
 //!
 //! Masses are in solar masses and lengths are proper kpc. `G M` is
-//! [`SOLAR_MASS_PARAMETER_M3_S2`](crate::constants::SOLAR_MASS_PARAMETER_M3_S2) times the mass;
+//! [`SOLAR_MASS_PARAMETER_M3_S2`] times the mass;
 //! the constants are combined first, so no step overflows in `f32`. An overdensity `Delta` is
 //! relative to the critical density at `z`. For a value relative to the mean matter density,
-//! multiply it by [`omega_matter`](crate::omega_matter)`(c, z)` first.
+//! multiply it by [`omega_matter`]`(c, z)` first.
 //!
 //! The virial overdensity is the Bryan and Norman (1998, `ApJ` 495, 80, arXiv:`astro-ph/9710107`)
 //! Eq. 6 (`read: direct`). The NFW density is Navarro, Frenk and White (1997, `ApJ` 490, 493,
