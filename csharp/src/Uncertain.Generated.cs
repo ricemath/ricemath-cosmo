@@ -177,7 +177,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_omega_matter_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_omega_matter_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through OmegaDarkEnergy. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -185,7 +185,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_omega_dark_energy_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_omega_dark_energy_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through OmegaPhoton. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -193,7 +193,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_omega_photon_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_omega_photon_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through OmegaNeutrino. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -201,7 +201,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_omega_neutrino_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_omega_neutrino_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through OmegaCurvature. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -209,7 +209,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_omega_curvature_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_omega_curvature_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through CriticalDensity. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -217,7 +217,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_critical_density_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_critical_density_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through DarkEnergyDensityScale. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -225,7 +225,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_dark_energy_density_scale_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_dark_energy_density_scale_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through DarkEnergyW. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -233,7 +233,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_dark_energy_w_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_dark_energy_w_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through GrowthFactor. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -241,7 +241,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_growth_factor_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_growth_factor_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through GrowthRate. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -249,7 +249,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_growth_rate_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_growth_rate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ComovingDistance. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -257,7 +257,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_comoving_distance_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_comoving_distance_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through LuminosityDistance. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -265,7 +265,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_luminosity_distance_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_luminosity_distance_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through AngularDiameterDistance. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -273,7 +273,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_angular_diameter_distance_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_angular_diameter_distance_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through EFunction. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -281,7 +281,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_e_function_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_e_function_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through InvEFunction. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -289,7 +289,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_inv_e_function_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_inv_e_function_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through HubbleParameter. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -297,7 +297,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_hubble_parameter_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_hubble_parameter_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through DistanceModulus. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -305,7 +305,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_distance_modulus_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_distance_modulus_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ProperKpcPerArcmin. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -313,7 +313,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_proper_kpc_per_arcmin_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_proper_kpc_per_arcmin_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ComovingKpcPerArcmin. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -321,7 +321,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_comoving_kpc_per_arcmin_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_comoving_kpc_per_arcmin_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through LookbackTime. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -329,7 +329,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_lookback_time_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_lookback_time_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through Age. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -337,7 +337,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_age_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_age_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through TransverseComovingDistance. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -345,7 +345,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_transverse_comoving_distance_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_transverse_comoving_distance_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ParticleHorizon. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -353,7 +353,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_particle_horizon_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_particle_horizon_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ComovingVolume. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -361,7 +361,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_comoving_volume_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_comoving_volume_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through DifferentialComovingVolume. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -369,7 +369,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_differential_comoving_volume_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_differential_comoving_volume_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through RedshiftAtComovingDistance. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -377,7 +377,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_redshift_at_comoving_distance_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_redshift_at_comoving_distance_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through RedshiftAtLuminosityDistance. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -385,7 +385,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_redshift_at_luminosity_distance_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_redshift_at_luminosity_distance_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through RedshiftAtDistanceModulus. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -393,7 +393,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_redshift_at_distance_modulus_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_redshift_at_distance_modulus_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through RedshiftAtLookbackTime. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -401,7 +401,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_redshift_at_lookback_time_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_redshift_at_lookback_time_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through RedshiftAtAge. `value` and `stdDev` hold 8 numbers (the seven model reals first); `corr` is empty or 8 x 8 in row-major order. The real fields of `p` are not read.</summary>
@@ -409,7 +409,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(8, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "value" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_redshift_at_age_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_redshift_at_age_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ComovingDistanceBetween. `value` and `stdDev` hold 9 numbers (the seven model reals first); `corr` is empty or 9 x 9 in row-major order. The real fields of `p` are not read.</summary>
@@ -417,7 +417,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(9, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z1", "z2" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_comoving_distance_between_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_comoving_distance_between_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through AngularDiameterDistanceBetween. `value` and `stdDev` hold 9 numbers (the seven model reals first); `corr` is empty or 9 x 9 in row-major order. The real fields of `p` are not read.</summary>
@@ -425,7 +425,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(9, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z1", "z2" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_angular_diameter_distance_between_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_angular_diameter_distance_between_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through ComovingVolumeBetween. `value` and `stdDev` hold 9 numbers (the seven model reals first); `corr` is empty or 9 x 9 in row-major order. The real fields of `p` are not read.</summary>
@@ -433,7 +433,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(9, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "z1", "z2" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_comoving_volume_between_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_comoving_volume_between_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through SoundHorizon. `value` and `stdDev` hold 9 numbers (the seven model reals first); `corr` is empty or 9 x 9 in row-major order. The real fields of `p` are not read.</summary>
@@ -441,7 +441,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(9, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "ob0", "z" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_sound_horizon_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_sound_horizon_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through PowerSpectrumEh98. `value` and `stdDev` hold 13 numbers (the seven model reals first); `corr` is empty or 13 x 13 in row-major order. The real fields of `p` are not read.</summary>
@@ -449,7 +449,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(13, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "k", "z", "n_s", "amplitude", "omega_b", "t_cmb" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_power_spectrum_eh98_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_power_spectrum_eh98_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through Sigma8FromAmplitude. `value` and `stdDev` hold 11 numbers (the seven model reals first); `corr` is empty or 11 x 11 in row-major order. The real fields of `p` are not read.</summary>
@@ -457,7 +457,7 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(11, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "n_s", "amplitude", "omega_b", "t_cmb" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_sigma8_from_amplitude_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_sigma8_from_amplitude_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through AmplitudeFromSigma8. `value` and `stdDev` hold 11 numbers (the seven model reals first); `corr` is empty or 11 x 11 in row-major order. The real fields of `p` are not read.</summary>
@@ -465,27 +465,27 @@ public static class CosmologyUncertain
     {
         CosmoParams model = p;
         return UncertainCore.Run(11, new[] { "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "n_s", "sigma8", "omega_b", "t_cmb" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_amplitude_from_sigma8_propagate_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_amplitude_from_sigma8_propagate(in model, in v, in s, in c, out ov, out os, out note, ref g, out detail));
     }
 
     /// <summary>Propagates uncertainty through TransferEh98. `value` and `stdDev` hold 5 numbers; `corr` is empty or 5 x 5 in row-major order.</summary>
     public static MeasuredResult TransferEh98Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr) =>
         UncertainCore.Run(5, new[] { "k", "omega_m", "omega_b", "h", "t_cmb" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_transfer_eh98_propagate_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_transfer_eh98_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
 
     /// <summary>Propagates uncertainty through TransferEh98Nowiggle. `value` and `stdDev` hold 5 numbers; `corr` is empty or 5 x 5 in row-major order.</summary>
     public static MeasuredResult TransferEh98NowigglePropagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr) =>
         UncertainCore.Run(5, new[] { "k", "omega_m", "omega_b", "h", "t_cmb" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_transfer_eh98_nowiggle_propagate_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_transfer_eh98_nowiggle_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
 
     /// <summary>Propagates uncertainty through RecombinationRedshiftHs96. `value` and `stdDev` hold 2 numbers; `corr` is empty or 2 x 2 in row-major order.</summary>
     public static MeasuredResult RecombinationRedshiftHs96Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr) =>
         UncertainCore.Run(2, new[] { "baryon_h2", "matter_h2" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_recombination_redshift_hs96_propagate_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_recombination_redshift_hs96_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
 
     /// <summary>Propagates uncertainty through DragRedshiftEh98. `value` and `stdDev` hold 2 numbers; `corr` is empty or 2 x 2 in row-major order.</summary>
     public static MeasuredResult DragRedshiftEh98Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr) =>
         UncertainCore.Run(2, new[] { "baryon_h2", "matter_h2" }, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>
-            Native.rm_cosmo_drag_redshift_eh98_propagate_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
+            Native.rm_cosmo_drag_redshift_eh98_propagate(in v, in s, in c, out ov, out os, out note, ref g, out detail));
 
 }

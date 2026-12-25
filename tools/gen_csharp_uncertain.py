@@ -38,7 +38,7 @@ for plain, cname, base, n, names in rows:
     pmodel = "" if plain else "in CosmoParams p, "
     nat.append(f"    [LibraryImport(Library)]\n    internal static partial int {cname}_propagate({pmodel}in double value, in double stdDev, in double corr, out double outValue, out double outStdDev, out int outNote, ref double outGrad, out NativeDetail detail);\n\n".replace("_propagate_propagate", "_propagate"))
     nm = ", ".join(f'"{x}"' for x in allnames)
-    call = f"Native.{cname}_propagate({'' if plain else 'in model, '}in v, in s, in c, out ov, out os, out note, ref g, out detail)"
+    call = f"Native.{cname}({'' if plain else 'in model, '}in v, in s, in c, out ov, out os, out note, ref g, out detail)"
     if plain:
         pr.append(f"    /// <summary>Propagates uncertainty through {P}. `value` and `stdDev` hold {n} numbers; `corr` is empty or {n} x {n} in row-major order.</summary>\n    public static MeasuredResult {P}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr) =>\n        UncertainCore.Run({n}, new[] {{ {nm} }}, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>\n            {call});\n\n")
     else:
