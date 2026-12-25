@@ -81,6 +81,38 @@ Module Example
 End Module
 ```
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signatures, same results, no new argument and no new dependency. This section is for callers who want a standard deviation with each number.
+
+Each method that takes real numbers has an overload with the same name. Every real argument becomes a `Measured(value, stdDev)`, in the order of the plain call. Use `Measured.Exact(x)` for an exact input. The model becomes `MeasuredParams`; `MeasuredParams.Exact(p)` makes one from a `CosmoParams`. The result is a `MeasuredResult` with `Value`, `StdDev`, `Gradient`, `Warnings` and `IsAvailable`. The value has the same bits as the plain result. The inputs count as independent. For a correlation matrix use the lower-level `...Propagate` methods of `CosmologyUncertain`: they take spans for the values, the standard deviations and the row-major matrix.
+
+```csharp
+using RiceMath.Cosmo;
+
+var p = CosmoParams.FlatLambda(70.0, 0.3);
+double plain = Cosmology.ComovingDistance(p, 0.5);
+var model = MeasuredParams.Exact(p);
+MeasuredResult result = Cosmology.ComovingDistance(model, new Measured(0.5, 0.01));
+MeasuredResult warned = Cosmology.ComovingDistance(model, new Measured(0.01, 0.01));
+Console.WriteLine(plain);
+Console.WriteLine(result);
+Console.WriteLine(warned);
+```
+
+Output:
+
+<!-- expected output of csharp/tests/UncertainExample.cs -->
+```text
+1888.6253959334058
+1888.6253959334058 +/- 32.72708864659019
+42.73092581379443 +/- 42.63415376220699 (warning: near_limit: z)
+```
+
+A warning is called near_limit. It appears when the value plus or minus 2 standard deviations leaves the range of an input. You get the full result, and `ToString` shows the warning with the name of the input, as in the last line above. `Warnings` holds the same text. It is not a failure. A value outside the range throws `CosmoException`, as in the plain call.
+
+A negative, infinite or NaN standard deviation throws `CosmoException` with `Kind` equal to `BadStdDev`. An output that is unavailable has `IsAvailable` false; reading `Value` or `StdDev` then throws `CosmoException` with `Kind` equal to `Unavailable` and the reason. The kinds `BadStdDev`, `BadCorrelation` and `Unavailable` are new; plain calls never give them.
+
 ## Models and errors
 
 `CosmoParams` stores double inputs. `CosmoParamsF32` stores float inputs. Both are `readonly record struct` values.
