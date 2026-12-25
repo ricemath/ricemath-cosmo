@@ -10,6 +10,8 @@ is
    use M;
    use M.Types;
    use U;
+   --  dP/da of the scaled E^2 polynomial P(a); shared with Uncertain_Distance.
+   function Dp (C : Cosmology; A : Real) return Real;
    --  Same name as the plain Dark_Energy_W; Z is a measured redshift.
    --  Gradient 1 is dw/dz = wa/(1+z)^2. Invalid z or std_dev gives an error;
    --  a two-standard-deviation interval below z = 0 gives a near_limit note.
