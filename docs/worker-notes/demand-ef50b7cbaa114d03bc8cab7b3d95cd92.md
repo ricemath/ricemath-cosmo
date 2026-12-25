@@ -3,3 +3,4 @@ checker written (tools/check_exact_numbers.py), 106 violations to fix next
 scope+checker pass on all 6 files (cited/exact-ok marks); next gate.sh step, config fraction (step 5), docs
 config fraction written in src/settings.rs + tests/exact_fractions.rs; running tests
 fraction tests pass; committing; next clippy, doctests, docs
+clippy+tests ok; writing docs
