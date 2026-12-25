@@ -52,11 +52,11 @@ def rows() -> list[str]:
     out: list[str] = []
     k = {"f64": 64, "f32": 256}
 
-    def add(fn, ty, key, args, val):
+    def add(fn, ty, key, args, val, extra=0):
         a = args + ["-"] * (5 - len(args))
         out.append(
             "\t".join([fn, ty, key] + [mp.nstr(x, 20) if x != "-" else "-" for x in a]
-                      + [mp.nstr(val, 20), str(k[ty])])
+                      + [mp.nstr(val, 20), str(k[ty] + int(extra))])
         )
 
     for ty in ("f64", "f32"):
@@ -84,7 +84,7 @@ def rows() -> list[str]:
                     mass / (4 * mp.pi * rs**3 * mfun(c)) / (y * (1 + y) ** 2))
                 menc = mass * mfun(y) / mfun(c)
                 add("nfw_enclosed_mass_msun", ty, "-", [mass, rad, c, rk], menc)
-                g_kpc = GM / (kpc_m() * 1000)
+                g_kpc = GM / (kpc_m() * 10**6)
                 add("nfw_circular_velocity_km_s", ty, "-", [mass, rad, c, rk],
                     mp.sqrt(g_kpc * menc / rk))
                 add("nfw_potential_km2_s2", ty, "-", [mass, rad, c, rk],
@@ -110,7 +110,8 @@ def rows() -> list[str]:
                     v = 10 ** (a + b * mp.log10(m / mp.mpf(10) ** 12))
                 add("halo_concentration", ty, key, [m, z], v)
         alpha = mp.mpf(10) ** (-((mp.mpf("0.75") / mp.log10(mp.mpf(200) / 75)) ** mp.mpf("1.2")))
-        add("tinker_alpha", ty, "-", [], alpha)
+        if ty == "f64":
+            add("tinker_alpha", ty, "-", [], alpha)
         for s, z in [(0.3, 0.0), (0.8, 0.0), (1.0, 1.0), (2.5, 2.0), (0.1, 0.5)]:
             s, z = r(s), r(z)
             amp = mp.mpf("0.186") * (1 + z) ** mp.mpf("-0.14")
@@ -118,7 +119,7 @@ def rows() -> list[str]:
             b = mp.mpf("2.57") * (1 + z) ** (-alpha)
             c = mp.mpf("1.19")
             add("halo_multiplicity", ty, "tinker2008_table2_delta200", [s, z],
-                amp * ((s / b) ** (-a) + 1) * mp.exp(-c / s**2))
+                amp * ((s / b) ** (-a) + 1) * mp.exp(-c / s**2), extra=4 * c / s**2)
     return out
 
 
