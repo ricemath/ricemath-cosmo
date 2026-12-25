@@ -80,13 +80,15 @@ is
         0.227_107_317_660_238_95;
       Arcminute_Rad                       : constant Long_Float :=
         2.908_882_086_657_216e-4;
+      Solar_Mass_Parameter_M3_S2          : constant Long_Float :=
+        1.327_124_4e20;
 
       type Entry_Type is record
          Name  : String (1 .. 40);
          Value : Long_Float;
       end record;
 
-      Table : constant array (1 .. 16) of Entry_Type :=
+      Table : constant array (1 .. 17) of Entry_Type :=
         [(Name  => "SPEED_OF_LIGHT_M_S                      ",
           Value => Speed_Of_Light_M_S),
          (Name  => "SPEED_OF_LIGHT_KM_S                     ",
@@ -118,7 +120,9 @@ is
          (Name  => "NEUTRINO_DENSITY_PER_PHOTON_DENSITY     ",
           Value => Neutrino_Density_Per_Photon_Density),
          (Name  => "ARCMINUTE_RAD                           ",
-          Value => Arcminute_Rad)];
+          Value => Arcminute_Rad),
+         (Name  => "SOLAR_MASS_PARAMETER_M3_S2              ",
+          Value => Solar_Mass_Parameter_M3_S2)];
 
    end Constants_64;
 
