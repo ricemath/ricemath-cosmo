@@ -85,8 +85,14 @@ is
       return
         (True,
          Make
-           (P.Value, G, W, R, V,
-            (if K = K_Dmod then -Real'Last else 0.0), Real'Last, "value"));
+           (P.Value,
+            G,
+            W,
+            R,
+            V,
+            (if K = K_Dmod then -Real'Last else 0.0),
+            Real'Last,
+            "value"));
    end Run;
 
    function Redshift_At_Comoving_Distance
@@ -116,10 +122,8 @@ is
 
    --  The two-input result: value P with slopes S1 and S2.
    function Finish2
-     (P      : Result;
-      S1, S2 : Real;
-      Z1, Z2 : Measured;
-      R      : Correlation) return Measured_Result
+     (P : Result; S1, S2 : Real; Z1, Z2 : Measured; R : Correlation)
+      return Measured_Result
    is
       G, W : Gradient := [others => 0.0];
       O    : Output;
@@ -140,7 +144,9 @@ is
 
    --  Slopes of D_C(z) at both ends; the end that fails gives its error.
    function Ends
-     (C : Cosmology; Z1, Z2 : Measured; R : Correlation;
+     (C      : Cosmology;
+      Z1, Z2 : Measured;
+      R      : Correlation;
       D1, D2 : out Measured_Result) return Error
    is
       Err : Error := Check_Std_Dev (Z1.Std_Dev);
@@ -159,17 +165,15 @@ is
    is
       D1, D2 : Measured_Result;
       Err    : constant Error := Ends (C, Z1, Z2, R, D1, D2);
-      P      : constant Result := Tr.Comoving_Distance_Between
-        (C, Z1.Value, Z2.Value);
+      P      : constant Result :=
+        Tr.Comoving_Distance_Between (C, Z1.Value, Z2.Value);
    begin
       if Err.Kind /= Ok then
          return (False, Err);
       elsif not P.Ok then
          return (False, P.Err);
       end if;
-      return
-        Finish2
-          (P, -D1.Out_Put.Grad (1), D2.Out_Put.Grad (1), Z1, Z2, R);
+      return Finish2 (P, -D1.Out_Put.Grad (1), D2.Out_Put.Grad (1), Z1, Z2, R);
    end Comoving_Distance_Between;
 
    function Angular_Diameter_Distance_Between
@@ -194,7 +198,7 @@ is
       elsif not Pc.Ok then
          return (False, Pc.Err);
       end if;
-      Q := Ok0 (C) * (Pc.Value / Dh) ** 2;
+      Q := Ok0 (C) * (Pc.Value / Dh)**2;
       Ck :=
         (if Q > 0.0
          then Cosh (Sqrt (Q))
@@ -207,7 +211,9 @@ is
           (P,
            -D1.Out_Put.Grad (1) * Ck / Y,
            D2.Out_Put.Grad (1) * Ck / Y - P.Value / Y,
-           Z1, Z2, R);
+           Z1,
+           Z2,
+           R);
    end Angular_Diameter_Distance_Between;
 
    function Comoving_Volume_Between
@@ -235,8 +241,10 @@ is
       return
         Finish2
           (P,
-           -4.0 * Pi * M1.Value ** 2 * D1.Out_Put.Grad (1),
-           4.0 * Pi * M2.Value ** 2 * D2.Out_Put.Grad (1),
-           Z1, Z2, R);
+           -4.0 * Pi * M1.Value**2 * D1.Out_Put.Grad (1),
+           4.0 * Pi * M2.Value**2 * D2.Out_Put.Grad (1),
+           Z1,
+           Z2,
+           R);
    end Comoving_Volume_Between;
 end Ricemath_Cosmo.Uncertain_Inverse;

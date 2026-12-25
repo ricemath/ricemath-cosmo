@@ -14,8 +14,7 @@ is
    package Dist is new Ricemath_Cosmo.Distance (M);
 
    Pi  : constant Real := Real (Long_Float'(Ada.Numerics.Pi));
-   Kpc : constant Real :=
-     1000.0 * Real (Constants_64.Arcminute_Rad);
+   Kpc : constant Real := 1000.0 * Real (Constants_64.Arcminute_Rad);
 
    --  The plain value P with slope S in z, as a measured result.
    function Finish
@@ -45,8 +44,7 @@ is
       elsif not P.Ok or else not L.Ok then
          return Finish (P, 0.0, Z, R);
       end if;
-      return
-        Finish (P, 5.0 / Ln (10.0) * B.Out_Put.Grad (1) / L.Value, Z, R);
+      return Finish (P, 5.0 / Ln (10.0) * B.Out_Put.Grad (1) / L.Value, Z, R);
    end Distance_Modulus;
 
    function Proper_Kpc_Per_Arcmin
@@ -59,7 +57,8 @@ is
       if not B.Ok then
          return B;
       end if;
-      return Finish (P, (if P.Ok then Kpc * B.Out_Put.Grad (1) else 0.0), Z, R);
+      return
+        Finish (P, (if P.Ok then Kpc * B.Out_Put.Grad (1) else 0.0), Z, R);
    end Proper_Kpc_Per_Arcmin;
 
    function Comoving_Kpc_Per_Arcmin
@@ -73,7 +72,8 @@ is
       if not B.Ok then
          return B;
       end if;
-      return Finish (P, (if P.Ok then Kpc * B.Out_Put.Grad (1) else 0.0), Z, R);
+      return
+        Finish (P, (if P.Ok then Kpc * B.Out_Put.Grad (1) else 0.0), Z, R);
    end Comoving_Kpc_Per_Arcmin;
 
    function Particle_Horizon
@@ -107,20 +107,21 @@ is
         Finish
           (P,
            (if P.Ok
-            then 4.0 * Pi * T.Out_Put.Val ** 2 * B.Out_Put.Grad (1)
+            then 4.0 * Pi * T.Out_Put.Val**2 * B.Out_Put.Grad (1)
             else 0.0),
-           Z, R);
+           Z,
+           R);
    end Comoving_Volume;
 
    function Differential_Comoving_Volume
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
       return Measured_Result
    is
-      B : constant Measured_Result := UX.Comoving_Distance (C, Z, R);
-      T : constant Measured_Result :=
+      B  : constant Measured_Result := UX.Comoving_Distance (C, Z, R);
+      T  : constant Measured_Result :=
         UX.Transverse_Comoving_Distance (C, Z, R);
-      I : constant Measured_Result := UX.Inv_E_Function (C, Z, R);
-      P : constant Result := Vol.Differential_Comoving_Volume (C, Z.Value);
+      I  : constant Measured_Result := UX.Inv_E_Function (C, Z, R);
+      P  : constant Result := Vol.Differential_Comoving_Volume (C, Z.Value);
       Dh : Real;
    begin
       if not B.Ok then
@@ -136,9 +137,12 @@ is
           (P,
            (if P.Ok
             then
-              Dh * I.Out_Put.Grad (1) * T.Out_Put.Val ** 2
+              Dh
+              * I.Out_Put.Grad (1)
+              * T.Out_Put.Val**2
               + 2.0 * T.Out_Put.Val * T.Out_Put.Grad (1) * B.Out_Put.Grad (1)
             else 0.0),
-           Z, R);
+           Z,
+           R);
    end Differential_Comoving_Volume;
 end Ricemath_Cosmo.Uncertain_Scale;
