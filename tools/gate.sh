@@ -303,6 +303,10 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-cosmo-capi
 mkdir -p target/capi
 
+step "C library: header equals exports"
+python3 -I tools/test_check_c_exports.py
+python3 -I tools/check_c_exports.py target/release/libricemath_cosmo_capi.a capi/include/ricemath_cosmo.h capi/include/ricemath_cosmo_uncertain.h
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
