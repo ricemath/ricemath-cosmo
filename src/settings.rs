@@ -746,11 +746,11 @@ impl Settings {
                 Slot::NEff if p.n_eff.is_some() => self.n_eff_sd = sd,
                 Slot::W0 => {
                     self.w0 =
-                        Measured::new(self.w0.value(), sd).map_err(|_| Kind::NegativeStdDev)?
+                        Measured::new(self.w0.value(), sd).map_err(|_| Kind::NegativeStdDev)?;
                 }
                 Slot::Wa => {
                     self.wa =
-                        Measured::new(self.wa.value(), sd).map_err(|_| Kind::NegativeStdDev)?
+                        Measured::new(self.wa.value(), sd).map_err(|_| Kind::NegativeStdDev)?;
                 }
                 _ => return Err(Kind::UnknownKey),
             },

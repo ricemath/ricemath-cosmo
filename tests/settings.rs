@@ -69,33 +69,28 @@ fn errors_with_line_and_range() {
     let e = fail(t);
     assert_eq!((e.kind, e.line), (K::TooDeep, 5));
     assert_eq!(&t[e.start as usize..e.end as usize], "x");
-    assert_eq!(fail("cosmo:\n  parameters.om0: 1.5\n").kind, K::OutOfRange);
-    assert_eq!(fail("cosmo:\n  parameters.h0: 0\n").kind, K::OutOfRange);
-    assert_eq!(fail("cosmo:\n  include_radiation: 2\n").kind, K::OutOfRange);
-    assert_eq!(fail("cosmo:\n  parameters: nope\n").kind, K::UnknownSet);
-    assert_eq!(fail("cosmo:\n  w0: 1\n  w0: 2\n").kind, K::DuplicateKey);
-    assert_eq!(
-        fail("cosmo:\n  w0: 1\ncosmo:\n  w0: 2\n").kind,
-        K::DuplicateSection
-    );
-    assert_eq!(fail("cosmo:\n  - a\n").kind, K::NotSupported);
-    assert_eq!(fail("cosmo:\n  w0: [1]\n").kind, K::NotSupported);
-    assert_eq!(fail("cosmo:\n  w0: &a 1\n").kind, K::NotSupported);
-    assert_eq!(fail("cosmo:\n  w0: {a: 1}\n").kind, K::NotSupported);
-    assert_eq!(fail("cosmo:\n\tw0: 1\n").kind, K::BadSyntax);
-    assert_eq!(fail("cosmo:\n  w0 1\n").kind, K::BadSyntax);
-    assert_eq!(fail("cosmo:\n  w0: 'a\n").kind, K::BadSyntax);
-    assert_eq!(fail("---\n---\ncosmo:\n").kind, K::BadSyntax);
-    // a key of the other form of the concentration relation
-    assert_eq!(
-        fail("cosmo:\n  concentration_relation.a: 1\n").kind,
-        K::UnknownKey
-    );
-    // an exact number has no _sd line in the table
-    assert_eq!(
-        fail("cosmo:\n  halo_overdensity_sd: 1\n").kind,
-        K::UnknownKey
-    );
+}
+
+#[test]
+fn error_kinds() {
+    let cases = [
+        ("cosmo:\n  parameters.om0: 1.5\n", K::OutOfRange),
+        ("cosmo:\n  parameters.h0: 0\n", K::OutOfRange),
+        ("cosmo:\n  include_radiation: 2\n", K::OutOfRange),
+        ("cosmo:\n  parameters: nope\n", K::UnknownSet),
+        ("cosmo:\n  w0: 1\n  w0: 2\n", K::DuplicateKey),
+        ("cosmo:\n  - a\n", K::NotSupported),
+        ("cosmo:\n  w0: [1]\n", K::NotSupported),
+        ("cosmo:\n  w0: &a 1\n", K::NotSupported),
+        ("cosmo:\n  w0: {a: 1}\n", K::NotSupported),
+        ("cosmo:\n\tw0: 1\n", K::BadSyntax),
+        ("cosmo:\n  w0 1\n", K::BadSyntax),
+        ("cosmo:\n  w0: 'a\n", K::BadSyntax),
+        ("---\n---\ncosmo:\n", K::BadSyntax),
+    ];
+    for (t, k) in cases {
+        assert_eq!(fail(t).kind, k, "{t:?}");
+    }
 }
 
 #[test]

@@ -121,15 +121,15 @@ pub(crate) fn env_key<'a>(name: &[u8], buf: &'a mut [u8; 96]) -> Option<&'a str>
             return None;
         }
         if c == b'_' && i + 1 < name.len() && at(name, i + 1) == b'_' {
-            buf[n] = b'.';
+            put_byte(buf, n, b'.');
             i += 2;
         } else {
-            buf[n] = c.to_ascii_lowercase();
+            put_byte(buf, n, c.to_ascii_lowercase());
             i += 1;
         }
         n += 1;
     }
-    core::str::from_utf8(&buf[..n]).ok()
+    core::str::from_utf8(buf.get(..n)?).ok()
 }
 
 pub(crate) fn full_key<'a>(
@@ -140,14 +140,14 @@ pub(crate) fn full_key<'a>(
     let bad = || err(ConfigErrorKind::UnknownKey, e.line, e.ks, e.ke);
     let b = text.as_bytes();
     if e.env {
-        return env_key(&sub(b, e.ks, e.ke), buf).ok_or_else(bad);
+        return env_key(sub(b, e.ks, e.ke), buf).ok_or_else(bad);
     }
     let mut n = 0usize;
     let mut put = |c: u8, n: &mut usize| -> Result<(), ConfigError> {
         if *n >= buf.len() {
             return Err(bad());
         }
-        buf[*n] = c;
+        put_byte(buf, *n, c);
         *n += 1;
         Ok(())
     };
@@ -166,7 +166,13 @@ pub(crate) fn full_key<'a>(
             put(c, &mut n)?;
         }
     }
-    core::str::from_utf8(&buf[..n]).map_err(|_| bad())
+    core::str::from_utf8(buf.get(..n).unwrap_or(&[])).map_err(|_| bad())
+}
+
+fn put_byte(buf: &mut [u8; 96], n: usize, c: u8) {
+    if let Some(slot) = buf.get_mut(n) {
+        *slot = c;
+    }
 }
 
 fn at(b: &[u8], i: usize) -> u8 {
@@ -288,6 +294,10 @@ struct Pending {
 }
 
 /// Scans the `.yml` text. Stops before the line `stop_line` when it is not 0.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one pass state machine over the lines"
+)]
 pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), ConfigError> {
     let b = text.as_bytes();
     let (mut pos, mut line_no) = (0usize, 0u32);
@@ -338,7 +348,7 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
             parent = (0, 0);
             base = None;
             let named = sub(b, cs, ce).starts_with(b"cosmo")
-                && sub(b, cs + 5, ce).iter().skip_while(|&&c| is_ws(c)).next() == Some(&b':');
+                && sub(b, cs + 5, ce).iter().find(|&&c| !is_ws(c)) == Some(&b':');
             in_cosmo = false;
             if named {
                 let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
