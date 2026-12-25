@@ -5450,3 +5450,56 @@ Success: all checks proved (75 checks).
 Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/target/ada/obj/gnatprove/gnatprove.out
 
 == Ada: AUnit tests (Float and Long_Float)
+
+OK ricemath_cosmo : docs/ada.md equals example and functions
+OK ricemath_cosmo : volume replay
+OK ricemath_cosmo : spectrum replay
+OK ricemath_cosmo : transverse replay
+OK ricemath_cosmo : time and scale replay
+OK ricemath_cosmo : Hubble and inverse replay
+OK ricemath_cosmo : density and distance replay
+OK ricemath_cosmo : Version equals Cargo.toml
+OK ricemath_cosmo : error texts equal Rust Display
+OK ricemath_cosmo : constants, Float
+OK ricemath_cosmo : constants, Long_Float
+OK ricemath_cosmo : fixture row counts equal Go
+OK ricemath_cosmo : bad row names the line
+OK ricemath_cosmo : float helpers equal Go
+OK ricemath_cosmo : number fields and replay rules
+
+Total Tests Run:   15
+Successful Tests:  15
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Python: strict ruff lint and format
+All checks passed!
+31 files already formatted
+
+== Python: native reference results and pytest
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+218 passed in 4.16s
+
+== Python: wheel build (maturin, pyo3 module inside), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+   Compiling pyo3-macros v0.30.1
