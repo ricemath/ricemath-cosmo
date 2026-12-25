@@ -16,4 +16,29 @@ is
    function Dark_Energy_W
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
       return Measured_Result;
+   --  Same names as the plain functions; Z is a measured redshift and the
+   --  model is exact. Gradient 1 is the derivative with respect to z. The value
+   --  has the same bits as the plain result; plain errors are returned as is.
+   --  A two-standard-deviation interval below z = 0 gives a near_limit note.
+   function Omega_Matter
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Omega_Dark_Energy
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Omega_Photon
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Omega_Neutrino
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Omega_Curvature
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Critical_Density
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
+   function Dark_Energy_Density_Scale
+     (C : Cosmology; Z : Measured; R : Correlation := Identity)
+      return Measured_Result;
 end Ricemath_Cosmo.Uncertain_Density;
