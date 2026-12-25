@@ -1891,3 +1891,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** 4 pi D_L^2 F (1+z)^(Gamma - 2).
+
+## Excel: results with standard deviations
+
+The Excel add-in (`excel-xll`) has a `_U` function beside each plain function. A plain call is `=COSMO.LUMINOSITY_DISTANCE(c, 1)`. A call with an uncertainty is `=COSMO.LUMINOSITY_DISTANCE_U(c, 1, c_sd, 0.01)`: it gives the value, its standard deviation and a note. The value is the same number as the plain call. See the [Excel XLL page](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel-xll.md).
