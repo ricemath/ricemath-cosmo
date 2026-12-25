@@ -5340,3 +5340,66 @@ cobol structure: rows +0000000376 failed +0000000000
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
    Compiling libm v0.2.16
    Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+   Compiling ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi)
+   Compiling ricemath-cosmo-wasm v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/wasm)
+    Finished `release` profile [optimized] target(s) in 15.53s
+types check: 3 exports, 13 declarations, 50 members match
+wasm independent replay: 3220 numeric and named wrapper checks
+wasm replay: 17452 fixture rows with equal bits (f64 8731, f32 8721), 50 wrapper checks
+TAP version 13
+# Subtest: Quick start programs run on the built package and print the output of their comments
+ok 1 - Quick start programs run on the built package and print the output of their comments
+  ---
+  duration_ms: 164.539396
+  type: 'test'
+  ...
+# Subtest: the uncertainty section comes after the plain sections and its programs print their comments
+ok 2 - the uncertainty section comes after the plain sections and its programs print their comments
+  ---
+  duration_ms: 138.516975
+  type: 'test'
+  ...
+# Subtest: function examples print the text that the page shows
+ok 3 - function examples print the text that the page shows
+  ---
+  duration_ms: 394.328765
+  type: 'test'
+  ...
+# Subtest: each function of the type declarations has a section with all labels
+ok 4 - each function of the type declarations has a section with all labels
+  ---
+  duration_ms: 2.392759
+  type: 'test'
+  ...
+# Subtest: sections are in the order of the row
+ok 5 - sections are in the order of the row
+  ---
+  duration_ms: 0.430058
+  type: 'test'
+  ...
+# Subtest: every link starts with https:// or is a link inside the page, and no line names ricemath-cosmo-rust
+ok 6 - every link starts with https:// or is a link inside the page, and no line names ricemath-cosmo-rust
+  ---
+  duration_ms: 1.090192
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 758.492004
+wasm spectrum functions: 186 reference rows, 7 invalid inputs
+near_limit: ok0
+uncertain.mjs: ok, 75 reference rows
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
