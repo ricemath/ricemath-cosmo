@@ -5818,3 +5818,187 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: Given JSDoc, when checked, then registrations match every callable id
+ok 1 - Given JSDoc, when checked, then registrations match every callable id
+  ---
+  duration_ms: 54.129144
+  type: 'test'
+  ...
+# Subtest: Given changed param text, when checked, then first difference names its function without writing
+ok 2 - Given changed param text, when checked, then first difference names its function without writing
+  ---
+  duration_ms: 62.643482
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, when generated, then the function is named
+ok 3 - Given missing descriptions, when generated, then the function is named
+  ---
+  duration_ms: 99.865408
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail
+ok 4 - Given a manifest, when checked, then valid passes and wrong namespace, missing resource, malformed XML fail
+  ---
+  duration_ms: 180.985609
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then the repository layout and every browser resource exist
+ok 5 - Given tsc, when built, then the repository layout and every browser resource exist
+  ---
+  duration_ms: 1240.870612
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 1.517779
+  type: 'test'
+  ...
+# Subtest: functions equal the wrapper bit for bit
+ok 7 - functions equal the wrapper bit for bit
+  ---
+  duration_ms: 9.446946
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 0.725479
+  type: 'test'
+  ...
+# Subtest: error kinds reach the configured Excel error factory
+ok 9 - error kinds reach the configured Excel error factory
+  ---
+  duration_ms: 0.386341
+  type: 'test'
+  ...
+# Subtest: Given the head, when the example runs, then its output equals the document
+ok 10 - Given the head, when the example runs, then its output equals the document
+  ---
+  duration_ms: 133.969789
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then the failure names that document line
+ok 11 - Given a changed output line, when compared, then the failure names that document line
+  ---
+  duration_ms: 123.132796
+  type: 'test'
+  ...
+# Subtest: Given the document, when checked, then its source, sections and every function ID are present
+ok 12 - Given the document, when checked, then its source, sections and every function ID are present
+  ---
+  duration_ms: 2.572199
+  type: 'test'
+  ...
+# Subtest: Given each formula line of the document, when replayed through the add-in code, then its shown value equals the replay
+ok 13 - Given each formula line of the document, when replayed through the add-in code, then its shown value equals the replay
+  ---
+  duration_ms: 232.827613
+  type: 'test'
+  ...
+# Subtest: Given README, when read, then the language bindings contain exactly one Excel link
+ok 14 - Given README, when read, then the language bindings contain exactly one Excel link
+  ---
+  duration_ms: 2.559307
+  type: 'test'
+  ...
+# Subtest: Given part 3 functions, when called with two valid inputs, then wrapper bits match
+ok 15 - Given part 3 functions, when called with two valid inputs, then wrapper bits match
+  ---
+  duration_ms: 17.238992
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, when called, then Excel errors name the input
+ok 16 - Given invalid inputs in each module, when called, then Excel errors name the input
+  ---
+  duration_ms: 2.618895
+  type: 'test'
+  ...
+# Subtest: Given a missing custom function, when coverage runs, then it names the wrapper member
+ok 17 - Given a missing custom function, when coverage runs, then it names the wrapper member
+  ---
+  duration_ms: 43.776272
+  type: 'test'
+  ...
+# Excel replay: 8960 f64 rows with equal bits or mapped errors
+# Subtest: Given native results, every bound function returns equal bits or an Excel error
+ok 18 - Given native results, every bound function returns equal bits or an Excel error
+  ---
+  duration_ms: 487.173793
+  type: 'test'
+  ...
+# Subtest: Given optional model codes, reject invalid enums and read ranges row by row
+ok 19 - Given optional model codes, reject invalid enums and read ranges row by row
+  ---
+  duration_ms: 0.671564
+  type: 'test'
+  ...
+# Subtest: Given the reference files, when the spectrum functions run, then they meet the Rust tolerance
+ok 20 - Given the reference files, when the spectrum functions run, then they meet the Rust tolerance
+  ---
+  duration_ms: 862.773871
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs, when the spectrum functions run, then Excel errors name the input
+ok 21 - Given invalid inputs, when the spectrum functions run, then Excel errors name the input
+  ---
+  duration_ms: 2.607058
+  type: 'test'
+  ...
+# near_limit: z
+# Subtest: Given the reference table, when the _U functions run, then value bits and std_dev agree
+ok 22 - Given the reference table, when the _U functions run, then value bits and std_dev agree
+  ---
+  duration_ms: 56.763622
+  type: 'test'
+  ...
+# Subtest: Given empty or zero standard deviations, when a _U function runs, then std_dev is 0 and the note is empty
+ok 23 - Given empty or zero standard deviations, when a _U function runs, then std_dev is 0 and the note is empty
+  ---
+  duration_ms: 1.762811
+  type: 'test'
+  ...
+# Subtest: Given a z near its limit, when a _U function runs, then the full result has a note naming z
+ok 24 - Given a z near its limit, when a _U function runs, then the full result has a note naming z
+  ---
+  duration_ms: 5.357495
+  type: 'test'
+  ...
+# Subtest: Given a bad standard deviation, when a _U function runs, then the error names std_dev
+ok 25 - Given a bad standard deviation, when a _U function runs, then the error names std_dev
+  ---
+  duration_ms: 1.245392
+  type: 'test'
+  ...
+# Subtest: Given a nominal value outside its range, when a _U function runs, then it is an error as in the plain call
+ok 26 - Given a nominal value outside its range, when a _U function runs, then it is an error as in the plain call
+  ---
+  duration_ms: 0.872364
+  type: 'test'
+  ...
+# Subtest: Given the plain functions, when listed, then each has a _U function with the std_dev arguments
+ok 27 - Given the plain functions, when listed, then each has a _U function with the std_dev arguments
+  ---
+  duration_ms: 4.090851
+  type: 'test'
+  ...
+1..27
+# tests 27
+# suites 0
+# pass 27
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4868.791119
+
+== Excel: add-in build
+Excel steps seconds: 15
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+   Compiling ricemath-cosmo-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/capi)
+    Finished `release` profile [optimized] target(s) in 18.91s
+
+== XLL: cross build with -Werror
