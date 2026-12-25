@@ -989,6 +989,8 @@ available in Rust; other language bindings are separate tasks.
 
 ## Values with uncertainty
 
+For a worked example, see the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 The plain calls above keep their signatures and results. Use a `MeasuredCosmology`
 for uncertain model inputs, and one `Measured` redshift in the same argument position.
 `Measured::new(value, std_dev)` checks the standard deviation; `Measured::exact(value)`

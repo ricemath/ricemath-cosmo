@@ -48,7 +48,7 @@ The same example in other languages. The call has the same name; you pass a meas
 | Java | `Cosmo.comovingDistance(model, 0.5)` | `Cosmo.comovingDistance(model, new Measured(0.5, 0.01))` |
 | R | `comoving_distance(model, 0.5)` | `comoving_distance(model, my_class(0.5, 0.01))` |
 | JavaScript | `cosmo.f64.comovingDistance(model, 0.5)` | `cosmo.f64.comovingDistance(model, { value: 0.5, stdDev: 0.01 })` |
-| Go | `ComovingDistance(model, 0.5)` | `ComovingDistanceU(measuredModel, Measured[float64]{0.5, 0.01})` |
+| Go | `ComovingDistance(model, 0.5)` | `ComovingDistanceU(measuredModel, z)` with `z` a `Measured` value |
 | Excel | `COSMO.COMOVING_DISTANCE` | `COSMO.COMOVING_DISTANCE_U` with cells for the values, then cells for the std_dev |
 
 In JavaScript, Perl and MATLAB the inputs count as independent. In every language the result is `value ± std_dev`.
