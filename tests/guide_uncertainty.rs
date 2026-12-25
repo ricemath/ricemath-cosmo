@@ -2,7 +2,7 @@
 //! Given the guide page, when its Rust example runs, then the text it prints equals the page.
 
 use ricemath_cosmo::{Cosmology, DarkEnergy, Measured, MeasuredCosmology, Radiation};
-use std::fmt::Write as _;
+use core::fmt::Write as _;
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
