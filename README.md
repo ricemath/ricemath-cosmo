@@ -2325,6 +2325,7 @@ The `_propagate` forms return a full gradient and accept an optional correlation
 for `[h0, om0, ode0, t_cmb0, n_eff, w0, wa, z]`. See the
 [function reference](#values-with-uncertainty) for coordinate rules,
 limits, warnings and unavailable results. Always inspect the warning, or display the result.
+The [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md) has a side-by-side example.
 
 ### `omega_matter_u`
 

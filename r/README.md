@@ -517,6 +517,8 @@ Not in this language: Cosmology, Radiation, omega_matter_u, omega_matter_propaga
 
 **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 - 0.1.1: the first R package. It has the same functions as the C library.

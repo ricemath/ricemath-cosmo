@@ -63,6 +63,7 @@ PAGES = [
     "fortran/README.md",
     "docs/*.md",
     "docs/pages/*.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 ]
 LABELS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 NO_RELEASE = ("functions.md", "under-construction.md")

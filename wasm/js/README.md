@@ -1854,6 +1854,8 @@ Every function was compared with reference values from mpmath, a Python library 
 - These numbers come from test rows. They are not a promise for the full range of inputs.
 - The full list of each function is in the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 - **0.1.1** (npm, 2026-12-10): the first release of `@ricemath/cosmo`. It runs a WebAssembly module and gives the same bits as the native build.

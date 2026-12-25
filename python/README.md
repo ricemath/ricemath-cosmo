@@ -1334,6 +1334,8 @@ If an input is near a limit, `NearLimitWarning` (a `UserWarning`) names it. A ba
 `CosmoError` with the name `std_dev`. `UnavailableError` marks an output without a usable value.
 An array that holds an uncertain sample raises `TypeError`.
 
+See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 ### 0.1.2 (2026-12-14)
