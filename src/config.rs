@@ -116,11 +116,11 @@ pub(crate) fn env_key<'a>(name: &[u8], buf: &'a mut [u8; 96]) -> Option<&'a str>
     let mut n = 0usize;
     let mut i = 0usize;
     while i < name.len() {
-        let c = name[i];
+        let c = at(name, i);
         if !(c.is_ascii_alphanumeric() || c == b'_') || n >= buf.len() {
             return None;
         }
-        if c == b'_' && i + 1 < name.len() && name[i + 1] == b'_' {
+        if c == b'_' && i + 1 < name.len() && at(name, i + 1) == b'_' {
             buf[n] = b'.';
             i += 2;
         } else {
@@ -140,7 +140,7 @@ pub(crate) fn full_key<'a>(
     let bad = || err(ConfigErrorKind::UnknownKey, e.line, e.ks, e.ke);
     let b = text.as_bytes();
     if e.env {
-        return env_key(&b[e.ks..e.ke], buf).ok_or_else(bad);
+        return env_key(&sub(b, e.ks, e.ke), buf).ok_or_else(bad);
     }
     let mut n = 0usize;
     let mut put = |c: u8, n: &mut usize| -> Result<(), ConfigError> {
@@ -152,21 +152,29 @@ pub(crate) fn full_key<'a>(
         Ok(())
     };
     if e.pe > e.ps {
-        for &c in &b[e.ps..e.pe] {
+        for &c in sub(b, e.ps, e.pe) {
             put(c, &mut n)?;
         }
-        if &b[e.ks..e.ke] != b"set" {
+        if &sub(b, e.ks, e.ke) != b"set" {
             put(b'.', &mut n)?;
-            for &c in &b[e.ks..e.ke] {
+            for &c in sub(b, e.ks, e.ke) {
                 put(c, &mut n)?;
             }
         }
     } else {
-        for &c in &b[e.ks..e.ke] {
+        for &c in sub(b, e.ks, e.ke) {
             put(c, &mut n)?;
         }
     }
     core::str::from_utf8(&buf[..n]).map_err(|_| bad())
+}
+
+fn at(b: &[u8], i: usize) -> u8 {
+    b.get(i).copied().unwrap_or(0)
+}
+
+fn sub(b: &[u8], s: usize, e: usize) -> &[u8] {
+    b.get(s..e).unwrap_or(&[])
 }
 
 fn is_ws(c: u8) -> bool {
@@ -179,20 +187,20 @@ fn content_end(b: &[u8], s: usize, e: usize) -> usize {
     let mut i = s;
     let mut cut = e;
     while i < e {
-        let c = b[i];
+        let c = at(b, i);
         if q != 0 {
             if c == q {
                 q = 0;
             }
         } else if c == b'\'' || c == b'"' {
             q = c;
-        } else if c == b'#' && (i == s || is_ws(b[i - 1])) {
+        } else if c == b'#' && (i == s || is_ws(at(b, i - 1))) {
             cut = i;
             break;
         }
         i += 1;
     }
-    while cut > s && is_ws(b[cut - 1]) {
+    while cut > s && is_ws(at(b, cut - 1)) {
         cut -= 1;
     }
     cut
@@ -207,16 +215,16 @@ fn parse_kv(
     ce: usize,
 ) -> Result<(usize, usize, usize, usize), ConfigError> {
     let whole = |k| err(k, line, cs, ce);
-    let c0 = b[cs];
+    let c0 = at(b, cs);
     if c0 == b'[' || c0 == b'{' || c0 == b'&' || c0 == b'*' || c0 == b'!' || c0 == b'?' {
         return Err(whole(ConfigErrorKind::NotSupported));
     }
-    if c0 == b'-' && (cs + 1 == ce || is_ws(b[cs + 1])) {
+    if c0 == b'-' && (cs + 1 == ce || is_ws(at(b, cs + 1))) {
         return Err(whole(ConfigErrorKind::NotSupported));
     }
     let mut colon = None;
-    for (i, &c) in b[cs..ce].iter().enumerate() {
-        if c == b':' && (cs + i + 1 == ce || is_ws(b[cs + i + 1])) {
+    for (i, &c) in sub(b, cs, ce).iter().enumerate() {
+        if c == b':' && (cs + i + 1 == ce || is_ws(at(b, cs + i + 1))) {
             colon = Some(cs + i);
             break;
         }
@@ -225,11 +233,11 @@ fn parse_kv(
         return Err(whole(ConfigErrorKind::BadSyntax));
     };
     let mut ke = colon;
-    while ke > cs && is_ws(b[ke - 1]) {
+    while ke > cs && is_ws(at(b, ke - 1)) {
         ke -= 1;
     }
     if ke == cs
-        || !b[cs..ke]
+        || !sub(b, cs, ke)
             .iter()
             .all(|&c| c.is_ascii_alphanumeric() || c == b'_' || c == b'.' || c == b'-')
     {
@@ -241,28 +249,28 @@ fn parse_kv(
         ));
     }
     let mut vs = colon + 1;
-    while vs < ce && is_ws(b[vs]) {
+    while vs < ce && is_ws(at(b, vs)) {
         vs += 1;
     }
     let ve = ce;
     if vs == ve {
         return Ok((cs, ke, vs, ve));
     }
-    let v0 = b[vs];
+    let v0 = at(b, vs);
     if matches!(
         v0,
         b'[' | b'{' | b'&' | b'*' | b'!' | b'|' | b'>' | b'%' | b'@' | b'`'
-    ) || (v0 == b'-' && vs + 1 < ve && is_ws(b[vs + 1]))
+    ) || (v0 == b'-' && vs + 1 < ve && is_ws(at(b, vs + 1)))
     {
         return Err(err(ConfigErrorKind::NotSupported, line, vs, ve));
     }
     if v0 == b'"' || v0 == b'\'' {
-        if ve - vs < 2 || b[ve - 1] != v0 || b[vs + 1..ve - 1].contains(&v0) {
+        if ve - vs < 2 || at(b, ve - 1) != v0 || sub(b, vs + 1, ve - 1).contains(&v0) {
             return Err(err(ConfigErrorKind::BadSyntax, line, vs, ve));
         }
         return Ok((cs, ke, vs + 1, ve - 1));
     }
-    if !b[vs..ve]
+    if !sub(b, vs, ve)
         .iter()
         .all(|&c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'+' | b'-'))
     {
@@ -291,12 +299,12 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
     let pend_err = |p: Pending| err(ConfigErrorKind::BadSyntax, p.line, p.ks, p.ke);
     while pos < b.len() {
         let mut end = pos;
-        while end < b.len() && b[end] != b'\n' {
+        while end < b.len() && at(b, end) != b'\n' {
             end += 1;
         }
         let next = end + 1;
         let mut lend = end;
-        if lend > pos && b[lend - 1] == b'\r' {
+        if lend > pos && at(b, lend - 1) == b'\r' {
             lend -= 1;
         }
         line_no += 1;
@@ -304,7 +312,7 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
             return Ok(());
         }
         let mut cs = pos;
-        while cs < lend && is_ws(b[cs]) {
+        while cs < lend && is_ws(at(b, cs)) {
             cs += 1;
         }
         let ce = content_end(b, cs, lend);
@@ -313,7 +321,7 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
             continue;
         }
         let top = cs == pos;
-        if top && &b[cs..ce] == b"---" {
+        if top && &sub(b, cs, ce) == b"---" {
             if seen_content || seen_doc {
                 return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
             }
@@ -329,10 +337,10 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
             blk = None;
             parent = (0, 0);
             base = None;
-            let is_cosmo = b[cs..ce].starts_with(b"cosmo")
-                && b[cs + 5..ce].iter().skip_while(|&&c| is_ws(c)).next() == Some(&b':');
+            let named = sub(b, cs, ce).starts_with(b"cosmo")
+                && sub(b, cs + 5, ce).iter().skip_while(|&&c| is_ws(c)).next() == Some(&b':');
             in_cosmo = false;
-            if is_cosmo {
+            if named {
                 let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
                 if seen_cosmo {
                     return Err(err(ConfigErrorKind::DuplicateSection, line_no, ks, ke));
@@ -350,8 +358,12 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
             pos = next;
             continue;
         }
-        if b[pos..cs].contains(&b'\t') {
-            let t = pos + b[pos..cs].iter().position(|&c| c == b'\t').unwrap_or(0);
+        if sub(b, pos, cs).contains(&b'\t') {
+            let t = pos
+                + sub(b, pos, cs)
+                    .iter()
+                    .position(|&c| c == b'\t')
+                    .unwrap_or(0);
             return Err(err(ConfigErrorKind::BadSyntax, line_no, t, t + 1));
         }
         let indent = cs - pos;
@@ -452,12 +464,12 @@ pub(crate) fn scan_env(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), Co
     let (mut pos, mut line_no) = (0usize, 0u32);
     while pos < b.len() {
         let mut end = pos;
-        while end < b.len() && b[end] != b'\n' {
+        while end < b.len() && at(b, end) != b'\n' {
             end += 1;
         }
         let next = end + 1;
         let mut lend = end;
-        if lend > pos && b[lend - 1] == b'\r' {
+        if lend > pos && at(b, lend - 1) == b'\r' {
             lend -= 1;
         }
         line_no += 1;
@@ -465,35 +477,39 @@ pub(crate) fn scan_env(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), Co
             return Ok(());
         }
         let mut s = pos;
-        while s < lend && is_ws(b[s]) {
+        while s < lend && is_ws(at(b, s)) {
             s += 1;
         }
-        while lend > s && is_ws(b[lend - 1]) {
+        while lend > s && is_ws(at(b, lend - 1)) {
             lend -= 1;
         }
-        if s < lend && b[s] != b'#' {
-            if b[s..lend].starts_with(b"export ") {
+        if s < lend && at(b, s) != b'#' {
+            if sub(b, s, lend).starts_with(b"export ") {
                 s += 7;
-                while s < lend && is_ws(b[s]) {
+                while s < lend && is_ws(at(b, s)) {
                     s += 1;
                 }
             }
-            if b[s..lend].starts_with(ENV_PREFIX.as_bytes()) {
+            if sub(b, s, lend).starts_with(ENV_PREFIX.as_bytes()) {
                 let ks = s + ENV_PREFIX.len();
-                let Some(eq) = b[s..lend].iter().position(|&c| c == b'=').map(|i| s + i) else {
+                let Some(eq) = sub(b, s, lend)
+                    .iter()
+                    .position(|&c| c == b'=')
+                    .map(|i| s + i)
+                else {
                     return Err(err(ConfigErrorKind::BadSyntax, line_no, s, lend));
                 };
                 let mut ke = eq;
-                while ke > ks && is_ws(b[ke - 1]) {
+                while ke > ks && is_ws(at(b, ke - 1)) {
                     ke -= 1;
                 }
                 let (mut vs, mut ve) = (eq + 1, lend);
-                while vs < ve && is_ws(b[vs]) {
+                while vs < ve && is_ws(at(b, vs)) {
                     vs += 1;
                 }
-                if ve - vs >= 1 && (b[vs] == b'"' || b[vs] == b'\'') {
-                    let q = b[vs];
-                    if ve - vs < 2 || b[ve - 1] != q {
+                if ve - vs >= 1 && (at(b, vs) == b'"' || at(b, vs) == b'\'') {
+                    let q = at(b, vs);
+                    if ve - vs < 2 || at(b, ve - 1) != q {
                         return Err(err(ConfigErrorKind::BadSyntax, line_no, vs, ve));
                     }
                     vs += 1;

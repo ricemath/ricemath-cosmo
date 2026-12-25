@@ -160,7 +160,6 @@ const TK: &str = TINKER2008_TABLE2_DELTA200.citation;
 const LIB: &str = "choice of the library";
 const INF: f64 = f64::INFINITY;
 
-#[allow(clippy::too_many_arguments)]
 const fn key(
     name: &'static str,
     slot: Slot,
@@ -1074,7 +1073,8 @@ fn check_range(k: &Key, v: f64) -> Result<(), Kind> {
         return Err(Kind::BadNumber);
     }
     let lo_ok = if k.lo_open { v > k.lo } else { v >= k.lo };
-    let flag_ok = k.slot != Slot::IncludeRadiation || v == 0.0 || v == 1.0;
+    let flag_ok =
+        k.slot != Slot::IncludeRadiation || v.to_bits() == 0 || v.to_bits() == 1.0_f64.to_bits();
     if lo_ok && v <= k.hi && flag_ok {
         Ok(())
     } else {
@@ -1324,7 +1324,9 @@ pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> R
         settings.halo_reference,
     ) {
         (HaloDefinition::Critical(d), HaloReference::Critical)
-        | (HaloDefinition::Mean(d), HaloReference::Mean) => d == settings.halo_overdensity,
+        | (HaloDefinition::Mean(d), HaloReference::Mean) => {
+            d.to_bits() == settings.halo_overdensity.to_bits()
+        }
         (HaloDefinition::VirialBn98, HaloReference::VirialBn98) => true,
         _ => false,
     };
