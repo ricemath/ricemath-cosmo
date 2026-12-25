@@ -33,7 +33,7 @@ Calculates: `w(z)`: -1 for Lambda, `w` for constant `w`, and `w0 + wa z / (1 + z
 
 ## growth_factor
 Calculates: the linear growth factor `D(z) / D(0)` for Lambda, no radiation and positive `om0`.
-Steps: any other model gives `InvalidInput` (name `c`). `D(a) / D(1) = [E(a) I(a) / a^2... ]` in the code: `sqrt(P) I(a) / a^2` divided by the same at `a = 1`, with `I(a) = integral from 0 to sqrt(a) of 2 s^7 / P(s^2)^(3/2) ds` evaluated with the crate integration rule. `z = 0` returns exactly 1.
+Steps: any other model gives `InvalidInput` (name `c`). The code computes `sqrt(P(a)) I(a) / a^2` divided by the same expression at `a = 1`, with `I(a) = integral from 0 to sqrt(a) of 2 s^7 / P(s^2)^(3/2) ds` evaluated with the crate integration rule. `z = 0` returns exactly 1.
 Gap: this is the integral form that the spec attributes to Heath (1977). The paper was not read and the form is not derived here, so the function is not complete.
 
 ## growth_rate

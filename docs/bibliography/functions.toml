@@ -1,0 +1,560 @@
+# One table per public function. The form is in docs/bibliography/README.md.
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+["ConfigErrorKind::text"]
+kind = "definition"
+method = "docs/methods/config.md#configerrorkindtext"
+
+["Radiation::new"]
+kind = "definition"
+method = "docs/methods/model.md#radiationnew"
+
+["Cosmology::flat"]
+kind = "derived"
+method = "docs/methods/model.md#cosmologyflat"
+note = "The photon density uses G; the neutrino ratio is a textbook value. Neither was read."
+[["Cosmology::flat".refs]]
+work = "codata2018"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["Cosmology::new"]
+kind = "derived"
+method = "docs/methods/model.md#cosmologynew"
+note = "The photon density uses G; the neutrino ratio is a textbook value. Neither was read."
+[["Cosmology::new".refs]]
+work = "codata2018"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["Cosmology::*"]
+kind = "definition"
+method = "docs/methods/model.md#cosmology-accessors"
+
+["e_function"]
+kind = "derived"
+method = "docs/methods/hubble.md#e_function"
+[["e_function".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["inv_e_function"]
+kind = "derived"
+method = "docs/methods/hubble.md#inv_e_function"
+[["inv_e_function".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["hubble_parameter"]
+kind = "definition"
+method = "docs/methods/hubble.md#hubble_parameter"
+
+["omega_matter"]
+kind = "derived"
+method = "docs/methods/density.md#omega_matter"
+[["omega_matter".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["omega_dark_energy"]
+kind = "derived"
+method = "docs/methods/density.md#omega_dark_energy"
+[["omega_dark_energy".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["omega_photon"]
+kind = "derived"
+method = "docs/methods/density.md#omega_photon"
+[["omega_photon".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["omega_neutrino"]
+kind = "derived"
+method = "docs/methods/density.md#omega_neutrino"
+[["omega_neutrino".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["omega_curvature"]
+kind = "derived"
+method = "docs/methods/density.md#omega_curvature"
+[["omega_curvature".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["critical_density"]
+kind = "derived"
+method = "docs/methods/density.md#critical_density"
+note = "The factor K uses G (CODATA 2018 value); the value was not read."
+[["critical_density".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+[["critical_density".refs]]
+work = "codata2018"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["dark_energy_density_scale"]
+kind = "derived"
+method = "docs/methods/density.md#dark_energy_density_scale"
+[["dark_energy_density_scale".refs]]
+work = "chevallier2001"
+locator = "missing"
+read = "none"
+role = "see-also"
+[["dark_energy_density_scale".refs]]
+work = "linder2003"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["dark_energy_w"]
+kind = "definition"
+method = "docs/methods/density.md#dark_energy_w"
+[["dark_energy_w".refs]]
+work = "chevallier2001"
+locator = "missing"
+read = "none"
+role = "see-also"
+[["dark_energy_w".refs]]
+work = "linder2003"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["growth_factor"]
+kind = "published"
+method = "docs/methods/density.md#growth_factor"
+note = "Spec cites Heath (1977) with read none; the code uses D(a) proportional to E(a) times the integral of 1/(a E)^3 (see the method section); not derived here."
+[["growth_factor".refs]]
+work = "heath1977"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["growth_rate"]
+kind = "published"
+method = "docs/methods/density.md#growth_rate"
+note = "Same formula as growth_factor, differentiated; not read, not derived here."
+[["growth_rate".refs]]
+work = "heath1977"
+locator = "missing"
+read = "none"
+role = "formula"
+
+["comoving_distance"]
+kind = "derived"
+method = "docs/methods/distance.md#comoving_distance"
+[["comoving_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["luminosity_distance"]
+kind = "derived"
+method = "docs/methods/distance.md#luminosity_distance"
+[["luminosity_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["angular_diameter_distance"]
+kind = "derived"
+method = "docs/methods/distance.md#angular_diameter_distance"
+[["angular_diameter_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["luminosity_erg_s"]
+kind = "definition"
+method = "docs/methods/distance.md#luminosity_erg_s"
+
+["flux_erg_s_cm2"]
+kind = "definition"
+method = "docs/methods/distance.md#flux_erg_s_cm2"
+
+["band_luminosity_erg_s"]
+kind = "derived"
+method = "docs/methods/distance.md#band_luminosity_erg_s"
+
+["virial_overdensity_bn98"]
+kind = "published"
+method = "docs/methods/halo.md#virial_overdensity_bn98"
+[["virial_overdensity_bn98".refs]]
+work = "bryan1998"
+locator = "Eq. 6"
+read = "direct"
+role = "formula"
+
+["nfw_density_msun_kpc3"]
+kind = "published"
+method = "docs/methods/halo.md#nfw_density_msun_kpc3"
+[["nfw_density_msun_kpc3".refs]]
+work = "navarro1997"
+locator = "Eqs. 1 and 2"
+read = "direct"
+role = "formula"
+
+["nfw_enclosed_mass_msun"]
+kind = "derived"
+method = "docs/methods/halo.md#nfw_enclosed_mass_msun"
+[["nfw_enclosed_mass_msun".refs]]
+work = "navarro1997"
+locator = "Eqs. 1 and 2"
+read = "direct"
+role = "see-also"
+
+["nfw_convert_concentration"]
+kind = "derived"
+method = "docs/methods/halo.md#nfw_convert_concentration"
+[["nfw_convert_concentration".refs]]
+work = "navarro1997"
+locator = "Eqs. 1 and 2"
+read = "direct"
+role = "see-also"
+
+["halo_radius_kpc"]
+kind = "derived"
+method = "docs/methods/halo.md#halo_radius_kpc"
+note = "The number G M_sun (IAU 2015 B3) was not read."
+[["halo_radius_kpc".refs]]
+work = "iau2015b3"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["halo_mass_msun"]
+kind = "derived"
+method = "docs/methods/halo.md#halo_mass_msun"
+note = "The number G M_sun (IAU 2015 B3) was not read."
+[["halo_mass_msun".refs]]
+work = "iau2015b3"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["nfw_circular_velocity_km_s"]
+kind = "derived"
+method = "docs/methods/halo.md#nfw_circular_velocity_km_s"
+note = "The number G M_sun (IAU 2015 B3) was not read."
+[["nfw_circular_velocity_km_s".refs]]
+work = "iau2015b3"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["nfw_potential_km2_s2"]
+kind = "derived"
+method = "docs/methods/halo.md#nfw_potential_km2_s2"
+note = "The number G M_sun (IAU 2015 B3) was not read."
+[["nfw_potential_km2_s2".refs]]
+work = "iau2015b3"
+locator = "missing"
+read = "none"
+role = "constants"
+
+["concentration_relation_keys"]
+kind = "definition"
+method = "docs/methods/halo_relations.md#concentration_relation_keys"
+
+["concentration_relation"]
+kind = "definition"
+method = "docs/methods/halo_relations.md#concentration_relation"
+
+["multiplicity_set_keys"]
+kind = "definition"
+method = "docs/methods/halo_relations.md#multiplicity_set_keys"
+
+["multiplicity_set"]
+kind = "definition"
+method = "docs/methods/halo_relations.md#multiplicity_set"
+
+["halo_concentration"]
+kind = "published"
+method = "docs/methods/halo_relations.md#halo_concentration"
+[["halo_concentration".refs]]
+work = "duffy2008"
+locator = "Table 1"
+read = "direct"
+role = "constants"
+[["halo_concentration".refs]]
+work = "dutton2014"
+locator = "Eqs. 8-13"
+read = "direct"
+role = "formula"
+
+["halo_multiplicity"]
+kind = "published"
+method = "docs/methods/halo_relations.md#halo_multiplicity"
+[["halo_multiplicity".refs]]
+work = "tinker2008"
+locator = "Table 2 and Eqs. 2, 3, 5-8"
+read = "direct"
+role = "formula"
+
+["redshift_at_comoving_distance"]
+kind = "definition"
+method = "docs/methods/inverse.md#redshift_at_comoving_distance"
+[["redshift_at_comoving_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["redshift_at_luminosity_distance"]
+kind = "definition"
+method = "docs/methods/inverse.md#redshift_at_luminosity_distance"
+[["redshift_at_luminosity_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["redshift_at_distance_modulus"]
+kind = "definition"
+method = "docs/methods/inverse.md#redshift_at_distance_modulus"
+[["redshift_at_distance_modulus".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["redshift_at_lookback_time"]
+kind = "definition"
+method = "docs/methods/inverse_time.md#redshift_at_lookback_time"
+
+["redshift_at_age"]
+kind = "definition"
+method = "docs/methods/inverse_time.md#redshift_at_age"
+
+["CosmologySet::ob0"]
+kind = "definition"
+method = "docs/methods/parameter_sets.md#cosmologysetob0"
+
+["CosmologySet::radiation"]
+kind = "definition"
+method = "docs/methods/parameter_sets.md#cosmologysetradiation"
+
+["cosmology_set_keys"]
+kind = "definition"
+method = "docs/methods/parameter_sets.md#cosmology_set_keys"
+
+["cosmology_set"]
+kind = "definition"
+method = "docs/methods/parameter_sets.md#cosmology_set"
+
+["cosmology_from_set"]
+kind = "definition"
+method = "docs/methods/parameter_sets.md#cosmology_from_set"
+
+["measured_cosmology_from_set"]
+kind = "definition"
+method = "docs/methods/parameter_sets.md#measured_cosmology_from_set"
+
+["e_function_batch"]
+kind = "same-as"
+of = "e_function"
+
+["inv_e_function_batch"]
+kind = "same-as"
+of = "inv_e_function"
+
+["hubble_parameter_batch"]
+kind = "same-as"
+of = "hubble_parameter"
+
+["omega_matter_u"]
+kind = "same-as"
+of = "omega_matter"
+
+["omega_matter_propagate"]
+kind = "same-as"
+of = "omega_matter"
+
+["omega_dark_energy_u"]
+kind = "same-as"
+of = "omega_dark_energy"
+
+["omega_dark_energy_propagate"]
+kind = "same-as"
+of = "omega_dark_energy"
+
+["omega_photon_u"]
+kind = "same-as"
+of = "omega_photon"
+
+["omega_photon_propagate"]
+kind = "same-as"
+of = "omega_photon"
+
+["omega_neutrino_u"]
+kind = "same-as"
+of = "omega_neutrino"
+
+["omega_neutrino_propagate"]
+kind = "same-as"
+of = "omega_neutrino"
+
+["omega_curvature_u"]
+kind = "same-as"
+of = "omega_curvature"
+
+["omega_curvature_propagate"]
+kind = "same-as"
+of = "omega_curvature"
+
+["critical_density_u"]
+kind = "same-as"
+of = "critical_density"
+
+["critical_density_propagate"]
+kind = "same-as"
+of = "critical_density"
+
+["dark_energy_density_scale_u"]
+kind = "same-as"
+of = "dark_energy_density_scale"
+
+["dark_energy_density_scale_propagate"]
+kind = "same-as"
+of = "dark_energy_density_scale"
+
+["dark_energy_w_u"]
+kind = "same-as"
+of = "dark_energy_w"
+
+["dark_energy_w_propagate"]
+kind = "same-as"
+of = "dark_energy_w"
+
+["growth_factor_u"]
+kind = "same-as"
+of = "growth_factor"
+
+["growth_factor_propagate"]
+kind = "same-as"
+of = "growth_factor"
+
+["growth_rate_u"]
+kind = "same-as"
+of = "growth_rate"
+
+["growth_rate_propagate"]
+kind = "same-as"
+of = "growth_rate"
+
+["comoving_distance_u"]
+kind = "same-as"
+of = "comoving_distance"
+
+["comoving_distance_propagate"]
+kind = "same-as"
+of = "comoving_distance"
+
+["luminosity_distance_u"]
+kind = "same-as"
+of = "luminosity_distance"
+
+["luminosity_distance_propagate"]
+kind = "same-as"
+of = "luminosity_distance"
+
+["angular_diameter_distance_u"]
+kind = "same-as"
+of = "angular_diameter_distance"
+
+["angular_diameter_distance_propagate"]
+kind = "same-as"
+of = "angular_diameter_distance"
+
+["e_function_u"]
+kind = "same-as"
+of = "e_function"
+
+["e_function_propagate"]
+kind = "same-as"
+of = "e_function"
+
+["inv_e_function_u"]
+kind = "same-as"
+of = "inv_e_function"
+
+["inv_e_function_propagate"]
+kind = "same-as"
+of = "inv_e_function"
+
+["hubble_parameter_u"]
+kind = "same-as"
+of = "hubble_parameter"
+
+["hubble_parameter_propagate"]
+kind = "same-as"
+of = "hubble_parameter"
+
+["redshift_at_comoving_distance_u"]
+kind = "same-as"
+of = "redshift_at_comoving_distance"
+
+["redshift_at_comoving_distance_propagate"]
+kind = "same-as"
+of = "redshift_at_comoving_distance"
+
+["redshift_at_luminosity_distance_u"]
+kind = "same-as"
+of = "redshift_at_luminosity_distance"
+
+["redshift_at_luminosity_distance_propagate"]
+kind = "same-as"
+of = "redshift_at_luminosity_distance"
+
+["redshift_at_distance_modulus_u"]
+kind = "same-as"
+of = "redshift_at_distance_modulus"
+
+["redshift_at_distance_modulus_propagate"]
+kind = "same-as"
+of = "redshift_at_distance_modulus"
+
+["redshift_at_lookback_time_u"]
+kind = "same-as"
+of = "redshift_at_lookback_time"
+
+["redshift_at_lookback_time_propagate"]
+kind = "same-as"
+of = "redshift_at_lookback_time"
+
+["redshift_at_age_u"]
+kind = "same-as"
+of = "redshift_at_age"
+
+["redshift_at_age_propagate"]
+kind = "same-as"
+of = "redshift_at_age"
