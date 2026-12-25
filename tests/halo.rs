@@ -1,5 +1,17 @@
 //! Halo functions: independent references (route O, `tests/data/halo.tsv`), identities and limits.
-mod common;
+/// The parts of `tests/common/` that this file uses.
+mod common {
+    #[path = "../common/fail.rs"]
+    mod fail;
+    #[path = "../common/num.rs"]
+    mod num;
+    pub(crate) use num::num;
+
+    /// The machine epsilon of `T` as `f64`.
+    pub(crate) fn eps<T: ricemath_cosmo::Float>() -> f64 {
+        T::EPSILON.to_f64()
+    }
+}
 
 use ricemath_cosmo::constants::{GRAVITATIONAL_CONSTANT, SOLAR_MASS_PARAMETER_M3_S2};
 use ricemath_cosmo::halo_relations::{
@@ -246,6 +258,11 @@ fn invalid_inputs_are_errors() {
         let t = multiplicity_set("tinker2008_table2_delta200").unwrap();
         assert!(halo_multiplicity(t, b, 0.0).is_err());
     }
+}
+
+#[test]
+fn invalid_distance_and_redshift_are_errors() {
+    let c = model::<f64>(70.0, 0.3);
     for b in [-1.0, f64::NAN, f64::INFINITY] {
         assert!(nfw_enclosed_mass_msun(1e12, 200.0, 5.0, b).is_err());
         assert!(nfw_circular_velocity_km_s(1e12, 200.0, 5.0, b).is_err());
