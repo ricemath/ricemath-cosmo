@@ -55,6 +55,7 @@ mod model;
 mod simd;
 
 pub mod batch;
+pub mod config;
 pub mod constants;
 pub mod density;
 pub mod distance;
@@ -67,6 +68,7 @@ pub mod parameter_sets;
 pub mod power_spectrum;
 pub mod recombination;
 pub mod scale;
+pub mod settings;
 pub mod time;
 pub mod transfer_eh98;
 pub mod transverse;

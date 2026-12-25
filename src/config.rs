@@ -112,6 +112,26 @@ pub(crate) fn err(kind: ConfigErrorKind, line: u32, start: usize, end: usize) ->
 
 /// The full key of an entry in `buf`: `parent.key`, `set` giving the parent, `.env` names in
 /// lower case with `__` as `.`.
+pub(crate) fn env_key<'a>(name: &[u8], buf: &'a mut [u8; 96]) -> Option<&'a str> {
+    let mut n = 0usize;
+    let mut i = 0usize;
+    while i < name.len() {
+        let c = name[i];
+        if !(c.is_ascii_alphanumeric() || c == b'_') || n >= buf.len() {
+            return None;
+        }
+        if c == b'_' && i + 1 < name.len() && name[i + 1] == b'_' {
+            buf[n] = b'.';
+            i += 2;
+        } else {
+            buf[n] = c.to_ascii_lowercase();
+            i += 1;
+        }
+        n += 1;
+    }
+    core::str::from_utf8(&buf[..n]).ok()
+}
+
 pub(crate) fn full_key<'a>(
     text: &str,
     e: &Entry,
@@ -119,6 +139,9 @@ pub(crate) fn full_key<'a>(
 ) -> Result<&'a str, ConfigError> {
     let bad = || err(ConfigErrorKind::UnknownKey, e.line, e.ks, e.ke);
     let b = text.as_bytes();
+    if e.env {
+        return env_key(&b[e.ks..e.ke], buf).ok_or_else(bad);
+    }
     let mut n = 0usize;
     let mut put = |c: u8, n: &mut usize| -> Result<(), ConfigError> {
         if *n >= buf.len() {
@@ -128,22 +151,7 @@ pub(crate) fn full_key<'a>(
         *n += 1;
         Ok(())
     };
-    if e.env {
-        let mut i = e.ks;
-        while i < e.ke {
-            let c = b[i];
-            if !(c.is_ascii_alphanumeric() || c == b'_') {
-                return Err(bad());
-            }
-            if c == b'_' && i + 1 < e.ke && b[i + 1] == b'_' {
-                put(b'.', &mut n)?;
-                i += 2;
-            } else {
-                put(c.to_ascii_lowercase(), &mut n)?;
-                i += 1;
-            }
-        }
-    } else if e.pe > e.ps {
+    if e.pe > e.ps {
         for &c in &b[e.ps..e.pe] {
             put(c, &mut n)?;
         }
