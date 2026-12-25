@@ -19,7 +19,9 @@ def names() -> list[str]:
     """Return the sorted names of the functions declared in the headers."""
     found: set[str] = set()
     for header in HEADERS:
-        found.update(DECLARATION.findall((ROOT / "capi/include" / header).read_text(encoding="utf-8")))
+        found.update(
+            DECLARATION.findall((ROOT / "capi/include" / header).read_text(encoding="utf-8"))
+        )
     return sorted(found)
 
 
@@ -45,7 +47,10 @@ def main(argv: list[str]) -> int:
     text = render(names())
     if "--check" in argv:
         if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
-            print("python/pyo3/src/keep.rs is not current: run python3 tools/gen_keep.py", file=sys.stderr)
+            print(
+                "python/pyo3/src/keep.rs is not current: run python3 tools/gen_keep.py",
+                file=sys.stderr,
+            )
             return 1
         return 0
     TARGET.write_text(text, encoding="utf-8")

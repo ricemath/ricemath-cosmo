@@ -49,7 +49,11 @@ def jobs(text: str) -> dict[str, list[str]]:
 
 def _extra_only(body: str) -> bool:
     """True when every artifact name of the job starts with extra-."""
-    names = re.findall(r"^\s+name: (.+?)\s*$", body.split("upload-artifact", 1)[1], re.MULTILINE) if "upload-artifact" in body else []
+    names = (
+        re.findall(r"^\s+name: (.+?)\s*$", body.split("upload-artifact", 1)[1], re.MULTILINE)
+        if "upload-artifact" in body
+        else []
+    )
     return bool(names) and all(n.startswith("extra-") for n in names)
 
 
@@ -157,7 +161,7 @@ def check(text: str) -> list[str]:
     if "publish" not in job_map:
         errors.append("job publish is missing")
     else:
-        # A job whose artifacts are all named extra- is not published, so publish need not wait for it.
+        # Artifacts named extra- are not published, so publish need not wait for their job.
         build_jobs = [
             job
             for job, lines in job_map.items()

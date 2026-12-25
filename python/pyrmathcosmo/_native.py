@@ -120,7 +120,7 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_COSMO_LIB")
-    # Last place: the file of the compiled module, which holds the C exports (found without an import).
+    # Last place: the file of the compiled module, which holds the C exports (no import).
     spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
     module_file = spec.origin if spec is not None and spec.origin else None
     found = _existing(bundled, fallback) + ([module_file] if module_file else [])

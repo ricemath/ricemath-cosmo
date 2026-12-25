@@ -1351,6 +1351,14 @@ See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricem
 
 Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
 
+## Platforms
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or later | abi3 wheel | On PyPI when a release is made |
+| Any other platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | Not on PyPI yet |
+| Free-threaded Python 3.14t | free-threaded wheel | Built for each major release; not on PyPI yet |
+
 ## Help
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-cosmo/issues).

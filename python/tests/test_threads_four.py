@@ -1,4 +1,4 @@
-"""Four threads run the replay rows, and the import of the package keeps the GIL off when it is off."""
+"""Four threads run the replay rows; the import keeps the GIL off when it is off."""
 
 from __future__ import annotations
 
@@ -27,9 +27,10 @@ def test_import_keeps_gil_off() -> None:
         "import pyrmathcosmo\n"
         "print(int(before), int(sys._is_gil_enabled()))\n"
     )
-    if not hasattr(sys, "_is_gil_enabled"):
+    gil_enabled = getattr(sys, "_is_gil_enabled", None)
+    if gil_enabled is None:
         pytest.skip("this Python has no sys._is_gil_enabled")
-    if sys._is_gil_enabled():
+    if gil_enabled():
         pytest.skip("the GIL is on before the import in this Python")
     done = subprocess.run(  # noqa: S603
         [sys.executable, "-c", probe], capture_output=True, text=True, check=True, timeout=30

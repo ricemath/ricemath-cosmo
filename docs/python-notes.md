@@ -142,3 +142,9 @@ print(pc.Cosmology.__module__ in ("pyrmathcosmo._native_pyo3", "pyrmathcosmo._mo
 - Distances are in Mpc, times in Gyr and `hubble_parameter` in km/s/Mpc.
 - `model_values` returns a `ModelValues` object with the fields `h0`, `om0`, `ode0`, `ogamma0`, `onu0`, `or0`, `ok0` and `flat`.
 - A model is checked when it is made. A bad model raises an error at that point.
+
+## How the source package and the free-threaded wheels are built
+
+- The source package holds the Rust sources of the root crate, `capi/` and `python/pyo3/`, and no built file. The compiled module links the `capi` crate and keeps every C export (the list in `python/pyo3/src/keep.rs` comes from `tools/gen_keep.py`), so the ctypes layer can load the C functions from the module file.
+- The free-threaded wheel is built with `--no-default-features --features free-threaded`. The module then declares `gil_used = false`, and the `abi3` feature is off because PyO3 supports the free-threaded build only from Python 3.14.
+- Both are built by the jobs `sdist` and `freethreaded` of `wheels.yml`. Their artifacts have names that start with `extra-`, so the job `publish` does not take them.
