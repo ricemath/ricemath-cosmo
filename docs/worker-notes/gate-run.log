@@ -4159,3 +4159,126 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 == riscv64gc: crate tests under qemu-user, release build
    Compiling libm v0.2.16
    Compiling ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+    Finished `release` profile [optimized] target(s) in 1m 07s
+     Running unittests src/lib.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/31e8d9e05f96d77e/out/ricemath_cosmo-31e8d9e05f96d77e)
+
+running 46 tests
+test distance::tests::curvature_factor_branches ... ok
+test distance::tests::closed_forms ... ok
+test distance::tests::errors ... ok
+test distance::tests::zero_expansion_integrand_is_nan ... ok
+test error::tests::errors_display ... ok
+test error::tests::finite_checks ... ok
+test error::tests::non_negative_checks ... ok
+test error::tests::positive_checks ... ok
+test error::tests::redshift_checks ... ok
+test error::tests::value_checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test hubble::tests::exact_values_and_errors ... ok
+test integrate::tests::a_small_interval_keeps_its_relative_accuracy ... ok
+test integrate::tests::absolute_acceptance_reaches_a_few_epsilon ... ok
+test integrate::tests::absolute_budget_accepts_equality_and_rejects_twice_the_budget ... ok
+test integrate::tests::adjacent_endpoints_stop_before_another_bisection ... ok
+test integrate::tests::an_end_point_with_a_fractional_power_converges ... ok
+test integrate::tests::empty_interval_and_errors ... ok
+test integrate::tests::nonfinite_whole_or_halves_is_rejected_before_refinement ... ok
+test integrate::tests::comoving_distance_reaches_a_few_epsilon_for_decaying_integrands ... ok
+test integrate::tests::polynomials_of_degree_15_are_exact_in_one_step ... ok
+test integrate::tests::oscillations_stop_at_the_interval_limit ... ok
+test integrate::tests::singular_endpoint_stops_at_the_exact_stack_capacity ... ok
+test integrate::tests::smooth_integrands_reach_a_few_epsilon ... ok
+test inverse::tests::mutation_bracket_limit_and_work ... ok
+test integrate::tests::tolerances_are_powers_of_two ... ok
+test inverse::tests::mutation_exact_bracket_endpoint ... ok
+test inverse::tests::mutation_first_secant_and_residual ... ok
+test inverse::tests::mutation_exact_roots_and_work ... ok
+test inverse::tests::mutation_full_width_secant_uses_bisection ... ok
+test inverse::tests::mutation_narrow_bracket_residual_tie ... ok
+test inverse::tests::mutation_repeated_high_side_work ... ok
+test inverse::tests::mutation_rounding_returns_nearest_endpoint ... ok
+test inverse::tests::mutation_zero_secant_uses_bisection ... ok
+test inverse::tests::rising_solver_propagates_errors ... ok
+test inverse::tests::rising_solver_roots_and_zero_boundary ... ok
+test inverse::tests::rising_solver_search_limit ... ok
+test model::tests::bad_inputs_name_the_input ... ok
+test model::tests::flat_and_curved_sums ... ok
+test model::tests::radiation_validation_accepts_large_finite_components ... ok
+test model::tests::radiation_validation_rejects_overflow_of_the_sum ... ok
+test model::tests::scaled_e2_is_one_today_and_the_models_agree ... ok
+test tests::version_is_set ... ok
+test volume::tests::origin_small_curvature_and_antipode ... ok
+test volume::tests::series_matches_closed_forms_at_boundaries ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/batch.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/041fa2222c387c28/out/batch-041fa2222c387c28)
+
+running 8 tests
+test default_kernel_is_scalar ... ok
+test edge_lanes ... ok
+test chunk_edges ... ok
+test fixture_lanes_equal_scalar_f32 ... ok
+test length_mismatch ... ok
+test fixture_lanes_equal_scalar_f64 ... ok
+test tenfold_fixture_lanes_equal_scalar_f64 ... ok
+test tenfold_fixture_lanes_equal_scalar_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.47s
+
+     Running tests/batch_kernels.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/422367404febc88b/out/batch_kernels-422367404febc88b)
+
+running 3 tests
+test odd_lane_counts ... ok
+test special_values ... ok
+test dispatch_matches_scalar_functions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+
+     Running tests/benchmarks_doc.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/5d5f7f92e1eddafa/out/benchmarks_doc-5d5f7f92e1eddafa)
+
+running 1 test
+test benchmark_report_has_all_measurements ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/closed_forms.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/ea56ff6d3b99d133/out/closed_forms-ea56ff6d3b99d133)
+
+running 6 tests
+test de_sitter_f32 ... ok
+test de_sitter_f64 ... ok
+test eds_f32 ... ok
+test eds_f64 ... ok
+test milne_f32 ... ok
+test milne_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.76s
+
+     Running tests/cobol_uncertain.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/a9800e5aedc53298/out/cobol_uncertain-a9800e5aedc53298)
+
+running 3 tests
+test cobol_uncertain_example_reads_the_note ... ok
+test every_fortran_function_has_a_cobol_u_paragraph ... ok
+test cobol_uncertain_program_passes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/constants.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/862f4e6c265c592e/out/constants-862f4e6c265c592e)
+
+running 2 tests
+test derived_constants_agree_with_their_definitions ... ok
+test constants_have_the_bits_of_the_fixture ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/density.rs (target/riscv64gc-unknown-linux-gnu/release/build/ricemath-cosmo/2e0c8f16bafa4363/out/density-2e0c8f16bafa4363)
+
+running 9 tests
+values.tsv critical_density: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 2.371525099246405 }
+values.tsv dark_energy_density_scale: Report { rows: 360, error_rows: 0, x_rows: 360, mono_steps: 84, twin_rows: 105, worst: 12.032419139038605 }
+values_f32.tsv critical_density: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 280, twin_rows: 105, worst: 2.8343938470271266 }
+values_f32.tsv dark_energy_density_scale: Report { rows: 359, error_rows: 0, x_rows: 359, mono_steps: 83, twin_rows: 105, worst: 20.80278248265156 }
+test critical_density_replays_the_fixtures ... ok
+test dark_energy_density_scale_replays_the_fixtures ... ok
+values.tsv dark_energy_w: Report { rows: 360, error_rows: 0, x_rows: 360, mono_steps: 28, twin_rows: 105, worst: 0.8333333332916667 }
+values.tsv omega_curvature: Report { rows: 360, error_rows: 5, x_rows: 355, mono_steps: 28, twin_rows: 105, worst: 15.386927122464366 }
