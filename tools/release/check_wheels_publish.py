@@ -48,7 +48,7 @@ def jobs(text: str) -> dict[str, list[str]]:
 
 
 def _extra_only(body: str) -> bool:
-    """True when every artifact name of the job starts with extra-."""
+    """Return True when every artifact name of the job starts with extra-."""
     names = (
         re.findall(r"^\s+name: (.+?)\s*$", body.split("upload-artifact", 1)[1], re.MULTILINE)
         if "upload-artifact" in body

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write python/pyo3/src/keep.rs from the C headers, or check that it is current (--check).
 
 Standard library only. The file holds one pointer to every exported C function, so that the
@@ -12,7 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ["ricemath_cosmo.h", "ricemath_cosmo_uncertain.h"]
 TARGET = ROOT / "python/pyo3/src/keep.rs"
-DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_cosmo_\w+)\(", re.MULTILINE)
+DECLARATION = re.compile(
+    r"^[A-Za-z_][\w \*]*?\b(rm_cosmo_\w+)\(", re.MULTILINE
+)
 
 
 def names() -> list[str]:

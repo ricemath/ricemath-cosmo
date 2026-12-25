@@ -32,7 +32,7 @@ def test_import_keeps_gil_off() -> None:
         pytest.skip("this Python has no sys._is_gil_enabled")
     if gil_enabled():
         pytest.skip("the GIL is on before the import in this Python")
-    done = subprocess.run(  # noqa: S603
+    done = subprocess.run(
         [sys.executable, "-c", probe], capture_output=True, text=True, check=True, timeout=30
     )
     assert done.stdout.split() == ["0", "0"]
