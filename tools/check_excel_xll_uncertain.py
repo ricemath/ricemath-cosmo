@@ -20,8 +20,7 @@ def header_functions(include_dir: str | Path) -> set[str]:
     """Return the base names with a _u or _propagate form in the C headers."""
     names = set()
     for path in sorted(Path(include_dir).glob("*.h")):
-        for match in HEADER_FORM.finditer(path.read_text(encoding="utf-8")):
-            names.add(match.group(1))
+        names.update(m.group(1) for m in HEADER_FORM.finditer(path.read_text(encoding="utf-8")))
     return names
 
 
