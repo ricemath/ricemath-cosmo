@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no words from the work on the library.
 
 Standard library only. Run: python3 -I tools/check_user_text.py [--self-test]
