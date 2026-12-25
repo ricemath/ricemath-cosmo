@@ -5550,3 +5550,142 @@ perl/t/20-docs.t source OK
 perl/t/21-dist.t source OK
 perl/t/22-page-examples.t source OK
 perl/t/22-pod.t source OK
+perl/t/23-uncertain.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.01s
+perl/t/00-dist.t ........... ok
+perl/t/01-smoke.t .......... ok
+perl/t/02-part2.t .......... ok
+perl/t/03-part3.t .......... ok
+perl/t/10-replay.t ......... ok
+perl/t/20-docs.t ........... ok
+perl/t/21-dist.t ........... ok
+"my" variable $c masks earlier declaration in same scope at /tmp/skybuild-worker-demand-16286b4c574543cd8aafc0968024e256/y9DIYxHHJR/examples.pl line 195.
+"my" variable $c masks earlier declaration in same scope at /tmp/skybuild-worker-demand-16286b4c574543cd8aafc0968024e256/y9DIYxHHJR/examples.pl line 201.
+"my" variable $c masks earlier declaration in same scope at /tmp/skybuild-worker-demand-16286b4c574543cd8aafc0968024e256/y9DIYxHHJR/examples.pl line 207.
+perl/t/22-page-examples.t .. ok
+perl/t/22-pod.t ............ ok
+near_limit:  at /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/perl/lib/Math/RiceMath/Cosmo.pm line 90.
+perl/t/23-uncertain.t ...... ok
+All tests successful.
+Files=10, Tests=1108,  2 wallclock secs ( 0.07 usr  0.01 sys +  1.85 cusr  0.27 csys =  2.20 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and tests outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Cosmo
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Cosmo-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Cosmo-v0.1.2', 'best');"
+mkdir Math-RiceMath-Cosmo-v0.1.2
+mkdir Math-RiceMath-Cosmo-v0.1.2/t
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib/Math
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo
+mkdir Math-RiceMath-Cosmo-v0.1.2/t/lib
+mkdir Math-RiceMath-Cosmo-v0.1.2/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Cosmo-v0.1.2.tar Math-RiceMath-Cosmo-v0.1.2
+Math-RiceMath-Cosmo-v0.1.2/
+Math-RiceMath-Cosmo-v0.1.2/META.json
+Math-RiceMath-Cosmo-v0.1.2/META.yml
+Math-RiceMath-Cosmo-v0.1.2/README.md
+Math-RiceMath-Cosmo-v0.1.2/examples/
+Math-RiceMath-Cosmo-v0.1.2/examples/example.pl
+Math-RiceMath-Cosmo-v0.1.2/Changes
+Math-RiceMath-Cosmo-v0.1.2/.perltidyrc
+Math-RiceMath-Cosmo-v0.1.2/.perlcriticrc
+Math-RiceMath-Cosmo-v0.1.2/Makefile.PL
+Math-RiceMath-Cosmo-v0.1.2/MANIFEST
+Math-RiceMath-Cosmo-v0.1.2/LICENSE
+Math-RiceMath-Cosmo-v0.1.2/lib/
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo.pm
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo/
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo/Error.pm
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo/Measured.pm
+Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo/FFI.pm
+Math-RiceMath-Cosmo-v0.1.2/t/
+Math-RiceMath-Cosmo-v0.1.2/t/00-dist.t
+Math-RiceMath-Cosmo-v0.1.2/t/03-part3.t
+Math-RiceMath-Cosmo-v0.1.2/t/20-docs.t
+Math-RiceMath-Cosmo-v0.1.2/t/23-uncertain.t
+Math-RiceMath-Cosmo-v0.1.2/t/21-dist.t
+Math-RiceMath-Cosmo-v0.1.2/t/22-pod.t
+Math-RiceMath-Cosmo-v0.1.2/t/lib/
+Math-RiceMath-Cosmo-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Cosmo-v0.1.2/t/01-smoke.t
+Math-RiceMath-Cosmo-v0.1.2/t/10-replay.t
+Math-RiceMath-Cosmo-v0.1.2/t/22-page-examples.t
+Math-RiceMath-Cosmo-v0.1.2/t/02-part2.t
+rm -rf Math-RiceMath-Cosmo-v0.1.2
+gzip --best Math-RiceMath-Cosmo-v0.1.2.tar
+Created Math-RiceMath-Cosmo-v0.1.2.tar.gz
+rm -rf Math-RiceMath-Cosmo-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Cosmo-v0.1.2', 'best');"
+mkdir Math-RiceMath-Cosmo-v0.1.2
+mkdir Math-RiceMath-Cosmo-v0.1.2/t
+mkdir Math-RiceMath-Cosmo-v0.1.2/examples
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib/Math
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Cosmo-v0.1.2/lib/Math/RiceMath/Cosmo
+mkdir Math-RiceMath-Cosmo-v0.1.2/t/lib
+Generating META.yml
+Generating META.json
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Cosmo
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Cosmo/Measured.pm blib/lib/Math/RiceMath/Cosmo/Measured.pm
+cp lib/Math/RiceMath/Cosmo/FFI.pm blib/lib/Math/RiceMath/Cosmo/FFI.pm
+cp lib/Math/RiceMath/Cosmo.pm blib/lib/Math/RiceMath/Cosmo.pm
+cp lib/Math/RiceMath/Cosmo/Error.pm blib/lib/Math/RiceMath/Cosmo/Error.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ........... ok
+t/01-smoke.t .......... ok
+t/02-part2.t .......... ok
+t/03-part3.t .......... ok
+t/10-replay.t ......... skipped: RICEMATH_COSMO_RESULTS is unset outside a repository checkout
+t/20-docs.t ........... skipped: repository checkout required
+t/21-dist.t ........... skipped: repository checkout required
+t/22-page-examples.t .. skipped: repository checkout required
+t/22-pod.t ............ ok
+t/23-uncertain.t ...... skipped: repository checkout required
+All tests successful.
+Files=10, Tests=615,  2 wallclock secs ( 0.06 usr  0.02 sys +  1.25 cusr  0.21 csys =  1.54 CPU)
+Result: PASS
+
+== Python: pyo3 package (python/pyo3): fmt, clippy, build, wheel, tests
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-cosmo v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work)
+   Compiling pyo3-macros v0.30.1
+    Checking ricemath-cosmo-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.15s
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
