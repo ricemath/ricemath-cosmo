@@ -1,8 +1,10 @@
 //! Helper for tests that run an external program.
 
+use std::io::Write;
+
 /// True when `program` starts. In the gate a missing program is an error, not a skip.
 #[must_use]
-pub fn tool_present(program: &str, version_argument: &str) -> bool {
+pub(crate) fn tool_present(program: &str, version_argument: &str) -> bool {
     let starts = std::process::Command::new(program)
         .arg(version_argument)
         .output()
@@ -12,7 +14,7 @@ pub fn tool_present(program: &str, version_argument: &str) -> bool {
         "the gate needs {program}"
     );
     if !starts {
-        eprintln!("SKIP: {program} is not installed");
+        let _ = writeln!(std::io::stderr(), "SKIP: {program} is not installed");
     }
     starts
 }
