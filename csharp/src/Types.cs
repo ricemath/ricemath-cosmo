@@ -47,6 +47,15 @@ public enum CosmoErrorKind
 
     /// <summary>An error that this version does not know.</summary>
     Unknown = 6,
+
+    /// <summary>A std_dev is negative, infinite or NaN, or the std_dev array has the wrong size.</summary>
+    BadStdDev = 7,
+
+    /// <summary>The correlation matrix is not valid.</summary>
+    BadCorrelation = 8,
+
+    /// <summary>An output is unavailable, for example at a jump of the formula.</summary>
+    Unavailable = 9,
 }
 
 /// <summary>The inputs of a universe model, in double precision. The Hubble constant is in km/s/Mpc, the temperature in K.</summary>
@@ -215,10 +224,13 @@ public sealed class CosmoException : Exception
         FoundValue = (d.Set & 16) != 0 ? d.FoundValue : null;
     }
 
+    internal static CosmoException Local(CosmoErrorKind kind, string field, string reason) =>
+        new($"{kind} (field {field}): {reason}", kind, null, field, reason, default);
+
     internal static CosmoException From(int code, in NativeDetail detail)
     {
         int raw = code & 255;
-        CosmoErrorKind kind = raw is >= 1 and <= 5 ? (CosmoErrorKind)raw : CosmoErrorKind.Unknown;
+        CosmoErrorKind kind = raw is (>= 1 and <= 5) or (>= 7 and <= 9) ? (CosmoErrorKind)raw : CosmoErrorKind.Unknown;
         int? position = (code >> 8) > 0 ? (code >> 8) - 1 : null;
         string field = Text(detail.Field);
         string reason = Text(detail.Reason);
