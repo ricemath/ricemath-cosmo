@@ -92,7 +92,7 @@ def lookup(funcs: dict, name: str) -> dict | None:
     """The entry of a name; `Type::*` covers the plain accessors of a type."""
     if name in funcs:
         return funcs[name]
-    return funcs.get(name.split("::")[0] + "::*") if "::" in name else None
+    return funcs.get(name.split("::", maxsplit=1)[0] + "::*") if "::" in name else None
 
 
 def complete(funcs: dict, name: str, root: Path, seen: tuple = ()) -> bool:
