@@ -38,6 +38,7 @@
 //!         (n(PHOTON_DENSITY_H2_PER_K4) * n(16.0) / (n(70.0) * n(70.0)), "photon density fraction at 2 K"),
 //!         (n(NEUTRINO_DENSITY_PER_PHOTON_DENSITY) * n(3.0), "neutrino-to-photon ratio"),
 //!         (n(ARCMINUTE_RAD) * n(2.0), "two arcminutes, rad"),
+//!         (n(SOLAR_MASS_PARAMETER_M3_S2) * n(1.0e-20), "solar mass parameter scaled, m^3/s^2"),
 //!     ] { assert!(value > T::ZERO && value.is_finite()); }
 //! }
 //! check::<f32>();
