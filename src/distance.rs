@@ -123,6 +123,11 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// [`crate::transverse_comoving_distance`] includes curvature;
 /// [`luminosity_distance`] relates luminosity to flux;
 /// [`crate::redshift_at_comoving_distance`] solves for redshift.
+///
+/// # References
+///
+/// - Method: docs/methods/distance.md#comoving_distance
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * chi(c, z)?)
@@ -183,6 +188,11 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// [`angular_diameter_distance`] relates size to angle;
 /// [`crate::distance_modulus`] gives the magnitude form;
 /// [`crate::redshift_at_luminosity_distance`] solves for redshift.
+///
+/// # References
+///
+/// - Method: docs/methods/distance.md#luminosity_distance
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? * (T::ONE + z))
@@ -241,6 +251,11 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// [`luminosity_distance`] relates luminosity to flux;
 /// [`crate::transverse_comoving_distance`] gives comoving size;
 /// [`crate::angular_diameter_distance_between`] uses two redshifts.
+///
+/// # References
+///
+/// - Method: docs/methods/distance.md#angular_diameter_distance
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? / (T::ONE + z))
@@ -264,6 +279,10 @@ pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, 
 /// ```
 /// # See also
 /// [`comoving_distance_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `comoving_distance`.
 pub fn comoving_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -296,6 +315,10 @@ pub fn comoving_distance_u<T: Float>(
 /// ```
 /// # See also
 /// [`comoving_distance_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `comoving_distance`.
 pub fn comoving_distance_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -331,6 +354,10 @@ pub fn comoving_distance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`luminosity_distance_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `luminosity_distance`.
 pub fn luminosity_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -363,6 +390,10 @@ pub fn luminosity_distance_u<T: Float>(
 /// ```
 /// # See also
 /// [`luminosity_distance_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `luminosity_distance`.
 pub fn luminosity_distance_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -398,6 +429,10 @@ pub fn luminosity_distance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`angular_diameter_distance_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `angular_diameter_distance`.
 pub fn angular_diameter_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -430,6 +465,10 @@ pub fn angular_diameter_distance_u<T: Float>(
 /// ```
 /// # See also
 /// [`angular_diameter_distance_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `angular_diameter_distance`.
 pub fn angular_diameter_distance_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -479,6 +518,10 @@ fn luminosity_distance_cm(c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// - [`flux_erg_s_cm2`]: the inverse.
+///
+/// # References
+///
+/// - Method: docs/methods/distance.md#luminosity_erg_s
 pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Result<f64, Error> {
     crate::error::check_non_negative("flux_erg_s_cm2", flux_erg_s_cm2)?;
     let d = luminosity_distance_cm(c, z)?;
@@ -511,6 +554,10 @@ pub fn luminosity_erg_s(c: &Cosmology<f64>, z: f64, flux_erg_s_cm2: f64) -> Resu
 /// # See also
 ///
 /// - [`luminosity_erg_s`]: the inverse.
+///
+/// # References
+///
+/// - Method: docs/methods/distance.md#flux_erg_s_cm2
 pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Result<f64, Error> {
     crate::error::check_non_negative("luminosity_erg_s", luminosity_erg_s)?;
     let d = luminosity_distance_cm(c, z)?;
@@ -544,6 +591,10 @@ pub fn flux_erg_s_cm2(c: &Cosmology<f64>, z: f64, luminosity_erg_s: f64) -> Resu
 /// # See also
 ///
 /// - [`luminosity_erg_s`]: the bolometric case.
+///
+/// # References
+///
+/// - Method: docs/methods/distance.md#band_luminosity_erg_s
 pub fn band_luminosity_erg_s(
     c: &Cosmology<f64>,
     z: f64,

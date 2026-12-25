@@ -58,6 +58,10 @@ impl ConfigErrorKind {
     /// # See also
     ///
     /// - Display of [`ConfigError`].
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/config.md#configerrorkindtext
     #[must_use]
     pub const fn text(self) -> &'static str {
         match self {

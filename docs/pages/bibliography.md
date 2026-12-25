@@ -1,0 +1,125 @@
+# Bibliography
+
+Each work, the functions that use it and its read state.
+
+## heath1977
+
+Heath, D. J. (1977), The growth of density perturbations in zero pressure Friedmann-Lemaitre universes.
+Publication data checked: Crossref register, 2026-12-25.
+
+- `growth_factor`: formula; not read; locator: missing
+- `growth_rate`: formula; not read; locator: missing
+
+## chevallier2001
+
+Chevallier, M., Polarski, D. (2001), Accelerating universes with scaling dark matter.
+Publication data checked: Crossref register, 2026-12-25.
+
+- `dark_energy_density_scale`: see-also; not read; locator: missing
+- `dark_energy_w`: see-also; not read; locator: missing
+
+## linder2003
+
+Linder, E. V. (2003), Exploring the Expansion History of the Universe.
+Publication data checked: Crossref register, 2026-12-25.
+
+- `dark_energy_density_scale`: see-also; not read; locator: missing
+- `dark_energy_w`: see-also; not read; locator: missing
+
+## hogg1999
+
+Hogg, D. W. (1999), Distance measures in cosmology.
+Publication data checked: no.
+
+- `e_function`: see-also; not read; locator: missing
+- `inv_e_function`: see-also; not read; locator: missing
+- `omega_matter`: see-also; not read; locator: missing
+- `omega_dark_energy`: see-also; not read; locator: missing
+- `omega_photon`: see-also; not read; locator: missing
+- `omega_neutrino`: see-also; not read; locator: missing
+- `omega_curvature`: see-also; not read; locator: missing
+- `critical_density`: see-also; not read; locator: missing
+- `comoving_distance`: see-also; not read; locator: missing
+- `luminosity_distance`: see-also; not read; locator: missing
+- `angular_diameter_distance`: see-also; not read; locator: missing
+- `redshift_at_comoving_distance`: see-also; not read; locator: missing
+- `redshift_at_luminosity_distance`: see-also; not read; locator: missing
+- `redshift_at_distance_modulus`: see-also; not read; locator: missing
+
+## bryan1998
+
+Bryan, G. L., Norman, M. L. (1998), Statistical Properties of X-Ray Clusters: Analytic and Numerical Comparisons.
+Publication data checked: no.
+
+- `virial_overdensity_bn98`: formula; read directly; locator: Eq. 6
+
+## navarro1997
+
+Navarro, J. F., Frenk, C. S., White, S. D. M. (1997), A Universal Density Profile from Hierarchical Clustering.
+Publication data checked: no.
+
+- `nfw_density_msun_kpc3`: formula; read directly; locator: Eqs. 1 and 2
+- `nfw_enclosed_mass_msun`: see-also; read directly; locator: Eqs. 1 and 2
+- `nfw_convert_concentration`: see-also; read directly; locator: Eqs. 1 and 2
+
+## duffy2008
+
+Duffy, A. R., Schaye, J., Kay, S. T., Dalla Vecchia, C. (2008), Dark matter halo concentrations in the Wilkinson Microwave Anisotropy Probe year 5 cosmology.
+Publication data checked: no.
+
+- `halo_concentration`: constants; read directly; locator: Table 1
+
+## dutton2014
+
+Dutton, A. A., Maccio, A. V. (2014), Cold dark matter haloes in the Planck era: evolution of structural parameters for Einasto and NFW profiles.
+Publication data checked: no.
+
+- `halo_concentration`: formula; read directly; locator: Eqs. 8-13
+
+## tinker2008
+
+Tinker, J. L., others (2008), Toward a halo mass function for precision cosmology: the limits of universality.
+Publication data checked: no.
+
+- `halo_multiplicity`: formula; read directly; locator: Table 2 and Eqs. 2, 3, 5-8
+
+## planck2018vi
+
+Planck Collaboration (2020), Planck 2018 results. VI. Cosmological parameters.
+Publication data checked: no.
+
+- No function uses it yet.
+
+## planck2015xiii
+
+Planck Collaboration (2016), Planck 2015 results. XIII. Cosmological parameters.
+Publication data checked: no.
+
+- No function uses it yet.
+
+## hinshaw2013
+
+Hinshaw, G., others (2013), Nine-year WMAP observations: cosmological parameter results.
+Publication data checked: no.
+
+- No function uses it yet.
+
+## codata2018
+
+CODATA (2018), CODATA 2018 recommended values of the fundamental physical constants.
+Publication data checked: no.
+
+- `Cosmology::flat`: constants; not read; locator: missing
+- `Cosmology::new`: constants; not read; locator: missing
+- `critical_density`: constants; not read; locator: missing
+
+## iau2015b3
+
+IAU (2015), IAU 2015 Resolution B3, nominal conversion constants (GM of the Sun).
+Publication data checked: no.
+
+- `halo_radius_kpc`: constants; not read; locator: missing
+- `halo_mass_msun`: constants; not read; locator: missing
+- `nfw_circular_velocity_km_s`: constants; not read; locator: missing
+- `nfw_potential_km2_s2`: constants; not read; locator: missing
+

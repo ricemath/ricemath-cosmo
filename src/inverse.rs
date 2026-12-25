@@ -175,6 +175,11 @@ pub(crate) fn solve_rising<T: Float, F: Fn(T) -> Result<T, Error>>(
 /// - [`redshift_at_luminosity_distance`]: the input is a luminosity distance.
 /// - [`redshift_at_distance_modulus`]: the input is a modulus in magnitudes.
 /// - [`redshift_at_lookback_time`](crate::redshift_at_lookback_time): the input is a time.
+///
+/// # References
+///
+/// - Method: docs/methods/inverse.md#redshift_at_comoving_distance
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     solve_rising(|z| crate::distance::comoving_distance(c, z), value)
@@ -228,6 +233,11 @@ pub fn redshift_at_comoving_distance<T: Float>(c: &Cosmology<T>, value: T) -> Re
 /// - [`luminosity_distance`](crate::luminosity_distance): the forward function.
 /// - [`redshift_at_distance_modulus`]: the same inversion from magnitudes.
 /// - [`redshift_at_comoving_distance`]: the input is a comoving distance.
+///
+/// # References
+///
+/// - Method: docs/methods/inverse.md#redshift_at_luminosity_distance
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     solve_rising(|z| crate::distance::luminosity_distance(c, z), value)
@@ -281,6 +291,11 @@ pub fn redshift_at_luminosity_distance<T: Float>(c: &Cosmology<T>, value: T) -> 
 /// - [`distance_modulus`](crate::distance_modulus): the forward function.
 /// - [`redshift_at_luminosity_distance`]: the same inversion from Mpc.
 /// - [`redshift_at_comoving_distance`]: the input is a comoving distance.
+///
+/// # References
+///
+/// - Method: docs/methods/inverse.md#redshift_at_distance_modulus
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_finite("value", value)?;
     let d = T::from_f64(10.0).powf((value - T::from_f64(25.0)) / T::from_f64(5.0));
@@ -311,6 +326,10 @@ pub fn redshift_at_distance_modulus<T: Float>(c: &Cosmology<T>, value: T) -> Res
 /// ```
 /// # See also
 /// [`redshift_at_comoving_distance_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `redshift_at_comoving_distance`.
 pub fn redshift_at_comoving_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     value: crate::uncertain::Measured<T>,
@@ -343,6 +362,10 @@ pub fn redshift_at_comoving_distance_u<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_comoving_distance_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `redshift_at_comoving_distance`.
 pub fn redshift_at_comoving_distance_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -379,6 +402,10 @@ pub fn redshift_at_comoving_distance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_luminosity_distance_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `redshift_at_luminosity_distance`.
 pub fn redshift_at_luminosity_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     value: crate::uncertain::Measured<T>,
@@ -411,6 +438,10 @@ pub fn redshift_at_luminosity_distance_u<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_luminosity_distance_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `redshift_at_luminosity_distance`.
 pub fn redshift_at_luminosity_distance_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -447,6 +478,10 @@ pub fn redshift_at_luminosity_distance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_distance_modulus_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `redshift_at_distance_modulus`.
 pub fn redshift_at_distance_modulus_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     value: crate::uncertain::Measured<T>,
@@ -479,6 +514,10 @@ pub fn redshift_at_distance_modulus_u<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_distance_modulus_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `redshift_at_distance_modulus`.
 pub fn redshift_at_distance_modulus_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],

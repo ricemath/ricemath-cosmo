@@ -18,4 +18,4 @@ Finds the set with the key; the error `InvalidInput` (name `key`) when there is 
 Calculates: `Cosmology::flat(h0, om0, Lambda, radiation)` with the values of the set and the given radiation (none when the caller gives none).
 
 ## measured_cosmology_from_set
-Calculates: the same model with the standard deviations of the set kept for the uncertain functions (the measured form of `cosmology_from_set`). See `src/parameter_sets.rs`.
+Calculates: the flat Lambda model of the set as a measured model. The standard deviation of `h0` and of `om0` is the larger of the two errors of the number; the radiation values are exact (no error). Steps: `Measured::new` for `h0` and `om0` (an error of it passes through), then `MeasuredCosmology::flat_u` with Lambda. A radiation of `None` is `Radiation::NONE`.

@@ -7,7 +7,7 @@
 1. Read only the sources in `PROVENANCE.md` (today: mpmath, scipy and numpy for the oracle; no text source
    was read for the formulas). To add a source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
 3. No upstream code is ported. Write the Rust code new from the mathematical definition in the spec. The
    plan names `astropy.cosmology` as a source: no astropy code was read or copied for the seed, and a row
    does not write astropy code from memory. mpmath and scipy are reference value sources only.
@@ -84,6 +84,10 @@
 14. The Fortran package `fortran/` (module `ricemath_cosmo`, `iso_c_binding` over the C library, built with fpm) has no other dependency; Fortran rows edit only `fortran/` (the document row also `README.md`), add at most 6 new files and keep the Fortran step of `tools/gate.sh` green.
 
 15. Java rows edit `java/` and their steps in `tools/gate.sh`; the user-page row also updates the shared Languages links, `tools/check_pages.py` and `docs/pages/under-construction.md`. A Java row adds at most 30 new files.
+
+## 5a. Register of sources and methods
+
+A new public function comes with its entry in `docs/bibliography/functions.toml` and its section in `docs/methods/<module>.md` (a bulk, `_u`, `_into` or typed form is `same-as`). A function that is not complete goes in `docs/missing-citations.txt` with a reason; `docs/bibliography/first-gaps.txt` only gets shorter. Write "the formula is published in ...", never that a paper makes a work public domain. Run `python3 -I tools/bibliography.py --write`, then `--check` (the gate runs it). The form is in `docs/bibliography/README.md`.
 
 ## 6. Where things are
 

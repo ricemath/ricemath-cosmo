@@ -275,7 +275,7 @@ def outputs(root: Path, works: dict, funcs: dict, gaps: dict, names: dict) -> di
                 line = "**Sources:** " + "; ".join(ref_text(works, r) for r in e.get("refs", [])) + f" Method: {e['method']}."
                 if name in gaps:
                     line += f" Not complete: {gaps[name]}."
-            body2 = re.sub(r"^\*\*Sources:\*\*.*\n\n?", "", body, flags=re.M)
+            body2 = re.sub(r"\n\*\*Sources:\*\*.*\n", "", body)
             body2 = re.sub(r"(^\*\*Method:\*\*.*\n)", lambda x: x.group(1) + "\n" + line + "\n", body2, count=1, flags=re.M)
             ptext = ptext.replace(body, body2, 1)
         out[page] = ptext
@@ -283,8 +283,10 @@ def outputs(root: Path, works: dict, funcs: dict, gaps: dict, names: dict) -> di
     if readme.exists():
         rt = readme.read_text(encoding="utf-8")
         line = counts(names, funcs, gaps, root)
-        rt = re.sub(r"^Sources and methods:.*\n", "", rt, flags=re.M)
-        rt = re.sub(r"\n\n", "\n\n" + line + "\n\n", rt, count=1) if "\n\n" in rt else rt + "\n" + line + "\n"
+        if re.search(r"^Sources and methods:.*$", rt, re.M):
+            rt = re.sub(r"^Sources and methods:.*$", lambda _: line, rt, count=1, flags=re.M)
+        else:
+            rt = rt.replace("\n\n", "\n\n" + line + "\n\n", 1)
         out[readme] = rt
     return out
 

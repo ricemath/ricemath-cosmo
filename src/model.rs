@@ -111,6 +111,10 @@ impl<T: Float> Radiation<T> {
     /// - [`Cosmology::flat`]: takes this value and checks it.
     /// - [`Cosmology::radiation`]: reads it back from a model.
     /// - [`Cosmology::or0`]: the radiation density parameter that results.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#radiationnew
     pub fn new(t_cmb0: T, n_eff: T) -> Self {
         Self { t_cmb0, n_eff }
     }
@@ -229,6 +233,12 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::new`]: `ode0` is given and the curvature is derived.
     /// - [`Radiation::new`]: the radiation argument.
     /// - [`Cosmology::is_flat`]: true for a model from this function.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmologyflat
+    /// - Codata (2018), constants, locator: missing; not read.
+    /// - Not complete: The photon density uses G; the neutrino ratio is a textbook value. Neither was read..
     pub fn flat(
         h0: T,
         om0: T,
@@ -299,6 +309,12 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::flat`]: `ode0` is derived and the curvature is 0.
     /// - [`Cosmology::ok0`]: the derived curvature.
     /// - [`Radiation::new`]: the radiation argument.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmologynew
+    /// - Codata (2018), constants, locator: missing; not read.
+    /// - Not complete: The photon density uses G; the neutrino ratio is a textbook value. Neither was read..
     pub fn new(
         h0: T,
         om0: T,
@@ -343,6 +359,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`hubble_parameter`](crate::hubble_parameter): `H(z)` at any redshift.
     /// - [`hubble_time`](crate::hubble_time): `1 / H0` in Gyr.
     /// - [`hubble_distance`](crate::hubble_distance): `c / H0` in Mpc.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn h0(&self) -> T {
         self.h0
     }
@@ -367,6 +387,10 @@ impl<T: Float> Cosmology<T> {
     /// # See also
     /// - [`omega_matter`](crate::omega_matter): the matter parameter at redshift `z`.
     /// - [`Cosmology::ode0`]: the dark energy parameter today.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn om0(&self) -> T {
         self.om0
     }
@@ -393,6 +417,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`omega_dark_energy`](crate::omega_dark_energy): the parameter at redshift `z`.
     /// - [`dark_energy_density_scale`](crate::dark_energy_density_scale): density over today's.
     /// - [`Cosmology::dark_energy`]: the equation of state model.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn ode0(&self) -> T {
         self.ode0
     }
@@ -421,6 +449,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::onu0`]: the neutrino part.
     /// - [`Cosmology::or0`]: the sum of both.
     /// - [`omega_photon`](crate::omega_photon): the parameter at redshift `z`.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn ogamma0(&self) -> T {
         self.ogamma0
     }
@@ -451,6 +483,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::ogamma0`]: the photon part.
     /// - [`Cosmology::or0`]: the sum of both.
     /// - [`omega_neutrino`](crate::omega_neutrino): the parameter at redshift `z`.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn onu0(&self) -> T {
         self.onu0
     }
@@ -477,6 +513,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::ogamma0`]: photons only.
     /// - [`Cosmology::onu0`]: neutrinos only.
     /// - [`omega_photon`](crate::omega_photon): the photon parameter at redshift `z`.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn or0(&self) -> T {
         self.ogamma0 + self.onu0
     }
@@ -504,6 +544,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::is_flat`]: how the model was constructed.
     /// - [`omega_curvature`](crate::omega_curvature): the parameter at redshift `z`.
     /// - [`transverse_comoving_distance`](crate::transverse_comoving_distance): uses it.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn ok0(&self) -> T {
         self.ok0
     }
@@ -531,6 +575,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`dark_energy_w`](crate::dark_energy_w): `w` at redshift `z`.
     /// - [`dark_energy_density_scale`](crate::dark_energy_density_scale): density over today's.
     /// - [`Cosmology::ode0`]: the density parameter today.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn dark_energy(&self) -> DarkEnergy<T> {
         self.dark_energy
     }
@@ -557,6 +605,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`Radiation::new`]: makes the value.
     /// - [`Cosmology::ogamma0`]: the photon density that follows from it.
     /// - [`Cosmology::onu0`]: the neutrino density that follows from it.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn radiation(&self) -> Radiation<T> {
         self.radiation
     }
@@ -588,6 +640,10 @@ impl<T: Float> Cosmology<T> {
     /// - [`Cosmology::ok0`]: the curvature density parameter.
     /// - [`Cosmology::flat`]: the constructor that gives `true`.
     /// - [`Cosmology::new`]: the constructor that gives `false`.
+    ///
+    /// # References
+    ///
+    /// - Method: docs/methods/model.md#cosmology-accessors
     pub fn is_flat(&self) -> bool {
         self.flat
     }

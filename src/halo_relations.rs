@@ -179,6 +179,10 @@ static CONCENTRATION_KEYS: [&str; 3] = [
 /// # See also
 ///
 /// - [`concentration_relation`]: the paired lookup.
+///
+/// # References
+///
+/// - Method: docs/methods/halo_relations.md#concentration_relation_keys
 #[must_use]
 pub fn concentration_relation_keys() -> &'static [&'static str] {
     &CONCENTRATION_KEYS
@@ -201,6 +205,10 @@ pub fn concentration_relation_keys() -> &'static [&'static str] {
 /// # See also
 ///
 /// - [`concentration_relation_keys`]: the paired lookup.
+///
+/// # References
+///
+/// - Method: docs/methods/halo_relations.md#concentration_relation
 #[must_use]
 pub fn concentration_relation(key: &str) -> Option<&'static ConcentrationRelation> {
     CONCENTRATION_RELATIONS
@@ -269,6 +277,10 @@ static MULTIPLICITY_KEYS: [&str; 1] = [TINKER2008_TABLE2_DELTA200.key];
 /// # See also
 ///
 /// - [`multiplicity_set`]: the paired lookup.
+///
+/// # References
+///
+/// - Method: docs/methods/halo_relations.md#multiplicity_set_keys
 #[must_use]
 pub fn multiplicity_set_keys() -> &'static [&'static str] {
     &MULTIPLICITY_KEYS
@@ -290,6 +302,10 @@ pub fn multiplicity_set_keys() -> &'static [&'static str] {
 /// # See also
 ///
 /// - [`multiplicity_set_keys`]: the paired lookup.
+///
+/// # References
+///
+/// - Method: docs/methods/halo_relations.md#multiplicity_set
 #[must_use]
 pub fn multiplicity_set(key: &str) -> Option<&'static MultiplicitySet> {
     MULTIPLICITY_SETS.iter().copied().find(|s| s.key == key)
@@ -326,6 +342,12 @@ pub fn multiplicity_set(key: &str) -> Option<&'static MultiplicitySet> {
 /// # See also
 ///
 /// - [`halo_multiplicity`]: the other relation kind.
+///
+/// # References
+///
+/// - Method: docs/methods/halo_relations.md#halo_concentration
+/// - Duffy (2008), constants, locator: Table 1; read directly.
+/// - Dutton (2014), formula, locator: Eqs. 8-13; read directly.
 pub fn halo_concentration<T: Float>(
     relation: &ConcentrationRelation,
     mass_msun_per_h: T,
@@ -403,6 +425,11 @@ pub fn halo_concentration<T: Float>(
 /// # See also
 ///
 /// - [`halo_concentration`]: the other relation kind.
+///
+/// # References
+///
+/// - Method: docs/methods/halo_relations.md#halo_multiplicity
+/// - Tinker (2008), formula, locator: Table 2 and Eqs. 2, 3, 5-8; read directly.
 pub fn halo_multiplicity<T: Float>(set: &MultiplicitySet, sigma: T, z: T) -> Result<T, Error> {
     if !(sigma.is_finite() && sigma > T::ZERO) {
         return Err(Error::InvalidInput {
