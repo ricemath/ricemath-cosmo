@@ -5,7 +5,6 @@ with Ricemath_Cosmo.Uncertain;
 with Ricemath_Cosmo.Uncertain_Density;
 with Ricemath_Cosmo.Uncertain_Spectrum;
 with Ricemath_Cosmo.Density;
-with Ricemath_Cosmo.Transfer;
 
 procedure Measured_Tests is
    use AUnit.Assertions;
@@ -15,7 +14,6 @@ procedure Measured_Tests is
    package UD is new Ricemath_Cosmo.Uncertain_Density (M, U);
    package US is new Ricemath_Cosmo.Uncertain_Spectrum (M, U);
    package Dn is new Ricemath_Cosmo.Density (M);
-   package Tf is new Ricemath_Cosmo.Transfer (M);
    use M;
    use U;
    use UD;
@@ -90,8 +88,8 @@ begin
         Create (70.0, 0.3, 0.7, (Kind => Lambda), M.Types.Radiation_None, True);
       L  : constant Cosmology := Lm.Value;
       H  : constant Long_Float := 1.0e-3;
-      A  : constant Result := Dn.Growth_Factor (L, 0.5 + H);
-      B  : constant Result := Dn.Growth_Factor (L, 0.5 - H);
+      A  : constant M.Types.Result := Dn.Growth_Factor (L, 0.5 + H);
+      B  : constant M.Types.Result := Dn.Growth_Factor (L, 0.5 - H);
       Q  : constant Measured_Result := US.Growth_Factor (L, Zl);
       T  : Measured_Result;
       Km : constant Measured := (Value => 0.1, Std_Dev => 0.01);
@@ -125,7 +123,7 @@ begin
       end;
       --  Near limit: the interval of omega_b reaches omega_m.
       T := US.Transfer_Eh98 (Km, Mm, (Value => 0.29, Std_Dev => 0.01), Hm, Tc);
-      Assert (T.Ok and then T.Out_Put.Note = Near_Limit or else not T.Ok, "near limit or error");
+      Assert ((not T.Ok) or else T.Out_Put.Note = Near_Limit, "near limit or error");
       T := US.Power_Spectrum_Eh98 (L, Km, Zl, (0.96, 0.01), (1.0, 0.1), Bm, Tc);
       Assert (T.Ok and then T.Out_Put.Std_Dev > 0.0, "power spectrum");
       T := US.Sigma8_From_Amplitude (L, (0.96, 0.01), (1.0, 0.1), Bm, Tc);
