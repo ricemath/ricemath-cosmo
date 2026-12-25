@@ -28,7 +28,7 @@ def render(functions: list[str]) -> str:
     """Return the text of keep.rs."""
     lines = [
         "//! Pointers to every exported C function, so the linker keeps them in the module file.",
-        "//! Made by tools/gen_keep.py from the C headers. Do not edit by hand.",
+        "//! Made by `tools/gen_keep.py` from the C headers. Do not edit by hand.",
         "",
         "use core::sync::atomic::AtomicPtr;",
         "",
