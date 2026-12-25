@@ -653,7 +653,11 @@ fn fraction_text(v: f64) -> Option<(i64, i64)> {
             break;
         }
         // Round half away from zero without `f64::round` (not in no_std core).
-        let p = if x < 0.0 { (x - 0.5) as i64 } else { (x + 0.5) as i64 };
+        let p = if x < 0.0 {
+            (x - 0.5) as i64
+        } else {
+            (x + 0.5) as i64
+        };
         if fraction(p, q).is_some_and(|x| x.to_bits() == v.to_bits()) {
             return Some((p, q));
         }
