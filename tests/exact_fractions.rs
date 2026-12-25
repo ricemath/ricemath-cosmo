@@ -22,13 +22,28 @@ fn third() -> f64 {
 #[test]
 fn good_fractions_both_forms() {
     for f in [yml, env] {
-        assert_eq!(f("1/3").unwrap().parameters.h0.value.to_bits(), third().to_bits());
+        assert_eq!(
+            f("1/3").unwrap().parameters.h0.value.to_bits(),
+            third().to_bits()
+        );
         assert_eq!(f("6/2").unwrap().parameters.h0.value, 3.0);
-        assert_eq!(f("+1/3").unwrap().parameters.h0.value.to_bits(), third().to_bits());
+        assert_eq!(
+            f("+1/3").unwrap().parameters.h0.value.to_bits(),
+            third().to_bits()
+        );
     }
-    assert_eq!(yml("'1/3'").unwrap().parameters.h0.value.to_bits(), third().to_bits());
-    assert_eq!(yml("\"1/3\"").unwrap().parameters.h0.value.to_bits(), third().to_bits());
-    assert_eq!(env("\"1/3\"").unwrap().parameters.h0.value.to_bits(), third().to_bits());
+    assert_eq!(
+        yml("'1/3'").unwrap().parameters.h0.value.to_bits(),
+        third().to_bits()
+    );
+    assert_eq!(
+        yml("\"1/3\"").unwrap().parameters.h0.value.to_bits(),
+        third().to_bits()
+    );
+    assert_eq!(
+        env("\"1/3\"").unwrap().parameters.h0.value.to_bits(),
+        third().to_bits()
+    );
 }
 
 #[test]
@@ -37,13 +52,26 @@ fn sd_fraction_both_forms() {
     s.apply_yaml("cosmo:\n  parameters.h0_sd: 1/8\n").unwrap();
     assert_eq!(s.get("parameters.h0_sd").unwrap(), 1.0 / 8.0);
     let mut s = Settings::DEFAULT;
-    s.apply_env_text("RICEMATH_COSMO_PARAMETERS__H0_SD=1/8\n").unwrap();
+    s.apply_env_text("RICEMATH_COSMO_PARAMETERS__H0_SD=1/8\n")
+        .unwrap();
     assert_eq!(s.get("parameters.h0_sd").unwrap(), 1.0 / 8.0);
 }
 
 #[test]
 fn bad_fractions_change_nothing() {
-    for v in ["1/0", "1/-3", "1.5/2", "1/2/3", "1 / 3", "9007199254740993/1", "1/9007199254740993", "/3", "1/", "1e2/3", "-/3"] {
+    for v in [
+        "1/0",
+        "1/-3",
+        "1.5/2",
+        "1/2/3",
+        "1 / 3",
+        "9007199254740993/1",
+        "1/9007199254740993",
+        "/3",
+        "1/",
+        "1e2/3",
+        "-/3",
+    ] {
         let t = format!("cosmo:\n  parameters.h0: {v}\n");
         let mut s = Settings::DEFAULT;
         let e = s.apply_yaml(&t).unwrap_err();
@@ -65,7 +93,12 @@ fn out_of_range_fraction() {
     assert_eq!(yml("-1/3").unwrap_err().kind, K::OutOfRange);
     assert_eq!(env("-1/3").unwrap_err().kind, K::OutOfRange);
     let mut s = Settings::DEFAULT;
-    assert_eq!(s.apply_yaml("cosmo:\n  parameters.h0_sd: -1/8\n").unwrap_err().kind, K::NegativeStdDev);
+    assert_eq!(
+        s.apply_yaml("cosmo:\n  parameters.h0_sd: -1/8\n")
+            .unwrap_err()
+            .kind,
+        K::NegativeStdDev
+    );
 }
 
 #[test]
@@ -89,9 +122,18 @@ fn set_fraction_cases() {
     assert_eq!(s.parameters.h0.value.to_bits(), (200.0_f64 / 3.0).to_bits());
     assert_eq!(s.parameters.h0.err_plus, 0.0);
     let before = s;
-    assert_eq!(s.set_fraction("parameters.h0", 1, 0).unwrap_err().kind, K::BadNumber);
-    assert_eq!(s.set_fraction("parameters.h0", -1, 3).unwrap_err().kind, K::OutOfRange);
-    assert_eq!(s.set_fraction("nope", 1, 3).unwrap_err().kind, K::UnknownKey);
+    assert_eq!(
+        s.set_fraction("parameters.h0", 1, 0).unwrap_err().kind,
+        K::BadNumber
+    );
+    assert_eq!(
+        s.set_fraction("parameters.h0", -1, 3).unwrap_err().kind,
+        K::OutOfRange
+    );
+    assert_eq!(
+        s.set_fraction("nope", 1, 3).unwrap_err().kind,
+        K::UnknownKey
+    );
     assert_eq!(s, before);
 }
 
@@ -103,7 +145,10 @@ fn written_text_keeps_fractions() {
         let text = s.yaml().to_string();
         assert!(text.contains(&format!("h0: {p}/{q}   #")), "{text}");
         let back = Settings::from_yaml(&text).unwrap();
-        assert_eq!(back.parameters.h0.value.to_bits(), s.parameters.h0.value.to_bits());
+        assert_eq!(
+            back.parameters.h0.value.to_bits(),
+            s.parameters.h0.value.to_bits()
+        );
         assert_eq!(back, s);
     }
     let mut s = Settings::DEFAULT;
