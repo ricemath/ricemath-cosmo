@@ -169,8 +169,6 @@ public static partial class Cosmology
 
 }
 
-namespace RiceMath.Cosmo;
-
 /// <summary>The lower-level calls with spans and a correlation matrix. Each result is in the order of the C arguments.</summary>
 public static class CosmologyUncertain
 {
