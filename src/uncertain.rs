@@ -1174,6 +1174,87 @@ pub(crate) fn propagate_pair<T: Float>(
     })
 }
 
+/// One side of a seam: the dual value of an output on that side, and the step of the value from the
+/// first side (calculated by the formula, because a float difference can lose a step below one ulp).
+#[derive(Clone, Copy, Debug)]
+struct Side {
+    y: Dual,
+    step: f64,
+}
+/// The sides of one output: the combinations of sides of the seams that the input interval reaches.
+/// Entry 0 is the side that the plain code takes. One entry means that no seam is reached.
+#[derive(Clone, Copy, Debug)]
+struct Sides {
+    list: [Side; 4],
+    n: usize,
+}
+impl Sides {
+    fn one(y: Dual) -> Self {
+        let side = Side { y, step: 0.0 };
+        Self {
+            list: [side; 4],
+            n: 1,
+        }
+    }
+    fn push(&mut self, side: Side) {
+        if let Some(slot) = self.list.get_mut(self.n) {
+            *slot = side;
+            self.n += 1;
+        }
+    }
+    fn as_slice(&self) -> &[Side] {
+        self.list.get(..self.n).unwrap_or(&[])
+    }
+}
+/// The result of the seam rule for one output.
+#[derive(Clone, Copy, Debug)]
+struct Ruled {
+    sd: f64,
+    gradient: [f64; 8],
+    touched: bool,
+}
+/// The seam rule, written one time. `sides` holds the combinations of sides of the seams that the
+/// input interval reaches. The combination with the largest standard deviation u is chosen. With s the
+/// largest step of the value from the chosen side: s <= 0.01 u is a corner (u + s is the deviation and
+/// the gradient is scaled by (u + s) / u, so a correlated calculation after this one gets the same
+/// deviation); a larger s is a jump and this output is not available.
+fn seam_rule(sides: &[Side], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<Ruled, UncertainError> {
+    let Some(first) = sides.first() else {
+        return Err(unavailable("no side of the seam"));
+    };
+    let mut chosen = *first;
+    let mut u = deviation(first.y.g, s, l)?;
+    for side in sides.iter().skip(1) {
+        let d = deviation(side.y.g, s, l)?;
+        if d > u {
+            u = d;
+            chosen = *side;
+        }
+    }
+    let touched = sides.len() > 1;
+    let step = sides
+        .iter()
+        .fold(0.0_f64, |m, side| m.max(libm::fabs(side.step - chosen.step)));
+    if step == 0.0 {
+        return Ok(Ruled {
+            sd: u,
+            gradient: chosen.y.g,
+            touched,
+        });
+    }
+    if step > 0.01 * u {
+        return Err(unavailable(
+            "a jump of the value at a seam is above 1 % of the uncertainty",
+        ));
+    }
+    let scale = (u + step) / u;
+    Ok(Ruled {
+        sd: u + step,
+        gradient: chosen.y.g.map(|x| x * scale),
+        touched,
+    })
+}
+
 /// Generic forward-mode propagation for functions of at most eight real inputs.
 /// `limits` holds the lower bound that an input may not cross (`None` for no bound).
 #[expect(
@@ -1188,7 +1269,7 @@ fn propagate_dual<T: Float, const N: usize>(
     lower: [Option<f64>; N],
     full: bool,
     plain: impl FnOnce() -> Result<T, Error>,
-    f: impl Fn([Dual; N]) -> (Dual, f64),
+    f: impl Fn([Dual; N], &dyn Fn(&Dual) -> f64) -> Sides,
 ) -> Result<Propagated<T, N>, UncertainError> {
     let std64 = std_dev.map(Float::to_f64);
     for (&s, &input) in std64.iter().zip(names.iter()) {
@@ -1234,20 +1315,25 @@ fn propagate_dual<T: Float, const N: usize>(
             g,
         }
     });
-    let (mut y, seam) = f(duals);
     let mut s8 = [0.0; 8];
     for (o, &s) in s8.iter_mut().zip(std64.iter()) {
         *o = s;
     }
-    for (i, x) in y.g.iter_mut().enumerate().take(N) {
-        if !x.is_finite() {
-            if full || s8.get(i).copied().unwrap_or(0.0) > 0.0 {
-                return Err(unavailable(names.get(i).copied().unwrap_or("")));
+    let reach = |d: &Dual| deviation(d.g, s8, &l).unwrap_or(0.0);
+    let sides = f(duals, &reach);
+    let mut checked = sides;
+    for side in checked.list.iter_mut().take(checked.n) {
+        for (i, x) in side.y.g.iter_mut().enumerate().take(N) {
+            if !x.is_finite() {
+                if full || s8.get(i).copied().unwrap_or(0.0) > 0.0 {
+                    return Err(unavailable(names.get(i).copied().unwrap_or("")));
+                }
+                *x = 0.0;
             }
-            *x = 0.0;
         }
     }
-    let mut sd = deviation(y.g, s8, &l)?;
+    let ruled = seam_rule(checked.as_slice(), s8, &l)?;
+    let (sd, y_g) = (ruled.sd, ruled.gradient);
     let mut warning = None;
     for (i, ((&x, &s), &lo)) in v.iter().zip(std64.iter()).zip(lower.iter()).enumerate() {
         if let Some(lo) = lo {
@@ -1260,9 +1346,7 @@ fn propagate_dual<T: Float, const N: usize>(
             }
         }
     }
-    if seam > 0.0 {
-        // Corner: the step across the seam is far below the uncertainty, so it is added.
-        sd += seam;
+    if ruled.touched {
         warning = warning.or(Some(Warning {
             kind: WarningKind::NearLimit,
             input: names.first().copied().unwrap_or(""),
@@ -1270,7 +1354,7 @@ fn propagate_dual<T: Float, const N: usize>(
     }
     let rounded = T::from_f64(sd);
     let gradient: [T; N] =
-        core::array::from_fn(|i| T::from_f64(y.g.get(i).copied().unwrap_or(0.0)));
+        core::array::from_fn(|i| T::from_f64(y_g.get(i).copied().unwrap_or(0.0)));
     if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
         return Err(unavailable(
             "output uncertainty or gradient overflows the result type",
@@ -1295,7 +1379,7 @@ impl Dual {
     }
 }
 /// Dual-number form of the Eisenstein and Hu (1998) transfer function.
-fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
+fn transfer_dual(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) -> Sides {
     let [k, om, ob, h, tcmb] = *inp;
     let c = Dual::constant;
     let one = c(1.0);
@@ -1314,7 +1398,7 @@ fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
         let q = k * th2 / gamma;
         let l0 = (c(2.0 * core::f64::consts::E) + c(1.8) * q).ln();
         let c0 = c(14.2) + c(731.0) / (one + c(62.5) * q);
-        return (l0 / (l0 + c0 * q * q), 0.0);
+        return Sides::one(l0 / (l0 + c0 * q * q));
     }
     let fc = one - fb;
     let th4 = th2 * th2;
@@ -1356,18 +1440,34 @@ fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
     let silk = (c(0.0) - (kk / k_silk).pow(1.4)).exp();
     let pre = t0(q, one, one) / (one + (ks / c(5.2)).pow(2.0))
         + alpha_b / (one + (beta_b / ks).pow(3.0)) * silk;
-    // The plain code switches sin(x)/x to 1 at x = 1e-8: a corner whose step is added.
-    let j0 = if x.v < 1e-8 {
-        one - x * x / c(6.0)
+    // The plain code switches sin(x)/x to 1 at x = 1e-8. The step of the value across this seam is
+    // fb * pre * (1 - sin(x)/x), written as the series x^2/6 - x^4/120 so no digit is lost.
+    let at_seam = 1e-8;
+    let low = fb * (pre * c(1.0)) + fc * t_c;
+    let high_j0 = if x.v < 1e-4 {
+        one - x * x / c(6.0) + x * x * x * x / c(120.0)
     } else {
         x.sin() / x
     };
-    let seam = if x.v < 2e-8 {
-        1.7e-17 * (fb * pre).v.abs()
+    let high = fb * (pre * high_j0) + fc * t_c;
+    let step = (fb * pre).v * (x.v * x.v / 6.0 - x.v * x.v * x.v * x.v / 120.0);
+    let first_is_low = x.v < at_seam;
+    let (plain_side, other_side) = if first_is_low {
+        (low, high)
     } else {
-        0.0
+        (high, low)
     };
-    (fb * (pre * j0) + fc * t_c, seam)
+    let mut sides = Sides::one(plain_side);
+    if libm::fabs(x.v - at_seam) <= 2.0 * reach(&x) {
+        sides.push(Side {
+            y: other_side,
+            step: if first_is_low { step } else { 0.0 },
+        });
+        if let Some(first) = sides.list.first_mut() {
+            first.step = if first_is_low { 0.0 } else { step };
+        }
+    }
+    sides
 }
 pub(crate) fn transfer_propagate<T: Float>(
     values: [T; 5],
@@ -1392,6 +1492,6 @@ pub(crate) fn transfer_propagate<T: Float>(
         [Some(0.0); 5],
         full,
         plain,
-        |d| transfer_dual(&d, wiggle),
+        |d, reach| transfer_dual(&d, wiggle, reach),
     )
 }
