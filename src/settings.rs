@@ -639,7 +639,7 @@ fn parse_num(v: &str) -> Result<f64, Kind> {
     reason = "q is at most 100000 and p is at most 9e15 in size: both casts are exact"
 )]
 fn fraction_text(v: f64) -> Option<(i64, i64)> {
-    if !v.is_finite() || v.fract() == 0.0 {
+    if !v.is_finite() || v.abs() >= 4.5e15 || v == (v as i64) as f64 {
         return None;
     }
     let dec = alloc_free_digits(v);
@@ -647,12 +647,14 @@ fn fraction_text(v: f64) -> Option<(i64, i64)> {
         return None;
     }
     for q in 1..=100_000_i64 {
-        let p = (v * q as f64).round();
-        if p.abs() > 9.0e15 {
+        let x = v * q as f64;
+        if x.abs() > 9.0e15 {
             break;
         }
-        if fraction(p as i64, q).is_some_and(|x| x.to_bits() == v.to_bits()) {
-            return Some((p as i64, q));
+        // Round half away from zero without `f64::round` (not in no_std core).
+        let p = if x < 0.0 { (x - 0.5) as i64 } else { (x + 0.5) as i64 };
+        if fraction(p, q).is_some_and(|x| x.to_bits() == v.to_bits()) {
+            return Some((p, q));
         }
     }
     None
