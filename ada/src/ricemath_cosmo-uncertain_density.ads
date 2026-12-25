@@ -17,8 +17,8 @@ is
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
       return Measured_Result;
    --  Same names as the plain functions; Z is a measured redshift and the
-   --  model is exact. Gradient 1 is the derivative with respect to z. The value
-   --  has the same bits as the plain result; plain errors are returned as is.
+   --  model is exact. Gradient 1 is the derivative with respect to z. The
+   --  value has the same bits as the plain result; plain errors are kept.
    --  A two-standard-deviation interval below z = 0 gives a near_limit note.
    function Omega_Matter
      (C : Cosmology; Z : Measured; R : Correlation := Identity)

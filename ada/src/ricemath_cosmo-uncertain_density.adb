@@ -103,7 +103,7 @@ is
       Z     : Measured;
       R     : Correlation;
       K     : Kind_Of;
-      Plain : D.Result) return Measured_Result
+      Plain : Result) return Measured_Result
    is
       G, S : Gradient := [others => 0.0];
       Err  : Error := Check ("z", Z.Value);
@@ -155,7 +155,9 @@ is
    function Dark_Energy_Density_Scale
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
       return Measured_Result
-   is (Wrap (C, Z, R, Density_Scale, D.Dark_Energy_Density_Scale (C, Z.Value)));
+   is
+     (Wrap
+        (C, Z, R, Density_Scale, D.Dark_Energy_Density_Scale (C, Z.Value)));
 
    function Dark_Energy_W
      (C : Cosmology; Z : Measured; R : Correlation := Identity)
