@@ -1232,9 +1232,9 @@ fn seam_rule(sides: &[Side], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<Ruled, Un
         }
     }
     let touched = sides.len() > 1;
-    let step = sides
-        .iter()
-        .fold(0.0_f64, |m, side| m.max(libm::fabs(side.step - chosen.step)));
+    let step = sides.iter().fold(0.0_f64, |m, side| {
+        m.max(libm::fabs(side.step - chosen.step))
+    });
     if step == 0.0 {
         return Ok(Ruled {
             sd: u,
@@ -1381,14 +1381,13 @@ impl Dual {
 /// Dual-number form of the Eisenstein and Hu (1998) transfer function.
 fn transfer_dual(inp: &[Dual; 5], wiggle: bool) -> (Dual, f64) {
     let (sides, legacy) = transfer_core(inp, wiggle, &|_| 0.0);
-    (sides.list.first().map_or(Dual::constant(0.0), |s| s.y), legacy)
+    (
+        sides.list.first().map_or(Dual::constant(0.0), |s| s.y),
+        legacy,
+    )
 }
 /// The transfer function as sides of its seam, and the fixed step that the power-spectrum code adds.
-fn transfer_core(
-    inp: &[Dual; 5],
-    wiggle: bool,
-    reach: &dyn Fn(&Dual) -> f64,
-) -> (Sides, f64) {
+fn transfer_core(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) -> (Sides, f64) {
     let [k, om, ob, h, tcmb] = *inp;
     let c = Dual::constant;
     let one = c(1.0);
@@ -1509,4 +1508,87 @@ pub(crate) fn transfer_propagate<T: Float>(
         plain,
         |d, reach| transfer_core(&d, wiggle, reach).0,
     )
+}
+
+#[cfg(test)]
+mod seam_tests {
+    use super::*;
+
+    fn ident() -> [[f64; 8]; 8] {
+        core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))
+    }
+    fn side(slope: [f64; 2], step: f64) -> Side {
+        let mut g = [0.0; 8];
+        g[0] = slope[0];
+        g[1] = slope[1];
+        Side {
+            y: Dual { v: 1.0, g },
+            step,
+        }
+    }
+    fn sds() -> [f64; 8] {
+        [1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    }
+
+    #[test]
+    fn corner_adds_the_step_and_scales_the_gradient() {
+        let r = seam_rule(
+            &[side([3.0, 0.0], 0.0), side([4.0, 0.0], 0.02)],
+            sds(),
+            &ident(),
+        )
+        .expect("corner");
+        assert!((r.sd - 4.02).abs() < 1e-12);
+        assert!((r.gradient[0] - 4.0 * 4.02 / 4.0).abs() < 1e-12);
+        assert!(r.touched);
+    }
+    #[test]
+    fn jump_is_unavailable() {
+        let r = seam_rule(
+            &[side([3.0, 0.0], 0.0), side([4.0, 0.0], 0.5)],
+            sds(),
+            &ident(),
+        );
+        assert!(matches!(r, Err(UncertainError::Unavailable(_))));
+    }
+    #[test]
+    fn two_near_seams_take_the_largest_combination() {
+        // Four combinations; the third has the largest deviation, 5, and a step of 0.03 from it.
+        let sides = [
+            side([1.0, 0.0], 0.0),
+            side([2.0, 0.0], 0.01),
+            side([3.0, 4.0], 0.02),
+            side([0.0, 1.0], 0.05),
+        ];
+        let r = seam_rule(&sides, sds(), &ident()).expect("corner");
+        assert!((r.sd - (5.0 + 0.03)).abs() < 1e-12);
+    }
+    #[test]
+    fn one_output_may_jump_and_the_other_keeps_its_value() {
+        let outputs = [
+            [side([3.0, 0.0], 0.0), side([4.0, 0.0], 0.5)],
+            [side([3.0, 0.0], 0.0), side([3.0, 0.0], 0.0)],
+        ];
+        let r = outputs.map(|o| seam_rule(&o, sds(), &ident()));
+        assert!(matches!(r[0], Err(UncertainError::Unavailable(_))));
+        let ok = r[1].as_ref().expect("unchanged output");
+        assert_eq!(ok.sd.to_bits(), 3.0_f64.to_bits());
+    }
+    #[test]
+    fn correlated_inputs_give_the_same_deviation_from_the_scaled_gradient() {
+        let mut r = ident();
+        r[0][1] = 0.6;
+        r[1][0] = 0.6;
+        let l = cholesky(Some(&r)).expect("matrix");
+        let ruled = seam_rule(&[side([3.0, 1.0], 0.0), side([4.0, -2.0], 0.01)], sds(), &l)
+            .expect("corner");
+        let again = deviation(ruled.gradient, sds(), &l).expect("deviation");
+        assert!((again - ruled.sd).abs() < 1e-12);
+    }
+    #[test]
+    fn no_seam_reached_changes_nothing() {
+        let r = seam_rule(&[side([3.0, 4.0], 0.0)], sds(), &ident()).expect("plain");
+        assert_eq!(r.sd.to_bits(), 5.0_f64.to_bits());
+        assert!(!r.touched);
+    }
 }
