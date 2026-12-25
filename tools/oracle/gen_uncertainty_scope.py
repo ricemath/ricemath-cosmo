@@ -171,6 +171,12 @@ def main() -> None:
         "of `src/` is a row of this table.",
         "",
         (
+            "Ada: every function that has a `_u` or `_propagate` form below has a measured form in "
+            "the `Ricemath_Cosmo.Uncertain_*` units of `ada/`; `tests/ada_uncertain_coverage.rs` "
+            "checks this against the C header."
+        ),
+        "",
+        (
             "In scope: a function that takes real numbers (f64 or f32) and returns a number. Not "
             "in scope: exact and"
         ),
