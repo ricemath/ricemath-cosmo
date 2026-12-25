@@ -21,3 +21,4 @@ Start: inspect state of branch vs base, check what remains of task, run gate.
 gate run 1 produced no GATE line in tail (maybe timeout 900); rerunning to file /tmp/gate163511.log
 - 2026-12-25T05:49:49Z launcher: no commit for 60 s; 1302 s elapsed. Files changed so far: docs/worker-notes/demand-8a98ffff34aa4cedb225bb3c07ca5db8.md, tools/check_c_exports.py, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/test_check_c_exports.py.
 - 2026-12-25T05:50:50Z launcher: no commit for 60 s; 1363 s elapsed. Files changed so far: docs/worker-notes/demand-8a98ffff34aa4cedb225bb3c07ca5db8.md, tools/check_c_exports.py, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/test_check_c_exports.py.
+- 2026-12-25T05:51:50Z launcher: no commit for 60 s; 1424 s elapsed. Files changed so far: docs/worker-notes/demand-8a98ffff34aa4cedb225bb3c07ca5db8.md, tools/check_c_exports.py, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/test_check_c_exports.py.
