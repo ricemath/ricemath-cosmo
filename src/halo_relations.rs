@@ -397,7 +397,7 @@ pub fn halo_concentration<T: Float>(
 /// use ricemath_cosmo::halo_multiplicity;
 /// let set = multiplicity_set("tinker2008_table2_delta200").unwrap();
 /// let f = halo_multiplicity(set, 0.8_f64, 0.0).unwrap();
-/// assert!(f > 0.2 && f < 0.3);
+/// assert!(f > 0.18 && f < 0.20);
 /// ```
 ///
 /// # See also
