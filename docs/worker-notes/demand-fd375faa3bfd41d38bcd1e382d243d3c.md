@@ -6,3 +6,4 @@ tool done; nothing missing; writing rust test tests/excel_xll_uncertain_forms.rs
 - 2026-12-25T07:02:30Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
 - 2026-12-25T07:03:30Z launcher: no commit for 60 s; 425 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
 - 2026-12-25T07:04:31Z launcher: no commit for 60 s; 486 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
+- 2026-12-25T07:05:31Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
