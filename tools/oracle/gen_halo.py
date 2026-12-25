@@ -62,7 +62,9 @@ def rows() -> list[str]:
         )
 
     for ty in ("f64", "f32"):
-        r = lambda v: rnd(v, ty)  # noqa: E731
+        def r(v):
+            return rnd(v, ty)
+
         for h0, om, z in [(70, 0.3, 0), (67.4, 0.315, 0.5), (70, 1.0, 0), (72, 0.27, 2.0), (65, 0.4, 5.0)]:
             h0, om, z = r(h0), r(om), r(z)
             x = om * (1 + z) ** 3 / (om * (1 + z) ** 3 + 1 - om) - 1
