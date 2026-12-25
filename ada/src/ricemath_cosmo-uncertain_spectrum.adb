@@ -14,13 +14,10 @@ is
    type Inputs is array (Input_Index) of Real;
    type Measures is array (Input_Index) of Measured;
 
-   --  The plain function at the point X.
-   type Plain is not null access function (X : Inputs) return Result;
-
    --  The central difference of the plain function in each input gives the
    --  gradient; one side is used when the other side is not defined.
    function Run
-     (F    : Plain;
+     (F    : not null access function (X : Inputs) return Result;
       N    : Positive;
       X    : Measures;
       Low  : Inputs;
@@ -86,7 +83,14 @@ is
       function Ev (X : Inputs) return Result
       is (Dn.Growth_Factor (C, X (1)));
    begin
-      return Run (Ev'Access, 1, [1 => Z, others => <>], [others => -1.0], R, "z");
+      return
+        Run
+          (Ev'Access,
+           1,
+           [1 => Z, others => <>],
+           [others => -1.0],
+           R,
+           "z");
    end Growth_Factor;
 
    function Growth_Rate
@@ -96,7 +100,14 @@ is
       function Ev (X : Inputs) return Result
       is (Dn.Growth_Rate (C, X (1)));
    begin
-      return Run (Ev'Access, 1, [1 => Z, others => <>], [others => -1.0], R, "z");
+      return
+        Run
+          (Ev'Access,
+           1,
+           [1 => Z, others => <>],
+           [others => -1.0],
+           R,
+           "z");
    end Growth_Rate;
 
    function Sound_Horizon
