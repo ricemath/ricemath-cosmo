@@ -1448,10 +1448,24 @@ fn transfer_core(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
     let silk = (c(0.0) - (kk / k_silk).pow(1.4)).exp();
     let pre = t0(q, one, one) / (one + (ks / c(5.2)).pow(2.0))
         + alpha_b / (one + (beta_b / ks).pow(3.0)) * silk;
-    // The plain code switches sin(x)/x to 1 at x = 1e-8. The step of the value across this seam is
-    // fb * pre * (1 - sin(x)/x), written as the series x^2/6 - x^4/120 so no digit is lost.
+    let bao = fb * pre;
+    let rest = fc * t_c;
+    let sides = j0_sides(x, bao, rest, reach);
+    let legacy = if x.v < 2e-8 {
+        1.7e-17 * bao.v.abs()
+    } else {
+        0.0
+    };
+    (sides, legacy)
+}
+/// The sides of the seam of the plain code at `x = 1e-8`, where `sin(x)/x` becomes 1. The value is
+/// `bao * j0 + rest`. The step across the seam is `bao * (1 - sin(x)/x)`, written as the series
+/// `x^2/6 - x^4/120` so that no digit is lost.
+fn j0_sides(x: Dual, bao: Dual, rest: Dual, reach: &dyn Fn(&Dual) -> f64) -> Sides {
     let at_seam = 1e-8;
-    let low = fb * (pre * (one - x * x / c(6.0))) + fc * t_c;
+    let one = Dual::constant(1.0);
+    let c = Dual::constant;
+    let low = bao * (one - x * x / c(6.0)) + rest;
     // Above the seam the plain side keeps sin(x)/x; the other side below it uses the series.
     let first_is_low = x.v < at_seam;
     let high_j0 = if first_is_low && x.v < 1e-4 {
@@ -1459,8 +1473,8 @@ fn transfer_core(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
     } else {
         x.sin() / x
     };
-    let high = fb * (pre * high_j0) + fc * t_c;
-    let step = (fb * pre).v * (x.v * x.v / 6.0 - x.v * x.v * x.v * x.v / 120.0);
+    let high = bao * high_j0 + rest;
+    let step = bao.v * (x.v * x.v / 6.0 - x.v * x.v * x.v * x.v / 120.0);
     let (plain_side, other_side) = if first_is_low {
         (low, high)
     } else {
@@ -1476,12 +1490,7 @@ fn transfer_core(inp: &[Dual; 5], wiggle: bool, reach: &dyn Fn(&Dual) -> f64) ->
             first.step = if first_is_low { 0.0 } else { step };
         }
     }
-    let legacy = if x.v < 2e-8 {
-        1.7e-17 * (fb * pre).v.abs()
-    } else {
-        0.0
-    };
-    (sides, legacy)
+    sides
 }
 pub(crate) fn transfer_propagate<T: Float>(
     values: [T; 5],
