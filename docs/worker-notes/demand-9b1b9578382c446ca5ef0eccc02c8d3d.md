@@ -1,0 +1,1 @@
+- Plan: edit tools/gate.sh gnatcheck step: delete old gnatcheck.out first, print findings (file:line:col + rule text) on failure, else print gnatcheck output and path searched. Prove with a temp function, then revert.
