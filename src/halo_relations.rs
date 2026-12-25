@@ -179,6 +179,7 @@ static CONCENTRATION_KEYS: [&str; 3] = [
 /// # See also
 ///
 /// - [`concentration_relation`]: the paired lookup.
+#[must_use]
 pub fn concentration_relation_keys() -> &'static [&'static str] {
     &CONCENTRATION_KEYS
 }
@@ -200,6 +201,7 @@ pub fn concentration_relation_keys() -> &'static [&'static str] {
 /// # See also
 ///
 /// - [`concentration_relation_keys`]: the paired lookup.
+#[must_use]
 pub fn concentration_relation(key: &str) -> Option<&'static ConcentrationRelation> {
     CONCENTRATION_RELATIONS
         .iter()
@@ -267,6 +269,7 @@ static MULTIPLICITY_KEYS: [&str; 1] = [TINKER2008_TABLE2_DELTA200.key];
 /// # See also
 ///
 /// - [`multiplicity_set`]: the paired lookup.
+#[must_use]
 pub fn multiplicity_set_keys() -> &'static [&'static str] {
     &MULTIPLICITY_KEYS
 }
@@ -287,6 +290,7 @@ pub fn multiplicity_set_keys() -> &'static [&'static str] {
 /// # See also
 ///
 /// - [`multiplicity_set_keys`]: the paired lookup.
+#[must_use]
 pub fn multiplicity_set(key: &str) -> Option<&'static MultiplicitySet> {
     MULTIPLICITY_SETS.iter().copied().find(|s| s.key == key)
 }

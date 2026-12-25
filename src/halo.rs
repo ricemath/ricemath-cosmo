@@ -6,9 +6,9 @@
 //! relative to the critical density at `z`. For a value relative to the mean matter density,
 //! multiply it by [`omega_matter`](crate::omega_matter)`(c, z)` first.
 //!
-//! The virial overdensity is the Bryan and Norman (1998, ApJ 495, 80, arXiv:astro-ph/9710107)
-//! Eq. 6 (`read: direct`). The NFW density is Navarro, Frenk and White (1997, ApJ 490, 493,
-//! arXiv:astro-ph/9611107) Eqs. 1 and 2 (`read: direct`). The radius, mass, enclosed mass,
+//! The virial overdensity is the Bryan and Norman (1998, `ApJ` 495, 80, arXiv:`astro-ph/9710107`)
+//! Eq. 6 (`read: direct`). The NFW density is Navarro, Frenk and White (1997, `ApJ` 490, 493,
+//! arXiv:`astro-ph/9611107`) Eqs. 1 and 2 (`read: direct`). The radius, mass, enclosed mass,
 //! circular velocity, potential and concentration conversion are derived from those definitions
 //! (`read: none`, `locator: missing`).
 //!
@@ -407,7 +407,7 @@ pub fn nfw_convert_concentration<T: Float>(
     positive("overdensity_to", overdensity_to)?;
     let g = |x: T| nfw_m(x) / (x * x * x);
     let target = g(concentration) * (overdensity_to / overdensity_from);
-    if !(target > T::ZERO) || !target.is_finite() {
+    if target.is_nan() || target <= T::ZERO || !target.is_finite() {
         return Err(Error::NoValue {
             reason: "the target density ratio is not finite and above 0",
         });
@@ -453,7 +453,6 @@ pub fn nfw_convert_concentration<T: Float>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::constants::GRAVITATIONAL_CONSTANT;
 
     #[test]
     fn small_x_series_matches_closed_form_at_the_switch() {
@@ -461,6 +460,5 @@ mod tests {
         let series = nfw_m(0.099_999_999_999_f64);
         let closed = nfw_m(x);
         assert!((series - closed).abs() < 1e-9 * closed);
-        assert!(GRAVITATIONAL_CONSTANT > 0.0);
     }
 }
