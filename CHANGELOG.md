@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- Rust: `halo` and `halo_relations` modules: `virial_overdensity_bn98`, `halo_radius_kpc`, `halo_mass_msun`, NFW density, enclosed mass, circular speed, potential, `nfw_convert_concentration`, `halo_concentration` and `halo_multiplicity` with named published sets; other languages follow.
+
 - Added `parameter_sets` (two Planck 2018 sets) and observer functions `proper_kpc_per_arcsec`, `lookback_time_between`, `survey_comoving_volume`, `luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`.
 - Excel add-in: a `_U` function beside each plain function, with standard deviations in cells (value, std_dev, note). Plain formulas are unchanged.
 
