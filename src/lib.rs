@@ -58,6 +58,8 @@ pub mod batch;
 pub mod constants;
 pub mod density;
 pub mod distance;
+pub mod halo;
+pub mod halo_relations;
 pub mod hubble;
 pub mod inverse;
 pub mod inverse_time;
@@ -89,6 +91,11 @@ pub use distance::{
     angular_diameter_distance, band_luminosity_erg_s, comoving_distance, flux_erg_s_cm2,
     luminosity_distance, luminosity_erg_s,
 };
+pub use halo::{
+    halo_mass_msun, halo_radius_kpc, nfw_circular_velocity_km_s, nfw_convert_concentration,
+    nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_potential_km2_s2, virial_overdensity_bn98,
+};
+pub use halo_relations::{halo_concentration, halo_multiplicity};
 pub use hubble::{e_function, hubble_parameter, inv_e_function};
 pub use inverse::{
     redshift_at_comoving_distance, redshift_at_distance_modulus, redshift_at_luminosity_distance,

@@ -450,7 +450,7 @@ pub fn nfw_convert_concentration<T: Float>(
     finite_result(T::HALF * (lo + hi))
 }
 
-/// The Newtonian constant is kept for tests of the kg form of `G M` (see the unit tests).
+
 #[cfg(test)]
 mod tests {
     use super::*;
