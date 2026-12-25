@@ -6,12 +6,17 @@
 //! then every check passes: nominal bits equal the plain call, `std_dev` named in errors, `near_limit` note text.
 
 use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run(cmd: &mut Command) -> String {
     let out = cmd.output().expect("command starts");
     let text = format!(
@@ -23,8 +28,12 @@ fn run(cmd: &mut Command) -> String {
     text
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn fortran_measured_module_passes_its_program() {
+    if !tool_present::tool_present("gfortran", "--version") {
+        return;
+    }
     let root = root();
     let work = root.join("target").join("fortran-uncertain-test");
     std::fs::create_dir_all(&work).expect("work folder");

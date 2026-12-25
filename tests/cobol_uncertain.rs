@@ -6,12 +6,17 @@
 //! nominal bits equal the plain call, bad deviations name `std_dev` and a `near_limit` note has text.
 
 use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run(cmd: &mut Command) -> String {
     let out = cmd.output().expect("command starts");
     let text = format!(
@@ -23,6 +28,7 @@ fn run(cmd: &mut Command) -> String {
     text
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn build(src: &str, extra: &[&str], exe: &str) -> (PathBuf, PathBuf) {
     let root = root();
     run(Command::new("cargo")
@@ -59,8 +65,12 @@ fn build(src: &str, extra: &[&str], exe: &str) -> (PathBuf, PathBuf) {
     (exe, lib)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn cobol_uncertain_program_passes() {
+    if !tool_present::tool_present("cobc", "--version") {
+        return;
+    }
     let (exe, lib) = build(
         "cobol/tests/uncertain.cob",
         &["cobol/tests/parse.c"],
@@ -75,8 +85,12 @@ fn cobol_uncertain_program_passes() {
     );
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn cobol_uncertain_example_reads_the_note() {
+    if !tool_present::tool_present("cobc", "--version") {
+        return;
+    }
     let (exe, lib) = build("cobol/examples/uncertain.cob", &[], "example");
     let text = run(Command::new(&exe).env("LD_LIBRARY_PATH", &lib));
     assert!(text.contains("near_limit"), "{text}");

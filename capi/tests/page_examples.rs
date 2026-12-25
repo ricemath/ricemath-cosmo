@@ -2,7 +2,11 @@
 
 use std::fs;
 use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 type Checked<T> = Result<T, String>;
 
@@ -38,6 +42,7 @@ fn block<'a>(lines: &[&'a str], from: usize, info: &str) -> Option<(Vec<&'a str>
     Some((lines.get(open + 1..close)?.to_vec(), close))
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn library() -> Checked<PathBuf> {
     let target =
         std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root().join("target"), PathBuf::from);
@@ -63,6 +68,7 @@ fn library() -> Checked<PathBuf> {
     Ok(lib)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn compile_and_run(name: &str, source: &str) -> Checked<Vec<String>> {
     let dir =
         std::env::temp_dir().join(format!("ricemath-cosmo-page-{name}-{}", std::process::id()));
@@ -132,7 +138,15 @@ fn function_examples_print_the_text_of_the_page() -> Checked<()> {
         count >= 36,
         "the page has an example for each function (found {count})"
     );
-    assert_eq!(compile_and_run("functions", &source)?, expected);
+    #[cfg(all(unix, not(target_env = "musl")))]
+    {
+        if !tool_present::tool_present("cc", "--version") {
+            return Ok(());
+        }
+        assert_eq!(compile_and_run("functions", &source)?, expected);
+    }
+    #[cfg(not(all(unix, not(target_env = "musl"))))]
+    let _ = (&source, &expected);
     Ok(())
 }
 
@@ -142,19 +156,15 @@ fn quick_start_programs_print_the_text_of_the_page() -> Checked<()> {
     let text = page()?;
     let lines = part(&text, "## Quick start")?;
     let mut at = 0;
-    let mut count = 0;
+    let mut programs: Vec<(String, Vec<&str>)> = Vec::new();
     while let Some((code, close)) = block(&lines, at, "c") {
         let (out, end) = block(&lines, close + 1, "text").ok_or("program has no output block")?;
-        assert_eq!(
-            compile_and_run("quick", &format!("{}\n", code.join("\n")))?,
-            out,
-            "program {count}"
-        );
-        count += 1;
+        programs.push((format!("{}\n", code.join("\n")), out));
         at = end + 1;
     }
     assert_eq!(
-        count, 2,
+        programs.len(),
+        2,
         "a program with a result and a program with an error"
     );
     let example =
@@ -165,6 +175,15 @@ fn quick_start_programs_print_the_text_of_the_page() -> Checked<()> {
         example.trim_end(),
         "the first program is capi/examples/example.c"
     );
+    #[cfg(all(unix, not(target_env = "musl")))]
+    {
+        if !tool_present::tool_present("cc", "--version") {
+            return Ok(());
+        }
+        for (count, (source, out)) in programs.iter().enumerate() {
+            assert_eq!(compile_and_run("quick", source)?, *out, "program {count}");
+        }
+    }
     Ok(())
 }
 
