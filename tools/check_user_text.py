@@ -47,7 +47,10 @@ def check_line(text: str) -> list[str]:
     return [label for pattern, label in RULES if pattern.search(text)]
 
 
-def check_lines(path: Path, keep: Callable[[str], bool] | None = None) -> list[tuple[Path, int, str, str]]:
+Failure = tuple[Path, int, str, str]
+
+
+def check_lines(path: Path, keep: Callable[[str], bool] | None = None) -> list[Failure]:
     """Check the lines of a file; keep(line) selects the lines to read (None: all)."""
     failures = []
     in_code = False
@@ -61,17 +64,17 @@ def check_lines(path: Path, keep: Callable[[str], bool] | None = None) -> list[t
     return failures
 
 
-def check_markdown(path: Path) -> list[tuple[Path, int, str, str]]:
+def check_markdown(path: Path) -> list[Failure]:
     """Check a Markdown file, skipping fenced code blocks."""
     return check_lines(path)
 
 
-def check_spec(path: Path) -> list[tuple[Path, int, str, str]]:
+def check_spec(path: Path) -> list[Failure]:
     """Check the citation fields of a spec file (not the row: key)."""
     return check_lines(path, lambda line: SPEC_CITATION.match(line) is not None)
 
 
-def check_rust(path: Path) -> list[tuple[Path, int, str, str]]:
+def check_rust(path: Path) -> list[Failure]:
     """Check the doc comments of a Rust file."""
     return check_lines(path, lambda line: RUST_DOC.match(line) is not None)
 
@@ -95,7 +98,7 @@ def skipped(path: Path, root: Path) -> bool:
     return any(rel == note or rel.startswith(note + "/") for note in WORK_NOTES)
 
 
-def run_checks(root: Path) -> list[tuple[Path, int, str, str]]:
+def run_checks(root: Path) -> list[Failure]:
     """Check every user-facing file and the Rust doc comments under src/."""
     failures = []
     for path in user_files(root):
@@ -109,7 +112,7 @@ def run_checks(root: Path) -> list[tuple[Path, int, str, str]]:
     return failures
 
 
-def report(failures: list[tuple[Path, int, str, str]], root: Path) -> None:
+def report(failures: list[Failure], root: Path) -> None:
     """Print each failure as file:line: label: text on standard error."""
     for path, number, label, text in failures:
         rel = path.relative_to(root).as_posix()
