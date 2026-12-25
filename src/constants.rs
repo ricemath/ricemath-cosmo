@@ -56,6 +56,10 @@ pub const SPEED_OF_LIGHT_KM_S: f64 = 299_792.458;
 /// this file). `read: none`.
 pub const GRAVITATIONAL_CONSTANT: f64 = 6.674_30e-11;
 
+/// The nominal solar mass parameter `G M_sun`, in m^3 s^-2. Exact by definition. Standard:
+/// IAU 2015 Resolution B3 (`1.3271244e20`). `read: none`.
+pub const SOLAR_MASS_PARAMETER_M3_S2: f64 = 1.327_124_4e20;
+
 /// The astronomical unit, in m. Exact. Standard: IAU 2012 Resolution B2. `read: none`.
 pub const ASTRONOMICAL_UNIT_M: f64 = 149_597_870_700.0;
 
