@@ -125,6 +125,28 @@ Made : constant M.Model_Result :=
   M.Create (70.0, 0.3, 0.0, (Kind => Ricemath_Cosmo.Lambda), Radiation_None, True);
 ```
 
+## Uncertain inputs
+
+Each unit `Ricemath_Cosmo.Uncertain_*` is a generic package beside the plain one. It has the same function names. A measured input is `(Value => ..., Std_Dev => ...)`; the result has the value, the standard deviation, the gradient and a note. The plain call is unchanged. Units: `Uncertain_Density`, `Uncertain_Distance`, `Uncertain_Scale` (distance modulus, kpc per arcmin, particle horizon, comoving volume), `Uncertain_Inverse` (the `Redshift_At_...` functions and the `..._Between` functions) and `Uncertain_Fits` (`Hubble_Time`, `Hubble_Distance`, `Recombination_Redshift_Hs96`, `Drag_Redshift_Eh98`).
+
+Plain call and call with an uncertainty, for `Comoving_Kpc_Per_Arcmin` at redshift 0.5:
+
+```ada
+package M  is new Ricemath_Cosmo.Model (Long_Float);
+package U  is new Ricemath_Cosmo.Uncertain (M);
+package UD is new Ricemath_Cosmo.Uncertain_Density (M, U);
+package UX is new Ricemath_Cosmo.Uncertain_Distance (M, U, UD);
+package US is new Ricemath_Cosmo.Uncertain_Scale (M, U, UD, UX);
+package Sc is new Ricemath_Cosmo.Scale (M);
+--  plain:
+R1 : constant M.Types.Result := Sc.Comoving_Kpc_Per_Arcmin (C, 0.5);
+--  with an uncertainty of 0.01 in z; R2.Out_Put.Std_Dev is the result:
+R2 : constant U.Measured_Result :=
+  US.Comoving_Kpc_Per_Arcmin (C, (Value => 0.5, Std_Dev => 0.01));
+```
+
+`tests/ada_uncertain_coverage.rs` fails when a function that has a `_u` or `_propagate` form in the C header has no Ada form.
+
 ## Functions
 
 ### Omega_Matter
