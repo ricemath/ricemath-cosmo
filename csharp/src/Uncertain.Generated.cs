@@ -5,167 +5,167 @@ public static partial class Cosmology
 {
     /// <summary>The call OmegaMatter with a measured model and measured numbers.</summary>
     public static MeasuredResult OmegaMatter(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.OmegaMatterPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.OmegaMatterPropagate, z);
 
     /// <summary>The call OmegaDarkEnergy with a measured model and measured numbers.</summary>
     public static MeasuredResult OmegaDarkEnergy(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.OmegaDarkEnergyPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.OmegaDarkEnergyPropagate, z);
 
     /// <summary>The call OmegaPhoton with a measured model and measured numbers.</summary>
     public static MeasuredResult OmegaPhoton(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.OmegaPhotonPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.OmegaPhotonPropagate, z);
 
     /// <summary>The call OmegaNeutrino with a measured model and measured numbers.</summary>
     public static MeasuredResult OmegaNeutrino(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.OmegaNeutrinoPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.OmegaNeutrinoPropagate, z);
 
     /// <summary>The call OmegaCurvature with a measured model and measured numbers.</summary>
     public static MeasuredResult OmegaCurvature(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.OmegaCurvaturePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.OmegaCurvaturePropagate, z);
 
     /// <summary>The call CriticalDensity with a measured model and measured numbers.</summary>
     public static MeasuredResult CriticalDensity(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.CriticalDensityPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.CriticalDensityPropagate, z);
 
     /// <summary>The call DarkEnergyDensityScale with a measured model and measured numbers.</summary>
     public static MeasuredResult DarkEnergyDensityScale(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.DarkEnergyDensityScalePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.DarkEnergyDensityScalePropagate, z);
 
     /// <summary>The call DarkEnergyW with a measured model and measured numbers.</summary>
     public static MeasuredResult DarkEnergyW(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.DarkEnergyWPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.DarkEnergyWPropagate, z);
 
     /// <summary>The call GrowthFactor with a measured model and measured numbers.</summary>
     public static MeasuredResult GrowthFactor(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.GrowthFactorPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.GrowthFactorPropagate, z);
 
     /// <summary>The call GrowthRate with a measured model and measured numbers.</summary>
     public static MeasuredResult GrowthRate(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.GrowthRatePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.GrowthRatePropagate, z);
 
     /// <summary>The call ComovingDistance with a measured model and measured numbers.</summary>
     public static MeasuredResult ComovingDistance(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.ComovingDistancePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.ComovingDistancePropagate, z);
 
     /// <summary>The call LuminosityDistance with a measured model and measured numbers.</summary>
     public static MeasuredResult LuminosityDistance(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.LuminosityDistancePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.LuminosityDistancePropagate, z);
 
     /// <summary>The call AngularDiameterDistance with a measured model and measured numbers.</summary>
     public static MeasuredResult AngularDiameterDistance(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.AngularDiameterDistancePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.AngularDiameterDistancePropagate, z);
 
     /// <summary>The call EFunction with a measured model and measured numbers.</summary>
     public static MeasuredResult EFunction(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.EFunctionPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.EFunctionPropagate, z);
 
     /// <summary>The call InvEFunction with a measured model and measured numbers.</summary>
     public static MeasuredResult InvEFunction(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.InvEFunctionPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.InvEFunctionPropagate, z);
 
     /// <summary>The call HubbleParameter with a measured model and measured numbers.</summary>
     public static MeasuredResult HubbleParameter(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.HubbleParameterPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.HubbleParameterPropagate, z);
 
     /// <summary>The call DistanceModulus with a measured model and measured numbers.</summary>
     public static MeasuredResult DistanceModulus(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.DistanceModulusPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.DistanceModulusPropagate, z);
 
     /// <summary>The call ProperKpcPerArcmin with a measured model and measured numbers.</summary>
     public static MeasuredResult ProperKpcPerArcmin(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.ProperKpcPerArcminPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.ProperKpcPerArcminPropagate, z);
 
     /// <summary>The call ComovingKpcPerArcmin with a measured model and measured numbers.</summary>
     public static MeasuredResult ComovingKpcPerArcmin(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.ComovingKpcPerArcminPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.ComovingKpcPerArcminPropagate, z);
 
     /// <summary>The call LookbackTime with a measured model and measured numbers.</summary>
     public static MeasuredResult LookbackTime(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.LookbackTimePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.LookbackTimePropagate, z);
 
     /// <summary>The call Age with a measured model and measured numbers.</summary>
     public static MeasuredResult Age(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.AgePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.AgePropagate, z);
 
     /// <summary>The call TransverseComovingDistance with a measured model and measured numbers.</summary>
     public static MeasuredResult TransverseComovingDistance(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.TransverseComovingDistancePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.TransverseComovingDistancePropagate, z);
 
     /// <summary>The call ParticleHorizon with a measured model and measured numbers.</summary>
     public static MeasuredResult ParticleHorizon(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.ParticleHorizonPropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.ParticleHorizonPropagate, z);
 
     /// <summary>The call ComovingVolume with a measured model and measured numbers.</summary>
     public static MeasuredResult ComovingVolume(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.ComovingVolumePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.ComovingVolumePropagate, z);
 
     /// <summary>The call DifferentialComovingVolume with a measured model and measured numbers.</summary>
     public static MeasuredResult DifferentialComovingVolume(MeasuredParams p, Measured z) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.DifferentialComovingVolumePropagate(m, v, s, c), z);
+        UncertainCore.Call(p, 8, CosmologyUncertain.DifferentialComovingVolumePropagate, z);
 
     /// <summary>The call RedshiftAtComovingDistance with a measured model and measured numbers.</summary>
     public static MeasuredResult RedshiftAtComovingDistance(MeasuredParams p, Measured value) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.RedshiftAtComovingDistancePropagate(m, v, s, c), value);
+        UncertainCore.Call(p, 8, CosmologyUncertain.RedshiftAtComovingDistancePropagate, value);
 
     /// <summary>The call RedshiftAtLuminosityDistance with a measured model and measured numbers.</summary>
     public static MeasuredResult RedshiftAtLuminosityDistance(MeasuredParams p, Measured value) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.RedshiftAtLuminosityDistancePropagate(m, v, s, c), value);
+        UncertainCore.Call(p, 8, CosmologyUncertain.RedshiftAtLuminosityDistancePropagate, value);
 
     /// <summary>The call RedshiftAtDistanceModulus with a measured model and measured numbers.</summary>
     public static MeasuredResult RedshiftAtDistanceModulus(MeasuredParams p, Measured value) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.RedshiftAtDistanceModulusPropagate(m, v, s, c), value);
+        UncertainCore.Call(p, 8, CosmologyUncertain.RedshiftAtDistanceModulusPropagate, value);
 
     /// <summary>The call RedshiftAtLookbackTime with a measured model and measured numbers.</summary>
     public static MeasuredResult RedshiftAtLookbackTime(MeasuredParams p, Measured value) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.RedshiftAtLookbackTimePropagate(m, v, s, c), value);
+        UncertainCore.Call(p, 8, CosmologyUncertain.RedshiftAtLookbackTimePropagate, value);
 
     /// <summary>The call RedshiftAtAge with a measured model and measured numbers.</summary>
     public static MeasuredResult RedshiftAtAge(MeasuredParams p, Measured value) =>
-        UncertainCore.Call(p, 8, (m, v, s, c) => CosmologyUncertain.RedshiftAtAgePropagate(m, v, s, c), value);
+        UncertainCore.Call(p, 8, CosmologyUncertain.RedshiftAtAgePropagate, value);
 
     /// <summary>The call ComovingDistanceBetween with a measured model and measured numbers.</summary>
     public static MeasuredResult ComovingDistanceBetween(MeasuredParams p, Measured z1, Measured z2) =>
-        UncertainCore.Call(p, 9, (m, v, s, c) => CosmologyUncertain.ComovingDistanceBetweenPropagate(m, v, s, c), z1, z2);
+        UncertainCore.Call(p, 9, CosmologyUncertain.ComovingDistanceBetweenPropagate, z1, z2);
 
     /// <summary>The call AngularDiameterDistanceBetween with a measured model and measured numbers.</summary>
     public static MeasuredResult AngularDiameterDistanceBetween(MeasuredParams p, Measured z1, Measured z2) =>
-        UncertainCore.Call(p, 9, (m, v, s, c) => CosmologyUncertain.AngularDiameterDistanceBetweenPropagate(m, v, s, c), z1, z2);
+        UncertainCore.Call(p, 9, CosmologyUncertain.AngularDiameterDistanceBetweenPropagate, z1, z2);
 
     /// <summary>The call ComovingVolumeBetween with a measured model and measured numbers.</summary>
     public static MeasuredResult ComovingVolumeBetween(MeasuredParams p, Measured z1, Measured z2) =>
-        UncertainCore.Call(p, 9, (m, v, s, c) => CosmologyUncertain.ComovingVolumeBetweenPropagate(m, v, s, c), z1, z2);
+        UncertainCore.Call(p, 9, CosmologyUncertain.ComovingVolumeBetweenPropagate, z1, z2);
 
     /// <summary>The call SoundHorizon with a measured model and measured numbers.</summary>
     public static MeasuredResult SoundHorizon(MeasuredParams p, Measured ob0, Measured z) =>
-        UncertainCore.Call(p, 9, (m, v, s, c) => CosmologyUncertain.SoundHorizonPropagate(m, v, s, c), ob0, z);
+        UncertainCore.Call(p, 9, CosmologyUncertain.SoundHorizonPropagate, ob0, z);
 
     /// <summary>The call PowerSpectrumEh98 with a measured model and measured numbers.</summary>
     public static MeasuredResult PowerSpectrumEh98(MeasuredParams p, Measured k, Measured z, Measured nS, Measured amplitude, Measured omegaB, Measured tCmb) =>
-        UncertainCore.Call(p, 13, (m, v, s, c) => CosmologyUncertain.PowerSpectrumEh98Propagate(m, v, s, c), k, z, nS, amplitude, omegaB, tCmb);
+        UncertainCore.Call(p, 13, CosmologyUncertain.PowerSpectrumEh98Propagate, k, z, nS, amplitude, omegaB, tCmb);
 
     /// <summary>The call Sigma8FromAmplitude with a measured model and measured numbers.</summary>
     public static MeasuredResult Sigma8FromAmplitude(MeasuredParams p, Measured nS, Measured amplitude, Measured omegaB, Measured tCmb) =>
-        UncertainCore.Call(p, 11, (m, v, s, c) => CosmologyUncertain.Sigma8FromAmplitudePropagate(m, v, s, c), nS, amplitude, omegaB, tCmb);
+        UncertainCore.Call(p, 11, CosmologyUncertain.Sigma8FromAmplitudePropagate, nS, amplitude, omegaB, tCmb);
 
     /// <summary>The call AmplitudeFromSigma8 with a measured model and measured numbers.</summary>
     public static MeasuredResult AmplitudeFromSigma8(MeasuredParams p, Measured nS, Measured sigma8, Measured omegaB, Measured tCmb) =>
-        UncertainCore.Call(p, 11, (m, v, s, c) => CosmologyUncertain.AmplitudeFromSigma8Propagate(m, v, s, c), nS, sigma8, omegaB, tCmb);
+        UncertainCore.Call(p, 11, CosmologyUncertain.AmplitudeFromSigma8Propagate, nS, sigma8, omegaB, tCmb);
 
     /// <summary>The call TransferEh98 with measured numbers. Each input is a value and a std_dev.</summary>
     public static MeasuredResult TransferEh98(Measured k, Measured omegaM, Measured omegaB, Measured h, Measured tCmb) =>
-        UncertainCore.Call(5, (v, s, c) => CosmologyUncertain.TransferEh98Propagate(v, s, c), k, omegaM, omegaB, h, tCmb);
+        UncertainCore.Call(5, CosmologyUncertain.TransferEh98Propagate, k, omegaM, omegaB, h, tCmb);
 
     /// <summary>The call TransferEh98Nowiggle with measured numbers. Each input is a value and a std_dev.</summary>
     public static MeasuredResult TransferEh98Nowiggle(Measured k, Measured omegaM, Measured omegaB, Measured h, Measured tCmb) =>
-        UncertainCore.Call(5, (v, s, c) => CosmologyUncertain.TransferEh98NowigglePropagate(v, s, c), k, omegaM, omegaB, h, tCmb);
+        UncertainCore.Call(5, CosmologyUncertain.TransferEh98NowigglePropagate, k, omegaM, omegaB, h, tCmb);
 
     /// <summary>The call RecombinationRedshiftHs96 with measured numbers. Each input is a value and a std_dev.</summary>
     public static MeasuredResult RecombinationRedshiftHs96(Measured baryonH2, Measured matterH2) =>
-        UncertainCore.Call(2, (v, s, c) => CosmologyUncertain.RecombinationRedshiftHs96Propagate(v, s, c), baryonH2, matterH2);
+        UncertainCore.Call(2, CosmologyUncertain.RecombinationRedshiftHs96Propagate, baryonH2, matterH2);
 
     /// <summary>The call DragRedshiftEh98 with measured numbers. Each input is a value and a std_dev.</summary>
     public static MeasuredResult DragRedshiftEh98(Measured baryonH2, Measured matterH2) =>
-        UncertainCore.Call(2, (v, s, c) => CosmologyUncertain.DragRedshiftEh98Propagate(v, s, c), baryonH2, matterH2);
+        UncertainCore.Call(2, CosmologyUncertain.DragRedshiftEh98Propagate, baryonH2, matterH2);
 
 }
 

@@ -47,9 +47,9 @@ for plain, cname, base, n, names in rows:
     args = ", ".join(f"Measured {camel(x)}" for x in rest)
     cs_args = ", ".join(camel(x) for x in rest)
     if plain:
-        ov.append(f"    /// <summary>The call {P} with measured numbers. Each input is a value and a std_dev.</summary>\n    public static MeasuredResult {P}({args}) =>\n        UncertainCore.Call({n}, (v, s, c) => CosmologyUncertain.{P}Propagate(v, s, c), {cs_args});\n\n")
+        ov.append(f"    /// <summary>The call {P} with measured numbers. Each input is a value and a std_dev.</summary>\n    public static MeasuredResult {P}({args}) =>\n        UncertainCore.Call({n}, CosmologyUncertain.{P}Propagate, {cs_args});\n\n")
     else:
-        ov.append(f"    /// <summary>The call {P} with a measured model and measured numbers.</summary>\n    public static MeasuredResult {P}(MeasuredParams p, {args}) =>\n        UncertainCore.Call(p, {n}, (m, v, s, c) => CosmologyUncertain.{P}Propagate(m, v, s, c), {cs_args});\n\n")
+        ov.append(f"    /// <summary>The call {P} with a measured model and measured numbers.</summary>\n    public static MeasuredResult {P}(MeasuredParams p, {args}) =>\n        UncertainCore.Call(p, {n}, CosmologyUncertain.{P}Propagate, {cs_args});\n\n")
 nat.append("}\n")
 ov.append("}\n")
 pr.append("}\n")
