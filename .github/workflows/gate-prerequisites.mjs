@@ -566,7 +566,8 @@ test('platform workflows retain template matrices and library values', () => {
     const text = readFileSync(join(root, '.github/workflows', `${name}.yml`), 'utf8');
     const source = readFileSync(join(root, 'docs/sources/ci-template', `${name}.yml`), 'utf8');
     const matrices = value => [...value.matchAll(/      matrix:\n([\s\S]*?)(?=    [a-z])/g)].map(m => m[0]);
-    assert.deepEqual(matrices(text), matrices(source), `${name} matrix`);
+    // The template matrices come first; the extra- jobs of wheels.yml add their own after them.
+    assert.deepEqual(matrices(text).slice(0, matrices(source).length), matrices(source), `${name} matrix`);
     for (const setting of ['GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_KEY_1', 'GIT_CONFIG_VALUE_1']) {
       assert.equal(text.match(new RegExp(`^  ${setting}:.*$`, 'm'))?.[0], source.match(new RegExp(`^  ${setting}:.*$`, 'm'))?.[0]);
     }
@@ -583,9 +584,10 @@ test('platform workflows retain template matrices and library values', () => {
   const release = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
   for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:\n`));
   assert.match(release, /tags: \['v\*'\]\n  workflow_dispatch:/);
+  // Counts: the build job, the sdist job and the freethreaded job each replay the fixtures.
   const wheels = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
-  assert.equal((wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? []).length, 2);
-  assert.equal((wheels.match(/python\/pyo3\/tests\/test_replay.py/g) ?? []).length, 2);
-  assert.equal((wheels.match(/RICEMATH_COSMO_TRANSCRIPT=/g) ?? []).length, 2);
-  assert.equal((wheels.match(/unset PYTHONPATH RICEMATH_COSMO_LIB/g) ?? []).length, 2);
+  assert.equal((wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? []).length, 4);
+  assert.equal((wheels.match(/python\/pyo3\/tests\/test_replay.py/g) ?? []).length, 3);
+  assert.equal((wheels.match(/RICEMATH_COSMO_TRANSCRIPT=/g) ?? []).length, 3);
+  assert.equal((wheels.match(/unset PYTHONPATH RICEMATH_COSMO_LIB/g) ?? []).length, 3);
 });

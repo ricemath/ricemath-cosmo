@@ -46,6 +46,5 @@ bindings = "pyo3"
 module-name = "pyrmathcosmo._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathcosmo"]
-features = ["pyo3/abi3-py311"]
 include = [{ path = "pyrmathcosmo/py.typed", format = "wheel" }]
 exclude = ["pyrmathcosmo/_lib/**"]
