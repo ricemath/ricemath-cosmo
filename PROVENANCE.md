@@ -72,3 +72,8 @@ The same recorded terms and SHA256 apply; no paper text or tables are republishe
 | https://arxiv.org/pdf/1807.06209 | 2026-12-24 | 8e172730faf07c9f4ff3fdcc7043f76ed67df6f76066d47df30d693025b6ce77 | docs/sources/arxiv-1807.06209.pdf |
 | https://arxiv.org/pdf/1502.01589 | 2026-12-24 | f4726f0d78b1aada1f2511c8334574d9004acbc49ecb47a5aeb4629a2e1c6850 | docs/sources/arxiv-1502.01589.pdf |
 | https://arxiv.org/pdf/1212.5226 | 2026-12-24 | 1c760e4040ccd0397124153a6b8897d1c6a6887cf0772b56df0145922e426133 | docs/sources/arxiv-1212.5226.pdf |
+| https://arxiv.org/pdf/0804.2486 | 2026-12-25 | ac8386155a7652754b9a72d651cb9471adb2a9e72ee186c30652b7b9bd9bbe4f | docs/sources/arxiv-0804.2486.pdf |
+| https://arxiv.org/pdf/1402.7073 | 2026-12-25 | 84a51478d8b2ff4430fbeba665c83e6a830906839993663ddb7c97cb55fd0242 | docs/sources/arxiv-1402.7073.pdf |
+| https://arxiv.org/pdf/0803.2706 | 2026-12-25 | 0adfb248b249c8a57ebeaac2df3e05700cba64025cb9417b02345dcaf4aabcba | docs/sources/arxiv-0803.2706.pdf |
+| https://arxiv.org/pdf/astro-ph/9710107 | 2026-12-25 | d7143df38010174cc98eff2655e11f61ef2e82a5ef126c6d09b9bf8d6c95e90b | docs/sources/arxiv-astro-ph-9710107.pdf |
+| https://arxiv.org/pdf/astro-ph/9611107 | 2026-12-25 | a5847011c47580d6e0a2df3eb0e4a809ed42387cbda6d507277b1c068648bbc4 | docs/sources/arxiv-astro-ph-9611107.pdf |
