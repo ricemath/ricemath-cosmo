@@ -4,12 +4,13 @@ use std::fs;
 use std::path::Path;
 
 const RELEASE_IF: &str = "    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn read(path: &str) -> std::io::Result<String> {
@@ -111,5 +112,55 @@ fn page_explains_prebuilt_archives_and_checksum_verification() -> std::io::Resul
     {
         assert!(page.contains(required), "missing {required}");
     }
+    Ok(())
+}
+
+// Given the workflow, when read, then it has 10 matrix entries, the level flags and the count 10.
+#[test]
+fn workflow_has_ten_archives_with_level_flags_and_replay() -> std::io::Result<()> {
+    let text = read(".github/workflows/c-release.yml")?;
+    let matrix = text
+        .split_once("        include:\n")
+        .and_then(|(_, rest)| rest.split_once("    runs-on:"))
+        .map(|(matrix, _)| matrix)
+        .unwrap_or_default();
+    assert_eq!(matrix.matches("          - target: ").count(), 10);
+    assert_eq!(matrix.matches("level: baseline").count(), 6);
+    assert_eq!(matrix.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(matrix.matches("level: x86-64-v4").count(), 2);
+    assert!(matrix.contains("os: windows-11-arm"));
+    assert!(text.contains("export RUSTFLAGS=\"-C target-cpu=$LEVEL -C target-feature=-fma\""));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(!text.contains("-eq 5"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("--example fixture_results"));
+    assert!(text.contains("RICEMATH_COSMO_LIB=\"$root/$PACKAGE/lib/$SHARED\""));
+    let cpu = read("tests/c-archives/cpu.rs")?;
+    for feature in [
+        "avx512vl", "avx512bw", "avx512cd", "avx512dq", "avx512f", "movbe", "lzcnt", "f16c", "bmi2",
+    ] {
+        assert!(cpu.contains(&format!("is_x86_feature_detected!(\"{feature}\")")));
+    }
+    Ok(())
+}
+
+// Given the C page, when read, then the table lists the normal archive first and all ten archives.
+#[test]
+fn page_has_archive_table_with_normal_archive_first() -> std::io::Result<()> {
+    let page = read("docs/c-api.md")?;
+    let first = page
+        .find("| `ricemath-cosmo-capi-<version>-x86_64-unknown-linux-gnu` (normal")
+        .unwrap_or(usize::MAX);
+    let level = page.find("-x86-64-v3` |").unwrap_or(0);
+    assert!(first < level);
+    assert_eq!(
+        page.matches("| `ricemath-cosmo-capi-<version>-").count(),
+        10
+    );
+    assert!(page.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(page.contains("A program stops on a processor below the level of its archive."));
     Ok(())
 }

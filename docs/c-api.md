@@ -45,18 +45,39 @@ You do not need Rust to use these files.
 
 The archive name is `ricemath-cosmo-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-cosmo-capi-<version>-<target>.zip`.
-These targets are supported:
+A level archive adds the level: `ricemath-cosmo-capi-<version>-<target>-<level>`.
+Use the normal archive (the first row of each target) unless you know that you need a level archive.
+These archives exist:
 
-| Target | Libraries | Archive |
-|---|---|---|
-| `x86_64-unknown-linux-gnu` | Shared `.so` and static `.a` | `.tar.gz` |
-| `aarch64-unknown-linux-gnu` | Shared `.so` and static `.a` | `.tar.gz` |
-| `x86_64-apple-darwin` | Shared `.dylib` and static `.a` | `.tar.gz` |
-| `aarch64-apple-darwin` | Shared `.dylib` and static `.a` | `.tar.gz` |
-| `x86_64-pc-windows-msvc` | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+| Archive | Target | Level | Libraries | Format |
+|---|---|---|---|---|
+| `ricemath-cosmo-capi-<version>-x86_64-unknown-linux-gnu` (normal, recommended) | `x86_64-unknown-linux-gnu` | baseline | Shared `.so` and static `.a` | `.tar.gz` |
+| `ricemath-cosmo-capi-<version>-aarch64-unknown-linux-gnu` (normal, recommended) | `aarch64-unknown-linux-gnu` | baseline | Shared `.so` and static `.a` | `.tar.gz` |
+| `ricemath-cosmo-capi-<version>-x86_64-apple-darwin` (normal, recommended) | `x86_64-apple-darwin` | baseline | Shared `.dylib` and static `.a` | `.tar.gz` |
+| `ricemath-cosmo-capi-<version>-aarch64-apple-darwin` (normal, recommended) | `aarch64-apple-darwin` | baseline | Shared `.dylib` and static `.a` | `.tar.gz` |
+| `ricemath-cosmo-capi-<version>-x86_64-pc-windows-msvc` (normal, recommended) | `x86_64-pc-windows-msvc` | baseline | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+| `ricemath-cosmo-capi-<version>-aarch64-pc-windows-msvc` (normal, recommended) | `aarch64-pc-windows-msvc` | baseline | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+| `ricemath-cosmo-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | `x86_64-unknown-linux-gnu` | `x86-64-v3` | Shared `.so` and static `.a` | `.tar.gz` |
+| `ricemath-cosmo-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | `x86_64-unknown-linux-gnu` | `x86-64-v4` | Shared `.so` and static `.a` | `.tar.gz` |
+| `ricemath-cosmo-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | `x86_64-pc-windows-msvc` | `x86-64-v3` | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+| `ricemath-cosmo-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | `x86_64-pc-windows-msvc` | `x86-64-v4` | Shared `.dll`, import `.dll.lib` and static `.lib` | `.zip` |
+
+Level archives are built with `-C target-cpu=<level> -C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Each one is checked against the results of the baseline build before it is packed.
+If the build processor has no `x86-64-v4`, that archive is built and not run; the release text says so.
+
+To see the level of a processor on Linux, run:
+
+```sh
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The list at the end shows `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
+A program stops on a processor below the level of its archive.
+Use the normal archive when you are not sure.
 
 Download `SHA256SUMS.txt` from the same release.
-Put all five archives and `SHA256SUMS.txt` in one directory.
+Put all ten archives and `SHA256SUMS.txt` in one directory.
 Run this command in that directory before you extract an archive:
 
 ```sh
