@@ -10,6 +10,7 @@ Find the guide page for a cosmology calculation in Rust: distances, times, volum
 - [Compute comoving volume from redshift](comoving-volume-from-redshift.md): whole-sky volume and volume per redshift and steradian.
 - [Compute lookback time and universe age](lookback-time-and-universe-age.md): Hubble time, elapsed time and age at redshift.
 - [Find redshift from distance or time](redshift-from-distance-or-time.md): inverse distance, distance modulus, lookback time and age.
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): a std_dev for each input, warnings and unavailable outputs.
 
 ## Which function do I need?
 
