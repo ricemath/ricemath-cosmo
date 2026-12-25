@@ -1,0 +1,1 @@
+- Plan: add tools/check_c_exports.py + unittest, wire gate step, fix header diffs. Checking AGENTS.md first.
