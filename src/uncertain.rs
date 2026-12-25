@@ -1481,7 +1481,7 @@ fn j0_sides(x: Dual, parts: [Dual; 2], rest: Dual, reach: &dyn Fn(&Dual) -> f64)
         (high, low)
     };
     let mut sides = Sides::one(plain_side);
-    if libm::fabs(x.v - at_seam) <= 2.0 * reach(&x) {
+    if x.v < 2.0 * at_seam || libm::fabs(x.v - at_seam) <= 2.0 * reach(&x) {
         sides.push(Side {
             y: other_side,
             step: if first_is_low { step } else { 0.0 },
