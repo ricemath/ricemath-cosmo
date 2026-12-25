@@ -53,6 +53,8 @@ def rows() -> list[str]:
     k = {"f64": 64, "f32": 256}
 
     def add(fn, ty, key, args, val, extra=0):
+        if ty == "f32" and abs(val) < mp.mpf("1e-30"):
+            return  # below the f32 range: the result is 0, tested in tests/halo.rs
         a = args + ["-"] * (5 - len(args))
         out.append(
             "\t".join([fn, ty, key] + [mp.nstr(x, 20) if x != "-" else "-" for x in a]
