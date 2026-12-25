@@ -15,6 +15,7 @@ procedure Uncertain_Reference_Tests is
    package UD is new Ricemath_Cosmo.Uncertain_Density (M, U);
    package D is new Ricemath_Cosmo.Density (M);
    use M;
+   use M.Types;
    use U;
 
    type Fields is array (1 .. 28) of Unbounded_String;

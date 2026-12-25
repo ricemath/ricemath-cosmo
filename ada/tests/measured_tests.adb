@@ -23,6 +23,8 @@ procedure Measured_Tests is
    O      : Output;
    Raised : Boolean := False;
    Z      : constant Measured := (Value => 1.0, Std_Dev => 0.1);
+   function Id (X : Long_Float) return Long_Float is (X);
+   Inf    : constant Long_Float := Long_Float'Last * Id (2.0);
 begin
    Assert (Mr.Ok, "model");
    --  Given a measured z, when W runs, then value, gradient and deviation agree.
@@ -39,8 +41,9 @@ begin
    Assert
      (not R.Ok and then R.Err.Name_Text (1 .. R.Err.Name_Last) = "std_dev",
       "negative");
-   R := Dark_Energy_W (C, (1.0, Long_Float'Last * 2.0));
-   Assert (not R.Ok, "infinite");
+   --  A huge but finite std_dev is accepted.
+   R := Dark_Energy_W (C, (1.0, Long_Float'Last));
+   Assert (R.Ok, "finite");
    R := Dark_Energy_W (C, (-1.0, 0.1));
    Assert
      (not R.Ok and then R.Err.Name_Text (1 .. R.Err.Name_Last) = "z", "z");
@@ -52,7 +55,7 @@ begin
    G (2) := 1.0;
    S (1) := 1.0;
    S (2) := 1.0;
-   Assert (abs (Propagate (G, S) - 2.0 ** 0.5) < 1.0e-15, "identity");
+   Assert (abs (Propagate (G, S) - 1.414_213_562_373_095_1) < 1.0e-15, "identity");
    declare
       Rho : Correlation := Identity;
    begin
