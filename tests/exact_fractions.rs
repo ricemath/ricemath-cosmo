@@ -110,8 +110,8 @@ fn fraction_function() {
     assert_eq!(fraction(i64::MIN, 1), None);
     assert_eq!(fraction(i64::MAX, 1), None);
     assert_eq!(fraction(1, i64::MAX), None);
-    assert_eq!(fraction(1 << 53, 1), Some(9007199254740992.0));
-    assert_eq!(fraction(-(1 << 53), 1), Some(-9007199254740992.0));
+    assert_eq!(fraction(1 << 53, 1), Some(9_007_199_254_740_992.0));
+    assert_eq!(fraction(-(1 << 53), 1), Some(-9_007_199_254_740_992.0));
     assert_eq!(fraction((1 << 53) + 1, 1), None);
 }
 

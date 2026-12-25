@@ -593,6 +593,11 @@ const FRACTION_LIMIT: u64 = 1 << 53;
 ///
 /// - [`Settings::set_fraction`].
 #[must_use]
+#[expect(
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    reason = "den is 1 or more; both integers are at most 2^53 in size, so the conversions are exact"
+)]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || (den as u64) > FRACTION_LIMIT || num.unsigned_abs() > FRACTION_LIMIT {
         return None;
@@ -628,6 +633,11 @@ fn parse_num(v: &str) -> Result<f64, Kind> {
 }
 
 /// The text `p/q` of an exact value, or `None` when the decimal text is better.
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    reason = "q is at most 100000 and p is at most 9e15 in size: both casts are exact"
+)]
 fn fraction_text(v: f64) -> Option<(i64, i64)> {
     if !v.is_finite() || v.fract() == 0.0 {
         return None;
@@ -1029,22 +1039,15 @@ impl Settings {
     ///
     /// - [`Settings::set`].
     pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
-        match fraction(num, den) {
-            Some(v) => self.set(key, v),
-            None => {
-                let unknown = lookup(key).is_none();
-                Err(err(
-                    if unknown {
-                        Kind::UnknownKey
-                    } else {
-                        Kind::BadNumber
-                    },
-                    0,
-                    0,
-                    0,
-                ))
-            }
+        if let Some(v) = fraction(num, den) {
+            return self.set(key, v);
         }
+        let kind = if lookup(key).is_none() {
+            Kind::UnknownKey
+        } else {
+            Kind::BadNumber
+        };
+        Err(err(kind, 0, 0, 0))
     }
 
     /// Selects a named set or choice: `parameters`, `concentration_relation`,
