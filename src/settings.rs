@@ -636,7 +636,8 @@ fn parse_num(v: &str) -> Result<f64, Kind> {
 #[expect(
     clippy::cast_precision_loss,
     clippy::cast_possible_truncation,
-    reason = "q is at most 100000 and p is at most 9e15 in size: both casts are exact"
+    clippy::float_cmp,
+    reason = "q is at most 100000 and p is at most 9e15 in size: both casts are exact; the integer test compares exactly on purpose"
 )]
 fn fraction_text(v: f64) -> Option<(i64, i64)> {
     if !v.is_finite() || v.abs() >= 4.5e15 || v == (v as i64) as f64 {
