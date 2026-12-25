@@ -1,8 +1,0 @@
-COSMO-C-HEADER-EQUALS-EXPORTS-CHECK: record verification of header equals exports
-
-The check, its unittest and the gate step were already on the branch. The
-release capi build, the unittest (9 OK), the check on the real headers
-(exit 0), the check with one declaration removed (exit 1) and tools/gate.sh
-(GATE GREEN) all pass. No header or source change was needed.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
