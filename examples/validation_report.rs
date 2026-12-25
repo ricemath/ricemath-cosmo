@@ -75,7 +75,7 @@ fn tally(
     eps: f64,
 ) {
     let err = (got - o).abs();
-    if err.partial_cmp(&bound) != Some(core::cmp::Ordering::Less) && err != bound {
+    if err.is_nan() || err > bound {
         common::fail::fail(&format!("{name}: outside tolerance: {line}: got {got}"));
     }
     report.rows += 1;
@@ -101,19 +101,23 @@ fn recombination_report<T: Float>(name: &str) -> common::Report {
     let eps = T::EPSILON.to_f64();
     let mut report = common::Report::default();
     for v in data_rows(include_str!("../tests/data/recombination.tsv")) {
-        if v[0] != name || v[1] != kind {
+        let line = v.join(" ");
+        let Ok([function, ty, wb, wm, o, _x, k]) = <[&str; 7]>::try_from(v) else {
+            common::fail::fail("recombination row has the wrong field count")
+        };
+        if function != name || ty != kind {
             continue;
         }
-        let (wb, wm) = (tsv_f::<T>(v[2]), tsv_f::<T>(v[3]));
+        let (wb, wm) = (tsv_f::<T>(wb), tsv_f::<T>(wm));
         let got = match name {
             "recombination_redshift_hs96" => recombination_redshift_hs96(wb, wm),
             _ => drag_redshift_eh98(wb, wm),
         }
         .unwrap_or_else(|_| common::fail::fail("recombination row failed"))
         .to_f64();
-        let o = common::num(v[4]);
-        let bound = common::num(v[6]) * eps * o.abs();
-        tally(&mut report, name, &v.join(" "), got, o, o.abs(), bound, eps);
+        let o = common::num(o);
+        let bound = common::num(k) * eps * o.abs();
+        tally(&mut report, name, &line, got, o, o.abs(), bound, eps);
     }
     report
 }
@@ -123,15 +127,19 @@ fn transfer_report<T: Float>(name: &str) -> common::Report {
     let eps = T::EPSILON.to_f64();
     let mut report = common::Report::default();
     for v in data_rows(include_str!("../tests/data/transfer_eh98.tsv")) {
-        if v[0] != name {
+        let line = v.join(" ");
+        let Ok([function, om, ob, h, tc, k, o, rel]) = <[&str; 8]>::try_from(v) else {
+            common::fail::fail("transfer row has the wrong field count")
+        };
+        if function != name {
             continue;
         }
         let (om, ob, h, tc, k) = (
-            tsv_f::<T>(v[1]),
-            tsv_f::<T>(v[2]),
-            tsv_f::<T>(v[3]),
-            tsv_f::<T>(v[4]),
-            tsv_f::<T>(v[5]),
+            tsv_f::<T>(om),
+            tsv_f::<T>(ob),
+            tsv_f::<T>(h),
+            tsv_f::<T>(tc),
+            tsv_f::<T>(k),
         );
         let got = match name {
             "transfer_eh98" => transfer_eh98(k, om, ob, h, tc),
@@ -139,10 +147,10 @@ fn transfer_report<T: Float>(name: &str) -> common::Report {
         }
         .unwrap_or_else(|_| common::fail::fail("transfer row failed"))
         .to_f64();
-        let o = common::num(v[6]);
+        let o = common::num(o);
         let scale = o.abs() + 1e-3;
-        let bound = common::num(v[7]) * scale_t * scale;
-        tally(&mut report, name, &v.join(" "), got, o, scale, bound, eps);
+        let bound = common::num(rel) * scale_t * scale;
+        tally(&mut report, name, &line, got, o, scale, bound, eps);
     }
     report
 }
@@ -162,35 +170,33 @@ fn power_report<T: Float>(name: &str) -> common::Report {
     let eps = T::EPSILON.to_f64();
     let mut report = common::Report::default();
     for v in data_rows(include_str!("../tests/data/power_spectrum.tsv")) {
-        if v[0] != want {
+        let line = v.join(" ");
+        let Ok([function, om, ob, h, tc, ns, a1, a2, o, rel]) = <[&str; 10]>::try_from(v) else {
+            common::fail::fail("power row has the wrong field count")
+        };
+        if function != want {
             continue;
         }
         let f = tsv_f::<T>;
         let c = Cosmology::flat(
-            f(v[3]) * T::from_f64(100.0),
-            f(v[1]),
+            f(h) * T::from_f64(100.0),
+            f(om),
             DarkEnergy::Lambda,
             Radiation::NONE,
         )
         .unwrap_or_else(|_| common::fail::fail("power model failed"));
         let got = match want {
-            "power" => power_spectrum_eh98(
-                &c,
-                f(v[6]),
-                f(v[7]),
-                f(v[5]),
-                T::from_f64(2.5e4),
-                f(v[2]),
-                f(v[4]),
-            ),
-            "sigma8" => sigma8_from_amplitude(&c, f(v[5]), f(v[6]), f(v[2]), f(v[4])),
-            _ => amplitude_from_sigma8(&c, f(v[5]), f(v[6]), f(v[2]), f(v[4])),
+            "power" => {
+                power_spectrum_eh98(&c, f(a1), f(a2), f(ns), T::from_f64(2.5e4), f(ob), f(tc))
+            }
+            "sigma8" => sigma8_from_amplitude(&c, f(ns), f(a1), f(ob), f(tc)),
+            _ => amplitude_from_sigma8(&c, f(ns), f(a1), f(ob), f(tc)),
         }
         .unwrap_or_else(|_| common::fail::fail("power row failed"))
         .to_f64();
-        let o = common::num(v[8]);
-        let bound = common::num(v[9]) * tol_scale * o.abs();
-        tally(&mut report, name, &v.join(" "), got, o, o.abs(), bound, eps);
+        let o = common::num(o);
+        let bound = common::num(rel) * tol_scale * o.abs();
+        tally(&mut report, name, &line, got, o, o.abs(), bound, eps);
     }
     report
 }
