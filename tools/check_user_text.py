@@ -25,6 +25,8 @@ WORK_NOTES = {
     "docs/worker-notes": "work notes of a run; no page links to them",
     "docs/guide/git-msg.txt": "commit-message text of a worker run; no page links to it",
 }
+SKIP_PREFIXES = ("cobol/", "docs/planning/", "docs/expansion/", "docs/sources/")
+SKIP_FILES = ("PROVENANCE.md", "PLAN.md")
 
 PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
 TASK_NAME = re.compile(r"\bCOSMO(?:-[A-Z0-9]+){3,}")
@@ -42,78 +44,55 @@ RULES = [
 
 def check_line(text):
     """Return the list of problems in one line of text."""
-    problems = []
-    for pattern, label in RULES:
-        if pattern.search(text):
-            problems.append(label)
-    return problems
+    return [label for pattern, label in RULES if pattern.search(text)]
 
 
-def check_markdown(path):
-    """Check a Markdown file, skipping fenced code blocks."""
+def check_lines(path, keep=None):
+    """Check the lines of a file; keep(line) selects the lines to read (None: all)."""
     failures = []
     in_code = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if FENCE.match(line):
             in_code = not in_code
             continue
-        if in_code:
+        if in_code or (keep is not None and not keep(line)):
             continue
-        for label in check_line(line):
-            failures.append((path, number, label, line.strip()))
+        failures += [(path, number, label, line.strip()) for label in check_line(line)]
     return failures
+
+
+def check_markdown(path):
+    """Check a Markdown file, skipping fenced code blocks."""
+    return check_lines(path)
 
 
 def check_spec(path):
     """Check the citation fields of a spec file (not the row: key)."""
-    failures = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not SPEC_CITATION.match(line):
-            continue
-        for label in check_line(line):
-            failures.append((path, number, label, line.strip()))
-    return failures
+    return check_lines(path, lambda line: SPEC_CITATION.match(line) is not None)
 
 
 def check_rust(path):
     """Check the doc comments of a Rust file."""
-    failures = []
-    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not RUST_DOC.match(line):
-            continue
-        for label in check_line(line):
-            failures.append((path, number, label, line.strip()))
-    return failures
+    return check_lines(path, lambda line: RUST_DOC.match(line) is not None)
 
 
 def user_files(root):
     """The files a user can read, in a fixed order."""
-    files = set()
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            files.add(root / name)
-    for path in root.glob("*/README.md"):
-        if path.parts[len(root.parts)] != "cobol":
-            files.add(path)
-    for path in root.glob("docs/*.md"):
-        files.add(path)
+    files = {root / name for name in ("README.md", "CHANGELOG.md") if (root / name).is_file()}
+    files |= {p for p in root.glob("*/README.md") if p.parent.name != "cobol"}
+    files |= set(root.glob("docs/*.md"))
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        for path in (root / folder).rglob("*") if (root / folder).is_dir() else []:
-            if path.is_file() and path.suffix in (".md", ".txt"):
-                files.add(path)
-    for path in (root / "spec").glob("*.yaml") if (root / "spec").is_dir() else []:
-        files.add(path)
-    return sorted(files)
+        files |= {p for p in (root / folder).rglob("*") if p.suffix in (".md", ".txt")}
+    files |= set((root / "spec").glob("*.yaml"))
+    return sorted(p for p in files if p.is_file())
 
 
 def skipped(path, root):
     """True when a path is one the check does not read."""
     rel = path.relative_to(root).as_posix()
-    if rel.startswith("cobol/") or rel == "PROVENANCE.md" or rel == "PLAN.md":
+    if rel.startswith(SKIP_PREFIXES) or rel in SKIP_FILES:
         return True
-    if rel.startswith(("docs/planning/", "docs/expansion/", "docs/sources/")):
-        return True
-    return any(rel.startswith(note + "/") or rel == note for note in WORK_NOTES)
+    return any(rel == note or rel.startswith(note + "/") for note in WORK_NOTES)
 
 
 def run_checks(root):
@@ -121,10 +100,7 @@ def run_checks(root):
     for path in user_files(root):
         if skipped(path, root):
             continue
-        if path.suffix == ".yaml":
-            failures += check_spec(path)
-        else:
-            failures += check_markdown(path)
+        failures += check_spec(path) if path.suffix == ".yaml" else check_markdown(path)
     src = root / "src"
     if src.is_dir():
         for path in sorted(src.rglob("*.rs")):
@@ -156,7 +132,7 @@ def self_test():
         if got != expected:
             ok = False
             print(f"self-test: {text!r}: expected {expected}, got {got}", file=sys.stderr)
-    # A file-level check: a page with a bad line fails, a page with a COBOL name passes.
+    # File-level: a page with a bad line fails, a page with a COBOL name passes.
     with tempfile.TemporaryDirectory() as tmp:
         bad = Path(tmp) / "bad.md"
         bad.write_text("# Title\n\nThe plan row ASTRO-3 names it.\n", encoding="utf-8")
