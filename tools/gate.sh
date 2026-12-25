@@ -218,6 +218,9 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "each uncertainty form of the C header has an Excel XLL form (standard-library check)"
+python3 -I tools/check_excel_xll_coverage.py --self-test
+
 step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

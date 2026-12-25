@@ -222,3 +222,7 @@ step is at most 1 % of the std_dev the caller can expect, else a jump. The typic
 The domain edges of the limits column (for example `z = 0` for `distance_modulus`) are errors, not seams:
 the function returns no value there. The curvature sign at `ok0 = 0` changes the formula but not the value
 or the slope, so it is a corner of step 0.
+
+## Excel XLL
+
+Each function with a `_u` or `_propagate` form in the C header (the `_f32` form counts with its `f64` form) has a `_U` worksheet function in `excel-xll/`. Nothing is excluded: the list of reasoned exceptions in `tools/check_excel_xll_coverage.py` is empty. An entry needs a technical reason; an empty reason or "not written yet" fails the check. `tools/gate.sh` runs the check, and it also removes one form from a temporary copy to prove that the check fails and names the function. The value has the same bits as the plain result, the variance uses the full gradient and the correlation matrix, and the seam rule, the `near_limit` note and the unavailable output come from the Rust core.

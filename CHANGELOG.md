@@ -13,6 +13,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 - Added `parameter_sets` (two Planck 2018 sets) and observer functions `proper_kpc_per_arcsec`, `lookback_time_between`, `survey_comoving_volume`, `luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`.
 - Excel add-in: a `_U` function beside each plain function, with standard deviations in cells (value, std_dev, note). Plain formulas are unchanged.
 
+- Excel XLL: the gate runs `tools/check_excel_xll_coverage.py`. It fails and names each function that has an uncertainty form in the C header and none in `excel-xll/`. The list of reasoned exceptions is empty. The user page `docs/excel-xll.md` and `docs/pages/functions.md` show a plain call and a call with standard deviations.
 - Excel XLL: a `_U` function beside each of the 43 plain functions (`xll_<name>_u`), with standard deviations in cells (value, std_dev, note). The harness checks them against `tests/data/uncertain_reference.tsv`. Plain formulas are unchanged.
 
 - Go: `U` and `Propagate` forms of `LookbackTime`, `Age`, `ComovingVolume`, `ComovingVolumeBetween`, `DifferentialComovingVolume` and the five `RedshiftAt...` inverses (`go/time_volume_u.go`); plain calls are unchanged.
