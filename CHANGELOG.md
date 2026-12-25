@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- Ada: `tests/ada_uncertain_coverage.rs` keeps ada/ in step with the C header: each function with a `_u` or `_propagate` form must have an Ada form in `ricemath_cosmo-uncertain*.ads` or be in the reasoned list in the test source. A second test removes one form from a temporary copy and checks that the check fails.
+
 - Ada: `Uncertain_Density` has Measured overloads (measured z, gradient 1 is d/dz) of `Omega_Matter`, `Omega_Dark_Energy`, `Omega_Photon`, `Omega_Neutrino`, `Omega_Curvature`, `Critical_Density` and `Dark_Energy_Density_Scale`; the plain calls are unchanged. Tests compare with `tests/data/uncertain_reference.tsv`.
 
 - C release: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows; the normal archives stay baseline.
