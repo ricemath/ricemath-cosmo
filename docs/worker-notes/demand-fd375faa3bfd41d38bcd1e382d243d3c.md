@@ -10,3 +10,4 @@ tool done; nothing missing; writing rust test tests/excel_xll_uncertain_forms.rs
 - 2026-12-25T07:06:32Z launcher: no commit for 60 s; 607 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
 - 2026-12-25T07:07:33Z launcher: no commit for 60 s; 668 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
 Found excel-xll already has all 43 _U forms; added tool + rust test; waiting for gate.
+- 2026-12-25T07:09:35Z launcher: no commit for 60 s; 790 s elapsed. Files changed so far: docs/worker-notes/demand-fd375faa3bfd41d38bcd1e382d243d3c.md, tests/excel_xll_uncertain_forms.rs, tools/check_excel_xll_uncertain.py.
