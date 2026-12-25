@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_excel_xll_uncertain as tool
+
 # name -> technical reason. Empty today: every header form has an excel-xll form.
 REASONED: dict[str, str] = {}
 
