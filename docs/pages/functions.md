@@ -2051,3 +2051,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let v = halo_multiplicity(set, 0.8, 0.0)?;`
 
 **Method:** f(sigma) = A(z) ((sigma/b(z))^(-a(z)) + 1) exp(-c(z)/sigma^2), each coefficient scaled by its power of (1+z).
+
+## Excel: results with standard deviations
+
+The Excel add-in (`excel-xll`) has a `_U` function beside each plain function. A plain call is `=COSMO.LUMINOSITY_DISTANCE(c, 1)`. A call with an uncertainty is `=COSMO.LUMINOSITY_DISTANCE_U(c, 1, c_sd, 0.01)`: it gives the value, its standard deviation and a note. The value is the same number as the plain call. See the [Excel XLL page](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel-xll.md).
