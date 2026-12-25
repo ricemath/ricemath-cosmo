@@ -11,15 +11,7 @@ is
    package T is new Ricemath_Cosmo.Time (M);
 
    type Kind_Of is
-     (K_E,
-      K_Inv_E,
-      K_H,
-      K_Dc,
-      K_Dl,
-      K_Da,
-      K_Dm,
-      K_Lookback,
-      K_Age);
+     (K_E, K_Inv_E, K_H, K_Dc, K_Dl, K_Da, K_Dm, K_Lookback, K_Age);
 
    --  Cosine-like factor of the transverse distance: d D_M / d D_C = cosK.
    function Cos_K (C : Cosmology; Chi : Real) return Real is
@@ -91,22 +83,22 @@ is
       Ie := 1.0 / Ev;
       Dh := Real (Constants_64.Speed_Of_Light_Km_S) / H0 (C);
       case K is
-         when K_E        =>
+         when K_E                =>
             Slope := Es;
 
-         when K_Inv_E    =>
+         when K_Inv_E            =>
             Slope := -Es / (Ev * Ev);
 
-         when K_H        =>
+         when K_H                =>
             Slope := H0 (C) * Es;
 
-         when K_Dc       =>
+         when K_Dc               =>
             Slope := Dh * Ie;
 
-         when K_Lookback =>
+         when K_Lookback         =>
             Slope := T.Hubble_Time (C) * Ie / Y;
 
-         when K_Age      =>
+         when K_Age              =>
             Slope := -(T.Hubble_Time (C) * Ie / Y);
 
          when K_Dl | K_Da | K_Dm =>
