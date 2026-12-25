@@ -1,5 +1,5 @@
-//! Scenarios of tests/features/excel_xll_uncertain_forms.feature, run in Rust.
-//! The comparison tool is tools/check_excel_xll_uncertain.py; it runs on copies in a temp folder.
+//! Scenarios of the excel-xll uncertainty forms check, run in Rust.
+//! The comparison tool is `tools/check_excel_xll_uncertain.py`; it runs on copies in a temp folder.
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
