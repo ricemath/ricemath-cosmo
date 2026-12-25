@@ -168,7 +168,7 @@ ALLOWED = (
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
     "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 )
-FOLDERS = ("src/", "tests/", "examples/")
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
 # Paths outside the include list of Cargo.toml that a test or the build reads; empty for none.
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
@@ -611,6 +611,36 @@ mkdir -p "$wheel_run"
 # The ctypes layer of the source tree (no compiled module) still replays with RICEMATH_COSMO_LIB set.
 RICEMATH_COSMO_LIB="$ROOT/target/release/libricemath_cosmo_capi.so" RICEMATH_COSMO_TRANSCRIPT="$ROOT/target/python/fixture_results.tsv" \
   PYTHONPATH="$ROOT/python" PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider python/tests/test_replay.py
+
+step "Python: source package (no built C library), keep list, free-threaded check"
+python3 -I tools/gen_keep.py --check
+sdist_dir=target/sdist
+mkdir -p "$sdist_dir"
+find "$sdist_dir" -maxdepth 1 -name '*.tar.gz' -delete
+(cd python && CARGO_TARGET_DIR="$ROOT/target/pyo3" maturin sdist -o "$ROOT/$sdist_dir")
+python3 -I - "$sdist_dir" <<'PY_SDIST'
+import glob
+import re
+import sys
+import tarfile
+
+archives = glob.glob(sys.argv[1] + "/*.tar.gz")
+if len(archives) != 1:
+    sys.exit(f"expected one source package, found {len(archives)}")
+with tarfile.open(archives[0]) as archive:
+    names = [name.split("/", 1)[1] for name in archive.getnames() if "/" in name]
+bad = [n for n in names if re.search(r"\.(so|dylib|dll|a|lib|pyd)$", n)]
+if bad:
+    sys.exit(f"the source package holds built files: {bad}")
+for needed in ("Cargo.lock", "LICENSE-APACHE", "LICENSE-MIT", "python/pyo3/Cargo.toml"):
+    if needed not in names:
+        sys.exit(f"the source package misses {needed}")
+for folder in ("src/", "capi/src/", "python/pyo3/src/"):
+    if not any(n.startswith(folder) and n.endswith(".rs") for n in names):
+        sys.exit(f"the source package has no Rust source under {folder}")
+PY_SDIST
+CARGO_TARGET_DIR="$ROOT/target/pyo3" bash tools/python/sdist_install_check.sh "$sdist_dir" "$ROOT/target/python/fixture_results.tsv"
+(cd python/pyo3 && CARGO_TARGET_DIR="$ROOT/target/pyo3" cargo check --offline --locked --no-default-features --features free-threaded)
 
 perl_files=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 perl_pms=$(find perl -type f -name '*.pm' | sort)

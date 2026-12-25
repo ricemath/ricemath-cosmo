@@ -1,6 +1,7 @@
 """Load and describe the C ABI; no numerical formulas live here."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -119,7 +120,11 @@ def load() -> ct.CDLL:
     bundled = here / "_lib" / filename
     fallback = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_COSMO_LIB")
-    candidates = [configured] if configured is not None else _existing(bundled, fallback)
+    # Last place: the file of the compiled module, which holds the C exports (no import).
+    spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    module_file = spec.origin if spec is not None and spec.origin else None
+    found = _existing(bundled, fallback) + ([module_file] if module_file else [])
+    candidates = [configured] if configured is not None else found
     lib = None
     errors = []
     for candidate in candidates:
@@ -131,7 +136,7 @@ def load() -> ct.CDLL:
     if lib is None:
         message = (
             f"Cannot load RICEMATH_COSMO_LIB={configured!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}"
+            f"repository library: {fallback}; module file: {module_file}"
         )
         if errors:
             message += "; errors: " + "; ".join(errors)
