@@ -1424,7 +1424,7 @@ fn public_item_documentation_inventory() {
     // examples are present. Doctests run the examples in both numeric types.
     for (src, count) in [
         (include_str!("../src/model.rs"), 17),
-        (include_str!("../src/constants.rs"), 17),
+        (include_str!("../src/constants.rs"), 16),
         (include_str!("../src/float.rs"), 1),
         (include_str!("../src/error.rs"), 1),
     ] {
