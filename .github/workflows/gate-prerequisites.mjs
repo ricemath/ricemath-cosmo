@@ -584,9 +584,10 @@ test('platform workflows retain template matrices and library values', () => {
   const release = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
   for (const job of ['native', 'musl', 'emulated']) assert.ok(release.includes(`\n  ${job}:\n`));
   assert.match(release, /tags: \['v\*'\]\n  workflow_dispatch:/);
+  // Counts: the build job, the sdist job and the freethreaded job each replay the fixtures.
   const wheels = readFileSync(join(root, '.github/workflows/wheels.yml'), 'utf8');
-  assert.equal((wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? []).length, 2);
-  assert.equal((wheels.match(/python\/pyo3\/tests\/test_replay.py/g) ?? []).length, 2);
-  assert.equal((wheels.match(/RICEMATH_COSMO_TRANSCRIPT=/g) ?? []).length, 2);
-  assert.equal((wheels.match(/unset PYTHONPATH RICEMATH_COSMO_LIB/g) ?? []).length, 2);
+  assert.equal((wheels.match(/--example fixture_results > fixture_results.tsv/g) ?? []).length, 4);
+  assert.equal((wheels.match(/python\/pyo3\/tests\/test_replay.py/g) ?? []).length, 3);
+  assert.equal((wheels.match(/RICEMATH_COSMO_TRANSCRIPT=/g) ?? []).length, 3);
+  assert.equal((wheels.match(/unset PYTHONPATH RICEMATH_COSMO_LIB/g) ?? []).length, 3);
 });
