@@ -23,7 +23,7 @@ Range: value finite and at least 0 (age: greater than 0), else InvalidInput valu
 - locator: "missing"
 - read: none
 
-- Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)
+- Hogg, D. W. (1999), Distance measures in cosmology
 - locator: "missing"
 - read: none
 

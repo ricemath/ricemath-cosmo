@@ -23,7 +23,7 @@ Range: z finite and at least 0; the functions do not use E(z), so they have a va
 - locator: "missing"
 - read: none
 
-- Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)
+- Hogg, D. W. (1999), Distance measures in cosmology
 - locator: "missing"
 - read: none
 
