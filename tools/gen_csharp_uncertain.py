@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes the generated C# files of the uncertain overloads from the export list of capi/src/lib.rs.
 
 Usage: python3 tools/gen_csharp_uncertain.py   (writes csharp/src/Uncertain.Generated.cs and
@@ -11,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = (ROOT / "capi/src/lib.rs").read_text()
 MODEL_FIELDS = ["h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa"]
 rows = []
-for m in re.finditer(r"^export_propagate(_plain)?!\((rm_cosmo_(\w+?)_propagate) \| \S+ => [^,]+, (\d+), \[([^\]]*)\]\);", SRC, re.M):
+for m in re.finditer(r"^export_propagate(_plain)?!\((rm_cosmo_(\w+?)_propagate) \| \S+ => [^,]+, (\d+), \[([^\]]*)\]\);", SRC, re.MULTILINE):
     plain, cname, base, n, args = m.groups()
     names = re.findall(r'"(\w+)"', args)
     rows.append((bool(plain), cname, base, int(n), names))
