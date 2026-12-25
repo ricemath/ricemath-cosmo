@@ -60,5 +60,19 @@
   {"name":"comoving_volume","type":"f64","rows":360,"error_rows":17,"worst":1.315e1},
   {"name":"comoving_volume","type":"f32","rows":359,"error_rows":17,"worst":2.327e1},
   {"name":"differential_comoving_volume","type":"f64","rows":360,"error_rows":17,"worst":5.104e1},
-  {"name":"differential_comoving_volume","type":"f32","rows":360,"error_rows":17,"worst":1.793e1}
+  {"name":"differential_comoving_volume","type":"f32","rows":360,"error_rows":17,"worst":1.793e1},
+  {"name":"power_spectrum_eh98","type":"f64","rows":8,"error_rows":0,"worst":4.383e0},
+  {"name":"power_spectrum_eh98","type":"f32","rows":8,"error_rows":0,"worst":7.401e0},
+  {"name":"sigma8_from_amplitude","type":"f64","rows":4,"error_rows":0,"worst":3.424e0},
+  {"name":"sigma8_from_amplitude","type":"f32","rows":4,"error_rows":0,"worst":1.740e0},
+  {"name":"amplitude_from_sigma8","type":"f64","rows":4,"error_rows":0,"worst":6.988e0},
+  {"name":"amplitude_from_sigma8","type":"f32","rows":4,"error_rows":0,"worst":3.230e0},
+  {"name":"recombination_redshift_hs96","type":"f64","rows":45,"error_rows":0,"worst":1.665e0},
+  {"name":"recombination_redshift_hs96","type":"f32","rows":45,"error_rows":0,"worst":1.102e0},
+  {"name":"drag_redshift_eh98","type":"f64","rows":45,"error_rows":0,"worst":1.113e0},
+  {"name":"drag_redshift_eh98","type":"f32","rows":45,"error_rows":0,"worst":1.341e0},
+  {"name":"transfer_eh98","type":"f64","rows":40,"error_rows":0,"worst":4.960e0},
+  {"name":"transfer_eh98","type":"f32","rows":40,"error_rows":0,"worst":2.717e0},
+  {"name":"transfer_eh98_nowiggle","type":"f64","rows":40,"error_rows":0,"worst":2.064e0},
+  {"name":"transfer_eh98_nowiggle","type":"f32","rows":40,"error_rows":0,"worst":2.685e0}
 ]

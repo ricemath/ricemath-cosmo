@@ -2255,7 +2255,7 @@ All functions return `Result<T, Error>`, except `hubble_distance` and `hubble_ti
 
 ## Accuracy
 
-[The validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json) has 62 entries: 31 functions in f64 and 31 in f32. It compares the result of the crate with a trusted value on 8,687 rows in f64 and 8,677 rows in f32. Each type has 282 rows where an error is the expected result.
+[The validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json) has one entry for each function that has reference rows, in f64 and in f32. It compares the result of the crate with a trusted value on each row, counts the rows where an error is the expected result, and gives the largest error. A function with no reference rows is not in the report; `tests/validation_report_coverage.rs` lists each one with the reason.
 
 - The trusted values come from the mpmath library at 60 digits.
 - The integrals are also checked with a second method (integration in the scale factor) and with closed forms before the test data is written.

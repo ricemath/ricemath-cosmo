@@ -5,6 +5,12 @@ mod common;
 #[path = "support/validation_pages.rs"]
 mod validation_pages;
 
+use ricemath_cosmo::power_spectrum::{
+    amplitude_from_sigma8, power_spectrum_eh98, sigma8_from_amplitude,
+};
+use ricemath_cosmo::recombination::{drag_redshift_eh98, recombination_redshift_hs96};
+use ricemath_cosmo::transfer_eh98::{transfer_eh98, transfer_eh98_nowiggle};
+use ricemath_cosmo::{Cosmology, DarkEnergy, Float, Radiation};
 use ricemath_cosmo::{
     age, angular_diameter_distance, angular_diameter_distance_between, comoving_distance,
     comoving_distance_between, comoving_kpc_per_arcmin, comoving_volume, critical_density,
@@ -23,7 +29,7 @@ fn entry(name: &str, kind: &str, report: common::Report) -> String {
     )
 }
 
-fn measured_entry<T: ricemath_cosmo::Float>(name: &str, report: common::Report) -> String {
+fn measured_entry<T: Float>(name: &str, report: common::Report) -> String {
     let base = if name.starts_with("redshift_at_") {
         "inverse"
     } else {
@@ -54,6 +60,140 @@ fn measured_entry<T: ricemath_cosmo::Float>(name: &str, report: common::Report) 
         "| {name} | {precision} | {} | {} | {:.3e} | {low}..{high} |",
         report.rows, report.error_rows, report.worst
     )
+}
+
+/// One checked row of a reference file: the error in units of `eps * scale`; the row fails when
+/// the error is above `bound`.
+fn tally(
+    report: &mut common::Report,
+    name: &str,
+    line: &str,
+    got: f64,
+    o: f64,
+    scale: f64,
+    bound: f64,
+    eps: f64,
+) {
+    let err = (got - o).abs();
+    if err.is_nan() || err > bound {
+        common::fail::fail(&format!("{name}: outside tolerance: {line}: got {got}"));
+    }
+    report.rows += 1;
+    report.worst = report.worst.max(err / (eps * scale));
+}
+
+fn data_rows(text: &'static str) -> impl Iterator<Item = Vec<&'static str>> {
+    text.lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+        .map(|l| l.split('\t').collect())
+}
+
+fn tsv_f<T: Float>(s: &str) -> T {
+    T::from_f64(common::num(s))
+}
+
+fn recombination_report<T: Float>(name: &str) -> common::Report {
+    let kind = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
+    let eps = T::EPSILON.to_f64();
+    let mut report = common::Report::default();
+    for v in data_rows(include_str!("../tests/data/recombination.tsv")) {
+        let line = v.join(" ");
+        let Ok([function, ty, wb, wm, o, _x, k]) = <[&str; 7]>::try_from(v) else {
+            common::fail::fail("recombination row has the wrong field count")
+        };
+        if function != name || ty != kind {
+            continue;
+        }
+        let (wb, wm) = (tsv_f::<T>(wb), tsv_f::<T>(wm));
+        let got = match name {
+            "recombination_redshift_hs96" => recombination_redshift_hs96(wb, wm),
+            _ => drag_redshift_eh98(wb, wm),
+        }
+        .unwrap_or_else(|_| common::fail::fail("recombination row failed"))
+        .to_f64();
+        let o = common::num(o);
+        let bound = common::num(k) * eps * o.abs();
+        tally(&mut report, name, &line, got, o, o.abs(), bound, eps);
+    }
+    report
+}
+
+fn transfer_report<T: Float>(name: &str) -> common::Report {
+    let scale_t = if T::MANTISSA_DIGITS == 53 { 1.0 } else { 1e9 };
+    let eps = T::EPSILON.to_f64();
+    let mut report = common::Report::default();
+    for v in data_rows(include_str!("../tests/data/transfer_eh98.tsv")) {
+        let line = v.join(" ");
+        let Ok([function, om, ob, h, tc, k, o, rel]) = <[&str; 8]>::try_from(v) else {
+            common::fail::fail("transfer row has the wrong field count")
+        };
+        if function != name {
+            continue;
+        }
+        let (om, ob, h, tc, k) = (
+            tsv_f::<T>(om),
+            tsv_f::<T>(ob),
+            tsv_f::<T>(h),
+            tsv_f::<T>(tc),
+            tsv_f::<T>(k),
+        );
+        let got = match name {
+            "transfer_eh98" => transfer_eh98(k, om, ob, h, tc),
+            _ => transfer_eh98_nowiggle(k, om, ob, h, tc),
+        }
+        .unwrap_or_else(|_| common::fail::fail("transfer row failed"))
+        .to_f64();
+        let o = common::num(o);
+        let scale = o.abs() + 1e-3;
+        let bound = common::num(rel) * scale_t * scale;
+        tally(&mut report, name, &line, got, o, scale, bound, eps);
+    }
+    report
+}
+
+fn power_report<T: Float>(name: &str) -> common::Report {
+    let tol_scale = if T::MANTISSA_DIGITS == 53 { 1.0 } else { 1e5 };
+    let want = match name {
+        "power_spectrum_eh98" => "power",
+        "sigma8_from_amplitude" => "sigma8",
+        _ => "amplitude",
+    };
+    let eps = T::EPSILON.to_f64();
+    let mut report = common::Report::default();
+    for v in data_rows(include_str!("../tests/data/power_spectrum.tsv")) {
+        let line = v.join(" ");
+        let Ok([function, om, ob, h, tc, ns, a1, a2, o, rel]) = <[&str; 10]>::try_from(v) else {
+            common::fail::fail("power row has the wrong field count")
+        };
+        if function != want {
+            continue;
+        }
+        let f = tsv_f::<T>;
+        let c = Cosmology::flat(
+            f(h) * T::from_f64(100.0),
+            f(om),
+            DarkEnergy::Lambda,
+            Radiation::NONE,
+        )
+        .unwrap_or_else(|_| common::fail::fail("power model failed"));
+        let got = match want {
+            "power" => {
+                power_spectrum_eh98(&c, f(a1), f(a2), f(ns), T::from_f64(2.5e4), f(ob), f(tc))
+            }
+            "sigma8" => sigma8_from_amplitude(&c, f(ns), f(a1), f(ob), f(tc)),
+            _ => amplitude_from_sigma8(&c, f(ns), f(a1), f(ob), f(tc)),
+        }
+        .unwrap_or_else(|_| common::fail::fail("power row failed"))
+        .to_f64();
+        let o = common::num(o);
+        let bound = common::num(rel) * tol_scale * o.abs();
+        tally(&mut report, name, &line, got, o, o.abs(), bound, eps);
+    }
+    report
 }
 
 fn refresh_pages(measured: &[String]) -> std::io::Result<()> {
@@ -146,6 +286,23 @@ fn main() -> std::io::Result<()> {
 
     pair!(replay, comoving_volume, c, z);
     pair!(replay, differential_comoving_volume, c, z);
+
+    // Functions with reference rows in tests/data/ (not in tests/fixtures/): appended after the
+    // older entries; their pages are not refreshed from the fixtures.
+    macro_rules! data_pair {
+        ($helper:ident, $function:ident) => {
+            let name = stringify!($function);
+            entries.push(entry(name, "f64", $helper::<f64>(name)));
+            entries.push(entry(name, "f32", $helper::<f32>(name)));
+        };
+    }
+    data_pair!(power_report, power_spectrum_eh98);
+    data_pair!(power_report, sigma8_from_amplitude);
+    data_pair!(power_report, amplitude_from_sigma8);
+    data_pair!(recombination_report, recombination_redshift_hs96);
+    data_pair!(recombination_report, drag_redshift_eh98);
+    data_pair!(transfer_report, transfer_eh98);
+    data_pair!(transfer_report, transfer_eh98_nowiggle);
 
     // All replays must pass before an output file is created or replaced.
     std::fs::write(path, format!("[\n{}\n]\n", entries.join(",\n")))?;

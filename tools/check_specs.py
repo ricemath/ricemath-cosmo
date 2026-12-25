@@ -13,6 +13,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = [
+    "parameter_sets",
     "transfer_eh98",
     "power_spectrum",
     "recombination",

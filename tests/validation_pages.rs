@@ -27,6 +27,16 @@ const F64_DERIVED: [&str; 6] = [
     "flux_erg_s_cm2",
     "band_luminosity_erg_s",
 ];
+/// Functions in the report whose reference rows are in `tests/data/`, not in `tests/fixtures/`.
+const DATA_REPORTED: [&str; 7] = [
+    "power_spectrum_eh98",
+    "sigma8_from_amplitude",
+    "amplitude_from_sigma8",
+    "recombination_redshift_hs96",
+    "drag_redshift_eh98",
+    "transfer_eh98",
+    "transfer_eh98_nowiggle",
+];
 /// The halo functions: checked by `tests/halo.rs` against `tests/data/halo.tsv`; they have no
 /// fixture rows and no validation page yet (`docs/validation/` is outside the row that adds them).
 const HALO_FUNCTIONS: [&str; 10] = [
@@ -274,7 +284,9 @@ fn load() -> World {
         }
     }
     assert_eq!(specs.len(), 15, "spec/*.yaml with root re-exports");
-    let entries = parse_report(&read_at("docs/validation-report.json"));
+    // The entries of the functions checked against `tests/data/` have no fixture page.
+    let mut entries = parse_report(&read_at("docs/validation-report.json"));
+    entries.retain(|e| !DATA_REPORTED.contains(&e.name.as_str()));
     let mut counts = HashMap::new();
     for spec in &specs {
         for kind in ["f64", "f32"] {
