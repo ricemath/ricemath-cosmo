@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/cosmo.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as uncertain from "./functions_u.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: (...args: never[]) => unknown): void;
@@ -52,6 +53,49 @@ export const registrations = {
   SIGMA8_FROM_AMPLITUDE: functions.sigma8_from_amplitude,
   AMPLITUDE_FROM_SIGMA8: functions.amplitude_from_sigma8,
   MODEL: functions.model,
+  OMEGA_MATTER_U: uncertain.omega_matter_u,
+  OMEGA_DARK_ENERGY_U: uncertain.omega_dark_energy_u,
+  OMEGA_PHOTON_U: uncertain.omega_photon_u,
+  OMEGA_NEUTRINO_U: uncertain.omega_neutrino_u,
+  OMEGA_CURVATURE_U: uncertain.omega_curvature_u,
+  CRITICAL_DENSITY_U: uncertain.critical_density_u,
+  DARK_ENERGY_DENSITY_SCALE_U: uncertain.dark_energy_density_scale_u,
+  DARK_ENERGY_W_U: uncertain.dark_energy_w_u,
+  GROWTH_FACTOR_U: uncertain.growth_factor_u,
+  GROWTH_RATE_U: uncertain.growth_rate_u,
+  COMOVING_DISTANCE_U: uncertain.comoving_distance_u,
+  LUMINOSITY_DISTANCE_U: uncertain.luminosity_distance_u,
+  ANGULAR_DIAMETER_DISTANCE_U: uncertain.angular_diameter_distance_u,
+  E_FUNCTION_U: uncertain.e_function_u,
+  INV_E_FUNCTION_U: uncertain.inv_e_function_u,
+  HUBBLE_PARAMETER_U: uncertain.hubble_parameter_u,
+  REDSHIFT_AT_COMOVING_DISTANCE_U: uncertain.redshift_at_comoving_distance_u,
+  REDSHIFT_AT_LUMINOSITY_DISTANCE_U: uncertain.redshift_at_luminosity_distance_u,
+  REDSHIFT_AT_DISTANCE_MODULUS_U: uncertain.redshift_at_distance_modulus_u,
+  DISTANCE_MODULUS_U: uncertain.distance_modulus_u,
+  PROPER_KPC_PER_ARCMIN_U: uncertain.proper_kpc_per_arcmin_u,
+  COMOVING_KPC_PER_ARCMIN_U: uncertain.comoving_kpc_per_arcmin_u,
+  HUBBLE_TIME_U: uncertain.hubble_time_u,
+  LOOKBACK_TIME_U: uncertain.lookback_time_u,
+  AGE_U: uncertain.age_u,
+  REDSHIFT_AT_LOOKBACK_TIME_U: uncertain.redshift_at_lookback_time_u,
+  REDSHIFT_AT_AGE_U: uncertain.redshift_at_age_u,
+  HUBBLE_DISTANCE_U: uncertain.hubble_distance_u,
+  TRANSVERSE_COMOVING_DISTANCE_U: uncertain.transverse_comoving_distance_u,
+  COMOVING_DISTANCE_BETWEEN_U: uncertain.comoving_distance_between_u,
+  ANGULAR_DIAMETER_DISTANCE_BETWEEN_U: uncertain.angular_diameter_distance_between_u,
+  PARTICLE_HORIZON_U: uncertain.particle_horizon_u,
+  SOUND_HORIZON_U: uncertain.sound_horizon_u,
+  COMOVING_VOLUME_U: uncertain.comoving_volume_u,
+  COMOVING_VOLUME_BETWEEN_U: uncertain.comoving_volume_between_u,
+  DIFFERENTIAL_COMOVING_VOLUME_U: uncertain.differential_comoving_volume_u,
+  TRANSFER_EH98_U: uncertain.transfer_eh98_u,
+  TRANSFER_EH98_NOWIGGLE_U: uncertain.transfer_eh98_nowiggle_u,
+  RECOMBINATION_REDSHIFT_HS96_U: uncertain.recombination_redshift_hs96_u,
+  DRAG_REDSHIFT_EH98_U: uncertain.drag_redshift_eh98_u,
+  POWER_SPECTRUM_EH98_U: uncertain.power_spectrum_eh98_u,
+  SIGMA8_FROM_AMPLITUDE_U: uncertain.sigma8_from_amplitude_u,
+  AMPLITUDE_FROM_SIGMA8_U: uncertain.amplitude_from_sigma8_u,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("ricemath_cosmo_wasm.wasm", import.meta.url));

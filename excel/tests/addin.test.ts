@@ -30,16 +30,15 @@ await test("Given JSDoc, when checked, then registrations match every callable i
   const metadata = JSON.parse(read("excel/generated/functions.json")) as {
     functions: { id: string }[];
   };
-  const ids = [...read("excel/src/register.ts").matchAll(/^  ([A-Z0-9_]+): functions\./gm)].map(
-    (match) => match[1],
-  );
-  const callable = [...read("excel/src/functions.ts").matchAll(/\/\*\*([\s\S]*?)\*\//g)].flatMap(
-    (match) => {
-      const block = match[1] ?? "";
-      const id = /@customfunction ([A-Z0-9_]+)/.exec(block)?.[1];
-      return id === undefined || block.includes("Reserved ABI member") ? [] : [id];
-    },
-  );
+  const ids = [
+    ...read("excel/src/register.ts").matchAll(/^  ([A-Z0-9_]+): (?:functions|uncertain)\./gm),
+  ].map((match) => match[1]);
+  const sources = read("excel/src/functions.ts") + read("excel/src/functions_u.ts");
+  const callable = [...sources.matchAll(/\/\*\*([\s\S]*?)\*\//g)].flatMap((match) => {
+    const block = match[1] ?? "";
+    const id = /@customfunction ([A-Z0-9_]+)/.exec(block)?.[1];
+    return id === undefined || block.includes("Reserved ABI member") ? [] : [id];
+  });
   const metaIds = metadata.functions.map((fn) => fn.id).sort();
   assert.deepEqual(ids.sort(), metaIds);
   assert.deepEqual(callable.sort(), metaIds);

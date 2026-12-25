@@ -6,6 +6,7 @@ standard-library ctypes interface to a self-built C library (``RICEMATH_COSMO_LI
 
 import importlib.util
 
+from ._errors import NearLimitWarning, UnavailableError
 from ._missing import LibraryNotFoundError
 
 if importlib.util.find_spec(__name__ + "._native_pyo3") is not None:
@@ -195,6 +196,14 @@ else:
 
     __version__ = LIB.rm_cosmo_version().decode()
 
+try:
+    from . import _uncertain
+except LibraryNotFoundError:
+    # The wheel holds the pyo3 module only; the uncertain overload needs the C library.
+    pass
+else:
+    _uncertain.install(globals())
+
 __all__ = [
     "ConstantW",
     "CosmoError",
@@ -203,8 +212,10 @@ __all__ = [
     "Lambda",
     "LibraryNotFoundError",
     "ModelValues",
+    "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
+    "UnavailableError",
     "W0Wa",
     "__version__",
     "age",
