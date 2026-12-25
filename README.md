@@ -225,6 +225,16 @@ The index below links to the section of each function.
 - [`amplitude_from_sigma8_propagate`](#amplitude_from_sigma8_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 - [`sound_horizon_u`](#sound_horizon_u): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
 - [`sound_horizon_propagate`](#sound_horizon_propagate): returns the value with its uncertainty; inputs measured numbers (value, std_dev). See the uncertainty section.
+- [`virial_overdensity_bn98`](#virial_overdensity_bn98): returns overdensity (dimensionless); inputs z (dimensionless). Virial overdensity, flat Lambda model.
+- [`halo_radius_kpc`](#halo_radius_kpc): returns radius (kpc); inputs z, mass (solar masses), overdensity. Halo radius from mass.
+- [`halo_mass_msun`](#halo_mass_msun): returns mass (solar masses); inputs z, radius (kpc), overdensity. Halo mass from radius.
+- [`nfw_density_msun_kpc3`](#nfw_density_msun_kpc3): returns density (solar masses/kpc^3); inputs mass, radius, concentration, r. NFW density.
+- [`nfw_enclosed_mass_msun`](#nfw_enclosed_mass_msun): returns mass (solar masses); inputs mass, radius, concentration, r. NFW enclosed mass.
+- [`nfw_circular_velocity_km_s`](#nfw_circular_velocity_km_s): returns speed (km/s); inputs mass, radius, concentration, r. NFW circular speed.
+- [`nfw_potential_km2_s2`](#nfw_potential_km2_s2): returns potential (km^2/s^2); inputs mass, radius, concentration, r. NFW potential.
+- [`nfw_convert_concentration`](#nfw_convert_concentration): returns concentration (dimensionless); inputs concentration, two overdensities. Concentration at another overdensity.
+- [`halo_concentration`](#halo_concentration): returns concentration (dimensionless); inputs relation, mass (solar masses per h), z. Median NFW concentration.
+- [`halo_multiplicity`](#halo_multiplicity): returns multiplicity (dimensionless); inputs set, sigma, z. Halo mass function multiplicity.
 
 ### `Cosmology::flat`
 
@@ -2268,6 +2278,256 @@ The crate is written new from the mathematical definitions: the Friedmann equati
 [PROVENANCE.md](https://github.com/ricemath/ricemath-cosmo/blob/main/PROVENANCE.md) holds the table of each source with its "Read" column. The value `none` in that column means that no source text was read.
 
 Rust expansion functions use public module paths; see [the power-spectrum API](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/expansion/x10-structure-functions-power-sp.md#rust-power-spectrum-api-2026-12-22).
+
+### `virial_overdensity_bn98`
+
+- **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+- **Call:**
+
+```rust
+pub fn virial_overdensity_bn98<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+```
+
+- **Inputs:** c: Cosmology<T>; flat model with DarkEnergy::Lambda. z: redshift, finite, at least 0.
+
+- **Result:** The overdensity relative to the critical density at z (no unit). About 18 pi^2 for a flat matter-only model.
+
+- **It fails when:** z is invalid, or the model is not flat with a cosmological constant (Error::NoValue).
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::virial_overdensity_bn98;
+let v = virial_overdensity_bn98(&model, 0.0)?;
+```
+
+- **Method:** The Bryan and Norman (1998) fit 18 pi^2 + 82 x - 39 x^2, with x = omega_matter(c, z) - 1.
+
+### `halo_radius_kpc`
+
+- **In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+- **Call:**
+
+```rust
+pub fn halo_radius_kpc<T: Float>(c: &Cosmology<T>, z: T, mass_msun: T, overdensity: T) -> Result<T, Error>
+```
+
+- **Inputs:** c: model. z: redshift. mass_msun: mass in solar masses, above 0. overdensity: relative to the critical density at z, above 0.
+
+- **Result:** The proper radius in kpc.
+
+- **It fails when:** an input is invalid, or the result is not finite.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::halo_radius_kpc;
+let v = halo_radius_kpc(&model, 0.0, 1e12, 200.0)?;
+```
+
+- **Method:** The mean density inside R is overdensity times the critical density, so R^3 = 2 G M / (overdensity H(z)^2).
+
+### `halo_mass_msun`
+
+- **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+- **Call:**
+
+```rust
+pub fn halo_mass_msun<T: Float>(c: &Cosmology<T>, z: T, radius_kpc: T, overdensity: T) -> Result<T, Error>
+```
+
+- **Inputs:** c: model. z: redshift. radius_kpc: proper radius in kpc, above 0. overdensity: relative to the critical density at z, above 0.
+
+- **Result:** The mass in solar masses.
+
+- **It fails when:** an input is invalid, or the result is not finite.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::halo_mass_msun;
+let v = halo_mass_msun(&model, 0.0, 200.0, 200.0)?;
+```
+
+- **Method:** The inverse of halo_radius_kpc: M = overdensity H(z)^2 R^3 / (2 G).
+
+### `nfw_density_msun_kpc3`
+
+- **In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+- **Call:**
+
+```rust
+pub fn nfw_density_msun_kpc3<T: Float>(mass_msun: T, radius_kpc: T, concentration: T, r_kpc: T) -> Result<T, Error>
+```
+
+- **Inputs:** mass_msun: mass inside radius_kpc, above 0. radius_kpc: halo radius, above 0. concentration: R / r_s, above 0. r_kpc: distance from the centre, above 0.
+
+- **Result:** The density in solar masses per kpc^3.
+
+- **It fails when:** an input is invalid, or r_kpc is 0.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::nfw_density_msun_kpc3;
+let v = nfw_density_msun_kpc3(1e12, 200.0, 10.0, 20.0)?;
+```
+
+- **Method:** The Navarro, Frenk and White (1997) profile: M / (4 pi r_s^3 m(C)) / (y (1+y)^2), with m(x) = ln(1+x) - x/(1+x) and y = r / r_s.
+
+### `nfw_enclosed_mass_msun`
+
+- **In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+- **Call:**
+
+```rust
+pub fn nfw_enclosed_mass_msun<T: Float>(mass_msun: T, radius_kpc: T, concentration: T, r_kpc: T) -> Result<T, Error>
+```
+
+- **Inputs:** mass_msun, radius_kpc, concentration: as for nfw_density_msun_kpc3, all above 0. r_kpc: distance, at least 0.
+
+- **Result:** The enclosed mass in solar masses; 0 at r_kpc = 0.
+
+- **It fails when:** an input is invalid.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::nfw_enclosed_mass_msun;
+let v = nfw_enclosed_mass_msun(1e12, 200.0, 10.0, 20.0)?;
+```
+
+- **Method:** M m(y) / m(C), with m(x) = ln(1+x) - x/(1+x); a series is used for small x.
+
+### `nfw_circular_velocity_km_s`
+
+- **In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+- **Call:**
+
+```rust
+pub fn nfw_circular_velocity_km_s<T: Float>(mass_msun: T, radius_kpc: T, concentration: T, r_kpc: T) -> Result<T, Error>
+```
+
+- **Inputs:** mass_msun, radius_kpc, concentration: above 0. r_kpc: distance, at least 0.
+
+- **Result:** The circular speed in km/s; 0 at r_kpc = 0.
+
+- **It fails when:** an input is invalid.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::nfw_circular_velocity_km_s;
+let v = nfw_circular_velocity_km_s(1e12, 200.0, 10.0, 20.0)?;
+```
+
+- **Method:** sqrt(G M(<r) / r) with the enclosed mass of nfw_enclosed_mass_msun.
+
+### `nfw_potential_km2_s2`
+
+- **In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+- **Call:**
+
+```rust
+pub fn nfw_potential_km2_s2<T: Float>(mass_msun: T, radius_kpc: T, concentration: T, r_kpc: T) -> Result<T, Error>
+```
+
+- **Inputs:** mass_msun, radius_kpc, concentration: above 0. r_kpc: distance, at least 0.
+
+- **Result:** The potential in km^2/s^2, negative; at r_kpc = 0 the limit -G M / (r_s m(C)).
+
+- **It fails when:** an input is invalid.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::nfw_potential_km2_s2;
+let v = nfw_potential_km2_s2(1e12, 200.0, 10.0, 20.0)?;
+```
+
+- **Method:** -(G M / (r_s m(C))) ln(1+y) / y, with y = r / r_s.
+
+### `nfw_convert_concentration`
+
+- **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+- **Call:**
+
+```rust
+pub fn nfw_convert_concentration<T: Float>(concentration: T, overdensity_from: T, overdensity_to: T) -> Result<T, Error>
+```
+
+- **Inputs:** concentration: above 0. overdensity_from, overdensity_to: both relative to the same density, above 0.
+
+- **Result:** The new concentration C2 (no unit). The new radius is R C2 / C, and the new mass is nfw_enclosed_mass_msun at that radius.
+
+- **It fails when:** an input is invalid, or no solution is found within the step limit.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::nfw_convert_concentration;
+let v = nfw_convert_concentration(5.0, 200.0, 500.0)?;
+```
+
+- **Method:** Solves (m(C2)/C2^3) / overdensity_to = (m(C)/C^3) / overdensity_from by bracketing and bisection; m(x)/x^3 falls for all x, so there is one solution.
+
+### `halo_concentration`
+
+- **In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+- **Call:**
+
+```rust
+pub fn halo_concentration<T: Float>(relation: &ConcentrationRelation, mass_msun_per_h: T, z: T) -> Result<T, Error>
+```
+
+- **Inputs:** relation: a ConcentrationRelation, for example from concentration_relation("duttonmaccio2014_nfw_200c"). mass_msun_per_h: mass in solar masses per h, above 0. z: at least 0.
+
+- **Result:** The median NFW concentration (no unit). Outside the redshift range of the set it gives the value of the equation.
+
+- **It fails when:** an input is invalid, or the result is not finite.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::halo_concentration;
+let v = halo_concentration(relation, 1e12, 0.0)?;
+```
+
+- **Method:** The power law c = A (M/M_pivot)^B (1+z)^D or the log-linear form log10 c = a(z) + b(z) log10(M/M_pivot) of the set.
+
+### `halo_multiplicity`
+
+- **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+- **Call:**
+
+```rust
+pub fn halo_multiplicity<T: Float>(set: &MultiplicitySet, sigma: T, z: T) -> Result<T, Error>
+```
+
+- **Inputs:** set: a MultiplicitySet, for example from multiplicity_set("tinker2008_table2_delta200"). sigma: linear rms density fluctuation, above 0. z: at least 0.
+
+- **Result:** The multiplicity f(sigma) (no unit).
+
+- **It fails when:** an input is invalid, or the result is not finite.
+
+- **Example:**
+
+```rust
+use ricemath_cosmo::halo_multiplicity;
+let v = halo_multiplicity(set, 0.8, 0.0)?;
+```
+
+- **Method:** f(sigma) = A(z) ((sigma/b(z))^(-a(z)) + 1) exp(-c(z)/sigma^2), each coefficient scaled by its power of (1+z).
 
 ## Release notes
 

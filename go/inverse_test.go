@@ -254,6 +254,17 @@ var goFunctions = [][2]any{
 // empties it. The test fails when a Rust function is missing in Go and not in this list, and also
 // when a name in this list has a Go function or is no longer in Rust.
 var pendingGo = map[string]bool{
+	// The halo-functions task adds these to Rust only; a later Go task ports them.
+	"virial_overdensity_bn98":    true,
+	"halo_radius_kpc":            true,
+	"halo_mass_msun":             true,
+	"nfw_density_msun_kpc3":      true,
+	"nfw_enclosed_mass_msun":     true,
+	"nfw_circular_velocity_km_s": true,
+	"nfw_potential_km2_s2":       true,
+	"nfw_convert_concentration":  true,
+	"halo_concentration":         true,
+	"halo_multiplicity":          true,
 	// The named-parameter-sets task adds these to Rust only; a later Go task ports them.
 	"proper_kpc_per_arcsec":                       true,
 	"lookback_time_between":                       true,

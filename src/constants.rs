@@ -38,6 +38,7 @@
 //!         (n(PHOTON_DENSITY_H2_PER_K4) * n(16.0) / (n(70.0) * n(70.0)), "photon density fraction at 2 K"),
 //!         (n(NEUTRINO_DENSITY_PER_PHOTON_DENSITY) * n(3.0), "neutrino-to-photon ratio"),
 //!         (n(ARCMINUTE_RAD) * n(2.0), "two arcminutes, rad"),
+//!         (n(SOLAR_MASS_PARAMETER_M3_S2) * n(1.0e-20), "solar mass parameter scaled, m^3/s^2"),
 //!     ] { assert!(value > T::ZERO && value.is_finite()); }
 //! }
 //! check::<f32>();
@@ -55,6 +56,10 @@ pub const SPEED_OF_LIGHT_KM_S: f64 = 299_792.458;
 /// recommended value (relative uncertainty about 2.2e-5; it is the least exact constant of
 /// this file). `read: none`.
 pub const GRAVITATIONAL_CONSTANT: f64 = 6.674_30e-11;
+
+/// The nominal solar mass parameter `G M_sun`, in m^3 s^-2. Exact by definition. Standard:
+/// IAU 2015 Resolution B3 (`1.3271244e20`). `read: none`.
+pub use crate::halo::SOLAR_MASS_PARAMETER_M3_S2;
 
 /// The astronomical unit, in m. Exact. Standard: IAU 2012 Resolution B2. `read: none`.
 pub const ASTRONOMICAL_UNIT_M: f64 = 149_597_870_700.0;
