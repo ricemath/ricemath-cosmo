@@ -2,7 +2,11 @@
 //! runs it on the reference table. Also checks that every export is declared in the header.
 use std::fs;
 use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 type Checked<T> = Result<T, String>;
 
@@ -10,6 +14,7 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn library() -> Checked<PathBuf> {
     let target =
         std::env::var("CARGO_TARGET_DIR").map_or_else(|_| root().join("target"), PathBuf::from);
@@ -34,8 +39,12 @@ fn library() -> Checked<PathBuf> {
     }
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_replay_links_limits_errors_and_threads() -> Checked<()> {
+    if !tool_present::tool_present("cc", "--version") {
+        return Ok(());
+    }
     let dir = std::env::temp_dir().join(format!("ricemath-cosmo-propagate-{}", std::process::id()));
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let exe = dir.join("propagate");

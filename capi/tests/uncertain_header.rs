@@ -2,15 +2,21 @@
 use core::error::Error;
 use std::ffi::CStr;
 use std::fs;
+#[cfg(unix)]
 use std::io::Write;
 use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::{Command, Stdio};
+
+#[cfg(unix)]
+mod tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
 /// Compile `source` with `-fsyntax-only`; extra include directories come first.
+#[cfg(unix)]
 fn compile(
     compiler: &str,
     std: &str,
@@ -39,6 +45,7 @@ fn compile(
 }
 
 // A second library header that defines the same guarded types.
+#[cfg(unix)]
 const OTHER: &str = r"#include <stdint.h>
 #ifndef RM_MEASURED_DEFINED
 #define RM_MEASURED_DEFINED
@@ -58,6 +65,7 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
 ";
 
+#[cfg(unix)]
 const LAYOUT: &str = r"#include <stddef.h>
 #define CHK(n, c) typedef char n[(c) ? 1 : -1]
 CHK(a1, sizeof(rm_measured) == 16); CHK(a2, offsetof(rm_measured, std_dev) == 8);
@@ -66,6 +74,7 @@ CHK(c1, sizeof(rm_measured_f32) == 8); CHK(c2, offsetof(rm_measured_f32, std_dev
 CHK(d1, sizeof(rm_measured_out_f32) == 12); CHK(d2, offsetof(rm_measured_out_f32, note) == 8);
 ";
 
+#[cfg(unix)]
 #[test]
 fn shared_types_compile_in_both_orders_with_frozen_layout() -> Result<(), Box<dyn Error>> {
     let inc = root().join("capi/include");
@@ -74,6 +83,9 @@ fn shared_types_compile_in_both_orders_with_frozen_layout() -> Result<(), Box<dy
     fs::write(tmp.join("other.h"), OTHER)?;
     let dirs = [inc, tmp];
     for (compiler, std) in [("cc", "c99"), ("c++", "c++11")] {
+        if !tool_present::tool_present(compiler, "--version") {
+            continue;
+        }
         for order in [
             ["other.h", "ricemath_cosmo_uncertain.h"],
             ["ricemath_cosmo_uncertain.h", "other.h"],
