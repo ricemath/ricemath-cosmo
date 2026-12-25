@@ -43,6 +43,7 @@ fn tested_examples() -> Vec<(&'static str, String)> {
     all.extend(group_3());
     all.extend(group_4());
     all.extend(group_5());
+    all.extend(group_6a());
     all.extend(group_6());
     all.extend(group_7());
     all.extend(group_8());
@@ -331,8 +332,8 @@ fn group_5() -> Vec<(&'static str, String)> {
     ]
 }
 
-/// Tested copies, part 6.
-fn group_6() -> Vec<(&'static str, String)> {
+/// Tested copies, part 6, first half.
+fn group_6a() -> Vec<(&'static str, String)> {
     vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcmin};
@@ -343,6 +344,72 @@ fn group_6() -> Vec<(&'static str, String)> {
                 Radiation::new(2.725, 3.046),
             )?;
             println!("{:.3}", proper_kpc_per_arcmin(&model, 1.0)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, proper_kpc_per_arcsec};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.3}", proper_kpc_per_arcsec(&model, 1.0)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, lookback_time_between};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.3}", lookback_time_between(&model, 0.5, 1.0)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, survey_comoving_volume};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.4e}", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_erg_s};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.4e}", luminosity_erg_s(&model, 1.0, 1.0e-13)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, flux_erg_s_cm2};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.4e}", flux_erg_s_cm2(&model, 1.0, 1.0e45)?);
+        }),
+    ]
+}
+
+/// Tested copies, part 6, second half.
+fn group_6() -> Vec<(&'static str, String)> {
+    vec![
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, band_luminosity_erg_s};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.4e}", band_luminosity_erg_s(&model, 1.0, 1.0e-13, 1.7)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, comoving_kpc_per_arcmin};

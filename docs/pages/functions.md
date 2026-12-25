@@ -1679,3 +1679,127 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input range warns. No jump occurs in this function.
+
+## Named parameter sets and observer conveniences (Rust)
+
+### cosmology_set
+
+**In plain words:** Gives you a published set of cosmological numbers by its key.
+
+**Inputs:** `key`: the exact record key, for example `planck2018_ttteee_lowe_lensing`. `cosmology_set_keys()` lists the keys, newest paper first.
+
+**Result:** A static reference to the `CosmologySet` (h0 in km/s/Mpc, densities as fractions of critical, each with its two 68 percent errors).
+
+**It fails when:** the key is unknown (`InvalidInput`, name `key`).
+
+**Example:** `let s = cosmology_set("planck2018_ttteee_lowe_lensing")?;` then `s.h0.value` is 67.36.
+
+**Method:** A direct form of the definition, as described above.
+### cosmology_from_set
+
+**In plain words:** Builds a flat Lambda model from a set, with the radiation that you give (`set.radiation()` or `Radiation::NONE`).
+
+**Result:** A `Cosmology<f64>`. The dark energy density comes from the constructor and can differ a little from the printed one. Neutrino mass counts as matter at every redshift.
+
+**It fails when:** `Cosmology::flat` fails.
+
+**Example:** `let c = cosmology_from_set(s, s.radiation())?;`
+
+**Inputs:** `c`, the model, and the arguments named in plain words above.
+
+**Method:** A direct form of the definition, as described above.
+### measured_cosmology_from_set
+
+**In plain words:** The same model as a `MeasuredCosmology`. The standard deviation of `h0` and `om0` is the larger of the two errors; the radiation inputs are exact. Correlations are ignored; use a `_propagate` form when you have the covariance.
+
+**Example:** `let m = measured_cosmology_from_set(s, s.radiation())?;`
+
+**Inputs:** `c`, the model, and the arguments named in plain words above.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** A direct form of the definition, as described above.
+### proper_kpc_per_arcsec
+
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+**Inputs:** `c`, `z` (at least 0). **Fails when:** as `proper_kpc_per_arcmin`.
+
+**Example:** `let k = proper_kpc_per_arcsec(&c, 0.5)?;`
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** Proper kpc per arcminute divided by 60.
+### lookback_time_between
+
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+**Inputs:** `c`, `z1`, `z2` (both at least 0, `z2` at least `z1`). **Fails when:** an input is invalid or `z2 < z1`.
+
+**Example:** `let t = lookback_time_between(&c, 0.5, 1.0)?;`
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** One integral of dz / ((1+z) H(z)) from z1 to z2.
+### survey_comoving_volume
+
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+**Inputs:** `c`, `z1`, `z2`, `area_deg2` (above 0, at most the whole sky). **Fails when:** an input is out of range.
+
+**Example:** `let v = survey_comoving_volume(&c, 0.5, 1.0, 100.0)?;`
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** Shell volume times area over the whole sky area.
+### luminosity_erg_s
+
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+**Inputs:** `c`, `z`, `flux_erg_s_cm2` (at least 0). **Fails when:** the flux is below 0 or not finite, or `z` is invalid.
+
+**Example:** `let l = luminosity_erg_s(&c, 0.1, 1e-12)?;`
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** 4 pi D_L^2 F with D_L from `luminosity_distance` in cm.
+### flux_erg_s_cm2
+
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+**Fails when:** the luminosity is below 0, or `z` is 0 (`NoValue`).
+
+**Example:** `let f = flux_erg_s_cm2(&c, 0.1, l)?;`
+
+**Inputs:** `c`, the model, and the arguments named in plain words above.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** L over 4 pi D_L^2 with D_L in cm.
+### band_luminosity_erg_s
+
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+**Fails when:** an input is invalid or not finite.
+
+**Example:** `let l = band_luminosity_erg_s(&c, 0.5, 1e-13, 1.8)?;`
+
+**Inputs:** `c`, the model, and the arguments named in plain words above.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Method:** 4 pi D_L^2 F (1+z)^(Gamma - 2).

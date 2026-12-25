@@ -3,8 +3,9 @@ name: angular_scale
 module: scale
 status: implemented
 row: DISTANCE-MODULUS-AND-ANGULAR-SCALE
-functions: [proper_kpc_per_arcmin, comoving_kpc_per_arcmin]
+functions: [proper_kpc_per_arcmin, comoving_kpc_per_arcmin, proper_kpc_per_arcsec]
 signatures: |
+  pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
   pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
   pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 summary: "the proper and the comoving length, in kpc, that one arcminute spans at z"
