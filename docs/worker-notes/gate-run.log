@@ -5426,3 +5426,27 @@ ok  	ricemath.com/cosmo/cgo	0.007s
 ?   	ricemath.com/cosmo/internal/repotest	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/cosmo	5.581s
+?   	ricemath.com/cosmo/cgo	[no test files]
+?   	ricemath.com/cosmo/internal/fixture	[no test files]
+?   	ricemath.com/cosmo/internal/repotest	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+kb: info: can't find a toolchain for the following configuration: language 'Ada', target 'x86_64-linux', default runtime
+warning: no compiler driver defined for language 'Ada'
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (75 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-162199-5794521a649c45cda9322d87756da125/demand-16286b4c574543cd8aafc0968024e256-20261224-203638/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests (Float and Long_Float)
