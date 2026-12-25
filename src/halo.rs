@@ -23,7 +23,7 @@
 //! assert!(r > 200.0 && r < 220.0);
 //! ```
 
-use crate::constants::{MEGAPARSEC_M, SOLAR_MASS_PARAMETER_M3_S2};
+use crate::constants::MEGAPARSEC_M;
 use crate::density::omega_matter;
 use crate::error::Error;
 use crate::float::Float;
@@ -31,6 +31,10 @@ use crate::hubble::hubble_parameter;
 use crate::model::{Cosmology, DarkEnergy};
 
 /// `2 G M_sun / (Mpc / 1000)` in kpc^3 km^2 s^-2 Mpc^-2 per solar mass (see [`halo_radius_kpc`]).
+/// The nominal solar mass parameter `G M_sun`, in m^3 s^-2. Exact by definition. Standard:
+/// IAU 2015 Resolution B3 (`1.3271244e20`). `read: none`. Also at `constants::SOLAR_MASS_PARAMETER_M3_S2`.
+pub const SOLAR_MASS_PARAMETER_M3_S2: f64 = 1.327_124_4e20;
+
 const RADIUS_CONSTANT: f64 = 2.0e3 * SOLAR_MASS_PARAMETER_M3_S2 / MEGAPARSEC_M;
 /// `G M_sun / kpc` in km^2 s^-2, per solar mass and per kpc.
 const G_KPC_KM2_S2_PER_MSUN: f64 = SOLAR_MASS_PARAMETER_M3_S2 / (MEGAPARSEC_M * 1.0e3);
