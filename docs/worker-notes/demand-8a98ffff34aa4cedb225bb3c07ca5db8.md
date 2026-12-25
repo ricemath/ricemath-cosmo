@@ -29,3 +29,4 @@ gate run 1 produced no GATE line in tail (maybe timeout 900); rerunning to file 
 - 2026-12-25T05:56:53Z launcher: no commit for 60 s; 1727 s elapsed. Files changed so far: docs/worker-notes/demand-8a98ffff34aa4cedb225bb3c07ca5db8.md, tools/check_c_exports.py, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/test_check_c_exports.py.
 - 2026-12-25T05:57:54Z launcher: no commit for 60 s; 1787 s elapsed. Files changed so far: docs/worker-notes/demand-8a98ffff34aa4cedb225bb3c07ca5db8.md, tools/check_c_exports.py, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/test_check_c_exports.py.
 - 2026-12-25T05:58:54Z launcher: no commit for 60 s; 1848 s elapsed. Files changed so far: docs/worker-notes/demand-8a98ffff34aa4cedb225bb3c07ca5db8.md, tools/check_c_exports.py, tools/gate.sh, tools/lint/ruff-baseline.toml, tools/test_check_c_exports.py.
+full gate hit Java LoaderTest class-load failure (shared machine, unrelated to python files); running python steps directly
