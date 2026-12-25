@@ -22,7 +22,7 @@ Range: z finite and at least 0; NoValue at z = 0 (D_L = 0) and where D_L has no 
 - locator: "missing"
 - read: none
 
-- Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)
+- Hogg, D. W. (1999), Distance measures in cosmology
 - locator: "missing"
 - read: none
 

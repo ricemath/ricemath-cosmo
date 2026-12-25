@@ -15,7 +15,7 @@ citations:
   - source: "The Friedmann equation and the distance and time integrals of a Friedmann-Lemaitre-Robertson-Walker model, as the textbooks give them; no source text was read in the seed session"
     locator: "missing"
     read: none
-  - source: "Hogg, D. W. (1999), Distance measures in cosmology (the source that the plan row ASTRO-3 names)"
+  - source: "Hogg, D. W. (1999), Distance measures in cosmology"
     locator: "missing"
     read: none
   - source: "scipy.integrate.quad (BSD-3-Clause), scipy 1.16.3"

@@ -15,7 +15,7 @@ _L = [
     ("R", U + "r/README.md"),
     ("Perl", U + "docs/perl.md"),
     ("Java", U + "java/README.md"),
-    ("Ada (under construction)", UC + "ada"),
+    ("Ada", U + "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", U + "fortran/README.md"),
     ("MATLAB and Octave", U + "docs/matlab.md"),
