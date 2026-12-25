@@ -47,6 +47,12 @@ def jobs(text: str) -> dict[str, list[str]]:
     return out
 
 
+def _extra_only(body: str) -> bool:
+    """True when every artifact name of the job starts with extra-."""
+    names = re.findall(r"^\s+name: (\S+)\s*$", body.split("upload-artifact", 1)[1], re.MULTILINE) if "upload-artifact" in body else []
+    return bool(names) and all(n.startswith("extra-") for n in names)
+
+
 def check_triggers(text: str) -> list[str]:
     """Check the `on:` block: py-v* tags and workflow_dispatch only, no v* tag."""
     errors = []
@@ -151,7 +157,12 @@ def check(text: str) -> list[str]:
     if "publish" not in job_map:
         errors.append("job publish is missing")
     else:
-        build_jobs = [job for job in job_map if job != "publish"]
+        # A job whose artifacts are all named extra- is not published, so publish need not wait for it.
+        build_jobs = [
+            job
+            for job, lines in job_map.items()
+            if job != "publish" and not _extra_only("\n".join(lines))
+        ]
         errors += check_publish("\n".join(job_map["publish"]), build_jobs)
     errors += [
         f"job {job} must not have id-token"

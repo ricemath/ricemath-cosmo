@@ -11,9 +11,15 @@ description = "Compiled Python package of ricemath-cosmo built with pyo3."
 name = "_native_pyo3"
 crate-type = ["cdylib"]
 
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
+
 [dependencies]
 ricemath-cosmo = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+ricemath-cosmo-capi = { path = "../../capi", default-features = false }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [lints.rust]
 unsafe_code = "forbid"
