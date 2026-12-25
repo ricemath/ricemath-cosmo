@@ -1,0 +1,1 @@
+Plan: new unit Uncertain_Spectrum with 8 missing forms (growth, sound horizon, EH98 transfer, P(k), sigma8/amplitude) using central-difference gradients of plain functions; then tests/docs.
