@@ -136,7 +136,7 @@ def load() -> ct.CDLL:
     if lib is None:
         message = (
             f"Cannot load RICEMATH_COSMO_LIB={configured!r}; wheel library: {bundled}; "
-            f"repository library: {fallback}"
+            f"repository library: {fallback}; module file: {module_file}"
         )
         if errors:
             message += "; errors: " + "; ".join(errors)
