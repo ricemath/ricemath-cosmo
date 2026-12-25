@@ -4,6 +4,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- Rust core: one seam rule for the uncertainty functions (`seam_rule` in `src/uncertain.rs`). A corner adds the step to the standard deviation and scales the gradient. A jump makes only the changed outputs unavailable. The transfer function uses it. Plain calls are unchanged. See `docs/uncertainty-seam-rule.md`.
 - Ada: `Uncertain_Density` has Measured overloads (measured z, gradient 1 is d/dz) of `Omega_Matter`, `Omega_Dark_Energy`, `Omega_Photon`, `Omega_Neutrino`, `Omega_Curvature`, `Critical_Density` and `Dark_Energy_Density_Scale`; the plain calls are unchanged. Tests compare with `tests/data/uncertain_reference.tsv`.
 
 - C release: archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows; the normal archives stay baseline.
