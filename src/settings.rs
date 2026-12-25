@@ -49,6 +49,21 @@ pub enum HaloReference {
 
 impl HaloReference {
     /// The name in config text.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::HaloReference;
+    /// assert_eq!(HaloReference::Mean.name(), "mean");
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::set_named`].
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
@@ -805,6 +820,21 @@ impl Settings {
     ///
     /// `UnknownKey` for a key that is not in the table or has no value now, `NotSupported` for
     /// a set field.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// assert_eq!(Settings::DEFAULT.get("halo_overdensity").unwrap(), 200.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::set`].
     pub fn get(&self, key: &str) -> Result<f64, ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
@@ -829,6 +859,24 @@ impl Settings {
     ///
     /// `UnknownKey`, `BadNumber`, `OutOfRange`, `NegativeStdDev`; `NotSupported` for a set field
     /// (use [`Settings::set_named`]). The settings stay unchanged on an error.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set("halo_overdensity", 500.0).unwrap();
+    /// assert_eq!(s.halo_overdensity, 500.0);
+    /// assert!(s.set("halo_overdensity", -1.0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::get`].
     pub fn set(&mut self, key: &str, value: f64) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
@@ -861,6 +909,23 @@ impl Settings {
     /// # Errors
     ///
     /// `UnknownKey` for another key; `UnknownSet` when `name` is not a named set of the field.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set_named("parameters", "planck2018_ttteee_lowe_lensing_bao").unwrap();
+    /// assert_eq!(s.parameters.h0.value, 67.66);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::set`].
     pub fn set_named(&mut self, key: &str, name: &str) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         match lookup(key) {
@@ -874,6 +939,21 @@ impl Settings {
     /// # Errors
     ///
     /// `OutOfRange`, `BadNumber` or `NegativeStdDev` (line 0).
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// assert!(Settings::DEFAULT.validate().is_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::set`].
     pub fn validate(&self) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         for k in &KEYS {
@@ -893,6 +973,21 @@ impl Settings {
     }
 
     /// The documentation of each key: unit, citation, locator, default, range and a line of text.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// assert!(Settings::info().any(|d| d.key == "parameters.h0"));
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::get`].
     pub fn info() -> impl Iterator<Item = KeyDoc> {
         KEYS.iter().map(|k| KeyDoc {
             key: k.name,
@@ -997,6 +1092,22 @@ impl Settings {
     /// # Errors
     ///
     /// A [`ConfigError`] with the kind, the line and the byte range.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// assert_eq!(s.apply_yaml("cosmo:\n  w0: -0.9\n").unwrap(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::from_yaml`].
     pub fn apply_yaml(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_text(text, false)
     }
@@ -1007,6 +1118,22 @@ impl Settings {
     /// # Errors
     ///
     /// A [`ConfigError`] with the kind, the line and the byte range.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// assert_eq!(s.apply_env_text("RICEMATH_COSMO_W0=-0.9\n").unwrap(), 1);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::apply_env_var`].
     pub fn apply_env_text(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_text(text, true)
     }
@@ -1016,6 +1143,23 @@ impl Settings {
     /// # Errors
     ///
     /// A [`ConfigError`] (line 0) when the name has the prefix and the key or value is wrong.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// assert!(s.apply_env_var("RICEMATH_COSMO_W0", "-0.9").unwrap());
+    /// assert!(!s.apply_env_var("HOME", "x").unwrap());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::apply_env_text`].
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
         let Some(rest) = name.strip_prefix(ENV_PREFIX) else {
             return Ok(false);
@@ -1035,6 +1179,22 @@ impl Settings {
     /// # Errors
     ///
     /// The errors of `apply_yaml`.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let s = Settings::from_yaml("cosmo:\n  halo_overdensity: 500\n").unwrap();
+    /// assert_eq!(s.halo_overdensity, 500.0);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::yaml`].
     pub fn from_yaml(text: &str) -> Result<Self, ConfigError> {
         let mut s = Self::DEFAULT;
         s.apply_yaml(text)?;
@@ -1042,6 +1202,22 @@ impl Settings {
     }
 
     /// The full settings as config text: the section `cosmo`, each line with a citation key.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let text = Settings::DEFAULT.yaml().to_string();
+    /// assert_eq!(Settings::from_yaml(&text).unwrap(), Settings::DEFAULT);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::fingerprint`].
     #[must_use]
     pub fn yaml(&self) -> impl fmt::Display + '_ {
         YamlText(self)
@@ -1049,6 +1225,24 @@ impl Settings {
 
     /// FNV-1a (64 bit) of the bytes of [`Settings::yaml`]. It identifies a set of settings in a
     /// paper or a log. It is not a security hash.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// let f = s.fingerprint();
+    /// s.halo_overdensity = 500.0;
+    /// assert_ne!(s.fingerprint(), f);
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::yaml`].
     #[must_use]
     pub fn fingerprint(&self) -> u64 {
         use fmt::Write;
@@ -1150,6 +1344,22 @@ impl fmt::Display for YamlText<'_> {
 ///
 /// `NoValue` when `include_radiation` is on and the set has no `t_cmb0` or `n_eff`; otherwise the
 /// errors of `Cosmology::flat`.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, cosmology};
+/// let c = cosmology(&Settings::DEFAULT).unwrap();
+/// assert_eq!(c.h0(), Settings::DEFAULT.parameters.h0.value);
+/// ```
+///
+/// # See also
+///
+/// - [`measured_cosmology`].
 pub fn cosmology(settings: &Settings) -> Result<Cosmology<f64>, Error> {
     let p = &settings.parameters;
     Cosmology::flat(
@@ -1193,6 +1403,21 @@ fn radiation(s: &Settings) -> Result<Radiation<f64>, Error> {
 /// # Errors
 ///
 /// As [`cosmology`], and a bad standard deviation.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, measured_cosmology};
+/// assert!(measured_cosmology(&Settings::DEFAULT).is_ok());
+/// ```
+///
+/// # See also
+///
+/// - [`cosmology`].
 pub fn measured_cosmology(settings: &Settings) -> Result<MeasuredCosmology<f64>, UncertainError> {
     let p = &settings.parameters;
     let r = radiation(settings)?;
@@ -1274,6 +1499,21 @@ with_fn!(
 /// # Errors
 ///
 /// The errors of [`cosmology`] and of the function.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, luminosity_erg_s_with};
+/// assert!(luminosity_erg_s_with(&Settings::DEFAULT, 1.0, 1.0e-13).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`cosmology`].
 pub fn luminosity_erg_s_with(
     settings: &Settings,
     z: f64,
@@ -1295,6 +1535,21 @@ fn overdensity(s: &Settings, c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 /// # Errors
 ///
 /// The errors of [`cosmology`] and of the function.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, halo_radius_kpc_with};
+/// assert!(halo_radius_kpc_with(&Settings::DEFAULT, 0.0, 1.0e13).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`halo_mass_msun_with`].
 pub fn halo_radius_kpc_with(settings: &Settings, z: f64, mass_msun: f64) -> Result<f64, Error> {
     let c = cosmology(settings)?;
     halo_radius_kpc(&c, z, mass_msun, overdensity(settings, &c, z)?)
@@ -1305,6 +1560,21 @@ pub fn halo_radius_kpc_with(settings: &Settings, z: f64, mass_msun: f64) -> Resu
 /// # Errors
 ///
 /// The errors of [`cosmology`] and of the function.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, halo_mass_msun_with};
+/// assert!(halo_mass_msun_with(&Settings::DEFAULT, 0.0, 300.0).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`halo_radius_kpc_with`].
 pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Result<f64, Error> {
     let c = cosmology(settings)?;
     halo_mass_msun(&c, z, radius_kpc, overdensity(settings, &c, z)?)
@@ -1318,6 +1588,21 @@ pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Resu
 /// `InvalidInput` when the `definition` of the relation is not the one that `halo_overdensity`
 /// and `halo_reference` give; the function does not convert in silence. Otherwise the errors of
 /// the function.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, halo_concentration_with};
+/// assert!(halo_concentration_with(&Settings::DEFAULT, 1.0e13, 0.0).unwrap() > 1.0);
+/// ```
+///
+/// # See also
+///
+/// - [`halo_multiplicity_with`].
 pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> Result<f64, Error> {
     let same = match (
         settings.concentration_relation.definition,
@@ -1348,6 +1633,21 @@ pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> R
 /// # Errors
 ///
 /// The errors of the function.
+///
+/// # Usage
+///
+/// Call it with checked inputs; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::{Settings, halo_multiplicity_with};
+/// assert!(halo_multiplicity_with(&Settings::DEFAULT, 1.0, 0.0).unwrap() > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`halo_concentration_with`].
 pub fn halo_multiplicity_with(settings: &Settings, sigma: f64, z: f64) -> Result<f64, Error> {
     halo_multiplicity(&settings.multiplicity_function, sigma, z)
 }

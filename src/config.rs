@@ -43,6 +43,21 @@ pub enum ConfigErrorKind {
 
 impl ConfigErrorKind {
     /// The text of the kind.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::config::ConfigErrorKind;
+    /// assert_eq!(ConfigErrorKind::UnknownKey.text(), "unknown key");
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - Display of [`ConfigError`].
     #[must_use]
     pub const fn text(self) -> &'static str {
         match self {
