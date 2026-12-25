@@ -133,8 +133,7 @@ is
    end Sound_Horizon;
 
    function Transfer_Eh98
-     (K, Omega_M, Omega_B, H, T_Cmb : Measured;
-      R                             : Correlation := Identity)
+     (K, Omega_M, Omega_B, H, T_Cmb : Measured; R : Correlation := Identity)
       return Measured_Result
    is
       function Ev (X : Inputs) return Result
@@ -144,7 +143,11 @@ is
         Run
           (Ev'Access,
            5,
-           [1 => K, 2 => Omega_M, 3 => Omega_B, 4 => H, 5 => T_Cmb,
+           [1      => K,
+            2      => Omega_M,
+            3      => Omega_B,
+            4      => H,
+            5      => T_Cmb,
             others => <>],
            No_Low,
            [3 => Omega_M.Value, others => Real'Last],
@@ -153,8 +156,7 @@ is
    end Transfer_Eh98;
 
    function Transfer_Eh98_Nowiggle
-     (K, Omega_M, Omega_B, H, T_Cmb : Measured;
-      R                             : Correlation := Identity)
+     (K, Omega_M, Omega_B, H, T_Cmb : Measured; R : Correlation := Identity)
       return Measured_Result
    is
       function Ev (X : Inputs) return Result
@@ -164,7 +166,11 @@ is
         Run
           (Ev'Access,
            5,
-           [1 => K, 2 => Omega_M, 3 => Omega_B, 4 => H, 5 => T_Cmb,
+           [1      => K,
+            2      => Omega_M,
+            3      => Omega_B,
+            4      => H,
+            5      => T_Cmb,
             others => <>],
            No_Low,
            [3 => Omega_M.Value, others => Real'Last],
@@ -173,9 +179,9 @@ is
    end Transfer_Eh98_Nowiggle;
 
    function Power_Spectrum_Eh98
-     (C                                       : Cosmology;
+     (C                                    : Cosmology;
       K, Z, N_S, Amplitude, Omega_B, T_Cmb : Measured;
-      R                                       : Correlation := Identity)
+      R                                    : Correlation := Identity)
       return Measured_Result
    is
       function Ev (X : Inputs) return Result
@@ -186,8 +192,13 @@ is
         Run
           (Ev'Access,
            6,
-           [1 => K, 2 => Z, 3 => N_S, 4 => Amplitude, 5 => Omega_B,
-            6 => T_Cmb, others => <>],
+           [1      => K,
+            2      => Z,
+            3      => N_S,
+            4      => Amplitude,
+            5      => Omega_B,
+            6      => T_Cmb,
+            others => <>],
            [1 => 0.0, 2 => -1.0, 3 => Any, others => 0.0],
            [5 => Om0 (C), others => Real'Last],
            R,
@@ -195,9 +206,9 @@ is
    end Power_Spectrum_Eh98;
 
    function Sigma8_From_Amplitude
-     (C                                : Cosmology;
+     (C                              : Cosmology;
       N_S, Amplitude, Omega_B, T_Cmb : Measured;
-      R                                : Correlation := Identity)
+      R                              : Correlation := Identity)
       return Measured_Result
    is
       function Ev (X : Inputs) return Result
@@ -207,8 +218,7 @@ is
         Run
           (Ev'Access,
            4,
-           [1 => N_S, 2 => Amplitude, 3 => Omega_B, 4 => T_Cmb,
-            others => <>],
+           [1 => N_S, 2 => Amplitude, 3 => Omega_B, 4 => T_Cmb, others => <>],
            [1 => Any, others => 0.0],
            [3 => Om0 (C), others => Real'Last],
            R,
@@ -216,9 +226,9 @@ is
    end Sigma8_From_Amplitude;
 
    function Amplitude_From_Sigma8
-     (C                              : Cosmology;
+     (C                           : Cosmology;
       N_S, Sigma8, Omega_B, T_Cmb : Measured;
-      R                              : Correlation := Identity)
+      R                           : Correlation := Identity)
       return Measured_Result
    is
       function Ev (X : Inputs) return Result

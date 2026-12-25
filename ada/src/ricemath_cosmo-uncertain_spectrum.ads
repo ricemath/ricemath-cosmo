@@ -25,26 +25,24 @@ is
      (C : Cosmology; Ob0, Z : Measured; R : Correlation := Identity)
       return Measured_Result;
    function Transfer_Eh98
-     (K, Omega_M, Omega_B, H, T_Cmb : Measured;
-      R                             : Correlation := Identity)
+     (K, Omega_M, Omega_B, H, T_Cmb : Measured; R : Correlation := Identity)
       return Measured_Result;
    function Transfer_Eh98_Nowiggle
-     (K, Omega_M, Omega_B, H, T_Cmb : Measured;
-      R                             : Correlation := Identity)
+     (K, Omega_M, Omega_B, H, T_Cmb : Measured; R : Correlation := Identity)
       return Measured_Result;
    function Power_Spectrum_Eh98
-     (C                                       : Cosmology;
+     (C                                    : Cosmology;
       K, Z, N_S, Amplitude, Omega_B, T_Cmb : Measured;
-      R                                       : Correlation := Identity)
+      R                                    : Correlation := Identity)
       return Measured_Result;
    function Sigma8_From_Amplitude
-     (C                                : Cosmology;
+     (C                              : Cosmology;
       N_S, Amplitude, Omega_B, T_Cmb : Measured;
-      R                                : Correlation := Identity)
+      R                              : Correlation := Identity)
       return Measured_Result;
    function Amplitude_From_Sigma8
-     (C                              : Cosmology;
+     (C                           : Cosmology;
       N_S, Sigma8, Omega_B, T_Cmb : Measured;
-      R                              : Correlation := Identity)
+      R                           : Correlation := Identity)
       return Measured_Result;
 end Ricemath_Cosmo.Uncertain_Spectrum;
