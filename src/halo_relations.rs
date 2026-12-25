@@ -52,13 +52,6 @@ const fn coef(value: f64, std_dev: f64) -> Coefficient {
     }
 }
 
-const fn exact(value: f64) -> Coefficient {
-    Coefficient {
-        value,
-        std_dev: None,
-    }
-}
-
 /// One equation for the median concentration.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ConcentrationForm {
