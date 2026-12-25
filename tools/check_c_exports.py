@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the C header and the exported C functions are the same list.
 
 Usage: python3 -I tools/check_c_exports.py <static-library> <header> [<header> ...]
@@ -14,8 +13,10 @@ nm is missing. Standard library only.
 """
 
 import re
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 from typing import NoReturn
 
 PREFIX = "rm_"
@@ -25,17 +26,18 @@ EXTERN_C_OPEN = re.compile(r'extern\s+"C"\s*\{')
 
 
 def fail(message: str) -> NoReturn:
+    """Print an error on stderr and exit 1."""
     print(f"check_c_exports: ERROR: {message}", file=sys.stderr)
     sys.exit(1)
 
 
-def strip_comments(text):
+def strip_comments(text: str) -> str:
     """Remove /* */ and // comments, keeping line breaks."""
     text = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.DOTALL)
     return re.sub(r"//[^\n]*", "", text)
 
 
-def strip_preprocessor(text):
+def strip_preprocessor(text: str) -> str:
     """Remove preprocessor directives, including backslash continuations."""
     out = []
     continued = False
@@ -48,12 +50,12 @@ def strip_preprocessor(text):
     return "\n".join(out)
 
 
-def declared_names(text):
-    """The set of rm_ names declared at file level in one header text."""
+def declared_names(text: str) -> set[str]:
+    """Return the set of rm_ names declared at file level in one header text."""
     text = strip_preprocessor(strip_comments(text))
     text = EXTERN_C_OPEN.sub(";", text)
-    names = set()
-    buf = []
+    names: set[str] = set()
+    buf: list[str] = []
     depth = 0
     for ch in text:
         if ch == "{":
@@ -75,7 +77,8 @@ def declared_names(text):
     return names
 
 
-def _statement_names(statement):
+def _statement_names(statement: str) -> set[str]:
+    """Return the rm_ names that a file-level statement declares as functions."""
     words = statement.split()
     if not words or words[0] == "typedef" or "static" in words:
         return set()
@@ -89,16 +92,17 @@ def _statement_names(statement):
     return found
 
 
-def exported_names(library):
-    try:
-        result = subprocess.run(
-            ["nm", "-g", "--defined-only", library],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except FileNotFoundError:
+def exported_names(library: str) -> set[str]:
+    """Return the rm_ function symbols defined in a static library, from nm."""
+    nm = shutil.which("nm")
+    if nm is None:
         fail("nm is missing")
+    result = subprocess.run(
+        [nm, "-g", "--defined-only", library],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if result.returncode != 0:
         fail(f"nm failed on {library}: {result.stderr.strip()}")
     names = set()
@@ -114,18 +118,18 @@ def exported_names(library):
     return names
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Compare the exports of the library with the declarations of the headers."""
     if len(argv) < 2:
         fail("usage: check_c_exports.py <static-library> <header> [<header> ...]")
     library, headers = argv[0], argv[1:]
     exported = exported_names(library)
     if not exported:
         fail(f"no exported rm_ function in {library}")
-    declared = set()
+    declared: set[str] = set()
     for header in headers:
         try:
-            with open(header, encoding="utf-8") as f:
-                declared |= declared_names(f.read())
+            declared |= declared_names(Path(header).read_text(encoding="utf-8"))
         except OSError as e:
             fail(f"cannot read {header}: {e}")
     if not declared:
