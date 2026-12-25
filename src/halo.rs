@@ -450,7 +450,6 @@ pub fn nfw_convert_concentration<T: Float>(
     finite_result(T::HALF * (lo + hi))
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;

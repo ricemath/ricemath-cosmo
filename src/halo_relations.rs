@@ -166,16 +166,28 @@ static CONCENTRATION_KEYS: [&str; 3] = [
 
 /// The keys of the concentration relations.
 ///
+/// # Usage
+///
+/// Pass a checked key; the result is a static record.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_cosmo::halo_relations::concentration_relation_keys().len(), 3);
 /// ```
+///
+/// # See also
+///
+/// - [`concentration_relation`]: the paired lookup.
 pub fn concentration_relation_keys() -> &'static [&'static str] {
     &CONCENTRATION_KEYS
 }
 
 /// The concentration relation with exactly this key, or `None`.
+///
+/// # Usage
+///
+/// Pass a checked key; the result is a static record.
 ///
 /// # Examples
 ///
@@ -184,8 +196,15 @@ pub fn concentration_relation_keys() -> &'static [&'static str] {
 /// assert!(concentration_relation("duffy2008_200c_full_z0_2").is_some());
 /// assert!(concentration_relation("none").is_none());
 /// ```
+///
+/// # See also
+///
+/// - [`concentration_relation_keys`]: the paired lookup.
 pub fn concentration_relation(key: &str) -> Option<&'static ConcentrationRelation> {
-    CONCENTRATION_RELATIONS.iter().copied().find(|r| r.key == key)
+    CONCENTRATION_RELATIONS
+        .iter()
+        .copied()
+        .find(|r| r.key == key)
 }
 
 /// The parameters of the halo multiplicity function
@@ -235,16 +254,28 @@ static MULTIPLICITY_KEYS: [&str; 1] = [TINKER2008_TABLE2_DELTA200.key];
 
 /// The keys of the multiplicity sets.
 ///
+/// # Usage
+///
+/// Pass a checked key; the result is a static record.
+///
 /// # Examples
 ///
 /// ```
 /// assert_eq!(ricemath_cosmo::halo_relations::multiplicity_set_keys().len(), 1);
 /// ```
+///
+/// # See also
+///
+/// - [`multiplicity_set`]: the paired lookup.
 pub fn multiplicity_set_keys() -> &'static [&'static str] {
     &MULTIPLICITY_KEYS
 }
 
 /// The multiplicity set with exactly this key, or `None`.
+///
+/// # Usage
+///
+/// Pass a checked key; the result is a static record.
 ///
 /// # Examples
 ///
@@ -252,6 +283,10 @@ pub fn multiplicity_set_keys() -> &'static [&'static str] {
 /// use ricemath_cosmo::halo_relations::multiplicity_set;
 /// assert!(multiplicity_set("tinker2008_table2_delta200").is_some());
 /// ```
+///
+/// # See also
+///
+/// - [`multiplicity_set_keys`]: the paired lookup.
 pub fn multiplicity_set(key: &str) -> Option<&'static MultiplicitySet> {
     MULTIPLICITY_SETS.iter().copied().find(|s| s.key == key)
 }
@@ -308,9 +343,7 @@ pub fn halo_concentration<T: Float>(
     let opz = T::ONE + z;
     let c = match relation.form {
         ConcentrationForm::PowerLaw { a, b, d } => {
-            T::from_f64(a.value)
-                * ratio.powf(T::from_f64(b.value))
-                * opz.powf(T::from_f64(d.value))
+            T::from_f64(a.value) * ratio.powf(T::from_f64(b.value)) * opz.powf(T::from_f64(d.value))
         }
         ConcentrationForm::LogLinear {
             a_0,

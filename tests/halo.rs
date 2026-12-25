@@ -3,18 +3,24 @@ mod common;
 
 use ricemath_cosmo::constants::{GRAVITATIONAL_CONSTANT, SOLAR_MASS_PARAMETER_M3_S2};
 use ricemath_cosmo::halo_relations::{
-    concentration_relation, concentration_relation_keys, multiplicity_set, multiplicity_set_keys,
-    HaloDefinition, TINKER2008_TABLE2_DELTA200,
+    HaloDefinition, TINKER2008_TABLE2_DELTA200, concentration_relation,
+    concentration_relation_keys, multiplicity_set, multiplicity_set_keys,
 };
 use ricemath_cosmo::{
-    critical_density, halo_concentration, halo_mass_msun, halo_multiplicity, halo_radius_kpc,
-    nfw_circular_velocity_km_s, nfw_convert_concentration, nfw_density_msun_kpc3,
-    nfw_enclosed_mass_msun, nfw_potential_km2_s2, virial_overdensity_bn98, Cosmology, DarkEnergy,
-    Error, Float, Radiation,
+    Cosmology, DarkEnergy, Error, Float, Radiation, critical_density, halo_concentration,
+    halo_mass_msun, halo_multiplicity, halo_radius_kpc, nfw_circular_velocity_km_s,
+    nfw_convert_concentration, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_potential_km2_s2,
+    virial_overdensity_bn98,
 };
 
 fn model<T: Float>(h0: f64, om: f64) -> Cosmology<T> {
-    Cosmology::flat(T::from_f64(h0), T::from_f64(om), DarkEnergy::Lambda, Radiation::NONE).unwrap()
+    Cosmology::flat(
+        T::from_f64(h0),
+        T::from_f64(om),
+        DarkEnergy::Lambda,
+        Radiation::NONE,
+    )
+    .unwrap()
 }
 
 fn replay<T: Float>(kind: &str) {
@@ -31,15 +37,23 @@ fn replay<T: Float>(kind: &str) {
         let a = |i: usize| T::from_f64(common::num(f[3 + i]));
         let oracle = common::num(f[8]);
         let got = match f[0] {
-            "virial_overdensity_bn98" => virial_overdensity_bn98(&model::<T>(a(0).to_f64(), a(1).to_f64()), a(2)),
-            "halo_radius_kpc" => halo_radius_kpc(&model::<T>(a(0).to_f64(), a(1).to_f64()), a(2), a(3), a(4)),
-            "halo_mass_msun" => halo_mass_msun(&model::<T>(a(0).to_f64(), a(1).to_f64()), a(2), a(3), a(4)),
+            "virial_overdensity_bn98" => {
+                virial_overdensity_bn98(&model::<T>(a(0).to_f64(), a(1).to_f64()), a(2))
+            }
+            "halo_radius_kpc" => {
+                halo_radius_kpc(&model::<T>(a(0).to_f64(), a(1).to_f64()), a(2), a(3), a(4))
+            }
+            "halo_mass_msun" => {
+                halo_mass_msun(&model::<T>(a(0).to_f64(), a(1).to_f64()), a(2), a(3), a(4))
+            }
             "nfw_density_msun_kpc3" => nfw_density_msun_kpc3(a(0), a(1), a(2), a(3)),
             "nfw_enclosed_mass_msun" => nfw_enclosed_mass_msun(a(0), a(1), a(2), a(3)),
             "nfw_circular_velocity_km_s" => nfw_circular_velocity_km_s(a(0), a(1), a(2), a(3)),
             "nfw_potential_km2_s2" => nfw_potential_km2_s2(a(0), a(1), a(2), a(3)),
             "nfw_convert_concentration" => nfw_convert_concentration(a(0), a(1), a(2)),
-            "halo_concentration" => halo_concentration(concentration_relation(f[2]).unwrap(), a(0), a(1)),
+            "halo_concentration" => {
+                halo_concentration(concentration_relation(f[2]).unwrap(), a(0), a(1))
+            }
             "halo_multiplicity" => halo_multiplicity(multiplicity_set(f[2]).unwrap(), a(0), a(1)),
             "tinker_alpha" => Ok(T::from_f64(-TINKER2008_TABLE2_DELTA200.z_exponents[2])),
             name => panic!("unexpected function {name}"),
@@ -48,7 +62,11 @@ fn replay<T: Float>(kind: &str) {
         .to_f64();
         let bound = common::num(f[9]) * common::eps::<T>() * oracle.abs();
         // the alpha row is a constant of f64 precision: compare at f64 only
-        let bound = if f[0] == "tinker_alpha" { 1e-14 * oracle } else { bound };
+        let bound = if f[0] == "tinker_alpha" {
+            1e-14 * oracle
+        } else {
+            bound
+        };
         assert!(
             (got - oracle).abs() <= bound,
             "{line}: got {got}, bound {bound}"
@@ -77,12 +95,27 @@ fn flat_matter_only_virial_is_18_pi_squared() {
 
 #[test]
 fn virial_other_models_have_no_value() {
-    let w = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::ConstantW { w: -0.9 }, Radiation::NONE).unwrap();
-    assert!(matches!(virial_overdensity_bn98(&w, 0.0), Err(Error::NoValue { .. })));
+    let w = Cosmology::flat(
+        70.0_f64,
+        0.3,
+        DarkEnergy::ConstantW { w: -0.9 },
+        Radiation::NONE,
+    )
+    .unwrap();
+    assert!(matches!(
+        virial_overdensity_bn98(&w, 0.0),
+        Err(Error::NoValue { .. })
+    ));
     let open = Cosmology::new(70.0_f64, 0.3, 0.5, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-    assert!(matches!(virial_overdensity_bn98(&open, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        virial_overdensity_bn98(&open, 0.0),
+        Err(Error::NoValue { .. })
+    ));
     let c = model::<f64>(70.0, 0.3);
-    assert!(matches!(virial_overdensity_bn98(&c, -1.0), Err(Error::InvalidInput { name: "z", .. })));
+    assert!(matches!(
+        virial_overdensity_bn98(&c, -1.0),
+        Err(Error::InvalidInput { name: "z", .. })
+    ));
 }
 
 #[test]
@@ -168,7 +201,9 @@ fn relations_at_the_pivot_and_small_sigma() {
     let duffy = concentration_relation("duffy2008_200c_full_z0_2").unwrap();
     assert!((halo_concentration(duffy, 2e12_f64, 0.0).unwrap() - 5.71).abs() < 1e-12);
     let dm = concentration_relation("duttonmaccio2014_nfw_vir").unwrap();
-    assert!((halo_concentration(dm, 1e12_f64, 0.0).unwrap() / 10f64.powf(1.025) - 1.0).abs() < 1e-12);
+    assert!(
+        (halo_concentration(dm, 1e12_f64, 0.0).unwrap() / 10f64.powf(1.025) - 1.0).abs() < 1e-12
+    );
     assert_eq!(dm.definition, HaloDefinition::VirialBn98);
     let t = multiplicity_set("tinker2008_table2_delta200").unwrap();
     assert_eq!(t.definition, HaloDefinition::Mean(200.0));
