@@ -40,13 +40,17 @@ fn header_functions(header: &str) -> BTreeSet<String> {
     out
 }
 
-/// "comoving_distance" -> "comoving_distance" in lower case, to compare with Ada names.
+/// A header name maps to the same name in lower case, to compare with Ada names.
 fn ada_function_names(ada_src: &Path) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for entry in std::fs::read_dir(ada_src).expect("ada/src") {
         let path = entry.expect("entry").path();
         let file = path.file_name().unwrap().to_string_lossy().to_string();
-        if !(file.starts_with("ricemath_cosmo-uncertain") && file.ends_with(".ads")) {
+        if !(file.starts_with("ricemath_cosmo-uncertain")
+            && Path::new(&file)
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("ads")))
+        {
             continue;
         }
         for line in std::fs::read_to_string(&path).expect("spec").lines() {
