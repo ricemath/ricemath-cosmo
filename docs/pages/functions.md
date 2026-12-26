@@ -119,6 +119,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/hubble.md#e_function.
+
 **Uncertain form:** `e_function_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `e_function_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### inv_e_function
@@ -139,6 +141,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It computes one divided by `e_function`.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/hubble.md#inv_e_function.
+
 **Uncertain form:** `inv_e_function_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `inv_e_function_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### hubble_parameter
@@ -158,6 +162,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the Hubble constant of the model by `e_function`.
+
+**Sources:**  Method: docs/methods/hubble.md#hubble_parameter.
 
 **Uncertain form:** `hubble_parameter_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_parameter_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -181,6 +187,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It scales the matter density of today to this redshift and divides by the total.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_matter.
+
 **Uncertain form:** `omega_matter_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_matter_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### omega_dark_energy
@@ -200,6 +208,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the dark energy density to this redshift and divides by the total.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_dark_energy.
 
 **Uncertain form:** `omega_dark_energy_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_dark_energy_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -221,6 +231,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It scales the photon density to this redshift and divides by the total.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_photon.
+
 **Uncertain form:** `omega_photon_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_photon_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### omega_neutrino
@@ -240,6 +252,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the neutrino density to this redshift and divides by the total.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_neutrino.
 
 **Uncertain form:** `omega_neutrino_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_neutrino_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -261,6 +275,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It scales the curvature term to this redshift and divides by the total.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_curvature.
+
 **Uncertain form:** `omega_curvature_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_curvature_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### critical_density
@@ -280,6 +296,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read.; Codata (2018), constants, locator: missing; not read. Method: docs/methods/density.md#critical_density. Not complete: The factor K uses G (CODATA 2018 value); the value was not read..
 
 **Uncertain form:** `critical_density_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `critical_density_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -301,6 +319,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It uses the closed formula of the dark energy model of `c`.
 
+**Sources:** Chevallier (2001), see-also, locator: missing; not read.; Linder (2003), see-also, locator: missing; not read. Method: docs/methods/density.md#dark_energy_density_scale.
+
 **Uncertain form:** `dark_energy_density_scale_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `dark_energy_density_scale_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### dark_energy_w
@@ -320,6 +340,8 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 **It fails when:** `z` is not finite or is below 0.
 
 **Method:** It evaluates the `w` rule of the dark energy model of `c`.
+
+**Sources:** Chevallier (2001), see-also, locator: missing; not read.; Linder (2003), see-also, locator: missing; not read. Method: docs/methods/density.md#dark_energy_w.
 
 **Uncertain form:** `dark_energy_w_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `dark_energy_w_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -368,6 +390,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/distance.md#comoving_distance.
+
 **Uncertain form:** `comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### transverse_comoving_distance
@@ -408,6 +432,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the transverse comoving distance by one plus `z`.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/distance.md#luminosity_distance.
+
 **Uncertain form:** `luminosity_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `luminosity_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (analytic corner, step 0); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### angular_diameter_distance
@@ -427,6 +453,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It divides the transverse comoving distance by one plus `z`.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/distance.md#angular_diameter_distance.
 
 **Uncertain form:** `angular_diameter_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `angular_diameter_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (analytic corner, step 0); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -651,6 +679,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/inverse.md#redshift_at_comoving_distance.
+
 **Uncertain form:** `redshift_at_comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: value > 0 and below the horizon of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### redshift_at_luminosity_distance
@@ -670,6 +700,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
 **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/inverse.md#redshift_at_luminosity_distance.
 
 **Uncertain form:** `redshift_at_luminosity_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_luminosity_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: value > 0 and below the horizon of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -691,6 +723,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/inverse.md#redshift_at_distance_modulus.
+
 **Uncertain form:** `redshift_at_distance_modulus_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_distance_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning: finite value in the range of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### redshift_at_lookback_time
@@ -711,6 +745,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
 
+**Sources:**  Method: docs/methods/inverse_time.md#redshift_at_lookback_time.
+
 **Uncertain form:** `redshift_at_lookback_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_lookback_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: value > 0 and below the age of the model, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### redshift_at_age
@@ -730,6 +766,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
 **Method:** It searches for the redshift with a bracket and bisection on `age`.
+
+**Sources:**  Method: docs/methods/inverse_time.md#redshift_at_age.
 
 **Uncertain form:** `redshift_at_age_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `redshift_at_age_propagate` also takes a correlation matrix. Limits that give a near_limit warning: 0 < value <= age today, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -1036,6 +1074,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `omega_matter`.
+
+**Sources:** same method as `omega_matter`.
+
 ### omega_matter_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1053,6 +1095,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `omega_dark_energy`.
+
+**Sources:** same method as `omega_dark_energy`.
 
 ### omega_dark_energy_propagate
 
@@ -1072,6 +1118,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `omega_photon`.
+
+**Sources:** same method as `omega_photon`.
+
 ### omega_photon_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1089,6 +1139,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `omega_neutrino`.
+
+**Sources:** same method as `omega_neutrino`.
 
 ### omega_neutrino_propagate
 
@@ -1108,6 +1162,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `omega_curvature`.
+
+**Sources:** same method as `omega_curvature`.
+
 ### omega_curvature_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1125,6 +1183,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `critical_density`.
+
+**Sources:** same method as `critical_density`.
 
 ### critical_density_propagate
 
@@ -1144,6 +1206,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `dark_energy_density_scale`.
+
+**Sources:** same method as `dark_energy_density_scale`.
+
 ### dark_energy_density_scale_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1161,6 +1227,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `dark_energy_w`.
+
+**Sources:** same method as `dark_energy_w`.
 
 ### dark_energy_w_propagate
 
@@ -1180,6 +1250,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `growth_factor`.
+
+**Sources:** same method as `growth_factor`.
+
 ### growth_factor_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1197,6 +1271,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `growth_rate`.
+
+**Sources:** same method as `growth_rate`.
 
 ### growth_rate_propagate
 
@@ -1216,6 +1294,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `comoving_distance`.
+
+**Sources:** same method as `comoving_distance`.
+
 ### comoving_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1233,6 +1315,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `luminosity_distance`.
+
+**Sources:** same method as `luminosity_distance`.
 
 ### luminosity_distance_propagate
 
@@ -1252,6 +1338,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `angular_diameter_distance`.
+
+**Sources:** same method as `angular_diameter_distance`.
+
 ### angular_diameter_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1269,6 +1359,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input limit warns; distances also warn at zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `e_function`.
+
+**Sources:** same method as `e_function`.
 
 ### e_function_propagate
 
@@ -1288,6 +1382,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `inv_e_function`.
+
+**Sources:** same method as `inv_e_function`.
+
 ### inv_e_function_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1305,6 +1403,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `hubble_parameter`.
+
+**Sources:** same method as `hubble_parameter`.
 
 ### hubble_parameter_propagate
 
@@ -1324,6 +1426,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `redshift_at_comoving_distance`.
+
+**Sources:** same method as `redshift_at_comoving_distance`.
+
 ### redshift_at_comoving_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1342,6 +1448,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `redshift_at_luminosity_distance`.
+
+**Sources:** same method as `redshift_at_luminosity_distance`.
+
 ### redshift_at_luminosity_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1359,6 +1469,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `redshift_at_distance_modulus`.
+
+**Sources:** same method as `redshift_at_distance_modulus`.
 
 ### redshift_at_distance_modulus_propagate
 
@@ -1468,6 +1582,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `redshift_at_lookback_time`.
+
+**Sources:** same method as `redshift_at_lookback_time`.
+
 ### redshift_at_lookback_time_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1486,6 +1604,8 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `redshift_at_age`.
+
 ### redshift_at_age_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1494,6 +1614,8 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A solved redshift uses the implicit derivative of the equation that is solved. The target `value` warns within two standard deviations of its range edge. Distances also warn near zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `redshift_at_age`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
@@ -1787,6 +1909,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let s = cosmology_set("planck2018_ttteee_lowe_lensing")?;` then `s.h0.value` is 67.36.
 
 **Method:** A direct form of the definition, as described above.
+
+**Sources:**  Method: docs/methods/parameter_sets.md#cosmology_set.
 ### cosmology_from_set
 
 **In plain words:** Builds a flat Lambda model from a set, with the radiation that you give (`set.radiation()` or `Radiation::NONE`).
@@ -1800,6 +1924,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Inputs:** `c`, the model, and the arguments named in plain words above.
 
 **Method:** A direct form of the definition, as described above.
+
+**Sources:**  Method: docs/methods/parameter_sets.md#cosmology_from_set.
 ### measured_cosmology_from_set
 
 **In plain words:** The same model as a `MeasuredCosmology`. The standard deviation of `h0` and `om0` is the larger of the two errors; the radiation inputs are exact. Correlations are ignored; use a `_propagate` form when you have the covariance.
@@ -1813,6 +1939,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** A direct form of the definition, as described above.
+
+**Sources:**  Method: docs/methods/parameter_sets.md#measured_cosmology_from_set.
 ### proper_kpc_per_arcsec
 
 **In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
@@ -1865,6 +1993,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** 4 pi D_L^2 F with D_L from `luminosity_distance` in cm.
+
+**Sources:**  Method: docs/methods/distance.md#luminosity_erg_s.
 ### flux_erg_s_cm2
 
 **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
@@ -1880,6 +2010,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** L over 4 pi D_L^2 with D_L in cm.
+
+**Sources:**  Method: docs/methods/distance.md#flux_erg_s_cm2.
 ### band_luminosity_erg_s
 
 **In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
@@ -1895,6 +2027,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** 4 pi D_L^2 F (1+z)^(Gamma - 2).
+
+**Sources:**  Method: docs/methods/distance.md#band_luminosity_erg_s.
 
 ### virial_overdensity_bn98
 
@@ -1912,6 +2046,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The Bryan and Norman (1998) fit 18 pi^2 + 82 x - 39 x^2, with x = omega_matter(c, z) - 1.
 
+**Sources:** Bryan (1998), formula, locator: Eq. 6; read directly. Method: docs/methods/halo.md#virial_overdensity_bn98.
+
 ### halo_radius_kpc
 
 **In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
@@ -1927,6 +2063,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let v = halo_radius_kpc(&model, 0.0, 1e12, 200.0)?;`
 
 **Method:** The mean density inside R is overdensity times the critical density, so R^3 = 2 G M / (overdensity H(z)^2).
+
+**Sources:** Iau (2015), constants, locator: missing; not read. Method: docs/methods/halo.md#halo_radius_kpc. Not complete: The number G M_sun (IAU 2015 B3) was not read..
 
 ### halo_mass_msun
 
@@ -1944,6 +2082,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The inverse of halo_radius_kpc: M = overdensity H(z)^2 R^3 / (2 G).
 
+**Sources:** Iau (2015), constants, locator: missing; not read. Method: docs/methods/halo.md#halo_mass_msun. Not complete: The number G M_sun (IAU 2015 B3) was not read..
+
 ### nfw_density_msun_kpc3
 
 **In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
@@ -1959,6 +2099,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let v = nfw_density_msun_kpc3(1e12, 200.0, 10.0, 20.0)?;`
 
 **Method:** The Navarro, Frenk and White (1997) profile: M / (4 pi r_s^3 m(C)) / (y (1+y)^2), with m(x) = ln(1+x) - x/(1+x) and y = r / r_s.
+
+**Sources:** Navarro (1997), formula, locator: Eqs. 1 and 2; read directly. Method: docs/methods/halo.md#nfw_density_msun_kpc3.
 
 ### nfw_enclosed_mass_msun
 
@@ -1976,6 +2118,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** M m(y) / m(C), with m(x) = ln(1+x) - x/(1+x); a series is used for small x.
 
+**Sources:** Navarro (1997), see-also, locator: Eqs. 1 and 2; read directly. Method: docs/methods/halo.md#nfw_enclosed_mass_msun.
+
 ### nfw_circular_velocity_km_s
 
 **In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
@@ -1991,6 +2135,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let v = nfw_circular_velocity_km_s(1e12, 200.0, 10.0, 20.0)?;`
 
 **Method:** sqrt(G M(<r) / r) with the enclosed mass of nfw_enclosed_mass_msun.
+
+**Sources:** Iau (2015), constants, locator: missing; not read. Method: docs/methods/halo.md#nfw_circular_velocity_km_s. Not complete: The number G M_sun (IAU 2015 B3) was not read..
 
 ### nfw_potential_km2_s2
 
@@ -2008,6 +2154,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** -(G M / (r_s m(C))) ln(1+y) / y, with y = r / r_s.
 
+**Sources:** Iau (2015), constants, locator: missing; not read. Method: docs/methods/halo.md#nfw_potential_km2_s2. Not complete: The number G M_sun (IAU 2015 B3) was not read..
+
 ### nfw_convert_concentration
 
 **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
@@ -2023,6 +2171,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let v = nfw_convert_concentration(5.0, 200.0, 500.0)?;`
 
 **Method:** Solves (m(C2)/C2^3) / overdensity_to = (m(C)/C^3) / overdensity_from by bracketing and bisection; m(x)/x^3 falls for all x, so there is one solution.
+
+**Sources:** Navarro (1997), see-also, locator: Eqs. 1 and 2; read directly. Method: docs/methods/halo.md#nfw_convert_concentration.
 
 ### halo_concentration
 
@@ -2040,6 +2190,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** The power law c = A (M/M_pivot)^B (1+z)^D or the log-linear form log10 c = a(z) + b(z) log10(M/M_pivot) of the set.
 
+**Sources:** Duffy (2008), constants, locator: Table 1; read directly.; Dutton (2014), formula, locator: Eqs. 8-13; read directly. Method: docs/methods/halo_relations.md#halo_concentration.
+
 ### halo_multiplicity
 
 **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
@@ -2055,6 +2207,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Example:** `let v = halo_multiplicity(set, 0.8, 0.0)?;`
 
 **Method:** f(sigma) = A(z) ((sigma/b(z))^(-a(z)) + 1) exp(-c(z)/sigma^2), each coefficient scaled by its power of (1+z).
+
+**Sources:** Tinker (2008), formula, locator: Table 2 and Eqs. 2, 3, 5-8; read directly. Method: docs/methods/halo_relations.md#halo_multiplicity.
 
 ## Excel: results with standard deviations
 
