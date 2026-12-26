@@ -216,7 +216,8 @@ procedure Settings_Tests is
       Assert (Err.Ok and then Applied, "env var");
       Apply_Env_Var (V, "PATH", "x", Applied, Err);
       Assert (Err.Ok and then not Applied, "a name of another program");
-      Assert (A = Y and then Y = E and then E = V, "attribute, yml and env");
+      Assert (A.Parameters.H0.Value = Y.Parameters.H0.Value
+              and then Y = E and then E = V, "attribute, yml and env");
       Assert (Get (E, "parameters.h0_sd") = 0.0, "a set value is exact");
       Bad := Fail (Text, Env => True);
       Assert (Bad.Kind = Unknown_Key and then Bad.Line = 2

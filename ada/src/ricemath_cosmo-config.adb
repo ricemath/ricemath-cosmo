@@ -738,7 +738,7 @@ is
             end loop;
             Frac_E := I - 1;
          end if;
-         if Int_E < Int_S and then Frac_E < Frac_S then
+         if Int_E < Int_S and then (Frac_S = 0 or else Frac_E < Frac_S) then
             return False;
          end if;
          if I <= V'Last and then V (I) in 'e' | 'E' then
@@ -761,7 +761,8 @@ is
             Ip : constant String :=
               (if Int_E >= Int_S then V (Int_S .. Int_E) else "0");
             Fp : constant String :=
-              (if Frac_E >= Frac_S then V (Frac_S .. Frac_E) else "0");
+              (if Frac_S > 0 and then Frac_E >= Frac_S
+               then V (Frac_S .. Frac_E) else "0");
             Ep : constant String :=
               (if Exp_S > 0 then "E" & V (Exp_S .. V'Last) else "");
          begin
