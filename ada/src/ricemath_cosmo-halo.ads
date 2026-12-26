@@ -37,7 +37,7 @@ is
    type Definition_Kind is (Critical, Mean, Virial_Bn98);
    type Halo_Definition is record
       Kind  : Definition_Kind := Critical;
-      Delta : Long_Float := 0.0;  --  zero for Virial_Bn98
+      Multiple : Long_Float := 0.0;  --  zero for Virial_Bn98
    end record;
 
    type Coefficient is record
@@ -74,7 +74,7 @@ is
    Duffy2008_200c_Full_Z0_2    : constant Concentration_Relation;
    Dutton_Maccio2014_Nfw_200c  : constant Concentration_Relation;
    Dutton_Maccio2014_Nfw_Vir   : constant Concentration_Relation;
-   Tinker2008_Table2_Delta200  : constant Multiplicity_Set;
+   Tinker2008_Table2_Multiple200  : constant Multiplicity_Set;
 
    --  The key of a relation or set; Found is False for an unknown key.
    procedure Concentration_Relation_By_Key
@@ -96,14 +96,18 @@ private
    Duffy2008_200c_Full_Z0_2 : constant Concentration_Relation :=
      (Key => "duffy2008_200c_full_z0_2  ",
       Log_Linear => False,
-      A => Coef (5.71, 0.12),    -- cited: Duffy et al. 2008, Table 1, row F, A200 block
-      B => Coef (-0.084, 0.006), -- cited: Duffy et al. 2008, Table 1, row F, A200 block
-      D => Coef (-0.47, 0.04),   -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      A => Coef (5.71, 0.12),
+        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      B => Coef (-0.084, 0.006),
+        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      D => Coef (-0.47, 0.04),
+        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
       A_0 | A_Inf | K | P | B_0 | B_1 => 0.0,
       Pivot_Mass_Msun_Per_H => 2.0e12,
       Has_Z_Range => True, Z_Min => 0.0, Z_Max => 2.0,
       Definition => (Critical, 200.0),
-      Scatter_Log10_C => 0.15,   -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      Scatter_Log10_C => 0.15,
+        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
       Has_Scatter => True);
 
    Dutton_Maccio2014_Nfw_200c : constant Concentration_Relation :=
@@ -136,7 +140,7 @@ private
       Definition => (Virial_Bn98, 0.0),
       Scatter_Log10_C => 0.0, Has_Scatter => False);
 
-   Tinker2008_Table2_Delta200 : constant Multiplicity_Set :=
+   Tinker2008_Table2_Multiple200 : constant Multiplicity_Set :=
      (Key => "tinker2008_table2_delta200",
       A_Amp => 0.186,   -- cited: Tinker et al. 2008, Table 2 row 200
       A_Slope => 1.47,  -- cited: Tinker et al. 2008, Table 2 row 200
