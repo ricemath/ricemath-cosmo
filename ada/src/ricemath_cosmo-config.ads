@@ -33,8 +33,10 @@ is
    No_Error : constant Config_Error := (others => <>);
 
    function Make_Error
-     (Kind : Config_Error_Kind; Line : Natural := 0; Start, Finish : Natural := 0)
-      return Config_Error;
+     (Kind   : Config_Error_Kind;
+      Line   : Natural := 0;
+      Start  : Natural := 0;
+      Finish : Natural := 0) return Config_Error;
 
    --  "line N: text", the same as the Rust Display.
    function Message (E : Config_Error) return String;
@@ -70,7 +72,7 @@ is
    --  The key of the name of an env line: lower case, "__" as ".".
    function Env_Key (Name : String; Ok : out Boolean) return String;
 
-   fraction_limit : constant := 2 ** 53;
+   Fraction_Limit : constant := 2 ** 53;
 
    --  The Long_Float nearest to Num / Den; Ok is False when Den is below 1
    --  or Num or Den is above 2**53 in size.
