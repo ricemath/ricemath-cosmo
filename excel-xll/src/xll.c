@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_cosmo.h"
+#include <math.h>
 #include <stdio.h>
 #include <stddef.h>
 #include <minwindef.h>
@@ -111,6 +112,86 @@ typedef XLOPER12 *XllResult;
 #define UDF(fn, id, shape, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
 #include "udf_list.h"
 #undef UDF
+/* Sets and halos: model functions with three numbers, plain functions, functions with a text key. */
+#define CORE_C3 const rm_cosmo_params *, double, double, double, double *, rm_cosmo_error_detail *
+#define EXTRA_C3 , a, b, d
+typedef int32_t (*CoreC3)(CORE_C3);
+static XLOPER12 *call_C3(CoreC3 core, ARGS_C3)
+{
+    rm_cosmo_params params;
+    const int error = model(c, &params);
+    if (error != 0) { return error_result(error); }
+    double value = 0;
+    const int32_t status = core(&params EXTRA_C3, &value, NULL);
+    return finish(status, value);
+}
+typedef int32_t (*CoreN3)(double, double, double, double *, rm_cosmo_error_detail *);
+typedef int32_t (*CoreN4)(double, double, double, double, double *, rm_cosmo_error_detail *);
+static XLOPER12 *call_N3(CoreN3 core, ARGS_N3)
+{
+    double value = 0;
+    const int32_t status = core(a, b, d, &value, NULL);
+    return finish(status, value);
+}
+static XLOPER12 *call_N4(CoreN4 core, ARGS_N4)
+{
+    double value = 0;
+    const int32_t status = core(a, b, d, e, &value, NULL);
+    return finish(status, value);
+}
+/* The key is a text cell. It is copied to a C string; a name that is not plain ASCII is an unknown name. */
+static int key_text(const XLOPER12 *key, char out[64])
+{
+    if (key == NULL || (key->xltype & 0xfffU) != xltypeStr || key->val.str == NULL) { return xlerrValue; }
+    const size_t n = (size_t)key->val.str[0];
+    if (n == 0 || n >= 64) { return xlerrNum; }
+    for (size_t i = 0; i < n; ++i) {
+        const XCHAR ch = key->val.str[i + 1];
+        if (ch == 0 || ch > 127) { return xlerrNum; }
+        out[i] = (char)ch;
+    }
+    out[n] = '\0';
+    return 0;
+}
+typedef int32_t (*CoreK2)(const char *, double, double, double *, rm_cosmo_error_detail *);
+// cppcheck-suppress constParameterPointer
+static XLOPER12 *call_K2(CoreK2 core, ARGS_K2)
+{
+    char name[64];
+    const int error = key_text(key, name);
+    if (error != 0) { return error_result(error); }
+    double value = 0;
+    const int32_t status = core(name, a, b, &value, NULL);
+    return finish(status, value);
+}
+static _Thread_local XLOPER12 set_cells[11];
+typedef int32_t (*CoreK1)(const char *, rm_cosmo_set_values *, rm_cosmo_error_detail *);
+// cppcheck-suppress constParameterPointer
+static XLOPER12 *call_K1(CoreK1 core, ARGS_K1)
+{
+    char name[64];
+    const int error = key_text(key, name);
+    if (error != 0) { return error_result(error); }
+    rm_cosmo_set_values v;
+    memset(&v, 0, sizeof v);
+    const int32_t status = core(name, &v, NULL);
+    if (status != 0) { return finish(status, 0); }
+    const double numbers[11] = {v.h0.value, v.om0.value, v.ode0.value, v.ob_h2.value, v.oc_h2.value, v.n_s.value,
+        v.sigma8.value, v.t_cmb0, v.n_eff, v.sum_m_nu_ev, v.ob0};
+    for (size_t i = 0; i < 11; ++i) {
+        if (isnan(numbers[i])) { set_cells[i] = (XLOPER12){.val.err = xlerrNum, .xltype = xltypeErr}; }
+        else { set_cells[i] = (XLOPER12){.val.num = numbers[i], .xltype = xltypeNum}; }
+    }
+    result = (XLOPER12){.val.array = {set_cells, 1, 11}, .xltype = xltypeMulti};
+    return &result;
+}
+static int32_t rm_cosmo_cosmology_set(const char *key, rm_cosmo_set_values *out, rm_cosmo_error_detail *detail)
+{
+    return rm_cosmo_set_values_of(key, out, detail);
+}
+#define HUDF(fn, id, shape, labels, help) XllResult WINAPI xll_##fn(ARGS_##shape) { return call_##shape(rm_cosmo_##fn, PASS_##shape); }
+#include "udf_halo.h"
+#undef HUDF
 #include "xll_u.h"
 #define TYPES_C4 "QQBBBB$"
 #define TYPES_C6 "QQBBBBBB$"
@@ -177,6 +258,54 @@ static int register_row(XLOPER12 *module, size_t i)
     XLOPER12 registered = {0};
     return excel(xlfRegister, rows[i].count, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
+#define HTYPES_CZ "QQB$"
+#define HTYPES_CZZ "QQBB$"
+#define HTYPES_C3 "QQBBB$"
+#define HTYPES_N3 "QBBB$"
+#define HTYPES_N4 "QBBBB$"
+#define HTYPES_K2 "QQBB$"
+#define HTYPES_K1 "QQ$"
+static const struct { const char *proc, *name, *types, *help, *labels; int count; } hrows[] = {
+#define HUDF(fn, id, shape, labels, help) {"xll_" #fn, "COSMO." #id, HTYPES_##shape, help, labels, (int)sizeof(HTYPES_##shape) + 7},
+#include "udf_halo.h"
+#undef HUDF
+};
+static int register_h_row(XLOPER12 *module, size_t i)
+{
+    const char *strings[12] = {hrows[i].proc, hrows[i].types, hrows[i].name, hrows[i].labels, "ricemath cosmo", "", "", hrows[i].help};
+    const char *label = hrows[i].labels;
+    const size_t nargs = (size_t)hrows[i].count - 10;
+    char names[4][48];
+    for (size_t j = 0; j < nargs; ++j) {
+        size_t n = strcspn(label, ",");
+        if (n > 40) { n = 40; }
+        memcpy(names[j], label, n);
+        names[j][n] = '\0';
+        label += label[n] == ',' ? n + 1 : n;
+        strings[8 + j] = names[j];
+    }
+    static const char model_help[] = "Cosmology range: H0 (km/s/Mpc), Om0, Ode0, Tcmb0 (K), Neff, dark energy code (0/1/2), w0, wa, kind (0 flat/1 curved).";
+    char help[4][160];
+    for (size_t j = 0; j < nargs; ++j) {
+        if (strcmp(names[j], "c") == 0) { strings[8 + j] = model_help; continue; }
+        (void)snprintf(help[j], sizeof help[j], strcmp(names[j], "key") == 0 ? "Name of the set or relation (text)." :
+            "Number: %s (the unit is in the function help).", names[j]);
+        strings[8 + j] = help[j];
+    }
+    XCHAR storage[12][256];
+    XLOPER12 values[12];
+    XLOPER12 macro = {.val.num = 1, .xltype = xltypeNum};
+    XLOPER12 *args[2 + 8 + 4];
+    size_t n = 0;
+    args[n++] = module;
+    for (size_t j = 0; j < 8 + nargs; ++j) {
+        values[j] = text(strings[j], storage[j]);
+        args[n++] = &values[j];
+        if (j == 3) { args[n++] = &macro; }
+    }
+    XLOPER12 registered = {0};
+    return excel(xlfRegister, hrows[i].count, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
+}
 static int register_u_row(XLOPER12 *module, size_t i)
 {
     const size_t nargs = (size_t)urows[i].nin * 2;
@@ -218,6 +347,9 @@ int WINAPI xlAutoOpen(void)
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (register_row(&module, i) == 0) { ok = 0; break; }
+    }
+    for (size_t i = 0; ok != 0 && i < sizeof hrows / sizeof hrows[0]; ++i) {
+        if (register_h_row(&module, i) == 0) { ok = 0; }
     }
     for (size_t i = 0; ok != 0 && i < sizeof urows / sizeof urows[0]; ++i) {
         if (register_u_row(&module, i) == 0) { ok = 0; }

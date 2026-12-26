@@ -14,6 +14,8 @@ The plain call keeps its signature, its type hints, its error messages and its r
 
 ## One example: comoving distance
 
+The measured type is shared by the ricemath libraries (`ricemath_core::measured`): a `Measured` of this library goes into another ricemath library with no conversion.
+
 The plain call is on the left. The uncertain call is on the right. Only the redshift changes: it becomes a measured number.
 
 <!-- example-rust -->

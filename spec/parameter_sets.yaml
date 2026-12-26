@@ -1,0 +1,30 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: parameter_sets
+module: parameter_sets
+status: implemented
+row: COSMO-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [cosmology_set_keys, cosmology_set, cosmology_from_set, measured_cosmology_from_set]
+signatures: |
+  pub fn cosmology_set_keys() -> &'static [&'static str]
+  pub fn cosmology_set(key: &str) -> Result<&'static CosmologySet, Error>
+  pub fn cosmology_from_set(set: &CosmologySet, radiation: impl Into<Option<Radiation<f64>>>) -> Result<Cosmology<f64>, Error>
+  pub fn measured_cosmology_from_set(set: &CosmologySet, radiation: impl Into<Option<Radiation<f64>>>) -> Result<MeasuredCosmology<f64>, UncertainError>
+summary: "published parameter sets by key, and the flat Lambda model (plain or with errors) that a set gives"
+fixture: constants.tsv all
+formula: "A set holds h0, om0, ob0 and the radiation inputs as published, each with its errors. The model is flat with dark energy Lambda: Cosmology::flat(h0, om0, Lambda, radiation). The error of h0 and of om0 in the measured model is the larger of err_plus and err_minus."
+range_note: "key must be one of cosmology_set_keys, else InvalidInput; the model errors are those of Cosmology::flat. The functions have no reference rows: the file named in fixture is only the file that the checker needs, and the functions are not in docs/validation-report.json."
+citations:
+  - source: "The parameter values of each set as the authors of the set publish them; the values in src/parameter_sets.rs carry their own source line"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "none: no oracle rows; the set values are compared with the published numbers by the property checks of the test file"
+    test: tests/parameter_sets.rs
+  - route: X
+    what: "none: the model of a set is compared with Cosmology::flat made from the same numbers"
+    test: tests/parameter_sets.rs
+  - route: P
+    what: "each key resolves to its set, an unknown key is an error, the plain and the measured model agree on the central values"
+    test: tests/parameter_sets.rs
+types: [f64]

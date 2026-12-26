@@ -1,0 +1,47 @@
+# generator: tools/oracle/gen_volume_between.py 1.0; date 2026-12-01; 60 digits
+# Python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1
+# O: closed-form volume difference, mpmath 60 digits; Mpc^3; '-' means NoValue.
+# Rounded inputs; scale=|o|; |y-o| <= k eps scale; eps=2^-52 or 2^-23.
+# k: least power of two >= 4 times Mirror.integrate error/(eps |o|), at least 16.
+# X: nested scipy quad in z; kept within 1e-9; |y-x| <= k eps scale + |x-o|.
+# P: origin identity, addition within 4 k eps V(0,z2), and rising with z2.
+function	model	z1	z2	o	scale	k	x	mono
+comoving_volume_between	flat_lcdm	0.0	1.0	151057122115.28024	151057122115.28024	16	151057122115.2802	up
+comoving_volume_between	flat_lcdm	1.0	1.0	0.0	0.0	16	0.0	-
+comoving_volume_between	flat_lcdm	1.0	1.0000009536743164	318190.3543950866	318190.3543950866	524288	318190.3543950866	up
+comoving_volume_between	flat_lcdm	0.5	2.0	553943110946.6289	553943110946.6289	16	553943110946.6289	up
+comoving_volume_between	flat_lcdm	2.0	1100.0	10149851618751.121	10149851618751.121	16	10149851618751.12	up
+comoving_volume_between	flat_lcdm	9.99999993922529e-09	9.999999747378752e-05	0.3290237510778438	0.3290237510778438	16	0.3290237510778437	up
+comoving_volume_between	open_lcdm	0.0	1.0	130564878070.51172	130564878070.51172	16	130564878070.51166	up
+comoving_volume_between	open_lcdm	1.0	1.0	0.0	0.0	16	0.0	-
+comoving_volume_between	open_lcdm	1.0	1.0000009536743164	269931.90269497165	269931.90269497165	2097152	269931.90269497153	up
+comoving_volume_between	open_lcdm	0.5	2.0	475139664886.5389	475139664886.5389	16	475139664886.5387	up
+comoving_volume_between	open_lcdm	2.0	1100.0	13000346430646.68	13000346430646.68	16	13000346430646.676	up
+comoving_volume_between	open_lcdm	9.99999993922529e-09	9.999999747378752e-05	0.3290138811311145	0.3290138811311145	16	0.32901388113111446	up
+comoving_volume_between	closed_lcdm_rad	0.0	1.0	178446795698.88623	178446795698.88623	16	178446795698.88614	up
+comoving_volume_between	closed_lcdm_rad	1.0	1.0	0.0	0.0	16	0.0	-
+comoving_volume_between	closed_lcdm_rad	1.0	1.0000009536743164	366796.9806346519	366796.9806346519	2097152	366796.9806346518	up
+comoving_volume_between	closed_lcdm_rad	0.5	2.0	604310993835.0322	604310993835.0322	16	604310993835.032	up
+comoving_volume_between	closed_lcdm_rad	2.0	1100.0	5221111779262.198	5221111779262.198	16	5221111779262.196	up
+comoving_volume_between	closed_lcdm_rad	9.99999993922529e-09	9.999999747378752e-05	0.36696091977776973	0.36696091977776973	16	0.3669609197777696	up
+comoving_volume_between	closed_antipode	0.0	1.0	650739675900.4362	650739675900.4362	16	650739675900.4359	up
+comoving_volume_between	closed_antipode	1.0	1.0	0.0	0.0	16	0.0	-
+comoving_volume_between	closed_antipode	1.0	1.0000009536743164	1920584.0198241193	1920584.0198241193	16	1920584.0198241188	up
+comoving_volume_between	closed_antipode	0.5	2.0	1609341565461.3713	1609341565461.3713	16	1609341565461.371	up
+comoving_volume_between	closed_antipode	2.0	1100.0	-	-	16	-	-
+comoving_volume_between	closed_antipode	9.99999993922529e-09	9.999999747378752e-05	0.3290706414150238	0.3290706414150238	16	0.32907064141502373	up
+comoving_volume_between	near_flat_closed	0.0	1.0	165806675595.50848	165806675595.50848	16	165806675595.50848	up
+comoving_volume_between	near_flat_closed	1.0	1.0	0.0	0.0	16	0.0	-
+comoving_volume_between	near_flat_closed	1.0	1.0000009536743164	359480.6978688215	359480.6978688215	2097152	359480.69786882144	up
+comoving_volume_between	near_flat_closed	0.5	2.0	638026312212.7316	638026312212.7316	16	638026312212.7314	up
+comoving_volume_between	near_flat_closed	2.0	1100.0	12696246320933.3	12696246320933.3	16	12696246320933.299	up
+comoving_volume_between	near_flat_closed	9.99999993922529e-09	9.999999747378752e-05	0.32902745268144257	0.32902745268144257	16	0.32902745268144246	up
+comoving_volume_between	wcdm	0.0	1.0	155867719237.21313	155867719237.21313	16	155867719237.21307	up
+comoving_volume_between	wcdm	1.0	1.0	0.0	0.0	16	0.0	-
+comoving_volume_between	wcdm	1.0	1.0000009536743164	325058.5369447133	325058.5369447133	1048576	325058.53694471315	up
+comoving_volume_between	wcdm	0.5	2.0	566230700935.0592	566230700935.0592	16	566230700935.0588	up
+comoving_volume_between	wcdm	2.0	1100.0	10419999905342.63	10419999905342.63	16	10419999905342.627	up
+comoving_volume_between	wcdm	9.99999993922529e-09	9.999999747378752e-05	0.36694613769294493	0.36694613769294493	16	0.3669461376929447	up
+comoving_volume_between	flat_lcdm	-1	1	InvalidInput:z1	-	16	-	-
+comoving_volume_between	flat_lcdm	0	NaN	InvalidInput:z2	-	16	-	-
+comoving_volume_between	flat_lcdm	2	1	InvalidInput:z2	-	16	-	-

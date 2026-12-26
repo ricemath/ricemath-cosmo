@@ -1,0 +1,27 @@
+name: growth
+module: density
+status: implemented
+row: COSMO-LINEAR-GROWTH-FACTOR
+functions: [growth_factor, growth_rate]
+signatures: |
+  pub fn growth_factor<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+  pub fn growth_rate<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
+summary: "Normalized linear growing mode and logarithmic growth rate"
+fixture: ../data/growth.tsv growth_factor
+formula: "I(a) = integral da / (a E)^3; D proportional to sqrt(P) I / a^2; f = a P'/(2P) - 2 + a^4/(P^(3/2) I)"
+range_note: "Lambda, or0 = 0, om0 > 0 else InvalidInput c; then finite z >= 0 else InvalidInput z; nonpositive P or nonfinite value gives NoValue; quadrature may give NoConvergence"
+citations:
+  - source: "Heath (1977); no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath integral at 60 digits"
+    test: tests/growth.rs
+  - route: X
+    what: "Independent solve_ivp growth ODE; keep relative agreement within 1e-8"
+    test: tests/growth.rs
+  - route: P
+    what: "Exact normalization, EdS D=a and f=1, decreasing D; f32 and f64"
+    test: tests/growth.rs
+types: [f32, f64]
