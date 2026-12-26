@@ -443,6 +443,278 @@ static int run_extra(const char *name, mxArray *plhs[], const mxArray *prhs[], i
     return 0;
 }
 
+/* ---- Settings: the block is a uint8 row that holds the bytes of the C record. ---- */
+#define RMX_BLOCK_ALIGN 16U
+#define RMX_YAML_CAPACITY 65536U
+
+typedef int32_t (*rmx_with1)(void *, double, double *, rm_cosmo_error_detail *);
+typedef int32_t (*rmx_with2)(void *, double, double, double *, rm_cosmo_error_detail *);
+typedef struct {
+    const char *name;
+    size_t nin;
+    rmx_with1 f1;
+    rmx_with2 f2;
+} rmx_with_entry;
+
+static const rmx_with_entry rmx_with_table[] = {
+    {"comoving_distance", 1U, rm_cosmo_settings_comoving_distance, NULL},
+    {"luminosity_distance", 1U, rm_cosmo_settings_luminosity_distance, NULL},
+    {"angular_diameter_distance", 1U, rm_cosmo_settings_angular_diameter_distance, NULL},
+    {"distance_modulus", 1U, rm_cosmo_settings_distance_modulus, NULL},
+    {"lookback_time", 1U, rm_cosmo_settings_lookback_time, NULL},
+    {"age", 1U, rm_cosmo_settings_age, NULL},
+    {"proper_kpc_per_arcsec", 1U, rm_cosmo_settings_proper_kpc_per_arcsec, NULL},
+    {"luminosity_erg_s", 2U, NULL, rm_cosmo_settings_luminosity_erg_s},
+    {"halo_radius_kpc", 2U, NULL, rm_cosmo_settings_halo_radius_kpc},
+    {"halo_mass_msun", 2U, NULL, rm_cosmo_settings_halo_mass_msun},
+    {"halo_concentration", 2U, NULL, rm_cosmo_settings_halo_concentration},
+    {"halo_multiplicity", 2U, NULL, rm_cosmo_settings_halo_multiplicity},
+};
+#define RMX_WITH_COUNT (sizeof rmx_with_table / sizeof rmx_with_table[0])
+
+/* A config error: the library gives the line and the byte range of the key in the text. */
+static void fail_config(int32_t status, const rm_cosmo_error_detail *d, const char *text,
+                        const char *key)
+{
+    char found[64];
+    char id[96];
+    const char *kind_name = rm_cosmo_error_kind_name(status);
+    (void)snprintf(id, sizeof id, "ricemath:cosmo:%s", kind_name);
+    found[0] = '\0';
+    (void)snprintf(found, sizeof found, "%s", d->field[0] != '\0' ? d->field : key);
+    if ((d->set & RM_COSMO_DETAIL_INDEX) != 0U) {
+        const size_t len = text == NULL ? 0U : strlen(text);
+        if (d->found > d->expected && d->found <= len && d->found - d->expected < sizeof found) {
+            (void)memcpy(found, text + d->expected, (size_t)(d->found - d->expected));
+            found[d->found - d->expected] = '\0';
+        }
+        mexErrMsgIdAndTxt(id, "%s (key %s, line %u)", d->reason, found, (unsigned)d->index);
+    }
+    mexErrMsgIdAndTxt(id, "%s: %s", found, d->reason);
+}
+
+static char *text_arg(const mxArray *a, const char *what)
+{
+    char *t = mxIsChar(a) ? mxArrayToString(a) : NULL;
+    if (t == NULL) {
+        char msg[96];
+        (void)snprintf(msg, sizeof msg, "%s must be a char vector", what);
+        invalid(msg);
+    }
+    return t;
+}
+
+static double real_arg(const mxArray *a, const char *what)
+{
+    if (!is_real(a) || mxGetNumberOfElements(a) != 1U) {
+        char msg[96];
+        (void)snprintf(msg, sizeof msg, "%s must be a real scalar", what);
+        invalid(msg);
+    }
+    return mxGetScalar(a);
+}
+
+static void need_args(int nrhs, int lo, int hi)
+{
+    if (nrhs < lo || nrhs > hi) {
+        invalid("wrong number of arguments for the settings call");
+    }
+}
+
+static void run_with(void *block, mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    char *fname = text_arg(prhs[3], "function name");
+    const rmx_with_entry *w = NULL;
+    for (size_t i = 0; i < RMX_WITH_COUNT; i++) {
+        if (strcmp(rmx_with_table[i].name, fname) == 0) {
+            w = &rmx_with_table[i];
+        }
+    }
+    if (w == NULL) {
+        invalid("this function takes no settings");
+        return;
+    }
+    need_args(nrhs, 4 + (int)w->nin, 4 + (int)w->nin);
+    const mxArray *a0 = prhs[4];
+    const mxArray *a1 = w->nin == 2U ? prhs[5] : prhs[4];
+    if (!is_real(a0) || !is_real(a1)) {
+        invalid("arguments must be real numeric arrays");
+        return;
+    }
+    const size_t n0 = mxGetNumberOfElements(a0);
+    const size_t n1 = mxGetNumberOfElements(a1);
+    if (n0 != 1U && n1 != 1U && !same_shape(a0, a1)) {
+        invalid("array arguments must have the same size");
+        return;
+    }
+    const mxArray *shape = n0 != 1U || w->nin == 1U ? a0 : a1;
+    const size_t n = mxGetNumberOfElements(shape);
+    mxArray *res = make_array(shape);
+    for (size_t i = 0; i < n; i++) {
+        rm_cosmo_error_detail d;
+        (void)memset(&d, 0, sizeof d);
+        const double x = mxGetPr(a0)[n0 == 1U ? 0U : i];
+        const double y = mxGetPr(a1)[n1 == 1U ? 0U : i];
+        double r = 0.0;
+        const int32_t st = w->nin == 1U ? w->f1(block, x, &r, &d) : w->f2(block, x, y, &r, &d);
+        if (st != 0) {
+            fail(st, &d);
+        }
+        mxGetPr(res)[i] = r;
+    }
+    plhs[0] = res;
+}
+
+static void run_info(mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    need_args(nrhs, 3, 3);
+    const double raw = real_arg(prhs[2], "index");
+    rm_cosmo_key_info k;
+    rm_cosmo_error_detail d;
+    (void)memset(&k, 0, sizeof k);
+    (void)memset(&d, 0, sizeof d);
+    const int32_t st = raw < 0.0 ? RM_COSMO_INVALID_INPUT : rm_cosmo_settings_info((size_t)raw, &k, &d);
+    if (st != 0) {
+        invalid("index: out of range");
+    }
+    const char *fields[] = {"key", "unit", "default_name", "citation", "locator", "text",
+                            "has_default", "default_value", "min", "max", "min_open"};
+    plhs[0] = mxCreateStructMatrix(1, 1, 11, fields);
+    mxSetFieldByNumber(plhs[0], 0, 0, mxCreateString(k.key));
+    mxSetFieldByNumber(plhs[0], 0, 1, mxCreateString(k.unit));
+    mxSetFieldByNumber(plhs[0], 0, 2, mxCreateString(k.default_name));
+    mxSetFieldByNumber(plhs[0], 0, 3, mxCreateString(k.citation));
+    mxSetFieldByNumber(plhs[0], 0, 4, mxCreateString(k.locator));
+    mxSetFieldByNumber(plhs[0], 0, 5, mxCreateString(k.text));
+    mxSetFieldByNumber(plhs[0], 0, 6, mxCreateDoubleScalar((double)k.has_default));
+    mxSetFieldByNumber(plhs[0], 0, 7, mxCreateDoubleScalar(k.default_value));
+    mxSetFieldByNumber(plhs[0], 0, 8, mxCreateDoubleScalar(k.min));
+    mxSetFieldByNumber(plhs[0], 0, 9, mxCreateDoubleScalar(k.max));
+    mxSetFieldByNumber(plhs[0], 0, 10, mxCreateDoubleScalar((double)k.min_open));
+}
+
+static mxArray *block_out(const void *block, size_t size)
+{
+    mxArray *out = mxCreateNumericMatrix(1, (mwSize)size, mxUINT8_CLASS, mxREAL);
+    (void)memcpy(mxGetData(out), block, size);
+    return out;
+}
+
+/* Edit ops: they change the block and give it back. */
+static void run_edit(const char *op, void *block, const mxArray *prhs[], int nrhs)
+{
+    rm_cosmo_error_detail d;
+    (void)memset(&d, 0, sizeof d);
+    int32_t st = 0;
+    char *text = NULL;
+    char *key = NULL;
+    if (strcmp(op, "set") == 0 || strcmp(op, "set_with_sd") == 0) {
+        need_args(nrhs, 5, 6);
+        key = text_arg(prhs[3], "key");
+        const double v = real_arg(prhs[4], "value");
+        st = nrhs == 6 ? rm_cosmo_settings_set_with_sd(block, key, v, real_arg(prhs[5], "std_dev"), &d)
+                       : rm_cosmo_settings_set(block, key, v, &d);
+    } else if (strcmp(op, "set_named") == 0) {
+        need_args(nrhs, 5, 5);
+        key = text_arg(prhs[3], "key");
+        text = text_arg(prhs[4], "name");
+        st = rm_cosmo_settings_set_named(block, key, text, &d);
+    } else if (strcmp(op, "apply_env_var") == 0) {
+        need_args(nrhs, 5, 5);
+        key = text_arg(prhs[3], "name");
+        text = text_arg(prhs[4], "value");
+        int32_t applied = 0;
+        st = rm_cosmo_settings_apply_env_var(block, key, text, &applied, &d);
+    } else {
+        need_args(nrhs, 4, 4);
+        text = text_arg(prhs[3], "text");
+        size_t applied = 0U;
+        st = strcmp(op, "apply_yaml") == 0 ? rm_cosmo_settings_apply_yaml(block, text, &applied, &d)
+                                           : rm_cosmo_settings_apply_env_text(block, text, &applied, &d);
+    }
+    if (st != 0) {
+        fail_config(st, &d, text, key == NULL ? "" : key);
+    }
+}
+
+static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    char op[48];
+    if (nrhs < 2 || mxGetString(prhs[1], op, sizeof op) != 0) {
+        invalid("the settings call needs an operation name");
+        return;
+    }
+    const size_t size = rm_cosmo_settings_size();
+    if (rm_cosmo_settings_align() > RMX_BLOCK_ALIGN) {
+        invalid("the settings record needs more alignment than the gateway gives");
+    }
+    if (strcmp(op, "info_count") == 0) {
+        plhs[0] = mxCreateDoubleScalar((double)rm_cosmo_settings_info_count());
+        return;
+    }
+    if (strcmp(op, "info") == 0) {
+        run_info(plhs, prhs, nrhs);
+        return;
+    }
+    void *block = mxCalloc(size, 1U);
+    if (strcmp(op, "default") != 0) {
+        if (nrhs < 3 || mxGetClassID(prhs[2]) != mxUINT8_CLASS || mxGetNumberOfElements(prhs[2]) != size) {
+            invalid("settings: not a settings value");
+        }
+        (void)memcpy(block, mxGetData(prhs[2]), size);
+    } else if (rm_cosmo_settings_default(block) != 0) {
+        invalid("settings: default failed");
+    }
+    rm_cosmo_error_detail d;
+    (void)memset(&d, 0, sizeof d);
+    if (strcmp(op, "default") == 0) {
+        plhs[0] = block_out(block, size);
+    } else if (strcmp(op, "get") == 0) {
+        need_args(nrhs, 4, 4);
+        char *key = text_arg(prhs[3], "key");
+        double v = 0.0;
+        const int32_t st = rm_cosmo_settings_get(block, key, &v, &d);
+        if (st != 0) {
+            fail_config(st, &d, NULL, key);
+        }
+        plhs[0] = mxCreateDoubleScalar(v);
+    } else if (strcmp(op, "yaml") == 0) {
+        char *buf = mxCalloc(RMX_YAML_CAPACITY, 1U);
+        size_t needed = 0U;
+        const int32_t st = rm_cosmo_settings_yaml(block, buf, RMX_YAML_CAPACITY, &needed, &d);
+        if (st != 0 || needed >= RMX_YAML_CAPACITY) {
+            fail_config(st != 0 ? st : RM_COSMO_INVALID_INPUT, &d, NULL, "yaml");
+        }
+        plhs[0] = mxCreateString(buf);
+    } else if (strcmp(op, "fingerprint") == 0) {
+        uint64_t fp = 0U;
+        const int32_t st = rm_cosmo_settings_fingerprint(block, &fp, &d);
+        char hex[24];
+        if (st != 0) {
+            fail_config(st, &d, NULL, "fingerprint");
+        }
+        (void)snprintf(hex, sizeof hex, "%08lx%08lx", (unsigned long)(fp >> 32U),
+                       (unsigned long)(fp & 0xFFFFFFFFU));
+        plhs[0] = mxCreateString(hex);
+    } else if (strcmp(op, "validate") == 0) {
+        const int32_t st = rm_cosmo_settings_validate(block, &d);
+        if (st != 0) {
+            fail_config(st, &d, NULL, "");
+        }
+        plhs[0] = block_out(block, size);
+    } else if (strcmp(op, "call") == 0) {
+        need_args(nrhs, 5, 6);
+        run_with(block, plhs, prhs, nrhs);
+    } else if (strcmp(op, "set") == 0 || strcmp(op, "set_with_sd") == 0 ||
+               strcmp(op, "set_named") == 0 || strcmp(op, "apply_yaml") == 0 ||
+               strcmp(op, "apply_env_text") == 0 || strcmp(op, "apply_env_var") == 0) {
+        run_edit(op, block, prhs, nrhs);
+        plhs[0] = block_out(block, size);
+    } else {
+        invalid("unknown settings operation");
+    }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[96];
@@ -455,6 +727,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         command(name, plhs);
+        return;
+    }
+    if (strcmp(name, "settings") == 0) {
+        run_settings(plhs, prhs, nrhs);
         return;
     }
     if (run_extra(name, plhs, prhs, nrhs) != 0) {
