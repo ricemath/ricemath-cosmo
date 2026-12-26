@@ -75,9 +75,11 @@ program halo
     d = lookback_time(p, 2.0_c_double) - lookback_time(p, 0.5_c_double)
     e = lookback_time_between(p, 0.5_c_double, 2.0_c_double, status)
     call check(status == COSMO_OK .and. abs(d - e) <= 1.0e-12_c_double * abs(d), "lookback additivity")
-    d = survey_comoving_volume(p, 0.1_c_double, 1.0_c_double, 41252.96124941928_c_double, status)
-    e = comoving_volume_between(p, 0.1_c_double, 1.0_c_double)
-    call check(status == COSMO_OK .and. abs(d - e) <= 1.0e-9_c_double * abs(e), "whole sky volume")
+    g = 180.0_c_double / acos(-1.0_c_double)
+    g = 4.0_c_double * acos(-1.0_c_double) * g * g
+    d = survey_comoving_volume(p, 0.5_c_double, 1.0_c_double, g, status)
+    e = comoving_volume_between(p, 0.5_c_double, 1.0_c_double)
+    call check(status == COSMO_OK .and. abs(d - e) <= 1.0e-13_c_double * abs(e), "whole sky volume")
     e = luminosity_erg_s(p, 0.5_c_double, 1.0e-12_c_double, status)
     d = flux_erg_s_cm2(p, 0.5_c_double, e, status)
     call check(status == COSMO_OK .and. abs(d - 1.0e-12_c_double) <= 1.0e-12_c_double * 1.0e-12_c_double, &
