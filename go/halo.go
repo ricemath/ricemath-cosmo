@@ -42,13 +42,16 @@ func nfwM[T Float](x T) T {
 	return ln1p(x) - x/(1+x)
 }
 func checkHalo[T Float](mass, radius, conc T) error {
-	if err := checkPositive("mass_msun", mass); err != nil {
-		return err
+	return firstErr(checkPositive("mass_msun", mass), checkPositive("radius_kpc", radius), checkPositive("concentration", conc))
+}
+
+func firstErr(errs ...error) error {
+	for _, e := range errs {
+		if e != nil {
+			return e
+		}
 	}
-	if err := checkPositive("radius_kpc", radius); err != nil {
-		return err
-	}
-	return checkPositive("concentration", conc)
+	return nil
 }
 
 // VirialOverdensityBn98 returns the virial overdensity 18 pi^2 + 82 x - 39 x^2 of the fit of
@@ -71,10 +74,7 @@ func VirialOverdensityBn98[T Float](c *Cosmology[T], z T) (T, error) {
 // HaloRadiusKpc returns the radius, in kpc, that holds mass_msun at the mean overdensity
 // (in units of the critical density at z).
 func HaloRadiusKpc[T Float](c *Cosmology[T], z, massMsun, overdensity T) (T, error) {
-	if err := checkPositive("mass_msun", massMsun); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("overdensity", overdensity); err != nil {
+	if err := firstErr(checkPositive("mass_msun", massMsun), checkPositive("overdensity", overdensity)); err != nil {
 		return 0, err
 	}
 	h, err := HubbleParameter(c, z)
@@ -87,10 +87,7 @@ func HaloRadiusKpc[T Float](c *Cosmology[T], z, massMsun, overdensity T) (T, err
 
 // HaloMassMsun returns the mass, in solar masses, inside radius_kpc at the overdensity.
 func HaloMassMsun[T Float](c *Cosmology[T], z, radiusKpc, overdensity T) (T, error) {
-	if err := checkPositive("radius_kpc", radiusKpc); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("overdensity", overdensity); err != nil {
+	if err := firstErr(checkPositive("radius_kpc", radiusKpc), checkPositive("overdensity", overdensity)); err != nil {
 		return 0, err
 	}
 	h, err := HubbleParameter(c, z)
@@ -103,10 +100,7 @@ func HaloMassMsun[T Float](c *Cosmology[T], z, radiusKpc, overdensity T) (T, err
 
 // NfwDensityMsunKpc3 returns the NFW density at r_kpc, in solar masses per kpc^3.
 func NfwDensityMsunKpc3[T Float](massMsun, radiusKpc, concentration, rKpc T) (T, error) {
-	if err := checkHalo(massMsun, radiusKpc, concentration); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("r_kpc", rKpc); err != nil {
+	if err := firstErr(checkHalo(massMsun, radiusKpc, concentration), checkPositive("r_kpc", rKpc)); err != nil {
 		return 0, err
 	}
 	rs := radiusKpc / concentration
@@ -118,10 +112,7 @@ func NfwDensityMsunKpc3[T Float](massMsun, radiusKpc, concentration, rKpc T) (T,
 
 // NfwEnclosedMassMsun returns the NFW mass inside r_kpc, in solar masses.
 func NfwEnclosedMassMsun[T Float](massMsun, radiusKpc, concentration, rKpc T) (T, error) {
-	if err := checkHalo(massMsun, radiusKpc, concentration); err != nil {
-		return 0, err
-	}
-	if err := checkAtLeastZero("r_kpc", rKpc); err != nil {
+	if err := firstErr(checkHalo(massMsun, radiusKpc, concentration), checkAtLeastZero("r_kpc", rKpc)); err != nil {
 		return 0, err
 	}
 	if rKpc == 0 {
@@ -145,10 +136,7 @@ func NfwCircularVelocityKmS[T Float](massMsun, radiusKpc, concentration, rKpc T)
 
 // NfwPotentialKm2S2 returns the NFW potential at r_kpc, in km^2/s^2 (negative).
 func NfwPotentialKm2S2[T Float](massMsun, radiusKpc, concentration, rKpc T) (T, error) {
-	if err := checkHalo(massMsun, radiusKpc, concentration); err != nil {
-		return 0, err
-	}
-	if err := checkAtLeastZero("r_kpc", rKpc); err != nil {
+	if err := firstErr(checkHalo(massMsun, radiusKpc, concentration), checkAtLeastZero("r_kpc", rKpc)); err != nil {
 		return 0, err
 	}
 	rs := radiusKpc / concentration
@@ -165,13 +153,7 @@ func NfwPotentialKm2S2[T Float](massMsun, radiusKpc, concentration, rKpc T) (T, 
 // the given concentration at overdensity_from.
 // NoConvergenceError means no bracket was found within 200 steps.
 func NfwConvertConcentration[T Float](concentration, overdensityFrom, overdensityTo T) (T, error) {
-	if err := checkPositive("concentration", concentration); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("overdensity_from", overdensityFrom); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("overdensity_to", overdensityTo); err != nil {
+	if err := firstErr(checkPositive("concentration", concentration), checkPositive("overdensity_from", overdensityFrom), checkPositive("overdensity_to", overdensityTo)); err != nil {
 		return 0, err
 	}
 	g := func(x T) T { return nfwM(x) / T(T(x*x)*x) }

@@ -46,18 +46,13 @@ is
          (False,
           No_Value_Error
             ("the result is not finite or is above the largest value")));
-   function Check_Halo (Mass, Radius, Conc : Real) return Error is
-      E : Error := Check ("mass_msun", Mass, True);
-   begin
-      if E.Kind /= Ok then
-         return E;
-      end if;
-      E := Check ("radius_kpc", Radius, True);
-      if E.Kind /= Ok then
-         return E;
-      end if;
-      return Check ("concentration", Conc, True);
-   end Check_Halo;
+   function First (A, B : Error) return Error
+   is (if A.Kind /= Ok then A else B);
+
+   function Check_Halo (Mass, Radius, Conc : Real) return Error
+   is (First (First (Check ("mass_msun", Mass, True),
+                     Check ("radius_kpc", Radius, True)),
+              Check ("concentration", Conc, True)));
    function Virial_Overdensity_Bn98 (C : Cosmology; Z : Real) return Result is
    begin
       if Ok0 (C) /= 0.0 or else De (C).Kind /= Lambda then
@@ -84,11 +79,8 @@ is
    function Halo_Radius_Kpc
      (C : Cosmology; Z, Mass_Msun, Overdensity : Real) return Result
    is
-      E : Error := Check ("mass_msun", Mass_Msun, True);
+      E : constant Error := First (Check ("mass_msun", Mass_Msun, True), Check ("overdensity", Overdensity, True));
    begin
-      if E.Kind = Ok then
-         E := Check ("overdensity", Overdensity, True);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
@@ -108,11 +100,8 @@ is
    function Halo_Mass_Msun
      (C : Cosmology; Z, Radius_Kpc, Overdensity : Real) return Result
    is
-      E : Error := Check ("radius_kpc", Radius_Kpc, True);
+      E : constant Error := First (Check ("radius_kpc", Radius_Kpc, True), Check ("overdensity", Overdensity, True));
    begin
-      if E.Kind = Ok then
-         E := Check ("overdensity", Overdensity, True);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
@@ -307,11 +296,8 @@ is
      (Relation : Concentration_Relation; Mass_Msun_Per_H, Z : Real)
       return Result
    is
-      E : Error := Check ("mass_msun_per_h", Mass_Msun_Per_H, True);
+      E : constant Error := First (Check ("mass_msun_per_h", Mass_Msun_Per_H, True), Check ("z", Z, False));
    begin
-      if E.Kind = Ok then
-         E := Check ("z", Z, False);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
@@ -348,11 +334,8 @@ is
    function Halo_Multiplicity
      (Set : Multiplicity_Set; Sigma, Z : Real) return Result
    is
-      E : Error := Check ("sigma", Sigma, True);
+      E : constant Error := First (Check ("sigma", Sigma, True), Check ("z", Z, False));
    begin
-      if E.Kind = Ok then
-         E := Check ("z", Z, False);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
