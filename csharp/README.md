@@ -204,7 +204,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
 
-
 ### InvEFunction
 
 **In plain words:** Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own distance or time integral.
@@ -218,7 +217,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It computes one divided by `e_function`.
-
 
 ### HubbleParameter
 
@@ -234,7 +232,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It multiplies the Hubble constant of the model by `e_function`.
 
-
 ### OmegaMatter
 
 **In plain words:** Tells you what share of the total density is matter at a redshift. Use it to see when matter ruled the universe.
@@ -248,7 +245,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the matter density of today to this redshift and divides by the total.
-
 
 ### OmegaDarkEnergy
 
@@ -264,7 +260,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It scales the dark energy density to this redshift and divides by the total.
 
-
 ### OmegaPhoton
 
 **In plain words:** Tells you what share of the total density is light from the cosmic microwave background at a redshift. Use it for the early universe.
@@ -278,7 +273,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the photon density to this redshift and divides by the total.
-
 
 ### OmegaNeutrino
 
@@ -294,7 +288,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It scales the neutrino density to this redshift and divides by the total.
 
-
 ### OmegaCurvature
 
 **In plain words:** Tells you what share of the total density comes from the bend of space at a redshift. It is 0 for a flat universe.
@@ -308,7 +301,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or the total density is not above 0 at this `z`.
 
 **Method:** It scales the curvature term to this redshift and divides by the total.
-
 
 ### CriticalDensity
 
@@ -324,7 +316,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
 
-
 ### DarkEnergyDensityScale
 
 **In plain words:** Tells you how much the dark energy density changed since today, at a redshift. Use it to compare dark energy models.
@@ -338,7 +329,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or the result does not fit in the number type.
 
 **Method:** It uses the closed formula of the dark energy model of `c`.
-
 
 ### DarkEnergyW
 
@@ -354,7 +344,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It evaluates the `w` rule of the dark energy model of `c`.
 
-
 ### HubbleDistance
 
 **In plain words:** Tells you the basic length scale of the model: the speed of light divided by the Hubble constant. Use it as a quick scale for distances.
@@ -367,7 +356,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** It does not fail. The model is checked when you make it.
 
 **Method:** It divides the speed of light by the Hubble constant.
-
 
 ### ComovingDistance
 
@@ -383,7 +371,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
 
-
 ### TransverseComovingDistance
 
 **In plain words:** Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. It differs from the line-of-sight distance only in a curved universe.
@@ -397,7 +384,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It takes the comoving distance and bends it by the curvature of the model.
-
 
 ### LuminosityDistance
 
@@ -413,7 +399,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It multiplies the transverse comoving distance by one plus `z`.
 
-
 ### AngularDiameterDistance
 
 **In plain words:** Tells you the distance that links the size of an object to the angle it covers in the sky. Use it to find the real size of a galaxy or a cluster.
@@ -427,7 +412,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It divides the transverse comoving distance by one plus `z`.
-
 
 ### ComovingDistanceBetween
 
@@ -443,7 +427,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
 
-
 ### AngularDiameterDistanceBetween
 
 **In plain words:** Tells you the distance that links size and angle for an object at `z2` seen from an observer at `z1`. Use it for gravitational lenses.
@@ -457,7 +440,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
-
 
 ### DistanceModulus
 
@@ -473,7 +455,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
 
-
 ### ProperKpcPerArcmin
 
 **In plain words:** Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
@@ -487,7 +468,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
-
 
 ### ComovingKpcPerArcmin
 
@@ -503,7 +483,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
 
-
 ### ComovingVolume
 
 **In plain words:** Tells you how much space lies inside a shell around us, up to a redshift, over the whole sky. Use it to count how many galaxies a survey can hold.
@@ -517,7 +496,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
-
 
 ### DifferentialComovingVolume
 
@@ -533,7 +511,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
 
-
 ### HubbleTime
 
 **In plain words:** Tells you the basic time scale of the model: one divided by the Hubble constant. It is about the age of the universe.
@@ -546,7 +523,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** It does not fail. The model is checked when you make it.
 
 **Method:** It divides a fixed constant by the Hubble constant.
-
 
 ### LookbackTime
 
@@ -562,7 +538,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
 
-
 ### Age
 
 **In plain words:** Tells you how old the universe was when the light of an object left it. Use it to date events in the history of the universe.
@@ -576,7 +551,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
-
 
 ### RedshiftAtComovingDistance
 
@@ -592,7 +566,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It searches for the redshift with a bracket and bisection on `comoving_distance`.
 
-
 ### RedshiftAtLuminosityDistance
 
 **In plain words:** Tells you the redshift of an object, when you know its luminosity distance. Use it when you measure how bright a standard candle is.
@@ -606,7 +579,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `value` is not finite or is below 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
 **Method:** It searches for the redshift with a bracket and bisection on `luminosity_distance`.
-
 
 ### RedshiftAtDistanceModulus
 
@@ -622,7 +594,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It turns the modulus into a luminosity distance and searches for the redshift.
 
-
 ### RedshiftAtLookbackTime
 
 **In plain words:** Tells you the redshift of an object, when you know how long ago its light left. Use it to turn a time into a redshift.
@@ -637,7 +608,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It searches for the redshift with a bracket and bisection on `lookback_time`.
 
-
 ### RedshiftAtAge
 
 **In plain words:** Tells you the redshift at which the universe had a given age. Use it to ask what redshift matches a time after the start.
@@ -651,7 +621,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** `value` is not finite or is not above 0, or the target is below the value at redshift 0, or above the value at the search limit, or the search does not finish in 200 steps.
 
 **Method:** It searches for the redshift with a bracket and bisection on `age`.
-
 
 ### Cosmology::flat
 
@@ -669,7 +638,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 
 **Method:** It checks each input and sets the dark energy share to one minus the other shares.
 
-
 ### Cosmology::new
 
 **In plain words:** Makes a model of an open, closed or flat universe. Use it when you want to give the dark energy share yourself.
@@ -684,7 +652,6 @@ The growth functions require Lambda dark energy, no radiation and positive matte
 **It fails when:** An input is outside its range, or the radiation density does not fit in the number type.
 
 **Method:** It checks each input and derives the curvature share.
-
 
 ### Radiation::new
 
@@ -707,13 +674,11 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-
 ### GrowthFactor
 
 Linear matter growth, normalized to 1 today.
 
 Inputs: `params, z`. Redshifts have no unit. Result: dimensionless growth factor.
-
 
 ### GrowthRate
 
@@ -721,20 +686,17 @@ Logarithmic rate of linear matter growth.
 
 Inputs: `params, z`. Redshifts have no unit. Result: dimensionless growth rate.
 
-
 ### ParticleHorizon
 
 Comoving distance light can have travelled since the start of expansion.
 
 Inputs: `params, z`. Redshifts have no unit. Result: Mpc.
 
-
 ### SoundHorizon
 
 Comoving distance sound can travel in the baryon and photon fluid.
 
 Inputs: `params, ob0, z; ob0 is the present baryon density fraction`. Redshifts have no unit. Result: Mpc.
-
 
 ### PowerSpectrumEh98
 
@@ -744,7 +706,6 @@ Inputs: `params, k, z, nS, amplitude, omegaB, tCmb`. `k` is wave number in h/Mpc
 
 Example: `Cosmo.powerSpectrumEh98(Params.flat(70, 0.3), 0.1, 0.0, 0.96, 25000.0, 0.05, 2.725)` gives `45.37640213427021`.
 
-
 ### Sigma8FromAmplitude
 
 The rms mass variance sigma8 in 8 Mpc/h spheres at z = 0 for a given amplitude.
@@ -752,7 +713,6 @@ The rms mass variance sigma8 in 8 Mpc/h spheres at z = 0 for a given amplitude.
 Inputs: `params, nS, amplitude, omegaB, tCmb`. `nS` is spectral index; `amplitude` is amplitude in (Mpc/h)^(3+n_s); `omegaB` is baryon density fraction; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
 
 Example: `Cosmo.sigma8FromAmplitude(Params.flat(70, 0.3), 0.96, 25000.0, 0.05, 2.725)` gives `0.07301706050857619`.
-
 
 ### AmplitudeFromSigma8
 
@@ -762,7 +722,6 @@ Inputs: `params, nS, sigma8, omegaB, tCmb`. `nS` is spectral index; `sigma8` is 
 
 Example: `Cosmo.amplitudeFromSigma8(Params.flat(70, 0.3), 0.96, 0.8, 0.05, 2.725)` gives `3001036.600067574`.
 
-
 ### TransferEh98
 
 Eisenstein-Hu 1998 transfer function with baryon wiggles.
@@ -770,7 +729,6 @@ Eisenstein-Hu 1998 transfer function with baryon wiggles.
 Inputs: `k, omegaM, omegaB, h, tCmb`. `k` is wave number in h/Mpc; `omegaM` is matter density fraction; `omegaB` is baryon density fraction; `h` is dimensionless Hubble parameter; `tCmb` is CMB temperature in K. Result: dimensionless. Invalid input throws `CosmoException`.
 
 Example: `Cosmo.transferEh98(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.12866043773814398`.
-
 
 ### TransferEh98Nowiggle
 
@@ -780,7 +738,6 @@ Inputs: `k, omegaM, omegaB, h, tCmb`. `k` is wave number in h/Mpc; `omegaM` is m
 
 Example: `Cosmo.transferEh98Nowiggle(0.1, 0.3, 0.05, 0.7, 2.725)` gives `0.13125706330829962`.
 
-
 ### RecombinationRedshiftHs96
 
 Redshift of recombination from the Hu and Sugiyama 1996 fit.
@@ -788,7 +745,6 @@ Redshift of recombination from the Hu and Sugiyama 1996 fit.
 Inputs: `baryonH2, matterH2`. `baryonH2` is physical baryon density Omega_b h^2; `matterH2` is physical matter density Omega_m h^2. Result: dimensionless. Invalid input throws `CosmoException`.
 
 Example: `Cosmo.recombinationRedshiftHs96(0.0224, 0.14)` gives `1091.6045793375197`.
-
 
 ### DragRedshiftEh98
 
@@ -798,13 +754,11 @@ Inputs: `baryonH2, matterH2`. `baryonH2` is physical baryon density Omega_b h^2;
 
 Example: `Cosmo.dragRedshiftEh98(0.0224, 0.14)` gives `1020.523158586833`.
 
-
 ### ComovingVolumeBetween
 
 Whole-sky comoving volume between two redshifts.
 
 Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
-
 
 ### Version
 
@@ -834,9 +788,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `proper_kpc_per_arcsec` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### LookbackTimeBetween
 
 **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
@@ -849,9 +800,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** A time in Gyr.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `lookback_time_between` in the function list. The call has `double` and `float` forms of every number.
-
 
 ### SurveyComovingVolume
 
@@ -867,9 +815,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `survey_comoving_volume` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### VirialOverdensityBn98
 
 **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
@@ -881,9 +826,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** The overdensity, a number without unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `virial_overdensity_bn98` in the function list. The call has `double` and `float` forms of every number.
-
 
 ### HaloRadiusKpc
 
@@ -899,9 +841,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `halo_radius_kpc` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### HaloMassMsun
 
 **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
@@ -916,9 +855,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `halo_mass_msun` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### LuminosityErgS
 
 **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
@@ -932,9 +868,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `luminosity_erg_s` in the function list. The call has `double` and `float` forms of every number, except where noted.
-
-
 ### FluxErgSCm2
 
 **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
@@ -947,9 +880,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** A flux in erg per second per cm^2. It has a `double` form only.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `flux_erg_s_cm2` in the function list. The call has `double` and `float` forms of every number, except where noted.
-
 
 ### BandLuminosityErgS
 
@@ -965,9 +895,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `band_luminosity_erg_s` in the function list. The call has `double` and `float` forms of every number, except where noted.
-
-
 ### NfwDensityMsunKpc3
 
 **In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
@@ -981,9 +908,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** A density in solar masses per kpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `nfw_density_msun_kpc3` in the function list. The call has `double` and `float` forms of every number.
-
 
 ### NfwEnclosedMassMsun
 
@@ -999,9 +923,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `nfw_enclosed_mass_msun` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### NfwCircularVelocityKmS
 
 **In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
@@ -1015,9 +936,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** A speed in km/s.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `nfw_circular_velocity_km_s` in the function list. The call has `double` and `float` forms of every number.
-
 
 ### NfwPotentialKm2S2
 
@@ -1033,9 +951,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `nfw_potential_km2_s2` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### NfwConvertConcentration
 
 **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
@@ -1048,9 +963,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** The concentration at the second overdensity, no unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `nfw_convert_concentration` in the function list. The call has `double` and `float` forms of every number.
-
 
 ### HaloConcentration
 
@@ -1065,9 +977,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 **It fails when:** An input is not finite or not in the range above, or the model is not valid. A string key that is not known also gives `InvalidInput`.
 
-**Method:** See the method of `halo_concentration` in the function list. The call has `double` and `float` forms of every number.
-
-
 ### HaloMultiplicity
 
 **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
@@ -1080,9 +989,6 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 **Result:** The multiplicity, no unit.
 
 **It fails when:** An input is not finite or not in the range above, or the model is not valid. A string key that is not known also gives `InvalidInput`.
-
-**Method:** See the method of `halo_multiplicity` in the function list. The call has `double` and `float` forms of every number.
-
 
 ### CosmologySets
 

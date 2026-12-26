@@ -864,8 +864,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `proper_kpc_per_arcsec` in the function list of the library.
-
 C functions: `rm_cosmo_proper_kpc_per_arcsec`, `rm_cosmo_proper_kpc_per_arcsec_f32`.
 
 ### lookbackTimeBetween
@@ -880,8 +878,6 @@ C functions: `rm_cosmo_proper_kpc_per_arcsec`, `rm_cosmo_proper_kpc_per_arcsec_f
 **Result:** A time in Gyr.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `lookback_time_between` in the function list of the library.
 
 C functions: `rm_cosmo_lookback_time_between`, `rm_cosmo_lookback_time_between_f32`.
 
@@ -899,8 +895,6 @@ C functions: `rm_cosmo_lookback_time_between`, `rm_cosmo_lookback_time_between_f
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `survey_comoving_volume` in the function list of the library.
-
 C functions: `rm_cosmo_survey_comoving_volume`, `rm_cosmo_survey_comoving_volume_f32`.
 
 ### virialOverdensityBn98
@@ -914,8 +908,6 @@ C functions: `rm_cosmo_survey_comoving_volume`, `rm_cosmo_survey_comoving_volume
 **Result:** The overdensity, a number without unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `virial_overdensity_bn98` in the function list of the library.
 
 C functions: `rm_cosmo_virial_overdensity_bn98`, `rm_cosmo_virial_overdensity_bn98_f32`.
 
@@ -933,8 +925,6 @@ C functions: `rm_cosmo_virial_overdensity_bn98`, `rm_cosmo_virial_overdensity_bn
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `halo_radius_kpc` in the function list of the library.
-
 C functions: `rm_cosmo_halo_radius_kpc`, `rm_cosmo_halo_radius_kpc_f32`.
 
 ### haloMassMsun
@@ -951,8 +941,6 @@ C functions: `rm_cosmo_halo_radius_kpc`, `rm_cosmo_halo_radius_kpc_f32`.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `halo_mass_msun` in the function list of the library.
-
 C functions: `rm_cosmo_halo_mass_msun`, `rm_cosmo_halo_mass_msun_f32`.
 
 ### luminosityErgS
@@ -968,8 +956,6 @@ C functions: `rm_cosmo_halo_mass_msun`, `rm_cosmo_halo_mass_msun_f32`.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `luminosity_erg_s` in the function list of the library.
-
 C functions: `rm_cosmo_luminosity_erg_s`.
 
 ### fluxErgSCm2
@@ -984,8 +970,6 @@ C functions: `rm_cosmo_luminosity_erg_s`.
 **Result:** A flux in erg per second per cm^2. It has a `double` form only.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `flux_erg_s_cm2` in the function list of the library.
 
 C functions: `rm_cosmo_flux_erg_s_cm2`.
 
@@ -1003,8 +987,6 @@ C functions: `rm_cosmo_flux_erg_s_cm2`.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `band_luminosity_erg_s` in the function list of the library.
-
 C functions: `rm_cosmo_band_luminosity_erg_s`.
 
 ### nfwDensityMsunKpc3
@@ -1020,8 +1002,6 @@ C functions: `rm_cosmo_band_luminosity_erg_s`.
 **Result:** A density in solar masses per kpc^3.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `nfw_density_msun_kpc3` in the function list of the library.
 
 C functions: `rm_cosmo_nfw_density_msun_kpc3`, `rm_cosmo_nfw_density_msun_kpc3_f32`.
 
@@ -1039,8 +1019,6 @@ C functions: `rm_cosmo_nfw_density_msun_kpc3`, `rm_cosmo_nfw_density_msun_kpc3_f
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `nfw_enclosed_mass_msun` in the function list of the library.
-
 C functions: `rm_cosmo_nfw_enclosed_mass_msun`, `rm_cosmo_nfw_enclosed_mass_msun_f32`.
 
 ### nfwCircularVelocityKmS
@@ -1056,8 +1034,6 @@ C functions: `rm_cosmo_nfw_enclosed_mass_msun`, `rm_cosmo_nfw_enclosed_mass_msun
 **Result:** A speed in km/s.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `nfw_circular_velocity_km_s` in the function list of the library.
 
 C functions: `rm_cosmo_nfw_circular_velocity_km_s`, `rm_cosmo_nfw_circular_velocity_km_s_f32`.
 
@@ -1075,8 +1051,6 @@ C functions: `rm_cosmo_nfw_circular_velocity_km_s`, `rm_cosmo_nfw_circular_veloc
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-**Method:** See the method of `nfw_potential_km2_s2` in the function list of the library.
-
 C functions: `rm_cosmo_nfw_potential_km2_s2`, `rm_cosmo_nfw_potential_km2_s2_f32`.
 
 ### nfwConvertConcentration
@@ -1091,8 +1065,6 @@ C functions: `rm_cosmo_nfw_potential_km2_s2`, `rm_cosmo_nfw_potential_km2_s2_f32
 **Result:** The concentration at the second overdensity, no unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-**Method:** See the method of `nfw_convert_concentration` in the function list of the library.
 
 C functions: `rm_cosmo_nfw_convert_concentration`, `rm_cosmo_nfw_convert_concentration_f32`.
 
@@ -1109,8 +1081,6 @@ C functions: `rm_cosmo_nfw_convert_concentration`, `rm_cosmo_nfw_convert_concent
 
 **It fails when:** An input is not in the range above, or the model is not valid. An unknown key gives `INVALID_INPUT`.
 
-**Method:** See the method of `halo_concentration` in the function list of the library.
-
 C functions: `rm_cosmo_halo_concentration`, `rm_cosmo_halo_concentration_f32`.
 
 ### haloMultiplicity
@@ -1125,8 +1095,6 @@ C functions: `rm_cosmo_halo_concentration`, `rm_cosmo_halo_concentration_f32`.
 **Result:** The multiplicity, no unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid. An unknown key gives `INVALID_INPUT`.
-
-**Method:** See the method of `halo_multiplicity` in the function list of the library.
 
 C functions: `rm_cosmo_halo_multiplicity`, `rm_cosmo_halo_multiplicity_f32`.
 
