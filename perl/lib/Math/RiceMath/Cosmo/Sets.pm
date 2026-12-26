@@ -6,22 +6,6 @@ use FFI::Platypus::Buffer        qw(scalar_to_buffer);
 use Math::RiceMath::Cosmo::Error ();
 use Math::RiceMath::Cosmo::FFI   ();
 
-package Math::RiceMath::Cosmo::Sets::Values;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record stays with its users.
-use FFI::Platypus::Record;
-my @layout;
-for my $name (qw(h0 om0 ode0 ob_h2 oc_h2 n_s sigma8)) {
-    push @layout, map { ( double => "${name}_$_" ) } qw(value err_plus err_minus);
-}
-record_layout_1( @layout, map { ( double => $_ ) } qw(t_cmb0 n_eff sum_m_nu_ev ob0) );
-
-package Math::RiceMath::Cosmo::Sets;
-
-use strict;
-use warnings;
-use FFI::Platypus::Buffer        qw(scalar_to_buffer);
-use Math::RiceMath::Cosmo::Error ();
-use Math::RiceMath::Cosmo::FFI   ();
-
 sub _number_fields {
     my ($name) = @_;
     return map { ( double => "${name}_$_" ) } qw(value err_plus err_minus);
