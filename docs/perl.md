@@ -1542,6 +1542,575 @@ printf "%.12g\n", drag_redshift_eh98( 0.0224, 0.14 );
 
 - **Method:** It uses the fit of Eisenstein and Hu (1998).
 
+### `proper_kpc_per_arcsec`
+
+- **In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+- **Call:** `proper_kpc_per_arcsec($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** A length in kpc for each arcsecond, at the time of emission.
+- **Single precision:** `proper_kpc_per_arcsec_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is not finite or is below 0. Give `z` in its limits.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", proper_kpc_per_arcsec( $c, 1 );
+```
+
+```text
+8.008707
+```
+
+- **Method:** It divides `proper_kpc_per_arcmin` by 60.
+
+### `lookback_time_between`
+
+- **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+- **Call:** `lookback_time_between($c, $z1, $z2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z1` | number | none | the lower redshift | finite, at least 0 |
+| `$z2` | number | none | the higher redshift | finite, at least `z1` |
+
+- **Result:** A time in Gyr.
+- **Single precision:** `lookback_time_between_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is not finite, is below 0, or `z2` is below `z1`. Give redshifts in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", lookback_time_between( $c, 0.5, 1 );
+```
+
+```text
+2.674699
+```
+
+- **Method:** It adds up dz / ((1+z) H(z)) from `z1` to `z2` in one integral.
+
+### `survey_comoving_volume`
+
+- **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+- **Call:** `survey_comoving_volume($c, $z1, $z2, $area_deg2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z1` | number | none | the lower redshift | finite, at least 0 |
+| `$z2` | number | none | the higher redshift | finite, at least `z1` |
+| `$area_deg2` | number | square degrees | the sky area of the survey | above 0, at most the whole sky |
+
+- **Result:** A comoving volume in Mpc^3.
+- **Single precision:** `survey_comoving_volume_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is outside its limits. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", survey_comoving_volume( $c, 0.5, 1, 100 );
+```
+
+```text
+2.977705e+08
+```
+
+- **Method:** It multiplies the volume of the shell between the redshifts by the survey area over the whole sky.
+
+### `luminosity_erg_s`
+
+- **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+- **Call:** `luminosity_erg_s($c, $z, $flux_erg_s_cm2)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, above 0 |
+| `$flux_erg_s_cm2` | number | erg/s/cm^2 | the observed flux | finite, at least 0 |
+
+- **Result:** A luminosity in erg/s.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: the flux is below 0 or not finite, or `z` is invalid. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", luminosity_erg_s( $c, 0.1, 1e-12 );
+```
+
+```text
+2.535087e+43
+```
+
+- **Method:** It multiplies the flux by 4 pi times the square of the luminosity distance.
+
+### `flux_erg_s_cm2`
+
+- **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+- **Call:** `flux_erg_s_cm2($c, $z, $luminosity_erg_s)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, above 0 |
+| `$luminosity_erg_s` | number | erg/s | the luminosity | finite, at least 0 |
+
+- **Result:** A flux in erg/s/cm^2.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: the luminosity is below 0 or not finite, or `z` is 0 or invalid. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", flux_erg_s_cm2( $c, 0.1, 1e+40 );
+```
+
+```text
+3.944639e-16
+```
+
+- **Method:** It divides the luminosity by 4 pi times the square of the luminosity distance.
+
+### `band_luminosity_erg_s`
+
+- **In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+- **Call:** `band_luminosity_erg_s($c, $z, $flux_erg_s_cm2, $photon_index)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, above 0 |
+| `$flux_erg_s_cm2` | number | erg/s/cm^2 | the observed flux in the band | finite, at least 0 |
+| `$photon_index` | number | none | the slope of the photon spectrum | finite; no default |
+
+- **Result:** A luminosity in erg/s in the same band at the source.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid or not finite. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", band_luminosity_erg_s( $c, 0.5, 1e-13, 1.8 );
+```
+
+```text
+8.854558e+43
+```
+
+- **Method:** It multiplies the flux by 4 pi times the square of the luminosity distance and by (1+z) to the power photon_index minus 2.
+
+### `virial_overdensity_bn98`
+
+- **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+- **Call:** `virial_overdensity_bn98($c, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The mean density inside a just-collapsed halo, in multiples of the critical density.
+- **Single precision:** `virial_overdensity_bn98_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: `z` is invalid, or the model is not flat with a cosmological constant. Use such a model.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", virial_overdensity_bn98( $c, 0 );
+```
+
+```text
+101.142879
+```
+
+- **Method:** It uses the fit of Bryan and Norman (1998).
+
+### `halo_radius_kpc`
+
+- **In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+- **Call:** `halo_radius_kpc($c, $z, $mass_msun, $overdensity)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+| `$mass_msun` | number | solar masses | the halo mass | finite, above 0 |
+| `$overdensity` | number | none | the mean density inside the radius, in critical densities at `z` | finite, above 0 |
+
+- **Result:** The proper radius in kpc.
+- **Single precision:** `halo_radius_kpc_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid, or the result is not finite. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", halo_radius_kpc( $c, 0, 1e+12, 200 );
+```
+
+```text
+206.278993
+```
+
+- **Method:** The mean density inside the radius is overdensity times the critical density, which gives the radius.
+
+### `halo_mass_msun`
+
+- **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+- **Call:** `halo_mass_msun($c, $z, $radius_kpc, $overdensity)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$c` | hash reference | none | the model of the universe | fields as in the table of model fields; checked on each call |
+| `$z` | number | none | the redshift | finite, at least 0 |
+| `$radius_kpc` | number | kpc | the proper halo radius | finite, above 0 |
+| `$overdensity` | number | none | the mean density inside the radius, in critical densities at `z` | finite, above 0 |
+
+- **Result:** The mass in solar masses.
+- **Single precision:** `halo_mass_msun_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid, or the result is not finite. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", halo_mass_msun( $c, 0, 200, 200 );
+```
+
+```text
+9.114335e+11
+```
+
+- **Method:** It is the inverse of `halo_radius_kpc`.
+
+### `nfw_density_msun_kpc3`
+
+- **In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+- **Call:** `nfw_density_msun_kpc3($mass_msun, $radius_kpc, $concentration, $r_kpc)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$mass_msun` | number | solar masses | the mass inside `radius_kpc` | finite, above 0 |
+| `$radius_kpc` | number | kpc | the halo radius | finite, above 0 |
+| `$concentration` | number | none | the halo radius divided by its scale radius | finite, above 0 |
+| `$r_kpc` | number | kpc | the distance from the centre | finite, above 0 |
+
+- **Result:** The density in solar masses per kpc^3.
+- **Single precision:** `nfw_density_msun_kpc3_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid, or `r_kpc` is 0. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", nfw_density_msun_kpc3( 1e+12, 200, 10, 20 );
+```
+
+```text
+1.670331e+06
+```
+
+- **Method:** It uses the profile of Navarro, Frenk and White (1997).
+
+### `nfw_enclosed_mass_msun`
+
+- **In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+- **Call:** `nfw_enclosed_mass_msun($mass_msun, $radius_kpc, $concentration, $r_kpc)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$mass_msun` | number | solar masses | the mass inside `radius_kpc` | finite, above 0 |
+| `$radius_kpc` | number | kpc | the halo radius | finite, above 0 |
+| `$concentration` | number | none | the halo radius divided by its scale radius | finite, above 0 |
+| `$r_kpc` | number | kpc | the distance from the centre | finite, at least 0 |
+
+- **Result:** The mass inside `r_kpc` in solar masses; 0 at the centre.
+- **Single precision:** `nfw_enclosed_mass_msun_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", nfw_enclosed_mass_msun( 1e+12, 200, 10, 20 );
+```
+
+```text
+1.297331e+11
+```
+
+- **Method:** It uses the profile of Navarro, Frenk and White (1997).
+
+### `nfw_circular_velocity_km_s`
+
+- **In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+- **Call:** `nfw_circular_velocity_km_s($mass_msun, $radius_kpc, $concentration, $r_kpc)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$mass_msun` | number | solar masses | the mass inside `radius_kpc` | finite, above 0 |
+| `$radius_kpc` | number | kpc | the halo radius | finite, above 0 |
+| `$concentration` | number | none | the halo radius divided by its scale radius | finite, above 0 |
+| `$r_kpc` | number | kpc | the distance from the centre | finite, at least 0 |
+
+- **Result:** The circular speed in km/s; 0 at the centre.
+- **Single precision:** `nfw_circular_velocity_km_s_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", nfw_circular_velocity_km_s( 1e+12, 200, 10, 20 );
+```
+
+```text
+167.028629
+```
+
+- **Method:** It takes the square root of G times the enclosed mass over the distance.
+
+### `nfw_potential_km2_s2`
+
+- **In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+- **Call:** `nfw_potential_km2_s2($mass_msun, $radius_kpc, $concentration, $r_kpc)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$mass_msun` | number | solar masses | the mass inside `radius_kpc` | finite, above 0 |
+| `$radius_kpc` | number | kpc | the halo radius | finite, above 0 |
+| `$concentration` | number | none | the halo radius divided by its scale radius | finite, above 0 |
+| `$r_kpc` | number | kpc | the distance from the centre | finite, at least 0 |
+
+- **Result:** The potential in km^2/s^2; it is negative.
+- **Single precision:** `nfw_potential_km2_s2_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", nfw_potential_km2_s2( 1e+12, 200, 10, 20 );
+```
+
+```text
+-1.001196e+05
+```
+
+- **Method:** It uses the potential of the profile of Navarro, Frenk and White (1997).
+
+### `nfw_convert_concentration`
+
+- **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+- **Call:** `nfw_convert_concentration($concentration, $overdensity_from, $overdensity_to)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$concentration` | number | none | the concentration at `overdensity_from` | finite, above 0 |
+| `$overdensity_from` | number | none | the overdensity that defines the first edge | finite, above 0 |
+| `$overdensity_to` | number | none | the overdensity that defines the new edge | finite, above 0 |
+
+- **Result:** The concentration at the new edge.
+- **Single precision:** `nfw_convert_concentration_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: an input is invalid, or no solution is found. Give inputs in their limits.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", nfw_convert_concentration( 5, 200, 500 );
+```
+
+```text
+3.305156
+```
+
+- **Method:** It solves for the new concentration with the same profile.
+
+### `halo_concentration`
+
+- **In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+- **Call:** `halo_concentration($key, $mass_msun_per_h, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$key` | string | none | the name of the published relation | one of the relation names |
+| `$mass_msun_per_h` | number | solar masses per h | the halo mass | finite, above 0 |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The median concentration.
+- **Single precision:** `halo_concentration_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: the key is unknown, or an input is invalid. Use a name of the relation list.
+
+- **Example:**
+
+```perl
+printf "%.6f\n", halo_concentration( 'duffy2008_200c_full_z0_2', 2e+12, 0 );
+```
+
+```text
+5.710000
+```
+
+- **Method:** It evaluates the named published relation.
+
+### `halo_multiplicity`
+
+- **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+- **Call:** `halo_multiplicity($key, $sigma, $z)`, from `Math::RiceMath::Cosmo`. It returns a number.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$key` | string | none | the name of the published multiplicity set | one of the set names |
+| `$sigma` | number | none | the rms density fluctuation | finite, above 0 |
+| `$z` | number | none | the redshift | finite, at least 0 |
+
+- **Result:** The multiplicity function value.
+- **Single precision:** `halo_multiplicity_f32` takes the same arguments. It rounds inputs and result to single precision.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: the key is unknown, or an input is invalid. Use a name of the set list.
+
+- **Example:**
+
+```perl
+printf "%.6e\n", halo_multiplicity( 'tinker2008_table2_delta200', 0.8, 0 );
+```
+
+```text
+1.900586e-01
+```
+
+- **Method:** It evaluates the named published multiplicity set.
+
+### `cosmology_set_keys`
+
+- **In plain words:** Tells you the names of the published parameter sets. Use a name with `cosmology_set` or `cosmology_from_set`.
+- **Call:** `cosmology_set_keys()`, from `Math::RiceMath::Cosmo`. It returns a list of names.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+
+- **Result:** A list of names, newest paper first.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: never, for a valid library.
+
+- **Example:**
+
+```perl
+print "$_\n" for cosmology_set_keys();
+```
+
+```text
+planck2018_ttteee_lowe_lensing
+planck2018_ttteee_lowe_lensing_bao
+planck2015_ttteee_lowp_lensing_ext
+wmap9_ecmb_bao_h0
+```
+
+- **Method:** It lists the names in the library.
+
+### `cosmology_set`
+
+- **In plain words:** Tells you the numbers of one published parameter set, each with its two errors. Use it to see what a paper measured.
+- **Call:** `cosmology_set($key)`, from `Math::RiceMath::Cosmo`. It returns a hash reference.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$key` | string | none | the name of the set | one of the names of `cosmology_set_keys` |
+
+- **Result:** The numbers of the set: for each number, its value and its upper and lower error. A number that the paper does not give is missing.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: the key is unknown. Use a name of `cosmology_set_keys`.
+
+- **Example:**
+
+```perl
+my $set = cosmology_set('planck2018_ttteee_lowe_lensing');
+printf "h0: %s +%s -%s\n", @{ $set->{h0} };
+```
+
+```text
+h0: 67.36 +0.54 -0.54
+```
+
+- **Method:** It reads the set from the library.
+
+### `cosmology_from_set`
+
+- **In plain words:** Tells you the flat model of the universe that a published parameter set describes. Use it as the model for any function.
+- **Call:** `cosmology_from_set($key, $use_radiation)`, from `Math::RiceMath::Cosmo`. It returns a model hash reference.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `$key` | string | none | the name of the set | one of the names of `cosmology_set_keys` |
+| `$use_radiation` | true or false | none | whether to add the radiation of the set | optional; true by default |
+
+- **Result:** A flat model with a cosmological constant, ready for any function.
+- **Errors:**
+
+- `Math::RiceMath::Cosmo::Error::InvalidInput`: the key is unknown. Use a name of `cosmology_set_keys`.
+
+- **Example:**
+
+```perl
+my $model = cosmology_from_set('planck2018_ttteee_lowe_lensing');
+printf "%.6f\n", luminosity_distance( $model, 1 );
+```
+
+```text
+6804.729813
+```
+
+- **Method:** It takes `h0` and `om0` of the set, and its radiation when you ask for it and the set has it.
+
 ## Measured inputs and uncertainty
 
 Each function above also takes inputs with an uncertainty. The name is the same. A plain call with
@@ -1702,4 +2271,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
 
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity

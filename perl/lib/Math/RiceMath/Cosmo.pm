@@ -2348,6 +2348,765 @@ Example:
 
     printf "%.6f\n", transverse_comoving_distance_f32( $c, 1 );
 
+=head2 proper_kpc_per_arcsec
+
+The length across the line of sight, in proper kpc, that one arcsecond covers at redshift C<< z >>: C<< proper_kpc_per_arcmin >> divided by 60.
+
+Call form: C<< proper_kpc_per_arcsec($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+Returns: A length in kpc for each arcsecond, at the time of emission.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is not finite or is below 0. Give C<< z >> in its limits.
+
+Example:
+
+    printf "%.6f\n", proper_kpc_per_arcsec( $c, 1 );
+
+Output:
+
+    8.008707
+
+Method: It divides `proper_kpc_per_arcmin` by 60.
+
+=head2 proper_kpc_per_arcsec_f32
+
+Single-precision twin of L</proper_kpc_per_arcsec>. It takes the same arguments as C<< proper_kpc_per_arcsec >>. It rounds inputs and result to single precision.
+
+Call form: C<< proper_kpc_per_arcsec_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</proper_kpc_per_arcsec>.
+
+Inputs, limits and return units: see L</proper_kpc_per_arcsec>.
+
+Example:
+
+    printf "%.6f\n", proper_kpc_per_arcsec_f32( $c, 1 );
+
+=head2 lookback_time_between
+
+The time in Gyr from redshift C<< z2 >> to redshift C<< z1 >>, as one integral of dz / ((1+z) H(z)).
+
+Call form: C<< lookback_time_between($c, $z1, $z2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z1 >>. Type: number. Unit: none. Meaning: the lower redshift. Limits: finite, at least 0.
+
+C<< $z2 >>. Type: number. Unit: none. Meaning: the higher redshift. Limits: finite, at least `z1`.
+
+Returns: A time in Gyr.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is not finite, is below 0, or C<< z2 >> is below C<< z1 >>. Give redshifts in their limits.
+
+Example:
+
+    printf "%.6f\n", lookback_time_between( $c, 0.5, 1 );
+
+Output:
+
+    2.674699
+
+Method: It adds up dz / ((1+z) H(z)) from `z1` to `z2` in one integral.
+
+=head2 lookback_time_between_f32
+
+Single-precision twin of L</lookback_time_between>. It takes the same arguments as C<< lookback_time_between >>. It rounds inputs and result to single precision.
+
+Call form: C<< lookback_time_between_f32($c, $z1, $z2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</lookback_time_between>.
+
+Inputs, limits and return units: see L</lookback_time_between>.
+
+Example:
+
+    printf "%.6f\n", lookback_time_between_f32( $c, 0.5, 1 );
+
+=head2 survey_comoving_volume
+
+The comoving volume in Mpc^3 of a survey between C<< z1 >> and C<< z2 >> that covers C<< area_deg2 >> square degrees: C<< comoving_volume_between >> times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+Call form: C<< survey_comoving_volume($c, $z1, $z2, $area_deg2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z1 >>. Type: number. Unit: none. Meaning: the lower redshift. Limits: finite, at least 0.
+
+C<< $z2 >>. Type: number. Unit: none. Meaning: the higher redshift. Limits: finite, at least `z1`.
+
+C<< $area_deg2 >>. Type: number. Unit: square degrees. Meaning: the sky area of the survey. Limits: above 0, at most the whole sky.
+
+Returns: A comoving volume in Mpc^3.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is outside its limits. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", survey_comoving_volume( $c, 0.5, 1, 100 );
+
+Output:
+
+    2.977705e+08
+
+Method: It multiplies the volume of the shell between the redshifts by the survey area over the whole sky.
+
+=head2 survey_comoving_volume_f32
+
+Single-precision twin of L</survey_comoving_volume>. It takes the same arguments as C<< survey_comoving_volume >>. It rounds inputs and result to single precision.
+
+Call form: C<< survey_comoving_volume_f32($c, $z1, $z2, $area_deg2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</survey_comoving_volume>.
+
+Inputs, limits and return units: see L</survey_comoving_volume>.
+
+Example:
+
+    printf "%.6e\n", survey_comoving_volume_f32( $c, 0.5, 1, 100 );
+
+=head2 luminosity_erg_s
+
+The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. C<< f64 >> only.
+
+Call form: C<< luminosity_erg_s($c, $z, $flux_erg_s_cm2) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, above 0.
+
+C<< $flux_erg_s_cm2 >>. Type: number. Unit: erg/s/cm^2. Meaning: the observed flux. Limits: finite, at least 0.
+
+Returns: A luminosity in erg/s.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: the flux is below 0 or not finite, or C<< z >> is invalid. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", luminosity_erg_s( $c, 0.1, 1e-12 );
+
+Output:
+
+    2.535087e+43
+
+Method: It multiplies the flux by 4 pi times the square of the luminosity distance.
+
+=head2 flux_erg_s_cm2
+
+The inverse of C<< luminosity_erg_s >>. C<< f64 >> only.
+
+Call form: C<< flux_erg_s_cm2($c, $z, $luminosity_erg_s) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, above 0.
+
+C<< $luminosity_erg_s >>. Type: number. Unit: erg/s. Meaning: the luminosity. Limits: finite, at least 0.
+
+Returns: A flux in erg/s/cm^2.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: the luminosity is below 0 or not finite, or C<< z >> is 0 or invalid. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", flux_erg_s_cm2( $c, 0.1, 1e+40 );
+
+Output:
+
+    3.944639e-16
+
+Method: It divides the luminosity by 4 pi times the square of the luminosity distance.
+
+=head2 band_luminosity_erg_s
+
+The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). C<< photon_index >> has no default. C<< f64 >> only.
+
+Call form: C<< band_luminosity_erg_s($c, $z, $flux_erg_s_cm2, $photon_index) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, above 0.
+
+C<< $flux_erg_s_cm2 >>. Type: number. Unit: erg/s/cm^2. Meaning: the observed flux in the band. Limits: finite, at least 0.
+
+C<< $photon_index >>. Type: number. Unit: none. Meaning: the slope of the photon spectrum. Limits: finite; no default.
+
+Returns: A luminosity in erg/s in the same band at the source.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid or not finite. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", band_luminosity_erg_s( $c, 0.5, 1e-13, 1.8 );
+
+Output:
+
+    8.854558e+43
+
+Method: It multiplies the flux by 4 pi times the square of the luminosity distance and by (1+z) to the power photon_index minus 2.
+
+=head2 virial_overdensity_bn98
+
+Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+Call form: C<< virial_overdensity_bn98($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+Returns: The mean density inside a just-collapsed halo, in multiples of the critical density.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: C<< z >> is invalid, or the model is not flat with a cosmological constant. Use such a model.
+
+Example:
+
+    printf "%.6f\n", virial_overdensity_bn98( $c, 0 );
+
+Output:
+
+    101.142879
+
+Method: It uses the fit of Bryan and Norman (1998).
+
+=head2 virial_overdensity_bn98_f32
+
+Single-precision twin of L</virial_overdensity_bn98>. It takes the same arguments as C<< virial_overdensity_bn98 >>. It rounds inputs and result to single precision.
+
+Call form: C<< virial_overdensity_bn98_f32($c, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</virial_overdensity_bn98>.
+
+Inputs, limits and return units: see L</virial_overdensity_bn98>.
+
+Example:
+
+    printf "%.6f\n", virial_overdensity_bn98_f32( $c, 0 );
+
+=head2 halo_radius_kpc
+
+Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+Call form: C<< halo_radius_kpc($c, $z, $mass_msun, $overdensity) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+C<< $mass_msun >>. Type: number. Unit: solar masses. Meaning: the halo mass. Limits: finite, above 0.
+
+C<< $overdensity >>. Type: number. Unit: none. Meaning: the mean density inside the radius, in critical densities at `z`. Limits: finite, above 0.
+
+Returns: The proper radius in kpc.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid, or the result is not finite. Give inputs in their limits.
+
+Example:
+
+    printf "%.6f\n", halo_radius_kpc( $c, 0, 1e+12, 200 );
+
+Output:
+
+    206.278993
+
+Method: The mean density inside the radius is overdensity times the critical density, which gives the radius.
+
+=head2 halo_radius_kpc_f32
+
+Single-precision twin of L</halo_radius_kpc>. It takes the same arguments as C<< halo_radius_kpc >>. It rounds inputs and result to single precision.
+
+Call form: C<< halo_radius_kpc_f32($c, $z, $mass_msun, $overdensity) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</halo_radius_kpc>.
+
+Inputs, limits and return units: see L</halo_radius_kpc>.
+
+Example:
+
+    printf "%.6f\n", halo_radius_kpc_f32( $c, 0, 1e+12, 200 );
+
+=head2 halo_mass_msun
+
+Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+Call form: C<< halo_mass_msun($c, $z, $radius_kpc, $overdensity) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $c >>. Type: hash reference. Unit: none. Meaning: the model of the universe. Limits: model fields in L</DESCRIPTION>; checked on each call.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+C<< $radius_kpc >>. Type: number. Unit: kpc. Meaning: the proper halo radius. Limits: finite, above 0.
+
+C<< $overdensity >>. Type: number. Unit: none. Meaning: the mean density inside the radius, in critical densities at `z`. Limits: finite, above 0.
+
+Returns: The mass in solar masses.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid, or the result is not finite. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", halo_mass_msun( $c, 0, 200, 200 );
+
+Output:
+
+    9.114335e+11
+
+Method: It is the inverse of `halo_radius_kpc`.
+
+=head2 halo_mass_msun_f32
+
+Single-precision twin of L</halo_mass_msun>. It takes the same arguments as C<< halo_mass_msun >>. It rounds inputs and result to single precision.
+
+Call form: C<< halo_mass_msun_f32($c, $z, $radius_kpc, $overdensity) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</halo_mass_msun>.
+
+Inputs, limits and return units: see L</halo_mass_msun>.
+
+Example:
+
+    printf "%.6e\n", halo_mass_msun_f32( $c, 0, 200, 200 );
+
+=head2 nfw_density_msun_kpc3
+
+Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+Call form: C<< nfw_density_msun_kpc3($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $mass_msun >>. Type: number. Unit: solar masses. Meaning: the mass inside `radius_kpc`. Limits: finite, above 0.
+
+C<< $radius_kpc >>. Type: number. Unit: kpc. Meaning: the halo radius. Limits: finite, above 0.
+
+C<< $concentration >>. Type: number. Unit: none. Meaning: the halo radius divided by its scale radius. Limits: finite, above 0.
+
+C<< $r_kpc >>. Type: number. Unit: kpc. Meaning: the distance from the centre. Limits: finite, above 0.
+
+Returns: The density in solar masses per kpc^3.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid, or C<< r_kpc >> is 0. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", nfw_density_msun_kpc3( 1e+12, 200, 10, 20 );
+
+Output:
+
+    1.670331e+06
+
+Method: It uses the profile of Navarro, Frenk and White (1997).
+
+=head2 nfw_density_msun_kpc3_f32
+
+Single-precision twin of L</nfw_density_msun_kpc3>. It takes the same arguments as C<< nfw_density_msun_kpc3 >>. It rounds inputs and result to single precision.
+
+Call form: C<< nfw_density_msun_kpc3_f32($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</nfw_density_msun_kpc3>.
+
+Inputs, limits and return units: see L</nfw_density_msun_kpc3>.
+
+Example:
+
+    printf "%.6e\n", nfw_density_msun_kpc3_f32( 1e+12, 200, 10, 20 );
+
+=head2 nfw_enclosed_mass_msun
+
+Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+Call form: C<< nfw_enclosed_mass_msun($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $mass_msun >>. Type: number. Unit: solar masses. Meaning: the mass inside `radius_kpc`. Limits: finite, above 0.
+
+C<< $radius_kpc >>. Type: number. Unit: kpc. Meaning: the halo radius. Limits: finite, above 0.
+
+C<< $concentration >>. Type: number. Unit: none. Meaning: the halo radius divided by its scale radius. Limits: finite, above 0.
+
+C<< $r_kpc >>. Type: number. Unit: kpc. Meaning: the distance from the centre. Limits: finite, at least 0.
+
+Returns: The mass inside `r_kpc` in solar masses; 0 at the centre.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", nfw_enclosed_mass_msun( 1e+12, 200, 10, 20 );
+
+Output:
+
+    1.297331e+11
+
+Method: It uses the profile of Navarro, Frenk and White (1997).
+
+=head2 nfw_enclosed_mass_msun_f32
+
+Single-precision twin of L</nfw_enclosed_mass_msun>. It takes the same arguments as C<< nfw_enclosed_mass_msun >>. It rounds inputs and result to single precision.
+
+Call form: C<< nfw_enclosed_mass_msun_f32($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</nfw_enclosed_mass_msun>.
+
+Inputs, limits and return units: see L</nfw_enclosed_mass_msun>.
+
+Example:
+
+    printf "%.6e\n", nfw_enclosed_mass_msun_f32( 1e+12, 200, 10, 20 );
+
+=head2 nfw_circular_velocity_km_s
+
+Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+Call form: C<< nfw_circular_velocity_km_s($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $mass_msun >>. Type: number. Unit: solar masses. Meaning: the mass inside `radius_kpc`. Limits: finite, above 0.
+
+C<< $radius_kpc >>. Type: number. Unit: kpc. Meaning: the halo radius. Limits: finite, above 0.
+
+C<< $concentration >>. Type: number. Unit: none. Meaning: the halo radius divided by its scale radius. Limits: finite, above 0.
+
+C<< $r_kpc >>. Type: number. Unit: kpc. Meaning: the distance from the centre. Limits: finite, at least 0.
+
+Returns: The circular speed in km/s; 0 at the centre.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid. Give inputs in their limits.
+
+Example:
+
+    printf "%.6f\n", nfw_circular_velocity_km_s( 1e+12, 200, 10, 20 );
+
+Output:
+
+    167.028629
+
+Method: It takes the square root of G times the enclosed mass over the distance.
+
+=head2 nfw_circular_velocity_km_s_f32
+
+Single-precision twin of L</nfw_circular_velocity_km_s>. It takes the same arguments as C<< nfw_circular_velocity_km_s >>. It rounds inputs and result to single precision.
+
+Call form: C<< nfw_circular_velocity_km_s_f32($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</nfw_circular_velocity_km_s>.
+
+Inputs, limits and return units: see L</nfw_circular_velocity_km_s>.
+
+Example:
+
+    printf "%.6f\n", nfw_circular_velocity_km_s_f32( 1e+12, 200, 10, 20 );
+
+=head2 nfw_potential_km2_s2
+
+Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+Call form: C<< nfw_potential_km2_s2($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $mass_msun >>. Type: number. Unit: solar masses. Meaning: the mass inside `radius_kpc`. Limits: finite, above 0.
+
+C<< $radius_kpc >>. Type: number. Unit: kpc. Meaning: the halo radius. Limits: finite, above 0.
+
+C<< $concentration >>. Type: number. Unit: none. Meaning: the halo radius divided by its scale radius. Limits: finite, above 0.
+
+C<< $r_kpc >>. Type: number. Unit: kpc. Meaning: the distance from the centre. Limits: finite, at least 0.
+
+Returns: The potential in km^2/s^2; it is negative.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid. Give inputs in their limits.
+
+Example:
+
+    printf "%.6e\n", nfw_potential_km2_s2( 1e+12, 200, 10, 20 );
+
+Output:
+
+    -1.001196e+05
+
+Method: It uses the potential of the profile of Navarro, Frenk and White (1997).
+
+=head2 nfw_potential_km2_s2_f32
+
+Single-precision twin of L</nfw_potential_km2_s2>. It takes the same arguments as C<< nfw_potential_km2_s2 >>. It rounds inputs and result to single precision.
+
+Call form: C<< nfw_potential_km2_s2_f32($mass_msun, $radius_kpc, $concentration, $r_kpc) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</nfw_potential_km2_s2>.
+
+Inputs, limits and return units: see L</nfw_potential_km2_s2>.
+
+Example:
+
+    printf "%.6e\n", nfw_potential_km2_s2_f32( 1e+12, 200, 10, 20 );
+
+=head2 nfw_convert_concentration
+
+Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+Call form: C<< nfw_convert_concentration($concentration, $overdensity_from, $overdensity_to) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $concentration >>. Type: number. Unit: none. Meaning: the concentration at `overdensity_from`. Limits: finite, above 0.
+
+C<< $overdensity_from >>. Type: number. Unit: none. Meaning: the overdensity that defines the first edge. Limits: finite, above 0.
+
+C<< $overdensity_to >>. Type: number. Unit: none. Meaning: the overdensity that defines the new edge. Limits: finite, above 0.
+
+Returns: The concentration at the new edge.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: an input is invalid, or no solution is found. Give inputs in their limits.
+
+Example:
+
+    printf "%.6f\n", nfw_convert_concentration( 5, 200, 500 );
+
+Output:
+
+    3.305156
+
+Method: It solves for the new concentration with the same profile.
+
+=head2 nfw_convert_concentration_f32
+
+Single-precision twin of L</nfw_convert_concentration>. It takes the same arguments as C<< nfw_convert_concentration >>. It rounds inputs and result to single precision.
+
+Call form: C<< nfw_convert_concentration_f32($concentration, $overdensity_from, $overdensity_to) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</nfw_convert_concentration>.
+
+Inputs, limits and return units: see L</nfw_convert_concentration>.
+
+Example:
+
+    printf "%.6f\n", nfw_convert_concentration_f32( 5, 200, 500 );
+
+=head2 halo_concentration
+
+Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+Call form: C<< halo_concentration($key, $mass_msun_per_h, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $key >>. Type: string. Unit: none. Meaning: the name of the published relation. Limits: one of the relation names.
+
+C<< $mass_msun_per_h >>. Type: number. Unit: solar masses per h. Meaning: the halo mass. Limits: finite, above 0.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+Returns: The median concentration.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: the key is unknown, or an input is invalid. Use a name of the relation list.
+
+Example:
+
+    printf "%.6f\n", halo_concentration( 'duffy2008_200c_full_z0_2', 2e+12, 0 );
+
+Output:
+
+    5.710000
+
+Method: It evaluates the named published relation.
+
+=head2 halo_concentration_f32
+
+Single-precision twin of L</halo_concentration>. It takes the same arguments as C<< halo_concentration >>. It rounds inputs and result to single precision.
+
+Call form: C<< halo_concentration_f32($key, $mass_msun_per_h, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</halo_concentration>.
+
+Inputs, limits and return units: see L</halo_concentration>.
+
+Example:
+
+    printf "%.6f\n", halo_concentration_f32( 'duffy2008_200c_full_z0_2', 2e+12, 0 );
+
+=head2 halo_multiplicity
+
+Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+Call form: C<< halo_multiplicity($key, $sigma, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Inputs:
+
+C<< $key >>. Type: string. Unit: none. Meaning: the name of the published multiplicity set. Limits: one of the set names.
+
+C<< $sigma >>. Type: number. Unit: none. Meaning: the rms density fluctuation. Limits: finite, above 0.
+
+C<< $z >>. Type: number. Unit: none. Meaning: the redshift. Limits: finite, at least 0.
+
+Returns: The multiplicity function value.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: the key is unknown, or an input is invalid. Use a name of the set list.
+
+Example:
+
+    printf "%.6e\n", halo_multiplicity( 'tinker2008_table2_delta200', 0.8, 0 );
+
+Output:
+
+    1.900586e-01
+
+Method: It evaluates the named published multiplicity set.
+
+=head2 halo_multiplicity_f32
+
+Single-precision twin of L</halo_multiplicity>. It takes the same arguments as C<< halo_multiplicity >>. It rounds inputs and result to single precision.
+
+Call form: C<< halo_multiplicity_f32($key, $sigma, $z) >>, from C<< Math::RiceMath::Cosmo >>. It returns a number.
+
+Errors: The same as for L</halo_multiplicity>.
+
+Inputs, limits and return units: see L</halo_multiplicity>.
+
+Example:
+
+    printf "%.6e\n", halo_multiplicity_f32( 'tinker2008_table2_delta200', 0.8, 0 );
+
+=head2 cosmology_set_keys
+
+Tells you the names of the published parameter sets. Use a name with C<< cosmology_set >> or C<< cosmology_from_set >>.
+
+Call form: C<< cosmology_set_keys() >>, from C<< Math::RiceMath::Cosmo >>. It returns a list of names.
+
+Inputs:
+
+
+
+Returns: A list of names, newest paper first.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: never, for a valid library.
+
+Example:
+
+    print "$_\n" for cosmology_set_keys();
+
+Output:
+
+    planck2018_ttteee_lowe_lensing
+    planck2018_ttteee_lowe_lensing_bao
+    planck2015_ttteee_lowp_lensing_ext
+    wmap9_ecmb_bao_h0
+
+Method: It lists the names in the library.
+
+=head2 cosmology_set
+
+Tells you the numbers of one published parameter set, each with its two errors. Use it to see what a paper measured.
+
+Call form: C<< cosmology_set($key) >>, from C<< Math::RiceMath::Cosmo >>. It returns a hash reference.
+
+Inputs:
+
+C<< $key >>. Type: string. Unit: none. Meaning: the name of the set. Limits: one of the names of `cosmology_set_keys`.
+
+Returns: The numbers of the set: for each number, its value and its upper and lower error. A number that the paper does not give is missing.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: the key is unknown. Use a name of C<< cosmology_set_keys >>.
+
+Example:
+
+    my $set = cosmology_set('planck2018_ttteee_lowe_lensing');
+    printf "h0: %s +%s -%s\n", @{ $set->{h0} };
+
+Output:
+
+    h0: 67.36 +0.54 -0.54
+
+Method: It reads the set from the library.
+
+=head2 cosmology_from_set
+
+Tells you the flat model of the universe that a published parameter set describes. Use it as the model for any function.
+
+Call form: C<< cosmology_from_set($key, $use_radiation) >>, from C<< Math::RiceMath::Cosmo >>. It returns a model hash reference.
+
+Inputs:
+
+C<< $key >>. Type: string. Unit: none. Meaning: the name of the set. Limits: one of the names of `cosmology_set_keys`.
+
+C<< $use_radiation >>. Type: true or false. Unit: none. Meaning: whether to add the radiation of the set. Limits: optional; true by default.
+
+Returns: A flat model with a cosmological constant, ready for any function.
+
+Errors:
+
+C<< Math::RiceMath::Cosmo::Error::InvalidInput >>: the key is unknown. Use a name of C<< cosmology_set_keys >>.
+
+Example:
+
+    my $model = cosmology_from_set('planck2018_ttteee_lowe_lensing');
+    printf "%.6f\n", luminosity_distance( $model, 1 );
+
+Output:
+
+    6804.729813
+
+Method: It takes `h0` and `om0` of the set, and its radiation when you ask for it and the set has it.
+
 =head1 ERRORS
 
 A failed call throws an object.
