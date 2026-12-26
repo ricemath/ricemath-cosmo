@@ -264,6 +264,11 @@ else:
 
     __version__ = LIB.rm_cosmo_version().decode()
 
+    from ._settings import ConfigError, Settings, load_env_file, settings
+    from ._settings import install as _install_settings
+
+    _install_settings(globals())
+
 try:
     from . import _uncertain
 except LibraryNotFoundError:
@@ -273,6 +278,7 @@ else:
     _uncertain.install(globals())
 
 __all__ = [
+    "ConfigError",
     "ConstantW",
     "CosmoError",
     "Cosmology",
@@ -283,6 +289,7 @@ __all__ = [
     "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
+    "Settings",
     "UnavailableError",
     "W0Wa",
     "__version__",
@@ -343,6 +350,7 @@ __all__ = [
     "hubble_time_f32",
     "inv_e_function",
     "inv_e_function_f32",
+    "load_env_file",
     "lookback_time",
     "lookback_time_between",
     "lookback_time_between_f32",
@@ -392,6 +400,7 @@ __all__ = [
     "redshift_at_lookback_time_f32",
     "redshift_at_luminosity_distance",
     "redshift_at_luminosity_distance_f32",
+    "settings",
     "sigma8_from_amplitude",
     "sigma8_from_amplitude_f32",
     "sound_horizon",

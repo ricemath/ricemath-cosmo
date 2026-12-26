@@ -170,6 +170,8 @@ def test_fixture_replay() -> None:
         "flux_erg_s_cm2",
         "luminosity_erg_s",
     }
+    # Not a C-backed numeric function: reads a file and returns text pairs.
+    outside_transcript.add("load_env_file")
     required = {
         name
         for name in vars(rc)["__all__"]

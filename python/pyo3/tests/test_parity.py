@@ -4,15 +4,25 @@ import inspect
 
 import pyrmathcosmo
 import pytest
-from pyrmathcosmo import _errors, _functions, _model
+from pyrmathcosmo import _errors, _functions, _model, _sets
 from pyrmathcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
-SHARED = ("LibraryNotFoundError", "NearLimitWarning", "UnavailableError", "__version__")
+# The settings names come from pyrmathcosmo._settings in both layers (C library parser).
+SHARED = (
+    "ConfigError",
+    "LibraryNotFoundError",
+    "NearLimitWarning",
+    "Settings",
+    "UnavailableError",
+    "__version__",
+    "load_env_file",
+    "settings",
+)
 
 
 def ctypes_object(name: str) -> object:
     """Return the ctypes-layer object of a public name."""
-    layers = (_errors, _functions, _model)
+    layers = (_errors, _functions, _model, _sets)
     return next(getattr(m, name) for m in layers if hasattr(m, name))
 
 

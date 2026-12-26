@@ -1871,6 +1871,28 @@ luminosity distance at z 1: 6804.729813 Mpc
 
 - **Method:** It takes `h0` and `om0` of the set, and its radiation when you ask for it and the set has it.
 
+### Settings
+
+`pc.Settings` holds the numbers and the choices of a calculation: one attribute for each key (a dot is an underscore, so `parameters.h0` is `parameters_h0`, and its standard deviation is `parameters_h0_sd`). Change a value as an attribute, or read a `.yml` file with `Settings.from_file(path)`. `Settings.from_env()` reads the file that `RICEMATH_CONFIG` names, then the variables `RICEMATH_COSMO_*`; the module object `pc.settings` is made the same way at the first use. No folder is searched. The order is defaults, file, environment, program, argument. `load_env_file(path)` reads a `.env` file and does not change `os.environ`. `yaml()`, `fingerprint()` and `describe()` (value, standard deviation, unit, citation, locator and source) show the record. Python reads the files and the environment; the text goes to the parser of the C library.
+
+Each of `comoving_distance`, `luminosity_distance`, `angular_diameter_distance`, `distance_modulus`, `lookback_time`, `age`, `proper_kpc_per_arcsec`, `luminosity_erg_s`, `halo_radius_kpc`, `halo_mass_msun`, `halo_concentration` and `halo_multiplicity` takes `settings=`. With it, give the numbers only; the model is in the settings. A call without `settings=` gives the same bits as before.
+
+```python
+import pyrmathcosmo as pc
+
+s = pc.Settings()
+s.apply_yaml("cosmo:\n  parameters.h0: 70\n  parameters.om0: 0.3\n  include_radiation: 0\n")
+print(f"h0 {s.parameters_h0} from {s.describe()['parameters.h0']['source']}")
+print(f"comoving distance at z 1: {pc.comoving_distance(1.0, settings=s):.6f} Mpc")
+```
+
+Output:
+
+```text
+h0 70.0 from program
+comoving distance at z 1: 3303.828806 Mpc
+```
+
 ## Errors
 
 `CosmoError` is the base class of the calculation errors. It is a subclass of `Exception`. It has three subclasses:
