@@ -1,5 +1,4 @@
 with Ricemath_Cosmo.Model;
-
 generic
    with package M is new Ricemath_Cosmo.Model (<>);
 package Ricemath_Cosmo.Parameter_Sets with
@@ -7,12 +6,10 @@ package Ricemath_Cosmo.Parameter_Sets with
 is
    use M;
    use M.Types;
-
    --  A published value with its 68 percent errors.
    type Set_Number is record
       Value, Err_Plus, Err_Minus : Long_Float := 0.0;
    end record;
-
    --  The numbers of one column of one table. Has_* is False when the
    --  source gives no value.
    type Cosmology_Set is record
@@ -26,12 +23,10 @@ is
       Has_N_Eff            : Boolean := False;
       Has_Sum_M_Nu_Ev      : Boolean := False;
    end record;
-
    Planck2018_Tttee_Lowe_Lensing     : constant Cosmology_Set;
    Planck2018_Tttee_Lowe_Lensing_Bao : constant Cosmology_Set;
    Planck2015_Tttee_Lowp_Lensing_Ext : constant Cosmology_Set;
    Wmap9_Ecmb_Bao_H0                 : constant Cosmology_Set;
-
    Set_Count : constant := 4;
    --  The key of the I-th set, I in 1 .. Set_Count.
    function Set_Key (I : Positive) return String
@@ -39,7 +34,6 @@ is
    --  The set with the key. Invalid_Input names key when there is none.
    function Cosmology_Set_By_Key
      (Key : String; Item : out Cosmology_Set) return Error;
-
    --  ob_h2 / (h0/100)^2.
    function Ob0 (S : Cosmology_Set) return Long_Float;
    --  The CMB temperature and neutrino count; Found is False when the source
@@ -50,7 +44,6 @@ is
    function Cosmology_From_Set
      (S : Cosmology_Set; Rad : Radiation := Radiation_None)
       return Model_Result;
-
    --  Proper size of one arcsecond at Z, in kpc.
    function Proper_Kpc_Per_Arcsec (C : Cosmology; Z : Real) return Result;
    --  Time between Z1 and Z2 (Z2 at least Z1), in Gyr.
@@ -68,15 +61,12 @@ is
    --  L (1+z)^(photon_index-2), in erg/s.
    function Band_Luminosity_Erg_S
      (C : Cosmology; Z, Flux_Erg_S_Cm2, Photon_Index : Real) return Result;
-
 private
    Planck2018_Citation : constant String :=
      "Planck Collaboration 2020 (2018 results VI), A&A 641, A6, "
      & "arXiv:1807.06209";
-
    function Sym (Value, Err : Long_Float) return Set_Number
    is (Value, Err, Err);
-
    Planck2018_Tttee_Lowe_Lensing : constant Cosmology_Set :=
      (Key             => "planck2018_ttteee_lowe_lensing    ",
       --  cited: Planck 2018, Table 2, column TT,TE,EE+lowE+lensing
@@ -93,7 +83,6 @@ private
       Has_T_Cmb0      => True,
       Has_N_Eff       => True,
       Has_Sum_M_Nu_Ev => True);
-
    Planck2018_Tttee_Lowe_Lensing_Bao : constant Cosmology_Set :=
      (Key             => "planck2018_ttteee_lowe_lensing_bao",
       --  cited: Planck 2018, Table 2, column TT,TE,EE+lowE+lensing+BAO
@@ -110,7 +99,6 @@ private
       Has_T_Cmb0      => True,
       Has_N_Eff       => True,
       Has_Sum_M_Nu_Ev => True);
-
    Planck2015_Tttee_Lowp_Lensing_Ext : constant Cosmology_Set :=
      (Key             => "planck2015_ttteee_lowp_lensing_ext",
       --  cited: Planck 2015 (results XIII), Table 4, TT,TE,EE+lowP+lensing+ext
@@ -127,7 +115,6 @@ private
       Has_T_Cmb0      => True,
       Has_N_Eff       => True,
       Has_Sum_M_Nu_Ev => True);
-
    Wmap9_Ecmb_Bao_H0 : constant Cosmology_Set :=
      (Key             => "wmap9_ecmb_bao_h0                 ",
       --  cited: Hinshaw et al. 2013 (WMAP9), Table 4, column WMAP+eCMB+BAO+H0

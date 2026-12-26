@@ -4,10 +4,8 @@ import { test } from "node:test";
 import { load } from "../../wasm/js/cosmo.js";
 import { setEngine } from "../src/engine.ts";
 import * as f from "../src/functions.ts";
-
 const path = process.env.RICEMATH_COSMO_WASM;
 const eps = 2 ** -52;
-
 await test("Given tests/data/halo.tsv, when the Excel functions run, then they agree at the Rust tolerance", async (): Promise<void> => {
   assert.ok(path !== undefined && path !== "", "RICEMATH_COSMO_WASM is not set");
   setEngine(await load(readFileSync(path)));
@@ -44,7 +42,6 @@ await test("Given tests/data/halo.tsv, when the Excel functions run, then they a
   }
   assert.ok(n >= 60, `only ${String(n)} rows`);
 });
-
 await test("Given a named set, when read, then ob0 follows obH2 and an unknown key is #NUM!", (): void => {
   const row = f.cosmology_set("planck2018_ttteee_lowe_lensing")[0];
   assert.ok(row !== undefined);
@@ -52,7 +49,6 @@ await test("Given a named set, when read, then ob0 follows obH2 and an unknown k
   assert.ok(Math.abs(ob0 - obH2 / (h0 / 100) ** 2) <= 1e-12 * ob0);
   assert.throws(() => f.cosmology_set("none"), /^Error: #NUM! /);
 });
-
 await test("Given invalid input, when a halo function runs, then it throws #NUM! naming the input", (): void => {
   const c = [[70, 0.3, 0.7, 0, 0, 0, 0, 0, 0]];
   assert.throws(() => f.virial_overdensity_bn98(c, -1), /^Error: #NUM! z/);

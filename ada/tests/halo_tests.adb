@@ -2,7 +2,6 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;   use Fixture_Reader;
 with Ricemath_Cosmo;   use Ricemath_Cosmo;
 with Ricemath_Cosmo.Model, Ricemath_Cosmo.Halo;
-
 --  Given tests/data/halo.tsv (read in place), each halo function agrees with its
 --  reference at the bound of the Rust test, and invalid input gives an error.
 procedure Halo_Tests is
@@ -106,7 +105,6 @@ procedure Halo_Tests is
       end loop;
       Assert (Count >= 67, "rows of " & Kind);
    end Replay;
-
    --  Given invalid input, a halo function gives the error kind of the Rust code.
    generic
       type Real is digits <>;
@@ -140,7 +138,6 @@ procedure Halo_Tests is
       R := H.Halo_Concentration (H.Duffy2008_200c_Full_Z0_2, 0.0, 0.0);
       Assert (not R.Ok and then R.Err.Kind = Invalid_Input, "mass 0");
    end Invalid;
-
    procedure F32 is new Replay (Float, "f32");
    procedure F64 is new Replay (Long_Float, "f64");
    procedure Bad32 is new Invalid (Float);

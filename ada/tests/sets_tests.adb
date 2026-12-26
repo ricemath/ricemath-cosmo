@@ -2,7 +2,6 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cosmo;   use Ricemath_Cosmo;
 with Ricemath_Cosmo.Model, Ricemath_Cosmo.Parameter_Sets;
 with Ricemath_Cosmo.Scale;
-
 --  Given the named sets and the observer functions, identities of the Rust
 --  tests hold and invalid input gives the error kind of the Rust code.
 procedure Sets_Tests is

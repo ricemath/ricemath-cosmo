@@ -3,18 +3,15 @@ with Ricemath_Cosmo; use Ricemath_Cosmo;
 with Ricemath_Cosmo.Model;
 with Ricemath_Cosmo.Halo;
 with Ricemath_Cosmo.Parameter_Sets;
-
 procedure Halo_Example is
    package M is new Ricemath_Cosmo.Model (Long_Float);
    package H is new Ricemath_Cosmo.Halo (M);
    package P is new Ricemath_Cosmo.Parameter_Sets (M);
    use M.Types;
-
    Set  : P.Cosmology_Set;
    Err  : constant Ricemath_Cosmo.Error :=
      P.Cosmology_Set_By_Key ("planck2018_ttteee_lowe_lensing", Set);
    Made : constant M.Model_Result := P.Cosmology_From_Set (Set);
-
    procedure Show (Label : String; R : Result) is
    begin
       if R.Ok then

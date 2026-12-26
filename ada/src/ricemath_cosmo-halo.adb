@@ -1,19 +1,15 @@
 with Ricemath_Cosmo.Density;
 with Ricemath_Cosmo.Hubble;
-
 package body Ricemath_Cosmo.Halo
   with SPARK_Mode => Off --  Floating point halo formulas and named relations.
 is
    package Dn is new Ricemath_Cosmo.Density (M);
    package Hb is new Ricemath_Cosmo.Hubble (M);
    use M.Ops;
-
    function F (V : Long_Float) return Real renames From_F64;
-
    Solar_Mass_Parameter_M3_S2 : constant Long_Float := 1.327_124_4e20;
    Pi_64                      : constant Long_Float :=
      3.141_592_653_589_793_238_462_643;
-
    --  The two constants are computed in the order of the Rust code.
    function Radius_Constant return Real
    is (From_F64
@@ -21,9 +17,7 @@ is
    function G_Kpc_Km2_S2_Per_Msun return Real
    is (From_F64
          (Solar_Mass_Parameter_M3_S2 / (Constants_64.Megaparsec_M * 1.0e3)));
-
    Pi : constant Real := Real (Pi_64);
-
    function Nfw_M (X : Real) return Real is
    begin
       if X < F (0.1) then
@@ -44,9 +38,7 @@ is
       end if;
       return Ln_1P (X) - X / (1.0 + X);
    end Nfw_M;
-
    function Fail (E : Error) return Result is (False, E);
-
    function Finite_Result (V : Real) return Result
    is (if Is_Finite (V)
        then (True, V)
@@ -54,7 +46,6 @@ is
          (False,
           No_Value_Error
             ("the result is not finite or is above the largest value")));
-
    function Check_Halo (Mass, Radius, Conc : Real) return Error is
       E : Error := Check ("mass_msun", Mass, True);
    begin
@@ -67,7 +58,6 @@ is
       end if;
       return Check ("concentration", Conc, True);
    end Check_Halo;
-
    function Virial_Overdensity_Bn98 (C : Cosmology; Z : Real) return Result is
    begin
       if Ok0 (C) /= 0.0 or else De (C).Kind /= Lambda then
@@ -91,8 +81,6 @@ is
          end;
       end;
    end Virial_Overdensity_Bn98;
-
-
    function Halo_Radius_Kpc
      (C : Cosmology; Z, Mass_Msun, Overdensity : Real) return Result
    is
@@ -117,7 +105,6 @@ is
                  * (Mass_Msun / (Overdensity * (H.Value * H.Value)))));
       end;
    end Halo_Radius_Kpc;
-
    function Halo_Mass_Msun
      (C : Cosmology; Z, Radius_Kpc, Overdensity : Real) return Result
    is
@@ -141,7 +128,6 @@ is
              ((R3 * Overdensity) * (H.Value * H.Value) / Radius_Constant);
       end;
    end Halo_Mass_Msun;
-
    function Nfw_Density_Msun_Kpc3
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
@@ -163,7 +149,6 @@ is
          return Finite_Result (Mass_Msun / Norm / Shape);
       end;
    end Nfw_Density_Msun_Kpc3;
-
    function Nfw_Enclosed_Mass_Msun
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
@@ -184,7 +169,6 @@ is
            Finite_Result (Mass_Msun * (Nfw_M (Y) / Nfw_M (Concentration)));
       end;
    end Nfw_Enclosed_Mass_Msun;
-
    function Nfw_Circular_Velocity_Km_S
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
@@ -199,7 +183,6 @@ is
       return
         Finite_Result (Sqrt (G_Kpc_Km2_S2_Per_Msun * (M_In.Value / R_Kpc)));
    end Nfw_Circular_Velocity_Km_S;
-
    function Nfw_Potential_Km2_S2
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
@@ -223,7 +206,6 @@ is
            Finite_Result (-(Gm_Over_Rs / Nfw_M (Concentration)) * Shape);
       end;
    end Nfw_Potential_Km2_S2;
-
    function Nfw_Convert_Concentration
      (Concentration, Overdensity_From, Overdensity_To : Real) return Result
    is
@@ -292,7 +274,6 @@ is
          return Finite_Result (0.5 * (Lo + Hi));
       end;
    end Nfw_Convert_Concentration;
-
    function Same_Key (A : String; B : String) return Boolean is
       Last : Natural := A'Last;
    begin
@@ -301,7 +282,6 @@ is
       end loop;
       return A (A'First .. Last) = B;
    end Same_Key;
-
    procedure Concentration_Relation_By_Key
      (Key : String; Item : out Concentration_Relation; Found : out Boolean) is
    begin
@@ -317,14 +297,12 @@ is
          Found := False;
       end if;
    end Concentration_Relation_By_Key;
-
    procedure Multiplicity_Set_By_Key
      (Key : String; Item : out Multiplicity_Set; Found : out Boolean) is
    begin
       Item := Tinker2008_Table2_Delta200;
       Found := Same_Key (Tinker2008_Table2_Delta200.Key, Key);
    end Multiplicity_Set_By_Key;
-
    function Halo_Concentration
      (Relation : Concentration_Relation; Mass_Msun_Per_H, Z : Real)
       return Result
@@ -367,7 +345,6 @@ is
            (False, No_Value_Error ("the concentration is not finite"));
       end;
    end Halo_Concentration;
-
    function Halo_Multiplicity
      (Set : Multiplicity_Set; Sigma, Z : Real) return Result
    is

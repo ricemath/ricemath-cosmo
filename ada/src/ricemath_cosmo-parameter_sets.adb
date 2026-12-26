@@ -2,7 +2,6 @@ with Ricemath_Cosmo.Distance;
 with Ricemath_Cosmo.Scale;
 with Ricemath_Cosmo.Time;
 with Ricemath_Cosmo.Volume;
-
 package body Ricemath_Cosmo.Parameter_Sets
   with SPARK_Mode => Off --  Floating point named sets and observer functions.
 is
@@ -11,9 +10,7 @@ is
    package Tm is new Ricemath_Cosmo.Time (M);
    package Vl is new Ricemath_Cosmo.Volume (M);
    use M.Ops;
-
    Pi : constant Real := Real (3.141_592_653_589_793_238_462_643);
-
    function Same_Key (A : String; B : String) return Boolean is
       Last : Natural := A'Last;
    begin
@@ -22,14 +19,12 @@ is
       end loop;
       return A (A'First .. Last) = B;
    end Same_Key;
-
    function Set_Of (I : Positive) return Cosmology_Set
    is (case I is
          when 1 => Planck2018_Tttee_Lowe_Lensing,
          when 2 => Planck2018_Tttee_Lowe_Lensing_Bao,
          when 3 => Planck2015_Tttee_Lowp_Lensing_Ext,
          when others => Wmap9_Ecmb_Bao_H0);
-
    function Set_Key (I : Positive) return String is
       K : constant String := Set_Of (I).Key;
       Last : Natural := K'Last;
@@ -39,7 +34,6 @@ is
       end loop;
       return K (K'First .. Last);
    end Set_Key;
-
    function Cosmology_Set_By_Key
      (Key : String; Item : out Cosmology_Set) return Error is
    begin
@@ -52,13 +46,11 @@ is
       Item := Planck2018_Tttee_Lowe_Lensing;
       return Invalid_Input_Error ("key", "unknown cosmology set key");
    end Cosmology_Set_By_Key;
-
    function Ob0 (S : Cosmology_Set) return Long_Float is
       H : constant Long_Float := S.H0.Value / 100.0;
    begin
       return S.Ob_H2.Value / (H * H);
    end Ob0;
-
    procedure Set_Radiation
      (S : Cosmology_Set; Rad : out Radiation; Found : out Boolean) is
    begin
@@ -68,7 +60,6 @@ is
          then (T_Cmb0 => Real (S.T_Cmb0), N_Eff => Real (S.N_Eff))
          else Radiation_None);
    end Set_Radiation;
-
    function Cosmology_From_Set
      (S : Cosmology_Set; Rad : Radiation := Radiation_None)
       return Model_Result
@@ -79,7 +70,6 @@ is
           (Kind => Lambda),
           Rad,
           True));
-
    function Proper_Kpc_Per_Arcsec (C : Cosmology; Z : Real) return Result is
       R : constant Result := Sc.Proper_Kpc_Per_Arcmin (C, Z);
    begin
@@ -88,7 +78,6 @@ is
       end if;
       return Value (R.Value / Real (60.0));
    end Proper_Kpc_Per_Arcsec;
-
    function Lookback_Time_Between
      (C : Cosmology; Z1, Z2 : Real) return Result
    is
@@ -123,7 +112,6 @@ is
          return Value (Tm.Hubble_Time (C) * Integral.Value);
       end;
    end Lookback_Time_Between;
-
    function Survey_Comoving_Volume
      (C : Cosmology; Z1, Z2, Area_Deg2 : Real) return Result
    is
@@ -146,7 +134,6 @@ is
          return Value (Shell.Value * (Area_Deg2 / Sky));
       end;
    end Survey_Comoving_Volume;
-
    function Distance_Cm (C : Cosmology; Z : Real) return Result is
       D : constant Result := Ds.Luminosity_Distance (C, Z);
    begin
@@ -156,7 +143,6 @@ is
       return
         Value (D.Value * Real (Constants_64.Megaparsec_M) * Real (100.0));
    end Distance_Cm;
-
    function Luminosity_Erg_S
      (C : Cosmology; Z, Flux_Erg_S_Cm2 : Real) return Result
    is
@@ -174,7 +160,6 @@ is
          return Value (Real (4.0) * Pi * D.Value * D.Value * Flux_Erg_S_Cm2);
       end;
    end Luminosity_Erg_S;
-
    function Flux_Erg_S_Cm2
      (C : Cosmology; Z, Luminosity_Erg_S : Real) return Result
    is
@@ -194,7 +179,6 @@ is
              (Luminosity_Erg_S / (Real (4.0) * Pi * D.Value * D.Value));
       end;
    end Flux_Erg_S_Cm2;
-
    function Band_Luminosity_Erg_S
      (C : Cosmology; Z, Flux_Erg_S_Cm2, Photon_Index : Real) return Result
    is

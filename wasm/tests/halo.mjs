@@ -4,7 +4,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, CosmoError } from '../js/cosmo.js';
-
 const m = await load(await WebAssembly.compile(readFileSync(process.argv[2])));
 const rows = readFileSync(new URL('../../tests/data/halo.tsv', import.meta.url), 'utf8').split('\n')
   .filter(l => l && !l.startsWith('#')).slice(1).map(l => l.split('\t'));

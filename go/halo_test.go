@@ -14,7 +14,6 @@ func haloModel[T Float](t *testing.T, h0, om float64) Cosmology[T] {
 	}
 	return c
 }
-
 func haloReplay[T Float](t *testing.T, kind string) {
 	t.Helper()
 	table := dataTable(t, "halo.tsv")
