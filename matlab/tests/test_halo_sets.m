@@ -95,22 +95,34 @@ end
 %! assert(abs(ricemath.cosmo.flux_erg_s_cm2(c, 1.0, lum) - 1e-12) < 1e-24);
 %! assert(abs(ricemath.cosmo.band_luminosity_erg_s(c, 1.0, 1e-12, 2.0) - lum) < 1e-12 * lum);
 
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.proper_kpc_per_arcsec(struct('h0', 70, 'om0', 0.3), -1)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.lookback_time_between(struct('h0', 70, 'om0', 0.3), -1, 1)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.survey_comoving_volume(struct('h0', 70, 'om0', 0.3), 0.5, 1.5, -1)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.luminosity_erg_s(struct('h0', 70, 'om0', 0.3), -1, 1e-12)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.flux_erg_s_cm2(struct('h0', 70, 'om0', 0.3), -1, 1e42)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.band_luminosity_erg_s(struct('h0', 70, 'om0', 0.3), -1, 1e-12, 2)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.virial_overdensity_bn98(struct('h0', 70, 'om0', 0.3), -1)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.halo_radius_kpc(struct('h0', 70, 'om0', 0.3), 0, -1, 200)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.halo_mass_msun(struct('h0', 70, 'om0', 0.3), 0, -1, 200)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.nfw_density_msun_kpc3(struct(), -1, 200, 10, 10)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.nfw_enclosed_mass_msun(struct(), -1, 200, 10, 10)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.nfw_circular_velocity_km_s(struct(), -1, 200, 10, 10)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.nfw_potential_km2_s2(struct(), -1, 200, 10, 10)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.nfw_convert_concentration(struct(), -1, 200, 500)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.halo_concentration('no_such_key', 1e12, 0)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.halo_multiplicity('no_such_key', 1.0, 0)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.set_key(999)
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.set_values_of('no_such_key')
-%!error id=ricemath:cosmo:invalid_input ricemath.cosmo.set_params('no_such_key')
+%!function assert_invalid(fn)
+%!  try
+%!    fn();
+%!    error('expected invalid_input');
+%!  catch err
+%!    assert(err.identifier, 'ricemath:cosmo:invalid_input');
+%!  end
+%!endfunction
+
+%!test
+%! c = struct('h0', 70, 'om0', 0.3);
+%! s = struct();
+%! assert_invalid(@() ricemath.cosmo.proper_kpc_per_arcsec(c, -1));
+%! assert_invalid(@() ricemath.cosmo.lookback_time_between(c, -1, 1));
+%! assert_invalid(@() ricemath.cosmo.survey_comoving_volume(c, 0.5, 1.5, -1));
+%! assert_invalid(@() ricemath.cosmo.luminosity_erg_s(c, -1, 1e-12));
+%! assert_invalid(@() ricemath.cosmo.flux_erg_s_cm2(c, -1, 1e42));
+%! assert_invalid(@() ricemath.cosmo.band_luminosity_erg_s(c, -1, 1e-12, 2));
+%! assert_invalid(@() ricemath.cosmo.virial_overdensity_bn98(c, -1));
+%! assert_invalid(@() ricemath.cosmo.halo_radius_kpc(c, 0, -1, 200));
+%! assert_invalid(@() ricemath.cosmo.halo_mass_msun(c, 0, -1, 200));
+%! assert_invalid(@() ricemath.cosmo.nfw_density_msun_kpc3(s, -1, 200, 10, 10));
+%! assert_invalid(@() ricemath.cosmo.nfw_enclosed_mass_msun(s, -1, 200, 10, 10));
+%! assert_invalid(@() ricemath.cosmo.nfw_circular_velocity_km_s(s, -1, 200, 10, 10));
+%! assert_invalid(@() ricemath.cosmo.nfw_potential_km2_s2(s, -1, 200, 10, 10));
+%! assert_invalid(@() ricemath.cosmo.nfw_convert_concentration(s, -1, 200, 500));
+%! assert_invalid(@() ricemath.cosmo.halo_concentration('no_such_key', 1e12, 0));
+%! assert_invalid(@() ricemath.cosmo.halo_multiplicity('no_such_key', 1.0, 0));
+%! assert_invalid(@() ricemath.cosmo.set_key(999));
+%! assert_invalid(@() ricemath.cosmo.set_values_of('no_such_key'));
+%! assert_invalid(@() ricemath.cosmo.set_params('no_such_key'));
