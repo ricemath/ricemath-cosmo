@@ -1314,3 +1314,36 @@ C functions: `rm_cosmo_set_key`, `rm_cosmo_set_values_of`, `rm_cosmo_set_params`
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
 
+
+## Settings record
+
+The settings record is a block that the caller owns. The Java package does not wrap it yet; the C library and the Python package do.
+
+- Unsupported: `rm_cosmo_settings_age` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_align` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_angular_diameter_distance` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_apply_env_text` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_apply_env_var` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_apply_yaml` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_comoving_distance` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_cosmology` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_default` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_distance_modulus` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_fingerprint` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_get` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_halo_concentration` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_halo_mass_msun` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_halo_multiplicity` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_halo_radius_kpc` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_info` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_info_count` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_lookback_time` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_luminosity_distance` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_luminosity_erg_s` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_proper_kpc_per_arcsec` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_set` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_set_named` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_set_with_sd` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_size` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_validate` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_yaml` — the Java package has no settings record.
