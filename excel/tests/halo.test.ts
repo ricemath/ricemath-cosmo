@@ -58,7 +58,8 @@ await test("Given tests/data/halo.tsv, when the Excel functions run, then they a
       default:
         continue;
     }
-    assert.ok(Math.abs(got - oracle) <= k * eps * Math.abs(oracle), `${name}: ${String(got)} vs ${String(oracle)}`);
+    const within = Math.abs(got - oracle) <= k * eps * Math.abs(oracle);
+    assert.ok(within, `${name}: ${String(got)} vs ${String(oracle)}`);
     n++;
   }
   assert.ok(n >= 60, `only ${String(n)} rows`);
