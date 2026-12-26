@@ -188,7 +188,9 @@ static int halo_invalid(HMODULE dll)
     XCHAR storage2[64];
     XLOPER12 unknown = halo_text("no_such_name", storage2);
     XLOPER12 number = {.val.num = 1, .xltype = xltypeNum};
+    int reported = 0;
     for (size_t i = 0; i < HCOUNT; ++i) {
+        if (i > 0 && bad != 0 && reported == 0) { fprintf(stderr, "XLL halo invalid input: %s\n", hrows[i - 1].symbol); reported = 1; }
         FARPROC address = GetProcAddress(dll, hrows[i].symbol);
         if (address == NULL) { bad = 1; continue; }
         const double good[4] = {1, 1, 1, 1};
@@ -225,6 +227,7 @@ static int halo_invalid(HMODULE dll)
             bad |= !halo_is_error(call_h(address, hrows[i].shape, &number, good), xlerrValue);
         }
     }
+    if (bad != 0 && reported == 0) { fprintf(stderr, "XLL halo invalid input: %s\n", hrows[HCOUNT - 1].symbol); }
     return bad;
 }
 static int check_halo(HMODULE dll)
