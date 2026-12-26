@@ -30,7 +30,7 @@ public final class HaloTest {
             for (Method method : Cosmo.class.getMethods()) {
                 if (!method.getName().equals(camel(f[0]))) continue;
                 Class<?>[] types = method.getParameterTypes();
-                if (types.length == 0 || types[0] == Measured.class) continue;
+                if (types.length == 0 || types[0] == Measured.class || types[types.length - 1] == Settings.class) continue;
                 boolean match = types[0] == (single ? ParamsF32.class : Params.class)
                     || (types[0] == String.class ? types[1] == scalar : types[0] == scalar);
                 if (match && method.getReturnType() == scalar) found = method;

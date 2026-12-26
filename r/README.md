@@ -697,3 +697,7 @@ The source folder is [r](https://github.com/ricemath/ricemath-cosmo/tree/main/r)
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Settings
+
+`settings_default()`, `settings_from_file(path)` and `settings_from_env()` make a settings object; `settings_get`, `settings_set(s, key, value, std_dev)`, `settings_set_named`, `settings_yaml` (written text), `settings_fingerprint` and `settings_describe` read and change it. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program, the argument. No folder is searched. A config error is a condition of class `ricemath_config_error` (also `ricemath_cosmo_error`) with `line` and `key`. Functions that have a `_with` form in Rust (`comoving_distance`, `luminosity_distance`, `angular_diameter_distance`, `distance_modulus`, `lookback_time`, `age`, `proper_kpc_per_arcsec`, `luminosity_erg_s`, `halo_radius_kpc`, `halo_mass_msun`, `halo_concentration`, `halo_multiplicity`) take `settings=`: give the numbers only, the model is in the settings. A call without it gives the same bits as before.

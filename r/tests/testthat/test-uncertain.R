@@ -44,7 +44,7 @@ fd <- function(f, x, h = 1e-6) (f(x + h) - f(x - h)) / (2 * h)
 test_that("Plain R compatibility", {
   expect_identical(age(m, 1), cosmo_call("age", m$params, 1)$values)
   expect_type(age(m, c(0, 1)), "double")
-  expect_identical(names(formals(age)), c("cosmo", "z", "single"))
+  expect_identical(names(formals(age)), c("cosmo", "z", "single", "settings"))
   expect_identical(names(formals(sound_horizon)), c("cosmo", "ob0", "z", "single"))
   expect_error(age(m, -1), class = "invalid_input")
   expect_null(utils::packageDescription("ricemathcosmo")$Imports)
@@ -75,7 +75,7 @@ test_that("R measured arguments match tests/data/uncertain_reference.tsv", {
   for (r in rows) {
     if (length(r) != 28L || !(r[[3]] %in% getNamespaceExports("ricemathcosmo"))) next
     f <- get(r[[3]], envir = ns)
-    if (!identical(names(formals(f)), c("cosmo", "z", "single"))) next
+    if (!identical(names(formals(f)), c("cosmo", "z", "single", "settings"))) next
     v <- as.numeric(r[4:11])
     de <- if (r[[2]] == "lambda") "lambda" else "w0wa"
     model <- if (r[[1]] == "1") {

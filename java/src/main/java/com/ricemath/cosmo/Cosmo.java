@@ -2211,4 +2211,119 @@ public final class Cosmo {
      * @throws CosmoException if the key is unknown
      */
     public static Params setParams(String key, boolean useRadiation) { return NativeLibrary.setParams(key, useRadiation); }
+
+    // Settings forms: the model and the constants are in the settings.
+    /** Calls {@code rm_cosmo_settings_comoving_distance}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double comovingDistance(double z, Settings settings) {
+        return settings.call("comoving_distance", z);
+    }
+    /** Calls {@code rm_cosmo_settings_luminosity_distance}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double luminosityDistance(double z, Settings settings) {
+        return settings.call("luminosity_distance", z);
+    }
+    /** Calls {@code rm_cosmo_settings_angular_diameter_distance}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double angularDiameterDistance(double z, Settings settings) {
+        return settings.call("angular_diameter_distance", z);
+    }
+    /** Calls {@code rm_cosmo_settings_distance_modulus}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double distanceModulus(double z, Settings settings) {
+        return settings.call("distance_modulus", z);
+    }
+    /** Calls {@code rm_cosmo_settings_lookback_time}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double lookbackTime(double z, Settings settings) {
+        return settings.call("lookback_time", z);
+    }
+    /** Calls {@code rm_cosmo_settings_age}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double age(double z, Settings settings) {
+        return settings.call("age", z);
+    }
+    /** Calls {@code rm_cosmo_settings_proper_kpc_per_arcsec}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double properKpcPerArcsec(double z, Settings settings) {
+        return settings.call("proper_kpc_per_arcsec", z);
+    }
+    /** Calls {@code rm_cosmo_settings_luminosity_erg_s}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param fluxErgSCm2 the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double luminosityErgS(double z, double fluxErgSCm2, Settings settings) {
+        return settings.call("luminosity_erg_s", z, fluxErgSCm2);
+    }
+    /** Calls {@code rm_cosmo_settings_halo_radius_kpc}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param massMsun the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloRadiusKpc(double z, double massMsun, Settings settings) {
+        return settings.call("halo_radius_kpc", z, massMsun);
+    }
+    /** Calls {@code rm_cosmo_settings_halo_mass_msun}: the model and the constants come from the settings.
+     * @param z the number in the unit of the user page
+     * @param radiusKpc the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloMassMsun(double z, double radiusKpc, Settings settings) {
+        return settings.call("halo_mass_msun", z, radiusKpc);
+    }
+    /** Calls {@code rm_cosmo_settings_halo_concentration}: the model and the constants come from the settings.
+     * @param massMsun the number in the unit of the user page
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloConcentration(double massMsun, double z, Settings settings) {
+        return settings.call("halo_concentration", massMsun, z);
+    }
+    /** Calls {@code rm_cosmo_settings_halo_multiplicity}: the model and the constants come from the settings.
+     * @param sigma the number in the unit of the user page
+     * @param z the number in the unit of the user page
+     * @param settings the settings
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloMultiplicity(double sigma, double z, Settings settings) {
+        return settings.call("halo_multiplicity", sigma, z);
+    }
 }

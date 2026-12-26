@@ -72,11 +72,11 @@ fn cosmology_set_keys_py() -> Vec<&'static str> {
     cosmology_set_keys().to_vec()
 }
 
-fn number<'py>(py: Python<'py>, n: SetNumber) -> PyResult<Bound<'py, PyTuple>> {
+fn number(py: Python<'_>, n: SetNumber) -> PyResult<Bound<'_, PyTuple>> {
     PyTuple::new(py, [n.value, n.err_plus, n.err_minus])
 }
 
-/// The values of one set: a tuple (value, err_plus, err_minus) per number, `None` when absent.
+/// The values of one set: a tuple (value, `err_plus`, `err_minus`) per number, `None` when absent.
 #[pyfunction]
 fn cosmology_set_py<'py>(py: Python<'py>, key: &str) -> PyResult<Bound<'py, PyDict>> {
     let s = cosmology_set(key).map_err(to_py)?;

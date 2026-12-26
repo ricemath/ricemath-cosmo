@@ -698,6 +698,10 @@ First version of the COBOL binding: copybooks for the structs and codes, all fun
 
 Source folder: https://github.com/ricemath/ricemath-cosmo/tree/main/cobol
 
+## Settings
+
+Settings are not available in this language. Use the C library, Python, R, Perl, Java, C# or MATLAB/Octave for the settings record and the config text.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
