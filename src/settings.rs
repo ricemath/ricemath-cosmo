@@ -64,6 +64,10 @@ impl HaloReference {
     /// # See also
     ///
     /// - [`Settings::set_named`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#haloreferencename`
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
@@ -952,6 +956,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsget`
     pub fn get(&self, key: &str) -> Result<f64, ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
@@ -994,6 +1002,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::get`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsset`
     pub fn set(&mut self, key: &str, value: f64) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
@@ -1084,6 +1096,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsset_named`
     pub fn set_named(&mut self, key: &str, name: &str) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         match lookup(key) {
@@ -1112,6 +1128,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsvalidate`
     pub fn validate(&self) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         for k in &KEYS {
@@ -1146,6 +1166,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::get`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsinfo`
     pub fn info() -> impl Iterator<Item = KeyDoc> {
         KEYS.iter().map(|k| KeyDoc {
             key: k.name,
@@ -1266,6 +1290,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::from_yaml`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsapply_yaml`
     pub fn apply_yaml(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_text(text, false)
     }
@@ -1292,6 +1320,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::apply_env_var`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsapply_env_text`
     pub fn apply_env_text(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_text(text, true)
     }
@@ -1318,6 +1350,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::apply_env_text`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsapply_env_var`
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
         let Some(rest) = name.strip_prefix(ENV_PREFIX) else {
             return Ok(false);
@@ -1353,6 +1389,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::yaml`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsfrom_yaml`
     pub fn from_yaml(text: &str) -> Result<Self, ConfigError> {
         let mut s = Self::DEFAULT;
         s.apply_yaml(text)?;
@@ -1376,6 +1416,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::fingerprint`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsyaml`
     #[must_use]
     pub fn yaml(&self) -> impl fmt::Display + '_ {
         YamlText(self)
@@ -1401,6 +1445,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::yaml`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsfingerprint`
     #[must_use]
     pub fn fingerprint(&self) -> u64 {
         use fmt::Write;
@@ -1522,6 +1570,10 @@ impl fmt::Display for YamlText<'_> {
 /// # See also
 ///
 /// - [`measured_cosmology`].
+///
+/// # References
+///
+/// - Method: `docs/methods/settings.md#cosmology`
 pub fn cosmology(settings: &Settings) -> Result<Cosmology<f64>, Error> {
     let p = &settings.parameters;
     Cosmology::flat(
@@ -1580,6 +1632,10 @@ fn radiation(s: &Settings) -> Result<Radiation<f64>, Error> {
 /// # See also
 ///
 /// - [`cosmology`].
+///
+/// # References
+///
+/// - Method: `docs/methods/settings.md#measured_cosmology`
 pub fn measured_cosmology(settings: &Settings) -> Result<MeasuredCosmology<f64>, UncertainError> {
     let p = &settings.parameters;
     let r = radiation(settings)?;
@@ -1676,6 +1732,10 @@ with_fn!(
 /// # See also
 ///
 /// - [`cosmology`].
+///
+/// # References
+///
+/// - Same method as `luminosity_erg_s`.
 pub fn luminosity_erg_s_with(
     settings: &Settings,
     z: f64,
@@ -1712,6 +1772,11 @@ fn overdensity(s: &Settings, c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// - [`halo_mass_msun_with`].
+///
+/// # References
+///
+/// - Same method as `halo_radius_kpc`.
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_radius_kpc_with(settings: &Settings, z: f64, mass_msun: f64) -> Result<f64, Error> {
     let c = cosmology(settings)?;
     halo_radius_kpc(&c, z, mass_msun, overdensity(settings, &c, z)?)
@@ -1737,6 +1802,11 @@ pub fn halo_radius_kpc_with(settings: &Settings, z: f64, mass_msun: f64) -> Resu
 /// # See also
 ///
 /// - [`halo_radius_kpc_with`].
+///
+/// # References
+///
+/// - Same method as `halo_mass_msun`.
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Result<f64, Error> {
     let c = cosmology(settings)?;
     halo_mass_msun(&c, z, radius_kpc, overdensity(settings, &c, z)?)
@@ -1765,6 +1835,10 @@ pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Resu
 /// # See also
 ///
 /// - [`halo_multiplicity_with`].
+///
+/// # References
+///
+/// - Same method as `halo_concentration`.
 pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> Result<f64, Error> {
     let same = match (
         settings.concentration_relation.definition,
@@ -1810,6 +1884,10 @@ pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> R
 /// # See also
 ///
 /// - [`halo_concentration_with`].
+///
+/// # References
+///
+/// - Same method as `halo_multiplicity`.
 pub fn halo_multiplicity_with(settings: &Settings, sigma: f64, z: f64) -> Result<f64, Error> {
     halo_multiplicity(&settings.multiplicity_function, sigma, z)
 }
