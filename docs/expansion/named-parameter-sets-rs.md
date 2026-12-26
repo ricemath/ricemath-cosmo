@@ -35,3 +35,8 @@ index 2, bit-for-bit `Cosmology::flat`) and that each Planck set has om0 + ode0 
   `f64` only by the task. `_u` and `_propagate` forms are not written.
 
 The validation pages, specs and report rows for the six new root functions are in place; `tests/validation_pages.rs` passes.
+
+## Languages that have the functions now
+
+Go (`go/parameter_sets.go`), Ada (`ricemath_cosmo-parameter_sets`), WebAssembly and JavaScript (`wasm/`) and the
+Excel add-in (`excel/`).

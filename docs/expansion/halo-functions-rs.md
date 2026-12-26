@@ -30,5 +30,10 @@ enclosed mass and speed at R, numerical derivatives, concentration round trip, p
 - `_u` and `_propagate` forms of `halo_concentration` and `halo_multiplicity`, and of the NFW functions: not
   written in this task; a later row adds them (inputs only, not coefficient errors). `f32` is served by the
   generic `T: Float` signatures.
-- The Go, C, Python and other language ports: later tasks. The names are in `pendingGo` and in the
+- C, Python and other language ports: later tasks. The names are in `pendingGo` and in the
   `Not in this language:` lines.
+
+## Languages that have the functions now
+
+Go (`go/halo.go`, `go/halo_relations.go`), Ada (`ricemath_cosmo-halo`), WebAssembly and JavaScript (`wasm/`) and
+the Excel add-in (`excel/`). Each has tests against `tests/data/halo.tsv` and one invalid input.
