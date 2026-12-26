@@ -157,7 +157,7 @@ sub _selects {
     if ( my ($ref) = $text =~ /^[ ]{2}halo_reference:[ ](\S+)/mx ) { $found{halo_reference} = $ref }
     for my $b (qw(parameters concentration_relation multiplicity_function)) {
         if ( my ($choice) = $text =~ /^[ ]{2}\Q$b\E:[^\n]*\n[ ]{4}set:[ ](\S+)/mx ) {
-            $found{$b} = $set;
+            $found{$b} = $choice;
         }
     }
     return \%found;
