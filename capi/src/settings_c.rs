@@ -4,7 +4,7 @@
 //! gives memory, and `rm_cosmo_settings_default` writes the default record into it. A call with
 //! a config text gives the text to the parser of the Rust crate; C reads no file and no variable.
 
-use core::ffi::{CStr, c_char};
+use core::ffi::{CStr, c_char, c_void};
 use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
 
@@ -156,9 +156,10 @@ unsafe fn text<'a>(
 ///
 /// `p` is null or points to a block that `rm_cosmo_settings_default` wrote.
 unsafe fn block<'a>(
-    p: *mut Settings,
+    p: *mut c_void,
     args: &[&str],
 ) -> Result<&'a mut Settings, (Fault, RmCosmoErrorDetail)> {
+    let p = p.cast::<Settings>();
     if p.is_null() || !p.is_aligned() {
         return Err(plain(null_fault("settings", args)));
     }
@@ -172,7 +173,8 @@ unsafe fn block<'a>(
 ///
 /// `settings` is null or valid for a write of the size, with the alignment.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_cosmo_settings_default(settings: *mut Settings) -> i32 {
+pub unsafe extern "C" fn rm_cosmo_settings_default(settings: *mut c_void) -> i32 {
+    let settings = settings.cast::<Settings>();
     if settings.is_null() || !settings.is_aligned() {
         return error_code(RM_COSMO_NULL_POINTER, "settings", &["settings"]);
     }
@@ -188,7 +190,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_default(settings: *mut Settings) -> i
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_get(
-    settings: *mut Settings,
+    settings: *mut c_void,
     key: *const c_char,
     out: *mut f64,
     detail: *mut RmCosmoErrorDetail,
@@ -216,7 +218,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_get(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_set(
-    settings: *mut Settings,
+    settings: *mut c_void,
     key: *const c_char,
     value: f64,
     detail: *mut RmCosmoErrorDetail,
@@ -239,7 +241,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_set(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_set_with_sd(
-    settings: *mut Settings,
+    settings: *mut c_void,
     key: *const c_char,
     value: f64,
     std_dev: f64,
@@ -268,7 +270,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_set_with_sd(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_set_named(
-    settings: *mut Settings,
+    settings: *mut c_void,
     key: *const c_char,
     name: *const c_char,
     detail: *mut RmCosmoErrorDetail,
@@ -297,7 +299,7 @@ macro_rules! apply_text {
         /// Each pointer is null or valid; `detail` is null or valid for a write.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            settings: *mut Settings,
+            settings: *mut c_void,
             text_in: *const c_char,
             applied: *mut usize,
             detail: *mut RmCosmoErrorDetail,
@@ -338,7 +340,7 @@ apply_text!(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_apply_env_var(
-    settings: *mut Settings,
+    settings: *mut c_void,
     name: *const c_char,
     value: *const c_char,
     applied: *mut i32,
@@ -371,7 +373,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_apply_env_var(
 /// `buffer` is null or valid for `capacity` bytes; the other pointers are null or valid.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_yaml(
-    settings: *mut Settings,
+    settings: *mut c_void,
     buffer: *mut c_char,
     capacity: usize,
     needed: *mut usize,
@@ -419,7 +421,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_fingerprint(
-    settings: *mut Settings,
+    settings: *mut c_void,
     out: *mut u64,
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
@@ -444,7 +446,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_fingerprint(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_validate(
-    settings: *mut Settings,
+    settings: *mut c_void,
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings"];
@@ -520,7 +522,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_info(
 /// Each pointer is null or valid; `detail` is null or valid for a write.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_cosmo_settings_cosmology(
-    settings: *mut Settings,
+    settings: *mut c_void,
     out: *mut RmCosmoParams<f64>,
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
@@ -575,7 +577,7 @@ macro_rules! export_with {
         /// Each pointer is null or valid; `detail` is null or valid for a write.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            settings: *mut Settings,
+            settings: *mut c_void,
             x: f64,
             out: *mut f64,
             detail: *mut RmCosmoErrorDetail,
@@ -616,7 +618,7 @@ macro_rules! export_with2 {
         /// Each pointer is null or valid; `detail` is null or valid for a write.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(
-            settings: *mut Settings,
+            settings: *mut c_void,
             x: f64,
             y: f64,
             out: *mut f64,
