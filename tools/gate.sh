@@ -56,6 +56,10 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+step "the checked copy of the shared number crate matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
