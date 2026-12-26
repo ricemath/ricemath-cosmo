@@ -382,9 +382,8 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 	if kind.isInverse() {
 		invertGradient(&y.g)
 	}
-	err = cleanGradient(&y.g, s, &names, full)
-	if err != nil {
-		return none, err
+	if gerr := cleanGradient(&y.g, s, &names, full); gerr != nil {
+		return none, gerr
 	}
 	if (kind == fnGrowth || kind == fnRate) && s[3] > 0 {
 		return none, unavailable("t_cmb0: growth requires no radiation")
