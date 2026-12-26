@@ -10,7 +10,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FunctionType, ModuleType
-from typing import TYPE_CHECKING, SupportsFloat
+from typing import TYPE_CHECKING, Any, SupportsFloat
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,7 +36,9 @@ TREE.body = TREE.body[: next((i for i, n in enumerate(TREE.body) if isinstance(n
 GROWTH = ModuleType("sverif_growth")
 GROWTH.__file__ = str(GP)
 FunctionType(compile(TREE, "tools/oracle/gen_growth.py", "exec"), GROWTH.__dict__)()
-mp, np, models = (gf.mp, gf.np, gf.models)
+mp: Any = gf.mp
+np: Any = gf.np
+models: Any = gf.models
 # Smallest normal number: below it spacing is absolute, so the scale is floored here.
 NORMAL_MIN = {"f64": 2.0**-1022, "f32": 2.0**-126}
 
@@ -384,19 +386,19 @@ def known_tokens() -> set[float]:
     out = set()
     for folder in ("tests/fixtures", "tests/data"):
         for path in (ROOT / folder).glob("*.tsv"):
-            for tok in re.findall(r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?", path.read_text()):
-                out.add(float(tok))
+            toks = re.findall(r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?", path.read_text())
+            out.update(float(tok) for tok in toks)
     return out
 
 
-def hs96(w: object, m: object) -> object:
+def hs96(w: Any, m: Any) -> Any:
     """Last-scattering redshift, HS96 (E-1), spec/recombination.yaml."""
     g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
     g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
     return 1048 * (1 + mp.mpf("0.00124") * w ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
 
 
-def eh98(w: object, m: object) -> object:
+def eh98(w: Any, m: Any) -> Any:
     """Baryon-drag redshift, EH98 (4), spec/recombination.yaml."""
     b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
     b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
@@ -404,7 +406,7 @@ def eh98(w: object, m: object) -> object:
     return lead * (1 + b1 * w**b2)
 
 
-def nfw_m(x: object) -> object:
+def nfw_m(x: Any) -> Any:
     """NFW mass function m(x) = ln(1 + x) - x / (1 + x)."""
     return mp.log(1 + x) - x / (1 + x)
 
@@ -420,7 +422,7 @@ def nfw_values(halo: tuple) -> dict:
     }
 
 
-def bn98(om0: object, z: object) -> object:
+def bn98(om0: Any, z: Any) -> Any:
     """Bryan and Norman (1998) virial overdensity for a flat Lambda model without radiation."""
     x = om0 * (1 + z) ** 3 / (om0 * (1 + z) ** 3 + (1 - om0)) - 1
     return 18 * mp.pi**2 + 82 * x - 39 * x**2
@@ -439,17 +441,17 @@ class Rows:
         """Round to the float type."""
         return float(gf.DT[self.kind](v))
 
-    def add(self, fn: str, args: list[float], o: object, stmt: tuple[float, str]) -> None:
+    def add(self, fn: str, args: list[float], o: Any, stmt: tuple[float, str]) -> None:
         """Add one row unless an input is a fixture input; the scale is floored at normal min."""
         if any(a != 0 and a in self.bad for a in args):
             return
         scale = max(abs(o), NORMAL_MIN[self.kind])
         text = ",".join(format(a, ".17g") for a in args)
-        fields = (fn, text, format(float(o), ".17g"), format(float(scale), ".17g"))
+        fields = (fn, text, format(float(o), ".17g"), format(scale, ".17g"))
         self.rows.append("\t".join(("#@fresh2", self.kind, *fields, str(stmt[0]), stmt[1])))
 
 
-def recombination_rows(out: Rows, rng: np.random.Generator) -> None:
+def recombination_rows(out: Rows, rng: Any) -> None:
     """D2.24, D2.25, D2.32, D3.25: densities inside, near each range end, wb close to wm."""
     lw, lm = np.log([0.0025, 0.25]), np.log([0.025, 0.25])
     pairs = [(float(np.exp(rng.uniform(*lw))), float(np.exp(rng.uniform(*lm)))) for _ in range(14)]
@@ -470,7 +472,7 @@ def recombination_rows(out: Rows, rng: np.random.Generator) -> None:
         out.add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, (256, "D2.32"))
 
 
-def halo_rows(out: Rows, rng: np.random.Generator) -> None:
+def halo_rows(out: Rows, rng: Any) -> None:
     """D2.26, D2.27, D2.29: NFW profile far inside, near R, at R and beyond; BN98 overdensity."""
     halos = []
     for _ in range(18):
