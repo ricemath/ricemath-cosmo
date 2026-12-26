@@ -647,10 +647,58 @@ impl Function {
         n
     }
 }
-#[expect(
-    clippy::too_many_lines,
-    reason = "one match over the function table keeps each derivative beside its formula"
-)]
+/// `sinh(sqrt(q))/sqrt(q)` for positive `q` and `sin(sqrt(-q))/sqrt(-q)` for
+/// negative `q`, with a series near zero.
+fn sinc_factor(q: Dual) -> Dual {
+    let one = Dual::constant(1.0);
+    if q.v.abs() < 0.01 {
+        // Analytic continuation at zero curvature; 10 terms bound the
+        // truncation far below f64 precision throughout this interval.
+        let mut term = one;
+        let mut sum = one;
+        for n in 1..=10 {
+            term = term * q / Dual::constant(f64::from((2 * n) * (2 * n + 1)));
+            sum = sum + term;
+        }
+        sum
+    } else if q.v > 0.0 {
+        let t = q.sqrt();
+        t.map(libm::sinh(t.v), libm::cosh(t.v)) / t
+    } else {
+        let t = (q * Dual::constant(-1.0)).sqrt();
+        t.map(libm::sin(t.v), libm::cos(t.v)) / t
+    }
+}
+
+/// The comoving distance and the quantities derived from it by the curvature factor.
+fn comoving_family(
+    m: &Expansion,
+    kind: Function,
+    z: Dual,
+    a: Dual,
+) -> Result<Dual, UncertainError> {
+    let one = Dual::constant(1.0);
+    let chi = m.integral((one + z).ln(), Integrand::Distance)?;
+    let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
+    Ok(if matches!(kind, Function::Comoving) {
+        dh * chi
+    } else {
+        let q = m.k * chi.pow(2.0);
+        let factor = sinc_factor(q);
+        let kpc = Dual::constant(1000.0 * crate::constants::ARCMINUTE_RAD);
+        match kind {
+            Function::Luminosity => dh * chi * factor / a,
+            Function::DistanceModulus => {
+                Dual::constant(5.0 / core::f64::consts::LN_10) * (dh * chi * factor / a).ln()
+                    + Dual::constant(25.0)
+            }
+            Function::ProperKpc => dh * chi * factor * a * kpc,
+            Function::ComovingKpc => dh * chi * factor * kpc,
+            _ => dh * chi * factor * a,
+        }
+    })
+}
+
 fn evaluate(
     c: &Cosmology<f64>,
     v: [f64; 8],
@@ -731,52 +779,38 @@ fn evaluate(
         | Function::InvLuminosity
         | Function::InvDistanceModulus
         | Function::InvLookback
-        | Function::InvAge => {
-            let chi = m.integral((one + z).ln(), Integrand::Distance)?;
-            let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
-            if matches!(kind, Function::Comoving) {
-                dh * chi
-            } else {
-                let q = m.k * chi.pow(2.0);
-                let factor = if q.v.abs() < 0.01 {
-                    // Analytic continuation at zero curvature; 10 terms bound the
-                    // truncation far below f64 precision throughout this interval.
-                    let mut term = one;
-                    let mut sum = one;
-                    for n in 1..=10 {
-                        term = term * q / Dual::constant(f64::from((2 * n) * (2 * n + 1)));
-                        sum = sum + term;
-                    }
-                    sum
-                } else if q.v > 0.0 {
-                    let t = q.sqrt();
-                    t.map(libm::sinh(t.v), libm::cosh(t.v)) / t
-                } else {
-                    let t = (q * Dual::constant(-1.0)).sqrt();
-                    t.map(libm::sin(t.v), libm::cos(t.v)) / t
-                };
-                let kpc = Dual::constant(1000.0 * crate::constants::ARCMINUTE_RAD);
-                match kind {
-                    Function::Luminosity => dh * chi * factor / a,
-                    Function::DistanceModulus => {
-                        Dual::constant(5.0 / core::f64::consts::LN_10)
-                            * (dh * chi * factor / a).ln()
-                            + Dual::constant(25.0)
-                    }
-                    Function::ProperKpc => dh * chi * factor * a * kpc,
-                    Function::ComovingKpc => dh * chi * factor * kpc,
-                    _ => dh * chi * factor * a,
-                }
-            }
-        }
+        | Function::InvAge => comoving_family(&m, kind, z, a)?,
     };
     Ok((y, m))
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one match over the function table keeps each derivative beside its formula"
-)]
+/// Rebuild the model in f64 from the constructor coordinates; the plain value
+/// deliberately retains the caller's rounding and exact bits.
+fn rebuild_f64<T: Float>(
+    c: &Cosmology<T>,
+    values: [T; 8],
+) -> Result<Cosmology<f64>, UncertainError> {
+    let (h, m, de, t, n, w, wa) = (
+        c.h0().to_f64(),
+        c.om0().to_f64(),
+        c.ode0().to_f64(),
+        c.radiation().t_cmb0.to_f64(),
+        c.radiation().n_eff.to_f64(),
+        values.get(5).copied().unwrap_or(T::ZERO).to_f64(),
+        values.get(6).copied().unwrap_or(T::ZERO).to_f64(),
+    );
+    let dark = match c.dark_energy() {
+        DarkEnergy::Lambda => DarkEnergy::Lambda,
+        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w },
+        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa { w0: w, wa },
+    };
+    Ok(if c.is_flat() {
+        Cosmology::flat(h, m, dark, Radiation::new(t, n))?
+    } else {
+        Cosmology::new(h, m, de, dark, Radiation::new(t, n))?
+    })
+}
+
 pub(crate) fn propagate<T: Float>(
     template: &Cosmology<T>,
     values: [T; 8],
@@ -815,27 +849,7 @@ pub(crate) fn propagate<T: Float>(
             *x = value.to_f64();
         }
     }
-    // Reconstruct the model in f64 from the constructor coordinates; the plain
-    // value above deliberately retains the caller's rounding and exact bits.
-    let (h, m, de, t, n, w, wa) = (
-        c.h0().to_f64(),
-        c.om0().to_f64(),
-        c.ode0().to_f64(),
-        c.radiation().t_cmb0.to_f64(),
-        c.radiation().n_eff.to_f64(),
-        values.get(5).copied().unwrap_or(T::ZERO).to_f64(),
-        values.get(6).copied().unwrap_or(T::ZERO).to_f64(),
-    );
-    let dark = match c.dark_energy() {
-        DarkEnergy::Lambda => DarkEnergy::Lambda,
-        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w },
-        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa { w0: w, wa },
-    };
-    let c64 = if c.is_flat() {
-        Cosmology::flat(h, m, dark, Radiation::new(t, n))?
-    } else {
-        Cosmology::new(h, m, de, dark, Radiation::new(t, n))?
-    };
+    let c64 = rebuild_f64(&c, values)?;
     let (mut y, m) = evaluate(&c64, v, kind)?;
     if kind.is_inverse() {
         // Implicit derivative of F(z, p) = value: dz/dp = -F_p / F_z, dz/dvalue = 1 / F_z.
@@ -975,24 +989,7 @@ fn pair_dual(v: [f64; 2], drag: bool) -> Dual {
         c(1048.0) * (one + c(0.00124) * b.pow(-0.738)) * (one + g1 * powd(m, g2))
     }
 }
-#[expect(
-    clippy::too_many_lines,
-    reason = "one match over the function table keeps each derivative beside its formula"
-)]
-pub(crate) fn propagate_pair<T: Float>(
-    values: [T; 2],
-    std_dev: [T; 2],
-    correlation: Option<[[T; 2]; 2]>,
-    drag: bool,
-    plain: fn(T, T) -> Result<T, Error>,
-    full: bool,
-) -> Result<Propagated<T, 2>, UncertainError> {
-    let std2 = std_dev.map(Float::to_f64);
-    for (&s, &input) in std2.iter().zip(PAIR_NAMES.iter()) {
-        if s < 0.0 || !s.is_finite() {
-            return Err(UncertainError::BadStdDev { input });
-        }
-    }
+fn pair_correlation<T: Float, const N: usize>(correlation: Option<[[T; N]; N]>) -> [[f64; 8]; 8] {
     let mut r = [[0.0; 8]; 8];
     for (i, row) in r.iter_mut().enumerate() {
         if let Some(x) = row.get_mut(i) {
@@ -1008,6 +1005,65 @@ pub(crate) fn propagate_pair<T: Float>(
             }
         }
     }
+    r
+}
+
+fn pair_warning(
+    v: [f64; 2],
+    std2: [f64; 2],
+    s8: [f64; 8],
+    l: &[[f64; 8]; 8],
+    drag: bool,
+) -> Result<Option<Warning>, UncertainError> {
+    let upper = if drag { 0.25 } else { 0.64 };
+    let mut warning = None;
+    let limits = [(0.0025, 0.25), (0.025, upper)];
+    for (i, &(lo, hi)) in limits.iter().enumerate() {
+        let (x, s) = (
+            v.get(i).copied().unwrap_or(0.0),
+            std2.get(i).copied().unwrap_or(0.0),
+        );
+        if s > 0.0 && (x - 2.0 * s < lo || x + 2.0 * s > hi) {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: PAIR_NAMES.get(i).copied().unwrap_or(""),
+            });
+            break;
+        }
+    }
+    // Ordering limit: baryons may not exceed total matter.
+    let mut order = [0.0; 8];
+    order[0] = -1.0;
+    order[1] = 1.0;
+    if warning.is_none()
+        && v.get(1).copied().unwrap_or(0.0)
+            - v.first().copied().unwrap_or(0.0)
+            - 2.0 * deviation(order, s8, l)?
+            < 0.0
+    {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "baryon_h2",
+        });
+    }
+    Ok(warning)
+}
+
+pub(crate) fn propagate_pair<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+    drag: bool,
+    plain: fn(T, T) -> Result<T, Error>,
+    full: bool,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let std2 = std_dev.map(Float::to_f64);
+    for (&s, &input) in std2.iter().zip(PAIR_NAMES.iter()) {
+        if s < 0.0 || !s.is_finite() {
+            return Err(UncertainError::BadStdDev { input });
+        }
+    }
+    let r = pair_correlation(correlation);
     let l = cholesky(Some(&r))?;
     let value = plain(values[0], values[1])?;
     if !full && std2.iter().all(|&s| s == 0.0) {
@@ -1035,37 +1091,7 @@ pub(crate) fn propagate_pair<T: Float>(
         }
     }
     let sd = deviation(g, s8, &l)?;
-    let upper = if drag { 0.25 } else { 0.64 };
-    let mut warning = None;
-    let limits = [(0.0025, 0.25), (0.025, upper)];
-    for (i, &(lo, hi)) in limits.iter().enumerate() {
-        let (x, s) = (
-            v.get(i).copied().unwrap_or(0.0),
-            std2.get(i).copied().unwrap_or(0.0),
-        );
-        if s > 0.0 && (x - 2.0 * s < lo || x + 2.0 * s > hi) {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: PAIR_NAMES.get(i).copied().unwrap_or(""),
-            });
-            break;
-        }
-    }
-    // Ordering limit: baryons may not exceed total matter.
-    let mut order = [0.0; 8];
-    order[0] = -1.0;
-    order[1] = 1.0;
-    if warning.is_none()
-        && v.get(1).copied().unwrap_or(0.0)
-            - v.first().copied().unwrap_or(0.0)
-            - 2.0 * deviation(order, s8, &l)?
-            < 0.0
-    {
-        warning = Some(Warning {
-            kind: WarningKind::NearLimit,
-            input: "baryon_h2",
-        });
-    }
+    let warning = pair_warning(v, std2, s8, &l, drag)?;
     let rounded = T::from_f64(sd);
     let gradient = [T::from_f64(g[0]), T::from_f64(g[1])];
     if !rounded.is_finite() || gradient.iter().any(|x| !x.is_finite()) {
@@ -1164,12 +1190,29 @@ fn seam_rule(sides: &[Side], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<Ruled, Un
     })
 }
 
+fn lower_warning<const N: usize>(
+    v: &[f64; N],
+    std64: &[f64; N],
+    lower: &[Option<f64>; N],
+    names: &[&'static str; N],
+) -> Option<Warning> {
+    let mut warning = None;
+    for (i, ((&x, &s), &lo)) in v.iter().zip(std64.iter()).zip(lower.iter()).enumerate() {
+        if let Some(lo) = lo {
+            if s > 0.0 && x - 2.0 * s < lo {
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: names.get(i).copied().unwrap_or(""),
+                });
+                break;
+            }
+        }
+    }
+    warning
+}
+
 /// Generic forward-mode propagation for functions of at most eight real inputs.
 /// `limits` holds the lower bound that an input may not cross (`None` for no bound).
-#[expect(
-    clippy::too_many_lines,
-    reason = "one shared routine keeps the checks of every dual-number function identical"
-)]
 fn propagate_dual<T: Float, const N: usize>(
     values: [T; N],
     std_dev: [T; N],
@@ -1186,21 +1229,7 @@ fn propagate_dual<T: Float, const N: usize>(
             return Err(UncertainError::BadStdDev { input });
         }
     }
-    let mut r = [[0.0; 8]; 8];
-    for (i, row) in r.iter_mut().enumerate() {
-        if let Some(x) = row.get_mut(i) {
-            *x = 1.0;
-        }
-    }
-    if let Some(rows) = correlation {
-        for (i, row) in rows.iter().enumerate() {
-            for (j, &x) in row.iter().enumerate() {
-                if let Some(out) = r.get_mut(i).and_then(|q| q.get_mut(j)) {
-                    *out = x.to_f64();
-                }
-            }
-        }
-    }
+    let r = pair_correlation(correlation);
     let l = cholesky(Some(&r))?;
     let value = plain()?;
     if !full && std64.iter().all(|&s| s == 0.0) {
@@ -1243,18 +1272,7 @@ fn propagate_dual<T: Float, const N: usize>(
     }
     let ruled = seam_rule(checked.as_slice(), s8, &l)?;
     let (sd, y_g) = (ruled.sd, ruled.gradient);
-    let mut warning = None;
-    for (i, ((&x, &s), &lo)) in v.iter().zip(std64.iter()).zip(lower.iter()).enumerate() {
-        if let Some(lo) = lo {
-            if s > 0.0 && x - 2.0 * s < lo {
-                warning = Some(Warning {
-                    kind: WarningKind::NearLimit,
-                    input: names.get(i).copied().unwrap_or(""),
-                });
-                break;
-            }
-        }
-    }
+    let mut warning = lower_warning(&v, &std64, &lower, &names);
     if ruled.touched {
         warning = warning.or(Some(Warning {
             kind: WarningKind::NearLimit,
