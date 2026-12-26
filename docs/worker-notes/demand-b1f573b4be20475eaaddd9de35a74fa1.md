@@ -5,3 +5,4 @@ Start: read expansion notes, port named sets and halo functions to go, ada, wasm
 - Ada: wrote ricemath_cosmo-halo.ads/.adb; next compile (gprbuild), tests, sets
 - Ada halo done+test pass. Next: Ada sets/observers
 - Ada code+tests done (18 pass). Next wasm, excel, then docs (ada.md, wasm.md, excel.md, pages, CHANGELOG, expansion notes)
+- wasm Rust dispatch 44..60 added in wasm/src/lib.rs; next JS wrappers, tests, build wasm for node tests, then excel
