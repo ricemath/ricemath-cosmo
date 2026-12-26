@@ -6,3 +6,5 @@ src/uncertain/between.rs 2
 src/config.rs 1
 src/uncertain/spectrum.rs 1
 src/settings.rs 5
+capi/src/settings_c.rs 1
+capi/tests/settings.rs 3

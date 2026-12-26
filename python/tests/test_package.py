@@ -22,6 +22,11 @@ def test_public_stub() -> None:
     root = Path(__file__).resolve().parents[2]
     tree = ast.parse((root / "python/pyrmathcosmo/__init__.pyi").read_text())
     definitions = {node.name: node for node in tree.body if hasattr(node, "name")}
+    definitions |= {
+        node.target.id: node
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+    }
     for name in vars(rc)["__all__"]:
         if name != "__version__":
             assert name in definitions

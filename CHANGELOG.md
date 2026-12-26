@@ -4,6 +4,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- C and Python: the settings record. The C library has an opaque settings block with `rm_cosmo_settings_*` calls (default, get, set, set_with_sd, set_named, apply_yaml, apply_env_text, apply_env_var, yaml, fingerprint, validate, info) and the `_with` functions; the Python package has `Settings`, `load_env_file`, the module object `settings`, and `settings=` on the functions that have a `_with` form. Python reads `RICEMATH_CONFIG` and `RICEMATH_COSMO_*` and gives the text to the C parser; a call without `settings=` keeps its bits.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests; pushes of `task/...` branches no longer start a run.
 
 - WebAssembly and Excel add-in: named parameter sets, observer conveniences and halo functions (`virial_overdensity_bn98`, NFW profile functions, `halo_concentration`, `halo_multiplicity`), with replay tests and pages.

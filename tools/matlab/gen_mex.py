@@ -68,7 +68,8 @@ def functions(text: str) -> list[tuple[str, list[str]]]:
             HAS_F32.add(name[:-4])
     found = []
     for name, args in SIG.findall(text):
-        if name.endswith("_f32") or name == "error_kind" or name in KEYED or name in SET_FUNCS:
+        if (name.endswith("_f32") or name == "error_kind" or name in KEYED or name in SET_FUNCS
+                or name.startswith("settings_")):
             continue
         parts = [a.split()[-1].lstrip("*") for a in args.split(",")]
         if "params" not in parts and name != "model":
