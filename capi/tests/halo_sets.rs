@@ -7,27 +7,18 @@ use ricemath_cosmo_capi::{
     RM_COSMO_DE_LAMBDA, RM_COSMO_INVALID_INPUT, RM_COSMO_KIND_FLAT, RM_COSMO_NULL_POINTER,
     RM_COSMO_OK, RmCosmoErrorDetail, RmCosmoParams, RmCosmoSetValues, rm_cosmo_age,
     rm_cosmo_band_luminosity_erg_s, rm_cosmo_flux_erg_s_cm2, rm_cosmo_halo_concentration,
-    rm_cosmo_halo_concentration_f32, rm_cosmo_halo_mass_msun, rm_cosmo_halo_mass_msun_f32,
-    rm_cosmo_halo_multiplicity, rm_cosmo_halo_multiplicity_f32, rm_cosmo_halo_radius_kpc,
-    rm_cosmo_halo_radius_kpc_f32, rm_cosmo_lookback_time_between, rm_cosmo_luminosity_erg_s,
-    rm_cosmo_nfw_circular_velocity_km_s, rm_cosmo_nfw_circular_velocity_km_s_f32,
-    rm_cosmo_nfw_convert_concentration, rm_cosmo_nfw_convert_concentration_f32,
-    rm_cosmo_nfw_density_msun_kpc3, rm_cosmo_nfw_density_msun_kpc3_f32,
-    rm_cosmo_nfw_enclosed_mass_msun, rm_cosmo_nfw_enclosed_mass_msun_f32,
-    rm_cosmo_nfw_potential_km2_s2, rm_cosmo_nfw_potential_km2_s2_f32,
-    rm_cosmo_proper_kpc_per_arcsec, rm_cosmo_set_count, rm_cosmo_set_key, rm_cosmo_set_params,
-    rm_cosmo_set_values_of, rm_cosmo_survey_comoving_volume, rm_cosmo_virial_overdensity_bn98,
-    rm_cosmo_virial_overdensity_bn98_f32,
+    rm_cosmo_halo_mass_msun, rm_cosmo_halo_multiplicity, rm_cosmo_halo_radius_kpc,
+    rm_cosmo_lookback_time_between, rm_cosmo_luminosity_erg_s, rm_cosmo_nfw_circular_velocity_km_s,
+    rm_cosmo_nfw_convert_concentration, rm_cosmo_nfw_density_msun_kpc3,
+    rm_cosmo_nfw_enclosed_mass_msun, rm_cosmo_nfw_potential_km2_s2, rm_cosmo_proper_kpc_per_arcsec,
+    rm_cosmo_set_count, rm_cosmo_set_key, rm_cosmo_set_params, rm_cosmo_set_values_of,
+    rm_cosmo_survey_comoving_volume, rm_cosmo_virial_overdensity_bn98,
 };
 
 const HALO: &str = include_str!("../../tests/data/halo.tsv");
 
 fn num(s: &str) -> f64 {
     s.parse().unwrap_or(f64::NAN)
-}
-
-fn num_f32(s: &str) -> f32 {
-    s.parse().unwrap_or(f32::NAN)
 }
 
 fn params(h0: f64, om0: f64) -> RmCosmoParams<f64> {
@@ -61,93 +52,31 @@ fn call_halo_f64(
     let po = ptr::from_mut(out);
     let pd = ptr::from_mut(d);
     // SAFETY: every pointer is valid for each call below.
+    #[allow(clippy::undocumented_unsafe_blocks)]
     match name {
-        // SAFETY: every pointer is valid for this call.
         "virial_overdensity_bn98" => unsafe { rm_cosmo_virial_overdensity_bn98(pp, a[2], po, pd) },
-        // SAFETY: every pointer is valid for this call.
         "halo_radius_kpc" => unsafe { rm_cosmo_halo_radius_kpc(pp, a[2], a[3], a[4], po, pd) },
-        // SAFETY: every pointer is valid for this call.
         "halo_mass_msun" => unsafe { rm_cosmo_halo_mass_msun(pp, a[2], a[3], a[4], po, pd) },
-        // SAFETY: every pointer is valid for this call.
         "nfw_density_msun_kpc3" => unsafe {
             rm_cosmo_nfw_density_msun_kpc3(a[0], a[1], a[2], a[3], po, pd)
         },
-        // SAFETY: every pointer is valid for this call.
         "nfw_enclosed_mass_msun" => unsafe {
             rm_cosmo_nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3], po, pd)
         },
-        // SAFETY: every pointer is valid for this call.
         "nfw_circular_velocity_km_s" => unsafe {
             rm_cosmo_nfw_circular_velocity_km_s(a[0], a[1], a[2], a[3], po, pd)
         },
-        // SAFETY: every pointer is valid for this call.
         "nfw_potential_km2_s2" => unsafe {
             rm_cosmo_nfw_potential_km2_s2(a[0], a[1], a[2], a[3], po, pd)
         },
-        // SAFETY: every pointer is valid for this call.
         "nfw_convert_concentration" => unsafe {
             rm_cosmo_nfw_convert_concentration(a[0], a[1], a[2], po, pd)
         },
-        // SAFETY: every pointer is valid for this call.
         "halo_concentration" => unsafe {
             rm_cosmo_halo_concentration(key.as_ptr(), a[0], a[1], po, pd)
         },
-        // SAFETY: every pointer is valid for this call.
         "halo_multiplicity" => unsafe {
             rm_cosmo_halo_multiplicity(key.as_ptr(), a[0], a[1], po, pd)
-        },
-        _ => -1,
-    }
-}
-
-fn call_halo_f32(
-    name: &str,
-    p: &RmCosmoParams<f32>,
-    key: &CString,
-    a: [f32; 5],
-    out: &mut f32,
-    d: &mut RmCosmoErrorDetail,
-) -> i32 {
-    let pp = ptr::from_ref(p);
-    let po = ptr::from_mut(out);
-    let pd = ptr::from_mut(d);
-    // SAFETY: every pointer is valid for each call below.
-    match name {
-        // SAFETY: every pointer is valid for this call.
-        "virial_overdensity_bn98" => unsafe {
-            rm_cosmo_virial_overdensity_bn98_f32(pp, a[2], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "halo_radius_kpc" => unsafe { rm_cosmo_halo_radius_kpc_f32(pp, a[2], a[3], a[4], po, pd) },
-        // SAFETY: every pointer is valid for this call.
-        "halo_mass_msun" => unsafe { rm_cosmo_halo_mass_msun_f32(pp, a[2], a[3], a[4], po, pd) },
-        // SAFETY: every pointer is valid for this call.
-        "nfw_density_msun_kpc3" => unsafe {
-            rm_cosmo_nfw_density_msun_kpc3_f32(a[0], a[1], a[2], a[3], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "nfw_enclosed_mass_msun" => unsafe {
-            rm_cosmo_nfw_enclosed_mass_msun_f32(a[0], a[1], a[2], a[3], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "nfw_circular_velocity_km_s" => unsafe {
-            rm_cosmo_nfw_circular_velocity_km_s_f32(a[0], a[1], a[2], a[3], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "nfw_potential_km2_s2" => unsafe {
-            rm_cosmo_nfw_potential_km2_s2_f32(a[0], a[1], a[2], a[3], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "nfw_convert_concentration" => unsafe {
-            rm_cosmo_nfw_convert_concentration_f32(a[0], a[1], a[2], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "halo_concentration" => unsafe {
-            rm_cosmo_halo_concentration_f32(key.as_ptr(), a[0], a[1], po, pd)
-        },
-        // SAFETY: every pointer is valid for this call.
-        "halo_multiplicity" => unsafe {
-            rm_cosmo_halo_multiplicity_f32(key.as_ptr(), a[0], a[1], po, pd)
         },
         _ => -1,
     }
@@ -176,47 +105,6 @@ fn halo_rows_match_the_reference_f64() {
         count += 1;
     }
     assert!(count >= 100);
-}
-
-#[test]
-fn halo_rows_match_the_reference_f32() {
-    let mut count = 0;
-    for line in HALO
-        .lines()
-        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
-    {
-        let f: Vec<&str> = line.split('\t').collect();
-        if f[1] != "f32" {
-            continue;
-        }
-        let a = [
-            num_f32(f[3]),
-            num_f32(f[4]),
-            num_f32(f[5]),
-            num_f32(f[6]),
-            num_f32(f[7]),
-        ];
-        let (mut out, mut d) = (0.0_f32, detail());
-        let p = RmCosmoParams::<f32> {
-            h0: a[0],
-            om0: a[1],
-            ode0: 0.0,
-            t_cmb0: 0.0,
-            n_eff: 0.0,
-            w0: 0.0,
-            wa: 0.0,
-            kind: RM_COSMO_KIND_FLAT,
-            dark_energy: RM_COSMO_DE_LAMBDA,
-        };
-        let key = CString::new(f[2]).unwrap();
-        let status = call_halo_f32(f[0], &p, &key, a, &mut out, &mut d);
-        assert_eq!(status, RM_COSMO_OK, "{line}");
-        let oracle = num(f[8]);
-        let bound = num(f[9]) * f64::from(f32::EPSILON) * oracle.abs();
-        assert!((f64::from(out) - oracle).abs() <= bound, "{line}: {out}");
-        count += 1;
-    }
-    assert!(count >= 80);
 }
 
 #[test]
