@@ -292,7 +292,7 @@ func shortestDigits(v float64) int {
 	return n
 }
 
-func fractionText(v float64) (int64, int64, bool) {
+func fractionText(v float64) (num, den int64, ok bool) {
 	if math.IsInf(v, 0) || math.IsNaN(v) || math.Abs(v) >= 4.5e15 || v == float64(int64(v)) {
 		return 0, 0, false
 	}
