@@ -99,6 +99,9 @@ EXTRA = [
     ("transfer_eh98_nowiggle", False, ("k", "omega_m", "omega_b", "h", "t_cmb")),
     ("recombination_redshift_hs96", False, ("baryon_h2", "matter_h2")),
     ("drag_redshift_eh98", False, ("baryon_h2", "matter_h2")),
+]
+# Sets-and-halos functions: the same layout, but no uncertain-input (_u, _propagate) forms.
+EXTRA_NEW = [
     ("proper_kpc_per_arcsec", True, ("z",)),
     ("lookback_time_between", True, ("z1", "z2")),
     ("survey_comoving_volume", True, ("z1", "z2", "area_deg2")),
@@ -198,7 +201,7 @@ def load() -> ct.CDLL:
             for name, arguments in FUNCTIONS
         ]
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        for name, takes_model, names in EXTRA:
+        for name, takes_model, names in EXTRA + EXTRA_NEW:
             signatures.append(
                 (
                     name + suffix,

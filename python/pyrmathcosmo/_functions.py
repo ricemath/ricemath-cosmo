@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 from ._errors import check
 from ._model import Cosmology, params
-from ._native import EXTRA, FUNCTIONS, LIB, ErrorDetail
+from ._native import EXTRA, EXTRA_NEW, FUNCTIONS, LIB, ErrorDetail
 
 
 def _unit(name: str) -> str:
@@ -89,6 +89,17 @@ _EXTRA_UNITS = {
     "comoving_volume_between": "Mpc^3",
     "power_spectrum_eh98": "(Mpc/h)^3",
     "amplitude_from_sigma8": "(Mpc/h)^(3+n_s)",
+    "proper_kpc_per_arcsec": "kpc per arcsecond",
+    "lookback_time_between": "Gyr",
+    "survey_comoving_volume": "Mpc^3",
+    "virial_overdensity_bn98": "multiples of the critical density",
+    "halo_radius_kpc": "kpc",
+    "halo_mass_msun": "solar masses",
+    "nfw_density_msun_kpc3": "solar masses per kpc^3",
+    "nfw_enclosed_mass_msun": "solar masses",
+    "nfw_circular_velocity_km_s": "km/s",
+    "nfw_potential_km2_s2": "km^2/s^2",
+    "nfw_convert_concentration": "dimensionless",
 }
 
 
@@ -124,7 +135,7 @@ def _bind_extra(
     return _describe(evaluate, name, _EXTRA_UNITS.get(name, "dimensionless"))
 
 
-for _name, _takes_model, _names in EXTRA:
+for _name, _takes_model, _names in EXTRA + EXTRA_NEW:
     for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = _bind_extra(
             _name, takes_model=_takes_model, names=_names, suffix=_suffix
