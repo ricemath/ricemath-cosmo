@@ -96,7 +96,12 @@ Output:
 
 <!-- expected output of csharp/tests/HaloExample.cs -->
 ```text
-OUTPUT_HERE```
+Halo radius: 206.28 kpc
+Circular speed at 0.2 kpc: 25.89 km/s
+Concentration: 5.71
+First set: planck2018_ttteee_lowe_lensing, h0 67.36
+Error kind: InvalidInput
+```
 
 ## F# example
 
