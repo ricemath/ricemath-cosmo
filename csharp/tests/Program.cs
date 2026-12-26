@@ -24,6 +24,7 @@ internal static partial class Program
         Run("plain calls compile and keep their bits", PlainCalls);
         Run("replay of uncertain_reference.tsv", () => ReplayUncertain(root));
         Run("uncertain edge cases", UncertainEdges);
+        Run("replay of halo.tsv and the named sets", () => HaloAndSets(root));
         Run("page", () => Page(root));
         Console.WriteLine(failures == 0 ? "C# tests passed" : $"C# tests failed: {failures}");
         return failures == 0 ? 0 : 1;

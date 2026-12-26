@@ -145,7 +145,7 @@ Calls may run on several threads at once.
 
 The C header has no slice or callback function.
 
-Not available in C#: `rm_cosmo_error_kind`, `rm_cosmo_error_kind_name` and `rm_cosmo_status_name`. They turn a C status code into a number or a name. A C# method never returns a status code, so `CosmoException.Kind` replaces them. Every other function of the header has a method.
+Not available in C#: `rm_cosmo_error_kind`, `rm_cosmo_error_kind_name`, `rm_cosmo_status_name`, `rm_cosmo_set_key`, `rm_cosmo_set_values_of` and `rm_cosmo_set_params`. They turn a C status code into a number or a name. A C# method never returns a status code, so `CosmoException.Kind` replaces them. The three set functions are in the class `CosmologySets` as `Key`, `Values` and `Params`, with `Count`. Every other function of the header has a method.
 
 The growth functions require Lambda dark energy, no radiation and positive matter. The sound horizon requires a positive baryon fraction no greater than the matter fraction and a model with photons. Unsupported physical models throw `CosmoException`.
 
