@@ -201,11 +201,11 @@ static int halo_invalid_keyed(FARPROC address, int shape, const char *symbol)
     int bad = 0;
     const double good[4] = {1, 1, 1, 1};
     const double nan4[4] = {NAN, 1, 1, 1};
-    XCHAR storage[64];
     XCHAR storage2[64];
     XLOPER12 unknown = halo_text("no_such_name", storage2);
     XLOPER12 number = {.val.num = 1, .xltype = xltypeNum};
     if (shape == HS_K2) {
+        XCHAR storage[64];
         const int multiplicity = strstr(symbol, "multiplicity") != NULL;
         XLOPER12 key = halo_text(multiplicity ? "tinker2008_table2_delta200" : "duffy2008_200c_full_z0_2", storage);
         bad |= !halo_is_error(call_h(address, HS_K2, &key, nan4), xlerrNum);
