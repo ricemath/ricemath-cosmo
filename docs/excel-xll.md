@@ -190,6 +190,32 @@ A changed example line fails with the first differing document line, its expecte
 text and its actual text. Missing, duplicate or unknown function-table IDs fail.
 A successful full gate ends with `GATE GREEN`.
 
+## Sets and halos functions
+
+These functions have the names and the arguments of the same functions in `docs/excel.md`. They have no `_U` form. `c` is the cosmology range of the first section. A text argument (`key`) is a text cell with the name of the set or relation. A name that is not known gives `#NUM!`, and a cell that is not text gives `#VALUE!`. `COSMO.COSMOLOGY_SET` gives one row of 11 cells; a value that the set does not give is `#NUM!` in its cell.
+
+| Excel name | Arguments (units) | Result unit | C function |
+| --- | --- | --- | --- |
+| `COSMO.VIRIAL_OVERDENSITY_BN98` | c, z (dimensionless) | dimensionless | `rm_cosmo_virial_overdensity_bn98` |
+| `COSMO.HALO_RADIUS_KPC` | c, z, mass_msun (solar masses), overdensity | kpc | `rm_cosmo_halo_radius_kpc` |
+| `COSMO.HALO_MASS_MSUN` | c, z, radius_kpc (kpc), overdensity | solar masses | `rm_cosmo_halo_mass_msun` |
+| `COSMO.NFW_DENSITY_MSUN_KPC3` | mass_msun, radius_kpc, concentration, r_kpc | solar masses/kpc^3 | `rm_cosmo_nfw_density_msun_kpc3` |
+| `COSMO.NFW_ENCLOSED_MASS_MSUN` | mass_msun, radius_kpc, concentration, r_kpc | solar masses | `rm_cosmo_nfw_enclosed_mass_msun` |
+| `COSMO.NFW_CIRCULAR_VELOCITY_KM_S` | mass_msun, radius_kpc, concentration, r_kpc | km/s | `rm_cosmo_nfw_circular_velocity_km_s` |
+| `COSMO.NFW_POTENTIAL_KM2_S2` | mass_msun, radius_kpc, concentration, r_kpc | km^2/s^2 | `rm_cosmo_nfw_potential_km2_s2` |
+| `COSMO.NFW_CONVERT_CONCENTRATION` | concentration, overdensity_from, overdensity_to | dimensionless | `rm_cosmo_nfw_convert_concentration` |
+| `COSMO.HALO_CONCENTRATION` | key, mass_msun_per_h (solar masses per h), z | dimensionless | `rm_cosmo_halo_concentration` |
+| `COSMO.HALO_MULTIPLICITY` | key, sigma, z | dimensionless | `rm_cosmo_halo_multiplicity` |
+| `COSMO.COSMOLOGY_SET` | key | h0 (km/s/Mpc), om0, ode0, obH2, ocH2, nS, sigma8, Tcmb0 (K), Neff, sum of neutrino masses (eV), ob0 | `rm_cosmo_set_values_of` |
+| `COSMO.PROPER_KPC_PER_ARCSEC` | c, z (dimensionless) | kpc/arcsecond | `rm_cosmo_proper_kpc_per_arcsec` |
+| `COSMO.LOOKBACK_TIME_BETWEEN` | c, z1, z2 (dimensionless) | Gyr | `rm_cosmo_lookback_time_between` |
+| `COSMO.SURVEY_COMOVING_VOLUME` | c, z_low, z_high (dimensionless), area_deg2 (square degrees) | Mpc^3 | `rm_cosmo_survey_comoving_volume` |
+| `COSMO.LUMINOSITY_ERG_S` | c, z (dimensionless), flux_erg_s_cm2 (erg/s/cm^2) | erg/s | `rm_cosmo_luminosity_erg_s` |
+| `COSMO.FLUX_ERG_S_CM2` | c, z (dimensionless), luminosity_erg_s (erg/s) | erg/s/cm^2 | `rm_cosmo_flux_erg_s_cm2` |
+| `COSMO.BAND_LUMINOSITY_ERG_S` | c, z (dimensionless), flux_erg_s_cm2 (erg/s/cm^2), photon_index | erg/s | `rm_cosmo_band_luminosity_erg_s` |
+
+The harness compares the halo and NFW functions with `tests/data/halo.tsv` (read in place) with the tolerance of `tests/halo.rs`, the other functions with the C library and with identities, and tests one invalid input for each function.
+
 ## Example
 
 Put `70, 0.3, 0.7, 0, 0, 0, -1, 0, 1` into nine consecutive cells and name that
@@ -225,6 +251,6 @@ The result is one row of three cells: value, std_dev and note. The value has the
 - Plain formula: `=COSMO.LUMINOSITY_DISTANCE(c, 1)`
 - With standard deviations: `=COSMO.LUMINOSITY_DISTANCE_U(c, 1, c_sd, 0.01)`, where `c_sd` is a second range of nine cells (for example 0.7 for H0, 0 elsewhere).
 
-The harness compares value and std_dev of every `_U` function with `tests/data/uncertain_reference.tsv`. Every function of this page has a `_U` form; the argument lists follow the plain list, with the standard deviations after all inputs. The list of the add-in in `docs/excel.md` gives the same arguments.
+The harness compares value and std_dev of every `_U` function with `tests/data/uncertain_reference.tsv`. Every function of the first table has a `_U` form (the functions of the table of sets and halos below have none); the argument lists follow the plain list, with the standard deviations after all inputs. The list of the add-in in `docs/excel.md` gives the same arguments.
 
-Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity
+Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate

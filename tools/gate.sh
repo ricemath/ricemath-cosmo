@@ -573,6 +573,15 @@ step "Go: the module alone (a copy of go/ outside the repository)"
 
 # Ada steps (ada/): a step whose tool is missing prints one SKIPPED line. The build goes to target/ada.
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
+# The gnatcheck tool may be in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
+# The installed AUnit project file is in /usr/share/gpr.
+if [ -d /usr/share/gpr ]; then
+  export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+fi
 ada_have() {
   if command -v "$1" >/dev/null 2>&1; then return 0; fi
   echo "SKIPPED: $1"
@@ -599,7 +608,7 @@ if ada_have gnatcheck; then
   gnatcheck_out="$RICEMATH_ADA_BUILD/obj/gnatcheck.out"
   rm -f "$gnatcheck_out"
   gnatcheck_rc=0
-  gnatcheck_text=$(gnatcheck -q -P ada/ricemath_cosmo.gpr -rules -from=ada/gnatcheck.rules 2>&1) || gnatcheck_rc=$?
+  gnatcheck_text=$(gnatcheck -q -P ada/ricemath_cosmo.gpr -rules -from="$PWD/ada/gnatcheck.rules" 2>&1) || gnatcheck_rc=$?
   if [ "$gnatcheck_rc" -ne 0 ]; then
     findings=""
     if [ -f "$gnatcheck_out" ]; then
@@ -623,12 +632,15 @@ if ada_have gnatprove; then
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
-if ada_have gprbuild && gprbuild -P ada/tests.gpr -p -q -XRICEMATH_ADA_BUILD="$RICEMATH_ADA_BUILD" 2>/dev/null; then
+if ada_have gprbuild; then
+  if ! gprls -P aunit >/dev/null 2>&1; then
+    echo "ERROR: gprbuild is installed but AUnit (aunit.gpr) was not found; install AUnit or set GPR_PROJECT_PATH."
+    exit 1
+  fi
+  gprbuild -P ada/tests.gpr -p -q -XRICEMATH_ADA_BUILD="$RICEMATH_ADA_BUILD"
   (cd ada && "$RICEMATH_ADA_BUILD/bin/run_tests" | tee "$RICEMATH_ADA_BUILD/aunit.txt")
   grep -q 'Failed Assertions: 0' "$RICEMATH_ADA_BUILD/aunit.txt"
   grep -q 'Unexpected Errors: 0' "$RICEMATH_ADA_BUILD/aunit.txt"
-else
-  echo "SKIPPED: aunit"
 fi
 
 step "Python: strict ruff lint and format"
@@ -884,7 +896,7 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_cosmo.xll target/xll/fixture_results.tsv tests/fixtures
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" timeout 900 wine target/xll/harness.exe target/xll/ricemath_cosmo.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL steps seconds: $((SECONDS - xll_started))"
 
 printf '\nGATE GREEN\n'

@@ -8,3 +8,5 @@ src/uncertain/spectrum.rs 1
 src/settings.rs 5
 capi/src/settings_c.rs 1
 capi/tests/settings.rs 3
+excel-xll/src/xll.c 2
+excel-xll/tests/halo.h 2

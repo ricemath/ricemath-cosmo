@@ -33,6 +33,7 @@ static int equal_text(const XLOPER12 *op, const XCHAR *s)
     return op->xltype == xltypeStr && op->val.str != NULL &&
            op->val.str[0] == n && wmemcmp(op->val.str + 1, s, n) == 0;
 }
+#include "halo.h"
 static void record_registration(XLOPER12 **args)
 {
     int found = 0;
@@ -52,6 +53,7 @@ static void record_registration(XLOPER12 **args)
                 wmemcmp(args[1]->val.str + 1 + m, L"_u", 2) != 0) { ++failures; }
         }
     }
+    if (found == 0 && halo_record(args) != 0) { found = 1; }
     if (found == 0 ||
         !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
 }
@@ -182,6 +184,7 @@ int main(int argc, char **argv)
         }
         check(check_docs(dll) == 0);
         check(check_structure(dll) == 0);
+        check(check_halo(dll) == 0);
         check(check_uncertain(dll) == 0);
         check(check_coverage(argv[3]) == 0);
         check(replay(dll, argv[2]) == 0);
