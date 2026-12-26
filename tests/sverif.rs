@@ -1491,7 +1491,11 @@ fn inf<T: Float>() -> T {
     T::from_f64(f64::INFINITY)
 }
 fn largest<T: Float>() -> T {
-    T::from_f64(if T::MANTISSA_DIGITS == 24 { f32::MAX as f64 } else { f64::MAX })
+    T::from_f64(if T::MANTISSA_DIGITS == 24 {
+        f32::MAX as f64
+    } else {
+        f64::MAX
+    })
 }
 fn fresh2_rows(precision: &str) -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
@@ -1511,7 +1515,9 @@ fn fresh2_call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             Measured::new(a[1], a[3]).unwrap(),
         )
         .map(|u| u.std_dev)
-        .map_err(|_| Error::NoValue { reason: "uncertain error" }),
+        .map_err(|_| Error::NoValue {
+            reason: "uncertain error",
+        }),
         "nfw_enclosed_mass_msun" => nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3]),
         "nfw_density_msun_kpc3" => nfw_density_msun_kpc3(a[0], a[1], a[2], a[3]),
         "nfw_potential_over_speed2" => {
@@ -1606,11 +1612,25 @@ fn recombination_edges<T: Float>() {
         assert!(named(f(t(0.0025).prev(), t(0.14)), "baryon_h2"));
         assert!(named(f(t(0.25).next(), t(0.3)), "baryon_h2"));
         assert!(named(f(t(0.0224), t(0.025).prev()), "matter_h2"));
-        assert!(matches!(f(t(0.03), t(0.026)), Err(Error::InvalidInput { .. })));
+        assert!(matches!(
+            f(t(0.03), t(0.026)),
+            Err(Error::InvalidInput { .. })
+        ));
         assert!(f(t(0.025), t(0.025)).is_ok());
-        for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>(), tiny::<T>(), largest::<T>()] {
+        for bad in [
+            T::ZERO,
+            -T::ONE,
+            T::NAN,
+            inf::<T>(),
+            tiny::<T>(),
+            largest::<T>(),
+        ] {
             assert!(named(f(bad, t(0.14)), "baryon_h2"), "{:?}", f(bad, t(0.14)));
-            assert!(named(f(t(0.0224), bad), "matter_h2"), "{:?}", f(t(0.0224), bad));
+            assert!(
+                named(f(t(0.0224), bad), "matter_h2"),
+                "{:?}",
+                f(t(0.0224), bad)
+            );
         }
     }
     assert!(recombination_redshift_hs96(t(0.0224), t(0.64)).is_ok());
@@ -1668,7 +1688,12 @@ fn halo_edges_and_properties<T: Float>() {
         }
     }
     // D3.26: r = 0 gives zero enclosed mass; D4.18 monotone profile and G-free ratio.
-    assert_eq!(nfw_enclosed_mass_msun(m, rv, c, T::ZERO).ok().map(|v| v.to_f64()), Some(0.0));
+    assert_eq!(
+        nfw_enclosed_mass_msun(m, rv, c, T::ZERO)
+            .ok()
+            .map(|v| v.to_f64()),
+        Some(0.0)
+    );
     let rs = [0.01, 0.1, 0.5, 1.0, 2.0].map(|f| rv * t(f));
     let mut last = (T::ZERO, inf::<T>(), -inf::<T>());
     for r in rs {
@@ -1685,10 +1710,18 @@ fn halo_edges_and_properties<T: Float>() {
     let cos = lcdm::<T>(DarkEnergy::Lambda);
     let rad = halo_radius_kpc(&cos, t(0.5), m, c0).unwrap();
     let back = halo_mass_msun(&cos, t(0.5), rad, c0).unwrap().to_f64();
-    assert!((back / 1e12 - 1.0).abs() < 1e3 * common::eps::<T>(), "{back}");
+    assert!(
+        (back / 1e12 - 1.0).abs() < 1e3 * common::eps::<T>(),
+        "{back}"
+    );
     let there = nfw_convert_concentration(c, t(200.0), t(500.0)).unwrap();
-    let again = nfw_convert_concentration(there, t(500.0), t(200.0)).unwrap().to_f64();
-    assert!((again / 8.0 - 1.0).abs() < 1e3 * common::eps::<T>(), "{again}");
+    let again = nfw_convert_concentration(there, t(500.0), t(200.0))
+        .unwrap()
+        .to_f64();
+    assert!(
+        (again / 8.0 - 1.0).abs() < 1e3 * common::eps::<T>(),
+        "{again}"
+    );
     // D3.27: invalid inputs of the cosmology functions.
     for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>()] {
         assert!(inv(halo_radius_kpc(&cos, T::ZERO, bad, c0), "mass_msun"));
@@ -1711,12 +1744,17 @@ fn halo_edges_and_properties_f32() {
 fn spectrum_and_uncertain_edges<T: Float>() {
     let t = T::from_f64;
     // D3.28: k tends to 0, transfer tends to 1; nonpositive or nonfinite k is rejected or finite.
-    let low = transfer_eh98(t(1e-6), t(0.3), t(0.05), t(0.7), t(2.725)).unwrap().to_f64();
+    let low = transfer_eh98(t(1e-6), t(0.3), t(0.05), t(0.7), t(2.725))
+        .unwrap()
+        .to_f64();
     assert!((low - 1.0).abs() < 1e-3, "{low}");
     for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>()] {
         match transfer_eh98(bad, t(0.3), t(0.05), t(0.7), t(2.725)) {
             Err(_) => {}
-            Ok(v) => assert!(bad == T::ZERO && (v.to_f64() - 1.0).abs() < 1e-3, "{bad:?} {v:?}"),
+            Ok(v) => assert!(
+                bad == T::ZERO && (v.to_f64() - 1.0).abs() < 1e-3,
+                "{bad:?} {v:?}"
+            ),
         }
     }
     assert!(transfer_eh98(t(0.1), t(0.05), t(0.3), t(0.7), t(2.725)).is_err());
@@ -1726,10 +1764,15 @@ fn spectrum_and_uncertain_edges<T: Float>() {
     }
     assert_eq!(Measured::exact(t(0.5)).std_dev().to_f64(), 0.0);
     let plain = recombination_redshift_hs96(t(0.0224), t(0.143)).unwrap();
-    let u = recombination_redshift_hs96_u(Measured::exact(t(0.0224)), Measured::exact(t(0.143))).unwrap();
+    let u = recombination_redshift_hs96_u(Measured::exact(t(0.0224)), Measured::exact(t(0.143)))
+        .unwrap();
     assert_eq!(u.value.to_f64().to_bits(), plain.to_f64().to_bits());
     assert_eq!(u.std_dev.to_f64(), 0.0);
-    let d = drag_redshift_eh98_u(Measured::new(t(0.0224), t(0.0005)).unwrap(), Measured::exact(t(0.143))).unwrap();
+    let d = drag_redshift_eh98_u(
+        Measured::new(t(0.0224), t(0.0005)).unwrap(),
+        Measured::exact(t(0.143)),
+    )
+    .unwrap();
     assert!(d.std_dev > T::ZERO && d.std_dev.is_finite());
 }
 #[test]
