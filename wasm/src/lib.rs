@@ -165,11 +165,15 @@ fn call_spectrum<T: Float>(
     out.push(value.to_f64());
     Ok(())
 }
-/// The key at an index of a key list, or the error of an index that names no entry.
-fn nth_key(keys: &'static [&'static str], index: f64) -> Result<&'static str, Fault> {
+/// The entry of a key list at an index, or the error of an index that names no entry.
+fn pick<R>(
+    keys: &'static [&'static str],
+    index: f64,
+    lookup: impl Fn(&str) -> Option<R>,
+) -> Result<R, Fault> {
     usize::try_from(code(index)?)
         .ok()
-        .and_then(|i| keys.get(i).copied())
+        .and_then(|i| keys.get(i).and_then(|k| lookup(k)))
         .ok_or(Fault::Core(Error::InvalidInput {
             name: "key",
             reason: "unknown key",
@@ -177,10 +181,6 @@ fn nth_key(keys: &'static [&'static str], index: f64) -> Result<&'static str, Fa
 }
 /// The functions 44 to 60: halos, named sets and observer conveniences. Index arguments pick
 /// an entry of the key lists of the core crate.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one flat dispatch table over the function codes"
-)]
 fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_cosmo::halo_relations::{
         concentration_relation, concentration_relation_keys, multiplicity_set,
@@ -188,8 +188,8 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
     };
     use ricemath_cosmo::parameter_sets::{cosmology_set, cosmology_set_keys};
     let t = T::from_f64;
-    let a = |i: usize| t(args.get(9 + i).copied().unwrap_or(0.0));
-    let index = |i: usize| code(args.get(9 + i).copied().unwrap_or(0.0));
+    let arg = |i: usize| args.get(9 + i).copied().unwrap_or(0.0);
+    let a = |i: usize| t(arg(i));
     let nan = |v: Option<f64>| v.unwrap_or(f64::NAN);
     let value = match function {
         47 => ricemath_cosmo::halo::nfw_density_msun_kpc3(a(0), a(1), a(2), a(3)),
@@ -198,28 +198,19 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         50 => ricemath_cosmo::halo::nfw_potential_km2_s2(a(0), a(1), a(2), a(3)),
         51 => ricemath_cosmo::halo::nfw_convert_concentration(a(0), a(1), a(2)),
         52 => {
-            let key = nth_key(
+            let relation = pick(
                 concentration_relation_keys(),
-                args.get(9).copied().unwrap_or(0.0),
+                arg(0),
+                concentration_relation,
             )?;
-            let relation =
-                concentration_relation(key).ok_or_else(|| nth_key(&[], 0.0).unwrap_err())?;
             ricemath_cosmo::halo_relations::halo_concentration(relation, a(1), a(2))
         }
         53 => {
-            let key = usize::try_from(index(0)?)
-                .ok()
-                .and_then(|i| multiplicity_set_keys().get(i));
-            let set = key
-                .and_then(|k| multiplicity_set(k))
-                .ok_or_else(unknown_key)?;
+            let set = pick(multiplicity_set_keys(), arg(0), multiplicity_set)?;
             ricemath_cosmo::halo_relations::halo_multiplicity(set, a(1), a(2))
         }
         60 => {
-            let key = usize::try_from(index(0)?)
-                .ok()
-                .and_then(|i| cosmology_set_keys().get(i));
-            let set = cosmology_set(key.ok_or_else(unknown_key)?).map_err(Fault::Core)?;
+            let set = pick(cosmology_set_keys(), arg(0), |k| cosmology_set(k).ok())?;
             out.extend([
                 set.h0.value,
                 set.om0.value,
