@@ -512,6 +512,14 @@ def age_rows(out: Rows) -> None:
             out.add("age_over_hubble_time", [out.T(66.37), 0.0, w, z], o, (64, "D3.19"))
 
 
+def e_rows(out: Rows) -> None:
+    """D3.24 closure: E(z) of a flat Lambda model at redshifts near the old f32 overflow row."""
+    for z in (out.T(v) for v in (2.7e19, 3.9e19, 5.5e18)):
+        om = mp.mpf(out.T(0.2837))
+        o = mp.sqrt(om * (1 + mp.mpf(z)) ** 3 + 1 - om)
+        out.add("e_function", [out.T(66.37), out.T(0.2837), 0.0, z], o, (64, "D3.24"))
+
+
 def main_new() -> None:
     """Replace the #@fresh2 rows and the first header line; keep every other row."""
     path = ROOT / "tests/sverif/generated/fresh_points.tsv"
@@ -524,6 +532,7 @@ def main_new() -> None:
         recombination_rows(out, rng)
         halo_rows(out, rng)
         age_rows(out)
+        e_rows(out)
         lines += out.rows
     path.write_text("\n".join(lines) + "\n")
 

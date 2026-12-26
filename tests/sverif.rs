@@ -1529,6 +1529,10 @@ fn fresh2_call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             let c = Cosmology::flat(gm, a[1], DarkEnergy::Lambda, Radiation::NONE)?;
             virial_overdensity_bn98(&c, a[2])
         }
+        "e_function" => {
+            let c = Cosmology::flat(a[0], a[1], DarkEnergy::Lambda, Radiation::NONE)?;
+            e_function(&c, a[3])
+        }
         "age_over_hubble_time" => {
             let de = if a[2] == T::ZERO {
                 DarkEnergy::Lambda
