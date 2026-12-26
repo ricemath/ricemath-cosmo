@@ -445,7 +445,7 @@ def new_rows(kind: str, rng: random.Random) -> list[str]:
     rows = []
 
     def add(fn: str, args: list[float], o: object, k: float, stmt: str, scale: object = None) -> None:
-        if any(a in bad for a in args):
+        if any(a != 0 and a in bad for a in args):
             return
         sc = abs(o) if scale is None else abs(scale)
         rows.append("\t".join(("#@fresh2", kind, fn, ",".join(format(a, ".17g") for a in args),
@@ -480,6 +480,16 @@ def new_rows(kind: str, rng: random.Random) -> list[str]:
     for z in (T(draw(rng, 0.0, 10, False)) for _ in range(6)):
         for om0 in (T(0.2713), T(0.3517), T(0.9)):
             add("virial_overdensity_bn98", [T(67.31), om0, z], bn98(0, mp.mpf(om0), mp.mpf(z)), 64, "D2.29")
+    # Closure of F4 (D3.12, D3.19): age over hubble_time in closed form, at inputs not yet replayed.
+    big = (3.3e30, 2.2e19) if kind == "f32" else (3.3e30, 4.4e152, 7.7e100)
+    for z in (T(v) for v in big):
+        a, om = 1 / (1 + mp.mpf(z)), mp.mpf(T(0.2837))
+        o = 2 / (3 * mp.sqrt(1 - om)) * mp.asinh(mp.sqrt((1 - om) / om) * a ** mp.mpf("1.5"))
+        add("age_over_hubble_time", [T(66.37), T(0.2837), T(0), z], o, 64, "D3.12")
+    for w in (T(-0.9), T(-0.95)):
+        for z in (T(0.31), T(2.2e5)):
+            p = 3 * (1 + mp.mpf(w)) / 2
+            add("age_over_hubble_time", [T(66.37), T(0), w, z], (1 / (1 + mp.mpf(z))) ** p / p, 64, "D3.19")
     return rows
 
 
