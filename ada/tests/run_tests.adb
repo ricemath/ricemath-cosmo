@@ -19,7 +19,6 @@ with Spectrum_Tests;
 with Volume_Tests;
 with Halo_Tests;
 with Sets_Tests;
-with Settings_Tests;
 with Doc_Tests;
 with Measured_Tests;
 with Uncertain_Reference_Tests;
@@ -294,11 +293,6 @@ procedure Run_Tests is
    begin
       Sets_Tests;
    end Test_Sets;
-   procedure Test_Settings (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Settings_Tests;
-   end Test_Settings;
    procedure Test_Spectrum (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -324,7 +318,6 @@ procedure Run_Tests is
       Register_Routine (T, Test_Volume'Unrestricted_Access, "volume replay");
       Register_Routine (T, Test_Halo'Unrestricted_Access, "halo replay");
       Register_Routine (T, Test_Sets'Unrestricted_Access, "named sets and observers");
-      Register_Routine (T, Test_Settings'Unrestricted_Access, "settings and config text");
       Register_Routine
         (T, Test_Spectrum'Unrestricted_Access, "spectrum replay");
       Register_Routine (T, Test_Transverse'Unrestricted_Access, "transverse replay");

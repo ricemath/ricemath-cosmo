@@ -150,6 +150,8 @@ def test_fixture_replay() -> None:
         )
         for suffix in ("", "_f32")
     }
+    # Not a C-backed numeric function: reads a file and returns text pairs.
+    outside_transcript.add("load_env_file")
     required = {
         name
         for name in vars(rc)["__all__"]

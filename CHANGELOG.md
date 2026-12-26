@@ -4,11 +4,9 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
-- Ada: the settings record and the config text: generic `Ricemath_Cosmo.Settings` (`Default_Settings`, `Get`, `Set`, `Set_Named`, `Apply_Yaml`, `Apply_Env_Text`, `Apply_Env_Var`, `Settings_From_File`, `Settings_From_Env`, `Yaml`, `Fingerprint`, the `..._With` functions) and `Ricemath_Cosmo.Config` (same keys, errors with line and byte range, written text and fingerprint as Rust). Nothing is read when the package starts.
 - WebAssembly: `Settings` class (get, set, setNamed, fromYaml, fromEnvText, yaml, fingerprint, call) and the settings exports of the module; the wrapper reads no file.
-
+- C and Python: the settings record. The C library has an opaque settings block with `rm_cosmo_settings_*` calls (default, get, set, set_with_sd, set_named, apply_yaml, apply_env_text, apply_env_var, yaml, fingerprint, validate, info) and the `_with` functions; the Python package has `Settings`, `load_env_file`, the module object `settings`, and `settings=` on the functions that have a `_with` form. Python reads `RICEMATH_CONFIG` and `RICEMATH_COSMO_*` and gives the text to the C parser; a call without `settings=` keeps its bits.
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests; pushes of `task/...` branches no longer start a run.
-
 - C, C#, Java, R and MATLAB/Octave: bindings, tests and documentation for named parameter sets, observer conveniences (`proper_kpc_per_arcsec`, `lookback_time_between`, `survey_comoving_volume`, `luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`) and halo functions (`virial_overdensity_bn98`, `halo_radius_kpc`, `halo_mass_msun`, NFW profile functions, `nfw_convert_concentration`, `halo_concentration`, `halo_multiplicity`).
 - Fix (F4): `age` and `particle_horizon` give the value, not `NoConvergence` or `NoValue`, for a model with dark energy only and a convergent tail (age with `-1 < 2 + 3w < 0`, horizon with `-1 < 3w < 0`), and `e_function` and `inv_e_function` no longer overflow in `f32` when `(1+z)^2` alone does; Go and Ada follow; other results keep their bits.
 - Rust: exact numbers of the new functions stay exact: `tools/check_exact_numbers.py` is a gate step, and config text takes fractions `p/q` (`settings::fraction`, `Settings::set_fraction`, written text with `p/q`).
