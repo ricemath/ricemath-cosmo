@@ -179,6 +179,17 @@ fn pick<R>(
             reason: "unknown key",
         }))
 }
+/// The luminosity functions are f64 only: the model is built again in f64.
+fn call_luminosity(function: u32, args: &[f64]) -> Result<f64, Fault> {
+    let (c, rest) = model_args::<f64>(args)?;
+    let q = |i: usize| rest.get(i).copied().unwrap_or(0.0);
+    match function {
+        57 => ricemath_cosmo::distance::luminosity_erg_s(&c, q(0), q(1)),
+        58 => ricemath_cosmo::distance::flux_erg_s_cm2(&c, q(0), q(1)),
+        _ => ricemath_cosmo::distance::band_luminosity_erg_s(&c, q(0), q(1), q(2)),
+    }
+    .map_err(Fault::Core)
+}
 /// The functions 44 to 60: halos, named sets and observer conveniences. Index arguments pick
 /// an entry of the key lists of the core crate.
 fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -237,18 +248,7 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
                 55 => ricemath_cosmo::time::lookback_time_between(&c, r(0), r(1)),
                 56 => ricemath_cosmo::volume::survey_comoving_volume(&c, r(0), r(1), r(2)),
                 _ => {
-                    // The luminosity functions are f64 only: the model is built again in f64.
-                    let (c64, rest64) = model_args::<f64>(args)?;
-                    let q = |i: usize| rest64.get(i).copied().unwrap_or(0.0);
-                    let v = match function {
-                        57 => ricemath_cosmo::distance::luminosity_erg_s(&c64, q(0), q(1)),
-                        58 => ricemath_cosmo::distance::flux_erg_s_cm2(&c64, q(0), q(1)),
-                        _ => {
-                            ricemath_cosmo::distance::band_luminosity_erg_s(&c64, q(0), q(1), q(2))
-                        }
-                    }
-                    .map_err(Fault::Core)?;
-                    out.push(v);
+                    out.push(call_luminosity(function, args)?);
                     return Ok(());
                 }
             }
