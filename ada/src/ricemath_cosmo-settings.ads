@@ -31,7 +31,7 @@ is
       T_Cmb0_Sd              : Long_Float := 0.0;
       N_Eff_Sd               : Long_Float := 0.0;
       Include_Radiation      : Boolean := True;
-      W0                     : Measured_Value := (Value => -1.0, Std_Dev => 0.0);
+      W0                     : Measured_Value := (-1.0, 0.0);
       Wa                     : Measured_Value;
       Halo_Overdensity       : Long_Float := 200.0;
       Halo_Reference         : Halo_Reference_Kind := Critical;
@@ -50,12 +50,18 @@ is
    --  A key with _sd gives the standard deviation. Err has Unknown_Key for a
    --  key with no value now, and Not_Supported for a set field.
    procedure Get
-     (S : Cosmo_Settings; Key : String; Value : out Long_Float; Err : out Config_Error);
+     (S     : Cosmo_Settings;
+      Key   : String;
+      Value : out Long_Float;
+      Err   : out Config_Error);
 
    --  Set a numeric key (key_sd sets its standard deviation). A value makes
    --  the standard deviation 0. S stays unchanged on an error.
    procedure Set
-     (S : in out Cosmo_Settings; Key : String; Value : Long_Float; Err : out Config_Error);
+     (S     : in out Cosmo_Settings;
+      Key   : String;
+      Value : Long_Float;
+      Err   : out Config_Error);
 
    procedure Set_Fraction
      (S : in out Cosmo_Settings; Key : String; Num, Den : Long_Long_Integer;
@@ -100,7 +106,8 @@ is
       Err : out Config_Error);
 
    --  The defaults with each RICEMATH_COSMO_* variable of the process.
-   procedure Settings_From_Env (S : out Cosmo_Settings; Err : out Config_Error);
+   procedure Settings_From_Env
+     (S : out Cosmo_Settings; Err : out Config_Error);
 
    --  The full settings as config text: the section cosmo, each line with a
    --  citation key. Settings_From_Yaml of the text gives the same settings.

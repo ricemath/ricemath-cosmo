@@ -103,7 +103,8 @@ is
       end loop;
       if Key'Length > 3 and then Key (Key'Last - 2 .. Key'Last) = "_sd" then
          for C in Slot loop
-            if Has_Sd (C) and then Key_Name (C) = Key (Key'First .. Key'Last - 3)
+            if Has_Sd (C)
+              and then Key_Name (C) = Key (Key'First .. Key'Last - 3)
             then
                Sl := C;
                Is_Sd := True;
@@ -448,7 +449,11 @@ is
       elsif Sl in Sl_Parameters | Sl_Concentration | Sl_Multiplicity then
          Err := Err_Of (Not_Supported);
       else
-         Value := (if Is_Sd then Sd_Of (S, Sl, Good) else Value_Of (S, Sl, Good));
+         if Is_Sd then
+            Value := Sd_Of (S, Sl, Good);
+         else
+            Value := Value_Of (S, Sl, Good);
+         end if;
          if not Good then
             Value := 0.0;
             Err := Err_Of (Unknown_Key);
@@ -791,16 +796,22 @@ is
       use Ada.Strings.Unbounded;
       Out_Text : Unbounded_String := To_Unbounded_String ("cosmo:" & ASCII.LF);
 
-      function Cite (Key : String) return String is
-        (if Key'Length >= 10 and then Key (Key'First .. Key'First + 9) = "parameters"
-         then Trim_Key (S.Parameters.Key)
-         elsif Key'Length >= 22
-           and then Key (Key'First .. Key'First + 21) = "concentration_relation"
-         then Trim_Key (S.Concentration_Relation.Key)
-         elsif Key'Length >= 21
-           and then Key (Key'First .. Key'First + 20) = "multiplicity_function"
-         then Trim_Key (S.Multiplicity_Function.Key)
-         else "library_choice");
+      function Has_Prefix (Key, Pre : String) return Boolean
+      is (Key'Length >= Pre'Length
+          and then Key (Key'First .. Key'First + Pre'Length - 1) = Pre);
+
+      function Cite (Key : String) return String
+      is (if Has_Prefix (Key, "parameters")
+          then Trim_Key (S.Parameters.Key)
+          elsif Has_Prefix (Key, "concentration_relation")
+          then Trim_Key (S.Concentration_Relation.Key)
+          elsif Has_Prefix (Key, "multiplicity_function")
+          then Trim_Key (S.Multiplicity_Function.Key)
+          else "library_choice");
+
+      function Img (N : Long_Long_Integer) return String
+      is (Ada.Strings.Fixed.Trim (Long_Long_Integer'Image (N),
+                                  Ada.Strings.Left));
 
       function Select_Name (Sl : Slot) return String
       is (case Sl is
@@ -847,9 +858,7 @@ is
                   if Frac then
                      Append (Out_Text,
                              Ind & Bare & ": "
-                             & Ada.Strings.Fixed.Trim (Long_Long_Integer'Image (P), Ada.Strings.Left)
-                             & "/"
-                             & Ada.Strings.Fixed.Trim (Long_Long_Integer'Image (Q), Ada.Strings.Left)
+                             & Img (P) & "/" & Img (Q)
                              & "   # " & C & ASCII.LF);
                   else
                      Append (Out_Text, Ind & Bare & ": " & Shortest (V)
