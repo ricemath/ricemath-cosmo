@@ -31,3 +31,7 @@ for the full API.
 ## License
 
 MIT OR Apache-2.0.
+
+## Settings
+
+`Math::RiceMath::Cosmo::Settings` is the settings record: `new`, `from_file`, `from_env`, `get`, `set`, `set_named`, `apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml` (written text), `fingerprint`, `describe`, `validate` and `call`. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program, the argument. No folder is searched. Functions with a settings form take `settings => $s` as the last two arguments and then only the numbers (`comoving_distance( 1.0, settings => $s )`). A config error is a `Math::RiceMath::Cosmo::Error::InvalidInput` with `line`, `key`, `start` and `end`.
