@@ -522,7 +522,16 @@ unsafe fn keyed_call<O>(
             },
         }
     };
-    result.map_or_else(|f| f, |()| Fault { code: RM_COSMO_OK, field: "", reason: "" }).code
+    result
+        .map_or_else(
+            |f| f,
+            |()| Fault {
+                code: RM_COSMO_OK,
+                field: "",
+                reason: "",
+            },
+        )
+        .code
 }
 
 /// Makes the `f64` and `_f32` export of one function that takes a key and two numbers.
@@ -646,7 +655,11 @@ pub extern "C" fn rm_cosmo_set_count() -> usize {
 ///
 /// `buffer` is null or valid for a write of `capacity` bytes.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_cosmo_set_key(index: usize, buffer: *mut c_char, capacity: usize) -> i32 {
+pub unsafe extern "C" fn rm_cosmo_set_key(
+    index: usize,
+    buffer: *mut c_char,
+    capacity: usize,
+) -> i32 {
     if buffer.is_null() || capacity == 0 {
         return RM_COSMO_NULL_POINTER;
     }
@@ -656,10 +669,10 @@ pub unsafe extern "C" fn rm_cosmo_set_key(index: usize, buffer: *mut c_char, cap
     let n = key.len().min(capacity - 1);
     for (i, b) in key.bytes().take(n).enumerate() {
         // SAFETY: `i < capacity`, and the caller gives a buffer valid for `capacity` bytes.
-        unsafe { buffer.add(i).write(c_char::from_ne_bytes([b])) };
+        unsafe { buffer.wrapping_add(i).write(c_char::from_ne_bytes([b])) };
     }
     // SAFETY: `n < capacity`.
-    unsafe { buffer.add(n).write(0) };
+    unsafe { buffer.wrapping_add(n).write(0) };
     RM_COSMO_OK
 }
 
@@ -726,7 +739,11 @@ pub unsafe extern "C" fn rm_cosmo_set_params(
     let code = unsafe {
         keyed_call(key, out, arguments, |k| {
             let s = ricemath_cosmo::parameter_sets::cosmology_set(k)?;
-            let radiation = if use_radiation != 0 { s.radiation() } else { None };
+            let radiation = if use_radiation != 0 {
+                s.radiation()
+            } else {
+                None
+            };
             let c = ricemath_cosmo::parameter_sets::cosmology_from_set(s, radiation)?;
             let r = radiation.unwrap_or(Radiation::NONE);
             Ok(RmCosmoParams {
