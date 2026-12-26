@@ -59,6 +59,16 @@ static size_t halo_index(const char *name)
     return i;
 }
 static int halo_has(const char *name) { return halo_index(name) != HCOUNT; }
+static unsigned halo_doc_seen[HCOUNT];
+static int halo_doc_row(const char *line)
+{
+    for (size_t i = 0; i < HCOUNT; ++i) {
+        char prefix[256];
+        (void)snprintf(prefix, sizeof prefix, "| `%ls` |", hrows[i].name);
+        if (strncmp(line, prefix, strlen(prefix)) == 0) { ++halo_doc_seen[i]; return 1; }
+    }
+    return 0;
+}
 static XLOPER12 halo_text(const char *s, XCHAR storage[64])
 {
     const size_t n = strlen(s);
@@ -231,7 +241,10 @@ static int halo_invalid(HMODULE dll)
 static int check_halo(HMODULE dll)
 {
     int bad = 0;
-    for (size_t i = 0; i < HCOUNT; ++i) { bad |= seen_h[i] != 1; }
+    for (size_t i = 0; i < HCOUNT; ++i) {
+        bad |= seen_h[i] != 1;
+        if (halo_doc_seen[i] != 1) { fprintf(stderr, "XLL docs: %ls must appear once in the sets and halos table\n", hrows[i].name); bad = 1; }
+    }
     bad |= halo_replay(dll);
     const int others = halo_others(dll);
     const int invalid = halo_invalid(dll);
