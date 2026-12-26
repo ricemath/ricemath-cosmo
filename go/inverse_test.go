@@ -248,30 +248,28 @@ var goFunctions = [][2]any{
 	{"redshift_at_distance_modulus", RedshiftAtDistanceModulus[float64]},
 	{"redshift_at_lookback_time", RedshiftAtLookbackTime[float64]},
 	{"redshift_at_age", RedshiftAtAge[float64]},
+	{"virial_overdensity_bn98", VirialOverdensityBn98[float64]},
+	{"halo_radius_kpc", HaloRadiusKpc[float64]},
+	{"halo_mass_msun", HaloMassMsun[float64]},
+	{"nfw_density_msun_kpc3", NfwDensityMsunKpc3[float64]},
+	{"nfw_enclosed_mass_msun", NfwEnclosedMassMsun[float64]},
+	{"nfw_circular_velocity_km_s", NfwCircularVelocityKmS[float64]},
+	{"nfw_potential_km2_s2", NfwPotentialKm2S2[float64]},
+	{"nfw_convert_concentration", NfwConvertConcentration[float64]},
+	{"halo_concentration", HaloConcentration[float64]},
+	{"halo_multiplicity", HaloMultiplicity[float64]},
+	{"proper_kpc_per_arcsec", ProperKpcPerArcsec[float64]},
+	{"lookback_time_between", LookbackTimeBetween[float64]},
+	{"survey_comoving_volume", SurveyComovingVolume[float64]},
+	{"luminosity_erg_s", LuminosityErgS},
+	{"flux_erg_s_cm2", FluxErgSCm2},
+	{"band_luminosity_erg_s", BandLuminosityErgS},
 }
 
 // pendingGo lists the Rust functions that Go does not have yet. The Go row for uncertain numbers
 // empties it. The test fails when a Rust function is missing in Go and not in this list, and also
 // when a name in this list has a Go function or is no longer in Rust.
 var pendingGo = map[string]bool{
-	// The halo-functions task adds these to Rust only; a later Go task ports them.
-	"virial_overdensity_bn98":    true,
-	"halo_radius_kpc":            true,
-	"halo_mass_msun":             true,
-	"nfw_density_msun_kpc3":      true,
-	"nfw_enclosed_mass_msun":     true,
-	"nfw_circular_velocity_km_s": true,
-	"nfw_potential_km2_s2":       true,
-	"nfw_convert_concentration":  true,
-	"halo_concentration":         true,
-	"halo_multiplicity":          true,
-	// The named-parameter-sets task adds these to Rust only; a later Go task ports them.
-	"proper_kpc_per_arcsec":                       true,
-	"lookback_time_between":                       true,
-	"survey_comoving_volume":                      true,
-	"luminosity_erg_s":                            true,
-	"flux_erg_s_cm2":                              true,
-	"band_luminosity_erg_s":                       true,
 	"power_spectrum_eh98_u":                       true,
 	"power_spectrum_eh98_propagate":               true,
 	"sigma8_from_amplitude_u":                     true,

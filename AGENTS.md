@@ -111,4 +111,3 @@ Use `Fault` for failures, `fault_of` for core errors and `finish` to write the c
 Write `out` on success, then the detail after the protected call, then return the code.
 Keep the original core field in the detail; apply aliases only to the code's argument position.
 Store no error state; bindings make one detail struct per call in progress.
-In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal. A task that adds a source file with new functions adds its path to tools/exact_scope.txt.
