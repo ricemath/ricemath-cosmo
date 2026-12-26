@@ -1492,7 +1492,7 @@ fn inf<T: Float>() -> T {
 }
 fn largest<T: Float>() -> T {
     T::from_f64(if T::MANTISSA_DIGITS == 24 {
-        f32::MAX as f64
+        f64::from(f32::MAX)
     } else {
         f64::MAX
     })
@@ -1594,7 +1594,7 @@ fn fresh2_header_row_count_and_fixture_disjoint() {
                         .filter(|l| !l.starts_with('#'))
                         .flat_map(|l| l.split('\t'))
                         .filter_map(|f| f.parse::<f64>().ok())
-                        .any(|f| f == a);
+                        .any(|f| f.to_bits() == a.to_bits());
                     assert!(!hit, "{r:?} input {a} is in a fixture");
                 }
             }
@@ -1691,7 +1691,7 @@ fn halo_edges_and_properties<T: Float>() {
     assert_eq!(
         nfw_enclosed_mass_msun(m, rv, c, T::ZERO)
             .ok()
-            .map(|v| v.to_f64()),
+            .map(Float::to_f64),
         Some(0.0)
     );
     let rs = [0.01, 0.1, 0.5, 1.0, 2.0].map(|f| rv * t(f));
@@ -1705,6 +1705,12 @@ fn halo_edges_and_properties<T: Float>() {
     }
     let at_r = nfw_enclosed_mass_msun(m, rv, c, rv).unwrap().to_f64();
     assert!((at_r / 1e12 - 1.0).abs() < 1e3 * common::eps::<T>());
+    round_trips_and_cosmology_inputs::<T>(c);
+}
+fn round_trips_and_cosmology_inputs<T: Float>(c: T) {
+    let t = T::from_f64;
+    let (m, c) = (t(1e12), c);
+    let inv = |r: Result<T, Error>, n: &str| matches!(r, Err(Error::InvalidInput { name, .. }) if name == n);
     // D4.19 round trips.
     let c0 = virial_overdensity_bn98(&lcdm::<T>(DarkEnergy::Lambda), t(0.5)).unwrap();
     let cos = lcdm::<T>(DarkEnergy::Lambda);
