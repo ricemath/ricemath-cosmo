@@ -70,6 +70,11 @@ export interface Uncertain {
   warnings: UncertainWarning[];
 }
 
+export interface CosmologySetValues {
+  h0: number; om0: number; ode0: number; obH2: number; ocH2: number; nS: number; sigma8: number;
+  tCmb0: number; nEff: number; sumMNuEv: number; ob0: number;
+}
+
 export interface ModelValues {
   h0: number;
   om0: number;
@@ -122,10 +127,10 @@ export interface Functions {
   haloMultiplicity(key: string, sigma: number, z: number): number;
   properKpcPerArcsec(params: Params, z: number): number;
   lookbackTimeBetween(params: Params, z1: number, z2: number): number;
-  surveyComovingVolume(params: Params, zLow: number, zHigh: number, skyAreaSqDeg: number): number;
+  surveyComovingVolume(params: Params, zLow: number, zHigh: number, areaDeg2: number): number;
   luminosityErgS(params: Params, z: number, fluxErgSCm2: number): number;
   fluxErgSCm2(params: Params, z: number, luminosityErgS: number): number;
-  bandLuminosityErgS(params: Params, z: number, fluxErgSCm2: number, kCorrection: number): number;
+  bandLuminosityErgS(params: Params, z: number, fluxErgSCm2: number, photonIndex: number): number;
   cosmologySet(key: string): CosmologySetValues;
   call(name: string, params: Params, args: number[]): Float64Array;
   model(params: Params): ModelValues;
