@@ -2300,23 +2300,6 @@ int32_t rm_cosmo_proper_kpc_per_arcsec_f32(const rm_cosmo_params_f32 *params, fl
 
 - status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_proper_kpc_per_arcsec(&p, 1.0, &x, NULL));
-check(rm_cosmo_proper_kpc_per_arcsec_f32(&pf, 1.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-8.00797346028109
-8.00797
-```
-
-**Method:** It is the proper length per arcminute divided by 60.
-
 ### lookback_time_between (`rm_cosmo_lookback_time_between`)
 
 **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
@@ -2343,23 +2326,6 @@ int32_t rm_cosmo_lookback_time_between_f32(const rm_cosmo_params_f32 *params, fl
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or the model is not valid.
-
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_lookback_time_between(&g, 0.5, 1.0, &x, NULL));
-check(rm_cosmo_lookback_time_between_f32(&gf, 0.5F, 1.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-2.6746990743035
-2.6747
-```
-
-**Method:** It subtracts the two lookback times.
 
 ### survey_comoving_volume (`rm_cosmo_survey_comoving_volume`)
 
@@ -2389,23 +2355,6 @@ int32_t rm_cosmo_survey_comoving_volume_f32(const rm_cosmo_params_f32 *params, f
 
 - status `RM_COSMO_INVALID_INPUT`: `area_deg2` is not above 0 or is larger than the whole sky, a redshift is not valid, or the model is not valid.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_survey_comoving_volume(&g, 0.5, 1.0, 100.0, &x, NULL));
-check(rm_cosmo_survey_comoving_volume_f32(&gf, 0.5F, 1.0F, 100.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-297770465.346141
-2.9777e+08
-```
-
-**Method:** It takes the comoving volume between the two redshifts for the whole sky and multiplies it by the fraction of the sky that the area covers.
-
 ### virial_overdensity_bn98 (`rm_cosmo_virial_overdensity_bn98`)
 
 **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
@@ -2431,23 +2380,6 @@ int32_t rm_cosmo_virial_overdensity_bn98_f32(const rm_cosmo_params_f32 *params, 
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: The model is not flat with a cosmological constant (status `RM_COSMO_NO_VALUE`), or `z` is not valid.
-
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_virial_overdensity_bn98(&g, 0.0, &x, NULL));
-check(rm_cosmo_virial_overdensity_bn98_f32(&gf, 0.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-101.142879219608
-101.143
-```
-
-**Method:** It uses the fit x = Omega_m(z) - 1 and 18 pi^2 + 82 x - 39 x^2.
 
 ### halo_radius_kpc (`rm_cosmo_halo_radius_kpc`)
 
@@ -2477,23 +2409,6 @@ int32_t rm_cosmo_halo_radius_kpc_f32(const rm_cosmo_params_f32 *params, float z,
 
 - status `RM_COSMO_INVALID_INPUT`: `mass_msun` or `overdensity` is not above 0, `z` is not valid, or the model is not valid.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_halo_radius_kpc(&g, 0.0, 1.0e12, 200.0, &x, NULL));
-check(rm_cosmo_halo_radius_kpc_f32(&gf, 0.0F, 1.0e12F, 200.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-206.278993139937
-206.279
-```
-
-**Method:** It takes the cube root of the mass divided by the overdensity and the square of the Hubble parameter, times a constant.
-
 ### halo_mass_msun (`rm_cosmo_halo_mass_msun`)
 
 **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
@@ -2522,23 +2437,6 @@ int32_t rm_cosmo_halo_mass_msun_f32(const rm_cosmo_params_f32 *params, float z, 
 
 - status `RM_COSMO_INVALID_INPUT`: `radius_kpc` or `overdensity` is not above 0, `z` is not valid, or the model is not valid.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_halo_mass_msun(&g, 0.0, 206.279, 200.0, &x, NULL));
-check(rm_cosmo_halo_mass_msun_f32(&gf, 0.0F, 206.279F, 200.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-1000000099768.71
-1e+12
-```
-
-**Method:** It is the inverse of `halo_radius_kpc`.
-
 ### luminosity_erg_s (`rm_cosmo_luminosity_erg_s`)
 
 **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
@@ -2565,21 +2463,7 @@ int32_t rm_cosmo_luminosity_erg_s(const rm_cosmo_params *params, double z, doubl
 
 - status `RM_COSMO_INVALID_INPUT`: `z` or the flux is not valid, or the model is not valid.
 
-**Example:**
-
-```c
-double x = 0.0;
-check(rm_cosmo_luminosity_erg_s(&p, 0.1, 1.0e-12, &x, NULL));
-printf("%.15g\n", x);
-```
-
-```text
-2.53504198066392e+43
-```
-
 The line is the `f64` result.
-
-**Method:** It multiplies the flux by 4 pi and the square of the luminosity distance.
 
 ### flux_erg_s_cm2 (`rm_cosmo_flux_erg_s_cm2`)
 
@@ -2607,21 +2491,7 @@ int32_t rm_cosmo_flux_erg_s_cm2(const rm_cosmo_params *params, double z, double 
 
 - status `RM_COSMO_INVALID_INPUT`: `z` or the luminosity is not valid, or the model is not valid.
 
-**Example:**
-
-```c
-double x = 0.0;
-check(rm_cosmo_flux_erg_s_cm2(&p, 0.1, 1.0e43, &x, NULL));
-printf("%.15g\n", x);
-```
-
-```text
-3.94470784952486e-13
-```
-
 The line is the `f64` result.
-
-**Method:** It is the inverse of `luminosity_erg_s`.
 
 ### band_luminosity_erg_s (`rm_cosmo_band_luminosity_erg_s`)
 
@@ -2650,21 +2520,7 @@ int32_t rm_cosmo_band_luminosity_erg_s(const rm_cosmo_params *params, double z, 
 
 - status `RM_COSMO_INVALID_INPUT`: `z`, the flux or the photon index is not valid, or the model is not valid.
 
-**Example:**
-
-```c
-double x = 0.0;
-check(rm_cosmo_band_luminosity_erg_s(&p, 0.1, 1.0e-12, 1.8, &x, NULL));
-printf("%.15g\n", x);
-```
-
-```text
-2.48717657467191e+43
-```
-
 The line is the `f64` result.
-
-**Method:** It multiplies the luminosity by (1 + z) to the power photon_index minus 2.
 
 ### nfw_density_msun_kpc3 (`rm_cosmo_nfw_density_msun_kpc3`)
 
@@ -2694,23 +2550,6 @@ int32_t rm_cosmo_nfw_density_msun_kpc3_f32(float mass_msun, float radius_kpc, fl
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_nfw_density_msun_kpc3(1.0e12, 200.0, 10.0, 0.2, &x, NULL));
-check(rm_cosmo_nfw_density_msun_kpc3_f32(1.0e12F, 200.0F, 10.0F, 0.2F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-654967526.962566
-6.54968e+08
-```
-
-**Method:** It is the NFW profile, scaled so that the mass inside the halo radius is the halo mass.
-
 ### nfw_enclosed_mass_msun (`rm_cosmo_nfw_enclosed_mass_msun`)
 
 **In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
@@ -2738,23 +2577,6 @@ int32_t rm_cosmo_nfw_enclosed_mass_msun_f32(float mass_msun, float radius_kpc, f
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
-
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_nfw_enclosed_mass_msun(1.0e12, 200.0, 10.0, 0.2, &x, NULL));
-check(rm_cosmo_nfw_enclosed_mass_msun_f32(1.0e12F, 200.0F, 10.0F, 0.2F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-33141193.9412323
-3.31412e+07
-```
-
-**Method:** It integrates the NFW profile out to the radius.
 
 ### nfw_circular_velocity_km_s (`rm_cosmo_nfw_circular_velocity_km_s`)
 
@@ -2784,23 +2606,6 @@ int32_t rm_cosmo_nfw_circular_velocity_km_s_f32(float mass_msun, float radius_kp
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_nfw_circular_velocity_km_s(1.0e12, 200.0, 10.0, 0.2, &x, NULL));
-check(rm_cosmo_nfw_circular_velocity_km_s_f32(1.0e12F, 200.0F, 10.0F, 0.2F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-26.6962107209495
-26.6962
-```
-
-**Method:** It is the square root of G times the enclosed mass over the radius.
-
 ### nfw_potential_km2_s2 (`rm_cosmo_nfw_potential_km2_s2`)
 
 **In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
@@ -2829,23 +2634,6 @@ int32_t rm_cosmo_nfw_potential_km2_s2_f32(float mass_msun, float radius_kpc, flo
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_nfw_potential_km2_s2(1.0e12, 200.0, 10.0, 0.2, &x, NULL));
-check(rm_cosmo_nfw_potential_km2_s2_f32(1.0e12F, 200.0F, 10.0F, 0.2F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
--143724.557947945
--143725
-```
-
-**Method:** It uses the closed form of the NFW potential.
-
 ### nfw_convert_concentration (`rm_cosmo_nfw_convert_concentration`)
 
 **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
@@ -2872,23 +2660,6 @@ int32_t rm_cosmo_nfw_convert_concentration_f32(float concentration, float overde
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0, or no solution exists.
-
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_nfw_convert_concentration(5.0, 200.0, 500.0, &x, NULL));
-check(rm_cosmo_nfw_convert_concentration_f32(5.0F, 200.0F, 500.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-3.30515572185149
-3.30516
-```
-
-**Method:** It solves for the concentration at which the profile has the second overdensity at the same mass.
 
 ### halo_concentration (`rm_cosmo_halo_concentration`)
 
@@ -2917,23 +2688,6 @@ int32_t rm_cosmo_halo_concentration_f32(const char *key, float mass_msun_per_h, 
 
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or an input is not valid (status `RM_COSMO_INVALID_INPUT`); the key is null (status `RM_COSMO_NULL_POINTER`).
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_halo_concentration("duffy2008_200c_full_z0_2", 2.0e12, 0.0, &x, NULL));
-check(rm_cosmo_halo_concentration_f32("duffy2008_200c_full_z0_2", 2.0e12F, 0.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-5.71
-5.71
-```
-
-**Method:** It evaluates the formula of the named relation.
-
 ### halo_multiplicity (`rm_cosmo_halo_multiplicity`)
 
 **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
@@ -2961,23 +2715,6 @@ int32_t rm_cosmo_halo_multiplicity_f32(const char *key, float sigma, float z, fl
 
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or an input is not valid (status `RM_COSMO_INVALID_INPUT`); the key is null (status `RM_COSMO_NULL_POINTER`).
 
-**Example:**
-
-```c
-double x = 0.0;
-float y = 0.0F;
-check(rm_cosmo_halo_multiplicity("tinker2008_table2_delta200", 0.3, 0.0, &x, NULL));
-check(rm_cosmo_halo_multiplicity_f32("tinker2008_table2_delta200", 0.3F, 0.0F, &y, NULL));
-printf("%.15g\n%.6g\n", x, (double)y);
-```
-
-```text
-8.25086927386103e-06
-8.25087e-06
-```
-
-**Method:** It evaluates the formula of the named set.
-
 ### set_key (`rm_cosmo_set_key`)
 
 **In plain words:** Gives the key of a named parameter set by its index. `rm_cosmo_set_count()` gives the number of sets.
@@ -3003,21 +2740,7 @@ int32_t rm_cosmo_set_key(size_t index, char *buffer, size_t capacity);
 - status `RM_COSMO_INVALID_INPUT`: `index` is out of range.
 - status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
 
-**Example:**
-
-```c
-char key[64];
-check(rm_cosmo_set_key(0, key, sizeof key));
-printf("%s\n", key);
-```
-
-```text
-planck2018_ttteee_lowe_lensing
-```
-
 The lines are in the order of the `printf` call.
-
-**Method:** It copies the key of the set at that place in the list.
 
 ### set_values_of (`rm_cosmo_set_values_of`)
 
@@ -3044,22 +2767,7 @@ int32_t rm_cosmo_set_values_of(const char *key, rm_cosmo_set_values *out, rm_cos
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown.
 - status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
 
-**Example:**
-
-```c
-rm_cosmo_set_values v;
-check(rm_cosmo_set_values_of("planck2018_ttteee_lowe_lensing", &v, NULL));
-printf("%.15g\n%.15g\n", v.h0.value, v.h0.err_plus);
-```
-
-```text
-67.36
-0.54
-```
-
 The lines are in the order of the `printf` call.
-
-**Method:** It reads the published table of the set.
 
 ### set_params (`rm_cosmo_set_params`)
 
@@ -3087,22 +2795,7 @@ int32_t rm_cosmo_set_params(const char *key, int32_t use_radiation, rm_cosmo_par
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or the set gives a model that is not valid.
 - status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
 
-**Example:**
-
-```c
-rm_cosmo_params q;
-check(rm_cosmo_set_params("planck2018_ttteee_lowe_lensing", 1, &q, NULL));
-printf("%.15g\n%.15g\n", q.h0, q.om0);
-```
-
-```text
-67.36
-0.3153
-```
-
 The lines are in the order of the `printf` call.
-
-**Method:** It builds the flat model with a cosmological constant from the set and copies its values.
 
 ## Uncertainty propagation
 
