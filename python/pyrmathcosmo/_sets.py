@@ -25,6 +25,14 @@ _UNITS = {
     "band_luminosity_erg_s": "erg/s",
 }
 
+band_luminosity_erg_s: Callable[..., float]
+flux_erg_s_cm2: Callable[..., float]
+halo_concentration: Callable[..., float]
+halo_concentration_f32: Callable[..., float]
+halo_multiplicity: Callable[..., float]
+halo_multiplicity_f32: Callable[..., float]
+luminosity_erg_s: Callable[..., float]
+
 
 def _signature(function: Callable[..., float], names: Sequence[str]) -> None:
     """Name the inputs of a function that takes ``*values``."""
@@ -107,11 +115,13 @@ def cosmology_set(key: str) -> dict:
     out = SetValues()
     detail = ErrorDetail()
     check(
-        LIB.rm_cosmo_set_values_of(str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)),
+        LIB.rm_cosmo_set_values_of(
+            str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)
+        ),
         ("key", "out"),
         detail,
     )
-    result = {"key": str(key)}
+    result: dict[str, object] = {"key": str(key)}
     for name in SET_FIELDS:
         number = getattr(out, name)
         values = (number.value, number.err_plus, number.err_minus)
@@ -122,7 +132,7 @@ def cosmology_set(key: str) -> dict:
     return result
 
 
-def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:  # noqa: FBT001, FBT002
+def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:
     """Return the flat Lambda model of a set, with its radiation when it has one."""
     out = type(params(Cosmology.flat(70.0, 0.3), ""))()
     detail = ErrorDetail()
