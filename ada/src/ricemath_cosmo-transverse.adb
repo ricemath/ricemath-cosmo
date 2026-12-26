@@ -67,7 +67,7 @@ is
    function Horizon
      (C : Cosmology; Z, Ob0 : Real; Sound : Boolean) return Result
    is
-      R0 : constant Real :=
+      R0    : constant Real :=
         (if Sound then 3.0 * Ob0 / (4.0 * Ogamma0 (C)) else 0.0);
       function F (S : Real) return Real is
          A : constant Real := S * S;
@@ -80,14 +80,14 @@ is
          end if;
          return 2.0 * S / Sqrt (P);
       end F;
-      W  : constant Real :=
+      W     : constant Real :=
         (case De (C).Kind is
            when Lambda     => -1.0,
            when Constant_W => De (C).W,
            when W0_Wa      => De (C).W0 + De (C).Wa);
       Upper : constant Real := 1.0 / Sqrt (1.0 + Z);
       --  Dark energy only: the integrand is S ** (3 w) at 0.
-      Tail : constant Boolean :=
+      Tail  : constant Boolean :=
         not Sound
         and then Om0 (C) = 0.0
         and then Ogamma0 (C) + Onu0 (C) = 0.0
@@ -95,7 +95,7 @@ is
         and then Ode0 (C) /= 0.0
         and then 3.0 * W > -1.0
         and then 3.0 * W < 0.0;
-      I : constant Result :=
+      I     : constant Result :=
         (if Tail
          then Integrate_Power_Tail (F'Access, Upper, 3.0 * W)
          else Integrate (F'Access, 0.0, Upper));
