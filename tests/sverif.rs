@@ -1594,7 +1594,8 @@ fn recombination_edges<T: Float>() {
         assert!(named(f(t(0.0025).prev(), t(0.14)), "baryon_h2"));
         assert!(named(f(t(0.25).next(), t(0.3)), "baryon_h2"));
         assert!(named(f(t(0.0224), t(0.025).prev()), "matter_h2"));
-        assert!(named(f(t(0.03), t(0.026)).and(f(t(0.0224), t(0.0224))), "matter_h2"));
+        assert!(matches!(f(t(0.03), t(0.026)), Err(Error::InvalidInput { .. })));
+        assert!(f(t(0.0224), t(0.0224)).is_ok());
         for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>(), tiny::<T>(), largest::<T>()] {
             assert!(named(f(bad, t(0.14)), "baryon_h2"), "{:?}", f(bad, t(0.14)));
             assert!(named(f(t(0.0224), bad), "matter_h2"), "{:?}", f(t(0.0224), bad));
