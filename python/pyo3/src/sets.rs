@@ -2,9 +2,9 @@
 
 use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple};
-use ricemath_cosmo::halo_relations::{concentration_relation, multiplicity_set};
-use ricemath_cosmo::parameter_sets::{cosmology_set, cosmology_set_keys, SetNumber};
 use ricemath_cosmo::Error;
+use ricemath_cosmo::halo_relations::{concentration_relation, multiplicity_set};
+use ricemath_cosmo::parameter_sets::{SetNumber, cosmology_set, cosmology_set_keys};
 
 use crate::errors::to_py;
 use crate::model::Cosmology;
@@ -110,8 +110,14 @@ fn cosmology_from_set_py(key: &str, use_radiation: bool) -> PyResult<Cosmology> 
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     register_keyed(m)?;
     register_observers(m)?;
-    m.add("cosmology_set_keys", wrap_pyfunction!(cosmology_set_keys_py, m)?)?;
+    m.add(
+        "cosmology_set_keys",
+        wrap_pyfunction!(cosmology_set_keys_py, m)?,
+    )?;
     m.add("cosmology_set", wrap_pyfunction!(cosmology_set_py, m)?)?;
-    m.add("cosmology_from_set", wrap_pyfunction!(cosmology_from_set_py, m)?)?;
+    m.add(
+        "cosmology_from_set",
+        wrap_pyfunction!(cosmology_from_set_py, m)?,
+    )?;
     Ok(())
 }
