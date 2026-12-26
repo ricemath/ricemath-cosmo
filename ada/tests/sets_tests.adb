@@ -41,7 +41,6 @@ procedure Sets_Tests is
       end loop;
       Err := P.Cosmology_Set_By_Key ("nope", Set);
       Assert (Err.Kind = Invalid_Input, "unknown key");
-      Err := P.Cosmology_Set_By_Key ("planck2018_ttteee_lowe_lensing", Set);
       P.Set_Radiation (Set, Rad, Got);
       declare
          C   : constant Cosmology := P.Cosmology_From_Set (Set, Rad).Value;
