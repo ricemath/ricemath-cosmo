@@ -93,3 +93,22 @@ func abs[T Float](x T) T {
 	}
 	return x
 }
+
+// integratePowerTail integrates f over [0, hi] where f(s) behaves like s^beta at 0 with
+// -1 < beta < 0 (convergent but singular). The change of variable s = u^k, k = 1/(beta+1),
+// makes the integrand finite at 0; below s_c the integrand is the power law continued
+// from s_c (a constant after the change), as in src/integrate.rs.
+func integratePowerTail[T Float](f func(T) T, hi, beta T) (T, error) {
+	k := 1 / (beta + 1)
+	sc := T(1e-15)
+	if is32[T]() {
+		sc = T(1e-4)
+	}
+	return integrate(func(u T) T {
+		s := powf(u, k)
+		if s < sc {
+			return T(f(sc) * k / powf(sc, beta))
+		}
+		return T(f(s) * k * powf(u, k-1))
+	}, 0, powf(hi, beta+1))
+}
