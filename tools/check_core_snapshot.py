@@ -63,7 +63,7 @@ def self_test() -> None:
     shutil.rmtree(base, ignore_errors=True)
     base.mkdir(parents=True)
     try:
-        assert check(str(fresh(base, "same"))) == [], "unchanged copy must pass"
+        assert not check(str(fresh(base, "same"))), "unchanged copy must pass"
         d = fresh(base, "changed")
         with (d / "src" / "measured.rs").open("ab") as f:
             f.write(b" ")
