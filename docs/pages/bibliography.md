@@ -9,6 +9,7 @@ Publication data checked: Crossref register, 2026-12-25.
 
 - `growth_factor`: formula; not read; locator: missing
 - `growth_rate`: formula; not read; locator: missing
+- `power_spectrum_eh98`: see-also; not read; locator: missing
 
 ## chevallier2001
 
@@ -45,6 +46,21 @@ Publication data checked: no.
 - `redshift_at_comoving_distance`: see-also; not read; locator: missing
 - `redshift_at_luminosity_distance`: see-also; not read; locator: missing
 - `redshift_at_distance_modulus`: see-also; not read; locator: missing
+- `distance_modulus`: see-also; not read; locator: missing
+- `proper_kpc_per_arcmin`: see-also; not read; locator: missing
+- `comoving_kpc_per_arcmin`: see-also; not read; locator: missing
+- `hubble_time`: see-also; not read; locator: missing
+- `lookback_time`: see-also; not read; locator: missing
+- `lookback_time_between`: see-also; not read; locator: missing
+- `age`: see-also; not read; locator: missing
+- `hubble_distance`: see-also; not read; locator: missing
+- `transverse_comoving_distance`: see-also; not read; locator: missing
+- `comoving_distance_between`: see-also; not read; locator: missing
+- `angular_diameter_distance_between`: see-also; not read; locator: missing
+- `particle_horizon`: see-also; not read; locator: missing
+- `comoving_volume`: see-also; not read; locator: missing
+- `comoving_volume_between`: see-also; not read; locator: missing
+- `differential_comoving_volume`: see-also; not read; locator: missing
 
 ## bryan1998
 
@@ -122,4 +138,24 @@ Publication data checked: no.
 - `halo_mass_msun`: constants; not read; locator: missing
 - `nfw_circular_velocity_km_s`: constants; not read; locator: missing
 - `nfw_potential_km2_s2`: constants; not read; locator: missing
+
+## eisenstein1998
+
+Eisenstein, D. J., Hu, W. (1998), Baryonic Features in the Matter Transfer Function.
+Publication data checked: Crossref register, 2026-12-25.
+
+- `power_spectrum_eh98`: formula; read directly; locator: Section 2, text after Eq. (1)
+- `sigma8_from_amplitude`: see-also; read directly; locator: Section 2, text after Eq. (1)
+- `drag_redshift_eh98`: formula; read directly; locator: Eq. (4) and Section 3.3
+- `transfer_eh98`: formula; read directly; locator: Section 2, Eqs. (2)-(7), (10)-(12), (14)-(24), and Section 3.3
+- `transfer_eh98_nowiggle`: formula; read directly; locator: Section 2, Eqs. (26), (28)-(31), and Section 3.3
+- `sound_horizon`: see-also; not read; locator: missing
+
+## hu1996
+
+Hu, W., Sugiyama, N. (1996), Small-Scale Cosmological Perturbations: An Analytic Approach.
+Publication data checked: Crossref register, 2026-12-25.
+
+- `recombination_redshift_hs96`: formula; read directly; locator: Appendix E, Eq. (E-1)
+- `drag_redshift_eh98`: range; read directly; locator: Appendix E
 
