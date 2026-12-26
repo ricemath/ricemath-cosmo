@@ -288,7 +288,14 @@ is
             Good := F.Has_Scatter;
             return F.Scatter_Log10_C;
 
-         when Sl_Ma | Sl_Mslope | Sl_Mb | Sl_Mc | Sl_Mz0 | Sl_Mz1 | Sl_Mz2 | Sl_Mz3 =>
+         when Sl_Ma
+            | Sl_Mslope
+            | Sl_Mb
+            | Sl_Mc
+            | Sl_Mz0
+            | Sl_Mz1
+            | Sl_Mz2
+            | Sl_Mz3 =>
             return Mult_Value (M, Sl);
 
          when Sl_Parameters | Sl_Concentration | Sl_Multiplicity =>
@@ -431,7 +438,15 @@ is
       M : H.Multiplicity_Set renames S.Multiplicity_Function;
    begin
       case Sl is
-         when Sl_Ca | Sl_Cb | Sl_Cd | Sl_Ca0 | Sl_Ca_Inf | Sl_Ck | Sl_Cp | Sl_Cb0 | Sl_Cb1 =>
+         when Sl_Ca
+            | Sl_Cb
+            | Sl_Cd
+            | Sl_Ca0
+            | Sl_Ca_Inf
+            | Sl_Ck
+            | Sl_Cp
+            | Sl_Cb0
+            | Sl_Cb1 =>
             Put_Conc (F, Sl, V);
 
          when Sl_H0                =>
@@ -478,7 +493,14 @@ is
             F.Scatter_Log10_C := V;
             F.Has_Scatter := True;
 
-         when Sl_Ma | Sl_Mslope | Sl_Mb | Sl_Mc | Sl_Mz0 | Sl_Mz1 | Sl_Mz2 | Sl_Mz3 =>
+         when Sl_Ma
+            | Sl_Mslope
+            | Sl_Mb
+            | Sl_Mc
+            | Sl_Mz0
+            | Sl_Mz1
+            | Sl_Mz2
+            | Sl_Mz3 =>
             Put_Mult (M, Sl, V);
 
          when Sl_Parameters
