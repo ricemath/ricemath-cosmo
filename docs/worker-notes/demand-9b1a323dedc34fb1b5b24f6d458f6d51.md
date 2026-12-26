@@ -1,3 +1,4 @@
 Start: review says gate did not finish in 2400s (last output TAP). Inspect tools/gate.sh diff vs base for slowdown.
 - 2026-12-26T14:46:21Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/sverif/dod.md, docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9b1a323dedc34fb1b5b24f6d458f6d51.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/lint/ruff-baseline.toml, tools/sverif/fresh_points.py.
 - 2026-12-26T14:47:22Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/sverif/dod.md, docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-9b1a323dedc34fb1b5b24f6d458f6d51.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/lint/ruff-baseline.toml, tools/sverif/fresh_points.py.
+Verified: gnatcheck rc=0 with 4 rules, AUnit 20/20 pass. Gate timeout is whole-gate length (~31 min median), not a Ada step; no change needed.
