@@ -44,7 +44,7 @@ def _bind_keyed(name: str, names: Sequence[str], suffix: str) -> Callable[..., f
         detail = ErrorDetail()
         check(
             getattr(LIB, "rm_cosmo_" + name + suffix)(
-                str(key).encode("utf-8"),
+                key.encode("utf-8"),
                 *(scalar(value) for value in values),
                 ct.byref(output),
                 ct.byref(detail),
@@ -105,11 +105,11 @@ def cosmology_set(key: str) -> dict:
     out = SetValues()
     detail = ErrorDetail()
     check(
-        LIB.rm_cosmo_set_values_of(str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)),
+        LIB.rm_cosmo_set_values_of(key.encode("utf-8"), ct.byref(out), ct.byref(detail)),
         ("key", "out"),
         detail,
     )
-    result: dict[str, object] = {"key": str(key)}
+    result: dict[str, object] = {"key": key}
     for name in SET_FIELDS:
         number = getattr(out, name)
         values = (number.value, number.err_plus, number.err_minus)
@@ -126,8 +126,8 @@ def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:  # no
     detail = ErrorDetail()
     check(
         LIB.rm_cosmo_set_params(
-            str(key).encode("utf-8"),
-            int(bool(use_radiation)),
+            key.encode("utf-8"),
+            int(use_radiation),
             ct.byref(out),
             ct.byref(detail),
         ),
