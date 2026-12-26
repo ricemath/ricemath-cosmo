@@ -19,6 +19,8 @@ free-threaded = []
 [dependencies]
 ricemath-cosmo = { path = "../.." }
 ricemath-cosmo-capi = { path = "../../capi", default-features = false }
+# Path dependency so that the source package carries the checked copy of the shared number crate (the patch below).
+ricemath-core = { path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [lints.rust]
