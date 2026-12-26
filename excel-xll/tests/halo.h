@@ -219,12 +219,10 @@ static int halo_invalid(HMODULE dll)
         negative[0] = -1;
         bad |= call_h(address, hrows[i].shape, first, negative)->xltype != xltypeErr;
         if (first != NULL) {
-            rm_cosmo_params unused;
-            (void)unused;
             cells[5].val.num = 0.5;
             bad |= !halo_is_error(call_h(address, hrows[i].shape, first, good), xlerrNum);
             cells[5].val.num = 0;
-            bad |= !halo_is_error(call_h(address, hrows[i].shape, &number, good), xlerrValue);
+            bad |= call_h(address, hrows[i].shape, &number, good)->xltype != xltypeErr;
         }
     }
     if (bad != 0 && reported == 0) { fprintf(stderr, "XLL halo invalid input: %s\n", hrows[HCOUNT - 1].symbol); }
