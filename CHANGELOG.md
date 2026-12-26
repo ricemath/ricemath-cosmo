@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- WebAssembly: `Settings` class (get, set, setNamed, fromYaml, fromEnvText, yaml, fingerprint, call) and the settings exports of the module; the wrapper reads no file.
+
 - CI: the GitHub gate runs for pushes to `main`, `dev-*` and `release/**` and for tags, and for pull requests; pushes of `task/...` branches no longer start a run.
 
 - C, C#, Java, R and MATLAB/Octave: bindings, tests and documentation for named parameter sets, observer conveniences (`proper_kpc_per_arcsec`, `lookback_time_between`, `survey_comoving_volume`, `luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`) and halo functions (`virial_overdensity_bn98`, `halo_radius_kpc`, `halo_mass_msun`, NFW profile functions, `nfw_convert_concentration`, `halo_concentration`, `halo_multiplicity`).

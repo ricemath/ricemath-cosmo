@@ -216,6 +216,22 @@ row-major correlations. They write value, deviation and gradient to the result l
 `rm_cosmo_wasm_warning_ptr` gives the name of the input of a warning. The status codes 101 to 103
 are `bad_std_dev`, `bad_correlation` and `unavailable`.
 
+## Settings
+
+The module has a table of settings records. `load()` returns a class `Settings` bound to the instance. The wrapper reads no file: give it config text.
+
+```js
+const { Settings } = await load(bytes);
+const s = Settings.fromYaml("cosmo:\n  parameters.h0: 70\n");
+s.set("halo_overdensity", 500).setNamed("halo_reference", "mean");
+s.get("parameters.h0");   // 70
+s.yaml();                 // the full config text
+s.fingerprint();          // bigint, equal to the Rust value
+s.call("comovingDistance", 0.5); // with the model of the settings
+```
+
+Members: `get`, `set`, `setNamed`, `fromYaml`, `fromEnvText`, `yaml`, `fingerprint`, `call` (age, angularDiameterDistance, comovingDistance, distanceModulus, lookbackTime, luminosityDistance) and `free`. A config text error is a `ConfigError` with `kind`, `line` (0 for a call of `set`), `start` and `end` (bytes). `wasm/tests/settings.mjs` runs the config cases of `tests/settings.rs`.
+
 ## Rules
 
 - One instance is for one thread. The module has no imports or host callbacks.
