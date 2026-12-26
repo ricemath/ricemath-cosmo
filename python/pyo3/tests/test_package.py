@@ -18,7 +18,7 @@ def test_stub_parameters() -> None:
 
     def names(node: ast.AST) -> list[str]:
         assert isinstance(node, ast.FunctionDef)
-        return [a.arg for a in [*node.args.args, *node.args.kwonlyargs]]
+        return [a.arg for a in (*node.args.args, *node.args.kwonlyargs)]
 
     for node in tree.body:
         if isinstance(node, ast.AnnAssign) and isinstance(node.annotation, ast.Name):
