@@ -68,6 +68,36 @@ Age today: 13.47 Gyr
 Error kind: InvalidInput, argument 1
 ```
 
+## Halos and named sets example
+
+```csharp
+using RiceMath.Cosmo;
+
+var p = CosmoParams.FlatLambda(70.0, 0.3);
+double r = Cosmology.HaloRadiusKpc(p, 0.0, 1.0e12, 200.0);
+double v = Cosmology.NfwCircularVelocityKmS(1.0e12, r, 10.0, 0.2);
+double c = Cosmology.HaloConcentration("duffy2008_200c_full_z0_2", 2.0e12, 0.0);
+var planck = CosmologySets.Params(CosmologySets.Key(0), false);
+Console.WriteLine($"Halo radius: {r:F2} kpc");
+Console.WriteLine($"Circular speed at 0.2 kpc: {v:F2} km/s");
+Console.WriteLine($"Concentration: {c:F2}");
+Console.WriteLine($"First set: {CosmologySets.Key(0)}, h0 {planck.H0:F2}");
+try
+{
+    Cosmology.HaloRadiusKpc(p, 0.0, -1.0, 200.0);
+}
+catch (CosmoException e)
+{
+    Console.WriteLine($"Error kind: {e.Kind}");
+}
+```
+
+Output:
+
+<!-- expected output of csharp/tests/HaloExample.cs -->
+```text
+OUTPUT_HERE```
+
 ## F# example
 
 ```fsharp
@@ -787,6 +817,283 @@ Inputs: `params, z1, z2`. Redshifts have no unit. Result: Mpc^3.
 
 `errorKindName(code)` takes an integer C error code and returns the readable kind name. C function: `rm_cosmo_error_kind_name`.
 
+### ProperKpcPerArcsec
+
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** A length in kpc for each arcsecond, at the time of emission.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `proper_kpc_per_arcsec` in the function list. The call has `double` and `float` forms of every number.
+
+
+### LookbackTimeBetween
+
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z1`: the first redshift, no unit. Finite and at least 0.
+- `z2`: the second redshift, no unit. Finite and at least 0.
+
+**Result:** A time in Gyr.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `lookback_time_between` in the function list. The call has `double` and `float` forms of every number.
+
+
+### SurveyComovingVolume
+
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z1`: the first redshift, no unit. Finite and at least 0.
+- `z2`: the second redshift, no unit. Finite and at least 0.
+- `areaDeg2`: the area in square degrees. Above 0 and at most the whole sky.
+
+**Result:** A volume in Mpc^3.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `survey_comoving_volume` in the function list. The call has `double` and `float` forms of every number.
+
+
+### VirialOverdensityBn98
+
+**In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The overdensity, a number without unit.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `virial_overdensity_bn98` in the function list. The call has `double` and `float` forms of every number.
+
+
+### HaloRadiusKpc
+
+**In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `massMsun`: the halo mass in solar masses. Finite and above 0.
+- `overdensity`: the multiple of the critical density, no unit. Finite and above 0.
+
+**Result:** A radius in kpc.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `halo_radius_kpc` in the function list. The call has `double` and `float` forms of every number.
+
+
+### HaloMassMsun
+
+**In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `radiusKpc`: the halo radius in kpc. Finite and above 0.
+- `overdensity`: the multiple of the critical density, no unit. Finite and above 0.
+
+**Result:** A mass in solar masses.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `halo_mass_msun` in the function list. The call has `double` and `float` forms of every number.
+
+
+### LuminosityErgS
+
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `fluxErgSCm2`: the flux in erg per second per cm^2. Finite and at least 0.
+
+**Result:** A luminosity in erg per second. It has a `double` form only.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `luminosity_erg_s` in the function list. The call has `double` and `float` forms of every number, except where noted.
+
+
+### FluxErgSCm2
+
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `luminosityErgS`: the luminosity in erg per second. Finite and at least 0.
+
+**Result:** A flux in erg per second per cm^2. It has a `double` form only.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `flux_erg_s_cm2` in the function list. The call has `double` and `float` forms of every number, except where noted.
+
+
+### BandLuminosityErgS
+
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+**Inputs:**
+- `p`: the universe model, made with `CosmoParams.FlatLambda` or the `CosmoParams` constructor.
+- `z`: the redshift, no unit. Finite and at least 0.
+- `fluxErgSCm2`: the flux in erg per second per cm^2. Finite and at least 0.
+- `photonIndex`: the photon index, no unit. Finite.
+
+**Result:** A luminosity in erg per second. It has a `double` form only.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `band_luminosity_erg_s` in the function list. The call has `double` and `float` forms of every number, except where noted.
+
+
+### NfwDensityMsunKpc3
+
+**In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+**Inputs:**
+- `massMsun`: the halo mass in solar masses. Finite and above 0.
+- `radiusKpc`: the halo radius in kpc. Finite and above 0.
+- `concentration`: the concentration, no unit. Finite and above 0.
+- `rKpc`: the radius of the point in kpc. Finite and above 0.
+
+**Result:** A density in solar masses per kpc^3.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `nfw_density_msun_kpc3` in the function list. The call has `double` and `float` forms of every number.
+
+
+### NfwEnclosedMassMsun
+
+**In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+**Inputs:**
+- `massMsun`: the halo mass in solar masses. Finite and above 0.
+- `radiusKpc`: the halo radius in kpc. Finite and above 0.
+- `concentration`: the concentration, no unit. Finite and above 0.
+- `rKpc`: the radius of the point in kpc. Finite and above 0.
+
+**Result:** A mass in solar masses.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `nfw_enclosed_mass_msun` in the function list. The call has `double` and `float` forms of every number.
+
+
+### NfwCircularVelocityKmS
+
+**In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+**Inputs:**
+- `massMsun`: the halo mass in solar masses. Finite and above 0.
+- `radiusKpc`: the halo radius in kpc. Finite and above 0.
+- `concentration`: the concentration, no unit. Finite and above 0.
+- `rKpc`: the radius of the point in kpc. Finite and above 0.
+
+**Result:** A speed in km/s.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `nfw_circular_velocity_km_s` in the function list. The call has `double` and `float` forms of every number.
+
+
+### NfwPotentialKm2S2
+
+**In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+**Inputs:**
+- `massMsun`: the halo mass in solar masses. Finite and above 0.
+- `radiusKpc`: the halo radius in kpc. Finite and above 0.
+- `concentration`: the concentration, no unit. Finite and above 0.
+- `rKpc`: the radius of the point in kpc. Finite and above 0.
+
+**Result:** A potential in km^2/s^2.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `nfw_potential_km2_s2` in the function list. The call has `double` and `float` forms of every number.
+
+
+### NfwConvertConcentration
+
+**In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+**Inputs:**
+- `concentration`: the concentration, no unit. Finite and above 0.
+- `overdensityFrom`: the first overdensity, no unit. Finite and above 0.
+- `overdensityTo`: the second overdensity, no unit. Finite and above 0.
+
+**Result:** The concentration at the second overdensity, no unit.
+
+**It fails when:** An input is not in the range above, or the model is not valid.
+
+**Method:** See the method of `nfw_convert_concentration` in the function list. The call has `double` and `float` forms of every number.
+
+
+### HaloConcentration
+
+**In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+**Inputs:**
+- `key`: the name of the record. A known key.
+- `massMsunPerH`: the halo mass over the small h, in solar masses. Finite and above 0.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The concentration, no unit.
+
+**It fails when:** An input is not finite or not in the range above, or the model is not valid. A string key that is not known also gives `InvalidInput`.
+
+**Method:** See the method of `halo_concentration` in the function list. The call has `double` and `float` forms of every number.
+
+
+### HaloMultiplicity
+
+**In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+**Inputs:**
+- `key`: the name of the record. A known key.
+- `sigma`: the rms of the density field, no unit. Finite and above 0.
+- `z`: the redshift, no unit. Finite and at least 0.
+
+**Result:** The multiplicity, no unit.
+
+**It fails when:** An input is not finite or not in the range above, or the model is not valid. A string key that is not known also gives `InvalidInput`.
+
+**Method:** See the method of `halo_multiplicity` in the function list. The call has `double` and `float` forms of every number.
+
+
+### CosmologySets
+
+**In plain words:** Gives the named cosmological parameter sets of published tables: `Count`, `Key(index)`, `Values(key)` with each value and its two errors, and `Params(key, useRadiation)`, which builds the flat model of the set.
+
+**Inputs:**
+- `index`: the place of the set, from 0 below `Count`.
+- `key`: the name of the set, for example `planck2018_ttteee_lowe_lensing`.
+- `useRadiation`: true to take the temperature and neutrino number of the set when it has both.
+
+**Result:** `Values` gives a `SetValues` record; `Params` gives a `CosmoParams`. A value that the table does not give is NaN.
+
+**It fails when:** the key is unknown or the index is out of range.
+
+**Method:** It reads the published table of the set.
+
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, hubble_parameter_propagate, hubble_parameter_u, inv_e_function_propagate, inv_e_function_u, redshift_at_comoving_distance_propagate, redshift_at_comoving_distance_u, redshift_at_distance_modulus_propagate, redshift_at_distance_modulus_u, redshift_at_luminosity_distance_propagate, redshift_at_luminosity_distance_u, comoving_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, distance_modulus_propagate, distance_modulus_u, proper_kpc_per_arcmin_propagate, proper_kpc_per_arcmin_u, age_propagate, age_u, lookback_time_propagate, lookback_time_u, redshift_at_age_propagate, redshift_at_age_u, redshift_at_lookback_time_propagate, redshift_at_lookback_time_u, amplitude_from_sigma8_propagate, amplitude_from_sigma8_u, power_spectrum_eh98_propagate, power_spectrum_eh98_u, sigma8_from_amplitude_propagate, sigma8_from_amplitude_u, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, particle_horizon_propagate, particle_horizon_u, sound_horizon_propagate, sound_horizon_u, transverse_comoving_distance_propagate, transverse_comoving_distance_u, comoving_volume_between_propagate, comoving_volume_between_u, comoving_volume_propagate, comoving_volume_u, differential_comoving_volume_propagate, differential_comoving_volume_u.
 
 ## Release notes
@@ -806,4 +1113,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, hubble_parameter_propagate, hubble_parameter_u, inv_e_function_propagate, inv_e_function_u, redshift_at_comoving_distance_propagate, redshift_at_comoving_distance_u, redshift_at_distance_modulus_propagate, redshift_at_distance_modulus_u, redshift_at_luminosity_distance_propagate, redshift_at_luminosity_distance_u, comoving_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, distance_modulus_propagate, distance_modulus_u, proper_kpc_per_arcmin_propagate, proper_kpc_per_arcmin_u, age_propagate, age_u, lookback_time_propagate, lookback_time_u, redshift_at_age_propagate, redshift_at_age_u, redshift_at_lookback_time_propagate, redshift_at_lookback_time_u.
 
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity

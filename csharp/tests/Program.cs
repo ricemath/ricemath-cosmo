@@ -266,6 +266,8 @@ internal static partial class Program
 
         Match output = Regex.Match(page, @"<!-- expected output of csharp/tests/Example.cs -->\s*```text\n(.*?)```", RegexOptions.Singleline);
         Check(output.Success && output.Groups[1].Value == Example.Run(), "example output on the page is not the output of Example.cs");
+        Match halo = Regex.Match(page, @"<!-- expected output of csharp/tests/HaloExample.cs -->\s*```text\n(.*?)```", RegexOptions.Singleline);
+        Check(halo.Success && halo.Groups[1].Value == HaloExample.Run(), "halo example output on the page is not the output of HaloExample.cs: " + HaloExample.Run());
         Match uncertain = Regex.Match(page, @"<!-- expected output of csharp/tests/UncertainExample.cs -->\s*```text\n(.*?)```", RegexOptions.Singleline);
         Check(uncertain.Success && uncertain.Groups[1].Value == UncertainExample.Run(), "uncertain example output on the page is not the output of UncertainExample.cs");
     }
