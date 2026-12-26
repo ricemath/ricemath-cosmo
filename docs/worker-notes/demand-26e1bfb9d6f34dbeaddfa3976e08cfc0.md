@@ -10,3 +10,4 @@ Plan:
 - Verified C, C#, Java, and R builds and tests all pass. Added r/tests/testthat/test-halo-sets.R and updated r/README.md. Committing R and moving to MATLAB/Octave.
 - 2026-12-26T01:14:37Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-26e1bfb9d6f34dbeaddfa3976e08cfc0.md, r/README.md, r/tests/testthat/test-halo-sets.R.
 - Implemented MATLAB/Octave support in tools/matlab/gen_mex.py, matlab/src/mex_core.c, matlab/generated/, and matlab/tests/test_halo_sets.m. All C lints, miss_hit checks, and Octave test_halo_sets (4/4) pass. Now updating docs/matlab.md.
+- Updated docs/matlab.md with all 16 new functions + named parameter sets and verified Octave test_docs (2/2), check_pages, and check_user_text pass. Next: update CHANGELOG.md and expansion notes.
