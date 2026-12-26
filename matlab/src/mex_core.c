@@ -638,6 +638,69 @@ static void run_edit(const char *op, void *block, const mxArray *prhs[], int nrh
     }
 }
 
+static int is_edit_op(const char *op)
+{
+    static const char *const edits[] = {"set", "set_with_sd", "set_named",
+                                        "apply_yaml", "apply_env_text", "apply_env_var"};
+    for (size_t i = 0; i < sizeof edits / sizeof edits[0]; i++) {
+        if (strcmp(op, edits[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void run_query(const char *op, void *block, mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    rm_cosmo_error_detail d;
+    (void)memset(&d, 0, sizeof d);
+    if (strcmp(op, "get") == 0) {
+        need_args(nrhs, 4, 4);
+        const char *key = text_arg(prhs[3], "key");
+        double v = 0.0;
+        const int32_t st = rm_cosmo_settings_get(block, key, &v, &d);
+        if (st != 0) {
+            fail_config(st, &d, NULL, key);
+        }
+        plhs[0] = mxCreateDoubleScalar(v);
+    } else if (strcmp(op, "yaml") == 0) {
+        char *buf = mxCalloc(RMX_YAML_CAPACITY, 1U);
+        size_t needed = 0U;
+        const int32_t st = rm_cosmo_settings_yaml(block, buf, RMX_YAML_CAPACITY, &needed, &d);
+        if (st != 0 || needed >= RMX_YAML_CAPACITY) {
+            fail_config(st != 0 ? st : RM_COSMO_INVALID_INPUT, &d, NULL, "yaml");
+        }
+        plhs[0] = mxCreateString(buf);
+    } else {
+        uint64_t fp = 0U;
+        char hex[24];
+        const int32_t st = rm_cosmo_settings_fingerprint(block, &fp, &d);
+        if (st != 0) {
+            fail_config(st, &d, NULL, "fingerprint");
+        }
+        (void)snprintf(hex, sizeof hex, "%08lx%08lx", (unsigned long)(fp >> 32U),
+                       (unsigned long)(fp & 0xFFFFFFFFU));
+        plhs[0] = mxCreateString(hex);
+    }
+}
+
+static void *load_block(const char *op, const mxArray *prhs[], int nrhs, size_t size)
+{
+    void *block = mxCalloc(size, 1U);
+    if (strcmp(op, "default") == 0) {
+        if (rm_cosmo_settings_default(block) != 0) {
+            invalid("settings: default failed");
+        }
+        return block;
+    }
+    if (nrhs < 3 || mxGetClassID(prhs[2]) != mxUINT8_CLASS || mxGetNumberOfElements(prhs[2]) != size) {
+        invalid("settings: not a settings value");
+        return block;
+    }
+    (void)memcpy(block, mxGetData(prhs[2]), size);
+    return block;
+}
+
 static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
 {
     char op[48];
@@ -657,47 +720,15 @@ static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
         run_info(plhs, prhs, nrhs);
         return;
     }
-    void *block = mxCalloc(size, 1U);
-    if (strcmp(op, "default") != 0) {
-        if (nrhs < 3 || mxGetClassID(prhs[2]) != mxUINT8_CLASS || mxGetNumberOfElements(prhs[2]) != size) {
-            invalid("settings: not a settings value");
-        }
-        (void)memcpy(block, mxGetData(prhs[2]), size);
-    } else if (rm_cosmo_settings_default(block) != 0) {
-        invalid("settings: default failed");
-    }
-    rm_cosmo_error_detail d;
-    (void)memset(&d, 0, sizeof d);
+    void *block = load_block(op, prhs, nrhs, size);
     if (strcmp(op, "default") == 0) {
         plhs[0] = block_out(block, size);
-    } else if (strcmp(op, "get") == 0) {
-        need_args(nrhs, 4, 4);
-        const char *key = text_arg(prhs[3], "key");
-        double v = 0.0;
-        const int32_t st = rm_cosmo_settings_get(block, key, &v, &d);
-        if (st != 0) {
-            fail_config(st, &d, NULL, key);
-        }
-        plhs[0] = mxCreateDoubleScalar(v);
-    } else if (strcmp(op, "yaml") == 0) {
-        char *buf = mxCalloc(RMX_YAML_CAPACITY, 1U);
-        size_t needed = 0U;
-        const int32_t st = rm_cosmo_settings_yaml(block, buf, RMX_YAML_CAPACITY, &needed, &d);
-        if (st != 0 || needed >= RMX_YAML_CAPACITY) {
-            fail_config(st != 0 ? st : RM_COSMO_INVALID_INPUT, &d, NULL, "yaml");
-        }
-        plhs[0] = mxCreateString(buf);
-    } else if (strcmp(op, "fingerprint") == 0) {
-        uint64_t fp = 0U;
-        const int32_t st = rm_cosmo_settings_fingerprint(block, &fp, &d);
-        char hex[24];
-        if (st != 0) {
-            fail_config(st, &d, NULL, "fingerprint");
-        }
-        (void)snprintf(hex, sizeof hex, "%08lx%08lx", (unsigned long)(fp >> 32U),
-                       (unsigned long)(fp & 0xFFFFFFFFU));
-        plhs[0] = mxCreateString(hex);
+    } else if (strcmp(op, "get") == 0 || strcmp(op, "yaml") == 0 ||
+               strcmp(op, "fingerprint") == 0) {
+        run_query(op, block, plhs, prhs, nrhs);
     } else if (strcmp(op, "validate") == 0) {
+        rm_cosmo_error_detail d;
+        (void)memset(&d, 0, sizeof d);
         const int32_t st = rm_cosmo_settings_validate(block, &d);
         if (st != 0) {
             fail_config(st, &d, NULL, "");
@@ -706,9 +737,7 @@ static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
     } else if (strcmp(op, "call") == 0) {
         need_args(nrhs, 5, 6);
         run_with(block, plhs, prhs, nrhs);
-    } else if (strcmp(op, "set") == 0 || strcmp(op, "set_with_sd") == 0 ||
-               strcmp(op, "set_named") == 0 || strcmp(op, "apply_yaml") == 0 ||
-               strcmp(op, "apply_env_text") == 0 || strcmp(op, "apply_env_var") == 0) {
+    } else if (is_edit_op(op) != 0) {
         run_edit(op, block, prhs, nrhs);
         plhs[0] = block_out(block, size);
     } else {
