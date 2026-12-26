@@ -38,7 +38,8 @@ await test("Given the halo reference file, when the halo functions run, then the
       halo_multiplicity: () => functions.halo_multiplicity(key, a[0], a[1]),
     }[f]?.();
     assert.ok(got !== undefined, `unexpected function ${f}`);
-    assert.ok(Math.abs(got - oracle) <= Number(rest[6]) * 2 ** -52 * Math.abs(oracle), `${f} ${got}`);
+    const bound = Number(rest[6]) * 2 ** -52 * Math.abs(oracle);
+    assert.ok(Math.abs(got - oracle) <= bound, `${f} ${String(got)}`);
     count++;
   }
   assert.ok(count >= 60, `only ${String(count)} rows`);
