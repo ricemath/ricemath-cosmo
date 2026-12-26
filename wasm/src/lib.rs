@@ -250,10 +250,9 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     let count = match function {
         37 | 38 => 14,
         41 => 15,
-        42 | 43 => 13,
+        42 | 43 | 47..=50 => 13,
         0 | 14 | 16 => 9,
         45 | 46 | 51..=53 | 56 | 59 => 12,
-        47..=50 => 13,
         3 | 5 | 35 | 36 | 39 | 40 | 55 | 57 | 58 => 11,
         1..=34 | 44 | 54 | 60 => 10,
         _ => return Err(Fault::BadCall("unknown function number")),
@@ -554,7 +553,7 @@ mod tests {
             let section = source.split(&format!("let {array} = [")).nth(1).unwrap().split("];").next().unwrap();
             expected.extend(section.lines().filter_map(|line| line.trim().strip_prefix('"').and_then(|s| s.split('"').next())));
         }
-        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between", "transfer_eh98", "transfer_eh98_nowiggle", "recombination_redshift_hs96", "drag_redshift_eh98", "power_spectrum_eh98", "sigma8_from_amplitude", "amplitude_from_sigma8"]);
+        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between", "transfer_eh98", "transfer_eh98_nowiggle", "recombination_redshift_hs96", "drag_redshift_eh98", "power_spectrum_eh98", "sigma8_from_amplitude", "amplitude_from_sigma8", "virial_overdensity_bn98", "halo_radius_kpc", "halo_mass_msun", "nfw_density_msun_kpc3", "nfw_enclosed_mass_msun", "nfw_circular_velocity_km_s", "nfw_potential_km2_s2", "nfw_convert_concentration", "halo_concentration", "halo_multiplicity", "proper_kpc_per_arcsec", "lookback_time_between", "survey_comoving_volume", "luminosity_erg_s", "flux_erg_s_cm2", "band_luminosity_erg_s", "cosmology_set"]);
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
         assert_eq!(rm_cosmo_wasm_function_count(), 61);
         for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
