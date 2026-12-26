@@ -11,7 +11,7 @@ use Math::RiceMath::Cosmo::Measured ();
 use Math::RiceMath::Cosmo::Settings ();
 our @EXPORT_OK;
 my %with_settings = map { $_ => 1 } Math::RiceMath::Cosmo::Settings->with_names;
-my @table = (
+my @table         = (
     [ model                           => 'rm_cosmo_model',                           [] ],
     [ omega_matter                    => 'rm_cosmo_omega_matter',                    ['z'] ],
     [ omega_dark_energy               => 'rm_cosmo_omega_dark_energy',               ['z'] ],
@@ -89,7 +89,12 @@ for my $row (@table) {
         *{$public} = sub {
 
             # With settings => $s the model is in the settings: give the numbers only.
-            if ( $uses_settings && @_ >= 2 && !ref $_[-2] && defined $_[-2] && $_[-2] eq 'settings' ) {
+            if (   $uses_settings
+                && @_ >= 2
+                && !ref $_[-2]
+                && defined $_[-2]
+                && $_[-2] eq 'settings' )
+            {
                 my $settings = $_[-1];
                 return $settings->call( $name, @_[ 0 .. $#_ - 2 ] );
             }

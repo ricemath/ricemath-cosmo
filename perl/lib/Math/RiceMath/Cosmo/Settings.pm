@@ -10,20 +10,20 @@ use Math::RiceMath::Cosmo::Error ();
 package Math::RiceMath::Cosmo::Settings::Info;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record stays with its user.
 use FFI::Platypus::Record;
 record_layout_1(
-    sint32          => 'has_default',
-    double          => 'default_value',
-    double          => 'min',
-    double          => 'max',
-    sint32          => 'min_open',
-    'string(48)'    => 'key',
-    'string(32)'    => 'unit',
-    'string(64)'    => 'default_name',
-    'string(160)'   => 'citation',
-    'string(64)'    => 'locator',
-    'string(192)'   => 'text'
+    sint32        => 'has_default',
+    double        => 'default_value',
+    double        => 'min',
+    double        => 'max',
+    sint32        => 'min_open',
+    'string(48)'  => 'key',
+    'string(32)'  => 'unit',
+    'string(64)'  => 'default_name',
+    'string(160)' => 'citation',
+    'string(64)'  => 'locator',
+    'string(192)' => 'text'
 );
 
-package Math::RiceMath::Cosmo::Settings;          ## no critic (Modules::ProhibitMultiplePackages) -- Restore the namespace.
+package Math::RiceMath::Cosmo::Settings;    ## no critic (Modules::ProhibitMultiplePackages) -- Restore the namespace.
 
 my $detail = 'Math::RiceMath::Cosmo::FFI::Detail';
 my %with   = (
@@ -66,7 +66,7 @@ sub _fail {
 }
 
 # Call a settings function; $args are the Perl values after the block.
-sub _call {
+sub _call {    ## no critic (Subroutines::ProhibitManyArgs) -- One private helper with a fixed shape.
     my ( $self, $name, $types, $args, $key, $text ) = @_;
     my $d    = $detail->new;
     my $code = _fn( $name, 'opaque', @{$types} )->call( $self->_pointer, @{$args}, $d );
@@ -84,15 +84,17 @@ sub _pointer {
 sub _size_of {
     my ($what) = @_;
     my %name = ( size => 'size', align => 'align', info_count => 'info_count' );
-    return $cache{ 'size_' . $what } //= Math::RiceMath::Cosmo::FFI::library()
-        ->function( 'rm_cosmo_settings_' . $name{$what}, [], 'size_t' )->call;
+    return $cache{ 'size_' . $what }
+        //= Math::RiceMath::Cosmo::FFI::library()
+        ->function( 'rm_cosmo_settings_' . $name{$what}, [], 'size_t' )
+        ->call;
 }
 
 sub new {
     my ($class) = @_;
-    my $bytes = _size_of('size') + _size_of('align');
-    my $block = "\0" x $bytes;
-    my $self  = bless { block => \$block, source => {} }, $class;
+    my $bytes   = _size_of('size') + _size_of('align');
+    my $block   = "\0" x $bytes;
+    my $self    = bless { block => \$block, source => {} }, $class;
     $self->_call( 'default', [], [] );
     return $self;
 }
@@ -108,12 +110,19 @@ sub copy {
     return $new;
 }
 
+# Fixed text fields come with trailing spaces or NUL bytes.
+sub _trim {
+    my ($text) = @_;
+    $text =~ s/[\0\s]+\z//sx;
+    return $text;
+}
+
 sub _keys {
     my ($self) = @_;
     return @keys if @keys;
     my $count = _size_of('info_count');
     for my $i ( 0 .. $count - 1 ) {
-        push @keys, $self->_info($i)->key;
+        push @keys, _trim( $self->_info($i)->key );
     }
     return @keys;
 }
@@ -122,9 +131,11 @@ sub _info {
     my ( $self, $i ) = @_;
     my $info = Math::RiceMath::Cosmo::Settings::Info->new;
     my $d    = $detail->new;
-    my $code = Math::RiceMath::Cosmo::FFI::library()
+    my $code
+        = Math::RiceMath::Cosmo::FFI::library()
         ->function( 'rm_cosmo_settings_info',
-        [ 'size_t', 'record(Math::RiceMath::Cosmo::Settings::Info)*', "record($detail)*" ], 'sint32' )
+        [ 'size_t', 'record(Math::RiceMath::Cosmo::Settings::Info)*', "record($detail)*" ],
+        'sint32' )
         ->call( $i, $info, $d );
     _fail( $d, q{} ) if $code;
     return $info;
@@ -132,19 +143,22 @@ sub _info {
 
 sub _try_get {
     my ( $self, $key ) = @_;
-    my $out  = 0.0;
-    my $d    = $detail->new;
-    my $code = _fn( 'get', 'opaque', 'string', 'double*' )->call( $self->_pointer, $key, \$out, $d );
+    my $out = 0.0;
+    my $d   = $detail->new;
+    my $code
+        = _fn( 'get', 'opaque', 'string', 'double*' )->call( $self->_pointer, $key, \$out, $d );
     return $code ? undef : $out;
 }
 
 sub _selects {
     my ($self) = @_;
-    my $text   = $self->yaml;
+    my $text = $self->yaml;
     my %found;
-    $found{halo_reference} = $1 if $text =~ /^[ ]{2}halo_reference:[ ](\S+)/mx;
+    if ( my ($ref) = $text =~ /^[ ]{2}halo_reference:[ ](\S+)/mx ) { $found{halo_reference} = $ref }
     for my $b (qw(parameters concentration_relation multiplicity_function)) {
-        $found{$b} = $1 if $text =~ /^[ ]{2}\Q$b\E:[^\n]*\n[ ]{4}set:[ ](\S+)/mx;
+        if ( my ($set) = $text =~ /^[ ]{2}\Q$b\E:[^\n]*\n[ ]{4}set:[ ](\S+)/mx ) {
+            $found{$b} = $set;
+        }
     }
     return \%found;
 }
@@ -181,14 +195,18 @@ sub get {
     return $out;
 }
 
-sub set {
+sub set {    ## no critic (NamingConventions::ProhibitAmbiguousNames) -- The public name of the setter.
     my ( $self, $key, $value, $sd ) = @_;
     $self->_change(
         'program',
         sub {
             return defined $sd
-                ? $self->_call( 'set_with_sd', [ 'string', 'double', 'double' ], [ $key, $value, $sd ], $key )
-                : $self->_call( 'set',         [ 'string', 'double' ],           [ $key, $value ],      $key );
+                ? $self->_call(
+                'set_with_sd',
+                [ 'string', 'double', 'double' ],
+                [ $key,     $value,   $sd ], $key
+                )
+                : $self->_call( 'set', [ 'string', 'double' ], [ $key, $value ], $key );
         }
     );
     return $self;
@@ -218,7 +236,11 @@ sub apply_env_var {
     $self->_change(
         $source // 'env',
         sub {
-            $self->_call( 'apply_env_var', [ 'string', 'string', 'sint32*' ], [ $name, $value, \$used ], $name );
+            $self->_call(
+                'apply_env_var',
+                [ 'string', 'string', 'sint32*' ],
+                [ $name,    $value,   \$used ], $name
+            );
         }
     );
     return $used ? 1 : 0;
@@ -229,7 +251,7 @@ sub _read {
     open my $fh, '<:encoding(UTF-8)', $path or croak "$path: $!";
     my $text = do { local $/ = undef; <$fh> };
     close $fh or croak "$path: $!";
-    my $name = ( $path =~ m{([^/\\]*)\z}x )[0];
+    my $name  = ( $path =~ m{([^/\\]*)\z}x )[0];
     my $label = "file:$path";
     return $name =~ /\.env\z|\A\.env/x
         ? $self->apply_env_text( $text, $label )
@@ -263,7 +285,8 @@ sub yaml {
     my $needed = 0;
     my ($p)    = scalar_to_buffer($buffer);
     my $d      = $detail->new;
-    my $code   = _fn( 'yaml', 'opaque', 'opaque', 'size_t', 'size_t*' )->call( $self->_pointer, $p, $cap, \$needed, $d );
+    my $code   = _fn( 'yaml', 'opaque', 'opaque', 'size_t', 'size_t*' )
+        ->call( $self->_pointer, $p, $cap, \$needed, $d );
     _fail( $d, q{} ) if $code;
     $buffer =~ s/\0.*\z//sx;
     return $buffer;
@@ -290,15 +313,15 @@ sub describe {
     for my $i ( 0 .. $#all ) {
         my $k = $all[$i];
         next if $k =~ /_sd\z/x;
-        my $info = $self->_info($i);
-        my $src  = $self->{source}{$k} // $self->{source}{ $k . '_sd' } // 'default';
+        my $info      = $self->_info($i);
+        my $src       = $self->{source}{$k} // $self->{source}{ $k . '_sd' } // 'default';
         my $is_select = grep { $_ eq $k } @selects;
         $out{$k} = {
             value    => $is_select ? $sel->{$k} : $self->_try_get($k),
             std_dev  => $is_select ? undef      : $self->_try_get( $k . '_sd' ),
-            unit     => $info->unit,
-            citation => $info->citation,
-            locator  => $info->locator,
+            unit     => _trim( $info->unit ),
+            citation => _trim( $info->citation ),
+            locator  => _trim( $info->locator ),
             source   => $src,
         };
     }
@@ -315,7 +338,10 @@ sub call {
     return $out;
 }
 
-sub with_names { return sort keys %with }
+sub with_names {
+    my @names = sort keys %with;
+    return @names;
+}
 
 1;
 
