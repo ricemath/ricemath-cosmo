@@ -68,8 +68,8 @@ test_that("named parameter sets and observer conveniences work", {
   expect_equal(lookback_time_between(m, 0.5, 0.5), 0)
   expect_equal(lookback_time_between(m, 0.5, 2.0), lookback_time(m, 2.0) - lookback_time(m, 0.5), tolerance = 1e-12)
   expect_equal(lookback_time_between(m, 0.5, 2.0, single = TRUE), lookback_time_between(m, 0.5, 2.0), tolerance = 1e-5)
-  whole_sky_deg2 <- 4 * pi * (180 / pi)^2
-  expect_equal(survey_comoving_volume(m, 0.5, 1.5, whole_sky_deg2), comoving_volume_between(m, 0.5, 1.5), tolerance = 1e-12)
+  whole_sky_deg2 <- 129600 / pi
+  expect_equal(survey_comoving_volume(m, 0.5, 1.5, 1000), comoving_volume_between(m, 0.5, 1.5) * (1000 / whole_sky_deg2), tolerance = 1e-12)
   expect_equal(survey_comoving_volume(m, 0.5, 1.5, 100, single = TRUE), survey_comoving_volume(m, 0.5, 1.5, 100), tolerance = 1e-5)
 
   flux <- 1e-12
