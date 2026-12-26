@@ -16,13 +16,76 @@ const NAMES_BETWEEN: [&str; 9] = [
 ];
 type Between<T> = fn(&Cosmology<T>, T, T) -> Result<T, Error>;
 
+/// Rebuild the model in f64 with the given dark energy parameters.
+fn rebuild_f64<T: Float>(c: &Cosmology<T>, w: T, wa: T) -> Result<Cosmology<f64>, UncertainError> {
+    let dark = match c.dark_energy() {
+        DarkEnergy::Lambda => DarkEnergy::Lambda,
+        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w: w.to_f64() },
+        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa {
+            w0: w.to_f64(),
+            wa: wa.to_f64(),
+        },
+    };
+    let radiation = Radiation::new(c.radiation().t_cmb0.to_f64(), c.radiation().n_eff.to_f64());
+    Ok(if c.is_flat() {
+        Cosmology::flat(c.h0().to_f64(), c.om0().to_f64(), dark, radiation)?
+    } else {
+        Cosmology::new(
+            c.h0().to_f64(),
+            c.om0().to_f64(),
+            c.ode0().to_f64(),
+            dark,
+            radiation,
+        )?
+    })
+}
+
+fn between_warning(
+    e: &Expansion,
+    v9: [f64; 9],
+    std64: [f64; 9],
+    l: &[[f64; 9]; 9],
+    flat: bool,
+    angular: bool,
+) -> Result<Option<Warning>, UncertainError> {
+    let pad = |g: [f64; 8]| -> [f64; 9] {
+        let mut o = [0.0; 9];
+        for (a, b) in o.iter_mut().zip(g.iter().take(7)) {
+            *a = *b;
+        }
+        o
+    };
+    let mut warning = None;
+    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
+        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
+            });
+            break;
+        }
+    }
+    if flat && e.de.v - 2.0 * deviation(pad(e.de.g), std64, l)? < 0.0 {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "om0",
+        });
+    }
+    if angular {
+        let s = deviation(pad(e.k.g), std64, l)?;
+        if s > 0.0 && e.k.v.abs() <= 2.0 * s {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "ok0",
+            });
+        }
+    }
+    Ok(warning)
+}
+
 /// Propagation through a function of two redshifts: `d_h * chi12`, optionally turned into the
 /// angular diameter distance. `chi12` is the difference of two integrals from 0, so its
 /// derivatives are exact; the redshift of each end enters through the integral limit.
-#[expect(
-    clippy::too_many_lines,
-    reason = "model rebuild, two duals and the warnings share one flow"
-)]
 fn propagate_between<T: Float>(
     template: &Cosmology<T>,
     values: [T; 9],
@@ -54,26 +117,7 @@ fn propagate_between<T: Float>(
         });
     }
     let v9 = values.map(Float::to_f64);
-    let dark = match c.dark_energy() {
-        DarkEnergy::Lambda => DarkEnergy::Lambda,
-        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w: w.to_f64() },
-        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa {
-            w0: w.to_f64(),
-            wa: wa.to_f64(),
-        },
-    };
-    let radiation = Radiation::new(c.radiation().t_cmb0.to_f64(), c.radiation().n_eff.to_f64());
-    let c64 = if c.is_flat() {
-        Cosmology::flat(c.h0().to_f64(), c.om0().to_f64(), dark, radiation)?
-    } else {
-        Cosmology::new(
-            c.h0().to_f64(),
-            c.om0().to_f64(),
-            c.ode0().to_f64(),
-            dark,
-            radiation,
-        )?
-    };
+    let c64 = rebuild_f64(&c, w, wa)?;
     let at = |i: usize| v9.get(i).copied().unwrap_or(0.0);
     let model_v = |z: f64| [at(0), at(1), at(2), at(3), at(4), at(5), at(6), z];
     let limit = |z: f64| -> Result<(Dual, Expansion), Error> {
@@ -124,38 +168,7 @@ fn propagate_between<T: Float>(
         }
     }
     let sd = deviation(g9, std64, &l)?;
-    let pad = |g: [f64; 8]| -> [f64; 9] {
-        let mut o = [0.0; 9];
-        for (a, b) in o.iter_mut().zip(g.iter().take(7)) {
-            *a = *b;
-        }
-        o
-    };
-    let mut warning = None;
-    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
-        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
-            });
-            break;
-        }
-    }
-    if c.is_flat() && e.de.v - 2.0 * deviation(pad(e.de.g), std64, &l)? < 0.0 {
-        warning = Some(Warning {
-            kind: WarningKind::NearLimit,
-            input: "om0",
-        });
-    }
-    if angular {
-        let s = deviation(pad(e.k.g), std64, &l)?;
-        if s > 0.0 && e.k.v.abs() <= 2.0 * s {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: "ok0",
-            });
-        }
-    }
+    let warning = between_warning(&e, v9, std64, &l, c.is_flat(), angular)?;
     let rounded = T::from_f64(sd);
     let gradient = g9.map(T::from_f64);
     if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
