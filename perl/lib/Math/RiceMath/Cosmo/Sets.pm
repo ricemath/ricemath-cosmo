@@ -6,6 +6,11 @@ use FFI::Platypus::Buffer        qw(scalar_to_buffer);
 use Math::RiceMath::Cosmo::Error ();
 use Math::RiceMath::Cosmo::FFI   ();
 
+sub _number_fields {
+    my ($name) = @_;
+    return map { ( double => "${name}_$_" ) } qw(value err_plus err_minus);
+}
+
 package Math::RiceMath::Cosmo::Sets::Values;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record stays with its users.
 use FFI::Platypus::Record;
 record_layout_1(
@@ -99,16 +104,16 @@ sub cosmology_set {
     my $out = Math::RiceMath::Cosmo::Sets::Values->new;
     my $d   = Math::RiceMath::Cosmo::FFI::Detail->new;
     _throw_if( $fn->call( $key, $out, $d ), $d );
-    my %set = ( key => $key );
+    my %data = ( key => $key );
     for my $n (@numbers) {
-        my @v = map { my $field = "${n}_$_"; $out->$field } qw(value err_plus err_minus);
-        $set{$n} = $v[0] == $v[0] ? \@v : undef;
+        my @v = map { $out->${\ "${n}_$_"} } qw(value err_plus err_minus);
+        $data{$n} = $v[0] == $v[0] ? \@v : undef;
     }
     for my $n (@scalars) {
         my $v = $out->$n;
-        $set{$n} = $v == $v ? $v : undef;
+        $data{$n} = $v == $v ? $v : undef;
     }
-    return \%set;
+    return \%data;
 }
 
 # The flat Lambda model of a set, as the plain record that every function takes.
@@ -160,3 +165,20 @@ sub install {
 }
 
 1;
+
+__END__
+=head1 NAME
+
+Math::RiceMath::Cosmo::Sets - Named parameter sets, halo relations by key and luminosity functions
+
+=head1 DESCRIPTION
+
+This module is for internal use.
+It installs the functions that take a text key, the luminosity functions and the named parameter sets into L<Math::RiceMath::Cosmo>.
+Use those functions from L<Math::RiceMath::Cosmo>.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Cosmo>
+
+=cut
