@@ -53,7 +53,11 @@ is
          when Mean        => "mean",
          when Virial_Bn98 => "virial_bn98");
 
-   function Key_Name (Sl : Slot) return String
+   subtype Key_Slots_1 is Slot range Sl_Parameters .. Sl_Wa;
+   subtype Key_Slots_2 is Slot range Sl_Halo_Overdensity .. Sl_Cb0;
+   subtype Key_Slots_3 is Slot range Sl_Cb1 .. Sl_Mz3;
+
+   function Key_Name_1 (Sl : Key_Slots_1) return String
    is (case Sl is
          when Sl_Parameters        => "parameters",
          when Sl_H0                => "parameters.h0",
@@ -65,7 +69,10 @@ is
          when Sl_N_Eff             => "parameters.n_eff",
          when Sl_Include_Radiation => "include_radiation",
          when Sl_W0                => "w0",
-         when Sl_Wa                => "wa",
+         when Sl_Wa                => "wa");
+
+   function Key_Name_2 (Sl : Key_Slots_2) return String
+   is (case Sl is
          when Sl_Halo_Overdensity  => "halo_overdensity",
          when Sl_Halo_Reference    => "halo_reference",
          when Sl_Concentration     => "concentration_relation",
@@ -76,7 +83,10 @@ is
          when Sl_Ca_Inf            => "concentration_relation.a_inf",
          when Sl_Ck                => "concentration_relation.k",
          when Sl_Cp                => "concentration_relation.p",
-         when Sl_Cb0               => "concentration_relation.b_0",
+         when Sl_Cb0               => "concentration_relation.b_0");
+
+   function Key_Name_3 (Sl : Key_Slots_3) return String
+   is (case Sl is
          when Sl_Cb1               => "concentration_relation.b_1",
          when Sl_Cpivot            =>
            "concentration_relation.pivot_mass_msun_per_h",
@@ -90,6 +100,11 @@ is
          when Sl_Mz1               => "multiplicity_function.z_exponents_1",
          when Sl_Mz2               => "multiplicity_function.z_exponents_2",
          when Sl_Mz3               => "multiplicity_function.z_exponents_3");
+
+   function Key_Name (Sl : Slot) return String
+   is (if Sl in Key_Slots_1 then Key_Name_1 (Sl)
+       elsif Sl in Key_Slots_2 then Key_Name_2 (Sl)
+       else Key_Name_3 (Sl));
 
    function Is_Select (Sl : Slot) return Boolean
    is (Sl
@@ -175,6 +190,39 @@ is
            S.Concentration_Relation.Log_Linear,
          when others                                               => True);
 
+   function Conc_Value
+     (S : Cosmo_Settings; Sl : Slot; Good : out Boolean) return Long_Float
+   is
+      F : H.Concentration_Relation renames S.Concentration_Relation;
+   begin
+      Good := Accepts (S, Sl);
+      if not Good then
+         return 0.0;
+      end if;
+      return
+        (case Sl is
+           when Sl_Ca     => F.A.Value,
+           when Sl_Cb     => F.B.Value,
+           when Sl_Cd     => F.D.Value,
+           when Sl_Ca0    => F.A_0,
+           when Sl_Ca_Inf => F.A_Inf,
+           when Sl_Ck     => F.K,
+           when Sl_Cp     => F.P,
+           when Sl_Cb0    => F.B_0,
+           when others    => F.B_1);
+   end Conc_Value;
+
+   function Mult_Value (M : H.Multiplicity_Set; Sl : Slot) return Long_Float
+   is (case Sl is
+         when Sl_Ma     => M.A_Amp,
+         when Sl_Mslope => M.A_Slope,
+         when Sl_Mb     => M.B_Scale,
+         when Sl_Mc     => M.C_Cut,
+         when Sl_Mz0    => M.Z_Exponents (1),
+         when Sl_Mz1    => M.Z_Exponents (2),
+         when Sl_Mz2    => M.Z_Exponents (3),
+         when others    => M.Z_Exponents (4));
+
    function Value_Of
      (S : Cosmo_Settings; Sl : Slot; Good : out Boolean) return Long_Float
    is
@@ -193,21 +241,7 @@ is
             | Sl_Cp
             | Sl_Cb0
             | Sl_Cb1                                             =>
-            Good := Accepts (S, Sl);
-            if not Good then
-               return 0.0;
-            end if;
-            return
-              (case Sl is
-                 when Sl_Ca     => F.A.Value,
-                 when Sl_Cb     => F.B.Value,
-                 when Sl_Cd     => F.D.Value,
-                 when Sl_Ca0    => F.A_0,
-                 when Sl_Ca_Inf => F.A_Inf,
-                 when Sl_Ck     => F.K,
-                 when Sl_Cp     => F.P,
-                 when Sl_Cb0    => F.B_0,
-                 when others    => F.B_1);
+            return Conc_Value (S, Sl, Good);
 
          when Sl_H0                                              =>
             return P.H0.Value;
@@ -254,29 +288,8 @@ is
             Good := F.Has_Scatter;
             return F.Scatter_Log10_C;
 
-         when Sl_Ma                                              =>
-            return M.A_Amp;
-
-         when Sl_Mslope                                          =>
-            return M.A_Slope;
-
-         when Sl_Mb                                              =>
-            return M.B_Scale;
-
-         when Sl_Mc                                              =>
-            return M.C_Cut;
-
-         when Sl_Mz0                                             =>
-            return M.Z_Exponents (1);
-
-         when Sl_Mz1                                             =>
-            return M.Z_Exponents (2);
-
-         when Sl_Mz2                                             =>
-            return M.Z_Exponents (3);
-
-         when Sl_Mz3                                             =>
-            return M.Z_Exponents (4);
+         when Sl_Ma | Sl_Mslope | Sl_Mb | Sl_Mc | Sl_Mz0 | Sl_Mz1 | Sl_Mz2 | Sl_Mz3 =>
+            return Mult_Value (M, Sl);
 
          when Sl_Parameters | Sl_Concentration | Sl_Multiplicity =>
             Good := False;
@@ -347,6 +360,69 @@ is
       end if;
    end Put_Coefficient;
 
+   procedure Put_Conc
+     (F : in out H.Concentration_Relation; Sl : Slot; V : Long_Float) is
+   begin
+      case Sl is
+         when Sl_Ca     =>
+            Put_Coefficient (F.A, V);
+
+         when Sl_Cb     =>
+            Put_Coefficient (F.B, V);
+
+         when Sl_Cd     =>
+            Put_Coefficient (F.D, V);
+
+         when Sl_Ca0    =>
+            F.A_0 := V;
+
+         when Sl_Ca_Inf =>
+            F.A_Inf := V;
+
+         when Sl_Ck     =>
+            F.K := V;
+
+         when Sl_Cp     =>
+            F.P := V;
+
+         when Sl_Cb0    =>
+            F.B_0 := V;
+
+         when others    =>
+            F.B_1 := V;
+      end case;
+   end Put_Conc;
+
+   procedure Put_Mult
+     (M : in out H.Multiplicity_Set; Sl : Slot; V : Long_Float) is
+   begin
+      case Sl is
+         when Sl_Ma     =>
+            M.A_Amp := V;
+
+         when Sl_Mslope =>
+            M.A_Slope := V;
+
+         when Sl_Mb     =>
+            M.B_Scale := V;
+
+         when Sl_Mc     =>
+            M.C_Cut := V;
+
+         when Sl_Mz0    =>
+            M.Z_Exponents (1) := V;
+
+         when Sl_Mz1    =>
+            M.Z_Exponents (2) := V;
+
+         when Sl_Mz2    =>
+            M.Z_Exponents (3) := V;
+
+         when others    =>
+            M.Z_Exponents (4) := V;
+      end case;
+   end Put_Mult;
+
    --  Put an exact value; the standard deviation becomes 0.
    procedure Put_Value (S : in out Cosmo_Settings; Sl : Slot; V : Long_Float)
    is
@@ -355,32 +431,8 @@ is
       M : H.Multiplicity_Set renames S.Multiplicity_Function;
    begin
       case Sl is
-         when Sl_Ca                =>
-            Put_Coefficient (F.A, V);
-
-         when Sl_Cb                =>
-            Put_Coefficient (F.B, V);
-
-         when Sl_Cd                =>
-            Put_Coefficient (F.D, V);
-
-         when Sl_Ca0               =>
-            F.A_0 := V;
-
-         when Sl_Ca_Inf            =>
-            F.A_Inf := V;
-
-         when Sl_Ck                =>
-            F.K := V;
-
-         when Sl_Cp                =>
-            F.P := V;
-
-         when Sl_Cb0               =>
-            F.B_0 := V;
-
-         when Sl_Cb1               =>
-            F.B_1 := V;
+         when Sl_Ca | Sl_Cb | Sl_Cd | Sl_Ca0 | Sl_Ca_Inf | Sl_Ck | Sl_Cp | Sl_Cb0 | Sl_Cb1 =>
+            Put_Conc (F, Sl, V);
 
          when Sl_H0                =>
             P.H0 := (V, 0.0, 0.0);
@@ -426,29 +478,8 @@ is
             F.Scatter_Log10_C := V;
             F.Has_Scatter := True;
 
-         when Sl_Ma                =>
-            M.A_Amp := V;
-
-         when Sl_Mslope            =>
-            M.A_Slope := V;
-
-         when Sl_Mb                =>
-            M.B_Scale := V;
-
-         when Sl_Mc                =>
-            M.C_Cut := V;
-
-         when Sl_Mz0               =>
-            M.Z_Exponents (1) := V;
-
-         when Sl_Mz1               =>
-            M.Z_Exponents (2) := V;
-
-         when Sl_Mz2               =>
-            M.Z_Exponents (3) := V;
-
-         when Sl_Mz3               =>
-            M.Z_Exponents (4) := V;
+         when Sl_Ma | Sl_Mslope | Sl_Mb | Sl_Mc | Sl_Mz0 | Sl_Mz1 | Sl_Mz2 | Sl_Mz3 =>
+            Put_Mult (M, Sl, V);
 
          when Sl_Parameters
             | Sl_Halo_Reference
