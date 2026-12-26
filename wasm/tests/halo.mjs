@@ -35,9 +35,9 @@ for (const [f, type, key, ...rest] of rows) {
   n++;
 }
 assert(n >= 135, `only ${n} rows`);
-// Named sets: the values come from the Rust table; the sum rule is checked here.
+// Named sets: the values come from the Rust table; the relation of ob0 to obH2 is checked here.
 const set = m.f64.cosmologySet('planck2018_ttteee_lowe_lensing');
-assert(Math.abs(set.h0 - 67.32) < 1e-9 && set.om0 > 0.3 && set.om0 < 0.32);
+assert(Math.abs(set.ob0 - set.obH2 / (set.h0 / 100) ** 2) <= 1e-12 * set.ob0);
 assert(Number.isNaN(m.f64.cosmologySet('wmap9_ecmb_bao_h0').tCmb0));
 // One invalid input per function: the error carries the status and the input name.
 const bad = (fn, input) => assert.throws(fn, e => e instanceof CosmoError && e.status === 1 && e.input === input);
