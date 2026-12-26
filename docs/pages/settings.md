@@ -116,3 +116,30 @@ let c = cosmology(&Settings::DEFAULT)?;
 let om = omega_matter(&c, 1.0)?;
 # Ok::<(), ricemath_cosmo::Error>(())
 ```
+
+## Ada
+
+The generic package `Ricemath_Cosmo.Settings` (in `ada/src`) has the same keys, the same errors (kind, line, byte
+range `[Start, Finish)`) and the same written text as the Rust module, for the `.yml` and `.env` forms and the fraction
+forms. Instantiate it with the named-set and halo packages of one model:
+
+```ada
+package M is new Ricemath_Cosmo.Model (Long_Float);
+package P is new Ricemath_Cosmo.Parameter_Sets (M);
+package H is new Ricemath_Cosmo.Halo (M);
+package S is new Ricemath_Cosmo.Settings (P, H);
+
+X   : S.Cosmo_Settings := S.Default_Settings;
+N   : Natural;
+Err : Ricemath_Cosmo.Config.Config_Error;
+...
+S.Apply_Yaml (X, "cosmo:" & ASCII.LF & "  parameters.h0: 70" & ASCII.LF, N, Err);
+S.Settings_From_File ("config.yml", X, Read_Ok, Err);   --  a procedure reads a file by its name
+```
+
+The calls are `Get`, `Set`, `Set_Fraction`, `Set_Named`, `Validate`, `Apply_Yaml`, `Apply_Env_Text`, `Apply_Env_Var`,
+`Settings_From_Yaml`, `Settings_From_Env_Text`, `Settings_From_File`, `Settings_From_Env`, `Yaml` and `Fingerprint`.
+`Err.Ok` is `False` on an error; the settings stay unchanged. `Ricemath_Cosmo.Config.Message (Err)` gives
+"line N: text", the same as the Rust `Display`. Nothing is read when the package starts. `Fingerprint` of the defaults
+equals the Rust value. The AUnit test `settings and config text` (`ada/tests/settings_tests.adb`) replays the
+Rust cases. This part of the Ada port has no `_with` functions and no key table (`info`) yet.
