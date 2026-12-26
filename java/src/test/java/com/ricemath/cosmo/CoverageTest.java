@@ -31,11 +31,29 @@ public final class CoverageTest {
             boolean computing = declarations.group(2).contains("params");
             boolean plain = !computing && declarations.group(2).contains("*out");
             int parameters = computing || plain ? arity - 2 : arity;
+            if (keyed) { computing = false; plain = false; }
             boolean found = false;
+            boolean keyed = declarations.group(2).startsWith("const char *key");
+            if (c.startsWith("rm_cosmo_set_")) {
+                String setName = camel(c.equals("rm_cosmo_set_values_of") ? "set_values_of" : base);
+                for (Method method : Cosmo.class.getMethods()) found |= method.getName().equals(setName);
+                if (!found) throw new AssertionError("Missing set method: " + c);
+                if (!page.contains("`" + c + "`")) throw new AssertionError("Not documented: " + c);
+                count++;
+                continue;
+            }
             for (Method method : Cosmo.class.getMethods()) {
                 if (!method.getName().equals(name) || method.getParameterCount() != parameters) continue;
                 if (java.util.Arrays.asList(method.getParameterTypes()).contains(Measured.class)) continue;
                 if (computing && method.getParameterTypes()[0] != (single ? ParamsF32.class : Params.class)) continue;
+                if (keyed) {
+                    Class<?> scalar = single ? float.class : double.class;
+                    if (method.getParameterTypes()[0] != String.class) continue;
+                    for (int i = 1; i < parameters; i++) {
+                        if (method.getParameterTypes()[i] != scalar) throw new AssertionError("Wrong scalar precision: " + c);
+                    }
+                    if (method.getReturnType() != scalar) throw new AssertionError("Wrong return type: " + c);
+                }
                 if (plain) {
                     Class<?> scalar = single ? float.class : double.class;
                     if (method.getParameterTypes()[0] != scalar) continue;
