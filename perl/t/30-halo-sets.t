@@ -22,8 +22,10 @@ my %keyed = map { $_ => 1 } qw(halo_concentration halo_multiplicity);
 
 # Given the reference file, when each row is computed, then it is within k eps |oracle|.
 open my $fh, '<', $data or croak "cannot read $data: $!";
+my @lines = <$fh>;
+close $fh or croak "cannot close $data: $!";
 my ( %seen, $bad );
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     chomp $line;
     next if $line =~ /^\#/x || $line =~ /^function\t/x || !length $line;
     my @f = split /\t/x, $line;
@@ -41,7 +43,6 @@ while ( my $line = <$fh> ) {
     $bad .= "$line got $got\n" if abs( $got - $oracle ) > $bound;
     $seen{$name}++;
 }
-close $fh or croak "cannot close $data: $!";
 is( $bad, undef, 'every row agrees with the reference' );
 is( [ sort keys %seen ],
     [   sort qw(virial_overdensity_bn98 halo_radius_kpc halo_mass_msun nfw_density_msun_kpc3
