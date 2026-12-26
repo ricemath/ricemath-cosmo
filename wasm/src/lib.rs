@@ -174,7 +174,10 @@ fn unknown_key() -> Fault {
 }
 /// The functions 44 to 60: halos, named sets and observer conveniences. Index arguments pick
 /// an entry of the key lists of the core crate.
-#[allow(clippy::too_many_lines)] // one flat dispatch table over the function codes
+#[expect(
+    clippy::too_many_lines,
+    reason = "one flat dispatch table over the function codes"
+)]
 fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_cosmo::halo_relations::{
         concentration_relation, concentration_relation_keys, multiplicity_set,
