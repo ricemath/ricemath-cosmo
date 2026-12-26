@@ -174,11 +174,8 @@ static int replay(HMODULE dll, const char *path)
     printf("XLL replay: %u rows, %u unregistered, %u f32, %u differences\n", replayed, skipped, other, differences);
     return bad || differences != 0;
 }
-/* Functions of the C header that the XLL does not have yet (a later task). */
-static const char *const not_in_xll[] = {
-    "proper_kpc_per_arcsec", "lookback_time_between", "survey_comoving_volume", "virial_overdensity_bn98",
-    "halo_radius_kpc", "halo_mass_msun", "luminosity_erg_s", "flux_erg_s_cm2", "band_luminosity_erg_s",
-};
+/* Defined in halo.h: 1 when the sets and halos list has the function. */
+static int halo_has(const char *name);
 static int check_coverage(const char *fixtures)
 {
     char path[4096];
@@ -190,11 +187,9 @@ static int check_coverage(const char *fixtures)
     int missing = 0;
     while (fgets(line, sizeof line, file) != NULL) {
         if (sscanf(line, "int32_t rm_cosmo_%127[^ (]", name) != 1 || strstr(line, "(const rm_cosmo_params *params, double") == NULL) { continue; }
-        int later = 0;
-        for (size_t k = 0; k < sizeof not_in_xll / sizeof not_in_xll[0]; ++k) { later |= strcmp(not_in_xll[k], name) == 0; }
-        if (later) { continue; }
         size_t i = 0;
         while (i < sizeof rows / sizeof rows[0] && strcmp(rows[i].symbol + 4, name) != 0) { ++i; }
+        if (i == sizeof rows / sizeof rows[0] && halo_has(name) != 0) { continue; }
         if (i == sizeof rows / sizeof rows[0]) { fprintf(stderr, "Missing UDF row: rm_cosmo_%s\n", name); ++missing; }
     }
     const int bad = ferror(file);

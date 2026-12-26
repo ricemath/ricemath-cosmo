@@ -58,6 +58,7 @@ static size_t halo_index(const char *name)
     while (i < HCOUNT && strcmp(hrows[i].symbol + 4, name) != 0) { ++i; }
     return i;
 }
+static int halo_has(const char *name) { return halo_index(name) != HCOUNT; }
 static XLOPER12 halo_text(const char *s, XCHAR storage[64])
 {
     const size_t n = strlen(s);
