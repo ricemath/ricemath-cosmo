@@ -79,10 +79,10 @@ ok( Math::RiceMath::Cosmo::band_luminosity_erg_s( $c, 0.5, 1e-13, 2 ) > 0, 'band
 my @keys = Math::RiceMath::Cosmo::cosmology_set_keys();
 is( scalar @keys, 4, 'four sets' );
 for my $key (@keys) {
-    my $set   = Math::RiceMath::Cosmo::cosmology_set($key);
+    my $named = Math::RiceMath::Cosmo::cosmology_set($key);
     my $model = Math::RiceMath::Cosmo::cosmology_from_set($key);
-    is( $model->{h0},  $set->{h0}[0],  "$key h0" );
-    is( $model->{om0}, $set->{om0}[0], "$key om0" );
+    is( $model->{h0},  $named->{h0}[0],  "$key h0" );
+    is( $model->{om0}, $named->{om0}[0], "$key om0" );
 }
 is( Math::RiceMath::Cosmo::cosmology_set('planck2018_ttteee_lowe_lensing')->{h0}[0],
     67.36, 'Planck h0' );
