@@ -341,42 +341,66 @@ func b2f(b bool) float64 {
 	return 0
 }
 
-func (s *Settings) valueOf(sl slot) (float64, bool) {
-	m := &s.MultiplicityFunction
-	c := &s.ConcentrationRelation
-	f := &c.Form
-	p := &s.Parameters
+func (s *Settings) formValue(sl slot) (float64, bool, bool) {
+	f := &s.ConcentrationRelation.Form
 	switch sl {
 	case slCA, slCB, slCD:
 		if f.LogLinear {
-			return 0, false
+			return 0, false, true
 		}
-		return map[slot]float64{slCA: f.A.Value, slCB: f.B.Value, slCD: f.D.Value}[sl], true
+		return map[slot]float64{slCA: f.A.Value, slCB: f.B.Value, slCD: f.D.Value}[sl], true, true
 	case slCA0, slCAInf, slCK, slCP, slCB0, slCB1:
 		if !f.LogLinear {
-			return 0, false
+			return 0, false, true
 		}
-		return map[slot]float64{slCA0: f.A0, slCAInf: f.AInf, slCK: f.K, slCP: f.P, slCB0: f.B0, slCB1: f.B1}[sl], true
+		return map[slot]float64{slCA0: f.A0, slCAInf: f.AInf, slCK: f.K, slCP: f.P, slCB0: f.B0, slCB1: f.B1}[sl], true, true
+	default:
+		return 0, false, false
+	}
+}
+
+func (s *Settings) paramValue(sl slot) (float64, bool, bool) {
+	p := &s.Parameters
+	switch sl {
 	case slH0:
-		return p.H0.Value, true
+		return p.H0.Value, true, true
 	case slOm0:
-		return p.Om0.Value, true
+		return p.Om0.Value, true, true
 	case slObH2:
-		return p.ObH2.Value, true
+		return p.ObH2.Value, true, true
 	case slNs:
-		return p.NS.Value, true
+		return p.NS.Value, true, true
 	case slSigma8:
-		return p.Sigma8.Value, true
+		return p.Sigma8.Value, true, true
 	case slTCMB0:
-		return p.TCMB0, p.HasTCMB0
+		return p.TCMB0, p.HasTCMB0, true
 	case slNEff:
-		return p.NEff, p.HasNEff
+		return p.NEff, p.HasNEff, true
 	case slIncludeRadiation:
-		return b2f(s.IncludeRadiation), true
+		return b2f(s.IncludeRadiation), true, true
 	case slW0:
-		return s.W0.Value, true
+		return s.W0.Value, true, true
 	case slWa:
-		return s.Wa.Value, true
+		return s.Wa.Value, true, true
+	default:
+		return 0, false, false
+	}
+}
+
+func (s *Settings) valueOf(sl slot) (float64, bool) {
+	if v, ok, hit := s.formValue(sl); hit {
+		return v, ok
+	}
+	if v, ok, hit := s.paramValue(sl); hit {
+		return v, ok
+	}
+	return s.otherValue(sl)
+}
+
+func (s *Settings) otherValue(sl slot) (float64, bool) {
+	m := &s.MultiplicityFunction
+	c := &s.ConcentrationRelation
+	switch sl {
 	case slHaloOverdensity:
 		return s.HaloOverdensity, true
 	case slHaloReference:
@@ -402,9 +426,8 @@ func (s *Settings) valueOf(sl slot) (float64, bool) {
 	case slMZ3:
 		return m.ZExponents[3], true
 	default:
-		// the other slots are handled after the switch
+		return 0, false
 	}
-	return 0, false
 }
 
 func (s *Settings) sdOf(sl slot) (float64, bool) {
