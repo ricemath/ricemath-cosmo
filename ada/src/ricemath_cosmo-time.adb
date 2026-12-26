@@ -46,7 +46,20 @@ is
          end if;
       end if;
       Upper := (if Is_Age then 1.0 / Sqrt (1.0 + Z) else Ln_1P (Z));
-      Integral := Integrate (F'Access, 0.0, Upper);
+      if Is_Age
+        and then Om0 (C) = 0.0
+        and then Ogamma0 (C) + Onu0 (C) = 0.0
+        and then Ok0 (C) = 0.0
+        and then Ode0 (C) /= 0.0
+        and then 2.0 + 3.0 * Early_W > -1.0
+        and then 2.0 + 3.0 * Early_W < 0.0
+      then
+         --  Dark energy only: the integrand is S ** (2 + 3 w) at 0.
+         Integral :=
+           Integrate_Power_Tail (F'Access, Upper, 2.0 + 3.0 * Early_W);
+      else
+         Integral := Integrate (F'Access, 0.0, Upper);
+      end if;
       if not Integral.Ok then
          return Integral;
       end if;

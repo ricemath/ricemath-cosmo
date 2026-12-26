@@ -31,6 +31,18 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
     }
 }
 
+/// `E = y^2 sqrt(P)`. When `y^2` alone overflows the type, the product is formed as
+/// `(y sqrt(P)) y`, so a result below the largest value of the type is not lost; the other
+/// results keep their bits.
+fn e_from_scaled<T: Float>(y: T, p: T) -> T {
+    let y2 = y * y;
+    if y2.is_finite() {
+        y2 * p.sqrt()
+    } else {
+        (y * p.sqrt()) * y
+    }
+}
+
 /// Tells you how fast the universe expands at a redshift, compared with now. Use it when you need
 /// the expansion rate as a plain ratio.
 ///
@@ -42,7 +54,8 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// use [`hubble_parameter`] for km/s/Mpc or [`crate::batch::e_function_batch`] for slices.
 /// `z` is dimensionless, finite and at least 0; do not pass a scale factor instead.
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
-/// prefer `f64` for larger redshifts or more precision. Large results can overflow.
+/// prefer `f64` for larger redshifts or more precision. Large results can overflow. An `f32`
+/// result below the largest `f32` is given even when `(1 + z)^2` alone overflows.
 ///
 /// # Errors
 ///
@@ -86,7 +99,7 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
-    value(y * y * p.sqrt())
+    value(e_from_scaled(y, p))
 }
 
 /// Tells you the inverse of the expansion ratio at a redshift. Use it when you build your own
@@ -141,7 +154,7 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// - Hogg (1999), see-also, locator: missing; not read.
 pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
-    value(T::ONE / (y * y * p.sqrt()))
+    value(T::ONE / e_from_scaled(y, p))
 }
 
 /// Tells you how fast space expands at a redshift, in km/s for each Mpc of distance. Use it when
@@ -155,7 +168,8 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// model `c`; use [`e_function`] for the dimensionless ratio `H(z)/H0`.
 /// `z` must be finite and at least 0; the result is not in SI inverse seconds.
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
-/// prefer `f64` for larger redshifts or more precision. Large results can overflow.
+/// prefer `f64` for larger redshifts or more precision. Large results can overflow. An `f32`
+/// result below the largest `f32` is given even when `(1 + z)^2` alone overflows.
 ///
 /// # Errors
 ///
