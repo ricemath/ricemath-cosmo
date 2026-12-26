@@ -108,11 +108,31 @@ EXTRA_NEW = [
     ("virial_overdensity_bn98", True, ("z",)),
     ("halo_radius_kpc", True, ("z", "mass_msun", "overdensity")),
     ("halo_mass_msun", True, ("z", "radius_kpc", "overdensity")),
-    ("nfw_density_msun_kpc3", False, ("mass_msun", "radius_kpc", "concentration", "r_kpc")),
-    ("nfw_enclosed_mass_msun", False, ("mass_msun", "radius_kpc", "concentration", "r_kpc")),
-    ("nfw_circular_velocity_km_s", False, ("mass_msun", "radius_kpc", "concentration", "r_kpc")),
-    ("nfw_potential_km2_s2", False, ("mass_msun", "radius_kpc", "concentration", "r_kpc")),
-    ("nfw_convert_concentration", False, ("concentration", "overdensity_from", "overdensity_to")),
+    (
+        "nfw_density_msun_kpc3",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_enclosed_mass_msun",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_circular_velocity_km_s",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_potential_km2_s2",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_convert_concentration",
+        False,
+        ("concentration", "overdensity_from", "overdensity_to"),
+    ),
 ]
 # Functions with a text key first: (name, input names). Each has an ``_f32`` twin.
 KEYED = [
@@ -138,7 +158,9 @@ class SetNumber(ct.Structure):
 class SetValues(ct.Structure):
     """The values of one named parameter set."""
 
-    _fields_ = [(n, SetNumber) for n in SET_FIELDS] + [(n, ct.c_double) for n in SET_SCALARS]
+    _fields_ = [(n, SetNumber) for n in SET_FIELDS] + [
+        (n, ct.c_double) for n in SET_SCALARS
+    ]
 
 
 def _existing(*paths: Path) -> list[str]:
@@ -217,14 +239,18 @@ def load() -> ct.CDLL:
             signatures.append(
                 (
                     name + suffix,
-                    [ct.c_char_p] + [scalar] * len(names) + [ct.POINTER(scalar), detail],
+                    [ct.c_char_p]
+                    + [scalar] * len(names)
+                    + [ct.POINTER(scalar), detail],
                     ct.c_int32,
                 )
             )
     signatures += [
         (
             name,
-            [ct.POINTER(PARAMS[""])] + [ct.c_double] * len(names) + [ct.POINTER(ct.c_double), detail],
+            [ct.POINTER(PARAMS[""])]
+            + [ct.c_double] * len(names)
+            + [ct.POINTER(ct.c_double), detail],
             ct.c_int32,
         )
         for name, names in OBSERVER
@@ -233,7 +259,11 @@ def load() -> ct.CDLL:
         ("set_count", [], ct.c_size_t),
         ("set_key", [ct.c_size_t, ct.c_char_p, ct.c_size_t], ct.c_int32),
         ("set_values_of", [ct.c_char_p, ct.POINTER(SetValues), detail], ct.c_int32),
-        ("set_params", [ct.c_char_p, ct.c_int32, ct.POINTER(PARAMS[""]), detail], ct.c_int32),
+        (
+            "set_params",
+            [ct.c_char_p, ct.c_int32, ct.POINTER(PARAMS[""]), detail],
+            ct.c_int32,
+        ),
     ]
     for name, arguments, result in signatures:
         function = getattr(lib, "rm_cosmo_" + name)

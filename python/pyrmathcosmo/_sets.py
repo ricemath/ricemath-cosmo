@@ -47,7 +47,9 @@ def _bind_keyed(name, names, suffix):
 
     evaluate.__name__ = name + suffix
     _signature(evaluate, ("key", *names))
-    evaluate.__doc__ = f"Return {name} in {_UNITS[name]}; the first argument is the text key."
+    evaluate.__doc__ = (
+        f"Return {name} in {_UNITS[name]}; the first argument is the text key."
+    )
     return evaluate
 
 
@@ -72,7 +74,9 @@ def _bind_observer(name, names):
 
     evaluate.__name__ = name
     _signature(evaluate, ("model", *names))
-    evaluate.__doc__ = f"Return {name} in {_UNITS[name]}. There is no single-precision form."
+    evaluate.__doc__ = (
+        f"Return {name} in {_UNITS[name]}. There is no single-precision form."
+    )
     return evaluate
 
 
@@ -100,7 +104,9 @@ def cosmology_set(key: str) -> dict:
     out = SetValues()
     detail = ErrorDetail()
     check(
-        LIB.rm_cosmo_set_values_of(str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)),
+        LIB.rm_cosmo_set_values_of(
+            str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)
+        ),
         ("key", "out"),
         detail,
     )
@@ -115,13 +121,16 @@ def cosmology_set(key: str) -> dict:
     return result
 
 
-def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:  # noqa: FBT001, FBT002
+def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:
     """Return the flat Lambda model of a set, with its radiation when it has one."""
     out = type(params(Cosmology.flat(70.0, 0.3), ""))()
     detail = ErrorDetail()
     check(
         LIB.rm_cosmo_set_params(
-            str(key).encode("utf-8"), int(bool(use_radiation)), ct.byref(out), ct.byref(detail)
+            str(key).encode("utf-8"),
+            int(bool(use_radiation)),
+            ct.byref(out),
+            ct.byref(detail),
         ),
         ("key", "use_radiation", "out"),
         detail,
