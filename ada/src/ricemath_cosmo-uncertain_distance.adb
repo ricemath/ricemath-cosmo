@@ -111,6 +111,8 @@ is
                   Slope := Dms;
             end case;
       end case;
+      goto Done;
+      <<Done>>
       G (1) := Slope;
       S (1) := Z.Std_Dev;
       return (True, Make (P.Value, G, S, R, Z, 0.0, Real'Last, "z"));
