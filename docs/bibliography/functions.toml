@@ -558,3 +558,11 @@ of = "redshift_at_age"
 ["redshift_at_age_propagate"]
 kind = "same-as"
 of = "redshift_at_age"
+
+["fraction"]
+kind = "definition"
+method = "docs/methods/config.md#fraction"
+
+["Settings::set_fraction"]
+kind = "definition"
+method = "docs/methods/config.md#settingsset_fraction"

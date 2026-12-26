@@ -1045,6 +1045,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#settingsset_fraction`
     pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
         if let Some(v) = fraction(num, den) {
             return self.set(key, v);
