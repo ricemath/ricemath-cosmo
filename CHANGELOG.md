@@ -4,6 +4,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- C, C#, Java, R and MATLAB/Octave: bindings, tests and documentation for named parameter sets, observer conveniences (`proper_kpc_per_arcsec`, `lookback_time_between`, `survey_comoving_volume`, `luminosity_erg_s`, `flux_erg_s_cm2`, `band_luminosity_erg_s`) and halo functions (`virial_overdensity_bn98`, `halo_radius_kpc`, `halo_mass_msun`, NFW profile functions, `nfw_convert_concentration`, `halo_concentration`, `halo_multiplicity`).
 - Rust: exact numbers of the new functions stay exact: `tools/check_exact_numbers.py` is a gate step, and config text takes fractions `p/q` (`settings::fraction`, `Settings::set_fraction`, written text with `p/q`).
 - Gate: when the Ada gnatcheck step fails, it prints each finding (file, line, column and rule text) from `gnatcheck.out`, or the output and the path it looked for; an old `gnatcheck.out` is removed first.
 - Rust: `settings` and `config` modules: the `Settings` record with cited defaults, `.yml` and `.env` config text (`apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml`, `fingerprint`) and `cosmology`, `measured_cosmology` and `*_with` functions that use the settings; other languages follow.

@@ -35,3 +35,9 @@ index 2, bit-for-bit `Cosmology::flat`) and that each Planck set has om0 + ode0 
   `f64` only by the task. `_u` and `_propagate` forms are not written.
 
 The validation pages, specs and report rows for the six new root functions are in place; `tests/validation_pages.rs` passes.
+
+## Languages
+
+- Implemented: Rust, C (`capi/`), C# (`csharp/`), Java (`java/`), R (`r/`), MATLAB and Octave (`matlab/`).
+- In C and the bindings over C: `rm_cosmo_set_count`, `rm_cosmo_set_key`, `rm_cosmo_set_values_of` and `rm_cosmo_set_params` expose the named parameter sets (`ob0` and optional radiation fields included; absent optional values are `NaN`). `measured_cosmology_from_set` is Rust-only because `_u` and `_propagate` forms of the new functions are deferred.
+- Deferred to later tasks: Python, Perl, Fortran, COBOL, Excel XLL, Go, Ada, WebAssembly/JS, Excel add-in (listed in `Not in this language:` on their user pages).
