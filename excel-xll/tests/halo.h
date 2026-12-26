@@ -92,7 +92,6 @@ static int halo_reference_row(HMODULE dll, char **f, unsigned *count)
     const double cells_v[9] = {a[0], a[1], 1 - a[1], 0, 0, 0, -1, 0, 0};
     XLOPER12 cells[9];
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = cells_v[j], .xltype = xltypeNum}; }
-    // cppcheck-suppress unreadVariable
     XLOPER12 range = {.val.array = {cells, 1, 9}, .xltype = xltypeMulti};
     const XLOPER12 *got = NULL;
     if (hrows[i].shape == HS_K2) { const double v[] = {a[0], a[1]}; got = call_h(address, HS_K2, &key, v); }
@@ -136,7 +135,6 @@ static int halo_others(HMODULE dll)
     const double cells_v[9] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 0};
     XLOPER12 cells[9];
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = cells_v[j], .xltype = xltypeNum}; }
-    // cppcheck-suppress unreadVariable
     XLOPER12 range = {.val.array = {cells, 1, 9}, .xltype = xltypeMulti};
     const rm_cosmo_params p = {70, 0.3, 0.7, 0, 0, -1, 0, 0, 0};
     FARPROC fn[HCOUNT];
