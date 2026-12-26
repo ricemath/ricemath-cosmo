@@ -1,3 +1,0 @@
-# RICEMATH_COSMO_INCLUDE_DIR holds ricemath_cosmo.h; RICEMATH_COSMO_LIB_DIR holds libricemath_cosmo_capi.
-PKG_CPPFLAGS = -I"$(RICEMATH_COSMO_INCLUDE_DIR)"
-PKG_LIBS = -L"$(RICEMATH_COSMO_LIB_DIR)" -lricemath_cosmo_capi -Wl,-rpath,"$(RICEMATH_COSMO_LIB_DIR)"
