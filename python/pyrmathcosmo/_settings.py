@@ -89,9 +89,9 @@ _ready = False
 
 def _types(fn: Any, args: Any, res: Any) -> None:
     """Set the C types of one library function."""
-    if args is not None:
-        fn.argtypes = args
-    fn.restype = res
+    for attribute, value in (("argtypes", args), ("restype", res)):
+        if value is not None:
+            setattr(fn, attribute, value)
 
 
 def _prepare() -> None:
@@ -490,7 +490,10 @@ def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
         return out.value
 
     call.__name__ = name
-    call.__doc__ = f"Return {name} for the model and the constants of ``settings``."
+    for attribute, value in (
+        ("__doc__", f"Return {name} for the model and the constants of ``settings``."),
+    ):
+        setattr(call, attribute, value)
     params = [
         inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names
     ]
