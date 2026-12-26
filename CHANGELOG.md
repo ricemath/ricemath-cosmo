@@ -5,6 +5,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 ## Unreleased
 
 - Fix (F4): `age` and `particle_horizon` give the value, not `NoConvergence` or `NoValue`, for a model with dark energy only and a convergent tail (age with `-1 < 2 + 3w < 0`, horizon with `-1 < 3w < 0`), and `e_function` and `inv_e_function` no longer overflow in `f32` when `(1+z)^2` alone does; Go and Ada follow; other results keep their bits.
+- Rust: exact numbers of the new functions stay exact: `tools/check_exact_numbers.py` is a gate step, and config text takes fractions `p/q` (`settings::fraction`, `Settings::set_fraction`, written text with `p/q`).
 - Gate: when the Ada gnatcheck step fails, it prints each finding (file, line, column and rule text) from `gnatcheck.out`, or the output and the path it looked for; an old `gnatcheck.out` is removed first.
 - Rust: `settings` and `config` modules: the `Settings` record with cited defaults, `.yml` and `.env` config text (`apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml`, `fingerprint`) and `cosmology`, `measured_cosmology` and `*_with` functions that use the settings; other languages follow.
 - Rust: `halo` and `halo_relations` modules: `virial_overdensity_bn98`, `halo_radius_kpc`, `halo_mass_msun`, NFW density, enclosed mass, circular speed, potential, `nfw_convert_concentration`, `halo_concentration` and `halo_multiplicity` with named published sets; other languages follow.

@@ -67,6 +67,11 @@ fn check_densities<T: Float>(wb: T, wm: T, matter_max: f64) -> Result<(), Error>
 ///
 /// # See also
 /// [`drag_redshift_eh98`] and [`crate::transverse::sound_horizon`].
+///
+/// # References
+///
+/// - Method: `docs/methods/recombination.md#recombination_redshift_hs96`
+/// - Hu (1996), formula, locator: Appendix E, Eq. (E-1); read directly.
 pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error> {
     check_densities(baryon_h2, matter_h2, 0.64)?;
     // HS96 equation (E–1), read directly; all coefficients are dimensionless.
@@ -121,6 +126,12 @@ pub fn recombination_redshift_hs96<T: Float>(baryon_h2: T, matter_h2: T) -> Resu
 ///
 /// # See also
 /// [`recombination_redshift_hs96`] and [`crate::transverse::sound_horizon`].
+///
+/// # References
+///
+/// - Method: `docs/methods/recombination.md#drag_redshift_eh98`
+/// - Eisenstein (1998), formula, locator: Eq. (4) and Section 3.3; read directly.
+/// - Hu (1996), range, locator: Appendix E; read directly.
 pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Error> {
     check_densities(baryon_h2, matter_h2, 0.25)?;
     // EH98 equation (4), read directly; all coefficients are dimensionless.
@@ -153,6 +164,10 @@ pub fn drag_redshift_eh98<T: Float>(baryon_h2: T, matter_h2: T) -> Result<T, Err
 /// ```
 /// # See also
 /// [`recombination_redshift_hs96_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `recombination_redshift_hs96`.
 pub fn recombination_redshift_hs96_u<T: Float>(
     baryon_h2: crate::uncertain::Measured<T>,
     matter_h2: crate::uncertain::Measured<T>,
@@ -183,6 +198,10 @@ pub fn recombination_redshift_hs96_u<T: Float>(
 /// ```
 /// # See also
 /// [`recombination_redshift_hs96_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `recombination_redshift_hs96`.
 pub fn recombination_redshift_hs96_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -216,6 +235,10 @@ pub fn recombination_redshift_hs96_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`drag_redshift_eh98_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `drag_redshift_eh98`.
 pub fn drag_redshift_eh98_u<T: Float>(
     baryon_h2: crate::uncertain::Measured<T>,
     matter_h2: crate::uncertain::Measured<T>,
@@ -246,6 +269,10 @@ pub fn drag_redshift_eh98_u<T: Float>(
 /// ```
 /// # See also
 /// [`drag_redshift_eh98_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `drag_redshift_eh98`.
 pub fn drag_redshift_eh98_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],

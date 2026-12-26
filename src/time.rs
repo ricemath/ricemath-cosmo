@@ -117,6 +117,11 @@ use crate::model::{Cosmology, DarkEnergy};
 /// - [`age`]: the age at a redshift.
 /// - [`lookback_time`]: the elapsed time since emission.
 /// - [`crate::hubble_distance`]: the corresponding distance scale.
+///
+/// # References
+///
+/// - Method: `docs/methods/time.md#hubble_time`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
     T::from_f64(crate::constants::HUBBLE_TIME_GYR_KM_S_MPC) / c.h0()
 }
@@ -204,6 +209,11 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 /// - [`age`]: the age at emission.
 /// - [`hubble_time`]: the expansion time scale.
 /// - [`crate::redshift_at_lookback_time`]: invert an elapsed time.
+///
+/// # References
+///
+/// - Method: `docs/methods/time.md#lookback_time`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let integral = integrate(
@@ -249,6 +259,11 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # See also
 ///
 /// - [`lookback_time`]: from now.
+///
+/// # References
+///
+/// - Method: `docs/methods/time.md#lookback_time_between`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     crate::error::check_non_negative("z1", z1)?;
     crate::error::check_non_negative("z2", z2)?;
@@ -366,6 +381,11 @@ pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result
 /// - [`lookback_time`]: the elapsed time since emission.
 /// - [`hubble_time`]: the expansion time scale.
 /// - [`crate::redshift_at_age`]: invert an age.
+///
+/// # References
+///
+/// - Method: `docs/methods/time.md#age`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let early_w = match c.dark_energy() {
@@ -428,6 +448,10 @@ pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`lookback_time_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `lookback_time`.
 pub fn lookback_time_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -455,6 +479,10 @@ pub fn lookback_time_u<T: Float>(
 /// ```
 /// # See also
 /// [`lookback_time_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `lookback_time`.
 pub fn lookback_time_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -491,6 +519,10 @@ pub fn lookback_time_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`age_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `age`.
 pub fn age_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -518,6 +550,10 @@ pub fn age_u<T: Float>(
 /// ```
 /// # See also
 /// [`age_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `age`.
 pub fn age_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],

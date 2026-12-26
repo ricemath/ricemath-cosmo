@@ -81,6 +81,10 @@ The answers are the same on every computer. The library takes all its maths from
 - **<abbr title="the root-mean-square size of the clumping of matter inside spheres of radius 8 Mpc/h today">`sigma8`</abbr>**: How lumpy matter is inside spheres of 8 Mpc/h. Astronomers use it to set the size of the power spectrum.
 - **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration)**: A way to find an integral (an area under a curve) with a computer.
 
+## Exact numbers
+
+A number that a formula contains is exact: an integer, a fraction of two integers such as 1/2, 4/405 or 743/336, a number that a standard defines, or a mathematical constant. The library never writes it as rounded decimal text and rounds it to the float type one time only. For the new functions (named parameter sets, halo functions, settings and config text) a check in the gate stops a rounded decimal text in the source. A number that a paper measured or fitted is not exact: the source prints it, and the library cites it. A result can differ in the last bit from an older version where the old code rounded more than one time.
+
 ## How the parts fit together
 
 ![A flow map: you make a model first; the model feeds expansion, density and structure functions; expansion feeds distances and times; distances and times feed scales, volumes and the redshift solvers.](../images/map-of-the-functions.svg)
@@ -366,6 +370,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides the speed of light by the Hubble constant.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#hubble_distance.
+
 **Uncertain form:** `hubble_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: none (model values only), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### comoving_distance
@@ -407,6 +413,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It takes the comoving distance and bends it by the curvature of the model.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#transverse_comoving_distance.
 
 **Uncertain form:** `transverse_comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `transverse_comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; closed model below the antipode, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (sinh, linear, sin); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -472,6 +480,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It integrates the inverse expansion ratio from `z1` to `z2`.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#comoving_distance_between.
+
 **Uncertain form:** `comoving_distance_between_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_distance_between_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z1, z2 >= 0, finite; either order, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### angular_diameter_distance_between
@@ -491,6 +501,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z1` or `z2` is not finite or is below 0, or `z2` is below `z1`. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#angular_diameter_distance_between.
 
 **Uncertain form:** `angular_diameter_distance_between_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `angular_diameter_distance_between_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z1, z2 >= 0, finite; either order, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -512,6 +524,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/scale.md#distance_modulus.
+
 **Uncertain form:** `distance_modulus_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `distance_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z > 0 (distance must be positive), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### proper_kpc_per_arcmin
@@ -532,6 +546,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/scale.md#proper_kpc_per_arcmin.
+
 **Uncertain form:** `proper_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `proper_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### comoving_kpc_per_arcmin
@@ -551,6 +567,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/scale.md#comoving_kpc_per_arcmin.
 
 **Uncertain form:** `comoving_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -574,6 +592,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/volume.md#comoving_volume.
+
 ### differential_comoving_volume
 
 **In plain words:** Tells you how much space lies in a thin slice of redshift, in one patch of sky. Use it to predict how many objects a survey sees at each redshift.
@@ -591,6 +611,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/volume.md#differential_comoving_volume.
 
 **Uncertain form:** `differential_comoving_volume_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `differential_comoving_volume_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -613,6 +635,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides a fixed constant by the Hubble constant.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#hubble_time.
+
 **Uncertain form:** `hubble_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: none (model values only), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### lookback_time
@@ -633,6 +657,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
 
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#lookback_time.
+
 **Uncertain form:** `lookback_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `lookback_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
 ### age
@@ -652,6 +678,8 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 **It fails when:** `z` is not finite or is below 0. Or `E(z)` squared is not above 0 at this `z`, or the result does not fit in the number type.
 
 **Method:** It integrates the time step of the expansion from redshift `z` to the earliest time.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#age.
 
 **Uncertain form:** `age_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `age_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -784,6 +812,8 @@ All inputs must be finite. Call through `ricemath_cosmo::transfer_eh98`.
 **It fails when:** an input is outside its range or the result is not finite.
 
 **Method:** The baryonic and cold dark matter fits of Eisenstein and Hu (1998),
+
+**Sources:** Eisenstein (1998), formula, locator: Section 2, Eqs. (2)-(7), (10)-(12), (14)-(24), and Section 3.3; read directly. Method: docs/methods/transfer_eh98.md#transfer_eh98.
 including the sound horizon and Silk damping.
 
 ```rust
@@ -810,6 +840,8 @@ Call through `ricemath_cosmo::transfer_eh98`.
 **It fails when:** an input is outside its range or the result is not finite.
 
 **Method:** The effective shape parameter and smooth fit of Eisenstein and Hu (1998).
+
+**Sources:** Eisenstein (1998), formula, locator: Section 2, Eqs. (26), (28)-(31), and Section 3.3; read directly. Method: docs/methods/transfer_eh98.md#transfer_eh98_nowiggle.
 
 ```rust
 use ricemath_cosmo::transfer_eh98::transfer_eh98_nowiggle;
@@ -842,6 +874,8 @@ assert!(t > 0.0 && t < 1.0);
 
 **Method:** It multiplies the amplitude, `k` to the power `n_s`, the square of the transfer function of Eisenstein and Hu (1998) and the square of the growth factor.
 
+**Sources:** Eisenstein (1998), formula, locator: Section 2, text after Eq. (1); read directly.; Heath (1977), see-also, locator: missing; not read. Method: docs/methods/power_spectrum.md#power_spectrum_eh98.
+
 **Uncertain form:** `power_spectrum_eh98_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `power_spectrum_eh98_propagate` also takes a correlation matrix. Limits that give a near_limit warning: k >= 0, z >= 0, finite n_s, amplitude >= 0, when the nominal value is within 2 std_dev of the limit. Corners: seam: k = 0 regime; integration pieces; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
 ### sigma8_from_amplitude
@@ -864,6 +898,8 @@ assert!(t > 0.0 && t < 1.0);
 **It fails when:** an input is outside its range, or the integral does not converge or is not finite.
 
 **Method:** It integrates the power spectrum with a top-hat window of radius 8 Mpc/h
+
+**Sources:** Eisenstein (1998), see-also, locator: Section 2, text after Eq. (1); read directly. Method: docs/methods/power_spectrum.md#sigma8_from_amplitude.
 over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral indices.
 
 **Uncertain form:** `sigma8_from_amplitude_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `sigma8_from_amplitude_propagate` also takes a correlation matrix. Limits that give a near_limit warning: amplitude >= 0, finite n_s, when the nominal value is within 2 std_dev of the limit. Corners: seam: integration pieces at x = 0.5; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
@@ -888,6 +924,8 @@ over k in [1e-5, 30] h/Mpc. Omitted tails are not bounded for arbitrary spectral
 **It fails when:** an input is outside its range, or the integral does not converge or is not positive.
 
 **Method:** It computes the variance for amplitude 1 and scales it to the target sigma8.
+
+**Sources:**  Method: docs/methods/power_spectrum.md#amplitude_from_sigma8.
 
 **Uncertain form:** `amplitude_from_sigma8_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `amplitude_from_sigma8_propagate` also takes a correlation matrix. Limits that give a near_limit warning: sigma8 > 0, finite n_s, when the nominal value is within 2 std_dev of the limit. Corners: seam: integration pieces at x = 0.5; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -974,6 +1012,8 @@ not exceed total matter. Bounds are rounded to the caller's float type.
 exceed total matter. The function returns `Error::InvalidInput`.
 
 **Method:** Evaluates Hu and Sugiyama equation (E–1) under the fixed recombination
+
+**Sources:** Hu (1996), formula, locator: Appendix E, Eq. (E-1); read directly. Method: docs/methods/recombination.md#recombination_redshift_hs96.
 assumptions listed below.
 
 ```rust
@@ -1004,6 +1044,8 @@ exceed total matter. Bounds are rounded to the caller's float type.
 exceed total matter. The function returns `Error::InvalidInput`.
 
 **Method:** Evaluates Eisenstein and Hu equation (4), including their 1291
+
+**Sources:** Eisenstein (1998), formula, locator: Eq. (4) and Section 3.3; read directly.; Hu (1996), range, locator: Appendix E; read directly. Method: docs/methods/recombination.md#drag_redshift_eh98.
 normalization. The conservative API range intersects the HS96 range with EH98's
 transfer-function matter range; it is not a separate drag accuracy claim from
 that paper.
@@ -1488,6 +1530,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `distance_modulus`.
+
+**Sources:** same method as `distance_modulus`.
+
 ### distance_modulus_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1505,6 +1551,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `proper_kpc_per_arcmin`.
+
+**Sources:** same method as `proper_kpc_per_arcmin`.
 
 ### proper_kpc_per_arcmin_propagate
 
@@ -1524,6 +1574,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `comoving_kpc_per_arcmin`.
+
+**Sources:** same method as `comoving_kpc_per_arcmin`.
+
 ### comoving_kpc_per_arcmin_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1542,6 +1596,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
 
+**Sources:** same method as `lookback_time`.
+
+**Sources:** same method as `lookback_time`.
+
 ### lookback_time_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1559,6 +1617,10 @@ because nearby models do not satisfy that restriction. The plain-domain errors r
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Distances also warn near zero curvature. No jump occurs in this function.
+
+**Sources:** same method as `age`.
+
+**Sources:** same method as `age`.
 
 ### age_propagate
 
@@ -1629,6 +1691,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
 
+**Sources:** same method as `transverse_comoving_distance`.
+
+**Sources:** same method as `transverse_comoving_distance`.
+
 ### transverse_comoving_distance_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1646,6 +1712,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. No jump occurs in this function.
+
+**Sources:** same method as `particle_horizon`.
+
+**Sources:** same method as `particle_horizon`.
 
 ### particle_horizon_propagate
 
@@ -1701,6 +1771,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
 
+**Sources:** same method as `comoving_volume`.
+
+**Sources:** same method as `comoving_volume`.
+
 ### comoving_volume_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1736,6 +1810,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A redshift within two standard deviations of 0 warns. Curvature within two standard deviations of 0 warns. No jump occurs in this function.
+
+**Sources:** same method as `differential_comoving_volume`.
+
+**Sources:** same method as `differential_comoving_volume`.
 
 ### differential_comoving_volume_propagate
 
@@ -1827,6 +1905,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
 
+**Sources:** same method as `transfer_eh98`.
+
+**Sources:** same method as `transfer_eh98`.
+
 ### transfer_eh98_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1844,6 +1926,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A k, omega_m, omega_b, h or t_cmb within two standard deviations of 0 warns. No jump occurs in this function.
+
+**Sources:** same method as `transfer_eh98_nowiggle`.
+
+**Sources:** same method as `transfer_eh98_nowiggle`.
 
 ### transfer_eh98_nowiggle_propagate
 
@@ -1881,6 +1967,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input range warns. No jump occurs in this function.
 
+**Sources:** same method as `recombination_redshift_hs96`.
+
 ### drag_redshift_eh98_propagate
 
 **In plain words:** Tells you the value with its uncertainty.
@@ -1889,6 +1977,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The plain value and standard deviation, plus a warning; `_propagate` also returns every partial derivative.
 **It fails when:** A nominal input fails the plain call, a standard deviation or correlation is invalid, or no finite uncertainty exists.
 **Method:** Exact analytic first derivatives and covariance propagation. A two-standard-deviation interval leaving an input range warns. No jump occurs in this function.
+
+**Sources:** same method as `drag_redshift_eh98`.
 
 ## Named parameter sets and observer conveniences (Rust)
 
@@ -1950,6 +2040,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** Proper kpc per arcminute divided by 60.
+
+**Sources:**  Method: docs/methods/scale.md#proper_kpc_per_arcsec.
 ### lookback_time_between
 
 **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
@@ -1963,6 +2055,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** One integral of dz / ((1+z) H(z)) from z1 to z2.
+
+**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#lookback_time_between.
 ### survey_comoving_volume
 
 **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
@@ -1976,6 +2070,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** an input is outside its stated range, or the result has no finite value.
 
 **Method:** Shell volume times area over the whole sky area.
+
+**Sources:**  Method: docs/methods/volume.md#survey_comoving_volume.
 ### luminosity_erg_s
 
 **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.

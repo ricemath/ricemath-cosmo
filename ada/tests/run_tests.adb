@@ -90,8 +90,15 @@ procedure Run_Tests is
             if L'Length > Prefix'Length and then L (1 .. Prefix'Length) = Prefix and then Colon > 0 then
                declare
                   Name : constant String := L (Prefix'Length + 1 .. Colon - 1);
-                  Text : constant String := Strip (L (Colon + 8 .. L'Last - 1));
-                  Want : constant Long_Float := Long_Float'Value (Text);
+                  Semi : constant Natural := Ada.Strings.Fixed.Index (L, ";");
+                  Text : constant String := Strip (L (Colon + 8 .. Semi - 1));
+                  Slash : constant Natural := Ada.Strings.Fixed.Index (Text, " / ");
+                  --  A value is a decimal or one division of two decimals (an exact fraction).
+                  Want : constant Long_Float :=
+                    (if Slash > 0
+                     then Long_Float'Value (Text (Text'First .. Slash - 1))
+                          / Long_Float'Value (Text (Slash + 3 .. Text'Last))
+                     else Long_Float'Value (Text));
                   Found : Boolean := False;
                begin
                   for E of Ricemath_Cosmo.Constants_64.Table loop

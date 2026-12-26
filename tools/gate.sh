@@ -235,6 +235,10 @@ python3 -I tools/check_user_text.py
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "exact numbers: no rounded decimal text in the files of tools/exact_scope.txt (standard-library check)"
+python3 -I tools/check_exact_numbers.py --self-test
+python3 -I tools/check_exact_numbers.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 

@@ -127,6 +127,11 @@ pub use crate::uncertain::spectrum::{sound_horizon_propagate, sound_horizon_u};
 /// - [`crate::hubble_time`]: the corresponding time scale.
 /// - [`crate::comoving_distance`]: the line-of-sight distance to a redshift.
 /// - [`transverse_comoving_distance`]: the transverse distance to a redshift.
+///
+/// # References
+///
+/// - Method: `docs/methods/transverse.md#hubble_distance`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
     c.hubble_distance_mpc()
 }
@@ -220,6 +225,11 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
 /// - [`crate::comoving_distance`]: the line-of-sight distance.
 /// - [`crate::angular_diameter_distance`]: the proper angular-size distance.
 /// - [`crate::comoving_kpc_per_arcmin`]: the comoving angular scale in kpc.
+///
+/// # References
+///
+/// - Method: `docs/methods/transverse.md#transverse_comoving_distance`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * crate::distance::transverse_ratio(c, z)?)
@@ -330,6 +340,11 @@ fn chi_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
 ///
 /// - [`angular_diameter_distance_between`]: the angular-size distance between epochs.
 /// - [`crate::comoving_distance`]: the distance from today to one redshift.
+///
+/// # References
+///
+/// - Method: `docs/methods/transverse.md#comoving_distance_between`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     value(c.hubble_distance_mpc() * chi_between(c, z1, z2)?)
 }
@@ -422,6 +437,11 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
 ///
 /// - [`comoving_distance_between`]: the line-of-sight comoving separation.
 /// - [`crate::angular_diameter_distance`]: the angular-size distance from today.
+///
+/// # References
+///
+/// - Method: `docs/methods/transverse.md#angular_diameter_distance_between`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn angular_diameter_distance_between<T: Float>(
     c: &Cosmology<T>,
     z1: T,
@@ -532,6 +552,11 @@ pub fn angular_diameter_distance_between<T: Float>(
 /// - [`crate::comoving_distance`]: the distance from the observer to `z`.
 /// - [`crate::age`]: the age at `z`, the same integral in time.
 /// - [`hubble_distance`]: the distance scale.
+///
+/// # References
+///
+/// - Method: `docs/methods/transverse.md#particle_horizon`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let early_w = match c.dark_energy() {
@@ -649,6 +674,11 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// # See also
 /// [`particle_horizon`] for light; [`hubble_distance`] for the distance scale.
+///
+/// # References
+///
+/// - Method: `docs/methods/transverse.md#sound_horizon`
+/// - Eisenstein (1998), see-also, locator: missing; not read.
 pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Error> {
     check_non_negative("ob0", ob0)?;
     if ob0 > c.om0() {
@@ -697,6 +727,10 @@ pub fn sound_horizon<T: Float>(c: &Cosmology<T>, ob0: T, z: T) -> Result<T, Erro
 /// ```
 /// # See also
 /// [`transverse_comoving_distance_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `transverse_comoving_distance`.
 pub fn transverse_comoving_distance_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -726,6 +760,10 @@ pub fn transverse_comoving_distance_u<T: Float>(
 /// ```
 /// # See also
 /// [`transverse_comoving_distance_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `transverse_comoving_distance`.
 pub fn transverse_comoving_distance_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -759,6 +797,10 @@ pub fn transverse_comoving_distance_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`particle_horizon_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `particle_horizon`.
 pub fn particle_horizon_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -783,6 +825,10 @@ pub fn particle_horizon_u<T: Float>(
 /// ```
 /// # See also
 /// [`particle_horizon_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `particle_horizon`.
 pub fn particle_horizon_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],

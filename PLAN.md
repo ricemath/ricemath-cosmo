@@ -50,6 +50,8 @@ read), a redshift below 0 (future times), unit types, the Python package (its ow
 pages, other languages, a comparison with astropy values, the platform matrix of the owner
 decision of 2026-11-28 (a row of its own after 0.1).
 
+Done in Rust (2026-12-25): the exact numbers of the new source files are fractions, and `tools/check_exact_numbers.py` keeps the rule in the gate.
+
 ## Design points
 
 | # | Point |

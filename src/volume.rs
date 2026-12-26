@@ -67,6 +67,10 @@ pub use crate::uncertain::between::{comoving_volume_between_propagate, comoving_
 /// # See also
 ///
 /// - [`comoving_volume_between`]: the whole sky.
+///
+/// # References
+///
+/// - Method: `docs/methods/volume.md#survey_comoving_volume`
 pub fn survey_comoving_volume<T: Float>(
     c: &Cosmology<T>,
     z1: T,
@@ -200,6 +204,11 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
 ///
 /// - [`differential_comoving_volume`]: the shell volume per redshift and steradian.
 /// - [`crate::comoving_distance`]: the radius used in the flat sphere formula.
+///
+/// # References
+///
+/// - Method: `docs/methods/volume.md#comoving_volume`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let x = crate::distance::chi(c, z)?;
@@ -294,6 +303,11 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// [`comoving_volume`] gives the enclosed volume; [`differential_comoving_volume`]
 /// gives the volume per redshift and steradian.
+///
+/// # References
+///
+/// - Method: `docs/methods/volume.md#comoving_volume_between`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     crate::error::check_non_negative("z1", z1)?;
     crate::error::check_non_negative("z2", z2)?;
@@ -423,6 +437,11 @@ fn shell_curvature_factor<T: Float>(u: T) -> T {
 /// - [`comoving_volume`]: the enclosed whole-sky volume.
 /// - [`crate::transverse_comoving_distance`]: the transverse distance in the volume element.
 /// - [`crate::inv_e_function`]: the inverse expansion factor in the volume element.
+///
+/// # References
+///
+/// - Method: `docs/methods/volume.md#differential_comoving_volume`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let y = T::ONE + z;
@@ -453,6 +472,10 @@ pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<
 /// ```
 /// # See also
 /// [`comoving_volume_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `comoving_volume`.
 pub fn comoving_volume_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -477,6 +500,10 @@ pub fn comoving_volume_u<T: Float>(
 /// ```
 /// # See also
 /// [`comoving_volume_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `comoving_volume`.
 pub fn comoving_volume_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -510,6 +537,10 @@ pub fn comoving_volume_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`differential_comoving_volume_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `differential_comoving_volume`.
 pub fn differential_comoving_volume_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -539,6 +570,10 @@ pub fn differential_comoving_volume_u<T: Float>(
 /// ```
 /// # See also
 /// [`differential_comoving_volume_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `differential_comoving_volume`.
 pub fn differential_comoving_volume_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
