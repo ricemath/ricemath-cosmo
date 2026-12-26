@@ -7,6 +7,7 @@ use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo_capi::{RmCosmoParams, build, error_status, model_of};
 
 pub mod measured;
+pub mod settings;
 
 /// The low 32 bits of an address or a count; exact in a 32-bit WebAssembly instance.
 fn low32(value: usize) -> u32 {
