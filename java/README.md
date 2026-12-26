@@ -864,8 +864,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-C functions: `rm_cosmo_proper_kpc_per_arcsec`, `rm_cosmo_proper_kpc_per_arcsec_f32`.
-
 ### lookbackTimeBetween
 
 **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
@@ -878,8 +876,6 @@ C functions: `rm_cosmo_proper_kpc_per_arcsec`, `rm_cosmo_proper_kpc_per_arcsec_f
 **Result:** A time in Gyr.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-C functions: `rm_cosmo_lookback_time_between`, `rm_cosmo_lookback_time_between_f32`.
 
 ### surveyComovingVolume
 
@@ -895,8 +891,6 @@ C functions: `rm_cosmo_lookback_time_between`, `rm_cosmo_lookback_time_between_f
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-C functions: `rm_cosmo_survey_comoving_volume`, `rm_cosmo_survey_comoving_volume_f32`.
-
 ### virialOverdensityBn98
 
 **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
@@ -908,8 +902,6 @@ C functions: `rm_cosmo_survey_comoving_volume`, `rm_cosmo_survey_comoving_volume
 **Result:** The overdensity, a number without unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-C functions: `rm_cosmo_virial_overdensity_bn98`, `rm_cosmo_virial_overdensity_bn98_f32`.
 
 ### haloRadiusKpc
 
@@ -925,8 +917,6 @@ C functions: `rm_cosmo_virial_overdensity_bn98`, `rm_cosmo_virial_overdensity_bn
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-C functions: `rm_cosmo_halo_radius_kpc`, `rm_cosmo_halo_radius_kpc_f32`.
-
 ### haloMassMsun
 
 **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
@@ -940,8 +930,6 @@ C functions: `rm_cosmo_halo_radius_kpc`, `rm_cosmo_halo_radius_kpc_f32`.
 **Result:** A mass in solar masses.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-C functions: `rm_cosmo_halo_mass_msun`, `rm_cosmo_halo_mass_msun_f32`.
 
 ### luminosityErgS
 
@@ -1003,8 +991,6 @@ C functions: `rm_cosmo_band_luminosity_erg_s`.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-C functions: `rm_cosmo_nfw_density_msun_kpc3`, `rm_cosmo_nfw_density_msun_kpc3_f32`.
-
 ### nfwEnclosedMassMsun
 
 **In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
@@ -1018,8 +1004,6 @@ C functions: `rm_cosmo_nfw_density_msun_kpc3`, `rm_cosmo_nfw_density_msun_kpc3_f
 **Result:** A mass in solar masses.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-C functions: `rm_cosmo_nfw_enclosed_mass_msun`, `rm_cosmo_nfw_enclosed_mass_msun_f32`.
 
 ### nfwCircularVelocityKmS
 
@@ -1035,8 +1019,6 @@ C functions: `rm_cosmo_nfw_enclosed_mass_msun`, `rm_cosmo_nfw_enclosed_mass_msun
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-C functions: `rm_cosmo_nfw_circular_velocity_km_s`, `rm_cosmo_nfw_circular_velocity_km_s_f32`.
-
 ### nfwPotentialKm2S2
 
 **In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
@@ -1051,8 +1033,6 @@ C functions: `rm_cosmo_nfw_circular_velocity_km_s`, `rm_cosmo_nfw_circular_veloc
 
 **It fails when:** An input is not in the range above, or the model is not valid.
 
-C functions: `rm_cosmo_nfw_potential_km2_s2`, `rm_cosmo_nfw_potential_km2_s2_f32`.
-
 ### nfwConvertConcentration
 
 **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
@@ -1065,8 +1045,6 @@ C functions: `rm_cosmo_nfw_potential_km2_s2`, `rm_cosmo_nfw_potential_km2_s2_f32
 **Result:** The concentration at the second overdensity, no unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid.
-
-C functions: `rm_cosmo_nfw_convert_concentration`, `rm_cosmo_nfw_convert_concentration_f32`.
 
 ### haloConcentration
 
@@ -1081,8 +1059,6 @@ C functions: `rm_cosmo_nfw_convert_concentration`, `rm_cosmo_nfw_convert_concent
 
 **It fails when:** An input is not in the range above, or the model is not valid. An unknown key gives `INVALID_INPUT`.
 
-C functions: `rm_cosmo_halo_concentration`, `rm_cosmo_halo_concentration_f32`.
-
 ### haloMultiplicity
 
 **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
@@ -1095,8 +1071,6 @@ C functions: `rm_cosmo_halo_concentration`, `rm_cosmo_halo_concentration_f32`.
 **Result:** The multiplicity, no unit.
 
 **It fails when:** An input is not in the range above, or the model is not valid. An unknown key gives `INVALID_INPUT`.
-
-C functions: `rm_cosmo_halo_multiplicity`, `rm_cosmo_halo_multiplicity_f32`.
 
 ### setCount, setKey, setValuesOf, setParams
 
