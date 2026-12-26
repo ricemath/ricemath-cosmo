@@ -27,12 +27,14 @@ func ExactCosmology[T Float](c Cosmology[T]) *MeasuredCosmology[T] {
 	return &MeasuredCosmology[T]{plain: c}
 }
 
-func measuredDE[T Float](d MeasuredDarkEnergy[T]) (DarkEnergy[T], T, T) {
+func measuredDE[T Float](d MeasuredDarkEnergy[T]) (de DarkEnergy[T], sw, swa T) {
 	switch d.Kind {
 	case DarkEnergyConstantW:
 		return ConstantW(d.W.Value), d.W.StdDev, 0
 	case DarkEnergyW0Wa:
 		return W0Wa(d.W0.Value, d.Wa.Value), d.W0.StdDev, d.Wa.StdDev
+	case DarkEnergyLambda:
+		return Lambda[T](), 0, 0
 	default:
 		return Lambda[T](), 0, 0
 	}
@@ -138,7 +140,8 @@ func newExpansion(c *Cosmology[float64], v [8]float64) (expansion, dual) {
 		w, wa = dc(-1), dc(0)
 	case DarkEnergyConstantW:
 		wa = dc(0)
-	default: // the w0-wa model keeps both coordinates
+	case DarkEnergyW0Wa: // the w0-wa model keeps both coordinates
+	default:
 	}
 	return expansion{c.flat, h, m, de, photon, neutrino, k, w, wa}, z
 }
@@ -190,6 +193,9 @@ func (e *expansion) integral(hi dual, kind integrand) (dual, error) {
 		case intAge:
 			a := xd.pow(2)
 			return dc(2).mul(xd).mul(a).div(e.p(a, math.Log(a.v)).sqrt())
+		case intHorizon:
+			a := xd.pow(2)
+			return dc(2).mul(xd).div(e.p(a, math.Log(a.v)).sqrt())
 		default: // the horizon integrand
 			a := xd.pow(2)
 			return dc(2).mul(xd).div(e.p(a, math.Log(a.v)).sqrt())

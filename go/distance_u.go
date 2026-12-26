@@ -213,15 +213,16 @@ func cleanBetweenGradient(g, s []float64, full bool) error {
 }
 
 // betweenInputs checks the lengths and the deviations and factors the correlation matrix.
-func betweenInputs[T Float](values, stdDev []T, corr [][]T) ([]float64, [][]float64, error) {
+func betweenInputs[T Float](values, stdDev []T, corr [][]T) (s []float64, l [][]float64, err error) {
 	if len(values) != 9 || len(stdDev) != 9 {
 		return nil, nil, &InvalidInputError{Name: "values", Reason: "need nine coordinates and nine standard deviations"}
 	}
-	s := toF64(stdDev)
-	if err := checkBetweenStdDev(s); err != nil {
+	s = toF64(stdDev)
+	err = checkBetweenStdDev(s)
+	if err != nil {
 		return nil, nil, err
 	}
-	l, err := cholesky(corr, 9)
+	l, err = cholesky(corr, 9)
 	return s, l, err
 }
 

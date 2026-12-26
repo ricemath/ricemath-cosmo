@@ -62,9 +62,9 @@ func replayDensityRow(t *testing.T, cells []string, f densityFn) {
 	{
 		nums := make([]float64, 0, 25)
 		for _, s := range cells[3:] {
-			x, err := strconv.ParseFloat(s, 64)
-			if err != nil {
-				t.Fatal(err)
+			x, perr := strconv.ParseFloat(s, 64)
+			if perr != nil {
+				t.Fatal(perr)
 			}
 			nums = append(nums, x)
 		}
@@ -90,7 +90,7 @@ func replayDensityRow(t *testing.T, cells []string, f densityFn) {
 		if err != nil {
 			t.Fatalf("%s: %v", cells[2], err)
 		}
-		want, _ := f.plain(&c, v[7])
+		want := okOrPanic(f.plain(&c, v[7]))
 		if math.Float64bits(p.Output.Value) != math.Float64bits(want) {
 			t.Errorf("%s: value bits differ", cells[2])
 		}
@@ -115,7 +115,7 @@ func replayDensityRow(t *testing.T, cells []string, f densityFn) {
 }
 
 func TestDensityGroupErrors(t *testing.T) {
-	c, _ := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	c := okOrPanic(Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]()))
 	v := []float64{70, 0.3, 0.7, 0, 0, -1, 0, 1}
 	var bad *BadStdDevError
 	s := make([]float64, 8)

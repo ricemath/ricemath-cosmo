@@ -78,7 +78,8 @@ func coordinates[T Float](c *Cosmology[T], z T) [8]T {
 		w = c.darkEnergy.W
 	case DarkEnergyW0Wa:
 		w, wa = c.darkEnergy.W0, c.darkEnergy.Wa
-	default: // the cosmological constant has w = -1 and wa = 0
+	case DarkEnergyLambda: // the cosmological constant has w = -1 and wa = 0
+	default:
 	}
 	return [8]T{c.h0, c.om0, c.ode0, c.radiation.TCMB0, c.radiation.NEff, w, wa, z}
 }
@@ -91,7 +92,8 @@ func modelFrom[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], error) {
 		de = ConstantW(v[5])
 	case DarkEnergyW0Wa:
 		de = W0Wa(v[5], v[6])
-	default: // the cosmological constant is the starting value
+	case DarkEnergyLambda: // the cosmological constant is the starting value
+	default:
 	}
 	r := NewRadiation(v[3], v[4])
 	if tpl.flat {
@@ -164,6 +166,10 @@ func evalDensity(kind fnKind, m *expansion, a, p dual) (y dual, ok bool) {
 		y = a.pow(2).div(p.sqrt())
 	case fnHubble:
 		y = m.h.mul(p.sqrt()).div(a.pow(2))
+	case fnGrowth, fnRate, fnComoving, fnLuminosity, fnAngular, fnDistanceModulus, fnProperKpc, fnComovingKpc,
+		fnLookback, fnAge, fnInvComoving, fnInvLuminosity, fnInvDistanceModulus, fnInvLookback, fnInvAge,
+		fnTransverse, fnHorizon, fnVolume, fnDifferentialVolume:
+		return dual{}, false // these kinds need an integral
 	default:
 		return dual{}, false
 	}
@@ -233,6 +239,11 @@ func evalDistance(kind fnKind, m *expansion, a, p, z dual) (dual, error) {
 		y = dh.mul(chi).mul(f).mul(a).mul(kpc)
 	case fnComovingKpc:
 		y = dh.mul(chi).mul(f).mul(kpc)
+	case fnAngular, fnMatter, fnDarkEnergy, fnPhoton, fnNeutrino, fnCurvature, fnCritical, fnScale, fnW,
+		fnGrowth, fnRate, fnE, fnInvE, fnHubble, fnLookback, fnAge, fnInvComoving, fnInvLuminosity,
+		fnInvDistanceModulus, fnInvLookback, fnInvAge, fnHorizon:
+		// evaluate sends only fnAngular here; the other kinds are routed elsewhere and give the same formula
+		y = dh.mul(chi).mul(f).mul(a)
 	default:
 		y = dh.mul(chi).mul(f).mul(a)
 	}
@@ -255,6 +266,11 @@ func evaluate(c *Cosmology[float64], v [8]float64, kind fnKind) (dual, expansion
 		y, err = evalGrowth(kind, &m, a, p)
 	case fnLookback, fnAge, fnHorizon:
 		y, err = evalTime(kind, &m, a, z)
+	case fnComoving, fnLuminosity, fnAngular, fnDistanceModulus, fnProperKpc, fnComovingKpc, fnTransverse,
+		fnVolume, fnDifferentialVolume, fnMatter, fnDarkEnergy, fnPhoton, fnNeutrino, fnCurvature, fnCritical,
+		fnScale, fnW, fnE, fnInvE, fnHubble, fnInvComoving, fnInvLuminosity, fnInvDistanceModulus,
+		fnInvLookback, fnInvAge:
+		y, err = evalDistance(kind, &m, a, p, z)
 	default:
 		y, err = evalDistance(kind, &m, a, p, z)
 	}
@@ -293,7 +309,7 @@ func cosmoWarning(v, s [8]float64, l [][]float64, m *expansion, kind fnKind) (*W
 }
 
 // checkStdDev rejects a negative or non-finite standard deviation.
-func checkStdDev(s []float64, names [8]string) error {
+func checkStdDev(s []float64, names *[8]string) error {
 	for i := range s {
 		if s[i] < 0 || math.IsNaN(s[i]) || math.IsInf(s[i], 0) {
 			return &BadStdDevError{Input: names[i]}
@@ -315,7 +331,7 @@ func invertGradient(g *[8]float64) {
 }
 
 // cleanGradient reports a non-finite derivative of an input that matters, and zeroes the others.
-func cleanGradient(g *[8]float64, s []float64, names [8]string, full bool) error {
+func cleanGradient(g *[8]float64, s []float64, names *[8]string, full bool) error {
 	for i, x := range g {
 		if math.IsNaN(x) || math.IsInf(x, 0) {
 			if full || s[i] > 0 {
@@ -335,7 +351,7 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 		return none, &InvalidInputError{Name: "values", Reason: "need eight coordinates and eight standard deviations"}
 	}
 	s, names := toF64(stdDev), kind.names()
-	if err := checkStdDev(s, names); err != nil {
+	if err := checkStdDev(s, &names); err != nil {
 		return none, err
 	}
 	l, err := cholesky(corr, 8)
@@ -366,8 +382,8 @@ func propagateCosmo[T Float](tpl *Cosmology[T], values, stdDev []T, corr [][]T, 
 	if kind.isInverse() {
 		invertGradient(&y.g)
 	}
-	if err = cleanGradient(&y.g, s, names, full); err != nil {
-		return none, err
+	if gerr := cleanGradient(&y.g, s, &names, full); gerr != nil {
+		return none, gerr
 	}
 	if (kind == fnGrowth || kind == fnRate) && s[3] > 0 {
 		return none, unavailable("t_cmb0: growth requires no radiation")
