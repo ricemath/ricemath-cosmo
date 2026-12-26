@@ -323,11 +323,13 @@ func (s *Settings) isPower() bool { return !s.ConcentrationRelation.Form.LogLine
 
 func (s *Settings) accepts(sl slot) bool {
 	power := s.isPower()
-	switch sl { //nolint:exhaustive // other slots handled by the default arm
+	switch sl {
 	case slCA, slCB, slCD:
 		return power
 	case slCA0, slCAInf, slCK, slCP, slCB0, slCB1:
 		return !power
+	default:
+		// the other slots are handled after the switch
 	}
 	return true
 }
@@ -339,12 +341,12 @@ func b2f(b bool) float64 {
 	return 0
 }
 
-func (s *Settings) valueOf(sl slot) (float64, bool) { //nolint:gocyclo,funlen // one flat switch over the settings slots
+func (s *Settings) valueOf(sl slot) (float64, bool) {
 	m := &s.MultiplicityFunction
 	c := &s.ConcentrationRelation
 	f := &c.Form
 	p := &s.Parameters
-	switch sl { //nolint:exhaustive // other slots handled by the default arm
+	switch sl {
 	case slCA, slCB, slCD:
 		if f.LogLinear {
 			return 0, false
@@ -399,6 +401,8 @@ func (s *Settings) valueOf(sl slot) (float64, bool) { //nolint:gocyclo,funlen //
 		return m.ZExponents[2], true
 	case slMZ3:
 		return m.ZExponents[3], true
+	default:
+		// the other slots are handled after the switch
 	}
 	return 0, false
 }
@@ -406,7 +410,7 @@ func (s *Settings) valueOf(sl slot) (float64, bool) { //nolint:gocyclo,funlen //
 func (s *Settings) sdOf(sl slot) (float64, bool) {
 	p := &s.Parameters
 	f := &s.ConcentrationRelation.Form
-	switch sl { //nolint:exhaustive // other slots handled by the default arm
+	switch sl {
 	case slCA, slCB, slCD:
 		if f.LogLinear {
 			return 0, false
@@ -431,6 +435,8 @@ func (s *Settings) sdOf(sl slot) (float64, bool) {
 		return s.W0.StdDev, true
 	case slWa:
 		return s.Wa.StdDev, true
+	default:
+		// the other slots are handled after the switch
 	}
 	return 0, false
 }
@@ -438,7 +444,7 @@ func (s *Settings) sdOf(sl slot) (float64, bool) {
 func withValue(n *SetNumber, v float64) { *n = SetNumber{Value: v} }
 func withSD(n *SetNumber, sd float64)   { n.ErrPlus, n.ErrMinus = sd, sd }
 
-func (s *Settings) putValue(sl slot, v float64) { //nolint:gocyclo,funlen // one flat switch over the settings slots
+func (s *Settings) putValue(sl slot, v float64) {
 	f := &s.ConcentrationRelation.Form
 	m := &s.MultiplicityFunction
 	zero := func(c *Coefficient) {
@@ -448,7 +454,7 @@ func (s *Settings) putValue(sl slot, v float64) { //nolint:gocyclo,funlen // one
 		}
 	}
 	if !f.LogLinear {
-		switch sl { //nolint:exhaustive // other slots handled by the default arm
+		switch sl {
 		case slCA:
 			zero(&f.A)
 			return
@@ -458,9 +464,11 @@ func (s *Settings) putValue(sl slot, v float64) { //nolint:gocyclo,funlen // one
 		case slCD:
 			zero(&f.D)
 			return
+		default:
+			// the other slots are handled after the switch
 		}
 	} else {
-		switch sl { //nolint:exhaustive // other slots handled by the default arm
+		switch sl {
 		case slCA0:
 			f.A0 = v
 			return
@@ -479,10 +487,12 @@ func (s *Settings) putValue(sl slot, v float64) { //nolint:gocyclo,funlen // one
 		case slCB1:
 			f.B1 = v
 			return
+		default:
+			// the other slots are handled after the switch
 		}
 	}
 	p := &s.Parameters
-	switch sl { //nolint:exhaustive // other slots handled by the default arm
+	switch sl {
 	case slH0:
 		withValue(&p.H0, v)
 	case slOm0:
@@ -525,6 +535,8 @@ func (s *Settings) putValue(sl slot, v float64) { //nolint:gocyclo,funlen // one
 		m.ZExponents[2] = v
 	case slMZ3:
 		m.ZExponents[3] = v
+	default:
+		// the other slots are handled after the switch
 	}
 }
 
@@ -532,7 +544,7 @@ func (s *Settings) putSD(sl slot, sd float64) (ConfigErrorKind, bool) {
 	p := &s.Parameters
 	f := &s.ConcentrationRelation.Form
 	if !f.LogLinear {
-		switch sl { //nolint:exhaustive // other slots handled by the default arm
+		switch sl {
 		case slCA:
 			f.A.StdDev, f.A.HasStdDev = sd, true
 			return 0, true
@@ -542,6 +554,8 @@ func (s *Settings) putSD(sl slot, sd float64) (ConfigErrorKind, bool) {
 		case slCD:
 			f.D.StdDev, f.D.HasStdDev = sd, true
 			return 0, true
+		default:
+			// the other slots are handled after the switch
 		}
 	}
 	switch {
@@ -780,7 +794,7 @@ func SettingsInfo() []KeyDoc {
 }
 
 func (s *Settings) nameOf(sl slot) (string, bool) {
-	switch sl { //nolint:exhaustive // other slots handled by the default arm
+	switch sl {
 	case slParameters:
 		return s.Parameters.Key, true
 	case slHaloReference:
@@ -789,6 +803,8 @@ func (s *Settings) nameOf(sl slot) (string, bool) {
 		return s.ConcentrationRelation.Key, true
 	case slMultiplicity:
 		return s.MultiplicityFunction.Key, true
+	default:
+		// the other slots are handled after the switch
 	}
 	return "", false
 }
@@ -1085,7 +1101,7 @@ func LuminosityErgSWith(s *Settings, z, fluxErgSCm2 float64) (float64, error) {
 }
 
 func (s *Settings) overdensity(c *Cosmology[float64], z float64) (float64, error) {
-	switch s.HaloReference { //nolint:exhaustive // other slots handled by the default arm
+	switch s.HaloReference {
 	case HaloReferenceMean:
 		om, err := OmegaMatter(c, z)
 		if err != nil {
@@ -1094,6 +1110,8 @@ func (s *Settings) overdensity(c *Cosmology[float64], z float64) (float64, error
 		return s.HaloOverdensity * om, nil
 	case HaloReferenceVirialBn98:
 		return VirialOverdensityBn98(c, z)
+	default:
+		// the other slots are handled after the switch
 	}
 	return s.HaloOverdensity, nil
 }

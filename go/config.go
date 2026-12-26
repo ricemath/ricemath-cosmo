@@ -1,6 +1,7 @@
 package cosmo
 
 import (
+	"math"
 	"strconv"
 )
 
@@ -73,7 +74,7 @@ func (e *ConfigError) Error() string {
 const envPrefix = "RICEMATH_COSMO_"
 
 func cerr(kind ConfigErrorKind, line uint32, start, end int) *ConfigError {
-	return &ConfigError{Kind: kind, Line: line, Start: uint32(start), End: uint32(end)} //nolint:gosec // offsets are bounded by the text length
+	return &ConfigError{Kind: kind, Line: line, Start: clampU32(start), End: clampU32(end)}
 }
 
 // entry is one `key: value` line (or a block header) of a text.
@@ -202,7 +203,7 @@ func containsByte(s []byte, c byte) bool {
 
 // parseKV splits [cs, ce) into `key: value`. It gives the key range and the value range
 // (inside the quotes when quoted); an empty value range means a block header.
-func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigError) { //nolint:gocyclo,funlen // single-pass scanner mirrors src/config.rs
+func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigError) {
 	whole := func(k ConfigErrorKind) *ConfigError { return cerr(k, line, cs, ce) }
 	c0 := at(b, cs)
 	if c0 == '[' || c0 == '{' || c0 == '&' || c0 == '*' || c0 == '!' || c0 == '?' {
@@ -282,7 +283,7 @@ type pending struct {
 }
 
 // scanYAML scans the .yml text. It stops before the line stop when stop is not 0.
-func scanYAML(text string, stop uint32, f sink) *ConfigError { //nolint:gocyclo,funlen // single-pass scanner mirrors src/config.rs
+func scanYAML(text string, stop uint32, f sink) *ConfigError {
 	b := []byte(text)
 	pos := 0
 	var lineNo uint32
@@ -446,7 +447,7 @@ func scanYAML(text string, stop uint32, f sink) *ConfigError { //nolint:gocyclo,
 }
 
 // scanEnv scans the text of a .env file.
-func scanEnv(text string, stop uint32, f sink) *ConfigError { //nolint:gocyclo,funlen // single-pass scanner mirrors src/config.rs
+func scanEnv(text string, stop uint32, f sink) *ConfigError {
 	b := []byte(text)
 	pos := 0
 	var lineNo uint32
@@ -523,4 +524,15 @@ func scanText(text string, env bool, stop uint32, f sink) *ConfigError {
 		return scanEnv(text, stop, f)
 	}
 	return scanYAML(text, stop, f)
+}
+
+// clampU32 converts a byte offset to uint32; an offset outside the range gives the nearest bound.
+func clampU32(i int) uint32 {
+	if i < 0 {
+		return 0
+	}
+	if i > math.MaxUint32 {
+		return math.MaxUint32
+	}
+	return uint32(i)
 }

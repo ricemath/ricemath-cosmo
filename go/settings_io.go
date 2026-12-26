@@ -1,9 +1,12 @@
 package cosmo
 
-import "os"
+import (
+	"os"
+	"path/filepath"
+)
 
 func readTextFile(path string) (string, error) {
-	b, err := os.ReadFile(path) //nolint:gosec // reading the named settings file is the purpose
+	b, err := os.ReadFile(filepath.Clean(path))
 	return string(b), err
 }
 
