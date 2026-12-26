@@ -78,8 +78,10 @@ end
 %! assert(abs(v.h0(1) - 67.36) < 1e-12);
 %! c0 = ricemath.cosmo.set_params('planck2018_ttteee_lowe_lensing', false);
 %! c1 = ricemath.cosmo.set_params('planck2018_ttteee_lowe_lensing', true);
-%! assert(ricemath.cosmo.model(c0).or0 == 0);
-%! assert(ricemath.cosmo.model(c1).or0 > 0);
+%! m0 = ricemath.cosmo.model(c0);
+%! m1 = ricemath.cosmo.model(c1);
+%! assert(m0.or0 == 0);
+%! assert(m1.or0 > 0);
 
 %!test
 %! c = struct('h0', 67.4, 'om0', 0.315, 'kind', 0);
