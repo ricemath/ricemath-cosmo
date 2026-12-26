@@ -166,10 +166,18 @@ static int halo_others(HMODULE dll)
     if (got->xltype == xltypeNum) { luminosity = got->val.num; }
     { const double v[] = {1, luminosity}; got = call_h(fn[halo_index("flux_erg_s_cm2")], HS_CZZ, &range, v); }
     bad |= got->xltype != xltypeNum || !halo_close(got->val.num, 1e-13);
+    return bad;
+}
+static int halo_sets(HMODULE dll)
+{
+    int bad = 0;
+    const XLOPER12 *got = NULL;
+    FARPROC set_fn = GetProcAddress(dll, hrows[halo_index("cosmology_set")].symbol);
+    if (set_fn == NULL) { return 1; }
     /* The named set: the values of docs/excel.md for the first Planck 2018 set; a missing value is #NUM!. */
     XCHAR storage[64];
     XLOPER12 key = halo_text("planck2018_ttteee_lowe_lensing", storage);
-    got = call_h(fn[halo_index("cosmology_set")], HS_K1, &key, NULL);
+    got = call_h(set_fn, HS_K1, &key, NULL);
     bad |= got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != 11;
     if (bad == 0) {
         const double doc[] = {67.36, 0.3153, 0.6847, 0.02237, 0.12, 0.9649, 0.8111, 2.7255, 3.046, 0.06, 0.0493016923285};
@@ -179,7 +187,7 @@ static int halo_others(HMODULE dll)
         }
     }
     XLOPER12 wmap = halo_text("wmap9_ecmb_bao_h0", storage);
-    got = call_h(fn[halo_index("cosmology_set")], HS_K1, &wmap, NULL);
+    got = call_h(set_fn, HS_K1, &wmap, NULL);
     if (got->xltype == xltypeMulti && got->val.array.columns == 11) {
         int errors = 0;
         for (size_t j = 0; j < 11; ++j) { errors += got->val.array.lparray[j].xltype == xltypeErr ? 1 : 0; }
@@ -188,6 +196,27 @@ static int halo_others(HMODULE dll)
     return bad;
 }
 /* One invalid input for each function. */
+static int halo_invalid_keyed(FARPROC address, int shape, const char *symbol)
+{
+    int bad = 0;
+    const double good[4] = {1, 1, 1, 1};
+    const double nan4[4] = {NAN, 1, 1, 1};
+    XCHAR storage[64];
+    XCHAR storage2[64];
+    XLOPER12 unknown = halo_text("no_such_name", storage2);
+    XLOPER12 number = {.val.num = 1, .xltype = xltypeNum};
+    if (shape == HS_K2) {
+        const int multiplicity = strstr(symbol, "multiplicity") != NULL;
+        XLOPER12 key = halo_text(multiplicity ? "tinker2008_table2_delta200" : "duffy2008_200c_full_z0_2", storage);
+        bad |= !halo_is_error(call_h(address, HS_K2, &key, nan4), xlerrNum);
+        bad |= !halo_is_error(call_h(address, HS_K2, &unknown, good), xlerrNum);
+        bad |= !halo_is_error(call_h(address, HS_K2, &number, good), xlerrValue);
+        return bad;
+    }
+    bad |= !halo_is_error(call_h(address, HS_K1, &unknown, good), xlerrNum);
+    bad |= !halo_is_error(call_h(address, HS_K1, &number, good), xlerrValue);
+    return bad;
+}
 static int halo_invalid(HMODULE dll)
 {
     int bad = 0;
@@ -215,17 +244,8 @@ static int halo_invalid(HMODULE dll)
         case HS_K2: first = strstr(hrows[i].symbol, "multiplicity") != NULL ? NULL : &known; break;
         case HS_K1: case HS_N3: case HS_N4: break;
         }
-        if (hrows[i].shape == HS_K2) {
-            XLOPER12 mult = halo_text("tinker2008_table2_delta200", storage);
-            first = strstr(hrows[i].symbol, "multiplicity") != NULL ? &mult : &known;
-            bad |= !halo_is_error(call_h(address, HS_K2, first, nan4), xlerrNum);
-            bad |= !halo_is_error(call_h(address, HS_K2, &unknown, good), xlerrNum);
-            bad |= !halo_is_error(call_h(address, HS_K2, &number, good), xlerrValue);
-            continue;
-        }
-        if (hrows[i].shape == HS_K1) {
-            bad |= !halo_is_error(call_h(address, HS_K1, &unknown, good), xlerrNum);
-            bad |= !halo_is_error(call_h(address, HS_K1, &number, good), xlerrValue);
+        if (hrows[i].shape == HS_K2 || hrows[i].shape == HS_K1) {
+            bad |= halo_invalid_keyed(address, hrows[i].shape, hrows[i].symbol);
             continue;
         }
         bad |= !halo_is_error(call_h(address, hrows[i].shape, first, nan4), xlerrNum);

@@ -178,7 +178,7 @@ static XLOPER12 *call_K1(CoreK1 core, ARGS_K1)
     const double numbers[11] = {v.h0.value, v.om0.value, v.ode0.value, v.ob_h2.value, v.oc_h2.value, v.n_s.value,
         v.sigma8.value, v.t_cmb0, v.n_eff, v.sum_m_nu_ev, v.ob0};
     for (size_t i = 0; i < 11; ++i) {
-        if (numbers[i] != numbers[i]) { set_cells[i] = (XLOPER12){.val.err = xlerrNum, .xltype = xltypeErr}; }
+        if (isnan(numbers[i])) { set_cells[i] = (XLOPER12){.val.err = xlerrNum, .xltype = xltypeErr}; }
         else { set_cells[i] = (XLOPER12){.val.num = numbers[i], .xltype = xltypeNum}; }
     }
     result = (XLOPER12){.val.array = {set_cells, 1, 11}, .xltype = xltypeMulti};
