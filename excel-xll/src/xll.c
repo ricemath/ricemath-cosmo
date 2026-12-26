@@ -121,19 +121,22 @@ static XLOPER12 *call_C3(CoreC3 core, ARGS_C3)
     const int error = model(c, &params);
     if (error != 0) { return error_result(error); }
     double value = 0;
-    return finish(core(&params EXTRA_C3, &value, NULL), value);
+    const int32_t status = core(&params EXTRA_C3, &value, NULL);
+    return finish(status, value);
 }
 typedef int32_t (*CoreN3)(double, double, double, double *, rm_cosmo_error_detail *);
 typedef int32_t (*CoreN4)(double, double, double, double, double *, rm_cosmo_error_detail *);
 static XLOPER12 *call_N3(CoreN3 core, ARGS_N3)
 {
     double value = 0;
-    return finish(core(a, b, d, &value, NULL), value);
+    const int32_t status = core(a, b, d, &value, NULL);
+    return finish(status, value);
 }
 static XLOPER12 *call_N4(CoreN4 core, ARGS_N4)
 {
     double value = 0;
-    return finish(core(a, b, d, e, &value, NULL), value);
+    const int32_t status = core(a, b, d, e, &value, NULL);
+    return finish(status, value);
 }
 /* The key is a text cell. It is copied to a C string; a name that is not plain ASCII is an unknown name. */
 static int key_text(const XLOPER12 *key, char out[64])
@@ -156,7 +159,8 @@ static XLOPER12 *call_K2(CoreK2 core, ARGS_K2)
     const int error = key_text(key, name);
     if (error != 0) { return error_result(error); }
     double value = 0;
-    return finish(core(name, a, b, &value, NULL), value);
+    const int32_t status = core(name, a, b, &value, NULL);
+    return finish(status, value);
 }
 static _Thread_local XLOPER12 set_cells[11];
 typedef int32_t (*CoreK1)(const char *, rm_cosmo_set_values *, rm_cosmo_error_detail *);

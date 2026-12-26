@@ -90,7 +90,7 @@ static int halo_reference_row(HMODULE dll, char **f, unsigned *count)
     else { got = call_h(address, hrows[i].shape, NULL, a); }
     ++*count;
     if (got == NULL || got->xltype != xltypeNum || fabs(got->val.num - oracle) > k * DBL_EPSILON * fabs(oracle)) {
-        fprintf(stderr, "XLL halo difference: %s %s type %u got %.17g want %.17g\n", f[0], f[2], got == NULL ? 0U : got->xltype, got == NULL ? 0.0 : got->val.num, oracle);
+        fprintf(stderr, "XLL halo difference: %s %s type %u got %.17g want %.17g a %g %g %g %g %g\n", f[0], f[2], got == NULL ? 0U : got->xltype, got == NULL ? 0.0 : got->val.num, oracle, a[0], a[1], a[2], a[3], a[4]);
         return 1;
     }
     return 0;
