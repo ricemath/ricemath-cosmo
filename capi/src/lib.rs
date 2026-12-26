@@ -670,7 +670,7 @@ pub unsafe extern "C" fn rm_cosmo_set_key(index: usize, buffer: *mut c_char, cap
 /// `key` is null or a zero-terminated string; `out` is null or valid for a write;
 /// `detail` is null, or aligned and valid for a write of one struct.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn rm_cosmo_set_values(
+pub unsafe extern "C" fn rm_cosmo_set_values_of(
     key: *const c_char,
     out: *mut RmCosmoSetValues,
     detail: *mut RmCosmoErrorDetail,
