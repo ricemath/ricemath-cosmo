@@ -447,7 +447,7 @@ def new_rows(kind: str, rng: random.Random) -> list[str]:
     def add(fn: str, args: list[float], o: object, k: float, stmt: str, scale: object = None) -> None:
         if any(a != 0 and a in bad for a in args):
             return
-        sc = abs(o) if scale is None else abs(scale)
+        sc = max(abs(o) if scale is None else abs(scale), NORMAL_MIN[kind])
         rows.append("\t".join(("#@fresh2", kind, fn, ",".join(format(a, ".17g") for a in args),
                               format(float(o), ".17g"), format(float(sc), ".17g"), str(k), stmt)))  # fmt: skip
 

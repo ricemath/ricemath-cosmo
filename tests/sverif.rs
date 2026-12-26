@@ -1579,6 +1579,9 @@ fn fresh2_header_row_count_and_fixture_disjoint() {
         for r in fresh2_rows(kind) {
             for a in r[3].split(',') {
                 let a = common::num(a);
+                if a == 0.0 {
+                    continue;
+                }
                 for t in fixtures {
                     let hit = t
                         .lines()
