@@ -12,3 +12,4 @@ Log:
 - 2026-12-26T00:36:14Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-5bcfee60fc154bdea9125b99a9637d79.md.
 - 2026-12-26T00:37:14Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-5bcfee60fc154bdea9125b99a9637d79.md.
 - Wrote 9 docs/methods/<module>.md files, added eisenstein1998 and hu1996 to works.toml, added all 77 part-2 entries to functions.toml, and removed all "next part" lines from docs/missing-citations.txt. Next: run tools/bibliography.py --write and --check.
+- 2026-12-26T00:39:46Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: README.md, docs/bibliography/functions.toml, docs/bibliography/works.bib, docs/bibliography/works.toml, docs/methods/power_spectrum.md, docs/methods/recombination.md, docs/methods/scale.md, docs/methods/settings.md, docs/methods/time.md, docs/methods/transfer_eh98.md, docs/methods/transverse.md, docs/methods/uncertain.md.
