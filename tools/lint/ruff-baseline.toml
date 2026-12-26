@@ -8,3 +8,4 @@ extend = "ruff.toml"
 "tools/gen_csharp_uncertain.py" = ["ANN001", "ANN201", "D103", "E501"]
 "tools/check_c_exports.py" = ["S603"]
 "tools/test_check_c_exports.py" = ["PT009"]
+"tools/bibliography.py" = ["ARG001", "D401", "E501", "PLR0913", "PLR0917", "RUF005"]
