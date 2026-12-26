@@ -196,6 +196,10 @@ else:
 
     __version__ = LIB.rm_cosmo_version().decode()
 
+    from ._settings import ConfigError, Settings, install as _install_settings, load_env_file, settings
+
+    _install_settings(globals())
+
 try:
     from . import _uncertain
 except LibraryNotFoundError:
@@ -205,6 +209,16 @@ else:
     _uncertain.install(globals())
 
 __all__ = [
+    "ConfigError",
+    "Settings",
+    "load_env_file",
+    "settings",
+    "halo_concentration",
+    "halo_mass_msun",
+    "halo_multiplicity",
+    "halo_radius_kpc",
+    "luminosity_erg_s",
+    "proper_kpc_per_arcsec",
     "ConstantW",
     "CosmoError",
     "Cosmology",
