@@ -1,6 +1,7 @@
 """Halo relations by key, luminosity functions and named parameter sets, through the C ABI."""
 
 import ctypes as ct
+import inspect
 import math
 
 from ._errors import check
@@ -14,6 +15,13 @@ _UNITS = {
     "flux_erg_s_cm2": "erg/s/cm^2",
     "band_luminosity_erg_s": "erg/s",
 }
+
+
+def _signature(function, names):
+    """Name the inputs of a function that takes ``*values``."""
+    vars(function)["__signature__"] = inspect.Signature(
+        [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
+    )
 
 
 def _bind_keyed(name, names, suffix):
@@ -38,6 +46,7 @@ def _bind_keyed(name, names, suffix):
         return output.value
 
     evaluate.__name__ = name + suffix
+    _signature(evaluate, ("key", *names))
     evaluate.__doc__ = f"Return {name} in {_UNITS[name]}; the first argument is the text key."
     return evaluate
 
@@ -62,6 +71,7 @@ def _bind_observer(name, names):
         return output.value
 
     evaluate.__name__ = name
+    _signature(evaluate, ("model", *names))
     evaluate.__doc__ = f"Return {name} in {_UNITS[name]}. There is no single-precision form."
     return evaluate
 
