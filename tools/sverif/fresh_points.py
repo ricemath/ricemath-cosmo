@@ -177,7 +177,17 @@ def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
         return mp.nan
     if a1 == 0:
         s2 = mp.linspace(0, mp.sqrt(a2), 9)
-        return mp.quad(lambda s: 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s)), s2)
+        # mp.quad judges its error in absolute terms, so a tiny integral (a2 near 0) is scaled
+        # to order one by its integrand at the upper end and scaled back afterwards.
+        top = mp.sqrt(a2)
+
+        def f(s: mpf) -> mpf:
+            return 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s))
+
+        sc = f(top)
+        if sc <= 0 or not mp.isfinite(sc):
+            return mp.quad(f, s2)
+        return sc * mp.quad(lambda s: f(s) / sc, s2)
     return mp.quad(lambda t: t**n / mp.sqrt(orc.p(t)), mp.linspace(a1, a2, 9))
 
 

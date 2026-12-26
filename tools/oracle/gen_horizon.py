@@ -67,7 +67,16 @@ def oracle_horizon(orc: Oracle, z: float) -> float | None:
     x0 = mp.log1p(mpf(z))
     pts = [x0 + 3 * i for i in range(30)] + [mp.inf]
 
-    return float(orc.dh * mp.quad(lambda x: mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x))), pts))
+
+    def f(x: mpf) -> mpf:
+        return mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x)))
+
+    # mp.quad judges its error in absolute terms, so the integrand is scaled to order one by
+    # its value at the lower end (tiny for a huge z) and the result is scaled back.
+    sc = f(x0)
+    if sc <= 0 or not mp.isfinite(sc):
+        return float(orc.dh * mp.quad(f, pts))
+    return float(orc.dh * sc * mp.quad(lambda x: f(x) / sc, pts))
 
 
 def route_x(mir: Mirror, z: float) -> float | None:
