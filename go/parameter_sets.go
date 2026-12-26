@@ -201,6 +201,7 @@ func SurveyComovingVolume[T Float](c *Cosmology[T], z1, z2, areaDeg2 T) (T, erro
 	}
 	return value(T(shell * (areaDeg2 / sky)))
 }
+
 func luminosityDistanceCm(c *Cosmology[float64], z float64) (float64, error) {
 	d, err := LuminosityDistance(c, z)
 	if err != nil {

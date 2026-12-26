@@ -2,6 +2,7 @@ package cosmo_test
 
 import (
 	"fmt"
+
 	cosmo "ricemath.com/cosmo"
 )
 

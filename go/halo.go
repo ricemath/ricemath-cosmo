@@ -17,6 +17,7 @@ func checkAtLeastZero[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func haloFinite[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: "the result is not finite or is above the largest value of the type"}
@@ -41,6 +42,7 @@ func nfwM[T Float](x T) T {
 	}
 	return ln1p(x) - x/(1+x)
 }
+
 func checkHalo[T Float](mass, radius, conc T) error {
 	return firstErr(checkPositive("mass_msun", mass), checkPositive("radius_kpc", radius), checkPositive("concentration", conc))
 }
