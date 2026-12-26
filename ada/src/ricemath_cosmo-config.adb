@@ -735,6 +735,56 @@ is
       end;
    end Parse_Fraction;
 
+   --  Move I past a run of decimal digits of V.
+   procedure Skip_Digits (V : String; I : in out Natural) is
+   begin
+      while I <= V'Last and then V (I) in '0' .. '9' loop
+         I := I + 1;
+      end loop;
+   end Skip_Digits;
+
+   --  Read an exponent part that starts after the letter; False if bad.
+   function Scan_Exponent (V : String; I : in out Natural) return Boolean is
+   begin
+      if I <= V'Last and then V (I) in '+' | '-' then
+         I := I + 1;
+      end if;
+      if I > V'Last or else V (I) not in '0' .. '9' then
+         return False;
+      end if;
+      Skip_Digits (V, I);
+      return True;
+   end Scan_Exponent;
+
+   --  Make the value from the checked parts of V.
+   function Convert_Number
+     (V      : String;
+      Neg    : Boolean;
+      Int_S  : Natural;
+      Int_E  : Integer;
+      Frac_S : Natural;
+      Frac_E : Natural;
+      Exp_S  : Natural;
+      Value  : out Long_Float) return Boolean
+   is
+      Ip : constant String :=
+        (if Int_E >= Int_S then V (Int_S .. Int_E) else "0");
+      Fp : constant String :=
+        (if Frac_S > 0 and then Frac_E >= Frac_S
+         then V (Frac_S .. Frac_E)
+         else "0");
+      Ep : constant String :=
+        (if Exp_S > 0 then "E" & V (Exp_S .. V'Last) else "");
+   begin
+      Value :=
+        Long_Float'Value ((if Neg then "-" else "") & Ip & "." & Fp & Ep);
+      return Value in -Long_Float'Last .. Long_Float'Last;
+   exception
+      when Constraint_Error =>
+         Value := 0.0;
+         return False;
+   end Convert_Number;
+
    function Parse_Number (V : String; Value : out Long_Float) return Boolean is
       I      : Natural := V'First;
       Neg    : Boolean := False;
@@ -755,18 +805,14 @@ is
          I := I + 1;
       end if;
       Int_S := I;
-      while I <= V'Last and then V (I) in '0' .. '9' loop
-         I := I + 1;
-      end loop;
+      Skip_Digits (V, I);
       declare
          Int_E : constant Integer := I - 1;
       begin
          if I <= V'Last and then V (I) = '.' then
             I := I + 1;
             Frac_S := I;
-            while I <= V'Last and then V (I) in '0' .. '9' loop
-               I := I + 1;
-            end loop;
+            Skip_Digits (V, I);
             Frac_E := I - 1;
          end if;
          if Int_E < Int_S and then (Frac_S = 0 or else Frac_E < Frac_S) then
@@ -775,38 +821,15 @@ is
          if I <= V'Last and then V (I) in 'e' | 'E' then
             I := I + 1;
             Exp_S := I;
-            if I <= V'Last and then V (I) in '+' | '-' then
-               I := I + 1;
-            end if;
-            if I > V'Last or else V (I) not in '0' .. '9' then
+            if not Scan_Exponent (V, I) then
                return False;
             end if;
-            while I <= V'Last and then V (I) in '0' .. '9' loop
-               I := I + 1;
-            end loop;
          end if;
          if I <= V'Last then
             return False;
          end if;
-         declare
-            Ip : constant String :=
-              (if Int_E >= Int_S then V (Int_S .. Int_E) else "0");
-            Fp : constant String :=
-              (if Frac_S > 0 and then Frac_E >= Frac_S
-               then V (Frac_S .. Frac_E)
-               else "0");
-            Ep : constant String :=
-              (if Exp_S > 0 then "E" & V (Exp_S .. V'Last) else "");
-         begin
-            Value :=
-              Long_Float'Value
-                ((if Neg then "-" else "") & Ip & "." & Fp & Ep);
-            return Value in -Long_Float'Last .. Long_Float'Last;
-         exception
-            when Constraint_Error =>
-               Value := 0.0;
-               return False;
-         end;
+         return
+           Convert_Number (V, Neg, Int_S, Int_E, Frac_S, Frac_E, Exp_S, Value);
       end;
    end Parse_Number;
 
