@@ -4,9 +4,8 @@ import math
 from pathlib import Path
 from types import ModuleType
 
-import pytest
-
 import pyrmathcosmo as rc
+import pytest
 
 try:
     from pyrmathcosmo import _functions, _sets
