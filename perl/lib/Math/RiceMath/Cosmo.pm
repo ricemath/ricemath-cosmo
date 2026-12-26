@@ -8,6 +8,7 @@ our $VERSION = 'v0.1.2';
 use Exporter 'import';
 use Math::RiceMath::Cosmo::FFI      ();
 use Math::RiceMath::Cosmo::Measured ();
+use Math::RiceMath::Cosmo::Sets     ();
 our @EXPORT_OK;
 my @table = (
     [ model                           => 'rm_cosmo_model',                           [] ],
@@ -66,6 +67,27 @@ my @table = (
         [ 'baryon_h2', 'matter_h2' ], 1
     ],
     [ drag_redshift_eh98 => 'rm_cosmo_drag_redshift_eh98', [ 'baryon_h2', 'matter_h2' ], 1 ],
+    [ proper_kpc_per_arcsec => 'rm_cosmo_proper_kpc_per_arcsec', ['z'] ],
+    [ lookback_time_between => 'rm_cosmo_lookback_time_between', [ 'z1', 'z2' ] ],
+    [ survey_comoving_volume => 'rm_cosmo_survey_comoving_volume', [ 'z1', 'z2', 'area_deg2' ] ],
+    [ virial_overdensity_bn98 => 'rm_cosmo_virial_overdensity_bn98', ['z'] ],
+    [ halo_radius_kpc => 'rm_cosmo_halo_radius_kpc', [ 'z', 'mass_msun', 'overdensity' ] ],
+    [ halo_mass_msun => 'rm_cosmo_halo_mass_msun', [ 'z', 'radius_kpc', 'overdensity' ] ],
+    [   nfw_density_msun_kpc3 => 'rm_cosmo_nfw_density_msun_kpc3',
+        [ 'mass_msun', 'radius_kpc', 'concentration', 'r_kpc' ], 1
+    ],
+    [   nfw_enclosed_mass_msun => 'rm_cosmo_nfw_enclosed_mass_msun',
+        [ 'mass_msun', 'radius_kpc', 'concentration', 'r_kpc' ], 1
+    ],
+    [   nfw_circular_velocity_km_s => 'rm_cosmo_nfw_circular_velocity_km_s',
+        [ 'mass_msun', 'radius_kpc', 'concentration', 'r_kpc' ], 1
+    ],
+    [   nfw_potential_km2_s2 => 'rm_cosmo_nfw_potential_km2_s2',
+        [ 'mass_msun', 'radius_kpc', 'concentration', 'r_kpc' ], 1
+    ],
+    [   nfw_convert_concentration => 'rm_cosmo_nfw_convert_concentration',
+        [ 'concentration', 'overdensity_from', 'overdensity_to' ], 1
+    ],
 );
 
 for my $row (@table) {
@@ -101,6 +123,8 @@ for my $row (@table) {
         push @EXPORT_OK, $public;
     }
 }
+
+push @EXPORT_OK, Math::RiceMath::Cosmo::Sets::install(__PACKAGE__);
 
 1;
 
