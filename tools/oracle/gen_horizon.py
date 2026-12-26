@@ -17,7 +17,7 @@ import sys
 import warnings
 from itertools import pairwise
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, TypeAlias
 
 import numpy as np
 
@@ -34,6 +34,7 @@ fixtures = importlib.import_module("gen_fixtures")
 
 mpmath = importlib.import_module("mpmath")
 mp, mpf = mpmath.mp, mpmath.mpf
+Mpf: TypeAlias = Any
 si = importlib.import_module("scipy.integrate")
 scipy = importlib.import_module("scipy")
 
@@ -68,7 +69,7 @@ def oracle_horizon(orc: Oracle, z: float) -> float | None:
     pts = [x0 + 3 * i for i in range(30)] + [mp.inf]
 
 
-    def f(x: mp.mpf) -> mp.mpf:
+    def f(x: Mpf) -> Mpf:
         return mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x)))
 
     # mp.quad judges its error in absolute terms, so the integrand is scaled to order one by

@@ -10,15 +10,14 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FunctionType, ModuleType
-from typing import TYPE_CHECKING, Any, SupportsFloat
+from typing import TYPE_CHECKING, Any, SupportsFloat, TypeAlias
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mpmath import mpf
-
     from tools.oracle.models import Oracle
 
+Mpf: TypeAlias = Any
 PARSER = argparse.ArgumentParser(description=__doc__)
 PARSER.add_argument("--new-only", action="store_true", help="replace only the #@fresh2 rows")
 PARSER.add_argument("--upstream-src", type=Path, help="approved numerical package directory")
@@ -136,7 +135,7 @@ def emit(kind: str, mid: str, zs: list[float]) -> list[str]:
     return rows
 
 
-def growth_tail(orc: Oracle, b: mpf) -> mpf:
+def growth_tail(orc: Oracle, b: Mpf) -> Mpf:
     """Integral of t^3 / P^1.5 for t from 0 to b."""
     return mp.quad(lambda t: t**3 / orc.p(t) ** mp.mpf("1.5"), [0, b])
 
@@ -173,7 +172,7 @@ def model_of(kind: str, spec: tuple) -> tuple[Oracle, str]:
     return models.Oracle(*r), ",".join("-" if v is None else str(v) for v in r)
 
 
-def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
+def integral_o(orc: Oracle, n: int, a1: Mpf, a2: Mpf) -> Mpf:
     """Integral of t^n / sqrt(P) on [a1, a2], NaN across P <= 0; from 0 it substitutes t = s^2."""
     if a1 == a2:
         return mp.mpf(0)
@@ -185,7 +184,7 @@ def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
         # to order one by its integrand at the upper end and scaled back afterwards.
         top = mp.sqrt(a2)
 
-        def f(s: mpf) -> mpf:
+        def f(s: Mpf) -> Mpf:
             return 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s))
 
         sc = f(top)
@@ -196,7 +195,7 @@ def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
     return mp.quad(lambda t: t**n / mp.sqrt(orc.p(t)), mp.linspace(a1, a2, 9))
 
 
-def value_o(orc: Oracle, fn: str, z: float, z2: float = 0.0) -> mpf:
+def value_o(orc: Oracle, fn: str, z: float, z2: float = 0.0) -> Mpf:
     """O value of one function at 60 digits; NaN means the stated NoValue."""
     zm = mp.mpf(z)
     a = 1 / (1 + zm)
@@ -252,7 +251,7 @@ def boundary_row(head: tuple[str, str], model: tuple, fn: str, zs: tuple, k: int
     return "\t".join(map(str, ("#@boundary", kind, stmt, text, fn, z, z2, 0, expected, scale, k)))
 
 
-def root(f: Callable[[mpf], mpf], lo: mpf, hi: mpf) -> mpf:
+def root(f: Callable[[mpf], mpf], lo: Mpf, hi: Mpf) -> Mpf:
     """Bisection to 60 digits for a sign change of f on [lo, hi]."""
     flo = f(lo)
     for _ in range(220):
@@ -264,7 +263,7 @@ def root(f: Callable[[mpf], mpf], lo: mpf, hi: mpf) -> mpf:
     return (lo + hi) / 2
 
 
-def near(kind: str, x: mpf, rels: tuple = (-5e-2, -1e-3, 1e-3, 5e-2)) -> list[float]:
+def near(kind: str, x: Mpf, rels: tuple = (-5e-2, -1e-3, 1e-3, 5e-2)) -> list[float]:
     """Neighbors of x on both sides rounded to the type; rels = () gives x and its two adjacent."""
     T = gf.DT[kind]
     if not rels:
@@ -391,14 +390,14 @@ def known_tokens() -> set[float]:
     return out
 
 
-def hs96(w: mpf, m: mpf) -> mpf:
+def hs96(w: Mpf, m: Mpf) -> Mpf:
     """Last-scattering redshift, HS96 (E-1), spec/recombination.yaml."""
     g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
     g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
     return 1048 * (1 + mp.mpf("0.00124") * w ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
 
 
-def eh98(w: mpf, m: mpf) -> mpf:
+def eh98(w: Mpf, m: Mpf) -> Mpf:
     """Baryon-drag redshift, EH98 (4), spec/recombination.yaml."""
     b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
     b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
@@ -406,7 +405,7 @@ def eh98(w: mpf, m: mpf) -> mpf:
     return lead * (1 + b1 * w**b2)
 
 
-def nfw_m(x: mpf) -> mpf:
+def nfw_m(x: Mpf) -> Mpf:
     """NFW mass function m(x) = ln(1 + x) - x / (1 + x)."""
     return mp.log(1 + x) - x / (1 + x)
 
@@ -422,7 +421,7 @@ def nfw_values(halo: tuple) -> dict:
     }
 
 
-def bn98(om0: mpf, z: mpf) -> mpf:
+def bn98(om0: Mpf, z: Mpf) -> Mpf:
     """Bryan and Norman (1998) virial overdensity for a flat Lambda model without radiation."""
     x = om0 * (1 + z) ** 3 / (om0 * (1 + z) ** 3 + (1 - om0)) - 1
     return 18 * mp.pi**2 + 82 * x - 39 * x**2
@@ -441,7 +440,7 @@ class Rows:
         """Round to the float type."""
         return float(gf.DT[self.kind](v))
 
-    def add(self, fn: str, args: list[float], o: Oracle, stmt: tuple[float, str]) -> None:
+    def add(self, fn: str, args: list[float], o: Mpf, stmt: tuple[float, str]) -> None:
         """Add one row unless an input is a fixture input; the scale is floored at normal min."""
         if any(a != 0 and a in self.bad for a in args):
             return

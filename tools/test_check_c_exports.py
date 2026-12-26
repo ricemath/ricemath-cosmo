@@ -68,7 +68,7 @@ class DeclaredNamesTest(unittest.TestCase):
     def test_non_rm_names_are_ignored(self) -> None:
         """Names that do not start with rm_ are ignored, in any case."""
         text = "int other_fn(void);\nint xrm_fn(void);\nint RM_UPPER(void);\n"
-        assert self.names(text) == set()
+        assert not self.names(text)
 
 
 if __name__ == "__main__":

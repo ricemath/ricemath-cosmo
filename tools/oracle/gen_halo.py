@@ -12,39 +12,41 @@ import argparse
 import hashlib
 import platform
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
 import numpy as np
 
+Mpf: TypeAlias = Any
 GM = mp.mpf("1.3271244e20")
 
 
-def rnd(v: float, ty: str) -> mp.mpf:
+def rnd(v: float, ty: str) -> Mpf:
     """Round a decimal to the type and return it as an exact mpf."""
     return mp.mpf(float(np.float32(v)) if ty == "f32" else v)
 
 
-def hubble(h0: mp.mpf, om: mp.mpf, z: mp.mpf) -> mp.mpf:
+def hubble(h0: Mpf, om: Mpf, z: Mpf) -> Mpf:
     """H(z) in km/s/Mpc for a flat Lambda model with no radiation."""
     return h0 * mp.sqrt(om * (1 + z) ** 3 + (1 - om))
 
 
-def kpc_m() -> mp.mpf:
+def kpc_m() -> Mpf:
     """One kpc in m: 1000 parsec, parsec = 648000 / pi au."""
     return 648000 / mp.pi * mp.mpf(149597870700) * 1000
 
 
-def hubble_s(h0: mp.mpf, om: mp.mpf, z: mp.mpf) -> mp.mpf:
+def hubble_s(h0: Mpf, om: Mpf, z: Mpf) -> Mpf:
     """H(z) in 1/s: km/s/Mpc times 1000 m/km over (1000 kpc) in m."""
     return hubble(h0, om, z) * 1000 / (kpc_m() * 1000)
 
 
-def mfun(x: mp.mpf) -> mp.mpf:
+def mfun(x: Mpf) -> Mpf:
     """NFW m(x) = ln(1+x) - x/(1+x)."""
     return mp.log(1 + x) - x / (1 + x)
 
 
-def radius(h0: mp.mpf, om: mp.mpf, z: mp.mpf, mass: mp.mpf, delta: mp.mpf) -> mp.mpf:
+def radius(h0: Mpf, om: Mpf, z: Mpf, mass: Mpf, delta: Mpf) -> Mpf:
     """Radius in kpc: R^3 = 2 G M / (delta H^2)."""
     return (2 * GM * mass / (delta * hubble_s(h0, om, z) ** 2)) ** (mp.mpf(1) / 3) / kpc_m()
 
@@ -53,13 +55,13 @@ K = {"f64": 64, "f32": 256}
 
 
 def add(
-    out: list[str], head: tuple[str, str, str], args: list, val: mp.mpf, extra: float = 0
+    out: list[str], head: tuple[str, str, str], args: list, val: Mpf, extra: float = 0
 ) -> None:
     """Append one reference row, unless the f32 value is below the f32 range."""
     fn, ty, key = head
     if ty == "f32" and abs(val) < mp.mpf("1e-30"):
         return  # below the f32 range: the result is 0, tested in tests/halo.rs
-    a = list(args) + ["-"] * (5 - len(args))
+    a = args.copy() + ["-"] * (5 - len(args))
     cells = [str(mp.nstr(x, 20)) if x != "-" else "-" for x in a]
     out.append("\t".join([fn, ty, key, *cells, str(mp.nstr(val, 20)), str(K[ty] + int(extra))]))
 
@@ -104,15 +106,15 @@ def rows_nfw(out: list[str], ty: str) -> None:
                 -(g_kpc * mass / (rs * mfun(c))) * mp.log(1 + y) / y)
 
 
-def convert_root(c: mp.mpf, target: mp.mpf) -> mp.mpf:
+def convert_root(c: Mpf, target: Mpf) -> Mpf:
     """Solve m(C2)/C2^3 = target in log space."""
-    def f(t: mp.mpf) -> mp.mpf:
+    def f(t: Mpf) -> Mpf:
         return mp.log(mfun(mp.exp(t)) / mp.exp(3 * t)) - mp.log(target)
 
     return mp.exp(mp.findroot(f, mp.log(c)))
 
 
-def concentration_value(key: str, m: mp.mpf, z: mp.mpf, ms: float) -> mp.mpf:
+def concentration_value(key: str, m: Mpf, z: Mpf, ms: float) -> Mpf:
     """Median concentration of a named relation."""
     if key.startswith("duffy"):
         return mp.mpf("5.71") * (m / mp.mpf(ms)) ** mp.mpf("-0.084") * (1 + z) ** mp.mpf("-0.47")
