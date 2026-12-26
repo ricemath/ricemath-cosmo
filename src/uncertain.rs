@@ -131,20 +131,20 @@ impl<T: Float> MeasuredCosmology<T> {
     ) -> Result<Self, UncertainError> {
         let (de, w, wa) = measured_de(dark_energy);
         let plain = Cosmology::new(
-            h0.value,
-            om0.value,
-            ode0.value,
+            h0.value(),
+            om0.value(),
+            ode0.value(),
             de,
-            Radiation::new(radiation.t_cmb0.value, radiation.n_eff.value),
+            Radiation::new(radiation.t_cmb0.value(), radiation.n_eff.value()),
         )?;
         Ok(Self {
             plain,
             std_dev: [
-                h0.std_dev,
-                om0.std_dev,
-                ode0.std_dev,
-                radiation.t_cmb0.std_dev,
-                radiation.n_eff.std_dev,
+                h0.std_dev(),
+                om0.std_dev(),
+                ode0.std_dev(),
+                radiation.t_cmb0.std_dev(),
+                radiation.n_eff.std_dev(),
                 w,
                 wa,
                 T::ZERO,
@@ -177,19 +177,19 @@ impl<T: Float> MeasuredCosmology<T> {
     ) -> Result<Self, UncertainError> {
         let (de, w, wa) = measured_de(dark_energy);
         let plain = Cosmology::flat(
-            h0.value,
-            om0.value,
+            h0.value(),
+            om0.value(),
             de,
-            Radiation::new(radiation.t_cmb0.value, radiation.n_eff.value),
+            Radiation::new(radiation.t_cmb0.value(), radiation.n_eff.value()),
         )?;
         Ok(Self {
             plain,
             std_dev: [
-                h0.std_dev,
-                om0.std_dev,
+                h0.std_dev(),
+                om0.std_dev(),
                 T::ZERO,
-                radiation.t_cmb0.std_dev,
-                radiation.n_eff.std_dev,
+                radiation.t_cmb0.std_dev(),
+                radiation.n_eff.std_dev(),
                 w,
                 wa,
                 T::ZERO,
@@ -200,14 +200,14 @@ impl<T: Float> MeasuredCosmology<T> {
 fn measured_de<T: Float>(de: DarkEnergy<Measured<T>>) -> (DarkEnergy<T>, T, T) {
     match de {
         DarkEnergy::Lambda => (DarkEnergy::Lambda, T::ZERO, T::ZERO),
-        DarkEnergy::ConstantW { w } => (DarkEnergy::ConstantW { w: w.value }, w.std_dev, T::ZERO),
+        DarkEnergy::ConstantW { w } => (DarkEnergy::ConstantW { w: w.value() }, w.std_dev(), T::ZERO),
         DarkEnergy::W0Wa { w0, wa } => (
             DarkEnergy::W0Wa {
-                w0: w0.value,
-                wa: wa.value,
+                w0: w0.value(),
+                wa: wa.value(),
             },
-            w0.std_dev,
-            wa.std_dev,
+            w0.std_dev(),
+            wa.std_dev(),
         ),
     }
 }
@@ -891,11 +891,11 @@ pub(crate) fn measured<T: Float>(
 ) -> Result<Uncertain<T>, UncertainError> {
     let mut s = c.std_dev;
     if let Some(out) = s.get_mut(7) {
-        *out = z.std_dev;
+        *out = z.std_dev();
     }
     propagate(
         &c.plain,
-        coordinates(&c.plain, z.value),
+        coordinates(&c.plain, z.value()),
         s,
         None,
         kind,
