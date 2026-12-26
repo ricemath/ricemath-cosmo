@@ -10,3 +10,4 @@ C# wrappers: writing via /tmp/gen_cs.py (Native.cs, Cosmology.Generated.cs, Cosm
 C# done (tests, README, check_pages). Next Java
 Java: gen via /tmp/gen_java.py; CoverageTest patched for keyed+set fns
 Java: methods+README done, now adding replay test for halo.tsv in Java
+Java done+committed. Next R
