@@ -60,47 +60,32 @@ fn call_halo_f64(
     let pp = ptr::from_ref(p);
     let po = ptr::from_mut(out);
     let pd = ptr::from_mut(d);
+    // SAFETY: every pointer is valid for each call below.
     match name {
-        "virial_overdensity_bn98" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_virial_overdensity_bn98(pp, a[2], po, pd) }
-        }
-        "halo_radius_kpc" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_radius_kpc(pp, a[2], a[3], a[4], po, pd) }
-        }
-        "halo_mass_msun" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_mass_msun(pp, a[2], a[3], a[4], po, pd) }
-        }
-        "nfw_density_msun_kpc3" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_density_msun_kpc3(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_enclosed_mass_msun" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_circular_velocity_km_s" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_circular_velocity_km_s(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_potential_km2_s2" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_potential_km2_s2(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_convert_concentration" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_convert_concentration(a[0], a[1], a[2], po, pd) }
-        }
-        "halo_concentration" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_concentration(key.as_ptr(), a[0], a[1], po, pd) }
-        }
-        "halo_multiplicity" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_multiplicity(key.as_ptr(), a[0], a[1], po, pd) }
-        }
+        "virial_overdensity_bn98" => unsafe { rm_cosmo_virial_overdensity_bn98(pp, a[2], po, pd) },
+        "halo_radius_kpc" => unsafe { rm_cosmo_halo_radius_kpc(pp, a[2], a[3], a[4], po, pd) },
+        "halo_mass_msun" => unsafe { rm_cosmo_halo_mass_msun(pp, a[2], a[3], a[4], po, pd) },
+        "nfw_density_msun_kpc3" => unsafe {
+            rm_cosmo_nfw_density_msun_kpc3(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_enclosed_mass_msun" => unsafe {
+            rm_cosmo_nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_circular_velocity_km_s" => unsafe {
+            rm_cosmo_nfw_circular_velocity_km_s(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_potential_km2_s2" => unsafe {
+            rm_cosmo_nfw_potential_km2_s2(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_convert_concentration" => unsafe {
+            rm_cosmo_nfw_convert_concentration(a[0], a[1], a[2], po, pd)
+        },
+        "halo_concentration" => unsafe {
+            rm_cosmo_halo_concentration(key.as_ptr(), a[0], a[1], po, pd)
+        },
+        "halo_multiplicity" => unsafe {
+            rm_cosmo_halo_multiplicity(key.as_ptr(), a[0], a[1], po, pd)
+        },
         _ => -1,
     }
 }
@@ -116,47 +101,34 @@ fn call_halo_f32(
     let pp = ptr::from_ref(p);
     let po = ptr::from_mut(out);
     let pd = ptr::from_mut(d);
+    // SAFETY: every pointer is valid for each call below.
     match name {
-        "virial_overdensity_bn98" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_virial_overdensity_bn98_f32(pp, a[2], po, pd) }
-        }
-        "halo_radius_kpc" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_radius_kpc_f32(pp, a[2], a[3], a[4], po, pd) }
-        }
-        "halo_mass_msun" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_mass_msun_f32(pp, a[2], a[3], a[4], po, pd) }
-        }
-        "nfw_density_msun_kpc3" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_density_msun_kpc3_f32(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_enclosed_mass_msun" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_enclosed_mass_msun_f32(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_circular_velocity_km_s" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_circular_velocity_km_s_f32(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_potential_km2_s2" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_potential_km2_s2_f32(a[0], a[1], a[2], a[3], po, pd) }
-        }
-        "nfw_convert_concentration" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_nfw_convert_concentration_f32(a[0], a[1], a[2], po, pd) }
-        }
-        "halo_concentration" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_concentration_f32(key.as_ptr(), a[0], a[1], po, pd) }
-        }
-        "halo_multiplicity" => {
-            // SAFETY: every pointer is valid for the call.
-            unsafe { rm_cosmo_halo_multiplicity_f32(key.as_ptr(), a[0], a[1], po, pd) }
-        }
+        "virial_overdensity_bn98" => unsafe {
+            rm_cosmo_virial_overdensity_bn98_f32(pp, a[2], po, pd)
+        },
+        "halo_radius_kpc" => unsafe { rm_cosmo_halo_radius_kpc_f32(pp, a[2], a[3], a[4], po, pd) },
+        "halo_mass_msun" => unsafe { rm_cosmo_halo_mass_msun_f32(pp, a[2], a[3], a[4], po, pd) },
+        "nfw_density_msun_kpc3" => unsafe {
+            rm_cosmo_nfw_density_msun_kpc3_f32(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_enclosed_mass_msun" => unsafe {
+            rm_cosmo_nfw_enclosed_mass_msun_f32(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_circular_velocity_km_s" => unsafe {
+            rm_cosmo_nfw_circular_velocity_km_s_f32(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_potential_km2_s2" => unsafe {
+            rm_cosmo_nfw_potential_km2_s2_f32(a[0], a[1], a[2], a[3], po, pd)
+        },
+        "nfw_convert_concentration" => unsafe {
+            rm_cosmo_nfw_convert_concentration_f32(a[0], a[1], a[2], po, pd)
+        },
+        "halo_concentration" => unsafe {
+            rm_cosmo_halo_concentration_f32(key.as_ptr(), a[0], a[1], po, pd)
+        },
+        "halo_multiplicity" => unsafe {
+            rm_cosmo_halo_multiplicity_f32(key.as_ptr(), a[0], a[1], po, pd)
+        },
         _ => -1,
     }
 }
