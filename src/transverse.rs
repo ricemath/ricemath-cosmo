@@ -471,6 +471,10 @@ pub fn angular_diameter_distance_between<T: Float>(
 ///
 /// Current extension: not a release 0.1 promise; `spec/particle_horizon.yaml` tracks it.
 ///
+/// A model with dark energy only (no matter, radiation or curvature) whose integrand is
+/// `s^(3 w)` at 0 with `-1 < 3 w < 0` has a finite horizon; the function gives it (a change
+/// of variable removes the singular end point) and does not return [`Error::NoConvergence`].
+///
 /// # Precision
 ///
 /// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift

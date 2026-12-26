@@ -144,14 +144,10 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 ///   or the result is not finite in the chosen type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Precision
-///
-/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
-/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
-/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
-/// Unit of the result: Gyr.
-/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
-/// prefer `f64` for larger redshifts or more precision.
+/// A model with dark energy only (no matter, radiation or curvature) whose integrand is
+/// `s^(2 + 3 w)` at 0 with `-1 < 2 + 3 w < 0` has a finite age; the function gives it (a
+/// change of variable removes the singular end point) and does not return
+/// [`Error::NoConvergence`].
 ///
 /// # Precision
 ///

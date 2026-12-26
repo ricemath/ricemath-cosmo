@@ -54,7 +54,8 @@ fn e_from_scaled<T: Float>(y: T, p: T) -> T {
 /// use [`hubble_parameter`] for km/s/Mpc or [`crate::batch::e_function_batch`] for slices.
 /// `z` is dimensionless, finite and at least 0; do not pass a scale factor instead.
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
-/// prefer `f64` for larger redshifts or more precision. Large results can overflow.
+/// prefer `f64` for larger redshifts or more precision. Large results can overflow. An `f32`
+/// result below the largest `f32` is given even when `(1 + z)^2` alone overflows.
 ///
 /// # Errors
 ///
@@ -167,7 +168,8 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// model `c`; use [`e_function`] for the dimensionless ratio `H(z)/H0`.
 /// `z` must be finite and at least 0; the result is not in SI inverse seconds.
 /// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
-/// prefer `f64` for larger redshifts or more precision. Large results can overflow.
+/// prefer `f64` for larger redshifts or more precision. Large results can overflow. An `f32`
+/// result below the largest `f32` is given even when `(1 + z)^2` alone overflows.
 ///
 /// # Errors
 ///
