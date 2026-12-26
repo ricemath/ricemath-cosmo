@@ -98,7 +98,7 @@ fn cosmology_set_py<'py>(py: Python<'py>, key: &str) -> PyResult<Bound<'py, PyDi
 
 /// The flat Lambda model of a set, with its radiation when it has one and `use_radiation` is true.
 #[pyfunction]
-#[pyo3(signature = (key, *, use_radiation=true))]
+#[pyo3(signature = (key, use_radiation=true))]
 fn cosmology_from_set_py(key: &str, use_radiation: bool) -> PyResult<Cosmology> {
     let s = cosmology_set(key).map_err(to_py)?;
     let radiation = if use_radiation { s.radiation() } else { None };
