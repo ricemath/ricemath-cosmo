@@ -5,10 +5,16 @@
 #include "mex.h"
 #include "ricemath_cosmo_mex_table.h"
 
-#define RMX_MAX_ARGS 2U
+#define RMX_MAX_ARGS 8U
 #define RMX_PARAM_COUNT 9U
 #define RMX_MAX_OUT 8U
 #define RMX_FIRST_ARG 3U
+#define RMX_EXTRA_COUNT 6U
+
+static const char *const rmx_extra_names[RMX_EXTRA_COUNT] = {
+    "halo_concentration", "halo_multiplicity", "set_count",
+    "set_key",            "set_values_of",     "set_params",
+};
 
 static void fail(int32_t status, const rm_cosmo_error_detail *d)
 {
@@ -115,7 +121,7 @@ static void compute(const rmx_entry *e, const mxArray *prhs[], mxArray *outs[], 
     const int single = mxGetScalar(prhs[1]) != 0.0;
     const double *p = mxGetPr(prhs[2]);
     for (size_t i = 0; i < n; i++) {
-        double a[RMX_MAX_ARGS] = {0.0, 0.0};
+        double a[RMX_MAX_ARGS] = {0.0};
         double out[RMX_MAX_OUT] = {0.0};
         rm_cosmo_error_detail d;
         (void)memset(&d, 0, sizeof d);
@@ -272,10 +278,161 @@ static void command(const char *name, mxArray *plhs[])
         plhs[0] = mxCreateString(rm_cosmo_version());
         return;
     }
-    plhs[0] = mxCreateCellMatrix(1, RMX_COUNT);
+    plhs[0] = mxCreateCellMatrix(1, (mwSize)(RMX_COUNT + RMX_EXTRA_COUNT));
     for (size_t i = 0; i < RMX_COUNT; i++) {
         mxSetCell(plhs[0], (mwIndex)i, mxCreateString(rmx_table[i].name));
     }
+    for (size_t i = 0; i < RMX_EXTRA_COUNT; i++) {
+        mxSetCell(plhs[0], (mwIndex)(RMX_COUNT + i), mxCreateString(rmx_extra_names[i]));
+    }
+}
+
+static void run_keyed(const char *name, mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    char key[128];
+    if (nrhs != 5 || !is_real(prhs[1]) || mxGetNumberOfElements(prhs[1]) != 1U ||
+        mxGetString(prhs[2], key, sizeof key) != 0 || !is_real(prhs[3]) || !is_real(prhs[4])) {
+        invalid("expected (name, single, key, a1, a2)");
+        return;
+    }
+    const mxArray *a0 = prhs[3];
+    const mxArray *a1 = prhs[4];
+    const mxArray *shape = mxGetNumberOfElements(a0) != 1U ? a0 : a1;
+    if (mxGetNumberOfElements(a0) != 1U && mxGetNumberOfElements(a1) != 1U && !same_shape(a0, a1)) {
+        invalid("array arguments must have the same size");
+        return;
+    }
+    const int single = mxGetScalar(prhs[1]) != 0.0;
+    const int is_conc = strcmp(name, "halo_concentration") == 0;
+    const size_t n = mxGetNumberOfElements(shape);
+    mxArray *out_arr = make_array(shape);
+    for (size_t i = 0; i < n; i++) {
+        const double x0 = mxGetPr(a0)[mxGetNumberOfElements(a0) == 1U ? 0U : i];
+        const double x1 = mxGetPr(a1)[mxGetNumberOfElements(a1) == 1U ? 0U : i];
+        rm_cosmo_error_detail d;
+        (void)memset(&d, 0, sizeof d);
+        double res = 0.0;
+        int32_t st = 0;
+        if (single != 0) {
+            float fres = 0.0F;
+            st = is_conc ? rm_cosmo_halo_concentration_f32(key, (float)x0, (float)x1, &fres, &d)
+                         : rm_cosmo_halo_multiplicity_f32(key, (float)x0, (float)x1, &fres, &d);
+            res = (double)fres;
+        } else {
+            st = is_conc ? rm_cosmo_halo_concentration(key, x0, x1, &res, &d)
+                         : rm_cosmo_halo_multiplicity(key, x0, x1, &res, &d);
+        }
+        if (st != 0) {
+            fail(st, &d);
+        }
+        mxGetPr(out_arr)[i] = res;
+    }
+    plhs[0] = out_arr;
+}
+
+static mxArray *set_number_vec(const rm_cosmo_set_number *n)
+{
+    mxArray *v = mxCreateDoubleMatrix(1, 3, mxREAL);
+    double *p = mxGetPr(v);
+    p[0] = n->value;
+    p[1] = n->err_plus;
+    p[2] = n->err_minus;
+    return v;
+}
+
+static void run_set_values(mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    char key[128];
+    if (nrhs != 2 || mxGetString(prhs[1], key, sizeof key) != 0) {
+        invalid("set_values_of expects one string key");
+        return;
+    }
+    rm_cosmo_set_values v;
+    rm_cosmo_error_detail d;
+    (void)memset(&v, 0, sizeof v);
+    (void)memset(&d, 0, sizeof d);
+    const int32_t st = rm_cosmo_set_values_of(key, &v, &d);
+    if (st != 0) {
+        fail(st, &d);
+    }
+    const char *fields[11] = {"h0", "om0", "ode0", "ob_h2", "oc_h2", "n_s",
+                              "sigma8", "t_cmb0", "n_eff", "sum_m_nu_ev", "ob0"};
+    plhs[0] = mxCreateStructMatrix(1, 1, 11, fields);
+    mxSetFieldByNumber(plhs[0], 0, 0, set_number_vec(&v.h0));
+    mxSetFieldByNumber(plhs[0], 0, 1, set_number_vec(&v.om0));
+    mxSetFieldByNumber(plhs[0], 0, 2, set_number_vec(&v.ode0));
+    mxSetFieldByNumber(plhs[0], 0, 3, set_number_vec(&v.ob_h2));
+    mxSetFieldByNumber(plhs[0], 0, 4, set_number_vec(&v.oc_h2));
+    mxSetFieldByNumber(plhs[0], 0, 5, set_number_vec(&v.n_s));
+    mxSetFieldByNumber(plhs[0], 0, 6, set_number_vec(&v.sigma8));
+    mxSetFieldByNumber(plhs[0], 0, 7, mxCreateDoubleScalar(v.t_cmb0));
+    mxSetFieldByNumber(plhs[0], 0, 8, mxCreateDoubleScalar(v.n_eff));
+    mxSetFieldByNumber(plhs[0], 0, 9, mxCreateDoubleScalar(v.sum_m_nu_ev));
+    mxSetFieldByNumber(plhs[0], 0, 10, mxCreateDoubleScalar(v.ob0));
+}
+
+static void run_set_params(mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    char key[128];
+    if (nrhs != 3 || mxGetString(prhs[1], key, sizeof key) != 0 || !is_real(prhs[2]) ||
+        mxGetNumberOfElements(prhs[2]) != 1U) {
+        invalid("set_params expects (key, use_radiation)");
+        return;
+    }
+    rm_cosmo_params p;
+    rm_cosmo_error_detail d;
+    (void)memset(&p, 0, sizeof p);
+    (void)memset(&d, 0, sizeof d);
+    const int32_t st = rm_cosmo_set_params(key, mxGetScalar(prhs[2]) != 0.0 ? 1 : 0, &p, &d);
+    if (st != 0) {
+        fail(st, &d);
+    }
+    const char *fields[9] = {"h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "kind", "dark_energy"};
+    plhs[0] = mxCreateStructMatrix(1, 1, 9, fields);
+    mxSetFieldByNumber(plhs[0], 0, 0, mxCreateDoubleScalar(p.h0));
+    mxSetFieldByNumber(plhs[0], 0, 1, mxCreateDoubleScalar(p.om0));
+    mxSetFieldByNumber(plhs[0], 0, 2, mxCreateDoubleScalar(p.ode0));
+    mxSetFieldByNumber(plhs[0], 0, 3, mxCreateDoubleScalar(p.t_cmb0));
+    mxSetFieldByNumber(plhs[0], 0, 4, mxCreateDoubleScalar(p.n_eff));
+    mxSetFieldByNumber(plhs[0], 0, 5, mxCreateDoubleScalar(p.w0));
+    mxSetFieldByNumber(plhs[0], 0, 6, mxCreateDoubleScalar(p.wa));
+    mxSetFieldByNumber(plhs[0], 0, 7, mxCreateDoubleScalar((double)p.kind));
+    mxSetFieldByNumber(plhs[0], 0, 8, mxCreateDoubleScalar((double)p.dark_energy));
+}
+
+static int run_extra(const char *name, mxArray *plhs[], const mxArray *prhs[], int nrhs)
+{
+    if (strcmp(name, "halo_concentration") == 0 || strcmp(name, "halo_multiplicity") == 0) {
+        run_keyed(name, plhs, prhs, nrhs);
+        return 1;
+    }
+    if (strcmp(name, "set_count") == 0) {
+        plhs[0] = mxCreateDoubleScalar((double)rm_cosmo_set_count());
+        return 1;
+    }
+    if (strcmp(name, "set_key") == 0) {
+        char buf[128];
+        if (nrhs != 2 || !is_real(prhs[1]) || mxGetNumberOfElements(prhs[1]) != 1U) {
+            invalid("set_key expects a scalar index");
+            return 1;
+        }
+        const double raw = mxGetScalar(prhs[1]);
+        if (raw < 0.0 || rm_cosmo_set_key((size_t)raw, buf, sizeof buf) != 0) {
+            invalid("index: out of range");
+            return 1;
+        }
+        plhs[0] = mxCreateString(buf);
+        return 1;
+    }
+    if (strcmp(name, "set_values_of") == 0) {
+        run_set_values(plhs, prhs, nrhs);
+        return 1;
+    }
+    if (strcmp(name, "set_params") == 0) {
+        run_set_params(plhs, prhs, nrhs);
+        return 1;
+    }
+    return 0;
 }
 
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
@@ -290,6 +447,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     }
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         command(name, plhs);
+        return;
+    }
+    if (run_extra(name, plhs, prhs, nrhs) != 0) {
         return;
     }
     const rmx_entry *e = lookup(name);
