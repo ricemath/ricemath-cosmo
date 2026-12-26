@@ -1,6 +1,6 @@
 //! A measured value of the shared number crate goes into a `_u` function with no conversion.
 use ricemath_cosmo::uncertain::{Fraction, Measured as Local, UncertainError};
-use ricemath_cosmo::drag_redshift_eh98_u;
+use ricemath_cosmo::recombination::drag_redshift_eh98_u;
 
 #[test]
 fn shared_value_goes_into_u_function() {
