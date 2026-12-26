@@ -5,9 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 import pyrmathcosmo as rc
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 YAML = "cosmo:\n  parameters: planck2018_ttteee_lowe_lensing_bao\n  parameters.h0: 70\n  parameters.h0_sd: 1.2\n  include_radiation: 0\n  halo_reference: 'mean'\n"
@@ -124,3 +123,10 @@ def test_order_in_a_new_process(tmp_path: Path) -> None:
     assert run(argument, {"RICEMATH_CONFIG": str(f)}) == "True"
     with pytest.raises(subprocess.CalledProcessError):
         run(show, {"RICEMATH_CONFIG": str(tmp_path / "missing.yml")})
+
+
+def test_set_named() -> None:
+    """Given default settings, when a set is set by name, then the key shows it."""
+    s = rc.Settings()
+    s.set_named("parameters", "planck2018_ttteee_lowe_lensing_bao")
+    assert s.parameters == "planck2018_ttteee_lowe_lensing_bao"

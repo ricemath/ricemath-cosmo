@@ -20,7 +20,6 @@ KEY = ("`key`", "`const char *`", "text", "the key, or the key with `_sd`. Not n
 Z = ("`z`", "`double`", "none", "the redshift", "at least 0")
 NULLERR = "- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null."
 BADERR = "- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes."
-Y = 'check(rm_cosmo_settings_apply_yaml(b, "cosmo:\\n  parameters.h0: 70\\n", NULL, NULL));\n'
 
 def sig(name, params):
     return f"int32_t rm_cosmo_{name}({params});"

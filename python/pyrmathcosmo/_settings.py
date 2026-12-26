@@ -87,6 +87,13 @@ _SIGNATURES: dict[str, list[Any]] = {
 _ready = False
 
 
+def _types(fn: Any, args: Any, res: Any) -> None:
+    """Set the C types of one library function."""
+    if args is not None:
+        fn.argtypes = args
+    fn.restype = res
+
+
 def _prepare() -> None:
     """Set the argument types of the settings calls, one time."""
     global _ready
@@ -94,9 +101,9 @@ def _prepare() -> None:
         return
     for name, args in _SIGNATURES.items():
         fn = getattr(LIB, "rm_cosmo_settings_" + name)
-        fn.argtypes, fn.restype = args, ct.c_int32
-    LIB.rm_cosmo_settings_size.restype = ct.c_size_t
-    LIB.rm_cosmo_settings_info_count.restype = ct.c_size_t
+        _types(fn, args, ct.c_int32)
+    _types(LIB.rm_cosmo_settings_size, None, ct.c_size_t)
+    _types(LIB.rm_cosmo_settings_info_count, None, ct.c_size_t)
     _ready = True
 
 
@@ -337,14 +344,6 @@ class Settings:
         _call("set_named", self._p(), key.encode(), name.encode(), key=key)
         self._mark(before, "program")
 
-    def copy(self) -> Settings:
-        """Make an independent copy (the sources are copied too)."""
-        new = Settings()
-        object.__setattr__(new, "_source", dict(self._source))  # type: ignore[attr-defined]
-        new.apply_yaml(self.yaml(), source="program")
-        object.__setattr__(new, "_source", dict(self._source))  # type: ignore[attr-defined]
-        return new
-
     @classmethod
     def from_file(cls, path: str | os.PathLike[str]) -> Settings:
         """Read one ``.yml`` file (or ``.env`` file when the name ends with ``.env``)."""
@@ -475,8 +474,7 @@ _WITH: dict[str, tuple[str, ...]] = {
 
 def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
     fn = getattr(LIB, "rm_cosmo_settings_" + name)
-    fn.argtypes = [_S, *([_D] * len(names)), ct.POINTER(_D), _DP]
-    fn.restype = ct.c_int32
+    _types(fn, [_S, *([_D] * len(names)), ct.POINTER(_D), _DP], ct.c_int32)
 
     def call(*args: float, **kw: Any) -> float:
         bound = call.__signature__.bind(*args, **kw)  # type: ignore[attr-defined]
