@@ -36,7 +36,7 @@ def _signature(function: Callable[..., float], names: Sequence[str]) -> None:
 def _bind_keyed(name: str, names: Sequence[str], suffix: str) -> Callable[..., float]:
     scalar = ct.c_float if suffix else ct.c_double
 
-    def evaluate(key: object, *values: float) -> float:
+    def evaluate(key: str, *values: float) -> float:
         if len(values) != len(names):
             message = f"{name} takes {len(names) + 1} arguments"
             raise TypeError(message)

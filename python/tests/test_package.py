@@ -21,19 +21,25 @@ def test_public_stub() -> None:
     """Given exports, when inspected, then all names and function parameters match."""
     root = Path(__file__).resolve().parents[2]
     tree = ast.parse((root / "python/pyrmathcosmo/__init__.pyi").read_text())
-    definitions = {node.name: node for node in tree.body if hasattr(node, "name")}
+    definitions = {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+    }
     for name in vars(rc)["__all__"]:
         if name != "__version__":
             assert name in definitions
             if inspect.isfunction(getattr(rc, name)):
+                stub_def = definitions[name]
+                assert isinstance(stub_def, ast.FunctionDef)
                 assert list(inspect.signature(getattr(rc, name)).parameters) == [
-                    arg.arg
-                    for arg in (*definitions[name].args.args, *definitions[name].args.kwonlyargs)
+                    arg.arg for arg in (*stub_def.args.args, *stub_def.args.kwonlyargs)
                 ]
     for method in ("flat", "curved"):
         stub = next(
             node for node in definitions["Cosmology"].body if getattr(node, "name", "") == method
         )
+        assert isinstance(stub, ast.FunctionDef)
         assert list(inspect.signature(getattr(rc.Cosmology, method)).parameters) == [
             arg.arg for arg in stub.args.args if arg.arg != "cls"
         ]
