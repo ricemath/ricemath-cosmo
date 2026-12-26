@@ -251,45 +251,27 @@ fn observer_functions_agree_with_rust() {
     .unwrap();
     let p = params(70.0, 0.3);
     let (mut out, mut d) = (0.0_f64, detail());
-    let pp = ptr::from_ref(&p);
-    let po = ptr::from_mut(&mut out);
-    let pd = ptr::from_mut(&mut d);
-    // SAFETY: every pointer is valid for the call.
+    let (pp, po, pd) = (
+        ptr::from_ref(&p),
+        ptr::from_mut(&mut out),
+        ptr::from_mut(&mut d),
+    );
+    // SAFETY: every pointer is valid for each call below.
     let s = unsafe { rm_cosmo_proper_kpc_per_arcsec(pp, 1.0, po, pd) };
-    assert_eq!(s, RM_COSMO_OK);
-    assert_eq!(
-        out.to_bits(),
-        ricemath_cosmo::scale::proper_kpc_per_arcsec(&c, 1.0)
-            .unwrap()
-            .to_bits()
-    );
-    // SAFETY: every pointer is valid for the call.
+    let want = ricemath_cosmo::scale::proper_kpc_per_arcsec(&c, 1.0).unwrap();
+    assert!(s == RM_COSMO_OK && out.to_bits() == want.to_bits());
+    // SAFETY: as above.
     let s = unsafe { rm_cosmo_survey_comoving_volume(pp, 0.5, 1.0, 100.0, po, pd) };
-    assert_eq!(s, RM_COSMO_OK);
-    assert_eq!(
-        out.to_bits(),
-        ricemath_cosmo::volume::survey_comoving_volume(&c, 0.5, 1.0, 100.0)
-            .unwrap()
-            .to_bits()
-    );
-    // SAFETY: every pointer is valid for the call.
+    let want = ricemath_cosmo::volume::survey_comoving_volume(&c, 0.5, 1.0, 100.0).unwrap();
+    assert!(s == RM_COSMO_OK && out.to_bits() == want.to_bits());
+    // SAFETY: as above.
     let s = unsafe { rm_cosmo_band_luminosity_erg_s(pp, 0.1, 1e-12, 1.8, po, pd) };
-    assert_eq!(s, RM_COSMO_OK);
-    assert_eq!(
-        out.to_bits(),
-        ricemath_cosmo::distance::band_luminosity_erg_s(&c, 0.1, 1e-12, 1.8)
-            .unwrap()
-            .to_bits()
-    );
-    // SAFETY: every pointer is valid for the call.
+    let want = ricemath_cosmo::distance::band_luminosity_erg_s(&c, 0.1, 1e-12, 1.8).unwrap();
+    assert!(s == RM_COSMO_OK && out.to_bits() == want.to_bits());
+    // SAFETY: as above.
     let s = unsafe { rm_cosmo_flux_erg_s_cm2(pp, 0.1, 1e43, po, pd) };
-    assert_eq!(s, RM_COSMO_OK);
-    assert_eq!(
-        out.to_bits(),
-        ricemath_cosmo::distance::flux_erg_s_cm2(&c, 0.1, 1e43)
-            .unwrap()
-            .to_bits()
-    );
+    let want = ricemath_cosmo::distance::flux_erg_s_cm2(&c, 0.1, 1e43).unwrap();
+    assert!(s == RM_COSMO_OK && out.to_bits() == want.to_bits());
 }
 
 #[test]
