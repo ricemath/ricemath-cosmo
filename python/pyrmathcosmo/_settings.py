@@ -358,7 +358,7 @@ class Settings:
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> Settings:
-        """Read the defaults, the ``RICEMATH_CONFIG`` file, then the ``RICEMATH_COSMO_*`` variables."""
+        """Read defaults, the ``RICEMATH_CONFIG`` file, then ``RICEMATH_COSMO_*`` variables."""
         env = os.environ if environ is None else environ
         s = cls()
         path = env.get(CONFIG_VARIABLE)
