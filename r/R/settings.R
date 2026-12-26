@@ -50,7 +50,7 @@ settings_copy <- function(s) {
       s <- settings_default()
       n <- as.integer(.Call(C_rm_settings, "info_count", s$block, "", "", numeric(0))$value)
       cache <<- vapply(seq_len(n) - 1L, function(i)
-        .Call(C_rm_settings, "info", s$block, "", "", i)$text[[1L]], "")
+        .Call(C_rm_settings, "info", s$block, "", "", as.numeric(i))$text[[1L]], "")
     }
     cache
   }
@@ -196,7 +196,7 @@ settings_describe <- function(s) {
   selects <- .cfg_selects_of(s)
   for (k in .cfg_keys()) {
     if (endsWith(k, "_sd")) next
-    info <- .Call(C_rm_settings, "info", s$block, "", "", match(k, .cfg_keys()) - 1L)$text
+    info <- .Call(C_rm_settings, "info", s$block, "", "", as.numeric(match(k, .cfg_keys()) - 1L))$text
     if (k %in% .cfg_selects) {
       value <- selects[[k]]; sd <- NA_real_
     } else {
