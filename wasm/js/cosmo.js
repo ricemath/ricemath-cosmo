@@ -114,7 +114,38 @@ const MEMBERS = [
   ["powerSpectrumEh98", "power_spectrum_eh98", 6],
   ["sigma8FromAmplitude", "sigma8_from_amplitude", 4],
   ["amplitudeFromSigma8", "amplitude_from_sigma8", 4],
+  ["virialOverdensityBn98", "virial_overdensity_bn98", 1],
+  ["haloRadiusKpc", "halo_radius_kpc", 3],
+  ["haloMassMsun", "halo_mass_msun", 3],
+  ["nfwDensityMsunKpc3", "nfw_density_msun_kpc3", 4, true],
+  ["nfwEnclosedMassMsun", "nfw_enclosed_mass_msun", 4, true],
+  ["nfwCircularVelocityKmS", "nfw_circular_velocity_km_s", 4, true],
+  ["nfwPotentialKm2S2", "nfw_potential_km2_s2", 4, true],
+  ["nfwConvertConcentration", "nfw_convert_concentration", 3, true],
+  ["haloConcentration", "halo_concentration", 3, true],
+  ["haloMultiplicity", "halo_multiplicity", 3, true],
+  ["properKpcPerArcsec", "proper_kpc_per_arcsec", 1],
+  ["lookbackTimeBetween", "lookback_time_between", 2],
+  ["surveyComovingVolume", "survey_comoving_volume", 3],
+  ["luminosityErgS", "luminosity_erg_s", 2],
+  ["fluxErgSCm2", "flux_erg_s_cm2", 2],
+  ["bandLuminosityErgS", "band_luminosity_erg_s", 3],
+  ["cosmologySet", "cosmology_set", 1, true],
 ];
+
+/**
+ * Members whose first argument is a key of a table in the module; the table gives the index.
+ * The order is the order of the key lists of the Rust crate.
+ * @type {Readonly<Record<string, ReadonlyArray<string>>>}
+ */
+const KEYED = {
+  haloConcentration: ["duffy2008_200c_full_z0_2", "duttonmaccio2014_nfw_200c", "duttonmaccio2014_nfw_vir"],
+  haloMultiplicity: ["tinker2008_table2_delta200"],
+  cosmologySet: ["planck2018_ttteee_lowe_lensing", "planck2018_ttteee_lowe_lensing_bao",
+    "planck2015_ttteee_lowp_lensing_ext", "wmap9_ecmb_bao_h0"],
+};
+/** Names of the eleven values of a named parameter set, in result order. */
+const SET_FIELDS = ["h0", "om0", "ode0", "obH2", "ocH2", "nS", "sigma8", "tCmb0", "nEff", "sumMNuEv", "ob0"];
 
 /**
  * True when every argument is a number and the count is right, so the plain path applies.
@@ -292,6 +323,12 @@ export async function load(source) {
       api[member] = (...given) => {
         const params = plain ? {} : /** @type {Params} */ (given[0]);
         const args = plain ? given : given.slice(1);
+        const keys = KEYED[member];
+        if (keys && typeof args[0] === "string") {
+          // An unknown key becomes an index that no entry has, so the core reports it.
+          const at = keys.indexOf(args[0]);
+          args[0] = at < 0 ? 255 : at;
+        }
         // The plain numeric path comes first; records are looked for only when it fails.
         if (member !== "model" && !allNumbers(params, args, count)
           && (args.some(isRecord) || (!plain && RECORD_KEYS.some((k) => isRecord(/** @type {any} */ (params)?.[k]))))) {
@@ -299,6 +336,7 @@ export async function load(source) {
         }
         if (args.length !== count) throw badCall(member, "wrong argument count");
         const result = call(name, params, args);
+        if (member === "cosmologySet") return Object.fromEntries(SET_FIELDS.map((k, i) => [k, result[i]]));
         if (member !== "model") return result[0];
         const [h0, om0, ode0, ogamma0, onu0, or0, ok0, flat] = result;
         return { h0, om0, ode0, ogamma0, onu0, or0, ok0, flat: flat !== 0 };

@@ -68,7 +68,7 @@ fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
 
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 44] = [
+pub const FUNCTION_NAMES: [&CStr; 61] = [
     c"model", c"age", c"angular_diameter_distance", c"angular_diameter_distance_between",
     c"comoving_distance", c"comoving_distance_between", c"comoving_kpc_per_arcmin", c"comoving_volume",
     c"critical_density", c"dark_energy_density_scale", c"dark_energy_w", c"differential_comoving_volume",
@@ -80,6 +80,11 @@ pub const FUNCTION_NAMES: [&CStr; 44] = [
     c"growth_factor", c"growth_rate", c"particle_horizon", c"sound_horizon", c"comoving_volume_between",
     c"transfer_eh98", c"transfer_eh98_nowiggle", c"recombination_redshift_hs96", c"drag_redshift_eh98",
     c"power_spectrum_eh98", c"sigma8_from_amplitude", c"amplitude_from_sigma8",
+    c"virial_overdensity_bn98", c"halo_radius_kpc", c"halo_mass_msun", c"nfw_density_msun_kpc3",
+    c"nfw_enclosed_mass_msun", c"nfw_circular_velocity_km_s", c"nfw_potential_km2_s2",
+    c"nfw_convert_concentration", c"halo_concentration", c"halo_multiplicity",
+    c"proper_kpc_per_arcsec", c"lookback_time_between", c"survey_comoving_volume",
+    c"luminosity_erg_s", c"flux_erg_s_cm2", c"band_luminosity_erg_s", c"cosmology_set",
 ];
 /// A malformed ABI call or an error from the core.
 #[derive(Debug)]
@@ -160,6 +165,99 @@ fn call_spectrum<T: Float>(
     out.push(value.to_f64());
     Ok(())
 }
+/// The entry of a key list at an index, or the error of an index that names no entry.
+fn pick<R>(
+    keys: &'static [&'static str],
+    index: f64,
+    lookup: impl Fn(&str) -> Option<R>,
+) -> Result<R, Fault> {
+    usize::try_from(code(index)?)
+        .ok()
+        .and_then(|i| keys.get(i).and_then(|k| lookup(k)))
+        .ok_or(Fault::Core(Error::InvalidInput {
+            name: "key",
+            reason: "unknown key",
+        }))
+}
+/// The luminosity functions are f64 only: the model is built again in f64.
+fn call_luminosity(function: u32, args: &[f64]) -> Result<f64, Fault> {
+    let (c, rest) = model_args::<f64>(args)?;
+    let q = |i: usize| rest.get(i).copied().unwrap_or(0.0);
+    match function {
+        57 => ricemath_cosmo::distance::luminosity_erg_s(&c, q(0), q(1)),
+        58 => ricemath_cosmo::distance::flux_erg_s_cm2(&c, q(0), q(1)),
+        _ => ricemath_cosmo::distance::band_luminosity_erg_s(&c, q(0), q(1), q(2)),
+    }
+    .map_err(Fault::Core)
+}
+/// The functions 44 to 60: halos, named sets and observer conveniences. Index arguments pick
+/// an entry of the key lists of the core crate.
+fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    use ricemath_cosmo::halo_relations::{
+        concentration_relation, concentration_relation_keys, multiplicity_set,
+        multiplicity_set_keys,
+    };
+    use ricemath_cosmo::parameter_sets::{cosmology_set, cosmology_set_keys};
+    let t = T::from_f64;
+    let arg = |i: usize| args.get(9 + i).copied().unwrap_or(0.0);
+    let a = |i: usize| t(arg(i));
+    let nan = |v: Option<f64>| v.unwrap_or(f64::NAN);
+    let value = match function {
+        47 => ricemath_cosmo::halo::nfw_density_msun_kpc3(a(0), a(1), a(2), a(3)),
+        48 => ricemath_cosmo::halo::nfw_enclosed_mass_msun(a(0), a(1), a(2), a(3)),
+        49 => ricemath_cosmo::halo::nfw_circular_velocity_km_s(a(0), a(1), a(2), a(3)),
+        50 => ricemath_cosmo::halo::nfw_potential_km2_s2(a(0), a(1), a(2), a(3)),
+        51 => ricemath_cosmo::halo::nfw_convert_concentration(a(0), a(1), a(2)),
+        52 => {
+            let relation = pick(
+                concentration_relation_keys(),
+                arg(0),
+                concentration_relation,
+            )?;
+            ricemath_cosmo::halo_relations::halo_concentration(relation, a(1), a(2))
+        }
+        53 => {
+            let set = pick(multiplicity_set_keys(), arg(0), multiplicity_set)?;
+            ricemath_cosmo::halo_relations::halo_multiplicity(set, a(1), a(2))
+        }
+        60 => {
+            let set = pick(cosmology_set_keys(), arg(0), |k| cosmology_set(k).ok())?;
+            out.extend([
+                set.h0.value,
+                set.om0.value,
+                set.ode0.value,
+                set.ob_h2.value,
+                set.oc_h2.value,
+                set.n_s.value,
+                set.sigma8.value,
+                nan(set.t_cmb0),
+                nan(set.n_eff),
+                nan(set.sum_m_nu_ev),
+                set.ob0(),
+            ]);
+            return Ok(());
+        }
+        _ => {
+            let (c, rest) = model_args::<T>(args)?;
+            let r = |i: usize| t(rest.get(i).copied().unwrap_or(0.0));
+            match function {
+                44 => ricemath_cosmo::halo::virial_overdensity_bn98(&c, r(0)),
+                45 => ricemath_cosmo::halo::halo_radius_kpc(&c, r(0), r(1), r(2)),
+                46 => ricemath_cosmo::halo::halo_mass_msun(&c, r(0), r(1), r(2)),
+                54 => ricemath_cosmo::scale::proper_kpc_per_arcsec(&c, r(0)),
+                55 => ricemath_cosmo::time::lookback_time_between(&c, r(0), r(1)),
+                56 => ricemath_cosmo::volume::survey_comoving_volume(&c, r(0), r(1), r(2)),
+                _ => {
+                    out.push(call_luminosity(function, args)?);
+                    return Ok(());
+                }
+            }
+        }
+    }
+    .map_err(Fault::Core)?;
+    out.push(value.to_f64());
+    Ok(())
+}
 /// Calls a numbered function with nine model values followed by its arguments.
 /// The output is replaced, and remains empty on error.
 ///
@@ -170,16 +268,20 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     let count = match function {
         37 | 38 => 14,
         41 => 15,
-        42 | 43 => 13,
+        42 | 43 | 47..=50 => 13,
         0 | 14 | 16 => 9,
-        3 | 5 | 35 | 36 | 39 | 40 => 11,
-        1..=34 => 10,
+        45 | 46 | 51..=53 | 56 | 59 => 12,
+        3 | 5 | 35 | 36 | 39 | 40 | 55 | 57 | 58 => 11,
+        1..=34 | 44 | 54 | 60 => 10,
         _ => return Err(Fault::BadCall("unknown function number")),
     };
     if args.len() != count {
         return Err(Fault::BadCall("wrong argument count"));
     }
     let t = T::from_f64;
+    if (44..=60).contains(&function) {
+        return call_halo::<T>(function, args, out);
+    }
     if (37..=40).contains(&function) {
         return call_plain::<T>(function, args, out);
     }
@@ -432,7 +534,7 @@ mod tests {
     }
     #[test]
     fn errors_clear_results_and_success_clears_record() {
-        let mut cases = vec![(44, inputs(false), 100), (1, { let mut a = inputs(false); a.extend([1.0, 2.0]); a }, 100)];
+        let mut cases = vec![(61, inputs(false), 100), (1, { let mut a = inputs(false); a.extend([1.0, 2.0]); a }, 100)];
         for (index, value) in [(0, 1.5), (1, 300.0), (0, f64::NAN), (1, f64::INFINITY), (0, -1.0)] {
             let mut a = inputs(false); a[index] = value; a.push(1.0); cases.push((13, a, 100));
         }
@@ -469,11 +571,11 @@ mod tests {
             let section = source.split(&format!("let {array} = [")).nth(1).unwrap().split("];").next().unwrap();
             expected.extend(section.lines().filter_map(|line| line.trim().strip_prefix('"').and_then(|s| s.split('"').next())));
         }
-        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between", "transfer_eh98", "transfer_eh98_nowiggle", "recombination_redshift_hs96", "drag_redshift_eh98", "power_spectrum_eh98", "sigma8_from_amplitude", "amplitude_from_sigma8"]);
+        expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between", "transfer_eh98", "transfer_eh98_nowiggle", "recombination_redshift_hs96", "drag_redshift_eh98", "power_spectrum_eh98", "sigma8_from_amplitude", "amplitude_from_sigma8", "virial_overdensity_bn98", "halo_radius_kpc", "halo_mass_msun", "nfw_density_msun_kpc3", "nfw_enclosed_mass_msun", "nfw_circular_velocity_km_s", "nfw_potential_km2_s2", "nfw_convert_concentration", "halo_concentration", "halo_multiplicity", "proper_kpc_per_arcsec", "lookback_time_between", "survey_comoving_volume", "luminosity_erg_s", "flux_erg_s_cm2", "band_luminosity_erg_s", "cosmology_set"]);
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
-        assert_eq!(rm_cosmo_wasm_function_count(), 44);
+        assert_eq!(rm_cosmo_wasm_function_count(), 61);
         for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
-        assert_eq!(rm_cosmo_wasm_function_name(44), 0);
+        assert_eq!(rm_cosmo_wasm_function_name(61), 0);
         // The wasm replay checks the text in linear memory; native addresses have only 32 bits here.
         assert_ne!(rm_cosmo_wasm_status_name(100), 0);
         for status in 0..=7 { assert_eq!(rm_cosmo_wasm_status_name(status), address(ricemath_cosmo_capi::rm_cosmo_status_name(status))); }
