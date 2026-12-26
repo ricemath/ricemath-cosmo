@@ -153,6 +153,7 @@ static int key_text(const XLOPER12 *key, char out[64])
     return 0;
 }
 typedef int32_t (*CoreK2)(const char *, double, double, double *, rm_cosmo_error_detail *);
+// cppcheck-suppress constParameterPointer
 static XLOPER12 *call_K2(CoreK2 core, ARGS_K2)
 {
     char name[64];
@@ -164,6 +165,7 @@ static XLOPER12 *call_K2(CoreK2 core, ARGS_K2)
 }
 static _Thread_local XLOPER12 set_cells[11];
 typedef int32_t (*CoreK1)(const char *, rm_cosmo_set_values *, rm_cosmo_error_detail *);
+// cppcheck-suppress constParameterPointer
 static XLOPER12 *call_K1(CoreK1 core, ARGS_K1)
 {
     char name[64];
