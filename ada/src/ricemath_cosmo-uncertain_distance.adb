@@ -26,6 +26,18 @@ is
       end if;
    end Cos_K;
 
+   function Plain (C : Cosmology; Z : Real; K : Kind_Of) return Result
+   is (case K is
+         when K_E        => H.E_Function (C, Z),
+         when K_Inv_E    => H.Inv_E_Function (C, Z),
+         when K_H        => H.Hubble_Parameter (C, Z),
+         when K_Dc       => Dist.Comoving_Distance (C, Z),
+         when K_Dl       => Dist.Luminosity_Distance (C, Z),
+         when K_Da       => Dist.Angular_Diameter_Distance (C, Z),
+         when K_Dm       => Dist.Transverse_Comoving_Distance (C, Z),
+         when K_Lookback => T.Lookback_Time (C, Z),
+         when K_Age      => T.Age (C, Z));
+
    function Run
      (C : Cosmology; Z : Measured; R : Correlation; K : Kind_Of)
       return Measured_Result
@@ -42,34 +54,7 @@ is
       if Err.Kind /= Ok then
          return (False, Err);
       end if;
-      case K is
-         when K_E        =>
-            P := H.E_Function (C, Z.Value);
-
-         when K_Inv_E    =>
-            P := H.Inv_E_Function (C, Z.Value);
-
-         when K_H        =>
-            P := H.Hubble_Parameter (C, Z.Value);
-
-         when K_Dc       =>
-            P := Dist.Comoving_Distance (C, Z.Value);
-
-         when K_Dl       =>
-            P := Dist.Luminosity_Distance (C, Z.Value);
-
-         when K_Da       =>
-            P := Dist.Angular_Diameter_Distance (C, Z.Value);
-
-         when K_Dm       =>
-            P := Dist.Transverse_Comoving_Distance (C, Z.Value);
-
-         when K_Lookback =>
-            P := T.Lookback_Time (C, Z.Value);
-
-         when K_Age      =>
-            P := T.Age (C, Z.Value);
-      end case;
+      P := Plain (C, Z.Value, K);
       if not P.Ok then
          return (False, P.Err);
       end if;
