@@ -79,6 +79,11 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T), Error> {
 ///
 /// [`inv_e_function`] gives the reciprocal; [`hubble_parameter`] gives km/s/Mpc;
 /// [`crate::batch::e_function_batch`] handles slices.
+///
+/// # References
+///
+/// - Method: `docs/methods/hubble.md#e_function`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(y * y * p.sqrt())
@@ -129,6 +134,11 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// [`e_function`] gives expansion; [`hubble_parameter`] gives km/s/Mpc;
 /// [`crate::batch::inv_e_function_batch`] handles slices.
+///
+/// # References
+///
+/// - Method: `docs/methods/hubble.md#inv_e_function`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(T::ONE / (y * y * p.sqrt()))
@@ -179,6 +189,10 @@ pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// [`e_function`] gives `H/H0`; [`crate::hubble_time`] gives the present Hubble time;
 /// [`crate::batch::hubble_parameter_batch`] handles slices.
+///
+/// # References
+///
+/// - Method: `docs/methods/hubble.md#hubble_parameter`
 pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(c.h0() * (y * y * p.sqrt()))
@@ -202,6 +216,10 @@ pub fn hubble_parameter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`e_function_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `e_function`.
 pub fn e_function_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -229,6 +247,10 @@ pub fn e_function_u<T: Float>(
 /// ```
 /// # See also
 /// [`e_function_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `e_function`.
 pub fn e_function_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -265,6 +287,10 @@ pub fn e_function_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`inv_e_function_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `inv_e_function`.
 pub fn inv_e_function_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -292,6 +318,10 @@ pub fn inv_e_function_u<T: Float>(
 /// ```
 /// # See also
 /// [`inv_e_function_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `inv_e_function`.
 pub fn inv_e_function_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -328,6 +358,10 @@ pub fn inv_e_function_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`hubble_parameter_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `hubble_parameter`.
 pub fn hubble_parameter_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -360,6 +394,10 @@ pub fn hubble_parameter_u<T: Float>(
 /// ```
 /// # See also
 /// [`hubble_parameter_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `hubble_parameter`.
 pub fn hubble_parameter_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
