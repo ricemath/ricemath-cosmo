@@ -8,9 +8,12 @@ use Math::RiceMath::Cosmo::FFI   ();
 
 package Math::RiceMath::Cosmo::Sets::Values;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record stays with its users.
 use FFI::Platypus::Record;
-my @columns = map { my $n = $_; map { "${n}_$_" } qw(value err_plus err_minus) }
-    qw(h0 om0 ode0 ob_h2 oc_h2 n_s sigma8);
-record_layout_1( ( map { ( double => $_ ) } @columns ), ( map { ( double => $_ ) } qw(t_cmb0 n_eff sum_m_nu_ev ob0) ) );
+my @columns;
+for my $n (qw(h0 om0 ode0 ob_h2 oc_h2 n_s sigma8)) {
+    push @columns, "${n}_value", "${n}_err_plus", "${n}_err_minus";
+}
+push @columns, qw(t_cmb0 n_eff sum_m_nu_ev ob0);
+record_layout_1( map { ( double => $_ ) } @columns );
 
 package Math::RiceMath::Cosmo::Sets;            ## no critic (Modules::ProhibitMultiplePackages) -- Restore namespace.
 
