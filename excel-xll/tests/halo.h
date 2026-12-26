@@ -217,50 +217,39 @@ static int halo_invalid_keyed(FARPROC address, int shape, const char *symbol)
     bad |= !halo_is_error(call_h(address, HS_K1, &number, good), xlerrValue);
     return bad;
 }
+static int halo_invalid_cosmo(FARPROC address, enum HShape shape, XLOPER12 *range, XLOPER12 *cell5)
+{
+    int bad = 0;
+    const double good[4] = {1, 1, 1, 1};
+    const double nan4[4] = {NAN, 1, 1, 1};
+    const double negative[4] = {-1, 1, 1, 1};
+    XLOPER12 number = {.val.num = 1, .xltype = xltypeNum};
+    XLOPER12 *first = (shape == HS_N3 || shape == HS_N4) ? NULL : range;
+    bad |= !halo_is_error(call_h(address, shape, first, nan4), xlerrNum);
+    bad |= call_h(address, shape, first, negative)->xltype != xltypeErr;
+    if (first != NULL) {
+        cell5->val.num = 0.5;
+        bad |= !halo_is_error(call_h(address, shape, first, good), xlerrNum);
+        cell5->val.num = 0;
+        bad |= call_h(address, shape, &number, good)->xltype != xltypeErr;
+    }
+    return bad;
+}
 static int halo_invalid(HMODULE dll)
 {
     int bad = 0;
     const double cells_v[9] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 0};
     XLOPER12 cells[9];
     for (size_t j = 0; j < 9; ++j) { cells[j] = (XLOPER12){.val.num = cells_v[j], .xltype = xltypeNum}; }
-    // cppcheck-suppress unreadVariable
     XLOPER12 range = {.val.array = {cells, 1, 9}, .xltype = xltypeMulti};
-    XCHAR storage[64];
-    XLOPER12 known = halo_text("duffy2008_200c_full_z0_2", storage);
-    XCHAR storage2[64];
-    XLOPER12 unknown = halo_text("no_such_name", storage2);
-    XLOPER12 number = {.val.num = 1, .xltype = xltypeNum};
-    int reported = 0;
     for (size_t i = 0; i < HCOUNT; ++i) {
-        if (i > 0 && bad != 0 && reported == 0) { fprintf(stderr, "XLL halo invalid input: %s\n", hrows[i - 1].symbol); reported = 1; }
         FARPROC address = GetProcAddress(dll, hrows[i].symbol);
-        if (address == NULL) { bad = 1; continue; }
-        const double good[4] = {1, 1, 1, 1};
-        const double nan4[4] = {NAN, 1, 1, 1};
-        double negative[4] = {-1, 1, 1, 1};
-        XLOPER12 *first = NULL;
-        switch (hrows[i].shape) {
-        case HS_CZ: case HS_CZZ: case HS_C3: first = &range; break;
-        case HS_K2: first = strstr(hrows[i].symbol, "multiplicity") != NULL ? NULL : &known; break;
-        case HS_K1: case HS_N3: case HS_N4: break;
-        }
-        if (hrows[i].shape == HS_K2 || hrows[i].shape == HS_K1) {
-            bad |= halo_invalid_keyed(address, hrows[i].shape, hrows[i].symbol);
-            continue;
-        }
-        bad |= !halo_is_error(call_h(address, hrows[i].shape, first, nan4), xlerrNum);
-        negative[0] = -1;
-        bad |= call_h(address, hrows[i].shape, first, negative)->xltype != xltypeErr;
-        if (first != NULL) {
-            // cppcheck-suppress redundantAssignment
-            cells[5].val.num = 0.5;
-            bad |= !halo_is_error(call_h(address, hrows[i].shape, first, good), xlerrNum);
-            // cppcheck-suppress redundantAssignment
-            cells[5].val.num = 0;
-            bad |= call_h(address, hrows[i].shape, &number, good)->xltype != xltypeErr;
-        }
+        int failed = 0;
+        if (address == NULL) { failed = 1; }
+        else if (hrows[i].shape == HS_K2 || hrows[i].shape == HS_K1) { failed = halo_invalid_keyed(address, hrows[i].shape, hrows[i].symbol); }
+        else { failed = halo_invalid_cosmo(address, hrows[i].shape, &range, &cells[5]); }
+        if (failed != 0) { fprintf(stderr, "XLL halo invalid input: %s\n", hrows[i].symbol); bad = 1; }
     }
-    if (bad != 0 && reported == 0) { fprintf(stderr, "XLL halo invalid input: %s\n", hrows[HCOUNT - 1].symbol); }
     return bad;
 }
 static int check_halo(HMODULE dll)
@@ -271,7 +260,7 @@ static int check_halo(HMODULE dll)
         if (halo_doc_seen[i] != 1) { fprintf(stderr, "XLL docs: %ls must appear once in the sets and halos table\n", hrows[i].name); bad = 1; }
     }
     bad |= halo_replay(dll);
-    const int others = halo_others(dll);
+    const int others = halo_others(dll) | halo_sets(dll);
     const int invalid = halo_invalid(dll);
     if (others != 0 || invalid != 0) { fprintf(stderr, "XLL halo: identities %d, invalid inputs %d\n", others, invalid); }
     bad |= others | invalid;
