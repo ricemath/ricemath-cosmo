@@ -1,0 +1,11 @@
+# Worker notes: COSMO-BIBLIOGRAPHY-2-SOURCES-AND-METHODS
+
+Goal: Complete part 2 of 2 of the sources and methods register for ricemath-cosmo.
+Plan:
+1. Read docs/bibliography/, tools/bibliography.py, existing docs/methods/, and the 9 target src/ modules (power_spectrum, recombination, scale, settings, time, transfer_eh98, transverse, uncertain, volume) plus their specs.
+2. Add missing works (eisenstein1998, hu1996 if used) to works.toml, update functions.toml entries (removing all "next part" reasons), write docs/methods/<module>.md files, and update doc comments in src/ if appropriate.
+3. Run python3 -I tools/bibliography.py --write and --check, plus focused gate checks (cargo test, clippy, check_specs, check_pages, etc.).
+4. Commit early and often.
+
+Log:
+- Initialized worker notes and started reading bibliography setup and PLAN.md.
