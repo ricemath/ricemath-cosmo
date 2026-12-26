@@ -206,7 +206,9 @@ is
    is
       E : constant Error :=
         First
-          (First (Check ("concentration", Concentration, True), Check ("overdensity_from", Overdensity_From, True)),
+          (First
+             (Check ("concentration", Concentration, True),
+              Check ("overdensity_from", Overdensity_From, True)),
            Check ("overdensity_to", Overdensity_To, True));
       function G (X : Real) return Real is (Nfw_M (X) / (X * X * X));
    begin
