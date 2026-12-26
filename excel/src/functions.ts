@@ -521,9 +521,7 @@ export function nfw_density_msun_kpc3(
   concentration: number,
   r_kpc: number,
 ): number {
-  return call(() =>
-    engine().f64.nfwDensityMsunKpc3(mass_msun, radius_kpc, concentration, r_kpc),
-  );
+  return call(() => engine().f64.nfwDensityMsunKpc3(mass_msun, radius_kpc, concentration, r_kpc));
 }
 /** NFW mass inside a radius.
  * @customfunction NFW_ENCLOSED_MASS_MSUN
@@ -539,9 +537,7 @@ export function nfw_enclosed_mass_msun(
   concentration: number,
   r_kpc: number,
 ): number {
-  return call(() =>
-    engine().f64.nfwEnclosedMassMsun(mass_msun, radius_kpc, concentration, r_kpc),
-  );
+  return call(() => engine().f64.nfwEnclosedMassMsun(mass_msun, radius_kpc, concentration, r_kpc));
 }
 /** NFW circular velocity at a radius.
  * @customfunction NFW_CIRCULAR_VELOCITY_KM_S
@@ -575,9 +571,7 @@ export function nfw_potential_km2_s2(
   concentration: number,
   r_kpc: number,
 ): number {
-  return call(() =>
-    engine().f64.nfwPotentialKm2S2(mass_msun, radius_kpc, concentration, r_kpc),
-  );
+  return call(() => engine().f64.nfwPotentialKm2S2(mass_msun, radius_kpc, concentration, r_kpc));
 }
 /** NFW concentration for another overdensity.
  * @customfunction NFW_CONVERT_CONCENTRATION
