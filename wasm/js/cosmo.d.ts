@@ -116,12 +116,12 @@ export interface Functions {
   amplitudeFromSigma8(params: Params, nS: number, sigma8: number, omegaB: number, tCmb: number): number;
   amplitudeFromSigma8(params: ParamsU, nS: Input, sigma8: Input, omegaB: Input, tCmb: Input, options?: UncertainOptions): Uncertain;
   virialOverdensityBn98(params: Params, z: number): number;
-  haloRadiusKpc(params: Params, massMsun: number, z: number, overdensity: number): number;
-  haloMassMsun(params: Params, radiusKpc: number, z: number, overdensity: number): number;
-  nfwDensityMsunKpc3(massMsun: number, concentration: number, radiusKpc: number, overdensity: number): number;
-  nfwEnclosedMassMsun(massMsun: number, concentration: number, radiusKpc: number, overdensity: number): number;
-  nfwCircularVelocityKmS(massMsun: number, concentration: number, radiusKpc: number, overdensity: number): number;
-  nfwPotentialKm2S2(massMsun: number, concentration: number, radiusKpc: number, overdensity: number): number;
+  haloRadiusKpc(params: Params, z: number, massMsun: number, overdensity: number): number;
+  haloMassMsun(params: Params, z: number, radiusKpc: number, overdensity: number): number;
+  nfwDensityMsunKpc3(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwEnclosedMassMsun(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwCircularVelocityKmS(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwPotentialKm2S2(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
   nfwConvertConcentration(concentration: number, fromOverdensity: number, toOverdensity: number): number;
   haloConcentration(key: string, massMsunPerH: number, z: number): number;
   haloMultiplicity(key: string, sigma: number, z: number): number;
