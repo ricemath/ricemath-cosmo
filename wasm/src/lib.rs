@@ -165,12 +165,15 @@ fn call_spectrum<T: Float>(
     out.push(value.to_f64());
     Ok(())
 }
-/// The error of a set or relation index that names no entry.
-fn unknown_key() -> Fault {
-    Fault::Core(Error::InvalidInput {
-        name: "key",
-        reason: "unknown key",
-    })
+/// The key at an index of a key list, or the error of an index that names no entry.
+fn nth_key(keys: &'static [&'static str], index: f64) -> Result<&'static str, Fault> {
+    usize::try_from(code(index)?)
+        .ok()
+        .and_then(|i| keys.get(i).copied())
+        .ok_or(Fault::Core(Error::InvalidInput {
+            name: "key",
+            reason: "unknown key",
+        }))
 }
 /// The functions 44 to 60: halos, named sets and observer conveniences. Index arguments pick
 /// an entry of the key lists of the core crate.
@@ -195,12 +198,8 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         50 => ricemath_cosmo::halo::nfw_potential_km2_s2(a(0), a(1), a(2), a(3)),
         51 => ricemath_cosmo::halo::nfw_convert_concentration(a(0), a(1), a(2)),
         52 => {
-            let key = usize::try_from(index(0)?)
-                .ok()
-                .and_then(|i| concentration_relation_keys().get(i));
-            let relation = key
-                .and_then(|k| concentration_relation(k))
-                .ok_or_else(unknown_key)?;
+            let key = nth_key(concentration_relation_keys(), args.get(9).copied().unwrap_or(0.0))?;
+            let relation = concentration_relation(key).ok_or_else(|| nth_key(&[], 0.0).unwrap_err())?;
             ricemath_cosmo::halo_relations::halo_concentration(relation, a(1), a(2))
         }
         53 => {
