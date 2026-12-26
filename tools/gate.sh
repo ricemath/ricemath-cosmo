@@ -216,6 +216,35 @@ def main():
 main()
 PY_PACKAGE
 
+step "crates.io package: unpack it and run its own tests (no python3, node or git on PATH)"
+# The test of a user who downloads the crate. The core crate is not on crates.io yet, and cargo does not
+# use [patch.crates-io] of a packaged manifest: the patch comes from --config, and the copy of
+# vendor/generated/num-core in the unpacked folder exists only for this test.
+repo_root="$(cd "$GATE_DIR/.." && pwd)"
+core_patch='patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+rm -f "$repo_root"/target/package/ricemath-cosmo-[0-9]*.crate
+(cd "$repo_root" && cargo package --no-verify --allow-dirty --offline --config "$core_patch")
+crate_files=("$repo_root"/target/package/ricemath-cosmo-[0-9]*.crate)
+[ "${#crate_files[@]}" -eq 1 ] && [ -f "${crate_files[0]}" ] || fail "expected exactly one ricemath-cosmo .crate file"
+unpack_dir="$(mktemp -d "${TMPDIR:-/tmp}/ricemath-package-test.XXXXXX")"
+tool_dir="$(mktemp -d "${TMPDIR:-/tmp}/ricemath-package-tools.XXXXXX")"
+tar -xzf "${crate_files[0]}" -C "$unpack_dir"
+package_dir=("$unpack_dir"/ricemath-cosmo-[0-9]*)
+[ "${#package_dir[@]}" -eq 1 ] && [ -d "${package_dir[0]}" ] || fail "the unpacked package folder is missing"
+mkdir -p "${package_dir[0]}/vendor/generated"
+cp -R "$repo_root/vendor/generated/num-core" "${package_dir[0]}/vendor/generated/num-core"
+for tool in cargo rustc cc gcc ld as ar; do
+  tool_path="$(command -v "$tool")" || fail "required tool $tool is not installed"
+  ln -s "$tool_path" "$tool_dir/$tool"
+done
+package_log="$unpack_dir/test.log"
+(cd "${package_dir[0]}" && env -u RICEMATH_REPO_TESTS PATH="$tool_dir" CARGO_TARGET_DIR="$repo_root/target/package-test" \
+  cargo test --offline --config "$core_patch") 2>&1 | tee "$package_log"
+package_tests=$(grep -E '^test result: ok\. [0-9]+ passed' "$package_log" | awk '{n += $4} END {print n + 0}')
+[ "$package_tests" -gt 0 ] || fail "the unpacked package ran no test"
+echo "unpacked package: $package_tests tests passed"
+rm -rf "$unpack_dir" "$tool_dir"
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
