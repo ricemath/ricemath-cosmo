@@ -2,7 +2,7 @@ export declare const STATUS: {
   readonly OK: 0; readonly INVALID_INPUT: 1; readonly NO_VALUE: 2;
   readonly NO_CONVERGENCE: 3; readonly NULL_POINTER: 4; readonly PANIC: 5;
   readonly UNKNOWN_ERROR: 6; readonly BAD_CALL: 100;
-  readonly BAD_STD_DEV: 101; readonly BAD_CORRELATION: 102; readonly UNAVAILABLE: 103;
+  readonly BAD_STD_DEV: 101; readonly BAD_CORRELATION: 102; readonly UNAVAILABLE: 103; readonly CONFIG: 104;
 };
 
 export declare class CosmoError extends Error {
@@ -198,7 +198,32 @@ export interface Functions {
   redshiftAtLuminosityDistance(params: ParamsU, value: Input, options?: UncertainOptions): Uncertain;
 }
 
+export declare class ConfigError extends Error {
+  kind: string;
+  /** First line is 1; 0 for a call of set. */
+  line: number;
+  start: number;
+  end: number;
+  constructor(kind: string, line: number, start: number, end: number);
+}
+
+/** Settings with cited defaults. The wrapper reads no file; give it config text. */
+declare class Settings {
+  constructor();
+  static fromYaml(text: string): Settings;
+  static fromEnvText(text: string): Settings;
+  get(key: string): number;
+  set(key: string, value: number): this;
+  setNamed(key: string, name: string): this;
+  yaml(): string;
+  fingerprint(): bigint;
+  /** A function with the model of the settings: age, angularDiameterDistance, comovingDistance, distanceModulus, lookbackTime or luminosityDistance. */
+  call(member: string, z: number): number;
+  free(): void;
+}
+
 export interface Cosmo {
+  Settings: typeof Settings;
   version: string;
   exports: WebAssembly.Exports & { memory: WebAssembly.Memory };
   functionNames: ReadonlyArray<string>;
