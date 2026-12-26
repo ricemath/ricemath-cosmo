@@ -142,9 +142,9 @@ sub _selects {
     my ($self) = @_;
     my $text   = $self->yaml;
     my %found;
-    $found{halo_reference} = $1 if $text =~ /^  halo_reference: (\S+)/mx;
+    $found{halo_reference} = $1 if $text =~ /^[ ]{2}halo_reference:[ ](\S+)/mx;
     for my $b (qw(parameters concentration_relation multiplicity_function)) {
-        $found{$b} = $1 if $text =~ /^  \Q$b\E:[^\n]*\n    set: (\S+)/mx;
+        $found{$b} = $1 if $text =~ /^[ ]{2}\Q$b\E:[^\n]*\n[ ]{4}set:[ ](\S+)/mx;
     }
     return \%found;
 }
