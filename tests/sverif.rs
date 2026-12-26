@@ -1282,7 +1282,7 @@ fn open_rows_meet_spec<T: Float>(p: &str) {
 }
 #[test]
 fn no_open_findings_remain() {
-    assert!(OPEN_FINDINGS.is_empty());
+    assert_eq!(OPEN_FINDINGS, []);
 }
 #[test]
 fn open_finding_f4_rows_meet_spec_f64() {
