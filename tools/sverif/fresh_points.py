@@ -173,7 +173,7 @@ def model_of(kind: str, spec: tuple) -> tuple[Oracle, str]:
     return models.Oracle(*r), ",".join("-" if v is None else str(v) for v in r)
 
 
-def integral_o(orc: Oracle, n: int, a1, a2):
+def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
     """Integral of t^n / sqrt(P) on [a1, a2], NaN across P <= 0; from 0 it substitutes t = s^2."""
     if a1 == a2:
         return mp.mpf(0)
@@ -185,7 +185,7 @@ def integral_o(orc: Oracle, n: int, a1, a2):
         # to order one by its integrand at the upper end and scaled back afterwards.
         top = mp.sqrt(a2)
 
-        def f(s):
+        def f(s: mpf) -> mpf:
             return 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s))
 
         sc = f(top)
@@ -391,14 +391,14 @@ def known_tokens() -> set[float]:
     return out
 
 
-def hs96(w: Any, m: Any) -> Any:
+def hs96(w: mpf, m: mpf) -> mpf:
     """Last-scattering redshift, HS96 (E-1), spec/recombination.yaml."""
     g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
     g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
     return 1048 * (1 + mp.mpf("0.00124") * w ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
 
 
-def eh98(w: Any, m: Any) -> Any:
+def eh98(w: mpf, m: mpf) -> mpf:
     """Baryon-drag redshift, EH98 (4), spec/recombination.yaml."""
     b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
     b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
@@ -406,7 +406,7 @@ def eh98(w: Any, m: Any) -> Any:
     return lead * (1 + b1 * w**b2)
 
 
-def nfw_m(x: Any) -> Any:
+def nfw_m(x: mpf) -> mpf:
     """NFW mass function m(x) = ln(1 + x) - x / (1 + x)."""
     return mp.log(1 + x) - x / (1 + x)
 
@@ -422,7 +422,7 @@ def nfw_values(halo: tuple) -> dict:
     }
 
 
-def bn98(om0: Any, z: Any) -> Any:
+def bn98(om0: mpf, z: mpf) -> mpf:
     """Bryan and Norman (1998) virial overdensity for a flat Lambda model without radiation."""
     x = om0 * (1 + z) ** 3 / (om0 * (1 + z) ** 3 + (1 - om0)) - 1
     return 18 * mp.pi**2 + 82 * x - 39 * x**2
@@ -441,7 +441,7 @@ class Rows:
         """Round to the float type."""
         return float(gf.DT[self.kind](v))
 
-    def add(self, fn: str, args: list[float], o: Any, stmt: tuple[float, str]) -> None:
+    def add(self, fn: str, args: list[float], o: Oracle, stmt: tuple[float, str]) -> None:
         """Add one row unless an input is a fixture input; the scale is floored at normal min."""
         if any(a != 0 and a in self.bad for a in args):
             return
@@ -451,7 +451,7 @@ class Rows:
         self.rows.append("\t".join(("#@fresh2", self.kind, *fields, str(stmt[0]), stmt[1])))
 
 
-def recombination_rows(out: Rows, rng: Any) -> None:
+def recombination_rows(out: Rows, rng: np.random.Generator) -> None:
     """D2.24, D2.25, D2.32, D3.25: densities inside, near each range end, wb close to wm."""
     lw, lm = np.log([0.0025, 0.25]), np.log([0.025, 0.25])
     pairs = [(float(np.exp(rng.uniform(*lw))), float(np.exp(rng.uniform(*lm)))) for _ in range(14)]
@@ -472,7 +472,7 @@ def recombination_rows(out: Rows, rng: Any) -> None:
         out.add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, (256, "D2.32"))
 
 
-def halo_rows(out: Rows, rng: Any) -> None:
+def halo_rows(out: Rows, rng: np.random.Generator) -> None:
     """D2.26, D2.27, D2.29: NFW profile far inside, near R, at R and beyond; BN98 overdensity."""
     halos = []
     for _ in range(18):
