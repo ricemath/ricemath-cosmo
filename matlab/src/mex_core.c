@@ -287,6 +287,21 @@ static void command(const char *name, mxArray *plhs[])
     }
 }
 
+static int32_t eval_keyed(int is_conc, int single, const char *key, double x0, double x1,
+                          double *res, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        float fres = 0.0F;
+        const int32_t st =
+            is_conc ? rm_cosmo_halo_concentration_f32(key, (float)x0, (float)x1, &fres, d)
+                    : rm_cosmo_halo_multiplicity_f32(key, (float)x0, (float)x1, &fres, d);
+        *res = (double)fres;
+        return st;
+    }
+    return is_conc ? rm_cosmo_halo_concentration(key, x0, x1, res, d)
+                   : rm_cosmo_halo_multiplicity(key, x0, x1, res, d);
+}
+
 static void run_keyed(const char *name, mxArray *plhs[], const mxArray *prhs[], int nrhs)
 {
     char key[128];
@@ -297,8 +312,10 @@ static void run_keyed(const char *name, mxArray *plhs[], const mxArray *prhs[], 
     }
     const mxArray *a0 = prhs[3];
     const mxArray *a1 = prhs[4];
-    const mxArray *shape = mxGetNumberOfElements(a0) != 1U ? a0 : a1;
-    if (mxGetNumberOfElements(a0) != 1U && mxGetNumberOfElements(a1) != 1U && !same_shape(a0, a1)) {
+    const size_t n0 = mxGetNumberOfElements(a0);
+    const size_t n1 = mxGetNumberOfElements(a1);
+    const mxArray *shape = n0 != 1U ? a0 : a1;
+    if (n0 != 1U && n1 != 1U && !same_shape(a0, a1)) {
         invalid("array arguments must have the same size");
         return;
     }
@@ -307,21 +324,12 @@ static void run_keyed(const char *name, mxArray *plhs[], const mxArray *prhs[], 
     const size_t n = mxGetNumberOfElements(shape);
     mxArray *out_arr = make_array(shape);
     for (size_t i = 0; i < n; i++) {
-        const double x0 = mxGetPr(a0)[mxGetNumberOfElements(a0) == 1U ? 0U : i];
-        const double x1 = mxGetPr(a1)[mxGetNumberOfElements(a1) == 1U ? 0U : i];
+        const double x0 = mxGetPr(a0)[n0 == 1U ? 0U : i];
+        const double x1 = mxGetPr(a1)[n1 == 1U ? 0U : i];
         rm_cosmo_error_detail d;
         (void)memset(&d, 0, sizeof d);
         double res = 0.0;
-        int32_t st = 0;
-        if (single != 0) {
-            float fres = 0.0F;
-            st = is_conc ? rm_cosmo_halo_concentration_f32(key, (float)x0, (float)x1, &fres, &d)
-                         : rm_cosmo_halo_multiplicity_f32(key, (float)x0, (float)x1, &fres, &d);
-            res = (double)fres;
-        } else {
-            st = is_conc ? rm_cosmo_halo_concentration(key, x0, x1, &res, &d)
-                         : rm_cosmo_halo_multiplicity(key, x0, x1, &res, &d);
-        }
+        const int32_t st = eval_keyed(is_conc, single, key, x0, x1, &res, &d);
         if (st != 0) {
             fail(st, &d);
         }
