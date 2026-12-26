@@ -1,8 +1,7 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Cosmo;   use Ricemath_Cosmo;
 with Ricemath_Cosmo.Model, Ricemath_Cosmo.Parameter_Sets;
-with Ricemath_Cosmo.Volume, Ricemath_Cosmo.Scale, Ricemath_Cosmo.Time;
-with Ricemath_Cosmo.Distance;
+with Ricemath_Cosmo.Volume, Ricemath_Cosmo.Scale;
 
 --  Given the named sets and the observer functions, identities of the Rust
 --  tests hold and invalid input gives the error kind of the Rust code.
@@ -15,7 +14,6 @@ procedure Sets_Tests is
       package P is new Ricemath_Cosmo.Parameter_Sets (M);
       package V is new Ricemath_Cosmo.Volume (M);
       package S is new Ricemath_Cosmo.Scale (M);
-      package D is new Ricemath_Cosmo.Distance (M);
       use M;
       use M.Types;
       Eps : constant Real := Real'Model_Epsilon;
@@ -44,7 +42,7 @@ procedure Sets_Tests is
       end loop;
       Err := P.Cosmology_Set_By_Key ("nope", Set);
       Assert (Err.Kind = Invalid_Input, "unknown key");
-      Assert (abs (P.Ob0 (Set) - 0.02223 / (0.6932 * 0.6932)) < 1.0e-12, "ob0");
+      Assert (abs (P.Ob0 (P.Wmap9_Ecmb_Bao_H0) - 0.02223 / (0.6932 * 0.6932)) < 1.0e-12, "ob0");
       Err := P.Cosmology_Set_By_Key ("planck2018_ttteee_lowe_lensing", Set);
       P.Set_Radiation (Set, Rad, Got);
       declare
@@ -79,7 +77,7 @@ procedure Sets_Tests is
          Assert (Bl.Ok and then Bl.Value = L.Value, "index 2");
          Bl := P.Band_Luminosity_Erg_S (C, 0.5, -1.0, 2.0);
          Assert (not Bl.Ok and then Bl.Err.Kind = Invalid_Input, "flux -1");
-         Bl := P.Band_Luminosity_Erg_S (C, 0.5, 1.0, Real'Last * 2.0);
+         Bl := P.Band_Luminosity_Erg_S (C, 0.5, 1.0, M.Ops.Sqrt (-1.0));
          Assert (not Bl.Ok and then Bl.Err.Kind = Invalid_Input, "index inf");
       end;
    end Check_All;
