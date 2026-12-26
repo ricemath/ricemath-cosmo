@@ -9,7 +9,11 @@ import pyrmathcosmo as rc
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-YAML = "cosmo:\n  parameters: planck2018_ttteee_lowe_lensing_bao\n  parameters.h0: 70\n  parameters.h0_sd: 1.2\n  include_radiation: 0\n  halo_reference: 'mean'\n"
+YAML = (
+    "cosmo:\n  parameters: planck2018_ttteee_lowe_lensing_bao\n"
+    "  parameters.h0: 70\n  parameters.h0_sd: 1.2\n"
+    "  include_radiation: 0\n  halo_reference: 'mean'\n"
+)
 
 
 def test_default_and_attributes() -> None:
@@ -87,15 +91,14 @@ def run(code: str, env: dict[str, str]) -> str:
     base.pop("RICEMATH_CONFIG", None)
     base["PYTHONPATH"] = str(ROOT / "python")
     r = subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-"],
+        input=code,
         env=base | env,
         capture_output=True,
         text=True,
         check=False,
     )
-    assert r.returncode == 0 or env.get("RICEMATH_CONFIG", "").endswith(
-        "missing.yml"
-    ), r.stderr
+    assert r.returncode == 0 or env.get("RICEMATH_CONFIG", "").endswith("missing.yml"), r.stderr
     if r.returncode:
         raise subprocess.CalledProcessError(r.returncode, code)
     return r.stdout.strip()
@@ -105,20 +108,18 @@ def test_order_in_a_new_process(tmp_path: Path) -> None:
     """Given a file and a variable, when imported in a new process, then the order holds."""
     f = tmp_path / "ricemath.yml"
     f.write_text("cosmo:\n  w0: -0.9\n  wa: 0.1\n", encoding="utf-8")
-    show = "import pyrmathcosmo as p; print(p.settings.w0, p.settings.wa, p.settings.halo_overdensity)"
+    show = (
+        "import pyrmathcosmo as p; print(p.settings.w0, p.settings.wa, p.settings.halo_overdensity)"
+    )
     assert run(show, {}) == "-1.0 0.0 200.0"
     assert run(show, {"RICEMATH_CONFIG": str(f)}) == "-0.9 0.1 200.0"
-    assert (
-        run(show, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"})
-        == "-0.8 0.1 200.0"
-    )
+    assert run(show, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"}) == "-0.8 0.1 200.0"
     program = "import pyrmathcosmo as p; p.settings.w0 = -0.7; print(p.settings.w0)"
-    assert (
-        run(program, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"}) == "-0.7"
-    )
+    assert run(program, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"}) == "-0.7"
     argument = (
         "import pyrmathcosmo as p; s = p.Settings(); s.w0 = -0.6; "
-        "print(p.comoving_distance(1.0, settings=s) != p.comoving_distance(1.0, settings=p.settings))"
+        "print(p.comoving_distance(1.0, settings=s) != "
+        "p.comoving_distance(1.0, settings=p.settings))"
     )
     assert run(argument, {"RICEMATH_CONFIG": str(f)}) == "True"
     with pytest.raises(subprocess.CalledProcessError):

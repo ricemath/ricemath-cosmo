@@ -12,14 +12,16 @@ import ctypes as ct
 import inspect
 import os
 import re
-from collections.abc import Callable, Mapping
 from contextlib import suppress
 from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._errors import check
 from ._native import LIB, ErrorDetail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
 
 _CAPACITY = 16384
 ENV_PREFIX = "RICEMATH_COSMO_"
@@ -37,13 +39,10 @@ _SELECTS = (
 class ConfigError(ValueError):
     """A key or a value that the settings do not accept, or text that is not config text."""
 
-    def __init__(
-        self, status: int, key: str, reason: str, line: int, start: int, end: int
-    ) -> None:
-        """Keep the status, the argument name, the reason, the line and the byte range."""
-        super().__init__(
-            f"{reason} ({key}, line {line})" if line else f"{reason} ({key})"
-        )
+    def __init__(self, status: int, key: str, reason: str, span: tuple[int, int, int]) -> None:
+        """Keep the status, the argument name, the reason, and the line with the byte range."""
+        line, start, end = span
+        super().__init__(f"{reason} ({key}, line {line})" if line else f"{reason} ({key})")
         self.status = status
         self.key = key
         self.reason = reason
@@ -85,10 +84,10 @@ _SIGNATURES: dict[str, list[Any]] = {
     "validate": [_S, _DP],
     "info": [ct.c_size_t, ct.POINTER(KeyInfo), _DP],
 }
-_ready = False
+_STATE = {"ready": False}
 
 
-def _types(fn: Any, args: Any, res: Any) -> None:
+def _types(fn: object, args: object, res: object) -> None:
     """Set the C types of one library function."""
     for attribute, value in (("argtypes", args), ("restype", res)):
         if value is not None:
@@ -97,18 +96,17 @@ def _types(fn: Any, args: Any, res: Any) -> None:
 
 def _prepare() -> None:
     """Set the argument types of the settings calls, one time."""
-    global _ready
-    if _ready:
+    if _STATE["ready"]:
         return
     for name, args in _SIGNATURES.items():
         fn = getattr(LIB, "rm_cosmo_settings_" + name)
         _types(fn, args, ct.c_int32)
     _types(LIB.rm_cosmo_settings_size, None, ct.c_size_t)
     _types(LIB.rm_cosmo_settings_info_count, None, ct.c_size_t)
-    _ready = True
+    _STATE["ready"] = True
 
 
-def _call(name: str, *args: Any, key: str = "") -> None:
+def _call(name: str, *args: object, key: str = "") -> None:
     """Call a settings function and raise ConfigError on a status other than 0."""
     detail = ErrorDetail()
     status = getattr(LIB, "rm_cosmo_settings_" + name)(*args, ct.byref(detail))
@@ -119,14 +117,12 @@ def _call(name: str, *args: Any, key: str = "") -> None:
             status,
             detail.field.decode() or key,
             reason,
-            line,
-            detail.expected,
-            detail.found,
+            (line, detail.expected, detail.found),
         )
 
 
 def _infos() -> list[dict[str, Any]]:
-    """The documentation of each key."""
+    """Give the documentation of each key."""
     _prepare()
     out = []
     for i in range(LIB.rm_cosmo_settings_info_count()):
@@ -180,6 +176,13 @@ def load_env_file(path: str | os.PathLike[str]) -> dict[str, str]:
     return out
 
 
+def _block_get(block: object, key: str) -> float:
+    """Read the value of one key from a settings block."""
+    out = ct.c_double()
+    _call("get", ct.byref(block), key.encode(), ct.byref(out), key=key)  # type: ignore[call-overload]
+    return out.value
+
+
 class Settings:
     """The settings of the cosmology functions: one attribute for each key.
 
@@ -197,25 +200,21 @@ class Settings:
         _call("default", ct.byref(self._block))  # type: ignore[attr-defined]
 
     # -- the block
-    def _p(self) -> Any:
+    def byref(self) -> object:
+        """Give the pointer to the block, for the C calls."""
         return ct.byref(self._block)  # type: ignore[attr-defined]
 
     def _keys(self) -> dict[str, str]:
         if not _KEY_CACHE:
-            probe = Settings.__new__(Settings)
-            object.__setattr__(
-                probe,
-                "_block",
-                (ct.c_uint64 * (LIB.rm_cosmo_settings_size() // 8 + 1))(),
-            )
-            _call("default", ct.byref(probe._block))
+            probe = (ct.c_uint64 * (LIB.rm_cosmo_settings_size() // 8 + 1))()
+            _call("default", ct.byref(probe))
             for i in _info():
                 k = i["key"]
                 if k in _SELECTS:
                     continue
                 for suffix in ("", "_sd"):
                     try:
-                        probe._get(k + suffix)
+                        _block_get(probe, k + suffix)
                     except ConfigError:
                         continue
                     _KEY_CACHE[_attr(k) + suffix] = k + suffix
@@ -245,9 +244,7 @@ class Settings:
         return snap
 
     def _get(self, key: str) -> float:
-        out = ct.c_double()
-        _call("get", self._p(), key.encode(), ct.byref(out), key=key)
-        return out.value
+        return _block_get(self._block, key)  # type: ignore[attr-defined]
 
     def _mark(self, before: dict[str, Any], label: str) -> None:
         after = self._snapshot()
@@ -256,7 +253,7 @@ class Settings:
                 self._source[k] = label  # type: ignore[attr-defined]
 
     # -- attributes
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> float | str:
         if name.startswith("_"):
             raise AttributeError(name)
         if name in _SELECTS:
@@ -266,15 +263,16 @@ class Settings:
             raise AttributeError(name)
         return self._get(key)
 
-    def __setattr__(self, name: str, value: Any) -> None:
+    def __setattr__(self, name: str, value: float | str) -> None:
         keys = self._keys()
         if name not in keys and name not in _SELECTS:
-            raise AttributeError(f"Settings has no key {name!r}")
+            message = f"Settings has no key {name!r}"
+            raise AttributeError(message)
         before = self._snapshot()
         if name in _SELECTS:
-            _call("set_named", self._p(), name.encode(), str(value).encode(), key=name)
+            _call("set_named", self.byref(), name.encode(), str(value).encode(), key=name)
         else:
-            _call("set", self._p(), keys[name].encode(), float(value), key=keys[name])
+            _call("set", self.byref(), keys[name].encode(), float(value), key=keys[name])
         self._mark(before, "program")
 
     def __dir__(self) -> list[str]:
@@ -302,7 +300,7 @@ class Settings:
     def _apply(self, name: str, text: str, source: str) -> int:
         before = self._snapshot()
         n = ct.c_size_t()
-        _call(name, self._p(), text.encode(), ct.byref(n))
+        _call(name, self.byref(), text.encode(), ct.byref(n))
         self._mark(before, source)
         return n.value
 
@@ -312,7 +310,7 @@ class Settings:
         used = ct.c_int32()
         _call(
             "apply_env_var",
-            self._p(),
+            self.byref(),
             name.encode(),
             value.encode(),
             ct.byref(used),
@@ -325,11 +323,11 @@ class Settings:
         """Set the value of a key and, when given, its standard deviation."""
         before = self._snapshot()
         if std_dev is None:
-            _call("set", self._p(), key.encode(), value, key=key)
+            _call("set", self.byref(), key.encode(), value, key=key)
         else:
             _call(
                 "set_with_sd",
-                self._p(),
+                self.byref(),
                 key.encode(),
                 value,
                 float(std_dev),
@@ -340,7 +338,7 @@ class Settings:
     def set_named(self, key: str, name: str) -> None:
         """Set a set or a choice by its name."""
         before = self._snapshot()
-        _call("set_named", self._p(), key.encode(), name.encode(), key=key)
+        _call("set_named", self.byref(), key.encode(), name.encode(), key=key)
         self._mark(before, "program")
 
     @classmethod
@@ -360,7 +358,7 @@ class Settings:
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str] | None = None) -> Settings:
-        """Defaults, the file that ``RICEMATH_CONFIG`` names, then ``RICEMATH_COSMO_*`` variables."""
+        """Read the defaults, the ``RICEMATH_CONFIG`` file, then the ``RICEMATH_COSMO_*`` variables."""
         env = os.environ if environ is None else environ
         s = cls()
         path = env.get(CONFIG_VARIABLE)
@@ -372,21 +370,21 @@ class Settings:
         return s
 
     def yaml(self) -> str:
-        """The settings as ``.yml`` text, with the source of each default as a comment."""
+        """Give the settings as ``.yml`` text, with the source of each default as a comment."""
         buf = ct.create_string_buffer(_CAPACITY)
         needed = ct.c_size_t()
-        _call("yaml", self._p(), buf, _CAPACITY, ct.byref(needed))
+        _call("yaml", self.byref(), buf, _CAPACITY, ct.byref(needed))
         return buf.value.decode()
 
     def fingerprint(self) -> int:
-        """The 64-bit fingerprint of the settings."""
+        """Give the 64-bit fingerprint of the settings."""
         out = ct.c_uint64()
-        _call("fingerprint", self._p(), ct.byref(out))
+        _call("fingerprint", self.byref(), ct.byref(out))
         return out.value
 
     def validate(self) -> None:
         """Raise ConfigError when a number is outside the range of its key."""
-        _call("validate", self._p())
+        _call("validate", self.byref())
 
     def describe(self) -> dict[str, dict[str, Any]]:
         """For each key: value, standard deviation, unit, citation, locator and source."""
@@ -413,9 +411,7 @@ class Settings:
                 "unit": i["unit"],
                 "citation": i["citation"],
                 "locator": i["locator"],
-                "source": self._source.get(k)
-                or self._source.get(k + "_sd")
-                or "default",  # type: ignore[attr-defined]
+                "source": self._source.get(k) or self._source.get(k + "_sd") or "default",  # type: ignore[attr-defined]
             }
         return out
 
@@ -429,30 +425,30 @@ class _Process:
 
     _real: Settings | None = None
 
-    def _get_real(self) -> Settings:
+    def current(self) -> Settings:
         if _Process._real is None:
             _Process._real = _from_process()
         return _Process._real
 
-    def __getattr__(self, name: str) -> Any:
-        return getattr(self._get_real(), name)
+    def __getattr__(self, name: str) -> float | str:
+        return getattr(self.current(), name)
 
-    def __setattr__(self, name: str, value: Any) -> None:
-        setattr(self._get_real(), name, value)
+    def __setattr__(self, name: str, value: float | str) -> None:
+        setattr(self.current(), name, value)
 
     def __dir__(self) -> list[str]:
-        return dir(self._get_real())
+        return dir(self.current())
 
     def __repr__(self) -> str:
-        return repr(self._get_real())
+        return repr(self.current())
 
 
 settings: Any = _Process()
 
 
 def resolve(argument: Settings | None) -> Settings:
-    """The settings of a call: the argument, else the module-level ``settings``."""
-    return argument if argument is not None else settings._get_real()
+    """Give the settings of a call: the argument, else the module-level ``settings``."""
+    return argument if argument is not None else settings.current()
 
 
 _WITH: dict[str, tuple[str, ...]] = {
@@ -475,7 +471,7 @@ def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
     fn = getattr(LIB, "rm_cosmo_settings_" + name)
     _types(fn, [_S, *([_D] * len(names)), ct.POINTER(_D), _DP], ct.c_int32)
 
-    def call(*args: float, **kw: Any) -> float:
+    def call(*args: float, **kw: object) -> float:
         bound = call.__signature__.bind(*args, **kw)  # type: ignore[attr-defined]
         bound.apply_defaults()
         values = [bound.arguments[n] for n in names]
@@ -483,7 +479,7 @@ def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
         out = ct.c_double()
         detail = ErrorDetail()
         status = getattr(LIB, "rm_cosmo_settings_" + name)(
-            s._p(), *(float(v) for v in values), ct.byref(out), ct.byref(detail)
+            s.byref(), *(float(v) for v in values), ct.byref(out), ct.byref(detail)
         )
         check(status, ("settings", *names, "out"), detail)
         return out.value
@@ -493,13 +489,9 @@ def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
         ("__doc__", f"Return {name} for the model and the constants of ``settings``."),
     ):
         setattr(call, attribute, value)
-    params = [
-        inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names
-    ]
+    params = [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
     params.append(
-        inspect.Parameter(
-            "settings", inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None
-        )
+        inspect.Parameter("settings", inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None)
     )
     call.__signature__ = inspect.Signature(params)  # type: ignore[attr-defined]
     return call
@@ -521,10 +513,10 @@ def install(namespace: dict[str, Any]) -> None:
             continue
 
         def make(
-            old: Callable[..., Any], with_settings: Callable[..., float]
-        ) -> Callable[..., Any]:
+            old: Callable[..., object], with_settings: Callable[..., float]
+        ) -> Callable[..., object]:
             @wraps(old)
-            def wrapper(*args: Any, settings: Settings | None = None, **kw: Any) -> Any:
+            def wrapper(*args: object, settings: Settings | None = None, **kw: object) -> object:
                 if settings is None:
                     return old(*args, **kw)
                 if args and not isinstance(args[0], (int, float)):
