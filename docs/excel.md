@@ -63,7 +63,7 @@ Formula | Cell value / hover message
 =COSMO.AGE(A1:C1,1) | 5.75164694345
 =COSMO.COMOVING_VOLUME(A1:C1,1) | 151057125321
 =COSMO.DISTANCE_MODULUS(A1:C1,0) | #NUM! the luminosity distance is not greater than 0
-=COSMO.HALO_RADIUS_KPC(A1:C1,0,1E12,200) | 206.278993140
+=COSMO.HALO_RADIUS_KPC(A1:C1,1,1E12,200) | 141.471113444
 =COSMO.NFW_CIRCULAR_VELOCITY_KM_S(1E12,200,5,50) | 151.392764473
 =COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,5E-324) | #VALUE! the inverse solver reached 200 refinement steps
 ```
@@ -115,6 +115,23 @@ Each function takes `c`, the model range, first. All results are numbers in doub
 
 | Excel name | Arguments (units and ranges beyond c) | Result | Rust function |
 | --- | --- | --- | --- |
+| `COSMO.VIRIAL_OVERDENSITY_BN98` | c; `z`: Redshift (dimensionless, finite and at least 0). | Virial overdensity of a halo in the Bryan and Norman 1998 fit. | `virial_overdensity_bn98` |
+| `COSMO.HALO_RADIUS_KPC` | c; `z`: Redshift (dimensionless, finite and at least 0).; `mass_msun`: Halo mass in solar masses (positive).; `overdensity`: Overdensity relative to the critical density (positive). | Halo radius for a mass and an overdensity. | `halo_radius_kpc` |
+| `COSMO.HALO_MASS_MSUN` | c; `z`: Redshift (dimensionless, finite and at least 0).; `radius_kpc`: Halo radius in kpc (positive).; `overdensity`: Overdensity relative to the critical density (positive). | Halo mass for a radius and an overdensity. | `halo_mass_msun` |
+| `COSMO.NFW_DENSITY_MSUN_KPC3` | `mass_msun`: Halo mass in solar masses (positive).; `radius_kpc`: Halo radius in kpc (positive).; `concentration`: NFW concentration (positive).; `r_kpc`: Radius of the point in kpc (positive). | NFW density at a radius. | `nfw_density_msun_kpc3` |
+| `COSMO.NFW_ENCLOSED_MASS_MSUN` | `mass_msun`: Halo mass in solar masses (positive).; `radius_kpc`: Halo radius in kpc (positive).; `concentration`: NFW concentration (positive).; `r_kpc`: Radius of the point in kpc (nonnegative). | NFW mass inside a radius. | `nfw_enclosed_mass_msun` |
+| `COSMO.NFW_CIRCULAR_VELOCITY_KM_S` | `mass_msun`: Halo mass in solar masses (positive).; `radius_kpc`: Halo radius in kpc (positive).; `concentration`: NFW concentration (positive).; `r_kpc`: Radius of the point in kpc (positive). | NFW circular velocity at a radius. | `nfw_circular_velocity_km_s` |
+| `COSMO.NFW_POTENTIAL_KM2_S2` | `mass_msun`: Halo mass in solar masses (positive).; `radius_kpc`: Halo radius in kpc (positive).; `concentration`: NFW concentration (positive).; `r_kpc`: Radius of the point in kpc (positive). | NFW potential at a radius. | `nfw_potential_km2_s2` |
+| `COSMO.NFW_CONVERT_CONCENTRATION` | `concentration`: NFW concentration at the first overdensity (positive).; `overdensity_from`: First overdensity relative to the critical density (positive).; `overdensity_to`: Second overdensity relative to the critical density (positive). | NFW concentration for another overdensity. | `nfw_convert_concentration` |
+| `COSMO.HALO_CONCENTRATION` | `key`: Relation name: duffy2008_200c_full_z0_2, duttonmaccio2014_nfw_200c or duttonmaccio2014_nfw_vir.; `mass_msun_per_h`: Halo mass in solar masses per h (positive).; `z`: Redshift (dimensionless, finite and at least 0). | Halo concentration from a named relation. | `halo_concentration` |
+| `COSMO.HALO_MULTIPLICITY` | `key`: Set name: tinker2008_table2_delta200.; `sigma`: Mass variance sigma (positive).; `z`: Redshift (dimensionless, finite and at least 0). | Halo multiplicity function f(sigma) from a named set. | `halo_multiplicity` |
+| `COSMO.COSMOLOGY_SET` | `key`: Set name: planck2018_ttteee_lowe_lensing, planck2018_ttteee_lowe_lensing_bao, planck2015_ttteee_lowp_lensing_ext or wmap9_ecmb_bao_h0. | Values of a named cosmological parameter set. | `cosmology_set` |
+| `COSMO.PROPER_KPC_PER_ARCSEC` | c; `z`: Redshift (dimensionless, finite and at least 0). | Proper size in kpc of one arcsecond at redshift z. | `proper_kpc_per_arcsec` |
+| `COSMO.LOOKBACK_TIME_BETWEEN` | c; `z1`: First redshift (dimensionless, finite and at least 0).; `z2`: Second redshift (dimensionless, finite and at least 0). | Time between two redshifts. | `lookback_time_between` |
+| `COSMO.SURVEY_COMOVING_VOLUME` | c; `z_low`: Lower redshift (dimensionless, finite and at least 0).; `z_high`: Upper redshift (dimensionless, finite and at least z_low).; `area_deg2`: Sky area in square degrees (positive). | Comoving volume of a survey between two redshifts. | `survey_comoving_volume` |
+| `COSMO.LUMINOSITY_ERG_S` | c; `z`: Redshift (dimensionless, finite and greater than 0).; `flux_erg_s_cm2`: Flux in erg/s/cm^2 (nonnegative). | Luminosity from a flux at redshift z. | `luminosity_erg_s` |
+| `COSMO.FLUX_ERG_S_CM2` | c; `z`: Redshift (dimensionless, finite and greater than 0).; `luminosity_erg_s`: Luminosity in erg/s (nonnegative). | Flux from a luminosity at redshift z. | `flux_erg_s_cm2` |
+| `COSMO.BAND_LUMINOSITY_ERG_S` | c; `z`: Redshift (dimensionless, finite and greater than 0).; `flux_erg_s_cm2`: Flux in erg/s/cm^2 (nonnegative).; `photon_index`: Photon index of the power law (finite). | Luminosity in the rest-frame band from a flux, with a K correction for a power law. | `band_luminosity_erg_s` |
 | `COSMO.OMEGA_MATTER` | c; `z`: Redshift (dimensionless, finite and at least 0). | Matter density fraction (dimensionless). | `omega_matter` |
 | `COSMO.OMEGA_DARK_ENERGY` | c; `z`: Redshift (dimensionless, finite and at least 0). | Dark energy density fraction (dimensionless). | `omega_dark_energy` |
 | `COSMO.OMEGA_PHOTON` | c; `z`: Redshift (dimensionless, finite and at least 0). | Photon density fraction (dimensionless). | `omega_photon` |
@@ -335,6 +352,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: dimensionless, relative to the critical density.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `z` is not finite or is below 0, or the model is not flat with a cosmological constant. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.VIRIAL_OVERDENSITY_BN98(A1:I1,1) | 157.116368125
+```
+
 - **Method:** It applies the fit of Bryan and Norman (1998) to the matter fraction at `z`.
 
 ### `COSMO.HALO_RADIUS_KPC`
@@ -353,6 +376,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: kpc.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HALO_RADIUS_KPC(A1:C1,1,1E12,200) | 141.471113444
+```
+
 - **Method:** It sets the mean density inside the radius equal to the overdensity times the critical density at `z`.
 
 ### `COSMO.HALO_MASS_MSUN`
@@ -371,6 +400,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: solar masses.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HALO_MASS_MSUN(A1:C1,0,200,200) | 911433481251
+```
+
 - **Method:** It is the inverse of `HALO_RADIUS_KPC`.
 
 ### `COSMO.NFW_DENSITY_MSUN_KPC3`
@@ -389,6 +424,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: solar masses per kpc cubed.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.NFW_DENSITY_MSUN_KPC3(1E12,200,5,50) | 205010.66979
+```
+
 - **Method:** It scales the NFW shape so that the mass inside the halo radius is the halo mass.
 
 ### `COSMO.NFW_ENCLOSED_MASS_MSUN`
@@ -407,6 +448,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: solar masses.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.NFW_ENCLOSED_MASS_MSUN(1E12,200,5,50) | 266452104233
+```
+
 - **Method:** It uses the closed form of the NFW mass integral.
 
 ### `COSMO.NFW_CIRCULAR_VELOCITY_KM_S`
@@ -425,6 +472,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: km/s.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.NFW_CIRCULAR_VELOCITY_KM_S(1E12,200,5,50) | 151.392764473
+```
+
 - **Method:** It takes the square root of G times the enclosed mass over the radius.
 
 ### `COSMO.NFW_POTENTIAL_KM2_S2`
@@ -443,6 +496,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: km^2/s^2.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.NFW_POTENTIAL_KM2_S2(1E12,200,5,50) | -72780.6482127
+```
+
 - **Method:** It uses the closed form of the NFW potential.
 
 ### `COSMO.NFW_CONVERT_CONCENTRATION`
@@ -460,6 +519,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: dimensionless.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.NFW_CONVERT_CONCENTRATION(5,200,500) | 3.30515572185
+```
+
 - **Method:** It keeps the mass and the scale radius and solves for the new edge.
 
 ### `COSMO.HALO_CONCENTRATION`
@@ -477,6 +542,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: dimensionless.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `key` is not a known name, or `mass_msun_per_h` or `z` is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HALO_CONCENTRATION("duffy2008_200c_full_z0_2",1E12,0) | 6.0523303932
+```
+
 - **Method:** It evaluates the fitted power law of the relation.
 
 ### `COSMO.HALO_MULTIPLICITY`
@@ -494,6 +565,12 @@ spill cells empty.
 
 - **Result:** A number. Unit: dimensionless.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `key` is not a known name, or `sigma` or `z` is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.HALO_MULTIPLICITY("tinker2008_table2_delta200",1,0) | 0.283208268705
+```
+
 - **Method:** It evaluates the fit of the set at `z`.
 
 ### `COSMO.COSMOLOGY_SET`
@@ -509,7 +586,152 @@ spill cells empty.
 
 - **Result:** One row: `h0` (km/s/Mpc), `om0`, `ode0`, `obH2`, `ocH2`, `nS`, `sigma8`, `Tcmb0` (K), `Neff`, sum of neutrino masses (eV), `ob0`. A value that the set does not give is `#NUM!`.
 - **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `key` is not a known name. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.COSMOLOGY_SET("planck2018_ttteee_lowe_lensing") | 67.36, 0.3153, 0.6847, 0.02237, 0.12, 0.9649, 0.8111, 2.7255, 3.046, 0.06, 0.0493016923285
+```
+
 - **Method:** It reads a table of published values.
+
+### `COSMO.PROPER_KPC_PER_ARCSEC`
+
+- **In plain words:** Gives the proper size in kpc of one arcsecond on the sky at a redshift.
+- **Call:** `=COSMO.PROPER_KPC_PER_ARCSEC(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | see the meaning | Redshift. | Dimensionless, finite and at least 0. |
+
+- **Result:** A number. Unit: kpc per arcsecond.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.PROPER_KPC_PER_ARCSEC(A1:C1,1) | 8.00870702569
+```
+
+- **Method:** It uses the distances of the model at the redshifts that you give.
+
+### `COSMO.LOOKBACK_TIME_BETWEEN`
+
+- **In plain words:** Gives the time that passes between two redshifts.
+- **Call:** `=COSMO.LOOKBACK_TIME_BETWEEN(A1:C1,z1,z2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z1` | number or one cell | see the meaning | First redshift. | Dimensionless, finite and at least 0. |
+| `z2` | number or one cell | see the meaning | Second redshift. | Dimensionless, finite and at least 0. |
+
+- **Result:** A number. Unit: Gyr.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.LOOKBACK_TIME_BETWEEN(A1:C1,0.5,1) | 2.6746990743
+```
+
+- **Method:** It uses the distances of the model at the redshifts that you give.
+
+### `COSMO.SURVEY_COMOVING_VOLUME`
+
+- **In plain words:** Gives the comoving volume of a survey between two redshifts over a sky area.
+- **Call:** `=COSMO.SURVEY_COMOVING_VOLUME(A1:C1,z_low,z_high,area_deg2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z_low` | number or one cell | see the meaning | Lower redshift. | Dimensionless, finite and at least 0. |
+| `z_high` | number or one cell | see the meaning | Upper redshift. | Dimensionless, finite and at least z_low. |
+| `area_deg2` | number or one cell | see the meaning | Sky area in square degrees. | Positive. |
+
+- **Result:** A number. Unit: Mpc^3.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.SURVEY_COMOVING_VOLUME(A1:C1,0.5,1,100) | 297770465.346
+```
+
+- **Method:** It uses the distances of the model at the redshifts that you give.
+
+### `COSMO.LUMINOSITY_ERG_S`
+
+- **In plain words:** Gives the luminosity of a source from its flux.
+- **Call:** `=COSMO.LUMINOSITY_ERG_S(A1:C1,z,flux_erg_s_cm2)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | see the meaning | Redshift. | Dimensionless, finite and greater than 0. |
+| `flux_erg_s_cm2` | number or one cell | see the meaning | Flux in erg/s/cm^2. | Nonnegative. |
+
+- **Result:** A number. Unit: erg/s.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.LUMINOSITY_ERG_S(A1:C1,1,1E-13) | 5.22403426288e+44
+```
+
+- **Method:** It uses the distances of the model at the redshifts that you give.
+
+### `COSMO.FLUX_ERG_S_CM2`
+
+- **In plain words:** Gives the flux of a source from its luminosity.
+- **Call:** `=COSMO.FLUX_ERG_S_CM2(A1:C1,z,luminosity_erg_s)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | see the meaning | Redshift. | Dimensionless, finite and greater than 0. |
+| `luminosity_erg_s` | number or one cell | see the meaning | Luminosity in erg/s. | Nonnegative. |
+
+- **Result:** A number. Unit: erg/s/cm^2.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.FLUX_ERG_S_CM2(A1:C1,1,1E45) | 1.91422940524e-13
+```
+
+- **Method:** It uses the distances of the model at the redshifts that you give.
+
+### `COSMO.BAND_LUMINOSITY_ERG_S`
+
+- **In plain words:** Gives the luminosity in the rest-frame band from a flux, for a power-law spectrum.
+- **Call:** `=COSMO.BAND_LUMINOSITY_ERG_S(A1:C1,z,flux_erg_s_cm2,photon_index)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | see the meaning | Redshift. | Dimensionless, finite and greater than 0. |
+| `flux_erg_s_cm2` | number or one cell | see the meaning | Flux in erg/s/cm^2. | Nonnegative. |
+| `photon_index` | number or one cell | see the meaning | Photon index of the power law. | Finite. |
+
+- **Result:** A number. Unit: erg/s.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Hover over the cell to read the message, then correct the input that it names.
+- **Example:**
+
+```text
+=COSMO.BAND_LUMINOSITY_ERG_S(A1:C1,1,1E-13,1.7) | 4.24323434867e+44
+```
+
+- **Method:** It uses the distances of the model at the redshifts that you give.
 
 ### `COSMO.OMEGA_MATTER`
 
@@ -1454,6 +1676,8 @@ import {
   comoving_volume,
   distance_modulus,
   e_function,
+  halo_radius_kpc,
+  nfw_circular_velocity_km_s,
   omega_matter,
   redshift_at_comoving_distance,
 } from "../src/functions.ts";
@@ -1469,6 +1693,11 @@ const rows: [string, () => number][] = [
   ["=COSMO.AGE(A1:C1,1)", (): number => age(c, 1)],
   ["=COSMO.COMOVING_VOLUME(A1:C1,1)", (): number => comoving_volume(c, 1)],
   ["=COSMO.DISTANCE_MODULUS(A1:C1,0)", (): number => distance_modulus(c, 0)],
+  ["=COSMO.HALO_RADIUS_KPC(A1:C1,1,1E12,200)", (): number => halo_radius_kpc(c, 1, 1e12, 200)],
+  [
+    "=COSMO.NFW_CIRCULAR_VELOCITY_KM_S(1E12,200,5,50)",
+    (): number => nfw_circular_velocity_km_s(1e12, 200, 5, 50),
+  ],
   [
     "=COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,5E-324)",
     (): number => redshift_at_comoving_distance(c, Number.MIN_VALUE),
@@ -1551,5 +1780,3 @@ A refused call (a standard deviation that is negative or not a number, or a nomi
 | `COSMO.POWER_SPECTRUM_EH98_U` | c, k, z, n_s, amplitude, omega_b, t_cmb, c_sd, k_sd, z_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
 | `COSMO.SIGMA8_FROM_AMPLITUDE_U` | c, n_s, amplitude, omega_b, t_cmb, c_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
 | `COSMO.AMPLITUDE_FROM_SIGMA8_U` | c, n_s, sigma8, omega_b, t_cmb, c_sd, n_s_sd, sigma8_sd, omega_b_sd, t_cmb_sd |
-
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s
