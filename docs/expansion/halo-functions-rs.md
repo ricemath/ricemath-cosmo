@@ -30,10 +30,10 @@ enclosed mass and speed at R, numerical derivatives, concentration round trip, p
 - `_u` and `_propagate` forms of `halo_concentration` and `halo_multiplicity`, and of the NFW functions: not
   written in this task; a later row adds them (inputs only, not coefficient errors). `f32` is served by the
   generic `T: Float` signatures.
-- The Go, Python, Perl, Fortran, COBOL, Excel XLL, Ada, WebAssembly/JS and Excel add-in ports: later tasks. The names are in `pendingGo` and in the
+- The Python, Perl, Fortran, COBOL, Excel XLL, WebAssembly/JS and Excel add-in ports: later tasks (WebAssembly and Excel: COSMO-SETS-AND-HALOS-WASM-AND-EXCEL). The names are in the
   `Not in this language:` lines of those language pages.
 
 ## Languages
 
-- Implemented: Rust, C (`capi/`), C# (`csharp/`), Java (`java/`), R (`r/`), MATLAB and Octave (`matlab/`).
+- Implemented: Rust, C (`capi/`), C# (`csharp/`), Java (`java/`), R (`r/`), MATLAB and Octave (`matlab/`), Go (`go/halo.go`, `go/halo_relations.go`) and Ada (`ricemath_cosmo-halo`). Go and Ada have tests against `tests/data/halo.tsv` and one invalid input.
 - Every Rust function of `halo` and `halo_relations` (`virial_overdensity_bn98`, `halo_radius_kpc`, `halo_mass_msun`, `nfw_density_msun_kpc3`, `nfw_enclosed_mass_msun`, `nfw_circular_velocity_km_s`, `nfw_potential_km2_s2`, `nfw_convert_concentration`, `halo_concentration`, `halo_multiplicity`) has both `double` and `float` exports in C (`capi/include/ricemath_cosmo.h`) and bindings in C#, Java, R, and MATLAB/Octave, tested against `tests/data/halo.tsv`.

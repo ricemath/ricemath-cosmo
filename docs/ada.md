@@ -1115,6 +1115,456 @@ Differential_Comoving_Volume (C : Cosmology; Z : Real) return Result
 R : constant Result := P.Differential_Comoving_Volume (Made.Value, 1.0);
 ```
 
+### Virial_Overdensity_Bn98
+
+**In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+**Inputs:**
+
+- `c`: Cosmology<T>; flat model with DarkEnergy::Lambda.
+- `z`: redshift, finite, at least 0.
+
+**Result:** The overdensity relative to the critical density at z (no unit). About 18 pi^2 for a flat matter-only model.
+
+**It fails when:** z is invalid, or the model is not flat with a cosmological constant (Error::NoValue).
+
+**Call:**
+
+```ada
+H.Virial_Overdensity_Bn98 (C : Cosmology; Z : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Virial_Overdensity_Bn98 (Made.Value, 0.5);
+```
+
+**Method:** The Bryan and Norman (1998) fit 18 pi^2 + 82 x - 39 x^2, with x = omega_matter(c, z) - 1.
+
+### Halo_Radius_Kpc
+
+**In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+**Inputs:**
+
+- `c`: model.
+- `z`: redshift.
+- `mass_msun`: mass in solar masses, above 0.
+- `overdensity`: relative to the critical density at z, above 0.
+
+**Result:** The proper radius in kpc.
+
+**It fails when:** an input is invalid, or the result is not finite.
+
+**Call:**
+
+```ada
+H.Halo_Radius_Kpc (C : Cosmology; Z, Mass_Msun, Overdensity : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Halo_Radius_Kpc (Made.Value, 0.0, 1.0e12, 200.0);
+```
+
+**Method:** The mean density inside R is overdensity times the critical density, so R^3 = 2 G M / (overdensity H(z)^2).
+
+### Halo_Mass_Msun
+
+**In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+**Inputs:**
+
+- `c`: model.
+- `z`: redshift.
+- `radius_kpc`: proper radius in kpc, above 0.
+- `overdensity`: relative to the critical density at z, above 0.
+
+**Result:** The mass in solar masses.
+
+**It fails when:** an input is invalid, or the result is not finite.
+
+**Call:**
+
+```ada
+H.Halo_Mass_Msun (C : Cosmology; Z, Radius_Kpc, Overdensity : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Halo_Mass_Msun (Made.Value, 0.0, 200.0, 200.0);
+```
+
+**Method:** The inverse of halo_radius_kpc: M = overdensity H(z)^2 R^3 / (2 G).
+
+### Nfw_Density_Msun_Kpc3
+
+**In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+**Inputs:**
+
+- `mass_msun`: mass inside radius_kpc, above 0.
+- `radius_kpc`: halo radius, above 0.
+- `concentration`: R / r_s, above 0.
+- `r_kpc`: distance from the centre, above 0.
+
+**Result:** The density in solar masses per kpc^3.
+
+**It fails when:** an input is invalid, or r_kpc is 0.
+
+**Call:**
+
+```ada
+H.Nfw_Density_Msun_Kpc3 (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Nfw_Density_Msun_Kpc3 (1.0e12, 200.0, 8.0, 50.0);
+```
+
+**Method:** The Navarro, Frenk and White (1997) profile: M / (4 pi r_s^3 m(C)) / (y (1+y)^2), with m(x) = ln(1+x) - x/(1+x) and y = r / r_s.
+
+### Nfw_Enclosed_Mass_Msun
+
+**In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+**Inputs:**
+
+- `mass_msun, radius_kpc, concentration`: as for nfw_density_msun_kpc3, all above 0.
+- `r_kpc`: distance, at least 0.
+
+**Result:** The enclosed mass in solar masses; 0 at r_kpc = 0.
+
+**It fails when:** an input is invalid.
+
+**Call:**
+
+```ada
+H.Nfw_Enclosed_Mass_Msun (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Nfw_Enclosed_Mass_Msun (1.0e12, 200.0, 8.0, 50.0);
+```
+
+**Method:** M m(y) / m(C), with m(x) = ln(1+x) - x/(1+x); a series is used for small x.
+
+### Nfw_Circular_Velocity_Km_S
+
+**In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+**Inputs:**
+
+- `mass_msun, radius_kpc, concentration`: above 0.
+- `r_kpc`: distance, at least 0.
+
+**Result:** The circular speed in km/s; 0 at r_kpc = 0.
+
+**It fails when:** an input is invalid.
+
+**Call:**
+
+```ada
+H.Nfw_Circular_Velocity_Km_S (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Nfw_Circular_Velocity_Km_S (1.0e12, 200.0, 8.0, 50.0);
+```
+
+**Method:** sqrt(G M(<r) / r) with the enclosed mass of nfw_enclosed_mass_msun.
+
+### Nfw_Potential_Km2_S2
+
+**In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+**Inputs:**
+
+- `mass_msun, radius_kpc, concentration`: above 0.
+- `r_kpc`: distance, at least 0.
+
+**Result:** The potential in km^2/s^2, negative; at r_kpc = 0 the limit -G M / (r_s m(C)).
+
+**It fails when:** an input is invalid.
+
+**Call:**
+
+```ada
+H.Nfw_Potential_Km2_S2 (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Nfw_Potential_Km2_S2 (1.0e12, 200.0, 8.0, 50.0);
+```
+
+**Method:** -(G M / (r_s m(C))) ln(1+y) / y, with y = r / r_s.
+
+### Nfw_Convert_Concentration
+
+**In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+**Inputs:**
+
+- `concentration`: above 0. overdensity_from, overdensity_to: both relative to the same density, above 0.
+
+**Result:** The new concentration C2 (no unit). The new radius is R C2 / C, and the new mass is nfw_enclosed_mass_msun at that radius.
+
+**It fails when:** an input is invalid, or no solution is found within the step limit.
+
+**Call:**
+
+```ada
+H.Nfw_Convert_Concentration (Concentration, Overdensity_From, Overdensity_To : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Nfw_Convert_Concentration (8.0, 200.0, 500.0);
+```
+
+**Method:** Solves (m(C2)/C2^3) / overdensity_to = (m(C)/C^3) / overdensity_from by bracketing and bisection; m(x)/x^3 falls for all x, so there is one solution.
+
+### Halo_Concentration
+
+**In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+**Inputs:**
+
+- `relation`: a ConcentrationRelation, for example from concentration_relation("duttonmaccio2014_nfw_200c").
+- `mass_msun_per_h`: mass in solar masses per h, above 0.
+- `z`: at least 0.
+
+**Result:** The median NFW concentration (no unit). Outside the redshift range of the set it gives the value of the equation.
+
+**It fails when:** an input is invalid, or the result is not finite.
+
+**Call:**
+
+```ada
+H.Halo_Concentration (Relation : Concentration_Relation; Mass_Msun_Per_H : Real; Z : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Halo_Concentration (H.Duffy2008_200c_Full_Z0_2, 1.0e12, 0.0);
+```
+
+**Method:** The power law c = A (M/M_pivot)^B (1+z)^D or the log-linear form log10 c = a(z) + b(z) log10(M/M_pivot) of the set.
+
+### Halo_Multiplicity
+
+**In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+**Inputs:**
+
+- `set`: a MultiplicitySet, for example from multiplicity_set("tinker2008_table2_delta200").
+- `sigma`: linear rms density fluctuation, above 0.
+- `z`: at least 0.
+
+**Result:** The multiplicity f(sigma) (no unit).
+
+**It fails when:** an input is invalid, or the result is not finite.
+
+**Call:**
+
+```ada
+H.Halo_Multiplicity (Set : Multiplicity_Set; Sigma, Z : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := H.Halo_Multiplicity (H.Tinker2008_Table2_Delta200, 1.0, 0.0);
+```
+
+**Method:** f(sigma) = A(z) ((sigma/b(z))^(-a(z)) + 1) exp(-c(z)/sigma^2), each coefficient scaled by its power of (1+z).
+
+### Proper_Kpc_Per_Arcsec
+
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+**Inputs:**
+
+- ``c`, `z` (at least 0). **Fails when:** as `proper_kpc_per_arcmin`.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Call:**
+
+```ada
+P.Proper_Kpc_Per_Arcsec (C : Cosmology; Z : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := P.Proper_Kpc_Per_Arcsec (Made.Value, 1.0);
+```
+
+**Method:** Proper kpc per arcminute divided by 60.
+
+### Lookback_Time_Between
+
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+**Inputs:**
+
+- ``c`, `z1`, `z2` (both at least 0, `z2` at least `z1`). **Fails when:** an input is invalid or `z2 < z1`.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Call:**
+
+```ada
+P.Lookback_Time_Between (C : Cosmology; Z1, Z2 : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := P.Lookback_Time_Between (Made.Value, 0.5, 1.0);
+```
+
+**Method:** One integral of dz / ((1+z) H(z)) from z1 to z2.
+
+### Survey_Comoving_Volume
+
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+**Inputs:**
+
+- ``c`, `z1`, `z2`, `area_deg2` (above 0, at most the whole sky). **Fails when:** an input is out of range.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Call:**
+
+```ada
+P.Survey_Comoving_Volume (C : Cosmology; Z1, Z2, Area_Deg2 : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := P.Survey_Comoving_Volume (Made.Value, 0.5, 1.0, 100.0);
+```
+
+**Method:** Shell volume times area over the whole sky area.
+
+### Luminosity_Erg_S
+
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+**Inputs:**
+
+- ``c`, `z`, `flux_erg_s_cm2` (at least 0). **Fails when:** the flux is below 0 or not finite, or `z` is invalid.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Call:**
+
+```ada
+P.Luminosity_Erg_S (C : Cosmology; Z, Flux_Erg_S_Cm2 : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := P.Luminosity_Erg_S (Made.Value, 1.0, 1.0e-13);
+```
+
+**Method:** 4 pi D_L^2 F with D_L from `luminosity_distance` in cm.
+
+### Flux_Erg_S_Cm2
+
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+**Inputs:**
+
+- ``c`, the model, and the arguments named in plain words above.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Call:**
+
+```ada
+P.Flux_Erg_S_Cm2 (C : Cosmology; Z, Luminosity_Erg_S : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := P.Flux_Erg_S_Cm2 (Made.Value, 1.0, 1.0e44);
+```
+
+**Method:** L over 4 pi D_L^2 with D_L in cm.
+
+### Band_Luminosity_Erg_S
+
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+**Inputs:**
+
+- ``c`, the model, and the arguments named in plain words above.
+
+**Result:** The value in the unit named above.
+
+**It fails when:** an input is outside its stated range, or the result has no finite value.
+
+**Call:**
+
+```ada
+P.Band_Luminosity_Erg_S (C : Cosmology; Z, Flux_Erg_S_Cm2, Photon_Index : Real) return Result
+```
+
+**Example:**
+
+```ada
+R : constant Result := P.Band_Luminosity_Erg_S (Made.Value, 1.0, 1.0e-13, 1.7);
+```
+
+**Method:** 4 pi D_L^2 F (1+z)^(Gamma - 2).
+
+### Named parameter sets
+
+`Parameter_Sets.Cosmology_Set_By_Key (Key, Set)` fills a record `Cosmology_Set` with the values of a published set. The keys are `Set_Key (1)` to `Set_Key (Set_Count)`. `Cosmology_From_Set (Set)` returns the flat model of the set, and `Ob0 (Set)` returns the baryon fraction. A key that names no set gives the error kind `Invalid_Input` for `key`. The sets are tested in `ada/tests/sets_tests.adb`.
+
+`Halo.Concentration_Relation_By_Key` and `Halo.Multiplicity_Set_By_Key` do the same for the named halo relations; `Found` is `False` for an unknown key.
+
+### Example with output
+
+The program `ada/examples/halo_example.adb` uses a named set, a halo radius, a circular speed, a scale and one invalid input. The gate builds it and compares its output with the block below.
+
+```text
+radius in kpc: 2.11634099173028E+02
+speed at the radius in km/s: 1.42556729202952E+02
+scale in kpc per arcsec: 8.24835947370008E+00
+radius of a halo of mass -1: error: invalid input mass_msun: must be greater than 0
+```
+
 ## Errors
 
 There are three error kinds. `Err.Kind` holds the kind.
@@ -1158,4 +1608,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity
