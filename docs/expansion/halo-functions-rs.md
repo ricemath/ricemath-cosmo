@@ -35,6 +35,5 @@ enclosed mass and speed at R, numerical derivatives, concentration round trip, p
 
 ## Languages that have the functions now
 
-Go (`go/halo.go`, `go/halo_relations.go`), Ada (`ricemath_cosmo-halo`), and WebAssembly and JavaScript (`wasm/`). Each has tests against `tests/data/halo.tsv` and one invalid input.
+Go (`go/halo.go`, `go/halo_relations.go`), Ada (`ricemath_cosmo-halo`), WebAssembly and JavaScript (`wasm/`), and the Excel add-in (`excel/src/functions.ts`). Each has tests against `tests/data/halo.tsv` and one invalid input.
 
-The Excel add-in (`excel/`) does not have them yet: the size limit of the task stopped the work after the other languages. A task that follows adds them.

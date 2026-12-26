@@ -63,6 +63,8 @@ Formula | Cell value / hover message
 =COSMO.AGE(A1:C1,1) | 5.75164694345
 =COSMO.COMOVING_VOLUME(A1:C1,1) | 151057125321
 =COSMO.DISTANCE_MODULUS(A1:C1,0) | #NUM! the luminosity distance is not greater than 0
+=COSMO.HALO_RADIUS_KPC(A1:C1,0,1E12,200) | 206.278993140
+=COSMO.NFW_CIRCULAR_VELOCITY_KM_S(1E12,200,5,50) | 151.392764473
 =COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,5E-324) | #VALUE! the inverse solver reached 200 refinement steps
 ```
 
@@ -318,6 +320,196 @@ spill cells empty.
 ```
 
 - **Method:** It divides the transverse comoving distance by one plus `z`.
+
+### `COSMO.VIRIAL_OVERDENSITY_BN98`
+
+- **In plain words:** Gives the overdensity that marks the edge of a virialised halo at a redshift.
+- **Call:** `=COSMO.VIRIAL_OVERDENSITY_BN98(A1:C1,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. A flat model with a cosmological constant. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless, relative to the critical density.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `z` is not finite or is below 0, or the model is not flat with a cosmological constant. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It applies the fit of Bryan and Norman (1998) to the matter fraction at `z`.
+
+### `COSMO.HALO_RADIUS_KPC`
+
+- **In plain words:** Gives the radius of a halo of a given mass and overdensity.
+- **Call:** `=COSMO.HALO_RADIUS_KPC(A1:C1,z,mass_msun,overdensity)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. A flat model with a cosmological constant. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+| `mass_msun` | number | solar masses | Halo mass. | Positive. |
+| `overdensity` | number | none | Overdensity relative to the critical density. | Positive. |
+
+- **Result:** A number. Unit: kpc.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It sets the mean density inside the radius equal to the overdensity times the critical density at `z`.
+
+### `COSMO.HALO_MASS_MSUN`
+
+- **In plain words:** Gives the mass inside a halo radius for a given overdensity.
+- **Call:** `=COSMO.HALO_MASS_MSUN(A1:C1,z,radius_kpc,overdensity)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `c` | range of cells in one row | see the model table | The model of the universe. A flat model with a cosmological constant. | Finite numbers. Cells 1 to 3 give `h0`, `om0` and `ode0`. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+| `radius_kpc` | number | kpc | Halo radius. | Positive. |
+| `overdensity` | number | none | Overdensity relative to the critical density. | Positive. |
+
+- **Result:** A number. Unit: solar masses.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It is the inverse of `HALO_RADIUS_KPC`.
+
+### `COSMO.NFW_DENSITY_MSUN_KPC3`
+
+- **In plain words:** Gives the density of an NFW halo at a radius.
+- **Call:** `=COSMO.NFW_DENSITY_MSUN_KPC3(mass_msun,radius_kpc,concentration,r_kpc)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | number | solar masses | Halo mass. | Positive. |
+| `radius_kpc` | number | kpc | Halo radius. | Positive. |
+| `concentration` | number | none | NFW concentration. | Positive. |
+| `r_kpc` | number | kpc | Radius of the point. | Positive. |
+
+- **Result:** A number. Unit: solar masses per kpc cubed.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It scales the NFW shape so that the mass inside the halo radius is the halo mass.
+
+### `COSMO.NFW_ENCLOSED_MASS_MSUN`
+
+- **In plain words:** Gives the mass of an NFW halo inside a radius.
+- **Call:** `=COSMO.NFW_ENCLOSED_MASS_MSUN(mass_msun,radius_kpc,concentration,r_kpc)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | number | solar masses | Halo mass. | Positive. |
+| `radius_kpc` | number | kpc | Halo radius. | Positive. |
+| `concentration` | number | none | NFW concentration. | Positive. |
+| `r_kpc` | number | kpc | Radius of the point. | Zero or more. |
+
+- **Result:** A number. Unit: solar masses.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It uses the closed form of the NFW mass integral.
+
+### `COSMO.NFW_CIRCULAR_VELOCITY_KM_S`
+
+- **In plain words:** Gives the circular speed of an NFW halo at a radius.
+- **Call:** `=COSMO.NFW_CIRCULAR_VELOCITY_KM_S(mass_msun,radius_kpc,concentration,r_kpc)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | number | solar masses | Halo mass. | Positive. |
+| `radius_kpc` | number | kpc | Halo radius. | Positive. |
+| `concentration` | number | none | NFW concentration. | Positive. |
+| `r_kpc` | number | kpc | Radius of the point. | Positive. |
+
+- **Result:** A number. Unit: km/s.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It takes the square root of G times the enclosed mass over the radius.
+
+### `COSMO.NFW_POTENTIAL_KM2_S2`
+
+- **In plain words:** Gives the gravitational potential of an NFW halo at a radius.
+- **Call:** `=COSMO.NFW_POTENTIAL_KM2_S2(mass_msun,radius_kpc,concentration,r_kpc)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | number | solar masses | Halo mass. | Positive. |
+| `radius_kpc` | number | kpc | Halo radius. | Positive. |
+| `concentration` | number | none | NFW concentration. | Positive. |
+| `r_kpc` | number | kpc | Radius of the point. | Positive. |
+
+- **Result:** A number. Unit: km^2/s^2.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It uses the closed form of the NFW potential.
+
+### `COSMO.NFW_CONVERT_CONCENTRATION`
+
+- **In plain words:** Converts the concentration of a halo to another overdensity.
+- **Call:** `=COSMO.NFW_CONVERT_CONCENTRATION(concentration,overdensity_from,overdensity_to)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `concentration` | number | none | NFW concentration. | Positive. |
+| `overdensity_from` | number | none | First overdensity. | Positive. |
+| `overdensity_to` | number | none | Second overdensity. | Positive. |
+
+- **Result:** A number. Unit: dimensionless.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: An input is not finite or is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It keeps the mass and the scale radius and solves for the new edge.
+
+### `COSMO.HALO_CONCENTRATION`
+
+- **In plain words:** Gives the halo concentration from a named relation.
+- **Call:** `=COSMO.HALO_CONCENTRATION(key,mass_msun_per_h,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | text | none | Relation name: `duffy2008_200c_full_z0_2`, `duttonmaccio2014_nfw_200c` or `duttonmaccio2014_nfw_vir`. | One of the names. |
+| `mass_msun_per_h` | number | solar masses per h | Halo mass. | Positive. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `key` is not a known name, or `mass_msun_per_h` or `z` is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It evaluates the fitted power law of the relation.
+
+### `COSMO.HALO_MULTIPLICITY`
+
+- **In plain words:** Gives the multiplicity function of a named set.
+- **Call:** `=COSMO.HALO_MULTIPLICITY(key,sigma,z)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | text | none | Set name: `tinker2008_table2_delta200`. | A known name. |
+| `sigma` | number | none | Mass variance. | Positive. |
+| `z` | number or one cell | none | Redshift. | Finite and at least 0. |
+
+- **Result:** A number. Unit: dimensionless.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `key` is not a known name, or `sigma` or `z` is out of its limit. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It evaluates the fit of the set at `z`.
+
+### `COSMO.COSMOLOGY_SET`
+
+- **In plain words:** Gives the values of a named set of cosmological parameters. Put it in one cell: the row spills over 11 cells.
+- **Call:** `=COSMO.COSMOLOGY_SET(key)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | text | none | Set name: `planck2018_ttteee_lowe_lensing`, `planck2018_ttteee_lowe_lensing_bao`, `planck2015_ttteee_lowp_lensing_ext` or `wmap9_ecmb_bao_h0`. | A known name. |
+
+- **Result:** One row: `h0` (km/s/Mpc), `om0`, `ode0`, `obH2`, `ocH2`, `nS`, `sigma8`, `Tcmb0` (K), `Neff`, sum of neutrino masses (eV), `ob0`. A value that the set does not give is `#NUM!`.
+- **Errors:** The cell shows `#NUM!` when an input is out of range. Cause for this function: `key` is not a known name. Hover over the cell to read the message, then correct the input that it names.
+- **Method:** It reads a table of published values.
 
 ### `COSMO.OMEGA_MATTER`
 
@@ -1360,4 +1552,4 @@ A refused call (a standard deviation that is negative or not a number, or a nomi
 | `COSMO.SIGMA8_FROM_AMPLITUDE_U` | c, n_s, amplitude, omega_b, t_cmb, c_sd, n_s_sd, amplitude_sd, omega_b_sd, t_cmb_sd |
 | `COSMO.AMPLITUDE_FROM_SIGMA8_U` | c, n_s, sigma8, omega_b, t_cmb, c_sd, n_s_sd, sigma8_sd, omega_b_sd, t_cmb_sd |
 
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity
+Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s

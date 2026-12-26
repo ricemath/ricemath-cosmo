@@ -38,5 +38,4 @@ The validation pages, specs and report rows for the six new root functions are i
 
 ## Languages that have the functions now
 
-Go (`go/parameter_sets.go`), Ada (`ricemath_cosmo-parameter_sets`), and WebAssembly and JavaScript (`wasm/`).
-The Excel add-in (`excel/`) does not have them yet: the size limit of the task stopped the work after the other languages. A task that follows adds them.
+Go (`go/parameter_sets.go`), Ada (`ricemath_cosmo-parameter_sets`), WebAssembly and JavaScript (`wasm/`), and the Excel add-in (`excel/src/functions.ts`).
