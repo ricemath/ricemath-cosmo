@@ -17,13 +17,6 @@ from ._native import (
     SetValues,
 )
 
-_UNITS = {
-    "halo_concentration": "dimensionless",
-    "halo_multiplicity": "dimensionless",
-    "luminosity_erg_s": "erg/s",
-    "flux_erg_s_cm2": "erg/s/cm^2",
-    "band_luminosity_erg_s": "erg/s",
-}
 
 band_luminosity_erg_s: Callable[..., float]
 flux_erg_s_cm2: Callable[..., float]
@@ -64,7 +57,6 @@ def _bind_keyed(name: str, names: Sequence[str], suffix: str) -> Callable[..., f
 
     evaluate.__name__ = name + suffix
     _signature(evaluate, ("key", *names))
-    evaluate.__doc__ = f"Return {name} in {_UNITS[name]}; the first argument is the text key."
     return evaluate
 
 
@@ -89,7 +81,6 @@ def _bind_observer(name: str, names: Sequence[str]) -> Callable[..., float]:
 
     evaluate.__name__ = name
     _signature(evaluate, ("model", *names))
-    evaluate.__doc__ = f"Return {name} in {_UNITS[name]}. There is no single-precision form."
     return evaluate
 
 
