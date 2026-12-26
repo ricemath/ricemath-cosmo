@@ -5,6 +5,7 @@ mod errors;
 mod functions;
 mod keep;
 mod model;
+mod sets;
 
 use pyo3::prelude::*;
 use pyo3::wrap_pyfunction;
@@ -24,6 +25,7 @@ fn ricemath_cosmo_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<model::Cosmology>()?;
     functions::register(m)?;
     functions::register_free(m)?;
+    sets::register(m)?;
     m.add_class::<model::ModelValues>()?;
     m.add_function(wrap_pyfunction!(model::model_values, m)?)?;
     m.add_function(wrap_pyfunction!(model::model_values_f32, m)?)?;

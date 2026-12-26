@@ -75,6 +75,12 @@ functions! {
     power_spectrum_eh98, power_spectrum_eh98_f32, (k, z, n_s, amplitude, omega_b, t_cmb), checked, ricemath_cosmo::power_spectrum;
     sigma8_from_amplitude, sigma8_from_amplitude_f32, (n_s, amplitude, omega_b, t_cmb), checked, ricemath_cosmo::power_spectrum;
     amplitude_from_sigma8, amplitude_from_sigma8_f32, (n_s, sigma8, omega_b, t_cmb), checked, ricemath_cosmo::power_spectrum;
+    proper_kpc_per_arcsec, proper_kpc_per_arcsec_f32, (z), checked, ricemath_cosmo;
+    lookback_time_between, lookback_time_between_f32, (z1, z2), checked, ricemath_cosmo;
+    survey_comoving_volume, survey_comoving_volume_f32, (z1, z2, area_deg2), checked, ricemath_cosmo;
+    virial_overdensity_bn98, virial_overdensity_bn98_f32, (z), checked, ricemath_cosmo;
+    halo_radius_kpc, halo_radius_kpc_f32, (z, mass_msun, overdensity), checked, ricemath_cosmo;
+    halo_mass_msun, halo_mass_msun_f32, (z, radius_kpc, overdensity), checked, ricemath_cosmo;
 }
 
 /// The functions that take no model.
@@ -106,4 +112,9 @@ free_functions! {
     transfer_eh98_nowiggle, transfer_eh98_nowiggle_f32, (k, omega_m, omega_b, h, t_cmb), ricemath_cosmo::transfer_eh98;
     recombination_redshift_hs96, recombination_redshift_hs96_f32, (baryon_h2, matter_h2), ricemath_cosmo::recombination;
     drag_redshift_eh98, drag_redshift_eh98_f32, (baryon_h2, matter_h2), ricemath_cosmo::recombination;
+    nfw_density_msun_kpc3, nfw_density_msun_kpc3_f32, (mass_msun, radius_kpc, concentration, r_kpc), ricemath_cosmo;
+    nfw_enclosed_mass_msun, nfw_enclosed_mass_msun_f32, (mass_msun, radius_kpc, concentration, r_kpc), ricemath_cosmo;
+    nfw_circular_velocity_km_s, nfw_circular_velocity_km_s_f32, (mass_msun, radius_kpc, concentration, r_kpc), ricemath_cosmo;
+    nfw_potential_km2_s2, nfw_potential_km2_s2_f32, (mass_msun, radius_kpc, concentration, r_kpc), ricemath_cosmo;
+    nfw_convert_concentration, nfw_convert_concentration_f32, (concentration, overdensity_from, overdensity_to), ricemath_cosmo;
 }
