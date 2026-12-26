@@ -17,11 +17,13 @@ is
       H0, Om0, Ode0        : Set_Number;
       Ob_H2, Oc_H2         : Set_Number;
       N_S, Sigma8          : Set_Number;
-      T_Cmb0, N_Eff        : Long_Float := 0.0;
-      Sum_M_Nu_Ev          : Long_Float := 0.0;
-      Has_T_Cmb0           : Boolean := False;
-      Has_N_Eff            : Boolean := False;
-      Has_Sum_M_Nu_Ev      : Boolean := False;
+      --  The defaults are the values of the Planck sets.
+      T_Cmb0               : Long_Float := 2.7255;
+      N_Eff                : Long_Float := 3.046;
+      Sum_M_Nu_Ev          : Long_Float := 0.06;
+      Has_T_Cmb0           : Boolean := True;
+      Has_N_Eff            : Boolean := True;
+      Has_Sum_M_Nu_Ev      : Boolean := True;
    end record;
    Planck2018_Tttee_Lowe_Lensing     : constant Cosmology_Set;
    Planck2018_Tttee_Lowe_Lensing_Bao : constant Cosmology_Set;
@@ -77,12 +79,7 @@ private
       Oc_H2           => Sym (0.1200, 0.0012),
       N_S             => Sym (0.9649, 0.0042),
       Sigma8          => Sym (0.8111, 0.0060),
-      T_Cmb0          => 2.7255,
-      N_Eff           => 3.046,
-      Sum_M_Nu_Ev     => 0.06,
-      Has_T_Cmb0      => True,
-      Has_N_Eff       => True,
-      Has_Sum_M_Nu_Ev => True);
+      others          => <>);
    Planck2018_Tttee_Lowe_Lensing_Bao : constant Cosmology_Set :=
      (Key             => "planck2018_ttteee_lowe_lensing_bao",
       --  cited: Planck 2018, Table 2, column TT,TE,EE+lowE+lensing+BAO
@@ -93,12 +90,7 @@ private
       Oc_H2           => Sym (0.11933, 0.00091),
       N_S             => Sym (0.9665, 0.0038),
       Sigma8          => Sym (0.8102, 0.0060),
-      T_Cmb0          => 2.7255,
-      N_Eff           => 3.046,
-      Sum_M_Nu_Ev     => 0.06,
-      Has_T_Cmb0      => True,
-      Has_N_Eff       => True,
-      Has_Sum_M_Nu_Ev => True);
+      others          => <>);
    Planck2015_Tttee_Lowp_Lensing_Ext : constant Cosmology_Set :=
      (Key             => "planck2015_ttteee_lowp_lensing_ext",
       --  cited: Planck 2015 (results XIII), Table 4, TT,TE,EE+lowP+lensing+ext
@@ -109,12 +101,7 @@ private
       Oc_H2           => Sym (0.1188, 0.0010),
       N_S             => Sym (0.9667, 0.0040),
       Sigma8          => Sym (0.8159, 0.0086),
-      T_Cmb0          => 2.7255,
-      N_Eff           => 3.046,
-      Sum_M_Nu_Ev     => 0.06,
-      Has_T_Cmb0      => True,
-      Has_N_Eff       => True,
-      Has_Sum_M_Nu_Ev => True);
+      others          => <>);
    Wmap9_Ecmb_Bao_H0 : constant Cosmology_Set :=
      (Key             => "wmap9_ecmb_bao_h0                 ",
       --  cited: Hinshaw et al. 2013 (WMAP9), Table 4, column WMAP+eCMB+BAO+H0

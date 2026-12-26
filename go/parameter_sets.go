@@ -33,10 +33,18 @@ func (s CosmologySet) Radiation() (Radiation[float64], bool) {
 	return Radiation[float64]{}, false
 }
 
+// planck adds the radiation numbers that the Planck tables share.
+func planck(s CosmologySet) CosmologySet {
+	s.TCMB0, s.HasTCMB0 = 2.7255, true
+	s.NEff, s.HasNEff = 3.046, true
+	s.SumMNuEV, s.HasSumMNuEV = 0.06, true
+	return s
+}
+
 const planck2018Citation = "Planck Collaboration 2020 (2018 results VI), A&A 641, A6, arXiv:1807.06209"
 
 var cosmologySets = [...]CosmologySet{
-	{
+	planck(CosmologySet{
 		Key: "planck2018_ttteee_lowe_lensing",
 		// cited: the citation and table of this set
 		Citation: planck2018Citation,
@@ -48,11 +56,8 @@ var cosmologySets = [...]CosmologySet{
 		OcH2:     symNumber(0.1200, 0.0012),
 		NS:       symNumber(0.9649, 0.0042),
 		Sigma8:   symNumber(0.8111, 0.0060),
-		TCMB0:    2.7255, HasTCMB0: true,
-		NEff: 3.046, HasNEff: true,
-		SumMNuEV: 0.06, HasSumMNuEV: true,
-	},
-	{
+	}),
+	planck(CosmologySet{
 		Key: "planck2018_ttteee_lowe_lensing_bao",
 		// cited: the citation and table of this set
 		Citation: planck2018Citation,
@@ -64,11 +69,8 @@ var cosmologySets = [...]CosmologySet{
 		OcH2:     symNumber(0.11933, 0.00091),
 		NS:       symNumber(0.9665, 0.0038),
 		Sigma8:   symNumber(0.8102, 0.0060),
-		TCMB0:    2.7255, HasTCMB0: true,
-		NEff: 3.046, HasNEff: true,
-		SumMNuEV: 0.06, HasSumMNuEV: true,
-	},
-	{
+	}),
+	planck(CosmologySet{
 		Key: "planck2015_ttteee_lowp_lensing_ext",
 		// cited: the citation and table of this set
 		Citation: "Planck Collaboration 2016 (2015 results XIII), A&A 594, A13, arXiv:1502.01589",
@@ -80,10 +82,7 @@ var cosmologySets = [...]CosmologySet{
 		OcH2:     symNumber(0.1188, 0.0010),
 		NS:       symNumber(0.9667, 0.0040),
 		Sigma8:   symNumber(0.8159, 0.0086),
-		TCMB0:    2.7255, HasTCMB0: true,
-		NEff: 3.046, HasNEff: true,
-		SumMNuEV: 0.06, HasSumMNuEV: true,
-	},
+	}),
 	{
 		Key: "wmap9_ecmb_bao_h0",
 		// cited: the citation and table of this set
