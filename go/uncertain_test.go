@@ -30,11 +30,11 @@ func TestUncertainIndependentAndCorrelated(t *testing.T) {
 		t.Fatal(err)
 	}
 	near(t, "independent", p.Output.StdDev, math.Sqrt(0.2*0.2+0.6*0.6), 1e-15)
-	p, _ = Propagate(in2(0.1, 0.2), r, o)
+	p = okOrPanic(Propagate(in2(0.1, 0.2), r, o))
 	near(t, "correlated", p.Output.StdDev, math.Sqrt(0.2*0.2+0.6*0.6+2*2*3*0.1*0.2*0.5), 1e-14)
-	p, _ = Propagate(in2(0, 0.2), r, o)
+	p = okOrPanic(Propagate(in2(0, 0.2), r, o))
 	near(t, "exact input", p.Output.StdDev, 0.6, 1e-15)
-	p, _ = Propagate(in2(0, 0), r, o)
+	p = okOrPanic(Propagate(in2(0, 0), r, o))
 	if p.Output.StdDev != 0 || len(p.Gradient) != 2 {
 		t.Fatalf("all exact: %+v", p)
 	}
@@ -71,7 +71,7 @@ func TestUncertainRanges(t *testing.T) {
 	if err != nil || p.Output.Warning == nil || p.Output.Warning.Kind != NearLimit || !strings.Contains(p.Output.String(), "(warning: near_limit: om0)") {
 		t.Fatalf("warning: %+v %v", p, err)
 	}
-	if p, _ = Propagate(mk(1, 0.07), nil, o); p.Output.Warning != nil {
+	if p = okOrPanic(Propagate(mk(1, 0.07), nil, o)); p.Output.Warning != nil {
 		t.Fatal("unexpected warning")
 	}
 	_, err = Propagate(mk(-0.1, 0.01), nil, o)
