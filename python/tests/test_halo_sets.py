@@ -2,7 +2,7 @@
 
 import math
 from pathlib import Path
-from typing import Any
+from types import ModuleType
 
 import pyrmathcosmo as rc
 import pytest
@@ -18,9 +18,9 @@ MODEL_FUNCTIONS = {"virial_overdensity_bn98", "halo_radius_kpc", "halo_mass_msun
 KEYED = {"halo_concentration", "halo_multiplicity"}
 
 
-def backends() -> list[Any]:
+def backends() -> list[ModuleType]:
     """Return the public package, and its ctypes layer when the package is the ctypes one."""
-    found: list[Any] = [rc]
+    found: list[ModuleType] = [rc]
     if not hasattr(rc.Cosmology, "__dataclass_fields__"):
         return found  # the pyo3 model cannot be given to the ctypes layer
     if _functions is None:  # pragma: no cover - no C library
@@ -36,7 +36,7 @@ def rows() -> list[list[str]]:
 
 
 @pytest.mark.parametrize("backend", backends())
-def test_every_row_matches_the_reference(backend: Any) -> None:
+def test_every_row_matches_the_reference(backend: ModuleType) -> None:
     """Each function agrees with its row within k eps |oracle|, the bound of the Rust test."""
     seen = set()
     for f in rows():
@@ -70,19 +70,15 @@ def test_every_row_matches_the_reference(backend: Any) -> None:
 
 
 @pytest.mark.parametrize("backend", backends())
-def test_observers_and_scale_functions(backend: Any) -> None:
+def test_observers_and_scale_functions(backend: ModuleType) -> None:
     """Identities of the Rust tests: zero interval, additivity, round trip, whole sky."""
     c = rc.Cosmology.flat(70.0, 0.3)
     assert backend.lookback_time_between(c, 0.5, 0.5) == 0.0
     total = backend.lookback_time_between(c, 0.0, 2.0)
-    parts = backend.lookback_time_between(c, 0.0, 1.0) + backend.lookback_time_between(
-        c, 1.0, 2.0
-    )
+    parts = backend.lookback_time_between(c, 0.0, 1.0) + backend.lookback_time_between(c, 1.0, 2.0)
     assert math.isclose(total, parts, rel_tol=1e-12)
     arcmin = backend.proper_kpc_per_arcmin(c, 1.0)
-    assert math.isclose(
-        backend.proper_kpc_per_arcsec(c, 1.0) * 60.0, arcmin, rel_tol=1e-12
-    )
+    assert math.isclose(backend.proper_kpc_per_arcsec(c, 1.0) * 60.0, arcmin, rel_tol=1e-12)
     sky = 4.0 * math.pi * (180.0 / math.pi) ** 2 * (1.0 - 1e-12)
     whole = backend.survey_comoving_volume(c, 0.0, 1.0, sky)
     assert math.isclose(whole, backend.comoving_volume(c, 1.0), rel_tol=1e-9)
@@ -93,7 +89,7 @@ def test_observers_and_scale_functions(backend: Any) -> None:
 
 
 @pytest.mark.parametrize("backend", backends())
-def test_sets(backend: Any) -> None:
+def test_sets(backend: ModuleType) -> None:
     """Every key has a set; the model of a set is flat with the h0 and om0 of the set."""
     keys = backend.cosmology_set_keys()
     assert "planck2018_ttteee_lowe_lensing" in keys
@@ -107,17 +103,14 @@ def test_sets(backend: Any) -> None:
         assert got.flat
     planck = backend.cosmology_set("planck2018_ttteee_lowe_lensing")
     assert planck["h0"][0] == 67.36
-    assert (
-        rc.model_values(backend.cosmology_from_set(keys[0], use_radiation=False)).or0
-        == 0.0
-    )
+    assert rc.model_values(backend.cosmology_from_set(keys[0], use_radiation=False)).or0 == 0.0
     assert rc.model_values(backend.cosmology_from_set(keys[0])).or0 > 0.0
     wmap = backend.cosmology_set("wmap9_ecmb_bao_h0")
     assert wmap["t_cmb0"] is None
 
 
 @pytest.mark.parametrize("backend", backends())
-def test_one_invalid_input_for_each_function(backend: Any) -> None:
+def test_one_invalid_input_for_each_function(backend: ModuleType) -> None:
     """A bad input raises an error of the package; none crosses the C call as a crash."""
     c = rc.Cosmology.flat(70.0, 0.3)
     bad = [
