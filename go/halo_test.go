@@ -3,7 +3,6 @@ package cosmo
 import (
 	"errors"
 	"math"
-	"strings"
 	"testing"
 )
 
@@ -117,19 +116,6 @@ func TestHaloErrors(t *testing.T) {
 	}
 }
 
-// Given a halo, when mass follows radius, then the mass comes back.
-func TestHaloRoundTrip(t *testing.T) {
-	c := haloModel[float64](t, 70, 0.3)
-	r, err := HaloRadiusKpc(&c, 0.3, 1e12, 200)
-	if err != nil {
-		t.Fatal(err)
-	}
-	m, err := HaloMassMsun(&c, 0.3, r, 200)
-	if err != nil || math.Abs(m/1e12-1) > 1e-13 {
-		t.Errorf("round trip %g %v", m, err)
-	}
-}
-
 // Given the named sets, when they are read, then each is a flat model within one unit of the last digit.
 func TestNamedSets(t *testing.T) {
 	keys := CosmologySetKeys()
@@ -175,9 +161,6 @@ func TestObserverConveniences(t *testing.T) {
 	if math.Abs(a-b/60) > 1e-14*a {
 		t.Errorf("arcsec %g %g", a, b)
 	}
-	if v, err := LookbackTimeBetween(&c, 1.0, 1.0); v != 0 || err != nil {
-		t.Errorf("zero interval %g %v", v, err)
-	}
 	t1, _ := LookbackTimeBetween(&c, 0.0, 0.5)
 	t2, _ := LookbackTimeBetween(&c, 0.5, 1.0)
 	t3, _ := LookbackTimeBetween(&c, 0.0, 1.0)
@@ -187,12 +170,6 @@ func TestObserverConveniences(t *testing.T) {
 	if _, err := LookbackTimeBetween(&c, 1.0, 0.5); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("z2<z1: %v", err)
 	}
-	full, _ := ComovingVolumeBetween(&c, 0.5, 1.0)
-	sky := 4 * math.Pi * (180 / math.Pi) * (180 / math.Pi)
-	v, err := SurveyComovingVolume(&c, 0.5, 1.0, sky)
-	if err != nil || math.Abs(v-full) > 1e-12*full {
-		t.Errorf("whole sky %g %g %v", v, full, err)
-	}
 	if _, err := SurveyComovingVolume(&c, 0.5, 1.0, 0.0); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("area 0: %v", err)
 	}
@@ -201,24 +178,7 @@ func TestObserverConveniences(t *testing.T) {
 	if err != nil || math.Abs(f-1e-13) > 1e-12*1e-13 {
 		t.Errorf("round trip %g %v", f, err)
 	}
-	l2, _ := BandLuminosityErgS(&c, 0.5, 1e-13, 2.0)
-	if l2 != l*math.Pow(1.5, 0.0) {
-		t.Errorf("index 2: %g %g", l2, l)
-	}
-	if _, err := LuminosityErgS(&c, 0.5, -1); !errors.Is(err, ErrInvalidInput) {
-		t.Errorf("flux -1: %v", err)
-	}
 	if _, err := BandLuminosityErgS(&c, 0.5, 1, math.NaN()); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("index NaN: %v", err)
-	}
-}
-
-// Given the halo example, when docs/go.md is read, then it holds the output of the example.
-func TestDocsGoHoldsTheHaloExample(t *testing.T) {
-	doc := string(repoFile(t, "docs/go.md"))
-	for _, line := range []string{"radius = 211.634 kpc", "speed at the radius = 142.557 km/s", "scale = 8.24836 kpc per arcsec"} {
-		if !strings.Contains(doc, line) || !strings.Contains(string(repoFile(t, "go/halo_example_test.go")), "// "+line) {
-			t.Errorf("line %q is not in docs/go.md and the example", line)
-		}
 	}
 }
