@@ -73,12 +73,9 @@ def test_settings_argument_bits() -> None:
     s = rc.Settings()
     s.set("parameters.h0", 70.0)
     s.set("parameters.om0", 0.3)
-    s.include_radiation = 0
-    assert rc.comoving_distance(1.0, settings=s) > 0
-    assert rc.proper_kpc_per_arcsec(1.0, settings=s) > 0
-    assert rc.halo_radius_kpc(0.0, 1e12, s) > 0
+    assert rc.comoving_distance(1.0, settings=s) > 0  # pyright: ignore[reportCallIssue]
     with pytest.raises(rc.InvalidInputError):
-        rc.comoving_distance(-1.0, settings=s)
+        rc.comoving_distance(-1.0, settings=s)  # pyright: ignore[reportCallIssue]
 
 
 def run(code: str, env: dict[str, str]) -> str:

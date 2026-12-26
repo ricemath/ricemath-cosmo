@@ -13,7 +13,6 @@ PRE = ('#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include "
        'static void check(int32_t s) { if (s != RM_COSMO_OK) { exit(EXIT_FAILURE); } }\nint main(void)\n{\n')
 B = "uint64_t b[256];\ncheck(rm_cosmo_settings_default(b));\n"
 D = "rm_cosmo_error_detail *detail"
-STD = ("detail", f"`{D.split()[-1]}`".replace("*", ""))
 DET = ("`detail`", "`rm_cosmo_error_detail *`", "none", "where the error detail goes. May be null", "valid and writable, or NULL")
 SET = ("`settings`", "`void *`", "none", "the settings block. Not null", "written by `rm_cosmo_settings_default`, aligned")
 OUT = lambda t, what: ("`out`", f"`{t} *`", "see Result", f"{what}. Not null", "valid and writable")
@@ -65,7 +64,7 @@ add("settings_cosmology", "Builds the parameter record of the flat model of the 
     'rm_cosmo_params q;\ncheck(rm_cosmo_settings_cosmology(b, &q, NULL));\nprintf("%.15g %.15g\\n", q.h0, q.om0);', "It calls `settings::cosmology` and copies the numbers.", B)
 for n, w in [("comoving_distance", "the comoving distance in Mpc"), ("luminosity_distance", "the luminosity distance in Mpc"), ("angular_diameter_distance", "the angular diameter distance in Mpc"), ("distance_modulus", "the distance modulus in mag"), ("lookback_time", "the lookback time in Gyr"), ("age", "the age in Gyr"), ("proper_kpc_per_arcsec", "the proper size of one arcsecond in kpc")]:
     add(f"settings_{n}", f"Gives {w} for the model of the settings.", f"void *settings, double z, double *out, {D}", [SET, Z, OUT("double", "where the value goes"), DET], f"{w[0].upper()+w[1:]}.", ["- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.", NULLERR],
-        f'double v;\ncheck(rm_cosmo_settings_{n}(b, 1.0, &v, NULL));\nprintf("%.6g\\n", v);', f"It calls `settings::{n}_with`.", Y + "" if False else B)
+        f'double v;\ncheck(rm_cosmo_settings_{n}(b, 1.0, &v, NULL));\nprintf("%.6g\\n", v);', f"It calls `settings::{n}_with`.", B)
 for n, a, b2, w in [("luminosity_erg_s", "z", "flux", "the luminosity in erg/s of a flux in erg/s/cm^2"), ("halo_radius_kpc", "z", "mass_msun", "the halo radius in kpc"), ("halo_mass_msun", "z", "radius_kpc", "the halo mass in Msun"), ("halo_concentration", "mass_msun", "z", "the halo concentration"), ("halo_multiplicity", "sigma", "z", "the halo multiplicity function")]:
     add(f"settings_{n}", f"Gives {w} for the settings.", f"void *settings, double x, double y, double *out, {D}", [SET, ("`x`", "`double`", "see the function", f"the number `{a}`", "allowed by the function"), ("`y`", "`double`", "see the function", f"the number `{b2}`", "allowed by the function"), OUT("double", "where the value goes"), DET], f"{w[0].upper()+w[1:]}.", ["- status `RM_COSMO_INVALID_INPUT`: an input is not allowed.", NULLERR],
         {"luminosity_erg_s": 'double v;\ncheck(rm_cosmo_settings_luminosity_erg_s(b, 1.0, 1e-13, &v, NULL));\nprintf("%.6g\\n", v);',

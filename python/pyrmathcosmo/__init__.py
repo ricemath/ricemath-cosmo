@@ -196,7 +196,8 @@ else:
 
     __version__ = LIB.rm_cosmo_version().decode()
 
-    from ._settings import ConfigError, Settings, install as _install_settings, load_env_file, settings
+    from ._settings import ConfigError, Settings, load_env_file, settings
+    from ._settings import install as _install_settings
 
     _install_settings(globals())
 
@@ -210,14 +211,6 @@ else:
 
 __all__ = [
     "ConfigError",
-    "Settings",
-    "load_env_file",
-    "halo_concentration",
-    "halo_mass_msun",
-    "halo_multiplicity",
-    "halo_radius_kpc",
-    "luminosity_erg_s",
-    "proper_kpc_per_arcsec",
     "ConstantW",
     "CosmoError",
     "Cosmology",
@@ -228,6 +221,7 @@ __all__ = [
     "NearLimitWarning",
     "NoConvergenceError",
     "NoValueError",
+    "Settings",
     "UnavailableError",
     "W0Wa",
     "__version__",
@@ -275,6 +269,7 @@ __all__ = [
     "hubble_time_f32",
     "inv_e_function",
     "inv_e_function_f32",
+    "load_env_file",
     "lookback_time",
     "lookback_time_f32",
     "luminosity_distance",
@@ -309,6 +304,7 @@ __all__ = [
     "redshift_at_lookback_time_f32",
     "redshift_at_luminosity_distance",
     "redshift_at_luminosity_distance_f32",
+    "settings",
     "sigma8_from_amplitude",
     "sigma8_from_amplitude_f32",
     "sound_horizon",
