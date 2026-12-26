@@ -25,15 +25,24 @@ ENV_PREFIX = "RICEMATH_COSMO_"
 CONFIG_VARIABLE = "RICEMATH_CONFIG"
 # RICEMATH_COSMO_LIB names the C library for the loader; it is not a key.
 _NOT_KEYS = frozenset({"RICEMATH_COSMO_LIB"})
-_SELECTS = ("parameters", "halo_reference", "concentration_relation", "multiplicity_function")
+_SELECTS = (
+    "parameters",
+    "halo_reference",
+    "concentration_relation",
+    "multiplicity_function",
+)
 
 
 class ConfigError(ValueError):
     """A key or a value that the settings do not accept, or text that is not config text."""
 
-    def __init__(self, status: int, key: str, reason: str, line: int, start: int, end: int) -> None:
+    def __init__(
+        self, status: int, key: str, reason: str, line: int, start: int, end: int
+    ) -> None:
         """Keep the status, the argument name, the reason, the line and the byte range."""
-        super().__init__(f"{reason} ({key}, line {line})" if line else f"{reason} ({key})")
+        super().__init__(
+            f"{reason} ({key}, line {line})" if line else f"{reason} ({key})"
+        )
         self.status = status
         self.key = key
         self.reason = reason
@@ -80,7 +89,7 @@ _ready = False
 
 def _prepare() -> None:
     """Set the argument types of the settings calls, one time."""
-    global _ready  # noqa: PLW0603
+    global _ready
     if _ready:
         return
     for name, args in _SIGNATURES.items():
@@ -91,7 +100,7 @@ def _prepare() -> None:
     _ready = True
 
 
-def _call(name: str, *args: Any, key: str = "") -> None:  # noqa: ANN401
+def _call(name: str, *args: Any, key: str = "") -> None:
     """Call a settings function and raise ConfigError on a status other than 0."""
     detail = ErrorDetail()
     status = getattr(LIB, "rm_cosmo_settings_" + name)(*args, ct.byref(detail))
@@ -99,7 +108,12 @@ def _call(name: str, *args: Any, key: str = "") -> None:  # noqa: ANN401
         reason = detail.reason.decode()
         line = detail.index if detail.set & 4 else 0
         raise ConfigError(
-            status, detail.field.decode() or key, reason, line, detail.expected, detail.found
+            status,
+            detail.field.decode() or key,
+            reason,
+            line,
+            detail.expected,
+            detail.found,
         )
 
 
@@ -168,26 +182,32 @@ class Settings:
     def __init__(self) -> None:
         """Make the default settings."""
         _prepare()
-        object.__setattr__(self, "_block", (ct.c_uint64 * (LIB.rm_cosmo_settings_size() // 8 + 1))())
+        object.__setattr__(
+            self, "_block", (ct.c_uint64 * (LIB.rm_cosmo_settings_size() // 8 + 1))()
+        )
         object.__setattr__(self, "_source", {})
         _call("default", ct.byref(self._block))  # type: ignore[attr-defined]
 
     # -- the block
-    def _p(self) -> Any:  # noqa: ANN401
+    def _p(self) -> Any:
         return ct.byref(self._block)  # type: ignore[attr-defined]
 
     def _keys(self) -> dict[str, str]:
         if not _KEY_CACHE:
             probe = Settings.__new__(Settings)
-            object.__setattr__(probe, "_block", (ct.c_uint64 * (LIB.rm_cosmo_settings_size() // 8 + 1))())
-            _call("default", ct.byref(probe._block))  # noqa: SLF001
+            object.__setattr__(
+                probe,
+                "_block",
+                (ct.c_uint64 * (LIB.rm_cosmo_settings_size() // 8 + 1))(),
+            )
+            _call("default", ct.byref(probe._block))
             for i in _info():
                 k = i["key"]
                 if k in _SELECTS:
                     continue
                 for suffix in ("", "_sd"):
                     try:
-                        probe._get(k + suffix)  # noqa: SLF001
+                        probe._get(k + suffix)
                     except ConfigError:
                         continue
                     _KEY_CACHE[_attr(k) + suffix] = k + suffix
@@ -196,11 +216,11 @@ class Settings:
     def _selects(self) -> dict[str, str]:
         text = self.yaml()
         found: dict[str, str] = {}
-        m = re.search(r"^  halo_reference: (\S+)", text, re.M)
+        m = re.search(r"^  halo_reference: (\S+)", text, re.MULTILINE)
         if m:
             found["halo_reference"] = m.group(1)
         for block in ("parameters", "concentration_relation", "multiplicity_function"):
-            m = re.search(rf"^  {block}:.*\n    set: (\S+)", text, re.M)
+            m = re.search(rf"^  {block}:.*\n    set: (\S+)", text, re.MULTILINE)
             if m:
                 found[block] = m.group(1)
         return found
@@ -230,7 +250,7 @@ class Settings:
                 self._source[k] = label  # type: ignore[attr-defined]
 
     # -- attributes
-    def __getattr__(self, name: str) -> Any:  # noqa: ANN401
+    def __getattr__(self, name: str) -> Any:
         if name.startswith("_"):
             raise AttributeError(name)
         if name in _SELECTS:
@@ -240,7 +260,7 @@ class Settings:
             raise AttributeError(name)
         return self._get(key)
 
-    def __setattr__(self, name: str, value: Any) -> None:  # noqa: ANN401
+    def __setattr__(self, name: str, value: Any) -> None:
         keys = self._keys()
         if name not in keys and name not in _SELECTS:
             raise AttributeError(f"Settings has no key {name!r}")
@@ -284,7 +304,14 @@ class Settings:
         """Apply one variable; ``False`` when the name has not the prefix ``RICEMATH_COSMO_``."""
         before = self._snapshot()
         used = ct.c_int32()
-        _call("apply_env_var", self._p(), name.encode(), value.encode(), ct.byref(used), key=name)
+        _call(
+            "apply_env_var",
+            self._p(),
+            name.encode(),
+            value.encode(),
+            ct.byref(used),
+            key=name,
+        )
         self._mark(before, source)
         return bool(used.value)
 
@@ -294,7 +321,14 @@ class Settings:
         if std_dev is None:
             _call("set", self._p(), key.encode(), float(value), key=key)
         else:
-            _call("set_with_sd", self._p(), key.encode(), float(value), float(std_dev), key=key)
+            _call(
+                "set_with_sd",
+                self._p(),
+                key.encode(),
+                float(value),
+                float(std_dev),
+                key=key,
+            )
         self._mark(before, "program")
 
     def set_named(self, key: str, name: str) -> None:
@@ -381,7 +415,9 @@ class Settings:
                 "unit": i["unit"],
                 "citation": i["citation"],
                 "locator": i["locator"],
-                "source": self._source.get(k) or self._source.get(k + "_sd") or "default",  # type: ignore[attr-defined]
+                "source": self._source.get(k)
+                or self._source.get(k + "_sd")
+                or "default",  # type: ignore[attr-defined]
             }
         return out
 
@@ -400,10 +436,10 @@ class _Process:
             _Process._real = _from_process()
         return _Process._real
 
-    def __getattr__(self, name: str) -> Any:  # noqa: ANN401
+    def __getattr__(self, name: str) -> Any:
         return getattr(self._get_real(), name)
 
-    def __setattr__(self, name: str, value: Any) -> None:  # noqa: ANN401
+    def __setattr__(self, name: str, value: Any) -> None:
         setattr(self._get_real(), name, value)
 
     def __dir__(self) -> list[str]:
@@ -418,7 +454,7 @@ settings: Any = _Process()
 
 def resolve(argument: Settings | None) -> Settings:
     """The settings of a call: the argument, else the module-level ``settings``."""
-    return argument if argument is not None else settings._get_real()  # noqa: SLF001
+    return argument if argument is not None else settings._get_real()
 
 
 _WITH: dict[str, tuple[str, ...]] = {
@@ -442,7 +478,7 @@ def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
     fn.argtypes = [_S, *([_D] * len(names)), ct.POINTER(_D), _DP]
     fn.restype = ct.c_int32
 
-    def call(*args: float, **kw: Any) -> float:  # noqa: ANN401
+    def call(*args: float, **kw: Any) -> float:
         bound = call.__signature__.bind(*args, **kw)  # type: ignore[attr-defined]
         bound.apply_defaults()
         values = [bound.arguments[n] for n in names]
@@ -450,16 +486,20 @@ def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
         out = ct.c_double()
         detail = ErrorDetail()
         status = getattr(LIB, "rm_cosmo_settings_" + name)(
-            s._p(), *(float(v) for v in values), ct.byref(out), ct.byref(detail)  # noqa: SLF001
+            s._p(), *(float(v) for v in values), ct.byref(out), ct.byref(detail)
         )
         check(status, ("settings", *names, "out"), detail)
         return out.value
 
     call.__name__ = name
     call.__doc__ = f"Return {name} for the model and the constants of ``settings``."
-    params = [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
+    params = [
+        inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names
+    ]
     params.append(
-        inspect.Parameter("settings", inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None)
+        inspect.Parameter(
+            "settings", inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None
+        )
     )
     call.__signature__ = inspect.Signature(params)  # type: ignore[attr-defined]
     return call
@@ -480,9 +520,11 @@ def install(namespace: dict[str, Any]) -> None:
             namespace[name] = with_settings
             continue
 
-        def make(old: Callable[..., Any], with_settings: Callable[..., float]) -> Callable[..., Any]:
+        def make(
+            old: Callable[..., Any], with_settings: Callable[..., float]
+        ) -> Callable[..., Any]:
             @wraps(old)
-            def wrapper(*args: Any, settings: Settings | None = None, **kw: Any) -> Any:  # noqa: ANN401
+            def wrapper(*args: Any, settings: Settings | None = None, **kw: Any) -> Any:
                 if settings is None:
                     return old(*args, **kw)
                 if args and not isinstance(args[0], (int, float)):

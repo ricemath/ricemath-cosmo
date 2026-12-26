@@ -5,8 +5,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmathcosmo as rc
 import pytest
+
+import pyrmathcosmo as rc
 
 ROOT = Path(__file__).resolve().parents[2]
 YAML = "cosmo:\n  parameters: planck2018_ttteee_lowe_lensing_bao\n  parameters.h0: 70\n  parameters.h0_sd: 1.2\n  include_radiation: 0\n  halo_reference: 'mean'\n"
@@ -15,7 +16,12 @@ YAML = "cosmo:\n  parameters: planck2018_ttteee_lowe_lensing_bao\n  parameters.h
 def test_default_and_attributes() -> None:
     """Given default settings, when read, then the cited defaults are the values."""
     s = rc.Settings()
-    assert (s.parameters_h0, s.parameters_h0_sd, s.w0, s.halo_overdensity) == (67.36, 0.54, -1.0, 200.0)
+    assert (s.parameters_h0, s.parameters_h0_sd, s.w0, s.halo_overdensity) == (
+        67.36,
+        0.54,
+        -1.0,
+        200.0,
+    )
     assert s.parameters == "planck2018_ttteee_lowe_lensing"
     s.validate()
     assert s.describe()["parameters.h0"]["source"] == "default"
@@ -25,7 +31,11 @@ def test_yaml_forms_and_error_range() -> None:
     """Given the config cases of the Rust test, when applied through C, then the same results."""
     s = rc.Settings()
     assert s.apply_yaml(YAML) == 5
-    assert (s.parameters_h0, s.parameters_h0_sd, s.parameters_om0) == (70.0, 1.2, 0.3111)
+    assert (s.parameters_h0, s.parameters_h0_sd, s.parameters_om0) == (
+        70.0,
+        1.2,
+        0.3111,
+    )
     assert s.halo_reference == "mean"
     assert s.describe()["parameters.h0"]["source"] == "program"
     before = s.fingerprint()
@@ -73,11 +83,23 @@ def test_settings_argument_bits() -> None:
 
 def run(code: str, env: dict[str, str]) -> str:
     """Run Python code in a new process with the library and the given variables."""
-    base = {k: v for k, v in os.environ.items() if not k.startswith("RICEMATH_COSMO_") or k == "RICEMATH_COSMO_LIB"}
+    base = {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith("RICEMATH_COSMO_") or k == "RICEMATH_COSMO_LIB"
+    }
     base.pop("RICEMATH_CONFIG", None)
     base["PYTHONPATH"] = str(ROOT / "python")
-    r = subprocess.run([sys.executable, "-c", code], env=base | env, capture_output=True, text=True, check=False)
-    assert r.returncode == 0 or env.get("RICEMATH_CONFIG", "").endswith("missing.yml"), r.stderr
+    r = subprocess.run(
+        [sys.executable, "-c", code],
+        env=base | env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert r.returncode == 0 or env.get("RICEMATH_CONFIG", "").endswith(
+        "missing.yml"
+    ), r.stderr
     if r.returncode:
         raise subprocess.CalledProcessError(r.returncode, code)
     return r.stdout.strip()
@@ -90,9 +112,14 @@ def test_order_in_a_new_process(tmp_path: Path) -> None:
     show = "import pyrmathcosmo as p; print(p.settings.w0, p.settings.wa, p.settings.halo_overdensity)"
     assert run(show, {}) == "-1.0 0.0 200.0"
     assert run(show, {"RICEMATH_CONFIG": str(f)}) == "-0.9 0.1 200.0"
-    assert run(show, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"}) == "-0.8 0.1 200.0"
+    assert (
+        run(show, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"})
+        == "-0.8 0.1 200.0"
+    )
     program = "import pyrmathcosmo as p; p.settings.w0 = -0.7; print(p.settings.w0)"
-    assert run(program, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"}) == "-0.7"
+    assert (
+        run(program, {"RICEMATH_CONFIG": str(f), "RICEMATH_COSMO_W0": "-0.8"}) == "-0.7"
+    )
     argument = (
         "import pyrmathcosmo as p; s = p.Settings(); s.w0 = -0.6; "
         "print(p.comoving_distance(1.0, settings=s) != p.comoving_distance(1.0, settings=p.settings))"
