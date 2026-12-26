@@ -9,3 +9,4 @@ extend = "ruff.toml"
 "tools/check_c_exports.py" = ["S603"]
 "tools/check_exact_numbers.py" = ["ANN001", "ANN201", "ANN202", "B905", "D103", "D400", "D415", "E501", "PERF401"]
 "tools/test_check_c_exports.py" = ["PT009"]
+"tools/bibliography.py" = ["ARG001", "D401", "E501", "PLR0913", "PLR0917", "RUF005"]

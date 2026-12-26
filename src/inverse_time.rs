@@ -78,6 +78,10 @@ use crate::{Cosmology, Error, Float};
 /// - [`redshift_at_age`]: the input is the age at the redshift.
 /// - [`redshift_at_comoving_distance`](crate::redshift_at_comoving_distance): the input
 ///   is a distance.
+///
+/// # References
+///
+/// - Method: `docs/methods/inverse_time.md#redshift_at_lookback_time`
 pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_non_negative("value", value)?;
     crate::inverse::solve_rising(|z| crate::time::lookback_time(c, z), value)
@@ -131,6 +135,10 @@ pub fn redshift_at_lookback_time<T: Float>(c: &Cosmology<T>, value: T) -> Result
 /// - [`age`](crate::age): the forward function.
 /// - [`redshift_at_lookback_time`]: the input is the time before today.
 /// - [`hubble_time`](crate::hubble_time): the time scale `1 / H0`, not an age.
+///
+/// # References
+///
+/// - Method: `docs/methods/inverse_time.md#redshift_at_age`
 pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error> {
     crate::error::check_positive("value", value)?;
     crate::inverse::solve_rising(|z| crate::time::age(c, z).map(|t| -t), -value)
@@ -155,6 +163,10 @@ pub fn redshift_at_age<T: Float>(c: &Cosmology<T>, value: T) -> Result<T, Error>
 /// ```
 /// # See also
 /// [`redshift_at_lookback_time_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `redshift_at_lookback_time`.
 pub fn redshift_at_lookback_time_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     value: crate::uncertain::Measured<T>,
@@ -187,6 +199,10 @@ pub fn redshift_at_lookback_time_u<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_lookback_time_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `redshift_at_lookback_time`.
 pub fn redshift_at_lookback_time_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -223,6 +239,10 @@ pub fn redshift_at_lookback_time_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_age_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `redshift_at_age`.
 pub fn redshift_at_age_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     value: crate::uncertain::Measured<T>,
@@ -255,6 +275,10 @@ pub fn redshift_at_age_u<T: Float>(
 /// ```
 /// # See also
 /// [`redshift_at_age_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `redshift_at_age`.
 pub fn redshift_at_age_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],

@@ -64,6 +64,10 @@ impl core::error::Error for BatchError {}
 /// # See also
 ///
 /// [`e_function_batch`] computes expansion lanes; [`hubble_parameter_batch`] computes rates.
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -122,6 +126,10 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// [`crate::e_function`] handles one redshift; [`inv_e_function_batch`] gives reciprocals;
 /// [`hubble_parameter_batch`] gives km/s/Mpc; [`batch_kernel`] identifies the kernel.
+///
+/// # References
+///
+/// - Same method as `e_function`.
 pub fn e_function_batch<T: Float>(
     c: &Cosmology<T>,
     z: &[T],
@@ -172,6 +180,10 @@ pub fn e_function_batch<T: Float>(
 ///
 /// [`crate::inv_e_function`] handles one redshift; [`e_function_batch`] gives expansion;
 /// [`hubble_parameter_batch`] gives km/s/Mpc.
+///
+/// # References
+///
+/// - Same method as `inv_e_function`.
 pub fn inv_e_function_batch<T: Float>(
     c: &Cosmology<T>,
     z: &[T],
@@ -224,6 +236,10 @@ pub fn inv_e_function_batch<T: Float>(
 ///
 /// [`crate::hubble_parameter`] handles one redshift; [`e_function_batch`] gives `H/H0`;
 /// [`batch_kernel`] identifies the kernel.
+///
+/// # References
+///
+/// - Same method as `hubble_parameter`.
 pub fn hubble_parameter_batch<T: Float>(
     c: &Cosmology<T>,
     z: &[T],
