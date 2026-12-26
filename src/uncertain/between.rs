@@ -83,6 +83,29 @@ fn between_warning(
     Ok(warning)
 }
 
+/// The nine-input gradient from the two dual results; the second end takes its slot from `ya`.
+fn gradient9(ya: Dual, yb: Dual, std64: [f64; 9], full: bool) -> Result<[f64; 9], UncertainError> {
+    let mut g9 = [0.0; 9];
+    for (o, x) in g9.iter_mut().zip(ya.g.iter().take(7)) {
+        *o = *x;
+    }
+    if let (Some(a), Some(b)) = (g9.get_mut(7), yb.g.get(7)) {
+        *a = *b;
+    }
+    if let (Some(a), Some(b)) = (g9.get_mut(8), ya.g.get(7)) {
+        *a = *b;
+    }
+    for (i, g) in g9.iter_mut().enumerate() {
+        if !g.is_finite() {
+            if full || std64.get(i).copied().unwrap_or(0.0) > 0.0 {
+                return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
+            }
+            *g = 0.0;
+        }
+    }
+    Ok(g9)
+}
+
 /// Propagation through a function of two redshifts: `d_h * chi12`, optionally turned into the
 /// angular diameter distance. `chi12` is the difference of two integrals from 0, so its
 /// derivatives are exact; the redshift of each end enters through the integral limit.
@@ -149,24 +172,7 @@ fn propagate_between<T: Float>(
     let z2d = Dual { v: at(8), g: z2g };
     let ya = finish(i2 - drop7(i1), z2d);
     let yb = finish(drop7(i2) - i1, Dual::constant(at(8)));
-    let mut g9 = [0.0; 9];
-    for (o, x) in g9.iter_mut().zip(ya.g.iter().take(7)) {
-        *o = *x;
-    }
-    if let (Some(a), Some(b)) = (g9.get_mut(7), yb.g.get(7)) {
-        *a = *b;
-    }
-    if let (Some(a), Some(b)) = (g9.get_mut(8), ya.g.get(7)) {
-        *a = *b;
-    }
-    for (i, g) in g9.iter_mut().enumerate() {
-        if !g.is_finite() {
-            if full || std64.get(i).copied().unwrap_or(0.0) > 0.0 {
-                return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
-            }
-            *g = 0.0;
-        }
-    }
+    let g9 = gradient9(ya, yb, std64, full)?;
     let sd = deviation(g9, std64, &l)?;
     let warning = between_warning(&e, v9, std64, &l, c.is_flat(), angular)?;
     let rounded = T::from_f64(sd);
