@@ -28,3 +28,7 @@ diff -u "$OUT/example.expected" "$OUT/example.actual"
 cobc -x -free -Wall -fstatic-call -A "-I$ROOT/capi/include" -I cobol/copy -I cobol/tests -o "$OUT/structure" cobol/tests/structure.cob cobol/tests/parse.c cobol/c/rmcosmo_f32.c \
   -L target/release -lricemath_cosmo_capi
 RMC_DATA="$ROOT/tests/data" LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/structure"
+
+cobc -x -free -Wall -fstatic-call -A "-I$ROOT/capi/include" -I cobol/copy -I cobol/tests -o "$OUT/halo" cobol/tests/halo.cob cobol/tests/parse.c cobol/c/rmcosmo_f32.c \
+  -L target/release -lricemath_cosmo_capi
+RMC_DATA="$ROOT/tests/data" LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/halo"
