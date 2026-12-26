@@ -11,5 +11,5 @@ extend = "ruff.toml"
 "tools/test_check_c_exports.py" = ["PT009"]
 "tools/bibliography.py" = ["ARG001", "D401", "E501", "PLR0913", "PLR0917", "RUF005"]
 "tools/oracle/gen_horizon.py" = ["ANN001", "ANN202"]
-"tools/sverif/fresh_points.py" = ["ANN001", "ANN201", "ANN202"]
+"tools/sverif/fresh_points.py" = ["ANN001", "ANN201", "ANN202", "ANN401"]
 "tools/capi_docs/gen_settings_sections.py" = ["ANN001", "ANN002", "ANN201", "D103", "E501", "E731", "S603", "S607"]
