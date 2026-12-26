@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING, Any, SupportsFloat, TypeAlias
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from numpy.random import Generator
+
     from tools.oracle.models import Oracle
 
 Mpf: TypeAlias = Any
@@ -251,7 +253,7 @@ def boundary_row(head: tuple[str, str], model: tuple, fn: str, zs: tuple, k: int
     return "\t".join(map(str, ("#@boundary", kind, stmt, text, fn, z, z2, 0, expected, scale, k)))
 
 
-def root(f: Callable[[mpf], mpf], lo: Mpf, hi: Mpf) -> Mpf:
+def root(f: Callable[[Mpf], Mpf], lo: Mpf, hi: Mpf) -> Mpf:
     """Bisection to 60 digits for a sign change of f on [lo, hi]."""
     flo = f(lo)
     for _ in range(220):
@@ -450,7 +452,7 @@ class Rows:
         self.rows.append("\t".join(("#@fresh2", self.kind, *fields, str(stmt[0]), stmt[1])))
 
 
-def recombination_rows(out: Rows, rng: np.random.Generator) -> None:
+def recombination_rows(out: Rows, rng: Generator) -> None:
     """D2.24, D2.25, D2.32, D3.25: densities inside, near each range end, wb close to wm."""
     lw, lm = np.log([0.0025, 0.25]), np.log([0.025, 0.25])
     pairs = [(float(np.exp(rng.uniform(*lw))), float(np.exp(rng.uniform(*lm)))) for _ in range(14)]
@@ -471,7 +473,7 @@ def recombination_rows(out: Rows, rng: np.random.Generator) -> None:
         out.add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, (256, "D2.32"))
 
 
-def halo_rows(out: Rows, rng: np.random.Generator) -> None:
+def halo_rows(out: Rows, rng: Generator) -> None:
     """D2.26, D2.27, D2.29: NFW profile far inside, near R, at R and beyond; BN98 overdensity."""
     halos = []
     for _ in range(18):
