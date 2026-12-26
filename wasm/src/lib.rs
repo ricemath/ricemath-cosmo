@@ -191,22 +191,40 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         50 => ricemath_cosmo::halo::nfw_potential_km2_s2(a(0), a(1), a(2), a(3)),
         51 => ricemath_cosmo::halo::nfw_convert_concentration(a(0), a(1), a(2)),
         52 => {
-            let key = usize::try_from(index(0)?).ok().and_then(|i| concentration_relation_keys().get(i));
-            let relation = key.and_then(|k| concentration_relation(k)).ok_or_else(unknown_key)?;
+            let key = usize::try_from(index(0)?)
+                .ok()
+                .and_then(|i| concentration_relation_keys().get(i));
+            let relation = key
+                .and_then(|k| concentration_relation(k))
+                .ok_or_else(unknown_key)?;
             ricemath_cosmo::halo_relations::halo_concentration(relation, a(1), a(2))
         }
         53 => {
-            let key = usize::try_from(index(0)?).ok().and_then(|i| multiplicity_set_keys().get(i));
-            let set = key.and_then(|k| multiplicity_set(k)).ok_or_else(unknown_key)?;
+            let key = usize::try_from(index(0)?)
+                .ok()
+                .and_then(|i| multiplicity_set_keys().get(i));
+            let set = key
+                .and_then(|k| multiplicity_set(k))
+                .ok_or_else(unknown_key)?;
             ricemath_cosmo::halo_relations::halo_multiplicity(set, a(1), a(2))
         }
         60 => {
-            let key = usize::try_from(index(0)?).ok().and_then(|i| cosmology_set_keys().get(i));
+            let key = usize::try_from(index(0)?)
+                .ok()
+                .and_then(|i| cosmology_set_keys().get(i));
             let set = cosmology_set(key.ok_or_else(unknown_key)?).map_err(Fault::Core)?;
             out.extend([
-                set.h0.value, set.om0.value, set.ode0.value, set.ob_h2.value, set.oc_h2.value,
-                set.n_s.value, set.sigma8.value, nan(set.t_cmb0), nan(set.n_eff),
-                nan(set.sum_m_nu_ev), set.ob0(),
+                set.h0.value,
+                set.om0.value,
+                set.ode0.value,
+                set.ob_h2.value,
+                set.oc_h2.value,
+                set.n_s.value,
+                set.sigma8.value,
+                nan(set.t_cmb0),
+                nan(set.n_eff),
+                nan(set.sum_m_nu_ev),
+                set.ob0(),
             ]);
             return Ok(());
         }
@@ -227,7 +245,9 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
                     let v = match function {
                         57 => ricemath_cosmo::distance::luminosity_erg_s(&c64, q(0), q(1)),
                         58 => ricemath_cosmo::distance::flux_erg_s_cm2(&c64, q(0), q(1)),
-                        _ => ricemath_cosmo::distance::band_luminosity_erg_s(&c64, q(0), q(1), q(2)),
+                        _ => {
+                            ricemath_cosmo::distance::band_luminosity_erg_s(&c64, q(0), q(1), q(2))
+                        }
                     }
                     .map_err(Fault::Core)?;
                     out.push(v);
