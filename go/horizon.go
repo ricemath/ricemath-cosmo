@@ -25,13 +25,23 @@ func ParticleHorizon[T Float](c *Cosmology[T], z T) (T, error) {
 	if c.Or0() == 0 && c.om0 == 0 && (c.ode0 == 0 || 1-3*earlyW >= 2) {
 		return 0, &NoValueError{Reason: "the particle horizon integral has no finite value"}
 	}
-	integral, err := integrate(func(s T) T {
+	f := func(s T) T {
 		p := c.scaledE2(T(s * s))
 		if p > 0 {
 			return 2 * s / sqrt(p)
 		}
 		return T(math.NaN())
-	}, 0, 1/sqrt(1+z))
+	}
+	// Dark energy only: the integrand is s^(3w) at 0, convergent but singular for
+	// -1 < 3w < 0; a change of variable removes the singularity.
+	beta := 3 * earlyW
+	var integral T
+	var err error
+	if c.om0 == 0 && c.Or0() == 0 && c.Ok0() == 0 && c.ode0 != 0 && beta > -1 && beta < 0 {
+		integral, err = integratePowerTail(f, 1/sqrt(1+z), beta)
+	} else {
+		integral, err = integrate(f, 0, 1/sqrt(1+z))
+	}
 	if err != nil {
 		return 0, err
 	}

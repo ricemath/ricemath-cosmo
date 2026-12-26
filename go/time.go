@@ -51,14 +51,24 @@ func Age[T Float](c *Cosmology[T], z T) (T, error) {
 	if c.Or0() == 0 && c.Om0() == 0 && c.Ok0() <= 0 && (c.Ode0() == 0 || earlyW <= -1) {
 		return 0, &NoValueError{Reason: "the age integral has no finite value"}
 	}
-	integral, err := integrate(func(s T) T {
+	f := func(s T) T {
 		a := s * s
 		p := c.scaledE2(a)
 		if p > 0 {
 			return 2 * s * a / sqrt(p)
 		}
 		return T(math.NaN())
-	}, T(0), 1/sqrt(1+z))
+	}
+	// Dark energy only: the integrand is s^(2+3w) at 0, convergent but singular for
+	// -1 < 2+3w < 0; a change of variable removes the singularity.
+	beta := 2 + 3*earlyW
+	var integral T
+	var err error
+	if c.Om0() == 0 && c.Or0() == 0 && c.Ok0() == 0 && c.Ode0() != 0 && beta > -1 && beta < 0 {
+		integral, err = integratePowerTail(f, 1/sqrt(1+z), beta)
+	} else {
+		integral, err = integrate(f, T(0), 1/sqrt(1+z))
+	}
 	if err != nil {
 		return 0, err
 	}

@@ -37,7 +37,7 @@
 
 use crate::error::{Error, check_z, value};
 use crate::float::Float;
-use crate::integrate::integrate;
+use crate::integrate::{integrate, integrate_power_tail};
 use crate::model::{Cosmology, DarkEnergy};
 
 /// Tells you the basic time scale of the model: one divided by the Hubble constant. It is about
@@ -149,14 +149,10 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 ///   or the result is not finite in the chosen type.
 /// - [`Error::NoConvergence`]: the integration rule reached a limit.
 ///
-/// # Precision
-///
-/// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
-/// give an `f32` computation and an `f32` result, with the `f32` tolerances of the fixtures,
-/// not `f64` accuracy. There is no hidden widening to `f64` and no narrowing back to `f32`.
-/// Unit of the result: Gyr.
-/// Validation extends to `z = 1e10` for `f64`, `1e9` for `f32`;
-/// prefer `f64` for larger redshifts or more precision.
+/// A model with dark energy only (no matter, radiation or curvature) whose integrand is
+/// `s^(2 + 3 w)` at 0 with `-1 < 2 + 3 w < 0` has a finite age; the function gives it (a
+/// change of variable removes the singular end point) and does not return
+/// [`Error::NoConvergence`].
 ///
 /// # Precision
 ///
@@ -406,19 +402,30 @@ pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
             reason: "the age integral has no finite value",
         });
     }
-    let integral = integrate(
-        |s| {
-            let a = s * s;
-            let p = c.scaled_e2(a);
-            if p > T::ZERO {
-                T::TWO * s * a / p.sqrt()
-            } else {
-                T::NAN
-            }
-        },
-        T::ZERO,
-        T::ONE / (T::ONE + z).sqrt(),
-    )?;
+    let f = |s: T| {
+        let a = s * s;
+        let p = c.scaled_e2(a);
+        if p > T::ZERO {
+            T::TWO * s * a / p.sqrt()
+        } else {
+            T::NAN
+        }
+    };
+    let hi = T::ONE / (T::ONE + z).sqrt();
+    // A model with dark energy only: the integrand is `s^(2 + 3 w)` at 0, which converges
+    // for `-1 < 2 + 3 w < 0` but is singular; a change of variable removes the singularity.
+    let beta = T::TWO + T::from_f64(3.0) * early_w;
+    let integral = if c.om0() == T::ZERO
+        && c.or0() == T::ZERO
+        && c.ok0() == T::ZERO
+        && c.ode0() != T::ZERO
+        && beta > -T::ONE
+        && beta < T::ZERO
+    {
+        integrate_power_tail(f, hi, beta)?
+    } else {
+        integrate(f, T::ZERO, hi)?
+    };
     value(hubble_time(c) * integral)
 }
 
