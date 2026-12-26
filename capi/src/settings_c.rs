@@ -79,29 +79,36 @@ fn null_fault(name: &'static str, args: &[&str]) -> Fault {
     }
 }
 
-fn config_fault(e: &ConfigError, name: &'static str, args: &[&str]) -> (Fault, RmCosmoErrorDetail) {
+fn config_fault(e: &ConfigError, name: &'static str, args: &[&str]) -> Failure {
     let f = Fault {
         code: error_code(RM_COSMO_INVALID_INPUT, name, args),
         field: name,
         reason: e.kind.text(),
     };
-    let mut d = f.detail();
-    d.set = RM_COSMO_DETAIL_EXPECTED | RM_COSMO_DETAIL_FOUND | RM_COSMO_DETAIL_INDEX;
-    d.expected = u64::from(e.start);
-    d.found = u64::from(e.end);
-    d.index = u64::from(e.line);
-    (f, d)
+    (f, Some((e.line, e.start, e.end)))
 }
+
+/// A fault, and the line and the byte range of a config error.
+type Failure = (Fault, Option<(u32, u32, u32)>);
 
 /// Writes the detail, returns the code.
 ///
 /// # Safety
 ///
 /// `detail` is null or valid for a write.
-unsafe fn done(r: Result<(), (Fault, RmCosmoErrorDetail)>, detail: *mut RmCosmoErrorDetail) -> i32 {
+unsafe fn done(r: Result<(), Failure>, detail: *mut RmCosmoErrorDetail) -> i32 {
     let (code, d) = match r {
         Ok(()) => (RM_COSMO_OK, RmCosmoErrorDetail::ZERO),
-        Err((f, d)) => (f.code, d),
+        Err((f, range)) => {
+            let mut d = f.detail();
+            if let Some((line, start, end)) = range {
+                d.set = RM_COSMO_DETAIL_EXPECTED | RM_COSMO_DETAIL_FOUND | RM_COSMO_DETAIL_INDEX;
+                d.expected = u64::from(start);
+                d.found = u64::from(end);
+                d.index = u64::from(line);
+            }
+            (f.code, d)
+        }
     };
     if !detail.is_null() {
         // SAFETY: the caller gives a valid pointer, checked non-null.
@@ -110,14 +117,11 @@ unsafe fn done(r: Result<(), (Fault, RmCosmoErrorDetail)>, detail: *mut RmCosmoE
     code
 }
 
-fn plain(f: Fault) -> (Fault, RmCosmoErrorDetail) {
-    let d = f.detail();
-    (f, d)
+fn plain(f: Fault) -> Failure {
+    (f, None)
 }
 
-fn guard<O>(
-    f: impl FnOnce() -> Result<O, (Fault, RmCosmoErrorDetail)>,
-) -> Result<O, (Fault, RmCosmoErrorDetail)> {
+fn guard<O>(f: impl FnOnce() -> Result<O, Failure>) -> Result<O, Failure> {
     catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| {
         Err(plain(Fault {
             code: RM_COSMO_PANIC,
@@ -136,7 +140,7 @@ unsafe fn text<'a>(
     p: *const c_char,
     name: &'static str,
     args: &[&str],
-) -> Result<&'a str, (Fault, RmCosmoErrorDetail)> {
+) -> Result<&'a str, Failure> {
     if p.is_null() {
         return Err(plain(null_fault(name, args)));
     }
@@ -155,10 +159,7 @@ unsafe fn text<'a>(
 /// # Safety
 ///
 /// `p` is null or points to a block that `rm_cosmo_settings_default` wrote.
-unsafe fn block<'a>(
-    p: *mut c_void,
-    args: &[&str],
-) -> Result<&'a mut Settings, (Fault, RmCosmoErrorDetail)> {
+unsafe fn block<'a>(p: *mut c_void, args: &[&str]) -> Result<&'a mut Settings, Failure> {
     let p = p.cast::<Settings>();
     if p.is_null() || !p.is_aligned() {
         return Err(plain(null_fault("settings", args)));
