@@ -101,7 +101,7 @@ func abs[T Float](x T) T {
 func integratePowerTail[T Float](f func(T) T, hi, beta T) (T, error) {
 	k := 1 / (beta + 1)
 	sc := T(1e-15)
-	if isFloat32[T]() {
+	if is32[T]() {
 		sc = T(1e-4)
 	}
 	return integrate(func(u T) T {
