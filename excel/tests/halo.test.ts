@@ -23,41 +23,21 @@ await test("Given tests/data/halo.tsv, when the Excel functions run, then they a
     const oracle = Number(rest[5]);
     const k = Number(rest[6]);
     const c = [[a[0], a[1], 1 - a[1], 0, 0, 0, 0, 0, 0]];
-    let got: number;
-    switch (name) {
-      case "virial_overdensity_bn98":
-        got = f.virial_overdensity_bn98(c, a[2]);
-        break;
-      case "halo_radius_kpc":
-        got = f.halo_radius_kpc(c, a[2], a[3], a[4]);
-        break;
-      case "halo_mass_msun":
-        got = f.halo_mass_msun(c, a[2], a[3], a[4]);
-        break;
-      case "nfw_density_msun_kpc3":
-        got = f.nfw_density_msun_kpc3(a[0], a[1], a[2], a[3]);
-        break;
-      case "nfw_enclosed_mass_msun":
-        got = f.nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3]);
-        break;
-      case "nfw_circular_velocity_km_s":
-        got = f.nfw_circular_velocity_km_s(a[0], a[1], a[2], a[3]);
-        break;
-      case "nfw_potential_km2_s2":
-        got = f.nfw_potential_km2_s2(a[0], a[1], a[2], a[3]);
-        break;
-      case "nfw_convert_concentration":
-        got = f.nfw_convert_concentration(a[0], a[1], a[2]);
-        break;
-      case "halo_concentration":
-        got = f.halo_concentration(key, a[0], a[1]);
-        break;
-      case "halo_multiplicity":
-        got = f.halo_multiplicity(key, a[0], a[1]);
-        break;
-      default:
-        continue;
-    }
+    const calls: Record<string, () => number> = {
+      virial_overdensity_bn98: () => f.virial_overdensity_bn98(c, a[2]),
+      halo_radius_kpc: () => f.halo_radius_kpc(c, a[2], a[3], a[4]),
+      halo_mass_msun: () => f.halo_mass_msun(c, a[2], a[3], a[4]),
+      nfw_density_msun_kpc3: () => f.nfw_density_msun_kpc3(a[0], a[1], a[2], a[3]),
+      nfw_enclosed_mass_msun: () => f.nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3]),
+      nfw_circular_velocity_km_s: () => f.nfw_circular_velocity_km_s(a[0], a[1], a[2], a[3]),
+      nfw_potential_km2_s2: () => f.nfw_potential_km2_s2(a[0], a[1], a[2], a[3]),
+      nfw_convert_concentration: () => f.nfw_convert_concentration(a[0], a[1], a[2]),
+      halo_concentration: () => f.halo_concentration(key, a[0], a[1]),
+      halo_multiplicity: () => f.halo_multiplicity(key, a[0], a[1]),
+    };
+    const call = calls[name];
+    if (call === undefined) continue;
+    const got = call();
     const within = Math.abs(got - oracle) <= k * eps * Math.abs(oracle);
     assert.ok(within, `${name}: ${String(got)} vs ${String(oracle)}`);
     n++;
