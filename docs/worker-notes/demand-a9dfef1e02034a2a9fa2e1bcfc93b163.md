@@ -1,0 +1,1 @@
+- merged CHANGELOG; added ricemath-core path dep to python/pyo3 so sdist ships vendor
