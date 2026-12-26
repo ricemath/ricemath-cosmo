@@ -52,7 +52,7 @@ fn call_halo_f64(
     let po = ptr::from_mut(out);
     let pd = ptr::from_mut(d);
     // SAFETY: every pointer is valid for each call below.
-    #[allow(
+    #[expect(
         clippy::undocumented_unsafe_blocks,
         reason = "one comment covers the table"
     )]
