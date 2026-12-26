@@ -134,27 +134,27 @@ is
    --  The functions with a settings argument: the same bits as the call with
    --  the model of the settings.
    function Comoving_Distance_With
-     (S : Cosmo_Settings; Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z : M.Real) return M.Types.Result;
    function Luminosity_Distance_With
-     (S : Cosmo_Settings; Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z : M.Real) return M.Types.Result;
    function Angular_Diameter_Distance_With
-     (S : Cosmo_Settings; Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z : M.Real) return M.Types.Result;
    function Lookback_Time_With
-     (S : Cosmo_Settings; Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z : M.Real) return M.Types.Result;
    function Age_With
-     (S : Cosmo_Settings; Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z : M.Real) return M.Types.Result;
    function Proper_Kpc_Per_Arcsec_With
-     (S : Cosmo_Settings; Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z : M.Real) return M.Types.Result;
    function Luminosity_Erg_S_With
-     (S : Cosmo_Settings; Z, Flux_Erg_S_Cm2 : M.Types.Real)
+     (S : Cosmo_Settings; Z, Flux_Erg_S_Cm2 : M.Real)
       return M.Types.Result;
    function Halo_Radius_Kpc_With
-     (S : Cosmo_Settings; Z, Mass_Msun : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z, Mass_Msun : M.Real) return M.Types.Result;
    function Halo_Mass_Msun_With
-     (S : Cosmo_Settings; Z, Radius_Kpc : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Z, Radius_Kpc : M.Real) return M.Types.Result;
    --  Mass_Msun is in solar masses and is multiplied by h0/100.
    function Halo_Concentration_With
-     (S : Cosmo_Settings; Mass_Msun, Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Mass_Msun, Z : M.Real) return M.Types.Result;
    function Halo_Multiplicity_With
-     (S : Cosmo_Settings; Sigma, Z : M.Types.Real) return M.Types.Result;
+     (S : Cosmo_Settings; Sigma, Z : M.Real) return M.Types.Result;
 end Ricemath_Cosmo.Settings;
