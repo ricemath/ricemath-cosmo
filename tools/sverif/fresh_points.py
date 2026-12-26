@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib
-import random
 import re
 import sys
 from datetime import UTC, datetime
@@ -390,16 +389,10 @@ def known_tokens() -> set[float]:
     return out
 
 
-def beta(w: object, m: object) -> tuple:
-    """HS96 Appendix E (E-1) factors for baryon and matter densities w and m."""
-    g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
-    g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
-    return g1, g2
-
-
 def hs96(w: object, m: object) -> object:
     """Last-scattering redshift, HS96 (E-1), spec/recombination.yaml."""
-    g1, g2 = beta(w, m)
+    g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
+    g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
     return 1048 * (1 + mp.mpf("0.00124") * w ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
 
 
@@ -407,7 +400,8 @@ def eh98(w: object, m: object) -> object:
     """Baryon-drag redshift, EH98 (4), spec/recombination.yaml."""
     b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
     b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
-    return 1291 * m ** mp.mpf("0.251") / (1 + mp.mpf("0.659") * m ** mp.mpf("0.828")) * (1 + b1 * w**b2)
+    lead = 1291 * m ** mp.mpf("0.251") / (1 + mp.mpf("0.659") * m ** mp.mpf("0.828"))
+    return lead * (1 + b1 * w**b2)
 
 
 def nfw_m(x: object) -> object:
@@ -415,8 +409,9 @@ def nfw_m(x: object) -> object:
     return mp.log(1 + x) - x / (1 + x)
 
 
-def nfw_values(m: object, rv: object, c: object, r: object) -> dict:
+def nfw_values(halo: tuple) -> dict:
     """Enclosed mass, density and the potential over circular-speed-squared ratio."""
+    m, rv, c, r = (mp.mpf(v) for v in halo)
     x = r * c / rv
     return {
         "nfw_enclosed_mass_msun": m * nfw_m(x) / nfw_m(c),
@@ -425,81 +420,111 @@ def nfw_values(m: object, rv: object, c: object, r: object) -> dict:
     }
 
 
-def bn98(h0: object, om0: object, z: object) -> object:
+def bn98(om0: object, z: object) -> object:
     """Bryan and Norman (1998) virial overdensity for a flat Lambda model without radiation."""
-    ez2 = om0 * (1 + z) ** 3 + (1 - om0)
-    x = om0 * (1 + z) ** 3 / ez2 - 1
+    x = om0 * (1 + z) ** 3 / (om0 * (1 + z) ** 3 + (1 - om0)) - 1
     return 18 * mp.pi**2 + 82 * x - 39 * x**2
 
 
-def draw(rng: random.Random, lo: float, hi: float, log: bool = False) -> float:
-    """Draw a value, uniform or log-uniform."""
-    return float(mp.exp(rng.uniform(mp.log(lo), mp.log(hi)))) if log else rng.uniform(lo, hi)
+class Rows:
+    """Collects `#@fresh2 kind function args o scale k stmt` rows of one float type."""
 
+    def __init__(self, kind: str) -> None:
+        """Start empty for one float type."""
+        self.kind = kind
+        self.bad = known_tokens()
+        self.rows: list[str] = []
 
-def new_rows(kind: str, rng: random.Random) -> list[str]:
-    """Rows `#@fresh2 kind function args o scale k stmt` for the families added since 2026-12-07."""
-    T = lambda v: float(gf.DT[kind](v))  # noqa: E731
-    bad = known_tokens()
-    eps = float(np.finfo(np.float64 if kind == "f64" else np.float32).eps)
-    rows = []
+    def T(self, v: float) -> float:
+        """Round to the float type."""
+        return float(gf.DT[self.kind](v))
 
-    def add(fn: str, args: list[float], o: object, k: float, stmt: str, scale: object = None) -> None:
-        if any(a != 0 and a in bad for a in args):
+    def add(self, fn: str, args: list[float], o: object, stmt: tuple[float, str]) -> None:
+        """Add one row unless an input is a fixture input; the scale is floored at normal min."""
+        if any(a != 0 and a in self.bad for a in args):
             return
-        sc = max(abs(o) if scale is None else abs(scale), NORMAL_MIN[kind])
-        rows.append("\t".join(("#@fresh2", kind, fn, ",".join(format(a, ".17g") for a in args),
-                              format(float(o), ".17g"), format(float(sc), ".17g"), str(k), stmt)))  # fmt: skip
+        scale = max(abs(o), NORMAL_MIN[self.kind])
+        text = ",".join(format(a, ".17g") for a in args)
+        fields = (fn, text, format(float(o), ".17g"), format(float(scale), ".17g"))
+        self.rows.append("\t".join(("#@fresh2", self.kind, *fields, str(stmt[0]), stmt[1])))
 
-    # D2.24, D2.25, D3.25: baryon and matter densities, inside, near each end and wb close to wm.
-    pairs = [(T(draw(rng, 0.0025, 0.25, True)), T(draw(rng, 0.025, 0.25, True))) for _ in range(14)]
-    pairs += [(T(a), T(b)) for a, b in ((0.00251, 0.0251), (0.2499, 0.2499), (0.0026, 0.6399), (0.0249, 0.0251), (0.1, 0.6399), (0.2, 0.2001))]
-    for w, m in pairs:
+
+def recombination_rows(out: Rows, rng: np.random.Generator) -> None:
+    """D2.24, D2.25, D2.32, D3.25: densities inside, near each range end, wb close to wm."""
+    lw, lm = np.log([0.0025, 0.25]), np.log([0.025, 0.25])
+    pairs = [(float(np.exp(rng.uniform(*lw))), float(np.exp(rng.uniform(*lm)))) for _ in range(14)]
+    pairs += [(0.00251, 0.0251), (0.2499, 0.2499), (0.0026, 0.6399)]
+    pairs += [(0.0249, 0.0251), (0.1, 0.6399), (0.2, 0.2001)]
+    for pw, pm in pairs:
+        w, m = out.T(pw), out.T(pm)
         if w > m:
             continue
         mw, mm = mp.mpf(w), mp.mpf(m)
         if m <= 0.25:
-            add("drag_redshift_eh98", [w, m], eh98(mw, mm), 64, "D2.25")
-        add("recombination_redshift_hs96", [w, m], hs96(mw, mm), 64, "D2.24")
-        # D2.32: deviation of an independent pair, derivative from mpmath.
-        dw, dm = mp.diff(lambda a: hs96(a, mm), mw), mp.diff(lambda b: hs96(mw, b), mm)
-        sw, sm = T(w * 0.01), T(m * 0.02)
+            out.add("drag_redshift_eh98", [w, m], eh98(mw, mm), (64, "D2.25"))
+        out.add("recombination_redshift_hs96", [w, m], hs96(mw, mm), (64, "D2.24"))
+        dw = mp.diff(lambda a, mm=mm: hs96(a, mm), mw)
+        dm = mp.diff(lambda b, mw=mw: hs96(mw, b), mm)
+        sw, sm = out.T(w * 0.01), out.T(m * 0.02)
         sig = mp.sqrt((dw * mp.mpf(sw)) ** 2 + (dm * mp.mpf(sm)) ** 2)
-        add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, 256, "D2.32")
-    # D2.26, D2.27: NFW profile, r far inside, near R, at R and beyond; concentration low and high.
+        out.add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, (256, "D2.32"))
+
+
+def halo_rows(out: Rows, rng: np.random.Generator) -> None:
+    """D2.26, D2.27, D2.29: NFW profile far inside, near R, at R and beyond; BN98 overdensity."""
+    halos = []
     for _ in range(18):
-        mass, rv = T(draw(rng, 1e8, 1e15, True)), T(draw(rng, 5, 3000, True))
-        c = T(draw(rng, 1.2, 40, True))
-        r = T(rv * draw(rng, 1e-4, 3, True))
-        for name, val in nfw_values(*(mp.mpf(a) for a in (mass, rv, c, r))).items():
-            add(name, [mass, rv, c, r], val, 256, "D2.27" if "over" in name else "D2.26")
-    for mass, rv, c, r in ((1e12, 200.0, 1.0625, 1.5), (3.3e11, 90.5, 120.0, 0.0125), (5.5e13, 700.0, 7.25, 699.5)):
-        for name, val in nfw_values(*(mp.mpf(T(a)) for a in (mass, rv, c, r))).items():
-            add(name, [T(mass), T(rv), T(c), T(r)], val, 256, "D2.27" if "over" in name else "D2.26")
-    # D2.29: BN98 on both sides of the matter-dominated limit, h0 irrelevant.
-    for z in (T(draw(rng, 0.0, 10, False)) for _ in range(6)):
-        for om0 in (T(0.2713), T(0.3517), T(0.9)):
-            add("virial_overdensity_bn98", [T(67.31), om0, z], bn98(0, mp.mpf(om0), mp.mpf(z)), 64, "D2.29")
-    # Closure of F4 (D3.12, D3.19): age over hubble_time in closed form, at inputs not yet replayed.
-    big = (3.3e30, 2.2e19) if kind == "f32" else (3.3e30, 4.4e152, 7.7e100)
-    for z in (T(v) for v in big):
-        a, om = 1 / (1 + mp.mpf(z)), mp.mpf(T(0.2837))
+        mass = out.T(float(np.exp(rng.uniform(np.log(1e8), np.log(1e15)))))
+        rv = out.T(float(np.exp(rng.uniform(np.log(5), np.log(3000)))))
+        c = out.T(float(np.exp(rng.uniform(np.log(1.2), np.log(40)))))
+        r = out.T(rv * float(np.exp(rng.uniform(np.log(1e-4), np.log(3)))))
+        halos.append((mass, rv, c, r))
+    halos += [
+        (1e12, 200.0, 1.0625, 1.5),
+        (3.3e11, 90.5, 120.0, 0.0125),
+        (5.5e13, 700.0, 7.25, 699.5),
+    ]
+    for raw in halos:
+        halo = tuple(out.T(v) for v in raw)
+        for name, val in nfw_values(halo).items():
+            out.add(name, list(halo), val, (256, "D2.27" if "over" in name else "D2.26"))
+    for z in (out.T(float(v)) for v in rng.uniform(0.0, 10.0, 6)):
+        for om0 in (out.T(0.2713), out.T(0.3517), out.T(0.9)):
+            out.add(
+                "virial_overdensity_bn98",
+                [out.T(67.31), om0, z],
+                bn98(mp.mpf(om0), mp.mpf(z)),
+                (64, "D2.29"),
+            )
+
+
+def age_rows(out: Rows) -> None:
+    """Closure of F4 (D3.12, D3.19): age over hubble_time in closed form at new inputs."""
+    big = (3.3e30, 2.2e19) if out.kind == "f32" else (3.3e30, 4.4e152, 7.7e100)
+    for z in (out.T(v) for v in big):
+        a, om = 1 / (1 + mp.mpf(z)), mp.mpf(out.T(0.2837))
         o = 2 / (3 * mp.sqrt(1 - om)) * mp.asinh(mp.sqrt((1 - om) / om) * a ** mp.mpf("1.5"))
-        add("age_over_hubble_time", [T(66.37), T(0.2837), T(0), z], o, 64, "D3.12")
-    for w in (T(-0.9), T(-0.95)):
-        for z in (T(0.31), T(2.2e5)):
+        out.add("age_over_hubble_time", [out.T(66.37), out.T(0.2837), 0.0, z], o, (64, "D3.12"))
+    for w in (out.T(-0.9), out.T(-0.95)):
+        for z in (out.T(0.31), out.T(2.2e5)):
             p = 3 * (1 + mp.mpf(w)) / 2
-            add("age_over_hubble_time", [T(66.37), T(0), w, z], (1 / (1 + mp.mpf(z))) ** p / p, 64, "D3.19")
-    return rows
+            o = (1 / (1 + mp.mpf(z))) ** p / p
+            out.add("age_over_hubble_time", [out.T(66.37), 0.0, w, z], o, (64, "D3.19"))
 
 
 def main_new() -> None:
     """Replace the #@fresh2 rows and the first header line; keep every other row."""
     path = ROOT / "tests/sverif/generated/fresh_points.tsv"
     lines = [ln for ln in path.read_text().splitlines() if not ln.startswith("#@fresh2")]
-    lines[0] = f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} mpmath {gf.mpmath.__version__} upstream none"
-    rng = random.Random(20261226)
-    lines += [r for kind in ("f64", "f32") for r in new_rows(kind, rng)]
+    day, version = datetime.now(UTC).date(), gf.mpmath.__version__
+    lines[0] = f"# generator: tools/sverif/fresh_points.py {day} mpmath {version} upstream none"
+    rng = np.random.default_rng(20261226)
+    for kind in ("f64", "f32"):
+        out = Rows(kind)
+        recombination_rows(out, rng)
+        halo_rows(out, rng)
+        age_rows(out)
+        lines += out.rows
     path.write_text("\n".join(lines) + "\n")
 
 
