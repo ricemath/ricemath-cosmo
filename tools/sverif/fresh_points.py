@@ -187,7 +187,8 @@ def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
         sc = f(top)
         if sc <= 0 or not mp.isfinite(sc):
             return mp.quad(f, s2)
-        return sc * mp.quad(lambda s: f(s) / sc, s2)
+        # Integrate over t = s / top in [0, 1] so that the integral itself is of order one.
+        return sc * top * mp.quad(lambda t: f(top * t) / sc, mp.linspace(0, 1, 9))
     return mp.quad(lambda t: t**n / mp.sqrt(orc.p(t)), mp.linspace(a1, a2, 9))
 
 
