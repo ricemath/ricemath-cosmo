@@ -142,12 +142,22 @@ export!(rm_cosmo_wasm_settings_set_named(handle: u32) -> i32 => "Sets the key to
 
 fn from_text(env: bool) -> i32 {
     STORE.with_borrow_mut(|s| {
-        let Ok(text) = core::str::from_utf8(&s.text_in) else { return bad("text is not UTF-8") };
+        let Ok(text) = core::str::from_utf8(&s.text_in) else {
+            return bad("text is not UTF-8");
+        };
         let text = text.to_owned();
         let mut v = Settings::DEFAULT;
-        let r = if env { v.apply_env_text(&text).map(|_| ()) } else { v.apply_yaml(&text).map(|_| ()) };
+        let r = if env {
+            v.apply_env_text(&text).map(|_| ())
+        } else {
+            v.apply_yaml(&text).map(|_| ())
+        };
         match r {
-            Ok(()) => { let h = add(s, v); push_out(f64::from(h)); ok() }
+            Ok(()) => {
+                let h = add(s, v);
+                push_out(f64::from(h));
+                ok()
+            }
             Err(e) => fail_config(s, &e),
         }
     })

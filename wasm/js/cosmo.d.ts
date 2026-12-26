@@ -186,7 +186,7 @@ export declare class ConfigError extends Error {
 }
 
 /** Settings with cited defaults. The wrapper reads no file; give it config text. */
-export declare class Settings {
+declare class Settings {
   constructor();
   static fromYaml(text: string): Settings;
   static fromEnvText(text: string): Settings;
