@@ -114,8 +114,25 @@ await test("Given native results, every bound function returns equal bits or an 
     seen.add(row.name);
     replayed++;
   }
-  // These functions take no model rows in the native transcripts; the wasm tests and the document lines check them.
+  // These functions take no model rows in the native transcripts; the wasm tests, excel/tests/halo.test.ts and the document lines check them.
   const unreplayed = new Set([
+    "band_luminosity_erg_s",
+    "survey_comoving_volume",
+    "virial_overdensity_bn98",
+    "cosmology_set",
+    "flux_erg_s_cm2",
+    "halo_concentration",
+    "halo_mass_msun",
+    "halo_multiplicity",
+    "halo_radius_kpc",
+    "lookback_time_between",
+    "luminosity_erg_s",
+    "nfw_circular_velocity_km_s",
+    "nfw_convert_concentration",
+    "nfw_density_msun_kpc3",
+    "nfw_enclosed_mass_msun",
+    "nfw_potential_km2_s2",
+    "proper_kpc_per_arcsec",
     "amplitude_from_sigma8",
     "cosmology",
     "drag_redshift_eh98",
