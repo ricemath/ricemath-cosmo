@@ -6,11 +6,11 @@ Steps: one `match` on the kind with one constant text for each variant. No input
 Source: a definition of this repository (a table of texts).
 
 ## fraction
-Calculates: the exact f64 value of the fraction num/den, or none when the input is out of range.
-Steps: return none when den is below 1, or den or the size of num is above 2^53. Else divide the two integers, which are exact in f64, in one division.
-Source: a definition of this repository (one correctly rounded division).
+Calculates: the number `num / den` from two whole numbers.
+Steps: return none when `den` is below 1, or when `den` or the size of `num` is above 2^53; else divide the two numbers as `f64`. Both are exact in `f64`, so the division rounds once.
+Source: a definition of this repository.
 
 ## Settings::set_fraction
-Calculates: sets a key to the value of the fraction num/den.
-Steps: call `fraction` on num and den; on none return a config error; else store the value under the key.
+Calculates: sets a key of the settings to the number `num / den`.
+Steps: compute `fraction(num, den)`; when it exists, call `Settings::set` with it; else return the error kind of an unknown key or of a bad number.
 Source: a definition of this repository.

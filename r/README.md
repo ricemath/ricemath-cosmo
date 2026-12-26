@@ -517,6 +517,170 @@ Not in this language: Cosmology, Radiation, omega_matter_u, omega_matter_propaga
 
 **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
 
+### proper_kpc_per_arcsec
+
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+**Inputs:** `cosmo`, `z` (redshift, at least 0).
+
+**Result:** Proper scale in kpc per arcsecond.
+
+**It fails when:** `z` is not finite or is below 0.
+
+### lookback_time_between
+
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+**Inputs:** `cosmo`, `z1`, `z2` (redshifts, at least 0).
+
+**Result:** Time interval in Gyr.
+
+**It fails when:** `z1` or `z2` is not finite or is below 0.
+
+### survey_comoving_volume
+
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+**Inputs:** `cosmo`, `z1`, `z2` (redshifts, at least 0), `area_deg2` (sky area in square degrees, positive and at most the whole sky).
+
+**Result:** Survey comoving volume in Mpc^3.
+
+**It fails when:** `z1` or `z2` is below 0, or `area_deg2` is not positive or exceeds the whole sky.
+
+### luminosity_erg_s
+
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+**Inputs:** `cosmo`, `z` (redshift, at least 0), `flux_erg_s_cm2` (flux in erg/s/cm^2, non-negative).
+
+**Result:** Luminosity in erg/s.
+
+**It fails when:** `z` or `flux_erg_s_cm2` is not finite or is negative.
+
+### flux_erg_s_cm2
+
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+**Inputs:** `cosmo`, `z` (redshift, positive), `luminosity_erg_s` (luminosity in erg/s, non-negative).
+
+**Result:** Flux in erg/s/cm^2.
+
+**It fails when:** `z` is not positive or `luminosity_erg_s` is negative.
+
+### band_luminosity_erg_s
+
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+**Inputs:** `cosmo`, `z` (redshift, at least 0), `flux_erg_s_cm2` (flux in erg/s/cm^2, non-negative), `photon_index` (finite photon index).
+
+**Result:** Band luminosity in erg/s.
+
+**It fails when:** `z` or `flux_erg_s_cm2` is negative, or any input is not finite.
+
+### virial_overdensity_bn98
+
+**In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+**Inputs:** `cosmo`, `z` (redshift, at least 0).
+
+**Result:** Virial overdensity relative to the critical density.
+
+**It fails when:** `z` is not finite or is below 0.
+
+### halo_radius_kpc
+
+**In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+**Inputs:** `cosmo`, `z` (redshift, at least 0), `mass_msun` (mass in solar masses, positive), `overdensity` (positive).
+
+**Result:** Halo radius in kpc.
+
+**It fails when:** `z` is below 0, or `mass_msun` or `overdensity` is not positive.
+
+### halo_mass_msun
+
+**In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+**Inputs:** `cosmo`, `z` (redshift, at least 0), `radius_kpc` (radius in kpc, positive), `overdensity` (positive).
+
+**Result:** Halo mass in solar masses.
+
+**It fails when:** `z` is below 0, or `radius_kpc` or `overdensity` is not positive.
+
+### nfw_density_msun_kpc3
+
+**In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+**Inputs:** `mass_msun`, `radius_kpc`, `concentration`, `r_kpc` (all positive).
+
+**Result:** Density in solar masses per kpc^3.
+
+**It fails when:** Any input is not finite or not positive.
+
+### nfw_enclosed_mass_msun
+
+**In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+**Inputs:** `mass_msun`, `radius_kpc`, `concentration`, `r_kpc` (all positive).
+
+**Result:** Enclosed mass in solar masses.
+
+**It fails when:** Any input is not finite or not positive.
+
+### nfw_circular_velocity_km_s
+
+**In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+**Inputs:** `mass_msun`, `radius_kpc`, `concentration`, `r_kpc` (all positive).
+
+**Result:** Circular speed in km/s.
+
+**It fails when:** Any input is not finite or not positive.
+
+### nfw_potential_km2_s2
+
+**In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+**Inputs:** `mass_msun`, `radius_kpc`, `concentration`, `r_kpc` (all positive).
+
+**Result:** Gravitational potential in km^2/s^2.
+
+**It fails when:** Any input is not finite or not positive.
+
+### nfw_convert_concentration
+
+**In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+**Inputs:** `concentration`, `overdensity_from`, `overdensity_to` (all positive).
+
+**Result:** Converted concentration, dimensionless.
+
+**It fails when:** Any input is not finite or not positive.
+
+### halo_concentration
+
+**In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+**Inputs:** `key` (relation key string), `mass_msun_per_h` (positive), `z` (at least 0).
+
+**Result:** Halo concentration, dimensionless.
+
+**It fails when:** `key` is unknown, `mass_msun_per_h` is not positive, or `z` is below 0.
+
+### halo_multiplicity
+
+**In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+**Inputs:** `key` (set key string), `sigma` (positive), `z` (at least 0).
+
+**Result:** Multiplicity function value, dimensionless.
+
+**It fails when:** `key` is unknown, `sigma` is not positive, or `z` is below 0.
+
+### Named parameter sets
+
+Use `set_count()`, `set_key(index)`, `set_values_of(key)` and `set_params(key, use_radiation = FALSE)` to list and load the published parameter sets such as `"planck2018_ttteee_lowe_lensing"` and `"wmap9_ecmb_bao_h0"`.
+
 See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Release notes
@@ -533,5 +697,3 @@ The source folder is [r](https://github.com/ricemath/ricemath-cosmo/tree/main/r)
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity

@@ -359,3 +359,79 @@ covariance.default <- function(x, y) NULL
   }
   result
 }
+
+#' @export
+proper_kpc_per_arcsec <- .one("proper_kpc_per_arcsec")
+#' @export
+lookback_time_between <- .two("lookback_time_between")
+#' @export
+survey_comoving_volume <- function(cosmo, z1, z2, area_deg2, single = FALSE) .call_vec("survey_comoving_volume", cosmo, z1, z2, area_deg2, single = single)
+#' @export
+virial_overdensity_bn98 <- .one("virial_overdensity_bn98")
+#' @export
+halo_radius_kpc <- function(cosmo, z, mass_msun, overdensity, single = FALSE) .call_vec("halo_radius_kpc", cosmo, z, mass_msun, overdensity, single = single)
+#' @export
+halo_mass_msun <- function(cosmo, z, radius_kpc, overdensity, single = FALSE) .call_vec("halo_mass_msun", cosmo, z, radius_kpc, overdensity, single = single)
+#' @export
+luminosity_erg_s <- function(cosmo, z, flux_erg_s_cm2) .call_vec("luminosity_erg_s", cosmo, z, flux_erg_s_cm2)
+#' @export
+flux_erg_s_cm2 <- function(cosmo, z, luminosity_erg_s) .call_vec("flux_erg_s_cm2", cosmo, z, luminosity_erg_s)
+#' @export
+band_luminosity_erg_s <- function(cosmo, z, flux_erg_s_cm2, photon_index) .call_vec("band_luminosity_erg_s", cosmo, z, flux_erg_s_cm2, photon_index)
+#' @export
+nfw_density_msun_kpc3 <- function(mass_msun, radius_kpc, concentration, r_kpc, single = FALSE) .call_vec_np("nfw_density_msun_kpc3", mass_msun, radius_kpc, concentration, r_kpc, single = single)
+#' @export
+nfw_enclosed_mass_msun <- function(mass_msun, radius_kpc, concentration, r_kpc, single = FALSE) .call_vec_np("nfw_enclosed_mass_msun", mass_msun, radius_kpc, concentration, r_kpc, single = single)
+#' @export
+nfw_circular_velocity_km_s <- function(mass_msun, radius_kpc, concentration, r_kpc, single = FALSE) .call_vec_np("nfw_circular_velocity_km_s", mass_msun, radius_kpc, concentration, r_kpc, single = single)
+#' @export
+nfw_potential_km2_s2 <- function(mass_msun, radius_kpc, concentration, r_kpc, single = FALSE) .call_vec_np("nfw_potential_km2_s2", mass_msun, radius_kpc, concentration, r_kpc, single = single)
+#' @export
+nfw_convert_concentration <- function(concentration, overdensity_from, overdensity_to, single = FALSE) .call_vec_np("nfw_convert_concentration", concentration, overdensity_from, overdensity_to, single = single)
+
+.call_key <- function(fn, key, a, b, single = FALSE) {
+  if (!is.character(key) || length(key) != 1L) stop("key must be one string", call. = FALSE)
+  n <- max(length(a), length(b))
+  if (length(a) == 0L || length(b) == 0L) return(numeric(0))
+  out <- numeric(n)
+  for (i in seq_len(n)) {
+    res <- .Call(C_rm_call_key, fn, key, c(as.numeric(a[[(i - 1L) %% length(a) + 1L]]), as.numeric(b[[(i - 1L) %% length(b) + 1L]])), isTRUE(single))
+    if (res$code != 0L) .signal(fn, res)
+    out[i] <- res$values
+  }
+  out
+}
+
+#' @export
+halo_concentration <- function(key, mass_msun_per_h, z, single = FALSE) .call_key("halo_concentration", key, mass_msun_per_h, z, single)
+#' @export
+halo_multiplicity <- function(key, sigma, z, single = FALSE) .call_key("halo_multiplicity", key, sigma, z, single)
+
+#' The number of named parameter sets.
+#' @export
+set_count <- function() .Call(C_rm_set_count)
+
+#' The key of a named parameter set; index counts from 0.
+#' @export
+set_key <- function(index) {
+  res <- .Call(C_rm_set_key, as.integer(index))
+  if (res$code != 0L) .signal("set_key", res)
+  res$field
+}
+
+#' The values of a named parameter set: value, upper and lower error of h0, om0, ode0,
+#' ob_h2, oc_h2, n_s and sigma8, then t_cmb0, n_eff, sum_m_nu_ev and ob0 (NaN when not given).
+#' @export
+set_values_of <- function(key) {
+  res <- .Call(C_rm_set_values, key)
+  if (res$code != 0L) .signal("set_values_of", res)
+  res$values
+}
+
+#' The flat model of a named parameter set.
+#' @export
+set_params <- function(key, use_radiation = FALSE) {
+  res <- .Call(C_rm_set_params, key, isTRUE(use_radiation))
+  if (res$code != 0L) .signal("set_params", res)
+  structure(list(params = res$values), class = "ricemath_cosmology")
+}

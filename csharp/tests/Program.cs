@@ -24,6 +24,7 @@ internal static partial class Program
         Run("plain calls compile and keep their bits", PlainCalls);
         Run("replay of uncertain_reference.tsv", () => ReplayUncertain(root));
         Run("uncertain edge cases", UncertainEdges);
+        Run("replay of halo.tsv and the named sets", () => HaloAndSets(root));
         Run("page", () => Page(root));
         Console.WriteLine(failures == 0 ? "C# tests passed" : $"C# tests failed: {failures}");
         return failures == 0 ? 0 : 1;
@@ -265,6 +266,8 @@ internal static partial class Program
 
         Match output = Regex.Match(page, @"<!-- expected output of csharp/tests/Example.cs -->\s*```text\n(.*?)```", RegexOptions.Singleline);
         Check(output.Success && output.Groups[1].Value == Example.Run(), "example output on the page is not the output of Example.cs");
+        Match halo = Regex.Match(page, @"<!-- expected output of csharp/tests/HaloExample.cs -->\s*```text\n(.*?)```", RegexOptions.Singleline);
+        Check(halo.Success && halo.Groups[1].Value == HaloExample.Run(), "halo example output on the page is not the output of HaloExample.cs");
         Match uncertain = Regex.Match(page, @"<!-- expected output of csharp/tests/UncertainExample.cs -->\s*```text\n(.*?)```", RegexOptions.Singleline);
         Check(uncertain.Success && uncertain.Groups[1].Value == UncertainExample.Run(), "uncertain example output on the page is not the output of UncertainExample.cs");
     }

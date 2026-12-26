@@ -119,6 +119,69 @@ final class NativeLibrary {
         }
     }
 
+    static Number keyed(String name, boolean single, String key, Number... values) {
+        java.util.Objects.requireNonNull(key, "key");
+        var scalar = single ? JAVA_FLOAT : JAVA_DOUBLE;
+        var layouts = new MemoryLayout[values.length + 3];
+        layouts[0] = ADDRESS;
+        for (int i = 0; i < values.length; i++) layouts[i + 1] = scalar;
+        layouts[values.length + 1] = ADDRESS;
+        layouts[values.length + 2] = ADDRESS;
+        MethodHandle method = handle(name, FunctionDescriptor.of(JAVA_INT, layouts));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment output = arena.allocate(scalar.byteSize(), single ? 4 : 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            var arguments = new Object[layouts.length];
+            arguments[0] = arena.allocateFrom(key);
+            System.arraycopy(values, 0, arguments, 1, values.length);
+            arguments[values.length + 1] = output;
+            arguments[values.length + 2] = detail;
+            int code = (int) invoke(method, arguments);
+            if (code != 0) throw new CosmoException(code, detail);
+            return single ? output.get(JAVA_FLOAT, 0) : output.get(JAVA_DOUBLE, 0);
+        }
+    }
+
+    static int setCount() {
+        return (int) (long) invoke(handle("set_count", FunctionDescriptor.of(JAVA_LONG)));
+    }
+
+    static String setKey(int index) {
+        MethodHandle method = handle("set_key", FunctionDescriptor.of(JAVA_INT, JAVA_LONG, ADDRESS, JAVA_LONG));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment buffer = arena.allocate(128, 1);
+            int code = (int) invoke(method, (long) index, buffer, 128L);
+            if (code != 0) throw new CosmoException(code, arena.allocate(208, 8));
+            return buffer.getString(0);
+        }
+    }
+
+    static double[] setValues(String key) {
+        java.util.Objects.requireNonNull(key, "key");
+        MethodHandle method = handle("set_values_of", FunctionDescriptor.of(JAVA_INT, ADDRESS, ADDRESS, ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment output = arena.allocate(200, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(method, arena.allocateFrom(key), output, detail);
+            if (code != 0) throw new CosmoException(code, detail);
+            return output.toArray(JAVA_DOUBLE);
+        }
+    }
+
+    static Params setParams(String key, boolean useRadiation) {
+        java.util.Objects.requireNonNull(key, "key");
+        MethodHandle method = handle("set_params", FunctionDescriptor.of(JAVA_INT, ADDRESS, JAVA_INT, ADDRESS, ADDRESS));
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment output = arena.allocate(64, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (int) invoke(method, arena.allocateFrom(key), useRadiation ? 1 : 0, output, detail);
+            if (code != 0) throw new CosmoException(code, detail);
+            return new Params(output.get(JAVA_DOUBLE, 0), output.get(JAVA_DOUBLE, 8), output.get(JAVA_DOUBLE, 16),
+                output.get(JAVA_DOUBLE, 24), output.get(JAVA_DOUBLE, 32), output.get(JAVA_DOUBLE, 40),
+                output.get(JAVA_DOUBLE, 48), output.get(JAVA_INT, 56), output.get(JAVA_INT, 60));
+        }
+    }
+
     private static final System.Logger LOG = System.getLogger("com.ricemath.cosmo");
 
     /** Calls a C function ending in _propagate; params is null for a function with no model.

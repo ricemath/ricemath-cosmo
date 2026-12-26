@@ -64,7 +64,7 @@ try {
   assert.equal(count, end, 'END count');
   assert.equal(count, 17452, 'fixture count');
   assert.deepEqual(counts, { f64: 8731, f32: 8721 }, 'precision counts');
-  assert.equal(m.functionNames.length, 61, 'function count');
+  assert.equal(m.functionNames.length, 44, 'function count');
   for (const name of m.functionNames.slice(0, 32)) assert(seen.has(name), `missing fixture function ${name}`);
   // Given independent rounded-input references, every numeric export and named wrapper
   // must meet its oracle bound in both precisions, including the five extensions.

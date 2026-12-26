@@ -97,26 +97,22 @@ await test("Given each formula line of the document, when replayed through the a
   const path = process.env.RICEMATH_COSMO_WASM;
   assert.ok(path, "RICEMATH_COSMO_WASM is not set");
   setEngine(await load(readFileSync(path)));
-  const cells = [70, 0.3, 0.7, 2.725, 3.046, 0, 0, 0, 0];
+  const cells = [70, 0.3, 0.7, 2.725, 3.046];
   const table = functions as unknown as Record<string, (...args: unknown[]) => unknown>;
   const shown = (v: unknown): string =>
     typeof v === "boolean" ? (v ? "TRUE" : "FALSE") : String(Number((v as number).toPrecision(12)));
   let count = 0;
   for (const line of readDocument().split("\n")) {
-    const m = /^=COSMO\.(\w+)\(([^)]*)\) \| (.*)$/u.exec(line);
+    const m = /^=COSMO\.(\w+)\(A1:([A-Z])1((?:,[^,)]+)*)\) \| (.*)$/u.exec(line);
     if (!m) continue;
-    const [, id = "", argText = "", want = ""] = m;
-    const parts = argText.split(",");
-    const head = /^A1:([A-Z])1$/u.exec(parts[0] ?? "");
-    const rest = head ? parts.slice(1) : parts;
-    const args: unknown[] = rest.map((a) => (a.startsWith('"') ? a.slice(1, -1) : Number(a)));
-    const range = head ? [cells.slice(0, (head[1] ?? "A").charCodeAt(0) - 64)] : [];
-    if (range.length > 0) args.unshift(range);
+    const [, id = "", col = "", rest = "", want = ""] = m;
+    const range = [cells.slice(0, col.charCodeAt(0) - 64)];
+    const args = rest === "" ? [] : rest.slice(1).split(",").map(Number);
     const fn = table[id.toLowerCase()];
     assert.ok(fn, `unknown function ${id}`);
     let got: string;
     try {
-      const v = fn(...args);
+      const v = fn(range, ...args);
       got = Array.isArray(v) ? (v[0] as unknown[]).map(shown).join(", ") : shown(v);
     } catch (error) {
       assert.ok(error instanceof Error);

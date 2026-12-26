@@ -3150,6 +3150,254 @@ static int32_t rmx_u_drag_redshift_eh98(int single, const double *p, const doubl
 
 static const char *const rmx_names_drag_redshift_eh98[] = {"baryon_h2", "matter_h2"};
 
+static int32_t rmx_proper_kpc_per_arcsec(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_proper_kpc_per_arcsec_f32(&q, (float)a[0], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_proper_kpc_per_arcsec(&q, a[0], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_lookback_time_between(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_lookback_time_between_f32(&q, (float)a[0], (float)a[1], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_lookback_time_between(&q, a[0], a[1], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_survey_comoving_volume(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_survey_comoving_volume_f32(&q, (float)a[0], (float)a[1], (float)a[2], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_survey_comoving_volume(&q, a[0], a[1], a[2], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_virial_overdensity_bn98(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_virial_overdensity_bn98_f32(&q, (float)a[0], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_virial_overdensity_bn98(&q, a[0], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_halo_radius_kpc(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_halo_radius_kpc_f32(&q, (float)a[0], (float)a[1], (float)a[2], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_halo_radius_kpc(&q, a[0], a[1], a[2], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_halo_mass_msun(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        rm_cosmo_params_f32 q = {(float)p[0], (float)p[1], (float)p[2], (float)p[3], (float)p[4], (float)p[5], (float)p[6], (int32_t)p[7], (int32_t)p[8]};
+        float r = 0;
+        int32_t s = rm_cosmo_halo_mass_msun_f32(&q, (float)a[0], (float)a[1], (float)a[2], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_halo_mass_msun(&q, a[0], a[1], a[2], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_luminosity_erg_s(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    (void)single;
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_luminosity_erg_s(&q, a[0], a[1], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_flux_erg_s_cm2(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    (void)single;
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_flux_erg_s_cm2(&q, a[0], a[1], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_band_luminosity_erg_s(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    (void)single;
+    {
+        rm_cosmo_params q = {p[0], p[1], p[2], p[3], p[4], p[5], p[6], (int32_t)p[7], (int32_t)p[8]};
+        double r = 0;
+        int32_t s = rm_cosmo_band_luminosity_erg_s(&q, a[0], a[1], a[2], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_nfw_density_msun_kpc3(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        (void)p;
+        float r = 0;
+        int32_t s = rm_cosmo_nfw_density_msun_kpc3_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        (void)p;
+        double r = 0;
+        int32_t s = rm_cosmo_nfw_density_msun_kpc3(a[0], a[1], a[2], a[3], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_nfw_enclosed_mass_msun(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        (void)p;
+        float r = 0;
+        int32_t s = rm_cosmo_nfw_enclosed_mass_msun_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        (void)p;
+        double r = 0;
+        int32_t s = rm_cosmo_nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_nfw_circular_velocity_km_s(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        (void)p;
+        float r = 0;
+        int32_t s = rm_cosmo_nfw_circular_velocity_km_s_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        (void)p;
+        double r = 0;
+        int32_t s = rm_cosmo_nfw_circular_velocity_km_s(a[0], a[1], a[2], a[3], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_nfw_potential_km2_s2(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        (void)p;
+        float r = 0;
+        int32_t s = rm_cosmo_nfw_potential_km2_s2_f32((float)a[0], (float)a[1], (float)a[2], (float)a[3], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        (void)p;
+        double r = 0;
+        int32_t s = rm_cosmo_nfw_potential_km2_s2(a[0], a[1], a[2], a[3], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
+static int32_t rmx_nfw_convert_concentration(int single, const double *p, const double *a,
+    double *out, rm_cosmo_error_detail *d)
+{
+    if (single != 0) {
+        (void)p;
+        float r = 0;
+        int32_t s = rm_cosmo_nfw_convert_concentration_f32((float)a[0], (float)a[1], (float)a[2], &r, d);
+        out[0] = (double)r;
+        return s;
+    }
+    {
+        (void)p;
+        double r = 0;
+        int32_t s = rm_cosmo_nfw_convert_concentration(a[0], a[1], a[2], &r, d);
+        out[0] = r;
+        return s;
+    }
+}
+
 static const rmx_entry rmx_table[] = {
     {"model", 0, 8, rmx_model, NULL, 0, NULL},
     {"e_function", 1, 1, rmx_e_function, rmx_u_e_function, 7, rmx_names_e_function},
@@ -3195,7 +3443,21 @@ static const rmx_entry rmx_table[] = {
     {"transfer_eh98_nowiggle", 5, 1, rmx_transfer_eh98_nowiggle, rmx_u_transfer_eh98_nowiggle, 0, rmx_names_transfer_eh98_nowiggle},
     {"recombination_redshift_hs96", 2, 1, rmx_recombination_redshift_hs96, rmx_u_recombination_redshift_hs96, 0, rmx_names_recombination_redshift_hs96},
     {"drag_redshift_eh98", 2, 1, rmx_drag_redshift_eh98, rmx_u_drag_redshift_eh98, 0, rmx_names_drag_redshift_eh98},
+    {"proper_kpc_per_arcsec", 1, 1, rmx_proper_kpc_per_arcsec, NULL, 0, NULL},
+    {"lookback_time_between", 2, 1, rmx_lookback_time_between, NULL, 0, NULL},
+    {"survey_comoving_volume", 3, 1, rmx_survey_comoving_volume, NULL, 0, NULL},
+    {"virial_overdensity_bn98", 1, 1, rmx_virial_overdensity_bn98, NULL, 0, NULL},
+    {"halo_radius_kpc", 3, 1, rmx_halo_radius_kpc, NULL, 0, NULL},
+    {"halo_mass_msun", 3, 1, rmx_halo_mass_msun, NULL, 0, NULL},
+    {"luminosity_erg_s", 2, 1, rmx_luminosity_erg_s, NULL, 0, NULL},
+    {"flux_erg_s_cm2", 2, 1, rmx_flux_erg_s_cm2, NULL, 0, NULL},
+    {"band_luminosity_erg_s", 3, 1, rmx_band_luminosity_erg_s, NULL, 0, NULL},
+    {"nfw_density_msun_kpc3", 4, 1, rmx_nfw_density_msun_kpc3, NULL, 0, NULL},
+    {"nfw_enclosed_mass_msun", 4, 1, rmx_nfw_enclosed_mass_msun, NULL, 0, NULL},
+    {"nfw_circular_velocity_km_s", 4, 1, rmx_nfw_circular_velocity_km_s, NULL, 0, NULL},
+    {"nfw_potential_km2_s2", 4, 1, rmx_nfw_potential_km2_s2, NULL, 0, NULL},
+    {"nfw_convert_concentration", 3, 1, rmx_nfw_convert_concentration, NULL, 0, NULL},
 };
-#define RMX_COUNT 44
+#define RMX_COUNT 58
 
 #endif

@@ -618,4 +618,207 @@ public static partial class Cosmology
         int code = Native.rm_cosmo_drag_redshift_eh98_f32(baryonH2, matterH2, out float result, out NativeDetail detail);
         return code == 0 ? result : throw CosmoException.From(code, in detail);
     }
+
+    /// <summary>Calls rm_cosmo_proper_kpc_per_arcsec.</summary>
+    public static double ProperKpcPerArcsec(CosmoParams p, double z)
+    {
+        int code = Native.rm_cosmo_proper_kpc_per_arcsec(in p, z, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_proper_kpc_per_arcsec_f32.</summary>
+    public static float ProperKpcPerArcsec(CosmoParamsF32 p, float z)
+    {
+        int code = Native.rm_cosmo_proper_kpc_per_arcsec_f32(in p, z, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_lookback_time_between.</summary>
+    public static double LookbackTimeBetween(CosmoParams p, double z1, double z2)
+    {
+        int code = Native.rm_cosmo_lookback_time_between(in p, z1, z2, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_lookback_time_between_f32.</summary>
+    public static float LookbackTimeBetween(CosmoParamsF32 p, float z1, float z2)
+    {
+        int code = Native.rm_cosmo_lookback_time_between_f32(in p, z1, z2, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_survey_comoving_volume.</summary>
+    public static double SurveyComovingVolume(CosmoParams p, double z1, double z2, double areaDeg2)
+    {
+        int code = Native.rm_cosmo_survey_comoving_volume(in p, z1, z2, areaDeg2, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_survey_comoving_volume_f32.</summary>
+    public static float SurveyComovingVolume(CosmoParamsF32 p, float z1, float z2, float areaDeg2)
+    {
+        int code = Native.rm_cosmo_survey_comoving_volume_f32(in p, z1, z2, areaDeg2, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_virial_overdensity_bn98.</summary>
+    public static double VirialOverdensityBn98(CosmoParams p, double z)
+    {
+        int code = Native.rm_cosmo_virial_overdensity_bn98(in p, z, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_virial_overdensity_bn98_f32.</summary>
+    public static float VirialOverdensityBn98(CosmoParamsF32 p, float z)
+    {
+        int code = Native.rm_cosmo_virial_overdensity_bn98_f32(in p, z, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_radius_kpc.</summary>
+    public static double HaloRadiusKpc(CosmoParams p, double z, double massMsun, double overdensity)
+    {
+        int code = Native.rm_cosmo_halo_radius_kpc(in p, z, massMsun, overdensity, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_radius_kpc_f32.</summary>
+    public static float HaloRadiusKpc(CosmoParamsF32 p, float z, float massMsun, float overdensity)
+    {
+        int code = Native.rm_cosmo_halo_radius_kpc_f32(in p, z, massMsun, overdensity, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_mass_msun.</summary>
+    public static double HaloMassMsun(CosmoParams p, double z, double radiusKpc, double overdensity)
+    {
+        int code = Native.rm_cosmo_halo_mass_msun(in p, z, radiusKpc, overdensity, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_mass_msun_f32.</summary>
+    public static float HaloMassMsun(CosmoParamsF32 p, float z, float radiusKpc, float overdensity)
+    {
+        int code = Native.rm_cosmo_halo_mass_msun_f32(in p, z, radiusKpc, overdensity, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_luminosity_erg_s.</summary>
+    public static double LuminosityErgS(CosmoParams p, double z, double fluxErgSCm2)
+    {
+        int code = Native.rm_cosmo_luminosity_erg_s(in p, z, fluxErgSCm2, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_flux_erg_s_cm2.</summary>
+    public static double FluxErgSCm2(CosmoParams p, double z, double luminosityErgS)
+    {
+        int code = Native.rm_cosmo_flux_erg_s_cm2(in p, z, luminosityErgS, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_band_luminosity_erg_s.</summary>
+    public static double BandLuminosityErgS(CosmoParams p, double z, double fluxErgSCm2, double photonIndex)
+    {
+        int code = Native.rm_cosmo_band_luminosity_erg_s(in p, z, fluxErgSCm2, photonIndex, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_density_msun_kpc3.</summary>
+    public static double NfwDensityMsunKpc3(double massMsun, double radiusKpc, double concentration, double rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_density_msun_kpc3(massMsun, radiusKpc, concentration, rKpc, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_density_msun_kpc3_f32.</summary>
+    public static float NfwDensityMsunKpc3(float massMsun, float radiusKpc, float concentration, float rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_density_msun_kpc3_f32(massMsun, radiusKpc, concentration, rKpc, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_enclosed_mass_msun.</summary>
+    public static double NfwEnclosedMassMsun(double massMsun, double radiusKpc, double concentration, double rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_enclosed_mass_msun(massMsun, radiusKpc, concentration, rKpc, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_enclosed_mass_msun_f32.</summary>
+    public static float NfwEnclosedMassMsun(float massMsun, float radiusKpc, float concentration, float rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_enclosed_mass_msun_f32(massMsun, radiusKpc, concentration, rKpc, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_circular_velocity_km_s.</summary>
+    public static double NfwCircularVelocityKmS(double massMsun, double radiusKpc, double concentration, double rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_circular_velocity_km_s(massMsun, radiusKpc, concentration, rKpc, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_circular_velocity_km_s_f32.</summary>
+    public static float NfwCircularVelocityKmS(float massMsun, float radiusKpc, float concentration, float rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_circular_velocity_km_s_f32(massMsun, radiusKpc, concentration, rKpc, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_potential_km2_s2.</summary>
+    public static double NfwPotentialKm2S2(double massMsun, double radiusKpc, double concentration, double rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_potential_km2_s2(massMsun, radiusKpc, concentration, rKpc, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_potential_km2_s2_f32.</summary>
+    public static float NfwPotentialKm2S2(float massMsun, float radiusKpc, float concentration, float rKpc)
+    {
+        int code = Native.rm_cosmo_nfw_potential_km2_s2_f32(massMsun, radiusKpc, concentration, rKpc, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_convert_concentration.</summary>
+    public static double NfwConvertConcentration(double concentration, double overdensityFrom, double overdensityTo)
+    {
+        int code = Native.rm_cosmo_nfw_convert_concentration(concentration, overdensityFrom, overdensityTo, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_nfw_convert_concentration_f32.</summary>
+    public static float NfwConvertConcentration(float concentration, float overdensityFrom, float overdensityTo)
+    {
+        int code = Native.rm_cosmo_nfw_convert_concentration_f32(concentration, overdensityFrom, overdensityTo, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_concentration.</summary>
+    public static double HaloConcentration(string key, double massMsunPerH, double z)
+    {
+        int code = Native.rm_cosmo_halo_concentration(key, massMsunPerH, z, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_concentration_f32.</summary>
+    public static float HaloConcentration(string key, float massMsunPerH, float z)
+    {
+        int code = Native.rm_cosmo_halo_concentration_f32(key, massMsunPerH, z, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_multiplicity.</summary>
+    public static double HaloMultiplicity(string key, double sigma, double z)
+    {
+        int code = Native.rm_cosmo_halo_multiplicity(key, sigma, z, out double result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
+
+    /// <summary>Calls rm_cosmo_halo_multiplicity_f32.</summary>
+    public static float HaloMultiplicity(string key, float sigma, float z)
+    {
+        int code = Native.rm_cosmo_halo_multiplicity_f32(key, sigma, z, out float result, out NativeDetail detail);
+        return code == 0 ? result : throw CosmoException.From(code, in detail);
+    }
 }

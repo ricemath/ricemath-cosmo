@@ -36,6 +36,8 @@ index 2, bit-for-bit `Cosmology::flat`) and that each Planck set has om0 + ode0 
 
 The validation pages, specs and report rows for the six new root functions are in place; `tests/validation_pages.rs` passes.
 
-## Languages that have the functions now
+## Languages
 
-Go (`go/parameter_sets.go`), Ada (`ricemath_cosmo-parameter_sets`), WebAssembly and JavaScript (`wasm/`), and the Excel add-in (`excel/src/functions.ts`).
+- Implemented: Rust, C (`capi/`), C# (`csharp/`), Java (`java/`), R (`r/`), MATLAB and Octave (`matlab/`), Go (`go/parameter_sets.go`) and Ada (`ricemath_cosmo-parameter_sets`).
+- In C and the bindings over C: `rm_cosmo_set_count`, `rm_cosmo_set_key`, `rm_cosmo_set_values_of` and `rm_cosmo_set_params` expose the named parameter sets (`ob0` and optional radiation fields included; absent optional values are `NaN`). `measured_cosmology_from_set` is Rust-only because `_u` and `_propagate` forms of the new functions are deferred.
+- Deferred to later tasks: Python, Perl, Fortran, COBOL, Excel XLL, WebAssembly/JS, Excel add-in (WebAssembly and Excel: COSMO-SETS-AND-HALOS-WASM-AND-EXCEL).
