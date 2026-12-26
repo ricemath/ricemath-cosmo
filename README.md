@@ -1,6 +1,6 @@
 # ricemath-cosmo
 
-Sources and methods: 166 of 183 public functions show a complete source and method; 17 are in the gap list (see docs/bibliography/README.md and docs/pages/bibliography.md).
+Sources and methods: 162 of 179 public functions show a complete source and method; 17 are in the gap list (see docs/bibliography/README.md and docs/pages/bibliography.md).
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-cosmo/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-cosmo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cosmo/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-cosmo/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-cosmo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/under-construction.md#vb)
 
@@ -2566,6 +2566,8 @@ Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo
 Found a fault or have a question? Open an issue on [the issues page](https://github.com/ricemath/ricemath-cosmo/issues).
 
 ## Values with uncertainty
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (`ricemath_core::measured`) and are re-exported at `ricemath_cosmo::uncertain`. Read a `Measured` with `value()` and `std_dev()`.
 
 Plain calls keep their signatures, values and cost. Add a measured model and redshift
 when you need an uncertainty:

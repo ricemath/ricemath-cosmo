@@ -5,7 +5,7 @@ use ricemath_cosmo::uncertain::{Measured, Uncertain, UncertainError, Warning, Wa
 fn checked_inputs_and_display() {
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         assert!(matches!(
-            Measured::new(1.0, bad),
+            Measured::new(1.0, bad).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { input: "" })
         ));
     }
@@ -640,7 +640,7 @@ fn part_two_value_bits_warnings_and_errors() {
     let w = drag_redshift_eh98_u(M::new(0.003, 0.001).unwrap(), M::exact(0.143)).unwrap();
     assert_eq!(w.warning.unwrap().input, "baryon_h2");
     assert!(matches!(
-        M::new(0.0224, -1.0),
+        M::new(0.0224, -1.0).map_err(UncertainError::from),
         Err(UncertainError::BadStdDev { .. })
     ));
     // Fixed-seed Monte Carlo of the plain function, linked inputs.

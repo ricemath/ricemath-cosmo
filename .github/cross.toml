@@ -1,0 +1,14 @@
+# Settings for `cross test` of the unpacked crate package in release-ci.yml (CROSS_CONFIG points here).
+# One empty table for each target of the emulated matrix. On s390x and powerpc64le the test program
+# runs on the host (`native`), not in a QEMU container.
+[target.i686-unknown-linux-gnu]
+
+[target.armv7-unknown-linux-gnueabihf]
+
+[target.s390x-unknown-linux-gnu]
+runner = "native"
+
+[target.riscv64gc-unknown-linux-gnu]
+
+[target.powerpc64le-unknown-linux-gnu]
+runner = "native"

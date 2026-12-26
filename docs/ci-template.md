@@ -24,6 +24,14 @@ to the result file. They run outside the source package.
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
 
+## Package test
+
+In `release-ci.yml` the jobs `native`, `musl` and `emulated` test the crate as a user gets it: `cargo package`,
+one `.crate` file, unpack, then `cargo test --release` in the unpacked folder (`cross test` in `emulated`, with
+`CROSS_CONFIG` set to `.github/cross.toml`). The other workspace crates keep `--workspace --exclude`.
+While the core crate is not on crates.io, the steps pass it with `--config` and copy `vendor/generated/num-core`
+into the unpacked folder; the copy is only for this test. Remove both when the core is published.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.

@@ -16,13 +16,99 @@ const NAMES_BETWEEN: [&str; 9] = [
 ];
 type Between<T> = fn(&Cosmology<T>, T, T) -> Result<T, Error>;
 
+/// Rebuild the model in f64 with the given dark energy parameters.
+fn rebuild_f64<T: Float>(c: &Cosmology<T>, w: T, wa: T) -> Result<Cosmology<f64>, UncertainError> {
+    let dark = match c.dark_energy() {
+        DarkEnergy::Lambda => DarkEnergy::Lambda,
+        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w: w.to_f64() },
+        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa {
+            w0: w.to_f64(),
+            wa: wa.to_f64(),
+        },
+    };
+    let radiation = Radiation::new(c.radiation().t_cmb0.to_f64(), c.radiation().n_eff.to_f64());
+    Ok(if c.is_flat() {
+        Cosmology::flat(c.h0().to_f64(), c.om0().to_f64(), dark, radiation)?
+    } else {
+        Cosmology::new(
+            c.h0().to_f64(),
+            c.om0().to_f64(),
+            c.ode0().to_f64(),
+            dark,
+            radiation,
+        )?
+    })
+}
+
+fn between_warning(
+    e: &Expansion,
+    v9: [f64; 9],
+    std64: [f64; 9],
+    l: &[[f64; 9]; 9],
+    flat: bool,
+    angular: bool,
+) -> Result<Option<Warning>, UncertainError> {
+    let pad = |g: [f64; 8]| -> [f64; 9] {
+        let mut o = [0.0; 9];
+        for (a, b) in o.iter_mut().zip(g.iter().take(7)) {
+            *a = *b;
+        }
+        o
+    };
+    let mut warning = None;
+    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
+        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
+            });
+            break;
+        }
+    }
+    if flat && e.de.v - 2.0 * deviation(pad(e.de.g), std64, l)? < 0.0 {
+        warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "om0",
+        });
+    }
+    if angular {
+        let s = deviation(pad(e.k.g), std64, l)?;
+        if s > 0.0 && e.k.v.abs() <= 2.0 * s {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: "ok0",
+            });
+        }
+    }
+    Ok(warning)
+}
+
+/// The nine-input gradient from the two dual results; the second end takes its slot from `ya`.
+fn gradient9(ya: Dual, yb: Dual, std64: [f64; 9], full: bool) -> Result<[f64; 9], UncertainError> {
+    let mut g9 = [0.0; 9];
+    for (o, x) in g9.iter_mut().zip(ya.g.iter().take(7)) {
+        *o = *x;
+    }
+    if let (Some(a), Some(b)) = (g9.get_mut(7), yb.g.get(7)) {
+        *a = *b;
+    }
+    if let (Some(a), Some(b)) = (g9.get_mut(8), ya.g.get(7)) {
+        *a = *b;
+    }
+    for (i, g) in g9.iter_mut().enumerate() {
+        if !g.is_finite() {
+            if full || std64.get(i).copied().unwrap_or(0.0) > 0.0 {
+                return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
+            }
+            *g = 0.0;
+        }
+    }
+    Ok(g9)
+}
+
 /// Propagation through a function of two redshifts: `d_h * chi12`, optionally turned into the
 /// angular diameter distance. `chi12` is the difference of two integrals from 0, so its
 /// derivatives are exact; the redshift of each end enters through the integral limit.
-#[expect(
-    clippy::too_many_lines,
-    reason = "model rebuild, two duals and the warnings share one flow"
-)]
 fn propagate_between<T: Float>(
     template: &Cosmology<T>,
     values: [T; 9],
@@ -54,26 +140,7 @@ fn propagate_between<T: Float>(
         });
     }
     let v9 = values.map(Float::to_f64);
-    let dark = match c.dark_energy() {
-        DarkEnergy::Lambda => DarkEnergy::Lambda,
-        DarkEnergy::ConstantW { .. } => DarkEnergy::ConstantW { w: w.to_f64() },
-        DarkEnergy::W0Wa { .. } => DarkEnergy::W0Wa {
-            w0: w.to_f64(),
-            wa: wa.to_f64(),
-        },
-    };
-    let radiation = Radiation::new(c.radiation().t_cmb0.to_f64(), c.radiation().n_eff.to_f64());
-    let c64 = if c.is_flat() {
-        Cosmology::flat(c.h0().to_f64(), c.om0().to_f64(), dark, radiation)?
-    } else {
-        Cosmology::new(
-            c.h0().to_f64(),
-            c.om0().to_f64(),
-            c.ode0().to_f64(),
-            dark,
-            radiation,
-        )?
-    };
+    let c64 = rebuild_f64(&c, w, wa)?;
     let at = |i: usize| v9.get(i).copied().unwrap_or(0.0);
     let model_v = |z: f64| [at(0), at(1), at(2), at(3), at(4), at(5), at(6), z];
     let limit = |z: f64| -> Result<(Dual, Expansion), Error> {
@@ -105,57 +172,9 @@ fn propagate_between<T: Float>(
     let z2d = Dual { v: at(8), g: z2g };
     let ya = finish(i2 - drop7(i1), z2d);
     let yb = finish(drop7(i2) - i1, Dual::constant(at(8)));
-    let mut g9 = [0.0; 9];
-    for (o, x) in g9.iter_mut().zip(ya.g.iter().take(7)) {
-        *o = *x;
-    }
-    if let (Some(a), Some(b)) = (g9.get_mut(7), yb.g.get(7)) {
-        *a = *b;
-    }
-    if let (Some(a), Some(b)) = (g9.get_mut(8), ya.g.get(7)) {
-        *a = *b;
-    }
-    for (i, g) in g9.iter_mut().enumerate() {
-        if !g.is_finite() {
-            if full || std64.get(i).copied().unwrap_or(0.0) > 0.0 {
-                return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
-            }
-            *g = 0.0;
-        }
-    }
+    let g9 = gradient9(ya, yb, std64, full)?;
     let sd = deviation(g9, std64, &l)?;
-    let pad = |g: [f64; 8]| -> [f64; 9] {
-        let mut o = [0.0; 9];
-        for (a, b) in o.iter_mut().zip(g.iter().take(7)) {
-            *a = *b;
-        }
-        o
-    };
-    let mut warning = None;
-    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
-        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
-            });
-            break;
-        }
-    }
-    if c.is_flat() && e.de.v - 2.0 * deviation(pad(e.de.g), std64, &l)? < 0.0 {
-        warning = Some(Warning {
-            kind: WarningKind::NearLimit,
-            input: "om0",
-        });
-    }
-    if angular {
-        let s = deviation(pad(e.k.g), std64, &l)?;
-        if s > 0.0 && e.k.v.abs() <= 2.0 * s {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: "ok0",
-            });
-        }
-    }
+    let warning = between_warning(&e, v9, std64, &l, c.is_flat(), angular)?;
     let rounded = T::from_f64(sd);
     let gradient = g9.map(T::from_f64);
     if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
@@ -180,13 +199,13 @@ fn measured_between<T: Float>(
     angular: bool,
     plain: Between<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let k = coordinates(&c.plain, z1.value);
+    let k = coordinates(&c.plain, z1.value());
     let [a, b, d, e, f, g, h, _] = k;
     let [sa, sb, sd, se, sf, sg, sh, _] = c.std_dev;
     propagate_between(
         &c.plain,
-        [a, b, d, e, f, g, h, z1.value, z2.value],
-        [sa, sb, sd, se, sf, sg, sh, z1.std_dev, z2.std_dev],
+        [a, b, d, e, f, g, h, z1.value(), z2.value()],
+        [sa, sb, sd, se, sf, sg, sh, z1.std_dev(), z2.std_dev()],
         None,
         angular,
         plain,
@@ -310,13 +329,49 @@ pub fn angular_diameter_distance_between_propagate<T: Float>(
     )
 }
 
+/// The nine-input gradient of the volume between two ends: end 2 minus end 1.
+fn volume_gradient<T: Float>(
+    p1: &Propagated<T, 8>,
+    p2: &Propagated<T, 8>,
+) -> Result<[f64; 9], UncertainError> {
+    let mut g9 = [0.0; 9];
+    for (i, o) in g9.iter_mut().enumerate().take(7) {
+        let a = p2.gradient.get(i).copied().unwrap_or(T::ZERO).to_f64();
+        let b = p1.gradient.get(i).copied().unwrap_or(T::ZERO).to_f64();
+        *o = a - b;
+    }
+    if let (Some(o), Some(g)) = (g9.get_mut(7), p1.gradient.get(7)) {
+        *o = -g.to_f64();
+    }
+    if let (Some(o), Some(g)) = (g9.get_mut(8), p2.gradient.get(7)) {
+        *o = g.to_f64();
+    }
+    for (i, g) in g9.iter().enumerate() {
+        if !g.is_finite() {
+            return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
+        }
+    }
+    Ok(g9)
+}
+
+/// The first of the inputs 0 to 4, 7 and 8 whose two-sigma range crosses zero.
+fn near_zero_warning(v9: &[f64; 9], std64: &[f64; 9]) -> Option<Warning> {
+    let mut warning = None;
+    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
+        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
+            });
+            break;
+        }
+    }
+    warning
+}
+
 /// Propagation through [`crate::volume::comoving_volume_between`]: the volume is the difference of two
 /// enclosed volumes, each a function of the model and its own redshift, so the gradient of the
 /// difference is the difference of the two exact gradients.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one routine keeps both enclosed volumes and their checks together"
-)]
 fn propagate_volume_between<T: Float>(
     template: &Cosmology<T>,
     values: [T; 9],
@@ -373,35 +428,11 @@ fn propagate_volume_between<T: Float>(
     };
     let p1 = end(z1, 7)?;
     let p2 = end(z2, 8)?;
-    let mut g9 = [0.0; 9];
-    for (i, o) in g9.iter_mut().enumerate().take(7) {
-        let a = p2.gradient.get(i).copied().unwrap_or(T::ZERO).to_f64();
-        let b = p1.gradient.get(i).copied().unwrap_or(T::ZERO).to_f64();
-        *o = a - b;
-    }
-    if let (Some(o), Some(g)) = (g9.get_mut(7), p1.gradient.get(7)) {
-        *o = -g.to_f64();
-    }
-    if let (Some(o), Some(g)) = (g9.get_mut(8), p2.gradient.get(7)) {
-        *o = g.to_f64();
-    }
-    for (i, g) in g9.iter().enumerate() {
-        if !g.is_finite() {
-            return Err(unavailable(NAMES_BETWEEN.get(i).copied().unwrap_or("")));
-        }
-    }
+    let g9 = volume_gradient(&p1, &p2)?;
     let sd = deviation(g9, std64, &l)?;
     let v9 = values.map(Float::to_f64);
-    let mut warning = p1.output.warning.or(p2.output.warning);
-    for (i, (&x, &s)) in v9.iter().zip(std64.iter()).enumerate() {
-        if matches!(i, 0..=4 | 7 | 8) && s > 0.0 && x - 2.0 * s < 0.0 {
-            warning = Some(Warning {
-                kind: WarningKind::NearLimit,
-                input: NAMES_BETWEEN.get(i).copied().unwrap_or(""),
-            });
-            break;
-        }
-    }
+    let warning = p1.output.warning.or(p2.output.warning);
+    let warning = near_zero_warning(&v9, &std64).or(warning);
     let rounded = T::from_f64(sd);
     let gradient = g9.map(T::from_f64);
     if !rounded.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
@@ -439,13 +470,13 @@ pub fn comoving_volume_between_u<T: Float>(
     z1: Measured<T>,
     z2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let k = coordinates(&c.plain, z1.value);
+    let k = coordinates(&c.plain, z1.value());
     let [a, b, d, e, f, g, h, _] = k;
     let [sa, sb, sd, se, sf, sg, sh, _] = c.std_dev;
     propagate_volume_between(
         &c.plain,
-        [a, b, d, e, f, g, h, z1.value, z2.value],
-        [sa, sb, sd, se, sf, sg, sh, z1.std_dev, z2.std_dev],
+        [a, b, d, e, f, g, h, z1.value(), z2.value()],
+        [sa, sb, sd, se, sf, sg, sh, z1.std_dev(), z2.std_dev()],
         None,
         false,
     )
