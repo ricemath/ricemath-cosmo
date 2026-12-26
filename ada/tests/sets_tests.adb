@@ -54,7 +54,9 @@ procedure Sets_Tests is
          T3  : constant Result := P.Lookback_Time_Between (C, 0.5, 1.0);
          T4  : constant Result := P.Lookback_Time_Between (C, 0.0, 1.0);
          Full : constant Result := V.Comoving_Volume_Between (C, 0.5, 1.0);
-         Sky : constant Real := 4.0 * 3.141_592_653_589_793 * (180.0 / 3.141_592_653_589_793) ** 2;
+         Pi  : constant Real := Real (3.141_592_653_589_793_238_462_643);
+         Deg : constant Real := 180.0 / Pi;
+         Sky : constant Real := 4.0 * Pi * Deg * Deg;
          Sv  : Result;
          L   : Result;
          F   : Result;
