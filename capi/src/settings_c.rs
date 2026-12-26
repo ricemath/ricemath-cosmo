@@ -4,7 +4,7 @@
 //! gives memory, and `rm_cosmo_settings_default` writes the default record into it. A call with
 //! a config text gives the text to the parser of the Rust crate; C reads no file and no variable.
 
-#![allow(
+#![expect(
     clippy::multiple_unsafe_ops_per_block,
     reason = "each call of the guarded closure reads the arguments the C contract makes valid"
 )]

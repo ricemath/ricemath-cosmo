@@ -1,5 +1,5 @@
 //! The settings record through the C calls: the config cases of `tests/settings.rs`.
-#![allow(
+#![expect(
     clippy::undocumented_unsafe_blocks,
     clippy::borrow_as_ptr,
     clippy::unwrap_used,
