@@ -22,7 +22,7 @@ await test("Given tests/data/halo.tsv, when the Excel functions run, then they a
     const a = rest.slice(0, 5).map(Number) as [number, number, number, number, number];
     const oracle = Number(rest[5]);
     const k = Number(rest[6]);
-    const c = [[a[0], a[1]]];
+    const c = [[a[0], a[1], 1 - a[1], 0, 0, 0, 0, 0, 0]];
     let got: number;
     switch (name) {
       case "virial_overdensity_bn98":
@@ -73,7 +73,7 @@ await test("Given a named set, when read, then ob0 follows obH2 and an unknown k
 });
 
 await test("Given invalid input, when a halo function runs, then it throws #NUM! naming the input", (): void => {
-  const c = [[70, 0.3]];
+  const c = [[70, 0.3, 0.7, 0, 0, 0, 0, 0, 0]];
   assert.throws(() => f.virial_overdensity_bn98(c, -1), /^Error: #NUM! z/);
   assert.throws(() => f.nfw_enclosed_mass_msun(1e12, 200, 5, -1), /^Error: #NUM! r_kpc/);
   assert.throws(() => f.halo_multiplicity("none", 1, 0), /^Error: #NUM! key/);
