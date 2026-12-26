@@ -2,6 +2,7 @@ with Ricemath_Cosmo.Distance;
 with Ricemath_Cosmo.Scale;
 with Ricemath_Cosmo.Time;
 with Ricemath_Cosmo.Volume;
+
 package body Ricemath_Cosmo.Parameter_Sets
   with SPARK_Mode => Off --  Floating point named sets and observer functions.
 is
@@ -21,12 +22,12 @@ is
    end Same_Key;
    function Set_Of (I : Positive) return Cosmology_Set
    is (case I is
-         when 1 => Planck2018_Tttee_Lowe_Lensing,
-         when 2 => Planck2018_Tttee_Lowe_Lensing_Bao,
-         when 3 => Planck2015_Tttee_Lowp_Lensing_Ext,
+         when 1      => Planck2018_Tttee_Lowe_Lensing,
+         when 2      => Planck2018_Tttee_Lowe_Lensing_Bao,
+         when 3      => Planck2015_Tttee_Lowp_Lensing_Ext,
          when others => Wmap9_Ecmb_Bao_H0);
    function Set_Key (I : Positive) return String is
-      K : constant String := Set_Of (I).Key;
+      K    : constant String := Set_Of (I).Key;
       Last : Natural := K'Last;
    begin
       while K (Last) = ' ' loop
@@ -61,8 +62,7 @@ is
          else Radiation_None);
    end Set_Radiation;
    function Cosmology_From_Set
-     (S : Cosmology_Set; Rad : Radiation := Radiation_None)
-      return Model_Result
+     (S : Cosmology_Set; Rad : Radiation := Radiation_None) return Model_Result
    is (Create
          (Real (S.H0.Value),
           Real (S.Om0.Value),
@@ -78,8 +78,7 @@ is
       end if;
       return Value (R.Value / Real (60.0));
    end Proper_Kpc_Per_Arcsec;
-   function Lookback_Time_Between
-     (C : Cosmology; Z1, Z2 : Real) return Result
+   function Lookback_Time_Between (C : Cosmology; Z1, Z2 : Real) return Result
    is
       E : Error := Check ("z1", Z1);
       function F (X : Real) return Real is
@@ -122,8 +121,7 @@ is
          return
            (False,
             Invalid_Input_Error
-              ("area_deg2",
-               "must be above 0 and at most the whole sky"));
+              ("area_deg2", "must be above 0 and at most the whole sky"));
       end if;
       declare
          Shell : constant Result := Vl.Comoving_Volume_Between (C, Z1, Z2);
@@ -140,8 +138,7 @@ is
       if not D.Ok then
          return D;
       end if;
-      return
-        Value (D.Value * Real (Constants_64.Megaparsec_M) * Real (100.0));
+      return Value (D.Value * Real (Constants_64.Megaparsec_M) * Real (100.0));
    end Distance_Cm;
    function Luminosity_Erg_S
      (C : Cosmology; Z, Flux_Erg_S_Cm2 : Real) return Result
@@ -175,13 +172,11 @@ is
             return D;
          end if;
          return
-           Value
-             (Luminosity_Erg_S / (Real (4.0) * Pi * D.Value * D.Value));
+           Value (Luminosity_Erg_S / (Real (4.0) * Pi * D.Value * D.Value));
       end;
    end Flux_Erg_S_Cm2;
    function Band_Luminosity_Erg_S
-     (C : Cosmology; Z, Flux_Erg_S_Cm2, Photon_Index : Real) return Result
-   is
+     (C : Cosmology; Z, Flux_Erg_S_Cm2, Photon_Index : Real) return Result is
    begin
       if not Is_Finite (Photon_Index) then
          return

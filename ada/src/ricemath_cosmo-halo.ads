@@ -1,4 +1,5 @@
 with Ricemath_Cosmo.Model;
+
 generic
    with package M is new Ricemath_Cosmo.Model (<>);
 package Ricemath_Cosmo.Halo with
@@ -36,41 +37,41 @@ is
      (Concentration, Overdensity_From, Overdensity_To : Real) return Result;
    type Definition_Kind is (Critical, Mean, Virial_Bn98);
    type Halo_Definition is record
-      Kind  : Definition_Kind := Critical;
+      Kind     : Definition_Kind := Critical;
       Multiple : Long_Float := 0.0;  --  zero for Virial_Bn98
    end record;
    type Coefficient is record
-      Value   : Long_Float := 0.0;
-      Std_Dev : Long_Float := 0.0;  --  valid when Has_Std_Dev
+      Value       : Long_Float := 0.0;
+      Std_Dev     : Long_Float := 0.0;  --  valid when Has_Std_Dev
       Has_Std_Dev : Boolean := False;
    end record;
    type Concentration_Relation is record
-      Key                 : String (1 .. 26) := [others => ' '];
-      Log_Linear          : Boolean := False;
+      Key                   : String (1 .. 26) := [others => ' '];
+      Log_Linear            : Boolean := False;
       --  the power law a (M/pivot)^b (1+z)^d
-      A, B, D             : Coefficient;
-      A_0, A_Inf, K, P    : Long_Float := 0.0;  --  the log-linear form
-      B_0, B_1            : Long_Float := 0.0;
+      A, B, D               : Coefficient;
+      A_0, A_Inf, K, P      : Long_Float := 0.0;  --  the log-linear form
+      B_0, B_1              : Long_Float := 0.0;
       Pivot_Mass_Msun_Per_H : Long_Float := 1.0;
-      Has_Z_Range         : Boolean := False;
-      Z_Min, Z_Max        : Long_Float := 0.0;
-      Definition          : Halo_Definition;
-      Scatter_Log10_C     : Long_Float := 0.0;  --  valid when Has_Scatter
-      Has_Scatter         : Boolean := False;
+      Has_Z_Range           : Boolean := False;
+      Z_Min, Z_Max          : Long_Float := 0.0;
+      Definition            : Halo_Definition;
+      Scatter_Log10_C       : Long_Float := 0.0;  --  valid when Has_Scatter
+      Has_Scatter           : Boolean := False;
    end record;
    type Exponent_Array is array (1 .. 4) of Long_Float;
    type Multiplicity_Set is record
-      Key                          : String (1 .. 26) := [others => ' '];
+      Key                            : String (1 .. 26) := [others => ' '];
       A_Amp, A_Slope, B_Scale, C_Cut : Long_Float := 0.0;
-      Z_Exponents                  : Exponent_Array := [others => 0.0];
-      Has_Z_Range                  : Boolean := False;
-      Z_Min, Z_Max                 : Long_Float := 0.0;
-      Definition                   : Halo_Definition;
+      Z_Exponents                    : Exponent_Array := [others => 0.0];
+      Has_Z_Range                    : Boolean := False;
+      Z_Min, Z_Max                   : Long_Float := 0.0;
+      Definition                     : Halo_Definition;
    end record;
-   Duffy2008_200c_Full_Z0_2    : constant Concentration_Relation;
-   Dutton_Maccio2014_Nfw_200c  : constant Concentration_Relation;
-   Dutton_Maccio2014_Nfw_Vir   : constant Concentration_Relation;
-   Tinker2008_Table2_Delta200  : constant Multiplicity_Set;
+   Duffy2008_200c_Full_Z0_2   : constant Concentration_Relation;
+   Dutton_Maccio2014_Nfw_200c : constant Concentration_Relation;
+   Dutton_Maccio2014_Nfw_Vir  : constant Concentration_Relation;
+   Tinker2008_Table2_Delta200 : constant Multiplicity_Set;
    --  The key of a relation or set; Found is False for an unknown key.
    procedure Concentration_Relation_By_Key
      (Key : String; Item : out Concentration_Relation; Found : out Boolean);
@@ -79,70 +80,95 @@ is
    --  Concentration of a halo of Mass_Msun_Per_H (solar masses per h) at
    --  redshift Z.
    function Halo_Concentration
-     (Relation        : Concentration_Relation;
-      Mass_Msun_Per_H : Real;
-      Z               : Real) return Result;
+     (Relation : Concentration_Relation; Mass_Msun_Per_H : Real; Z : Real)
+      return Result;
    --  Multiplicity function f(sigma) at redshift Z.
    function Halo_Multiplicity
      (Set : Multiplicity_Set; Sigma, Z : Real) return Result;
 private
    function Coef (Value, Std_Dev : Long_Float) return Coefficient
    is (Value => Value, Std_Dev => Std_Dev, Has_Std_Dev => True);
-   Duffy2008_200c_Full_Z0_2 : constant Concentration_Relation :=
-     (Key => "duffy2008_200c_full_z0_2  ",
-      Log_Linear => False,
-      A => Coef (5.71, 0.12),
+   Duffy2008_200c_Full_Z0_2   : constant Concentration_Relation :=
+     (Key                             => "duffy2008_200c_full_z0_2  ",
+      Log_Linear                      => False,
+      A                               => Coef (5.71, 0.12),
       --  cited: Duffy et al. 2008, Table 1, row F, A200 block
-      B => Coef (-0.084, 0.006),
+      B                               => Coef (-0.084, 0.006),
       --  cited: Duffy et al. 2008, Table 1, row F, A200 block
-      D => Coef (-0.47, 0.04),
+      D                               => Coef (-0.47, 0.04),
       --  cited: Duffy et al. 2008, Table 1, row F, A200 block
       A_0 | A_Inf | K | P | B_0 | B_1 => 0.0,
-      Pivot_Mass_Msun_Per_H => 2.0e12,
-      Has_Z_Range => True, Z_Min => 0.0, Z_Max => 2.0,
-      Definition => (Critical, 200.0),
-      Scatter_Log10_C => 0.15,
+      Pivot_Mass_Msun_Per_H           => 2.0e12,
+      Has_Z_Range                     => True,
+      Z_Min                           => 0.0,
+      Z_Max                           => 2.0,
+      Definition                      => (Critical, 200.0),
+      Scatter_Log10_C                 => 0.15,
       --  cited: Duffy et al. 2008, Table 1, row F, A200 block
-      Has_Scatter => True);
+      Has_Scatter                     => True);
    Dutton_Maccio2014_Nfw_200c : constant Concentration_Relation :=
-     (Key => "duttonmaccio2014_nfw_200c ",
-      Log_Linear => True,
-      A | B | D => (0.0, 0.0, False),
-      A_0 => 0.905,   --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      A_Inf => 0.520, --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      K => 0.617,     --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      P => 1.21,      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      B_0 => -0.101,  --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      B_1 => 0.026,   --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+     (Key                   => "duttonmaccio2014_nfw_200c ",
+      Log_Linear            => True,
+      A | B | D             => (0.0, 0.0, False),
+      A_0                   => 0.905,
+      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      A_Inf                 => 0.520,
+      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      K                     => 0.617,
+      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      P                     => 1.21,
+      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      B_0                   => -0.101,
+      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      B_1                   => 0.026,
+      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
       Pivot_Mass_Msun_Per_H => 1.0e12,
-      Has_Z_Range => False, Z_Min => 0.0, Z_Max => 0.0,
-      Definition => (Critical, 200.0),
-      Scatter_Log10_C => 0.0, Has_Scatter => False);
-   Dutton_Maccio2014_Nfw_Vir : constant Concentration_Relation :=
-     (Key => "duttonmaccio2014_nfw_vir  ",
-      Log_Linear => True,
-      A | B | D => (0.0, 0.0, False),
-      A_0 => 1.025,   --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      A_Inf => 0.537, --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      K => 0.718,     --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      P => 1.08,      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      B_0 => -0.097,  --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      B_1 => 0.024,   --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      Has_Z_Range           => False,
+      Z_Min                 => 0.0,
+      Z_Max                 => 0.0,
+      Definition            => (Critical, 200.0),
+      Scatter_Log10_C       => 0.0,
+      Has_Scatter           => False);
+   Dutton_Maccio2014_Nfw_Vir  : constant Concentration_Relation :=
+     (Key                   => "duttonmaccio2014_nfw_vir  ",
+      Log_Linear            => True,
+      A | B | D             => (0.0, 0.0, False),
+      A_0                   => 1.025,
+      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      A_Inf                 => 0.537,
+      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      K                     => 0.718,
+      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      P                     => 1.08,
+      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      B_0                   => -0.097,
+      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      B_1                   => 0.024,
+      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
       Pivot_Mass_Msun_Per_H => 1.0e12,
-      Has_Z_Range => False, Z_Min => 0.0, Z_Max => 0.0,
-      Definition => (Virial_Bn98, 0.0),
-      Scatter_Log10_C => 0.0, Has_Scatter => False);
+      Has_Z_Range           => False,
+      Z_Min                 => 0.0,
+      Z_Max                 => 0.0,
+      Definition            => (Virial_Bn98, 0.0),
+      Scatter_Log10_C       => 0.0,
+      Has_Scatter           => False);
    Tinker2008_Table2_Delta200 : constant Multiplicity_Set :=
-     (Key => "tinker2008_table2_delta200",
-      A_Amp => 0.186,   --  cited: Tinker et al. 2008, Table 2 row 200
-      A_Slope => 1.47,  --  cited: Tinker et al. 2008, Table 2 row 200
-      B_Scale => 2.57,  --  cited: Tinker et al. 2008, Table 2 row 200
-      C_Cut => 1.19,    --  cited: Tinker et al. 2008, Table 2 row 200
+     (Key         => "tinker2008_table2_delta200",
+      A_Amp       => 0.186,
+      --  cited: Tinker et al. 2008, Table 2 row 200
+      A_Slope     => 1.47,
+      --  cited: Tinker et al. 2008, Table 2 row 200
+      B_Scale     => 2.57,
+      --  cited: Tinker et al. 2008, Table 2 row 200
+      C_Cut       => 1.19,
+      --  cited: Tinker et al. 2008, Table 2 row 200
       Z_Exponents =>
         [-0.14,  --  cited: Tinker et al. 2008, Eqs. 5-8
          -0.06,  --  cited: Tinker et al. 2008, Eqs. 5-8
          -0.010_675_628_652_295_906,
          0.0],
-      Has_Z_Range => True, Z_Min => 0.0, Z_Max => 2.5,
-      Definition => (Mean, 200.0));
+      Has_Z_Range => True,
+      Z_Min       => 0.0,
+      Z_Max       => 2.5,
+      Definition  => (Mean, 200.0));
 end Ricemath_Cosmo.Halo;

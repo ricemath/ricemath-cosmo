@@ -1,5 +1,6 @@
 with Ricemath_Cosmo.Density;
 with Ricemath_Cosmo.Hubble;
+
 package body Ricemath_Cosmo.Halo
   with SPARK_Mode => Off --  Floating point halo formulas and named relations.
 is
@@ -17,7 +18,7 @@ is
    function G_Kpc_Km2_S2_Per_Msun return Real
    is (From_F64
          (Solar_Mass_Parameter_M3_S2 / (Constants_64.Megaparsec_M * 1.0e3)));
-   Pi : constant Real := Real (Pi_64);
+   Pi                         : constant Real := Real (Pi_64);
    function Nfw_M (X : Real) return Real is
    begin
       if X < F (0.1) then
@@ -38,7 +39,8 @@ is
       end if;
       return Ln_1P (X) - X / (1.0 + X);
    end Nfw_M;
-   function Fail (E : Error) return Result is (False, E);
+   function Fail (E : Error) return Result
+   is (False, E);
    function Finite_Result (V : Real) return Result
    is (if Is_Finite (V)
        then (True, V)
@@ -50,9 +52,11 @@ is
    is (if A.Kind /= Ok then A else B);
 
    function Check_Halo (Mass, Radius, Conc : Real) return Error
-   is (First (First (Check ("mass_msun", Mass, True),
-                     Check ("radius_kpc", Radius, True)),
-              Check ("concentration", Conc, True)));
+   is (First
+         (First
+            (Check ("mass_msun", Mass, True),
+             Check ("radius_kpc", Radius, True)),
+          Check ("concentration", Conc, True)));
    function Virial_Overdensity_Bn98 (C : Cosmology; Z : Real) return Result is
    begin
       if Ok0 (C) /= 0.0 or else De (C).Kind /= Lambda then
@@ -71,8 +75,7 @@ is
             X   : constant Real := Om.Value - 1.0;
             Pi2 : constant Real := Pi * Pi;
          begin
-            return
-              (True, F (18.0) * Pi2 + F (82.0) * X - F (39.0) * (X * X));
+            return (True, F (18.0) * Pi2 + F (82.0) * X - F (39.0) * (X * X));
          end;
       end;
    end Virial_Overdensity_Bn98;
@@ -197,8 +200,7 @@ is
          Gm_Over_Rs : constant Real :=
            G_Kpc_Km2_S2_Per_Msun * (Mass_Msun / Rs);
       begin
-         return
-           Finite_Result (-(Gm_Over_Rs / Nfw_M (Concentration)) * Shape);
+         return Finite_Result (-(Gm_Over_Rs / Nfw_M (Concentration)) * Shape);
       end;
    end Nfw_Potential_Km2_S2;
    function Nfw_Convert_Concentration
@@ -210,17 +212,18 @@ is
              (Check ("concentration", Concentration, True),
               Check ("overdensity_from", Overdensity_From, True)),
            Check ("overdensity_to", Overdensity_To, True));
-      function G (X : Real) return Real is (Nfw_M (X) / (X * X * X));
+      function G (X : Real) return Real
+      is (Nfw_M (X) / (X * X * X));
    begin
       if E.Kind /= Ok then
          return Fail (E);
       end if;
       declare
-         Target : constant Real :=
+         Target     : constant Real :=
            G (Concentration) * (Overdensity_To / Overdensity_From);
-         Lo     : Real := Concentration;
-         Hi     : Real := Concentration;
-         Steps  : Natural := 0;
+         Lo         : Real := Concentration;
+         Hi         : Real := Concentration;
+         Steps      : Natural := 0;
          No_Bracket : constant Result :=
            (False,
             No_Convergence_Error
@@ -326,8 +329,7 @@ is
                  F (Relation.A_Inf)
                  + F (Relation.A_0 - Relation.A_Inf)
                    * Exp (-(F (Relation.K) * Powf (Z, F (Relation.P))));
-               B_Z : constant Real :=
-                 F (Relation.B_0) + F (Relation.B_1) * Z;
+               B_Z : constant Real := F (Relation.B_0) + F (Relation.B_1) * Z;
             begin
                Conc := Powf (F (10.0), A_Z + B_Z * Log10 (Ratio));
             end;
@@ -335,8 +337,7 @@ is
          if Is_Finite (Conc) then
             return (True, Conc);
          end if;
-         return
-           (False, No_Value_Error ("the concentration is not finite"));
+         return (False, No_Value_Error ("the concentration is not finite"));
       end;
    end Halo_Concentration;
    function Halo_Multiplicity
@@ -349,7 +350,7 @@ is
          return Fail (E);
       end if;
       declare
-         Opz : constant Real := 1.0 + Z;
+         Opz   : constant Real := 1.0 + Z;
          function At_Z (V, Ex : Long_Float) return Real
          is (F (V) * Powf (Opz, F (Ex)));
          Amp   : constant Real := At_Z (Set.A_Amp, Set.Z_Exponents (1));
@@ -368,8 +369,7 @@ is
             if Is_Finite (Value) then
                return (True, Value);
             end if;
-            return
-              (False, No_Value_Error ("the multiplicity is not finite"));
+            return (False, No_Value_Error ("the multiplicity is not finite"));
          end;
       end;
    end Halo_Multiplicity;
