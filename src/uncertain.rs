@@ -10,150 +10,9 @@ use core::fmt;
 pub(crate) mod between;
 pub(crate) mod spectrum;
 
-/// A nominal value and a checked standard deviation in the same unit.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl Measured<f64> {
-    /// An exact `f64` measurement in a `const` context (crate use).
-    pub(crate) const fn exact_const(value: f64) -> Self {
-        Self {
-            value,
-            std_dev: 0.0,
-        }
-    }
-}
-impl<T: Float> Measured<T> {
-    /// Packs a value and standard deviation without checking the value's domain.
-    /// # Usage
-    /// Use the same units for both arguments; temperature uncertainty is a difference.
-    /// # Errors
-    /// Rejects negative, infinite, or NaN standard deviations.
-    /// # Examples
-    /// ```
-    /// use ricemath_cosmo::uncertain::Measured;
-    /// assert_eq!(Measured::new(2.0, 0.1)?.std_dev(), 0.1);
-    /// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
-    /// ```
-    /// # See also
-    /// [`Self::exact`]
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measurednew`
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Packs an exact value.
-    /// # Usage
-    /// The receiving function checks the value's domain.
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_cosmo::uncertain::Measured::exact(2.0).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::new`]
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredexact`
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Reads the nominal value.
-    /// # Usage
-    /// Does not discard or modify the stored uncertainty.
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_cosmo::uncertain::Measured::exact(2.0).value(), 2.0);
-    /// ```
-    /// # See also
-    /// [`Self::std_dev`]
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredvalue`
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Reads the standard deviation.
-    /// # Usage
-    /// Zero denotes an exact input.
-    /// # Examples
-    /// ```
-    /// assert_eq!(ricemath_cosmo::uncertain::Measured::exact(2.0).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::value`]
-    ///
-    /// # References
-    ///
-    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// A nonfatal reason to inspect a propagated result.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// The two-standard-deviation interval crosses a domain edge or corner.
-    NearLimit,
-}
-/// A warning identifying the input responsible.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Warning category.
-    pub kind: WarningKind,
-    /// Input name.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// A nominal output and its standard deviation, in the plain output's unit.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// The bit-identical plain result.
-    pub value: T,
-    /// The propagated standard deviation.
-    pub std_dev: T,
-    /// A nonfatal domain or corner warning.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(w) = self.warning {
-            write!(f, " (warning: {w})")?;
-        }
-        Ok(())
-    }
-}
-/// An output for which no finite single-valued linear uncertainty exists.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Explanation naming the affected input.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One independently available output of a multi-output calculation.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
+use num_core::measured::UncertainError as CoreError;
 /// Errors specific to uncertainty calls; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -172,6 +31,17 @@ pub enum UncertainError {
     Unavailable(Unavailable),
     /// A nominal-domain error from the plain call.
     Plain(Error),
+}
+impl From<CoreError> for UncertainError {
+    fn from(e: CoreError) -> Self {
+        match e {
+            CoreError::BadStdDev { input } => Self::BadStdDev { input },
+            CoreError::BadCorrelation { reason } => Self::BadCorrelation { reason },
+            CoreError::Unavailable(u) => Self::Unavailable(u),
+            // The shared enum is non-exhaustive; a later variant maps to the closest present one.
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
 }
 impl From<Error> for UncertainError {
     fn from(e: Error) -> Self {
