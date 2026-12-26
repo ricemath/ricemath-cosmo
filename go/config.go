@@ -268,7 +268,7 @@ func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigEr
 	}
 	slash := containsByte(sub(b, vs, ve), '/')
 	for _, c := range sub(b, vs, ve) {
-		if !isAlnum(c) && c != '_' && c != '.' && c != '+' && c != '-' && !(slash && (c == '/' || c == ' ')) {
+		if !isAlnum(c) && c != '_' && c != '.' && c != '+' && c != '-' && (!slash || (c != '/' && c != ' ')) {
 			return 0, 0, 0, 0, cerr(ConfigBadSyntax, line, vs, ve)
 		}
 	}
