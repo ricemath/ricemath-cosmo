@@ -210,6 +210,12 @@ public sealed class CosmoException : Exception
     /// <summary>Gets the found value, when the library gives it.</summary>
     public double? FoundValue { get; }
 
+    /// <summary>Gets the line of the config text at fault, counted from 1, or null.</summary>
+    public int? Line => Index is null ? null : (int)Index.Value;
+
+    /// <summary>Gets the key or the word of the config text at fault, or an empty text.</summary>
+    public string Key => Field;
+
     private CosmoException(string message, CosmoErrorKind kind, int? position, string field, string reason, NativeDetail d)
         : base(message)
     {
@@ -226,6 +232,25 @@ public sealed class CosmoException : Exception
 
     internal static CosmoException Local(CosmoErrorKind kind, string field, string reason) =>
         new($"{kind} (field {field}): {reason}", kind, null, field, reason, default);
+
+    internal static CosmoException FromText(int code, in NativeDetail detail, string text)
+    {
+        CosmoException basic = From(code, in detail);
+        if ((detail.Set & 4) == 0)
+        {
+            return basic;
+        }
+
+        byte[] bytes = Encoding.UTF8.GetBytes(text);
+        string key = basic.Field;
+        if (detail.Expected < detail.Found && detail.Found <= (ulong)bytes.Length)
+        {
+            key = Encoding.UTF8.GetString(bytes, (int)detail.Expected, (int)(detail.Found - detail.Expected));
+        }
+
+        CosmoErrorKind kind = basic.Kind;
+        return new CosmoException($"{basic.Message} (key {key}, line {detail.Index})", kind, basic.Position, key, basic.Reason, detail);
+    }
 
     internal static CosmoException From(int code, in NativeDetail detail)
     {
@@ -245,4 +270,44 @@ public sealed class CosmoException : Exception
         int n = bytes.IndexOf((byte)0);
         return Encoding.UTF8.GetString(n < 0 ? bytes : bytes[..n]);
     }
+}
+
+[InlineArray(48)]
+internal struct Chars48
+{
+    private byte element;
+}
+
+[InlineArray(64)]
+internal struct Chars64
+{
+    private byte element;
+}
+
+[InlineArray(160)]
+internal struct Chars160
+{
+    private byte element;
+}
+
+[InlineArray(192)]
+internal struct Chars192
+{
+    private byte element;
+}
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct NativeKeyInfo
+{
+    public int HasDefault;
+    public double DefaultValue;
+    public double Min;
+    public double Max;
+    public int MinOpen;
+    public Chars48 Key;
+    public Chars32 Unit;
+    public Chars64 DefaultName;
+    public Chars160 Citation;
+    public Chars64 Locator;
+    public Chars192 Text;
 }

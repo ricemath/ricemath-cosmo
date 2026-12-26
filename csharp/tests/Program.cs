@@ -25,6 +25,7 @@ internal static partial class Program
         Run("replay of uncertain_reference.tsv", () => ReplayUncertain(root));
         Run("uncertain edge cases", UncertainEdges);
         Run("replay of halo.tsv and the named sets", () => HaloAndSets(root));
+        Run("settings", () => SettingsCases(root));
         Run("page", () => Page(root));
         Console.WriteLine(failures == 0 ? "C# tests passed" : $"C# tests failed: {failures}");
         return failures == 0 ? 0 : 1;
@@ -92,6 +93,13 @@ internal static partial class Program
         {
             string name = m.Groups[1].Value;
             count++;
+            if (name.StartsWith("rm_cosmo_settings_", StringComparison.Ordinal))
+            {
+                // The settings calls are covered by the class Settings and the settings forms of Cosmology.
+                Check(page.Contains("`" + name + "`", StringComparison.Ordinal), $"{name} is not on the page");
+                continue;
+            }
+
             if (exceptions.Contains(name))
             {
                 continue;

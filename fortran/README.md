@@ -618,6 +618,10 @@ First Fortran module, with all the functions of the C library.
 
 [The source folder](https://github.com/ricemath/ricemath-cosmo/tree/main/fortran)
 
+## Settings
+
+Settings are not available in this language. Use the C library, Python, R, Perl, Java, C# or MATLAB/Octave for the settings record and the config text.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

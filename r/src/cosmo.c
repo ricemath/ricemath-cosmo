@@ -1,6 +1,8 @@
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
+#include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -411,6 +413,131 @@ SEXP C_rm_set_params(SEXP key, SEXP radiation) {
     return result(code, x, 9, &d);
 }
 
+
+/* Settings: one block of bytes held by R; every call goes through C_rm_settings. */
+typedef struct wentry { const char *name; int nargs; any_fn f; } wentry;
+#define W(n, k) {#n, k, (any_fn)rm_cosmo_settings_##n}
+static const wentry wtable[] = {
+    W(comoving_distance, 1), W(luminosity_distance, 1), W(angular_diameter_distance, 1),
+    W(distance_modulus, 1), W(lookback_time, 1), W(age, 1), W(proper_kpc_per_arcsec, 1),
+    W(luminosity_erg_s, 2), W(halo_radius_kpc, 2), W(halo_mass_msun, 2),
+    W(halo_concentration, 2), W(halo_multiplicity, 2),
+};
+
+static void *sblock(SEXP block) {
+    if (TYPEOF(block) != RAWSXP) error("settings block must be a raw vector");
+    size_t a = rm_cosmo_settings_align();
+    uintptr_t p = (uintptr_t)RAW(block);
+    return (void *)((p + a - 1) & ~(uintptr_t)(a - 1));
+}
+
+static SEXP cstr(const char *s, size_t cap) {
+    char buf[256];
+    size_t n = cap < sizeof buf - 1 ? cap : sizeof buf - 1;
+    memcpy(buf, s, n);
+    buf[n] = '\0';
+    return mkString(buf);
+}
+
+SEXP C_rm_settings_new(void) {
+    size_t n = rm_cosmo_settings_size() + rm_cosmo_settings_align();
+    SEXP b = PROTECT(allocVector(RAWSXP, (R_xlen_t)n));
+    memset(RAW(b), 0, n);
+    rm_cosmo_settings_default(sblock(b));
+    UNPROTECT(1);
+    return b;
+}
+
+SEXP C_rm_settings_copy(SEXP block) {
+    /* A copy keeps the bytes; the aligned offset can differ, so copy through the block. */
+    size_t n = rm_cosmo_settings_size();
+    SEXP b = PROTECT(C_rm_settings_new());
+    memcpy(sblock(b), sblock(block), n);
+    UNPROTECT(1);
+    return b;
+}
+
+/* list(code, value, text, n, field, reason, line, start, end) */
+SEXP C_rm_settings(SEXP op, SEXP block, SEXP s1, SEXP s2, SEXP nums) {
+    const char *o = CHAR(STRING_ELT(op, 0));
+    void *s = sblock(block);
+    const char *a = TYPEOF(s1) == STRSXP && XLENGTH(s1) > 0 ? CHAR(STRING_ELT(s1, 0)) : "";
+    const char *b = TYPEOF(s2) == STRSXP && XLENGTH(s2) > 0 ? CHAR(STRING_ELT(s2, 0)) : "";
+    const double *x = REAL(nums);
+    R_xlen_t nx = XLENGTH(nums);
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    int32_t code = 0;
+    double value = 0.0;
+    size_t n = 0;
+    int32_t ni = 0;
+    SEXP text = R_NilValue;
+    PROTECT_INDEX ti;
+    PROTECT_WITH_INDEX(text, &ti);
+    if (strcmp(o, "get") == 0) code = rm_cosmo_settings_get(s, a, &value, &d);
+    else if (strcmp(o, "set") == 0) code = rm_cosmo_settings_set(s, a, x[0], &d);
+    else if (strcmp(o, "set_sd") == 0) code = rm_cosmo_settings_set_with_sd(s, a, x[0], x[1], &d);
+    else if (strcmp(o, "set_named") == 0) code = rm_cosmo_settings_set_named(s, a, b, &d);
+    else if (strcmp(o, "apply_yaml") == 0) { code = rm_cosmo_settings_apply_yaml(s, a, &n, &d); value = (double)n; }
+    else if (strcmp(o, "apply_env_text") == 0) { code = rm_cosmo_settings_apply_env_text(s, a, &n, &d); value = (double)n; }
+    else if (strcmp(o, "apply_env_var") == 0) { code = rm_cosmo_settings_apply_env_var(s, a, b, &ni, &d); value = (double)ni; }
+    else if (strcmp(o, "yaml") == 0) {
+        size_t cap = 16384, need = 0;
+        char *buf = R_alloc(cap, 1);
+        code = rm_cosmo_settings_yaml(s, buf, cap, &need, &d);
+        if (code == 0) REPROTECT(text = mkString(buf), ti);
+    } else if (strcmp(o, "fingerprint") == 0) {
+        uint64_t f = 0;
+        char buf[24];
+        code = rm_cosmo_settings_fingerprint(s, &f, &d);
+        snprintf(buf, sizeof buf, "%016llx", (unsigned long long)f);
+        REPROTECT(text = mkString(buf), ti);
+    } else if (strcmp(o, "validate") == 0) code = rm_cosmo_settings_validate(s, &d);
+    else if (strcmp(o, "info_count") == 0) value = (double)rm_cosmo_settings_info_count();
+    else if (strcmp(o, "info") == 0) {
+        rm_cosmo_key_info k;
+        memset(&k, 0, sizeof k);
+        code = rm_cosmo_settings_info((size_t)x[0], &k, &d);
+        if (code == 0) {
+            SEXP v = PROTECT(allocVector(STRSXP, 6));
+            SET_STRING_ELT(v, 0, STRING_ELT(cstr(k.key, sizeof k.key), 0));
+            SET_STRING_ELT(v, 1, STRING_ELT(cstr(k.unit, sizeof k.unit), 0));
+            SET_STRING_ELT(v, 2, STRING_ELT(cstr(k.citation, sizeof k.citation), 0));
+            SET_STRING_ELT(v, 3, STRING_ELT(cstr(k.locator, sizeof k.locator), 0));
+            SET_STRING_ELT(v, 4, STRING_ELT(cstr(k.text, sizeof k.text), 0));
+            SET_STRING_ELT(v, 5, STRING_ELT(cstr(k.default_name, sizeof k.default_name), 0));
+            REPROTECT(text = v, ti);
+            UNPROTECT(1);
+            value = k.has_default ? k.default_value : NA_REAL;
+        }
+    } else {
+        const wentry *e = NULL;
+        for (size_t i = 0; i < sizeof wtable / sizeof wtable[0]; i++)
+            if (strcmp(wtable[i].name, o) == 0) { e = &wtable[i]; break; }
+        if (e == NULL) error("unknown settings operation: %s", o);
+        if (nx != e->nargs) error("%s needs %d numeric arguments", o, e->nargs);
+        if (e->nargs == 1)
+            code = ((int32_t (*)(void *, double, double *, rm_cosmo_error_detail *))e->f)(s, x[0], &value, &d);
+        else
+            code = ((int32_t (*)(void *, double, double, double *, rm_cosmo_error_detail *))e->f)(s, x[0], x[1], &value, &d);
+    }
+    static const char *const labels[] = {"code", "value", "text", "field", "reason", "line", "start", "end"};
+    SEXP out = PROTECT(allocVector(VECSXP, 8));
+    SEXP names = PROTECT(allocVector(STRSXP, 8));
+    for (int i = 0; i < 8; i++) SET_STRING_ELT(names, i, mkChar(labels[i]));
+    setAttrib(out, R_NamesSymbol, names);
+    SET_VECTOR_ELT(out, 0, ScalarInteger(code));
+    SET_VECTOR_ELT(out, 1, ScalarReal(value));
+    SET_VECTOR_ELT(out, 2, text);
+    SET_VECTOR_ELT(out, 3, cstr(d.field, sizeof d.field));
+    SET_VECTOR_ELT(out, 4, cstr(d.reason, sizeof d.reason));
+    SET_VECTOR_ELT(out, 5, ScalarReal((d.set & 4) ? (double)d.index : 0.0));
+    SET_VECTOR_ELT(out, 6, ScalarReal((double)d.expected));
+    SET_VECTOR_ELT(out, 7, ScalarReal((double)d.found));
+    UNPROTECT(3);
+    return out;
+}
+
 static const R_CallMethodDef calls[] = {
     {"rm_call_key", (DL_FUNC)&C_rm_call_key, 4},
     {"rm_set_count", (DL_FUNC)&C_rm_set_count, 0},
@@ -423,9 +550,13 @@ static const R_CallMethodDef calls[] = {
     {"rm_propagate", (DL_FUNC)&C_rm_propagate, 6},
     {"rm_version", (DL_FUNC)&C_rm_version, 0},
     {"rm_kind_name", (DL_FUNC)&C_rm_kind_name, 1},
+    {"rm_settings_new", (DL_FUNC)&C_rm_settings_new, 0},
+    {"rm_settings_copy", (DL_FUNC)&C_rm_settings_copy, 1},
+    {"rm_settings", (DL_FUNC)&C_rm_settings, 5},
     {NULL, NULL, 0}};
 
 void R_init_ricemathcosmo(DllInfo *dll) {
     R_registerRoutines(dll, NULL, calls, NULL, NULL);
     R_useDynamicSymbols(dll, FALSE);
 }
+

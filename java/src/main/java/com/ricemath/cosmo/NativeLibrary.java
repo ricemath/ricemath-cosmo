@@ -78,12 +78,12 @@ final class NativeLibrary {
         return os + "-" + cpu;
     }
 
-    private static MethodHandle handle(String name, FunctionDescriptor descriptor) {
+    static MethodHandle handle(String name, FunctionDescriptor descriptor) {
         return HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
             LIBRARY.find("rm_cosmo_" + key).orElseThrow(() -> new UnsatisfiedLinkError(key)), descriptor));
     }
 
-    private static Object invoke(MethodHandle method, Object... arguments) {
+    static Object invoke(MethodHandle method, Object... arguments) {
         try { return method.invokeWithArguments(arguments); }
         catch (RuntimeException | Error ex) { throw ex; }
         catch (Throwable ex) { throw new AssertionError("Native invocation failed", ex); }
