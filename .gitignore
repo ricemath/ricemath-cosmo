@@ -17,3 +17,6 @@ __pycache__/
 # Run logs and scratch output; never committed.
 /.scratch/
 /docs/logs/
+
+# Test runner cache; never committed.
+/excel/node_modules/
