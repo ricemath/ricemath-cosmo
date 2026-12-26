@@ -5,11 +5,12 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from types import FunctionType, ModuleType
-from typing import TYPE_CHECKING, SupportsFloat
+from typing import TYPE_CHECKING, Any, SupportsFloat
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -19,6 +20,7 @@ if TYPE_CHECKING:
     from tools.oracle.models import Oracle
 
 PARSER = argparse.ArgumentParser(description=__doc__)
+PARSER.add_argument("--new-only", action="store_true", help="replace only the #@fresh2 rows")
 PARSER.add_argument("--upstream-src", type=Path, help="approved numerical package directory")
 ARGS = PARSER.parse_args()
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,7 +36,9 @@ TREE.body = TREE.body[: next((i for i, n in enumerate(TREE.body) if isinstance(n
 GROWTH = ModuleType("sverif_growth")
 GROWTH.__file__ = str(GP)
 FunctionType(compile(TREE, "tools/oracle/gen_growth.py", "exec"), GROWTH.__dict__)()
-mp, np, models = (gf.mp, gf.np, gf.models)
+mp: Any = gf.mp
+np: Any = gf.np
+models: Any = gf.models
 # Smallest normal number: below it spacing is absolute, so the scale is floored here.
 NORMAL_MIN = {"f64": 2.0**-1022, "f32": 2.0**-126}
 
@@ -377,6 +381,164 @@ def field_rows(kind: str) -> list[str]:
     ]
 
 
+def known_tokens() -> set[float]:
+    """Every number in the fixture and data tables, to keep fresh inputs out of them."""
+    out = set()
+    for folder in ("tests/fixtures", "tests/data"):
+        for path in (ROOT / folder).glob("*.tsv"):
+            toks = re.findall(r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?", path.read_text())
+            out.update(float(tok) for tok in toks)
+    return out
+
+
+def hs96(w: Any, m: Any) -> Any:
+    """Last-scattering redshift, HS96 (E-1), spec/recombination.yaml."""
+    g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
+    g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
+    return 1048 * (1 + mp.mpf("0.00124") * w ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
+
+
+def eh98(w: Any, m: Any) -> Any:
+    """Baryon-drag redshift, EH98 (4), spec/recombination.yaml."""
+    b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
+    b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
+    lead = 1291 * m ** mp.mpf("0.251") / (1 + mp.mpf("0.659") * m ** mp.mpf("0.828"))
+    return lead * (1 + b1 * w**b2)
+
+
+def nfw_m(x: Any) -> Any:
+    """NFW mass function m(x) = ln(1 + x) - x / (1 + x)."""
+    return mp.log(1 + x) - x / (1 + x)
+
+
+def nfw_values(halo: tuple) -> dict:
+    """Enclosed mass, density and the potential over circular-speed-squared ratio."""
+    m, rv, c, r = (mp.mpf(v) for v in halo)
+    x = r * c / rv
+    return {
+        "nfw_enclosed_mass_msun": m * nfw_m(x) / nfw_m(c),
+        "nfw_density_msun_kpc3": c**3 * m / (4 * mp.pi * rv**3 * nfw_m(c) * x * (1 + x) ** 2),
+        "nfw_potential_over_speed2": -mp.log(1 + x) / nfw_m(x),
+    }
+
+
+def bn98(om0: Any, z: Any) -> Any:
+    """Bryan and Norman (1998) virial overdensity for a flat Lambda model without radiation."""
+    x = om0 * (1 + z) ** 3 / (om0 * (1 + z) ** 3 + (1 - om0)) - 1
+    return 18 * mp.pi**2 + 82 * x - 39 * x**2
+
+
+class Rows:
+    """Collects `#@fresh2 kind function args o scale k stmt` rows of one float type."""
+
+    def __init__(self, kind: str) -> None:
+        """Start empty for one float type."""
+        self.kind = kind
+        self.bad = known_tokens()
+        self.rows: list[str] = []
+
+    def T(self, v: float) -> float:
+        """Round to the float type."""
+        return float(gf.DT[self.kind](v))
+
+    def add(self, fn: str, args: list[float], o: Any, stmt: tuple[float, str]) -> None:
+        """Add one row unless an input is a fixture input; the scale is floored at normal min."""
+        if any(a != 0 and a in self.bad for a in args):
+            return
+        scale = max(abs(o), NORMAL_MIN[self.kind])
+        text = ",".join(format(a, ".17g") for a in args)
+        fields = (fn, text, format(float(o), ".17g"), format(scale, ".17g"))
+        self.rows.append("\t".join(("#@fresh2", self.kind, *fields, str(stmt[0]), stmt[1])))
+
+
+def recombination_rows(out: Rows, rng: Any) -> None:
+    """D2.24, D2.25, D2.32, D3.25: densities inside, near each range end, wb close to wm."""
+    lw, lm = np.log([0.0025, 0.25]), np.log([0.025, 0.25])
+    pairs = [(float(np.exp(rng.uniform(*lw))), float(np.exp(rng.uniform(*lm)))) for _ in range(14)]
+    pairs += [(0.00251, 0.0251), (0.2499, 0.2499), (0.0026, 0.6399)]
+    pairs += [(0.0249, 0.0251), (0.1, 0.6399), (0.2, 0.2001)]
+    for pw, pm in pairs:
+        w, m = out.T(pw), out.T(pm)
+        if w > m:
+            continue
+        mw, mm = mp.mpf(w), mp.mpf(m)
+        if m <= 0.25:
+            out.add("drag_redshift_eh98", [w, m], eh98(mw, mm), (64, "D2.25"))
+        out.add("recombination_redshift_hs96", [w, m], hs96(mw, mm), (64, "D2.24"))
+        dw = mp.diff(lambda a, mm=mm: hs96(a, mm), mw)
+        dm = mp.diff(lambda b, mw=mw: hs96(mw, b), mm)
+        sw, sm = out.T(w * 0.01), out.T(m * 0.02)
+        sig = mp.sqrt((dw * mp.mpf(sw)) ** 2 + (dm * mp.mpf(sm)) ** 2)
+        out.add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, (256, "D2.32"))
+
+
+def halo_rows(out: Rows, rng: Any) -> None:
+    """D2.26, D2.27, D2.29: NFW profile far inside, near R, at R and beyond; BN98 overdensity."""
+    halos = []
+    for _ in range(18):
+        mass = out.T(float(np.exp(rng.uniform(np.log(1e8), np.log(1e15)))))
+        rv = out.T(float(np.exp(rng.uniform(np.log(5), np.log(3000)))))
+        c = out.T(float(np.exp(rng.uniform(np.log(1.2), np.log(40)))))
+        r = out.T(rv * float(np.exp(rng.uniform(np.log(1e-4), np.log(3)))))
+        halos.append((mass, rv, c, r))
+    halos += [
+        (1e12, 200.0, 1.0625, 1.5),
+        (3.3e11, 90.5, 120.0, 0.0125),
+        (5.5e13, 700.0, 7.25, 699.5),
+    ]
+    for raw in halos:
+        halo = tuple(out.T(v) for v in raw)
+        for name, val in nfw_values(halo).items():
+            out.add(name, list(halo), val, (256, "D2.27" if "over" in name else "D2.26"))
+    for z in (out.T(float(v)) for v in rng.uniform(0.0, 10.0, 6)):
+        for om0 in (out.T(0.2713), out.T(0.3517), out.T(0.9)):
+            out.add(
+                "virial_overdensity_bn98",
+                [out.T(67.31), om0, z],
+                bn98(mp.mpf(om0), mp.mpf(z)),
+                (64, "D2.29"),
+            )
+
+
+def age_rows(out: Rows) -> None:
+    """Closure of F4 (D3.12, D3.19): age over hubble_time in closed form at new inputs."""
+    big = (3.3e30, 2.2e19) if out.kind == "f32" else (3.3e30, 4.4e152, 7.7e100)
+    for z in (out.T(v) for v in big):
+        a, om = 1 / (1 + mp.mpf(z)), mp.mpf(out.T(0.2837))
+        o = 2 / (3 * mp.sqrt(1 - om)) * mp.asinh(mp.sqrt((1 - om) / om) * a ** mp.mpf("1.5"))
+        out.add("age_over_hubble_time", [out.T(66.37), out.T(0.2837), 0.0, z], o, (64, "D3.12"))
+    for w in (out.T(-0.9), out.T(-0.95)):
+        for z in (out.T(0.31), out.T(2.2e5)):
+            p = 3 * (1 + mp.mpf(w)) / 2
+            o = (1 / (1 + mp.mpf(z))) ** p / p
+            out.add("age_over_hubble_time", [out.T(66.37), 0.0, w, z], o, (64, "D3.19"))
+
+
+def e_rows(out: Rows) -> None:
+    """D3.24 closure: E(z) of a flat Lambda model at redshifts near the old f32 overflow row."""
+    for z in (out.T(v) for v in (2.7e19, 3.9e19, 5.5e18)):
+        om = mp.mpf(out.T(0.2837))
+        o = mp.sqrt(om * (1 + mp.mpf(z)) ** 3 + 1 - om)
+        out.add("e_function", [out.T(66.37), out.T(0.2837), 0.0, z], o, (64, "D3.24"))
+
+
+def main_new() -> None:
+    """Replace the #@fresh2 rows and the first header line; keep every other row."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    lines = [ln for ln in path.read_text().splitlines() if not ln.startswith("#@fresh2")]
+    day, version = datetime.now(UTC).date(), gf.mpmath.__version__
+    lines[0] = f"# generator: tools/sverif/fresh_points.py {day} mpmath {version} upstream none"
+    rng = np.random.default_rng(20261226)
+    for kind in ("f64", "f32"):
+        out = Rows(kind)
+        recombination_rows(out, rng)
+        halo_rows(out, rng)
+        age_rows(out)
+        e_rows(out)
+        lines += out.rows
+    path.write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
     # Report the upstream check only when scipy is imported from the approved directory.
@@ -409,4 +571,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     with mp.workdps(60):
-        main()
+        main_new() if ARGS.new_only else main()
