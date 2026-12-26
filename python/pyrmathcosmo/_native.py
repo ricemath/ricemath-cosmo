@@ -158,14 +158,23 @@ class SetNumber(ct.Structure):
 class SetValues(ct.Structure):
     """The values of one named parameter set."""
 
-    _fields_ = [(n, SetNumber) for n in SET_FIELDS] + [
-        (n, ct.c_double) for n in SET_SCALARS
-    ]
+    _fields_ = [(n, SetNumber) for n in SET_FIELDS] + [(n, ct.c_double) for n in SET_SCALARS]
 
 
 def _existing(*paths: Path) -> list[str]:
     """Return the paths that are files, as strings."""
     return [str(path) for path in paths if path.is_file()]
+
+
+def _open(candidates: list[str]) -> tuple[ct.CDLL | None, list[str]]:
+    """Return the first library that loads, and the errors of the ones before it."""
+    errors = []
+    for candidate in candidates:
+        try:
+            return ct.CDLL(candidate), errors
+        except OSError as error:
+            errors.append(f"{candidate}: {error}")
+    return None, errors
 
 
 def load() -> ct.CDLL:
@@ -186,14 +195,7 @@ def load() -> ct.CDLL:
     module_file = spec.origin if spec is not None and spec.origin else None
     found = _existing(bundled, fallback) + ([module_file] if module_file else [])
     candidates = [configured] if configured is not None else found
-    lib = None
-    errors = []
-    for candidate in candidates:
-        try:
-            lib = ct.CDLL(candidate)
-            break
-        except OSError as error:
-            errors.append(f"{candidate}: {error}")
+    lib, errors = _open(candidates)
     if lib is None:
         message = (
             f"Cannot load RICEMATH_COSMO_LIB={configured!r}; wheel library: {bundled}; "
@@ -239,9 +241,7 @@ def load() -> ct.CDLL:
             signatures.append(
                 (
                     name + suffix,
-                    [ct.c_char_p]
-                    + [scalar] * len(names)
-                    + [ct.POINTER(scalar), detail],
+                    [ct.c_char_p] + [scalar] * len(names) + [ct.POINTER(scalar), detail],
                     ct.c_int32,
                 )
             )

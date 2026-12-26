@@ -1402,7 +1402,7 @@ luminosity_erg_s: 2.722233e+43
 import pyrmathcosmo as pc
 
 model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
-result = pc.flux_erg_s_cm2(model, 0.1, 1e+40)
+result = pc.flux_erg_s_cm2(model, 0.1, 1e40)
 print(f"flux_erg_s_cm2: {result:.6e}")
 ```
 
@@ -1732,7 +1732,7 @@ nfw_convert_concentration: 3.305156
 ```python
 import pyrmathcosmo as pc
 
-result = pc.halo_concentration('duffy2008_200c_full_z0_2', 2000000000000.0, 0.0)
+result = pc.halo_concentration("duffy2008_200c_full_z0_2", 2000000000000.0, 0.0)
 print(f"halo_concentration: {result:.6f}")
 ```
 
@@ -1764,7 +1764,7 @@ halo_concentration: 5.710000
 ```python
 import pyrmathcosmo as pc
 
-result = pc.halo_multiplicity('tinker2008_table2_delta200', 0.8, 0.0)
+result = pc.halo_multiplicity("tinker2008_table2_delta200", 0.8, 0.0)
 print(f"halo_multiplicity: {result:.6e}")
 ```
 

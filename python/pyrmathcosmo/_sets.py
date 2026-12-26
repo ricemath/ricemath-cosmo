@@ -3,10 +3,19 @@
 import ctypes as ct
 import inspect
 import math
+from collections.abc import Callable, Sequence
 
 from ._errors import check
 from ._model import Cosmology, Lambda, params
-from ._native import KEYED, LIB, OBSERVER, SET_FIELDS, SET_SCALARS, ErrorDetail
+from ._native import (
+    KEYED,
+    LIB,
+    OBSERVER,
+    SET_FIELDS,
+    SET_SCALARS,
+    ErrorDetail,
+    SetValues,
+)
 
 _UNITS = {
     "halo_concentration": "dimensionless",
@@ -17,17 +26,17 @@ _UNITS = {
 }
 
 
-def _signature(function, names):
+def _signature(function: Callable[..., float], names: Sequence[str]) -> None:
     """Name the inputs of a function that takes ``*values``."""
     vars(function)["__signature__"] = inspect.Signature(
         [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
     )
 
 
-def _bind_keyed(name, names, suffix):
+def _bind_keyed(name: str, names: Sequence[str], suffix: str) -> Callable[..., float]:
     scalar = ct.c_float if suffix else ct.c_double
 
-    def evaluate(key, *values):
+    def evaluate(key: object, *values: float) -> float:
         if len(values) != len(names):
             message = f"{name} takes {len(names) + 1} arguments"
             raise TypeError(message)
@@ -47,14 +56,12 @@ def _bind_keyed(name, names, suffix):
 
     evaluate.__name__ = name + suffix
     _signature(evaluate, ("key", *names))
-    evaluate.__doc__ = (
-        f"Return {name} in {_UNITS[name]}; the first argument is the text key."
-    )
+    evaluate.__doc__ = f"Return {name} in {_UNITS[name]}; the first argument is the text key."
     return evaluate
 
 
-def _bind_observer(name, names):
-    def evaluate(model, *values):
+def _bind_observer(name: str, names: Sequence[str]) -> Callable[..., float]:
+    def evaluate(model: Cosmology, *values: float) -> float:
         if len(values) != len(names):
             message = f"{name} takes {len(names) + 1} arguments"
             raise TypeError(message)
@@ -74,9 +81,7 @@ def _bind_observer(name, names):
 
     evaluate.__name__ = name
     _signature(evaluate, ("model", *names))
-    evaluate.__doc__ = (
-        f"Return {name} in {_UNITS[name]}. There is no single-precision form."
-    )
+    evaluate.__doc__ = f"Return {name} in {_UNITS[name]}. There is no single-precision form."
     return evaluate
 
 
@@ -99,14 +104,10 @@ def cosmology_set_keys() -> list[str]:
 
 def cosmology_set(key: str) -> dict:
     """Return the values of one set: (value, err_plus, err_minus) per number, None when absent."""
-    from ._native import SetValues
-
     out = SetValues()
     detail = ErrorDetail()
     check(
-        LIB.rm_cosmo_set_values_of(
-            str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)
-        ),
+        LIB.rm_cosmo_set_values_of(str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)),
         ("key", "out"),
         detail,
     )
@@ -121,7 +122,7 @@ def cosmology_set(key: str) -> dict:
     return result
 
 
-def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:
+def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:  # noqa: FBT001, FBT002
     """Return the flat Lambda model of a set, with its radiation when it has one."""
     out = type(params(Cosmology.flat(70.0, 0.3), ""))()
     detail = ErrorDetail()

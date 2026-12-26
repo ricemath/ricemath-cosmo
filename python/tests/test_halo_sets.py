@@ -3,9 +3,13 @@
 import math
 from pathlib import Path
 
+import pyrmathcosmo as rc
 import pytest
 
-import pyrmathcosmo as rc
+try:
+    from pyrmathcosmo import _functions, _sets
+except ImportError:  # pragma: no cover - no C library
+    _functions = _sets = None
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "halo.tsv"
 EPS = {"f64": 2.0**-52, "f32": 2.0**-23}
@@ -14,13 +18,11 @@ KEYED = {"halo_concentration", "halo_multiplicity"}
 
 
 def backends() -> list[object]:
-    """The public package, and its ctypes layer when the package is already the ctypes one."""
+    """Return the public package, and its ctypes layer when the package is the ctypes one."""
     found = [rc]
     if not hasattr(rc.Cosmology, "__dataclass_fields__"):
         return found  # the pyo3 model cannot be given to the ctypes layer
-    try:
-        from pyrmathcosmo import _functions, _sets
-    except ImportError:  # pragma: no cover - no C library
+    if _functions is None:  # pragma: no cover - no C library
         return found
     found.append(type("Ctypes", (), {**vars(_functions), **vars(_sets)}))
     return found
@@ -72,14 +74,10 @@ def test_observers_and_scale_functions(backend: object) -> None:
     c = rc.Cosmology.flat(70.0, 0.3)
     assert backend.lookback_time_between(c, 0.5, 0.5) == 0.0
     total = backend.lookback_time_between(c, 0.0, 2.0)
-    parts = backend.lookback_time_between(c, 0.0, 1.0) + backend.lookback_time_between(
-        c, 1.0, 2.0
-    )
+    parts = backend.lookback_time_between(c, 0.0, 1.0) + backend.lookback_time_between(c, 1.0, 2.0)
     assert math.isclose(total, parts, rel_tol=1e-12)
     arcmin = backend.proper_kpc_per_arcmin(c, 1.0)
-    assert math.isclose(
-        backend.proper_kpc_per_arcsec(c, 1.0) * 60.0, arcmin, rel_tol=1e-12
-    )
+    assert math.isclose(backend.proper_kpc_per_arcsec(c, 1.0) * 60.0, arcmin, rel_tol=1e-12)
     sky = 4.0 * math.pi * (180.0 / math.pi) ** 2 * (1.0 - 1e-12)
     whole = backend.survey_comoving_volume(c, 0.0, 1.0, sky)
     assert math.isclose(whole, backend.comoving_volume(c, 1.0), rel_tol=1e-9)
@@ -104,10 +102,7 @@ def test_sets(backend: object) -> None:
         assert got.flat
     planck = backend.cosmology_set("planck2018_ttteee_lowe_lensing")
     assert planck["h0"][0] == 67.36
-    assert (
-        rc.model_values(backend.cosmology_from_set(keys[0], use_radiation=False)).or0
-        == 0.0
-    )
+    assert rc.model_values(backend.cosmology_from_set(keys[0], use_radiation=False)).or0 == 0.0
     assert rc.model_values(backend.cosmology_from_set(keys[0])).or0 > 0.0
     wmap = backend.cosmology_set("wmap9_ecmb_bao_h0")
     assert wmap["t_cmb0"] is None
