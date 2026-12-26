@@ -1,2 +1,0 @@
-Plan: replace the on: line in .github/workflows/ci.yml with the branch-filtered trigger from the task, update any test/tool that reads the old line, add one CHANGELOG line under Unreleased, then run only the focused checks.
-Done: ci.yml trigger replaced, CHANGELOG line added, gate-prerequisites.mjs (89 tests) passes, YAML parses. No test reads the trigger line, so none changed. Full gate not run (time limit); factory runs it.
