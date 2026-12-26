@@ -1548,17 +1548,6 @@ R : constant Result := P.Band_Luminosity_Erg_S (Made.Value, 1.0, 1.0e-13, 1.7);
 
 **Method:** 4 pi D_L^2 F (1+z)^(Gamma - 2).
 
-### Settings and config text
-
-The generic package `Ricemath_Cosmo.Settings` (instance of `Model`, `Parameter_Sets`, `Halo`, `Density`, `Distance` and `Time`) holds the settings record `Cosmo_Settings` and reads config text. It has the same keys, errors (line and byte range from 0), written text and fingerprint as the Rust crate. Nothing is read when the program starts: your program calls `Settings_From_File` or `Settings_From_Env` itself.
-
-- `Default_Settings`: Planck 2018, radiation on, a cosmological constant, overdensity 200 times critical.
-- `Get`, `Set`, `Set_Fraction`, `Set_Named`, `Validate`: one key at a time. `Err.Kind = None` means no error.
-- `Apply_Yaml`, `Apply_Env_Text`, `Apply_Env_Var`, `From_Yaml`, `From_Env_Text`: config text in the `.yml` section `cosmo:` or in `RICEMATH_COSMO_*` lines. On an error the settings stay as they were.
-- `Settings_From_File (Name, S, Status, Err)`: reads a `.yml` file by its name. `Status` is `File_Read`, `File_Unreadable` or `File_Bad_Config`.
-- `Yaml` and `Fingerprint`: the full settings as text, and its FNV-1a 64-bit hash. The fingerprint of `Default_Settings` is 16982217922858535653, the same as in Rust, Go and JavaScript.
-- `Comoving_Distance_With`, `Luminosity_Distance_With`, `Angular_Diameter_Distance_With`, `Lookback_Time_With`, `Age_With`, `Proper_Kpc_Per_Arcsec_With`, `Luminosity_Erg_S_With`, `Halo_Radius_Kpc_With`, `Halo_Mass_Msun_With`, `Halo_Concentration_With`, `Halo_Multiplicity_With`: the call with the model of the settings. The bits are the same as the plain call.
-
 ### Named parameter sets
 
 `Parameter_Sets.Cosmology_Set_By_Key (Key, Set)` fills a record `Cosmology_Set` with the values of a published set. The keys are `Set_Key (1)` to `Set_Key (Set_Count)`. `Cosmology_From_Set (Set)` returns the flat model of the set, and `Ob0 (Set)` returns the baryon fraction. A key that names no set gives the error kind `Invalid_Input` for `key`. The sets are tested in `ada/tests/sets_tests.adb`.

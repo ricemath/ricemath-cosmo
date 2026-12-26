@@ -210,12 +210,12 @@ func lookupKey(name string) (*settingsKey, bool, bool) {
 }
 
 // fractionLimit is the limit of the size of a numerator and of a denominator: 2^53.
-const fractionLimit = uint64(1) << 53
+const fractionLimit int64 = 1 << 53
 
 // Fraction returns the float64 nearest to num/den, and false when den is below 1 or num or den
 // is above 2^53 in size.
 func Fraction(num, den int64) (float64, bool) {
-	if den < 1 || uint64(den) > fractionLimit {
+	if den < 1 || den > fractionLimit {
 		return 0, false
 	}
 	n := num
@@ -225,7 +225,7 @@ func Fraction(num, den int64) (float64, bool) {
 		}
 		n = -n
 	}
-	if uint64(n) > fractionLimit { //nolint:gosec // n is non-negative here
+	if n > fractionLimit {
 		return 0, false
 	}
 	return float64(num) / float64(den), true
