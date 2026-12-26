@@ -1,6 +1,7 @@
 package cosmo
 
 import (
+	"bytes"
 	"math"
 	"strconv"
 )
@@ -234,7 +235,7 @@ func kvStartBad(b []byte, cs, ce int) bool {
 }
 
 // kvValue checks the value range [vs, ve) and gives the range inside the quotes when quoted.
-func kvValue(b []byte, line uint32, vs, ve int) (int, int, *ConfigError) {
+func kvValue(b []byte, line uint32, vs, ve int) (start, end int, err *ConfigError) {
 	v0 := at(b, vs)
 	switch v0 {
 	case '[', '{', '&', '*', '!', '|', '>', '%', '@', '`':
@@ -486,7 +487,7 @@ func scanYAML(text string, stop uint32, f sink) *ConfigError {
 	return nil
 }
 
-func hasBytePrefix(s, p []byte) bool { return len(s) >= len(p) && string(s[:len(p)]) == string(p) }
+func hasBytePrefix(s, p []byte) bool { return len(s) >= len(p) && bytes.Equal(s[:len(p)], p) }
 
 // envLine handles the trimmed, non-comment line [s, lend) of a .env file.
 func envLine(b []byte, lineNo uint32, s, lend int, f sink) *ConfigError {
