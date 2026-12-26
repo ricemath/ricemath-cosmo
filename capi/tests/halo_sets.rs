@@ -1,4 +1,11 @@
 //! Replays `tests/data/halo.tsv` through the C ABI and checks the set functions and one invalid input each.
+#![expect(
+    clippy::borrow_as_ptr,
+    clippy::multiple_unsafe_ops_per_block,
+    clippy::undocumented_unsafe_blocks,
+    clippy::cast_possible_truncation,
+    reason = "a test of the C ABI passes references as pointers; one SAFETY note covers each block of calls"
+)]
 
 use core::ptr;
 use std::ffi::CString;

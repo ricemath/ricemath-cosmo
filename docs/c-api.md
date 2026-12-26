@@ -217,22 +217,22 @@ Memory: you own `params`, `out` and `detail`. The library only reads `params` an
 | [`rm_cosmo_redshift_at_lookback_time`](#redshift_at_lookback_time-rm_cosmo_redshift_at_lookback_time) | Tells you the redshift of an object, when you know how long ago its light left. |
 | [`rm_cosmo_comoving_kpc_per_arcmin`](#comoving_kpc_per_arcmin-rm_cosmo_comoving_kpc_per_arcmin) | Tells you how many kiloparsecs one arcminute covers in the sky at a redshift, measured as today. |
 | [`rm_cosmo_distance_modulus`](#distance_modulus-rm_cosmo_distance_modulus) | Tells you the difference between how bright an object looks and how bright it really is, in magnitudes. |
-| [`rm_cosmo_proper_kpc_per_arcsec`](#proper_kpc_per_arcsec-rm_cosmo_proper_kpc_per_arcsec) | Tells you how many kiloparsecs one arcsecond covers in the sky at a redshift, as the object was when its light left. |
-| [`rm_cosmo_lookback_time_between`](#lookback_time_between-rm_cosmo_lookback_time_between) | Tells you how long light takes to travel from an object at the redshift `z1` to an object at the redshift `z2`. |
-| [`rm_cosmo_survey_comoving_volume`](#survey_comoving_volume-rm_cosmo_survey_comoving_volume) | Tells you the comoving volume that a survey covers between two redshifts. |
-| [`rm_cosmo_virial_overdensity_bn98`](#virial_overdensity_bn98-rm_cosmo_virial_overdensity_bn98) | Tells you the mean density inside a virial halo as a multiple of the critical density, from the fit of Bryan and Norman (1998). |
-| [`rm_cosmo_halo_radius_kpc`](#halo_radius_kpc-rm_cosmo_halo_radius_kpc) | Tells you the radius of a halo of a given mass, inside which the mean density is a given multiple of the critical density. |
-| [`rm_cosmo_halo_mass_msun`](#halo_mass_msun-rm_cosmo_halo_mass_msun) | Tells you the mass of a halo of a given radius, inside which the mean density is a given multiple of the critical density. |
-| [`rm_cosmo_luminosity_erg_s`](#luminosity_erg_s-rm_cosmo_luminosity_erg_s) | Tells you the luminosity of an object from its flux and redshift. |
-| [`rm_cosmo_flux_erg_s_cm2`](#flux_erg_s_cm2-rm_cosmo_flux_erg_s_cm2) | Tells you the flux of an object from its luminosity and redshift. |
-| [`rm_cosmo_band_luminosity_erg_s`](#band_luminosity_erg_s-rm_cosmo_band_luminosity_erg_s) | Tells you the luminosity of an object in a band, from its flux in that band, its redshift and the photon index of its spectrum (the K correction). |
-| [`rm_cosmo_nfw_density_msun_kpc3`](#nfw_density_msun_kpc3-rm_cosmo_nfw_density_msun_kpc3) | Tells you the density of an NFW halo at a radius. |
-| [`rm_cosmo_nfw_enclosed_mass_msun`](#nfw_enclosed_mass_msun-rm_cosmo_nfw_enclosed_mass_msun) | Tells you the mass of an NFW halo inside a radius. |
-| [`rm_cosmo_nfw_circular_velocity_km_s`](#nfw_circular_velocity_km_s-rm_cosmo_nfw_circular_velocity_km_s) | Tells you the circular speed of an NFW halo at a radius. |
-| [`rm_cosmo_nfw_potential_km2_s2`](#nfw_potential_km2_s2-rm_cosmo_nfw_potential_km2_s2) | Tells you the gravitational potential of an NFW halo at a radius. |
-| [`rm_cosmo_nfw_convert_concentration`](#nfw_convert_concentration-rm_cosmo_nfw_convert_concentration) | Tells you the concentration of an NFW halo for another overdensity definition. |
-| [`rm_cosmo_halo_concentration`](#halo_concentration-rm_cosmo_halo_concentration) | Tells you the concentration of a halo from a published relation, named by a key, for a mass and a redshift. |
-| [`rm_cosmo_halo_multiplicity`](#halo_multiplicity-rm_cosmo_halo_multiplicity) | Tells you the multiplicity function f of a published mass-function fit, named by a key, for a sigma and a redshift. |
+| [`rm_cosmo_proper_kpc_per_arcsec`](#proper_kpc_per_arcsec-rm_cosmo_proper_kpc_per_arcsec) | The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60. |
+| [`rm_cosmo_lookback_time_between`](#lookback_time_between-rm_cosmo_lookback_time_between) | The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)). |
+| [`rm_cosmo_survey_comoving_volume`](#survey_comoving_volume-rm_cosmo_survey_comoving_volume) | The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees). |
+| [`rm_cosmo_virial_overdensity_bn98`](#virial_overdensity_bn98-rm_cosmo_virial_overdensity_bn98) | Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge. |
+| [`rm_cosmo_halo_radius_kpc`](#halo_radius_kpc-rm_cosmo_halo_radius_kpc) | Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass. |
+| [`rm_cosmo_halo_mass_msun`](#halo_mass_msun-rm_cosmo_halo_mass_msun) | Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size. |
+| [`rm_cosmo_luminosity_erg_s`](#luminosity_erg_s-rm_cosmo_luminosity_erg_s) | The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only. |
+| [`rm_cosmo_flux_erg_s_cm2`](#flux_erg_s_cm2-rm_cosmo_flux_erg_s_cm2) | The inverse of `luminosity_erg_s`. `f64` only. |
+| [`rm_cosmo_band_luminosity_erg_s`](#band_luminosity_erg_s-rm_cosmo_band_luminosity_erg_s) | The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only. |
+| [`rm_cosmo_nfw_density_msun_kpc3`](#nfw_density_msun_kpc3-rm_cosmo_nfw_density_msun_kpc3) | Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo. |
+| [`rm_cosmo_nfw_enclosed_mass_msun`](#nfw_enclosed_mass_msun-rm_cosmo_nfw_enclosed_mass_msun) | Tells you how much mass of an NFW halo lies inside a distance from its centre. |
+| [`rm_cosmo_nfw_circular_velocity_km_s`](#nfw_circular_velocity_km_s-rm_cosmo_nfw_circular_velocity_km_s) | Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s. |
+| [`rm_cosmo_nfw_potential_km2_s2`](#nfw_potential_km2_s2-rm_cosmo_nfw_potential_km2_s2) | Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2. |
+| [`rm_cosmo_nfw_convert_concentration`](#nfw_convert_concentration-rm_cosmo_nfw_convert_concentration) | Tells you the concentration of a halo when you measure its edge at a different overdensity. |
+| [`rm_cosmo_halo_concentration`](#halo_concentration-rm_cosmo_halo_concentration) | Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation. |
+| [`rm_cosmo_halo_multiplicity`](#halo_multiplicity-rm_cosmo_halo_multiplicity) | Tells you the share of mass in halos of a given size, from a named published mass function fit. |
 | [`rm_cosmo_set_key`](#set_key-rm_cosmo_set_key) | Gives the key of a named parameter set. |
 | [`rm_cosmo_set_values_of`](#set_values_of-rm_cosmo_set_values_of) | Gives the values of a named parameter set. |
 | [`rm_cosmo_set_params`](#set_params-rm_cosmo_set_params) | Builds the model record of a named parameter set. |
@@ -2276,7 +2276,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### proper_kpc_per_arcsec (`rm_cosmo_proper_kpc_per_arcsec`)
 
-**In plain words:** Tells you how many kiloparsecs one arcsecond covers in the sky at a redshift, as the object was when its light left. Use it to turn an angle on an image into a real size.
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
 
 **Call:**
 
@@ -2322,7 +2322,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### lookback_time_between (`rm_cosmo_lookback_time_between`)
 
-**In plain words:** Tells you how long light takes to travel from an object at the redshift `z1` to an object at the redshift `z2`. Use it to find the time between two events.
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
 
 **Call:**
 
@@ -2369,7 +2369,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### survey_comoving_volume (`rm_cosmo_survey_comoving_volume`)
 
-**In plain words:** Tells you the comoving volume that a survey covers between two redshifts. Use it to count objects per volume.
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
 
 **Call:**
 
@@ -2417,7 +2417,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### virial_overdensity_bn98 (`rm_cosmo_virial_overdensity_bn98`)
 
-**In plain words:** Tells you the mean density inside a virial halo as a multiple of the critical density, from the fit of Bryan and Norman (1998). Use it to choose an overdensity for a halo.
+**In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
 
 **Call:**
 
@@ -2463,7 +2463,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### halo_radius_kpc (`rm_cosmo_halo_radius_kpc`)
 
-**In plain words:** Tells you the radius of a halo of a given mass, inside which the mean density is a given multiple of the critical density.
+**In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
 
 **Call:**
 
@@ -2511,7 +2511,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### halo_mass_msun (`rm_cosmo_halo_mass_msun`)
 
-**In plain words:** Tells you the mass of a halo of a given radius, inside which the mean density is a given multiple of the critical density.
+**In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
 
 **Call:**
 
@@ -2559,7 +2559,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### luminosity_erg_s (`rm_cosmo_luminosity_erg_s`)
 
-**In plain words:** Tells you the luminosity of an object from its flux and redshift. Use it for a total flux over all wavelengths.
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
 
 **Call:**
 
@@ -2602,7 +2602,7 @@ The line is the `f64` result.
 
 ### flux_erg_s_cm2 (`rm_cosmo_flux_erg_s_cm2`)
 
-**In plain words:** Tells you the flux of an object from its luminosity and redshift.
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
 
 **Call:**
 
@@ -2645,7 +2645,7 @@ The line is the `f64` result.
 
 ### band_luminosity_erg_s (`rm_cosmo_band_luminosity_erg_s`)
 
-**In plain words:** Tells you the luminosity of an object in a band, from its flux in that band, its redshift and the photon index of its spectrum (the K correction).
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
 
 **Call:**
 
@@ -2689,7 +2689,7 @@ The line is the `f64` result.
 
 ### nfw_density_msun_kpc3 (`rm_cosmo_nfw_density_msun_kpc3`)
 
-**In plain words:** Tells you the density of an NFW halo at a radius.
+**In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
 
 **Call:**
 
@@ -2737,7 +2737,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### nfw_enclosed_mass_msun (`rm_cosmo_nfw_enclosed_mass_msun`)
 
-**In plain words:** Tells you the mass of an NFW halo inside a radius.
+**In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
 
 **Call:**
 
@@ -2785,7 +2785,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### nfw_circular_velocity_km_s (`rm_cosmo_nfw_circular_velocity_km_s`)
 
-**In plain words:** Tells you the circular speed of an NFW halo at a radius.
+**In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
 
 **Call:**
 
@@ -2833,7 +2833,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### nfw_potential_km2_s2 (`rm_cosmo_nfw_potential_km2_s2`)
 
-**In plain words:** Tells you the gravitational potential of an NFW halo at a radius. It is negative.
+**In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
 
 **Call:**
 
@@ -2881,7 +2881,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### nfw_convert_concentration (`rm_cosmo_nfw_convert_concentration`)
 
-**In plain words:** Tells you the concentration of an NFW halo for another overdensity definition. Use it to compare concentrations from papers.
+**In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
 
 **Call:**
 
@@ -2928,7 +2928,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### halo_concentration (`rm_cosmo_halo_concentration`)
 
-**In plain words:** Tells you the concentration of a halo from a published relation, named by a key, for a mass and a redshift.
+**In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
 
 **Call:**
 
@@ -2975,7 +2975,7 @@ The first line is the `f64` result. The second line is the `f32` result.
 
 ### halo_multiplicity (`rm_cosmo_halo_multiplicity`)
 
-**In plain words:** Tells you the multiplicity function f of a published mass-function fit, named by a key, for a sigma and a redshift.
+**In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
 
 **Call:**
 
