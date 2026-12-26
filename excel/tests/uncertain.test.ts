@@ -95,11 +95,32 @@ await test("Given a nominal value outside its range, when a _U function runs, th
   assert.throws(() => functions.omega_matter(c, -1));
 });
 
+// These functions have no _U form: the Rust crate has no propagation form for them (docs/expansion).
+const noUncertainForm = new Set([
+  "VIRIAL_OVERDENSITY_BN98",
+  "HALO_RADIUS_KPC",
+  "HALO_MASS_MSUN",
+  "NFW_DENSITY_MSUN_KPC3",
+  "NFW_ENCLOSED_MASS_MSUN",
+  "NFW_CIRCULAR_VELOCITY_KM_S",
+  "NFW_POTENTIAL_KM2_S2",
+  "NFW_CONVERT_CONCENTRATION",
+  "HALO_CONCENTRATION",
+  "HALO_MULTIPLICITY",
+  "COSMOLOGY_SET",
+  "PROPER_KPC_PER_ARCSEC",
+  "LOOKBACK_TIME_BETWEEN",
+  "SURVEY_COMOVING_VOLUME",
+  "LUMINOSITY_ERG_S",
+  "FLUX_ERG_S_CM2",
+  "BAND_LUMINOSITY_ERG_S",
+]);
+
 await test("Given the plain functions, when listed, then each has a _U function with the std_dev arguments", (): void => {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...source.matchAll(/@customfunction (\w+)\n/g)]
     .map((match) => match[1] ?? "")
-    .filter((id) => id !== "MODEL");
+    .filter((id) => id !== "MODEL" && !noUncertainForm.has(id));
   assert.equal(ids.length, 43);
   for (const id of ids) {
     const fn = uncertainTable[`${id.toLowerCase()}_u`];
