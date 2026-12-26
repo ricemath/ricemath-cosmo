@@ -7,3 +7,4 @@ Plan:
 4. Run focused tests and relevant gate checks (not the full tools/gate.sh) after each stage.
 - Found previous run already implemented C (capi/), C# (csharp/), Java (java/), and partial R (r/src/cosmo.c, r/R/cosmo.R, r/NAMESPACE). Building capi and inspecting tools/matlab/gen_mex.py and tools/check_pages.py.
 - 2026-12-26T01:12:06Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-26e1bfb9d6f34dbeaddfa3976e08cfc0.md.
+- Verified C, C#, Java, and R builds and tests all pass. Added r/tests/testthat/test-halo-sets.R and updated r/README.md. Committing R and moving to MATLAB/Octave.
