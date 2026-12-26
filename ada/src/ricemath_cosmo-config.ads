@@ -3,8 +3,9 @@ with Ada.Containers.Vectors;
 --  The config text of the settings: the errors, the scanner of the .yml and
 --  .env forms, and the text of numbers. The same as src/config.rs.
 --  Offsets are byte offsets that start at 0, as in the Rust code.
-package Ricemath_Cosmo.Config with
-    SPARK_Mode => Off --  Text and floating point.
+
+package Ricemath_Cosmo.Config
+  with SPARK_Mode => Off --  Text and floating point.
 is
    type Config_Error_Kind is
      (Unknown_Key,
@@ -72,7 +73,7 @@ is
    --  The key of the name of an env line: lower case, "__" as ".".
    function Env_Key (Name : String; Ok : out Boolean) return String;
 
-   Fraction_Limit : constant := 2 ** 53;
+   Fraction_Limit : constant := 2**53;
 
    --  The Long_Float nearest to Num / Den; Ok is False when Den is below 1
    --  or Num or Den is above 2**53 in size.

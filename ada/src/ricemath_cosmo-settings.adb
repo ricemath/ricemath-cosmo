@@ -4,20 +4,48 @@ with Ada.Strings;
 with Ada.Strings.Fixed;
 with Ada.Strings.Unbounded;
 
-package body Ricemath_Cosmo.Settings with
-    SPARK_Mode => Off
+package body Ricemath_Cosmo.Settings
+  with SPARK_Mode => Off
 is
    use type Interfaces.Unsigned_64;
 
    Big : constant Long_Float := Long_Float'Last;
 
    type Slot is
-     (Sl_Parameters, Sl_H0, Sl_Om0, Sl_Ob_H2, Sl_Ns, Sl_Sigma8, Sl_T_Cmb0,
-      Sl_N_Eff, Sl_Include_Radiation, Sl_W0, Sl_Wa, Sl_Halo_Overdensity,
-      Sl_Halo_Reference, Sl_Concentration, Sl_Ca, Sl_Cb, Sl_Cd, Sl_Ca0,
-      Sl_Ca_Inf, Sl_Ck, Sl_Cp, Sl_Cb0, Sl_Cb1, Sl_Cpivot, Sl_Cscatter,
-      Sl_Multiplicity, Sl_Ma, Sl_Mslope, Sl_Mb, Sl_Mc, Sl_Mz0, Sl_Mz1,
-      Sl_Mz2, Sl_Mz3);
+     (Sl_Parameters,
+      Sl_H0,
+      Sl_Om0,
+      Sl_Ob_H2,
+      Sl_Ns,
+      Sl_Sigma8,
+      Sl_T_Cmb0,
+      Sl_N_Eff,
+      Sl_Include_Radiation,
+      Sl_W0,
+      Sl_Wa,
+      Sl_Halo_Overdensity,
+      Sl_Halo_Reference,
+      Sl_Concentration,
+      Sl_Ca,
+      Sl_Cb,
+      Sl_Cd,
+      Sl_Ca0,
+      Sl_Ca_Inf,
+      Sl_Ck,
+      Sl_Cp,
+      Sl_Cb0,
+      Sl_Cb1,
+      Sl_Cpivot,
+      Sl_Cscatter,
+      Sl_Multiplicity,
+      Sl_Ma,
+      Sl_Mslope,
+      Sl_Mb,
+      Sl_Mc,
+      Sl_Mz0,
+      Sl_Mz1,
+      Sl_Mz2,
+      Sl_Mz3);
 
    function Name (Item : Halo_Reference_Kind) return String
    is (case Item is
@@ -27,44 +55,48 @@ is
 
    function Key_Name (Sl : Slot) return String
    is (case Sl is
-         when Sl_Parameters => "parameters",
-         when Sl_H0 => "parameters.h0",
-         when Sl_Om0 => "parameters.om0",
-         when Sl_Ob_H2 => "parameters.ob_h2",
-         when Sl_Ns => "parameters.n_s",
-         when Sl_Sigma8 => "parameters.sigma8",
-         when Sl_T_Cmb0 => "parameters.t_cmb0",
-         when Sl_N_Eff => "parameters.n_eff",
+         when Sl_Parameters        => "parameters",
+         when Sl_H0                => "parameters.h0",
+         when Sl_Om0               => "parameters.om0",
+         when Sl_Ob_H2             => "parameters.ob_h2",
+         when Sl_Ns                => "parameters.n_s",
+         when Sl_Sigma8            => "parameters.sigma8",
+         when Sl_T_Cmb0            => "parameters.t_cmb0",
+         when Sl_N_Eff             => "parameters.n_eff",
          when Sl_Include_Radiation => "include_radiation",
-         when Sl_W0 => "w0",
-         when Sl_Wa => "wa",
-         when Sl_Halo_Overdensity => "halo_overdensity",
-         when Sl_Halo_Reference => "halo_reference",
-         when Sl_Concentration => "concentration_relation",
-         when Sl_Ca => "concentration_relation.a",
-         when Sl_Cb => "concentration_relation.b",
-         when Sl_Cd => "concentration_relation.d",
-         when Sl_Ca0 => "concentration_relation.a_0",
-         when Sl_Ca_Inf => "concentration_relation.a_inf",
-         when Sl_Ck => "concentration_relation.k",
-         when Sl_Cp => "concentration_relation.p",
-         when Sl_Cb0 => "concentration_relation.b_0",
-         when Sl_Cb1 => "concentration_relation.b_1",
-         when Sl_Cpivot => "concentration_relation.pivot_mass_msun_per_h",
-         when Sl_Cscatter => "concentration_relation.scatter_log10_c",
-         when Sl_Multiplicity => "multiplicity_function",
-         when Sl_Ma => "multiplicity_function.a_amp",
-         when Sl_Mslope => "multiplicity_function.a_slope",
-         when Sl_Mb => "multiplicity_function.b_scale",
-         when Sl_Mc => "multiplicity_function.c_cut",
-         when Sl_Mz0 => "multiplicity_function.z_exponents_0",
-         when Sl_Mz1 => "multiplicity_function.z_exponents_1",
-         when Sl_Mz2 => "multiplicity_function.z_exponents_2",
-         when Sl_Mz3 => "multiplicity_function.z_exponents_3");
+         when Sl_W0                => "w0",
+         when Sl_Wa                => "wa",
+         when Sl_Halo_Overdensity  => "halo_overdensity",
+         when Sl_Halo_Reference    => "halo_reference",
+         when Sl_Concentration     => "concentration_relation",
+         when Sl_Ca                => "concentration_relation.a",
+         when Sl_Cb                => "concentration_relation.b",
+         when Sl_Cd                => "concentration_relation.d",
+         when Sl_Ca0               => "concentration_relation.a_0",
+         when Sl_Ca_Inf            => "concentration_relation.a_inf",
+         when Sl_Ck                => "concentration_relation.k",
+         when Sl_Cp                => "concentration_relation.p",
+         when Sl_Cb0               => "concentration_relation.b_0",
+         when Sl_Cb1               => "concentration_relation.b_1",
+         when Sl_Cpivot            =>
+           "concentration_relation.pivot_mass_msun_per_h",
+         when Sl_Cscatter          => "concentration_relation.scatter_log10_c",
+         when Sl_Multiplicity      => "multiplicity_function",
+         when Sl_Ma                => "multiplicity_function.a_amp",
+         when Sl_Mslope            => "multiplicity_function.a_slope",
+         when Sl_Mb                => "multiplicity_function.b_scale",
+         when Sl_Mc                => "multiplicity_function.c_cut",
+         when Sl_Mz0               => "multiplicity_function.z_exponents_0",
+         when Sl_Mz1               => "multiplicity_function.z_exponents_1",
+         when Sl_Mz2               => "multiplicity_function.z_exponents_2",
+         when Sl_Mz3               => "multiplicity_function.z_exponents_3");
 
    function Is_Select (Sl : Slot) return Boolean
-   is (Sl in Sl_Parameters | Sl_Halo_Reference | Sl_Concentration
-             | Sl_Multiplicity);
+   is (Sl
+       in Sl_Parameters
+        | Sl_Halo_Reference
+        | Sl_Concentration
+        | Sl_Multiplicity);
 
    --  The keys that have a key_sd form.
    function Has_Sd (Sl : Slot) return Boolean
@@ -73,23 +105,32 @@ is
    --  The range of a key: lower end, if it is open, upper end.
    function Lo (Sl : Slot) return Long_Float
    is (case Sl is
-         when Sl_H0 | Sl_Om0 | Sl_Ob_H2 | Sl_Sigma8 | Sl_Halo_Overdensity
-            | Sl_Cpivot => 0.0,
+         when Sl_H0
+            | Sl_Om0
+            | Sl_Ob_H2
+            | Sl_Sigma8
+            | Sl_Halo_Overdensity
+            | Sl_Cpivot                                                 => 0.0,
          when Sl_T_Cmb0 | Sl_N_Eff | Sl_Include_Radiation | Sl_Cscatter => 0.0,
-         when others => -Big);
+         when others                                                    =>
+           -Big);
 
    function Lo_Open (Sl : Slot) return Boolean
-   is (Sl in Sl_H0 | Sl_Om0 | Sl_Ob_H2 | Sl_Sigma8 | Sl_Halo_Overdensity
-             | Sl_Cpivot);
+   is (Sl
+       in Sl_H0
+        | Sl_Om0
+        | Sl_Ob_H2
+        | Sl_Sigma8
+        | Sl_Halo_Overdensity
+        | Sl_Cpivot);
 
    function Hi (Sl : Slot) return Long_Float
    is (case Sl is
          when Sl_Om0 | Sl_Include_Radiation => 1.0,
-         when others => Big);
+         when others                        => Big);
 
    procedure Lookup
-     (Key : String; Sl : out Slot; Is_Sd : out Boolean; Found : out Boolean)
-   is
+     (Key : String; Sl : out Slot; Is_Sd : out Boolean; Found : out Boolean) is
    begin
       Sl := Sl_Parameters;
       Is_Sd := False;
@@ -128,11 +169,11 @@ is
 
    function Accepts (S : Cosmo_Settings; Sl : Slot) return Boolean
    is (case Sl is
-         when Sl_Ca | Sl_Cb | Sl_Cd =>
+         when Sl_Ca | Sl_Cb | Sl_Cd                                =>
            not S.Concentration_Relation.Log_Linear,
          when Sl_Ca0 | Sl_Ca_Inf | Sl_Ck | Sl_Cp | Sl_Cb0 | Sl_Cb1 =>
            S.Concentration_Relation.Log_Linear,
-         when others => True);
+         when others                                               => True);
 
    function Value_Of
      (S : Cosmo_Settings; Sl : Slot; Good : out Boolean) return Long_Float
@@ -143,52 +184,100 @@ is
    begin
       Good := True;
       case Sl is
-         when Sl_Ca | Sl_Cb | Sl_Cd | Sl_Ca0 | Sl_Ca_Inf | Sl_Ck | Sl_Cp
-            | Sl_Cb0 | Sl_Cb1 =>
+         when Sl_Ca
+            | Sl_Cb
+            | Sl_Cd
+            | Sl_Ca0
+            | Sl_Ca_Inf
+            | Sl_Ck
+            | Sl_Cp
+            | Sl_Cb0
+            | Sl_Cb1                                             =>
             Good := Accepts (S, Sl);
             if not Good then
                return 0.0;
             end if;
-            return (case Sl is
-                      when Sl_Ca => F.A.Value,
-                      when Sl_Cb => F.B.Value,
-                      when Sl_Cd => F.D.Value,
-                      when Sl_Ca0 => F.A_0,
-                      when Sl_Ca_Inf => F.A_Inf,
-                      when Sl_Ck => F.K,
-                      when Sl_Cp => F.P,
-                      when Sl_Cb0 => F.B_0,
-                      when others => F.B_1);
-         when Sl_H0 => return P.H0.Value;
-         when Sl_Om0 => return P.Om0.Value;
-         when Sl_Ob_H2 => return P.Ob_H2.Value;
-         when Sl_Ns => return P.N_S.Value;
-         when Sl_Sigma8 => return P.Sigma8.Value;
-         when Sl_T_Cmb0 =>
+            return
+              (case Sl is
+                 when Sl_Ca     => F.A.Value,
+                 when Sl_Cb     => F.B.Value,
+                 when Sl_Cd     => F.D.Value,
+                 when Sl_Ca0    => F.A_0,
+                 when Sl_Ca_Inf => F.A_Inf,
+                 when Sl_Ck     => F.K,
+                 when Sl_Cp     => F.P,
+                 when Sl_Cb0    => F.B_0,
+                 when others    => F.B_1);
+
+         when Sl_H0                                              =>
+            return P.H0.Value;
+
+         when Sl_Om0                                             =>
+            return P.Om0.Value;
+
+         when Sl_Ob_H2                                           =>
+            return P.Ob_H2.Value;
+
+         when Sl_Ns                                              =>
+            return P.N_S.Value;
+
+         when Sl_Sigma8                                          =>
+            return P.Sigma8.Value;
+
+         when Sl_T_Cmb0                                          =>
             Good := P.Has_T_Cmb0;
             return P.T_Cmb0;
-         when Sl_N_Eff =>
+
+         when Sl_N_Eff                                           =>
             Good := P.Has_N_Eff;
             return P.N_Eff;
-         when Sl_Include_Radiation =>
+
+         when Sl_Include_Radiation                               =>
             return (if S.Include_Radiation then 1.0 else 0.0);
-         when Sl_W0 => return S.W0.Value;
-         when Sl_Wa => return S.Wa.Value;
-         when Sl_Halo_Overdensity => return S.Halo_Overdensity;
-         when Sl_Halo_Reference =>
+
+         when Sl_W0                                              =>
+            return S.W0.Value;
+
+         when Sl_Wa                                              =>
+            return S.Wa.Value;
+
+         when Sl_Halo_Overdensity                                =>
+            return S.Halo_Overdensity;
+
+         when Sl_Halo_Reference                                  =>
             return Long_Float (Halo_Reference_Kind'Pos (S.Halo_Reference));
-         when Sl_Cpivot => return F.Pivot_Mass_Msun_Per_H;
-         when Sl_Cscatter =>
+
+         when Sl_Cpivot                                          =>
+            return F.Pivot_Mass_Msun_Per_H;
+
+         when Sl_Cscatter                                        =>
             Good := F.Has_Scatter;
             return F.Scatter_Log10_C;
-         when Sl_Ma => return M.A_Amp;
-         when Sl_Mslope => return M.A_Slope;
-         when Sl_Mb => return M.B_Scale;
-         when Sl_Mc => return M.C_Cut;
-         when Sl_Mz0 => return M.Z_Exponents (1);
-         when Sl_Mz1 => return M.Z_Exponents (2);
-         when Sl_Mz2 => return M.Z_Exponents (3);
-         when Sl_Mz3 => return M.Z_Exponents (4);
+
+         when Sl_Ma                                              =>
+            return M.A_Amp;
+
+         when Sl_Mslope                                          =>
+            return M.A_Slope;
+
+         when Sl_Mb                                              =>
+            return M.B_Scale;
+
+         when Sl_Mc                                              =>
+            return M.C_Cut;
+
+         when Sl_Mz0                                             =>
+            return M.Z_Exponents (1);
+
+         when Sl_Mz1                                             =>
+            return M.Z_Exponents (2);
+
+         when Sl_Mz2                                             =>
+            return M.Z_Exponents (3);
+
+         when Sl_Mz3                                             =>
+            return M.Z_Exponents (4);
+
          when Sl_Parameters | Sl_Concentration | Sl_Multiplicity =>
             Good := False;
             return 0.0;
@@ -207,27 +296,44 @@ is
             declare
                C : constant H.Coefficient :=
                  (case Sl is
-                    when Sl_Ca => F.A,
-                    when Sl_Cb => F.B,
+                    when Sl_Ca  => F.A,
+                    when Sl_Cb  => F.B,
                     when others => F.D);
             begin
                Good := not F.Log_Linear and then C.Has_Std_Dev;
                return C.Std_Dev;
             end;
-         when Sl_H0 => return Set_Sd (P.H0);
-         when Sl_Om0 => return Set_Sd (P.Om0);
-         when Sl_Ob_H2 => return Set_Sd (P.Ob_H2);
-         when Sl_Ns => return Set_Sd (P.N_S);
-         when Sl_Sigma8 => return Set_Sd (P.Sigma8);
-         when Sl_T_Cmb0 =>
+
+         when Sl_H0                 =>
+            return Set_Sd (P.H0);
+
+         when Sl_Om0                =>
+            return Set_Sd (P.Om0);
+
+         when Sl_Ob_H2              =>
+            return Set_Sd (P.Ob_H2);
+
+         when Sl_Ns                 =>
+            return Set_Sd (P.N_S);
+
+         when Sl_Sigma8             =>
+            return Set_Sd (P.Sigma8);
+
+         when Sl_T_Cmb0             =>
             Good := P.Has_T_Cmb0;
             return S.T_Cmb0_Sd;
-         when Sl_N_Eff =>
+
+         when Sl_N_Eff              =>
             Good := P.Has_N_Eff;
             return S.N_Eff_Sd;
-         when Sl_W0 => return S.W0.Std_Dev;
-         when Sl_Wa => return S.Wa.Std_Dev;
-         when others =>
+
+         when Sl_W0                 =>
+            return S.W0.Std_Dev;
+
+         when Sl_Wa                 =>
+            return S.Wa.Std_Dev;
+
+         when others                =>
             Good := False;
             return 0.0;
       end case;
@@ -249,52 +355,115 @@ is
       M : H.Multiplicity_Set renames S.Multiplicity_Function;
    begin
       case Sl is
-         when Sl_Ca => Put_Coefficient (F.A, V);
-         when Sl_Cb => Put_Coefficient (F.B, V);
-         when Sl_Cd => Put_Coefficient (F.D, V);
-         when Sl_Ca0 => F.A_0 := V;
-         when Sl_Ca_Inf => F.A_Inf := V;
-         when Sl_Ck => F.K := V;
-         when Sl_Cp => F.P := V;
-         when Sl_Cb0 => F.B_0 := V;
-         when Sl_Cb1 => F.B_1 := V;
-         when Sl_H0 => P.H0 := (V, 0.0, 0.0);
-         when Sl_Om0 => P.Om0 := (V, 0.0, 0.0);
-         when Sl_Ob_H2 => P.Ob_H2 := (V, 0.0, 0.0);
-         when Sl_Ns => P.N_S := (V, 0.0, 0.0);
-         when Sl_Sigma8 => P.Sigma8 := (V, 0.0, 0.0);
-         when Sl_T_Cmb0 =>
+         when Sl_Ca                =>
+            Put_Coefficient (F.A, V);
+
+         when Sl_Cb                =>
+            Put_Coefficient (F.B, V);
+
+         when Sl_Cd                =>
+            Put_Coefficient (F.D, V);
+
+         when Sl_Ca0               =>
+            F.A_0 := V;
+
+         when Sl_Ca_Inf            =>
+            F.A_Inf := V;
+
+         when Sl_Ck                =>
+            F.K := V;
+
+         when Sl_Cp                =>
+            F.P := V;
+
+         when Sl_Cb0               =>
+            F.B_0 := V;
+
+         when Sl_Cb1               =>
+            F.B_1 := V;
+
+         when Sl_H0                =>
+            P.H0 := (V, 0.0, 0.0);
+
+         when Sl_Om0               =>
+            P.Om0 := (V, 0.0, 0.0);
+
+         when Sl_Ob_H2             =>
+            P.Ob_H2 := (V, 0.0, 0.0);
+
+         when Sl_Ns                =>
+            P.N_S := (V, 0.0, 0.0);
+
+         when Sl_Sigma8            =>
+            P.Sigma8 := (V, 0.0, 0.0);
+
+         when Sl_T_Cmb0            =>
             P.T_Cmb0 := V;
             P.Has_T_Cmb0 := True;
             S.T_Cmb0_Sd := 0.0;
-         when Sl_N_Eff =>
+
+         when Sl_N_Eff             =>
             P.N_Eff := V;
             P.Has_N_Eff := True;
             S.N_Eff_Sd := 0.0;
-         when Sl_Include_Radiation => S.Include_Radiation := V /= 0.0;
-         when Sl_W0 => S.W0 := (V, 0.0);
-         when Sl_Wa => S.Wa := (V, 0.0);
-         when Sl_Halo_Overdensity => S.Halo_Overdensity := V;
-         when Sl_Cpivot => F.Pivot_Mass_Msun_Per_H := V;
-         when Sl_Cscatter =>
+
+         when Sl_Include_Radiation =>
+            S.Include_Radiation := V /= 0.0;
+
+         when Sl_W0                =>
+            S.W0 := (V, 0.0);
+
+         when Sl_Wa                =>
+            S.Wa := (V, 0.0);
+
+         when Sl_Halo_Overdensity  =>
+            S.Halo_Overdensity := V;
+
+         when Sl_Cpivot            =>
+            F.Pivot_Mass_Msun_Per_H := V;
+
+         when Sl_Cscatter          =>
             F.Scatter_Log10_C := V;
             F.Has_Scatter := True;
-         when Sl_Ma => M.A_Amp := V;
-         when Sl_Mslope => M.A_Slope := V;
-         when Sl_Mb => M.B_Scale := V;
-         when Sl_Mc => M.C_Cut := V;
-         when Sl_Mz0 => M.Z_Exponents (1) := V;
-         when Sl_Mz1 => M.Z_Exponents (2) := V;
-         when Sl_Mz2 => M.Z_Exponents (3) := V;
-         when Sl_Mz3 => M.Z_Exponents (4) := V;
-         when Sl_Parameters | Sl_Halo_Reference | Sl_Concentration
-            | Sl_Multiplicity => null;
+
+         when Sl_Ma                =>
+            M.A_Amp := V;
+
+         when Sl_Mslope            =>
+            M.A_Slope := V;
+
+         when Sl_Mb                =>
+            M.B_Scale := V;
+
+         when Sl_Mc                =>
+            M.C_Cut := V;
+
+         when Sl_Mz0               =>
+            M.Z_Exponents (1) := V;
+
+         when Sl_Mz1               =>
+            M.Z_Exponents (2) := V;
+
+         when Sl_Mz2               =>
+            M.Z_Exponents (3) := V;
+
+         when Sl_Mz3               =>
+            M.Z_Exponents (4) := V;
+
+         when Sl_Parameters
+            | Sl_Halo_Reference
+            | Sl_Concentration
+            | Sl_Multiplicity      =>
+            null;
       end case;
    end Put_Value;
 
    procedure Put_Sd
-     (S : in out Cosmo_Settings; Sl : Slot; Sd : Long_Float;
-      Kind : out Config_Error_Kind; Good : out Boolean)
+     (S    : in out Cosmo_Settings;
+      Sl   : Slot;
+      Sd   : Long_Float;
+      Kind : out Config_Error_Kind;
+      Good : out Boolean)
    is
       P : PS.Cosmology_Set renames S.Parameters;
       F : H.Coefficient;
@@ -314,37 +483,63 @@ is
                F.Value := S.Concentration_Relation.D.Value;
                S.Concentration_Relation.D := F;
             end if;
-         when Sl_H0 => P.H0.Err_Plus := Sd; P.H0.Err_Minus := Sd;
-         when Sl_Om0 => P.Om0.Err_Plus := Sd; P.Om0.Err_Minus := Sd;
-         when Sl_Ob_H2 => P.Ob_H2.Err_Plus := Sd; P.Ob_H2.Err_Minus := Sd;
-         when Sl_Ns => P.N_S.Err_Plus := Sd; P.N_S.Err_Minus := Sd;
-         when Sl_Sigma8 => P.Sigma8.Err_Plus := Sd; P.Sigma8.Err_Minus := Sd;
-         when Sl_T_Cmb0 =>
+
+         when Sl_H0                 =>
+            P.H0.Err_Plus := Sd;
+            P.H0.Err_Minus := Sd;
+
+         when Sl_Om0                =>
+            P.Om0.Err_Plus := Sd;
+            P.Om0.Err_Minus := Sd;
+
+         when Sl_Ob_H2              =>
+            P.Ob_H2.Err_Plus := Sd;
+            P.Ob_H2.Err_Minus := Sd;
+
+         when Sl_Ns                 =>
+            P.N_S.Err_Plus := Sd;
+            P.N_S.Err_Minus := Sd;
+
+         when Sl_Sigma8             =>
+            P.Sigma8.Err_Plus := Sd;
+            P.Sigma8.Err_Minus := Sd;
+
+         when Sl_T_Cmb0             =>
             Good := P.Has_T_Cmb0;
             if Good then
                S.T_Cmb0_Sd := Sd;
             end if;
-         when Sl_N_Eff =>
+
+         when Sl_N_Eff              =>
             Good := P.Has_N_Eff;
             if Good then
                S.N_Eff_Sd := Sd;
             end if;
-         when Sl_W0 => S.W0.Std_Dev := Sd;
-         when Sl_Wa => S.Wa.Std_Dev := Sd;
-         when others => Good := False;
+
+         when Sl_W0                 =>
+            S.W0.Std_Dev := Sd;
+
+         when Sl_Wa                 =>
+            S.Wa.Std_Dev := Sd;
+
+         when others                =>
+            Good := False;
       end case;
    end Put_Sd;
 
    procedure Select_Named
-     (S : in out Cosmo_Settings; Sl : Slot; Item : String;
-      Kind : out Config_Error_Kind; Good : out Boolean)
+     (S    : in out Cosmo_Settings;
+      Sl   : Slot;
+      Item : String;
+      Kind : out Config_Error_Kind;
+      Good : out Boolean)
    is
       Found : Boolean;
    begin
       Kind := Unknown_Set;
       Good := False;
       case Sl is
-         when Sl_Parameters =>
+         when Sl_Parameters     =>
             declare
                Set : PS.Cosmology_Set;
                Err : constant Error := PS.Cosmology_Set_By_Key (Item, Set);
@@ -356,6 +551,7 @@ is
                   Good := True;
                end if;
             end;
+
          when Sl_Halo_Reference =>
             for R in Halo_Reference_Kind loop
                if Name (R) = Item then
@@ -363,7 +559,8 @@ is
                   Good := True;
                end if;
             end loop;
-         when Sl_Concentration =>
+
+         when Sl_Concentration  =>
             declare
                R : H.Concentration_Relation;
             begin
@@ -373,7 +570,8 @@ is
                   Good := True;
                end if;
             end;
-         when others =>
+
+         when others            =>
             declare
                R : H.Multiplicity_Set;
             begin
@@ -387,10 +585,12 @@ is
    end Select_Named;
 
    procedure Check_Range
-     (Sl : Slot; V : Long_Float; Kind : out Config_Error_Kind;
+     (Sl   : Slot;
+      V    : Long_Float;
+      Kind : out Config_Error_Kind;
       Good : out Boolean)
    is
-      Lo_Ok : constant Boolean :=
+      Lo_Ok   : constant Boolean :=
         (if Lo_Open (Sl) then V > Lo (Sl) else V >= Lo (Sl));
       Flag_Ok : constant Boolean :=
         Sl /= Sl_Include_Radiation
@@ -402,8 +602,12 @@ is
    end Check_Range;
 
    procedure Apply_One
-     (S : in out Cosmo_Settings; Sl : Slot; Is_Sd : Boolean; Val : String;
-      Kind : out Config_Error_Kind; Good : out Boolean)
+     (S     : in out Cosmo_Settings;
+      Sl    : Slot;
+      Is_Sd : Boolean;
+      Val   : String;
+      Kind  : out Config_Error_Kind;
+      Good  : out Boolean)
    is
       V : Long_Float;
    begin
@@ -435,10 +639,12 @@ is
    is (Make_Error (Kind));
 
    procedure Get
-     (S : Cosmo_Settings; Key : String; Value : out Long_Float;
-      Err : out Config_Error)
+     (S     : Cosmo_Settings;
+      Key   : String;
+      Value : out Long_Float;
+      Err   : out Config_Error)
    is
-      Sl    : Slot;
+      Sl                 : Slot;
       Is_Sd, Found, Good : Boolean;
    begin
       Value := 0.0;
@@ -462,8 +668,10 @@ is
    end Get;
 
    procedure Set
-     (S : in out Cosmo_Settings; Key : String; Value : Long_Float;
-      Err : out Config_Error)
+     (S     : in out Cosmo_Settings;
+      Key   : String;
+      Value : Long_Float;
+      Err   : out Config_Error)
    is
       Sl                 : Slot;
       Is_Sd, Found, Good : Boolean;
@@ -503,8 +711,10 @@ is
    end Set;
 
    procedure Set_Fraction
-     (S : in out Cosmo_Settings; Key : String; Num, Den : Long_Long_Integer;
-      Err : out Config_Error)
+     (S        : in out Cosmo_Settings;
+      Key      : String;
+      Num, Den : Long_Long_Integer;
+      Err      : out Config_Error)
    is
       Good, Is_Sd, Found : Boolean;
       Sl                 : Slot;
@@ -538,9 +748,9 @@ is
    end Set_Named;
 
    procedure Validate (S : Cosmo_Settings; Err : out Config_Error) is
-      V, Sd      : Long_Float;
-      Good, Rok  : Boolean;
-      Kind       : Config_Error_Kind;
+      V, Sd     : Long_Float;
+      Good, Rok : Boolean;
+      Kind      : Config_Error_Kind;
    begin
       Err := No_Error;
       for Sl in Slot loop
@@ -570,8 +780,11 @@ is
    is (Text (Text'First + S .. Text'First + E - 1));
 
    procedure Apply_Text
-     (S : in out Cosmo_Settings; Text : String; Env : Boolean;
-      Count : out Natural; Err : out Config_Error)
+     (S     : in out Cosmo_Settings;
+      Text  : String;
+      Env   : Boolean;
+      Count : out Natural;
+      Err   : out Config_Error)
    is
       Entries  : Entry_Vectors.Vector;
       Scan_Err : Config_Error;
@@ -597,7 +810,8 @@ is
                      Ok : Boolean;
                   begin
                      if not P.Header
-                       and then Full_Key (Text, P, Ok) = Key and then Ok
+                       and then Full_Key (Text, P, Ok) = Key
+                       and then Ok
                      then
                         Err := Make_Error (Duplicate_Key, E.Line, E.Ks, E.Ke);
                         return;
@@ -633,8 +847,8 @@ is
                      Pri := 3;
                   end if;
                   if Pri = Phase then
-                     Apply_One (Work, Sl, Is_Sd, Sub (Text, E.Vs, E.Ve),
-                                Kind, Good);
+                     Apply_One
+                       (Work, Sl, Is_Sd, Sub (Text, E.Vs, E.Ve), Kind, Good);
                      if not Good then
                         if Kind = Unknown_Key then
                            Err := Make_Error (Kind, E.Line, E.Ks, E.Ke);
@@ -653,9 +867,10 @@ is
    end Apply_Text;
 
    procedure Apply_Yaml
-     (S : in out Cosmo_Settings; Text : String; Count : out Natural;
-      Err : out Config_Error)
-   is
+     (S     : in out Cosmo_Settings;
+      Text  : String;
+      Count : out Natural;
+      Err   : out Config_Error) is
    begin
       Apply_Text (S, Text, False, Count, Err);
       if not Err.Ok then
@@ -664,9 +879,10 @@ is
    end Apply_Yaml;
 
    procedure Apply_Env_Text
-     (S : in out Cosmo_Settings; Text : String; Count : out Natural;
-      Err : out Config_Error)
-   is
+     (S     : in out Cosmo_Settings;
+      Text  : String;
+      Count : out Natural;
+      Err   : out Config_Error) is
    begin
       Apply_Text (S, Text, True, Count, Err);
       if not Err.Ok then
@@ -675,8 +891,10 @@ is
    end Apply_Env_Text;
 
    procedure Apply_Env_Var
-     (S : in out Cosmo_Settings; Var_Name, Var_Value : String;
-      Applied : out Boolean; Err : out Config_Error)
+     (S                   : in out Cosmo_Settings;
+      Var_Name, Var_Value : String;
+      Applied             : out Boolean;
+      Err                 : out Config_Error)
    is
       Pre                : constant String := Env_Prefix;
       Sl                 : Slot;
@@ -694,8 +912,8 @@ is
       end if;
       declare
          Key : constant String :=
-           Env_Key (Var_Name (Var_Name'First + Pre'Length .. Var_Name'Last),
-                    Good);
+           Env_Key
+             (Var_Name (Var_Name'First + Pre'Length .. Var_Name'Last), Good);
       begin
          if not Good then
             Err := Err_Of (Unknown_Key);
@@ -707,9 +925,13 @@ is
             return;
          end if;
       end;
-      Apply_One (W, Sl, Is_Sd,
-                 Ada.Strings.Fixed.Trim (Var_Value, Ada.Strings.Both),
-                 Kind, Good);
+      Apply_One
+        (W,
+         Sl,
+         Is_Sd,
+         Ada.Strings.Fixed.Trim (Var_Value, Ada.Strings.Both),
+         Kind,
+         Good);
       if Good then
          S := W;
          Applied := True;
@@ -743,8 +965,10 @@ is
    end Settings_From_Env_Text;
 
    procedure Settings_From_File
-     (Path : String; S : out Cosmo_Settings; Read_Ok : out Boolean;
-      Err : out Config_Error)
+     (Path    : String;
+      S       : out Cosmo_Settings;
+      Read_Ok : out Boolean;
+      Err     : out Config_Error)
    is
       use Ada.Streams.Stream_IO;
       F : File_Type;
@@ -810,23 +1034,23 @@ is
           else "library_choice");
 
       function Img (N : Long_Long_Integer) return String
-      is (Ada.Strings.Fixed.Trim (Long_Long_Integer'Image (N),
-                                  Ada.Strings.Left));
+      is (Ada.Strings.Fixed.Trim
+            (Long_Long_Integer'Image (N), Ada.Strings.Left));
 
       function Select_Name (Sl : Slot) return String
       is (case Sl is
-            when Sl_Parameters => Trim_Key (S.Parameters.Key),
+            when Sl_Parameters     => Trim_Key (S.Parameters.Key),
             when Sl_Halo_Reference => Name (S.Halo_Reference),
-            when Sl_Concentration => Trim_Key (S.Concentration_Relation.Key),
-            when others => Trim_Key (S.Multiplicity_Function.Key));
+            when Sl_Concentration  => Trim_Key (S.Concentration_Relation.Key),
+            when others            => Trim_Key (S.Multiplicity_Function.Key));
    begin
       for Sl in Slot loop
          declare
-            Key    : constant String := Key_Name (Sl);
-            C      : constant String := Cite (Key);
-            Dot    : Natural := 0;
-            Good   : Boolean;
-            Sd_Ok  : Boolean;
+            Key   : constant String := Key_Name (Sl);
+            C     : constant String := Cite (Key);
+            Dot   : Natural := 0;
+            Good  : Boolean;
+            Sd_Ok : Boolean;
          begin
             for I in Key'Range loop
                if Key (I) = '.' and then Dot = 0 then
@@ -844,29 +1068,69 @@ is
             begin
                if Is_Select (Sl) then
                   if Sl = Sl_Halo_Reference then
-                     Append (Out_Text, "  " & Key & ": " & Select_Name (Sl)
-                             & "   # " & C & ASCII.LF);
+                     Append
+                       (Out_Text,
+                        "  "
+                        & Key
+                        & ": "
+                        & Select_Name (Sl)
+                        & "   # "
+                        & C
+                        & ASCII.LF);
                   else
-                     Append (Out_Text, "  " & Key & ":   # " & C & ASCII.LF
-                             & "    set: " & Select_Name (Sl) & "   # " & C
-                             & ASCII.LF);
+                     Append
+                       (Out_Text,
+                        "  "
+                        & Key
+                        & ":   # "
+                        & C
+                        & ASCII.LF
+                        & "    set: "
+                        & Select_Name (Sl)
+                        & "   # "
+                        & C
+                        & ASCII.LF);
                   end if;
                elsif Accepts (S, Sl) and then Good then
                   Fraction_Text (V, P, Q, Frac);
-                  Frac := Frac and then (not Sd_Ok or else Sd = 0.0
-                                         or else not Has_Sd (Sl));
+                  Frac :=
+                    Frac
+                    and then (not Sd_Ok
+                              or else Sd = 0.0
+                              or else not Has_Sd (Sl));
                   if Frac then
-                     Append (Out_Text,
-                             Ind & Bare & ": "
-                             & Img (P) & "/" & Img (Q)
-                             & "   # " & C & ASCII.LF);
+                     Append
+                       (Out_Text,
+                        Ind
+                        & Bare
+                        & ": "
+                        & Img (P)
+                        & "/"
+                        & Img (Q)
+                        & "   # "
+                        & C
+                        & ASCII.LF);
                   else
-                     Append (Out_Text, Ind & Bare & ": " & Shortest (V)
-                             & "   # " & C & ASCII.LF);
+                     Append
+                       (Out_Text,
+                        Ind
+                        & Bare
+                        & ": "
+                        & Shortest (V)
+                        & "   # "
+                        & C
+                        & ASCII.LF);
                   end if;
                   if Sd_Ok and then Sd /= 0.0 and then Has_Sd (Sl) then
-                     Append (Out_Text, Ind & Bare & "_sd: " & Shortest (Sd)
-                             & "   # " & C & ASCII.LF);
+                     Append
+                       (Out_Text,
+                        Ind
+                        & Bare
+                        & "_sd: "
+                        & Shortest (Sd)
+                        & "   # "
+                        & C
+                        & ASCII.LF);
                   end if;
                end if;
             end;

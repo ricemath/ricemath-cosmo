@@ -1,8 +1,8 @@
 with Ada.Long_Float_Text_IO;
 with Ada.Strings.Fixed;
 
-package body Ricemath_Cosmo.Config with
-    SPARK_Mode => Off
+package body Ricemath_Cosmo.Config
+  with SPARK_Mode => Off
 is
    Key_Buf : constant := 96;
 
@@ -24,7 +24,10 @@ is
       Line   : Natural := 0;
       Start  : Natural := 0;
       Finish : Natural := 0) return Config_Error
-   is (Ok => False, Kind => Kind, Line => Line, Start => Start,
+   is (Ok     => False,
+       Kind   => Kind,
+       Line   => Line,
+       Start  => Start,
        Finish => Finish);
 
    function Message (E : Config_Error) return String is
@@ -60,13 +63,16 @@ is
    end Contains;
 
    function Slice (B : String; S, E : Integer) return String
-   is (if S < 0 or else E > B'Length or else S >= E then ""
+   is (if S < 0 or else E > B'Length or else S >= E
+       then ""
        else B (B'First + S .. B'First + E - 1));
 
    function Starts (B : String; S, E : Integer; P : String) return Boolean
    is (Slice (B, S, E)'Length >= P'Length
-       and then Slice (B, S, E) (Slice (B, S, E)'First
-                                 .. Slice (B, S, E)'First + P'Length - 1) = P);
+       and then Slice (B, S, E)
+                  (Slice (B, S, E)'First
+                   .. Slice (B, S, E)'First + P'Length - 1)
+                = P);
 
    ------------
    -- Env_Key --
@@ -90,8 +96,10 @@ is
             Buf (N) := '.';
             I := I + 2;
          else
-            Buf (N) := (if C in 'A' .. 'Z'
-                        then Character'Val (Character'Pos (C) + 32) else C);
+            Buf (N) :=
+              (if C in 'A' .. 'Z'
+               then Character'Val (Character'Pos (C) + 32)
+               else C);
             I := I + 1;
          end if;
       end loop;
@@ -206,14 +214,16 @@ is
       Re := 0;
       Err := No_Error;
       if V0 in '[' | '{' | '&' | '*' | '!' | '|' | '>' | '%' | '@' | '`'
-        or else (V0 = '-' and then Vs + 1 < Ve
+        or else (V0 = '-'
+                 and then Vs + 1 < Ve
                  and then Is_Ws (At_B (B, Vs + 1)))
       then
          Err := Cerr (Not_Supported, Line, Vs, Ve);
          return;
       end if;
       if V0 = '"' or else V0 = ''' then
-         if Ve - Vs < 2 or else At_B (B, Ve - 1) /= V0
+         if Ve - Vs < 2
+           or else At_B (B, Ve - 1) /= V0
            or else Contains (B, Vs + 1, Ve - 1, V0)
          then
             Err := Cerr (Bad_Syntax, Line, Vs, Ve);
@@ -226,7 +236,8 @@ is
       Slash := Contains (B, Vs, Ve, '/');
       for I in Vs .. Ve - 1 loop
          C := At_B (B, I);
-         if not Is_Alnum (C) and then C not in '_' | '.' | '+' | '-'
+         if not Is_Alnum (C)
+           and then C not in '_' | '.' | '+' | '-'
            and then (not Slash or else (C /= '/' and then C /= ' '))
          then
             Err := Cerr (Bad_Syntax, Line, Vs, Ve);
@@ -267,8 +278,12 @@ is
          Ke := Ke - 1;
       end loop;
       if not Kv_Key_Ok (B, Cs, Ke) then
-         Err := Cerr
-           (Bad_Syntax, Line, Cs, Integer'Min (Integer'Max (Ke, Cs + 1), Ce));
+         Err :=
+           Cerr
+             (Bad_Syntax,
+              Line,
+              Cs,
+              Integer'Min (Integer'Max (Ke, Cs + 1), Ce));
          Ke := 0;
          return;
       end if;
@@ -312,10 +327,10 @@ is
    ----------
 
    type Pending is record
-      Active  : Boolean := False;
-      Level2  : Boolean := False;
-      Line    : Natural := 0;
-      Ks, Ke  : Natural := 0;
+      Active : Boolean := False;
+      Level2 : Boolean := False;
+      Line   : Natural := 0;
+      Ks, Ke : Natural := 0;
    end record;
 
    procedure Scan_Yaml
@@ -324,12 +339,12 @@ is
       Entries : in out Entry_Vectors.Vector;
       Err     : out Config_Error)
    is
-      Line_No                   : Natural := 0;
-      Seen_Content, Seen_Doc    : Boolean := False;
-      In_Cosmo, Seen_Cos        : Boolean := False;
-      Base, Blk                 : Integer := -1;
-      Parent_S, Parent_E        : Natural := 0;
-      Pend                      : Pending;
+      Line_No                : Natural := 0;
+      Seen_Content, Seen_Doc : Boolean := False;
+      In_Cosmo, Seen_Cos     : Boolean := False;
+      Base, Blk              : Integer := -1;
+      Parent_S, Parent_E     : Natural := 0;
+      Pend                   : Pending;
 
       function Pend_Err return Config_Error
       is (Cerr (Bad_Syntax, Pend.Line, Pend.Ks, Pend.Ke));
@@ -377,8 +392,13 @@ is
          if not E.Ok then
             return;
          end if;
-         Ent := (Line => Line_No, Ks => Ks, Ke => Ke, Vs => Vs, Ve => Ve,
-                 others => <>);
+         Ent :=
+           (Line   => Line_No,
+            Ks     => Ks,
+            Ke     => Ke,
+            Vs     => Vs,
+            Ve     => Ve,
+            others => <>);
          if Vs = Ve then
             Parent_S := Ks;
             Parent_E := Ke;
@@ -434,8 +454,14 @@ is
          else
             Entries.Append
               (Entry_Record'
-                 (Line => Line_No, Ks => Ks, Ke => Ke, Vs => Vs, Ve => Ve,
-                  Ps => Parent_S, Pe => Parent_E, others => <>));
+                 (Line   => Line_No,
+                  Ks     => Ks,
+                  Ke     => Ke,
+                  Vs     => Vs,
+                  Ve     => Ve,
+                  Ps     => Parent_S,
+                  Pe     => Parent_E,
+                  others => <>));
          end if;
       end Block_Line;
 
@@ -521,11 +547,11 @@ is
    end Scan_Yaml;
 
    procedure Env_Line
-     (B         : String;
-      Line_No   : Natural;
-      S0, Lend  : Integer;
-      Entries   : in out Entry_Vectors.Vector;
-      Err       : out Config_Error)
+     (B        : String;
+      Line_No  : Natural;
+      S0, Lend : Integer;
+      Entries  : in out Entry_Vectors.Vector;
+      Err      : out Config_Error)
    is
       S, Ks, Ke, Vs, Ve, Eq : Integer;
       Q                     : Character;
@@ -573,8 +599,13 @@ is
       end if;
       Entries.Append
         (Entry_Record'
-           (Line => Line_No, Ks => Ks, Ke => Ke, Vs => Vs, Ve => Ve,
-            Env => True, others => <>));
+           (Line   => Line_No,
+            Ks     => Ks,
+            Ke     => Ke,
+            Vs     => Vs,
+            Ve     => Ve,
+            Env    => True,
+            others => <>));
    end Env_Line;
 
    procedure Scan_Env
@@ -624,8 +655,7 @@ is
       Env     : Boolean;
       Stop    : Natural;
       Entries : out Entry_Vectors.Vector;
-      Err     : out Config_Error)
-   is
+      Err     : out Config_Error) is
    begin
       Entries.Clear;
       if Env then
@@ -644,8 +674,8 @@ is
    is
       Lim : constant Long_Long_Integer := Fraction_Limit;
    begin
-      Ok := Den >= 1 and then Den <= Lim and then Num >= -Lim
-        and then Num <= Lim;
+      Ok :=
+        Den >= 1 and then Den <= Lim and then Num >= -Lim and then Num <= Lim;
       if not Ok then
          return 0.0;
       end if;
@@ -688,8 +718,10 @@ is
          P : constant String := V (P_Lo .. Slash - 1);
          Q : constant String := V (Slash + 1 .. V'Last);
       begin
-         if not All_Digits (P) or else not All_Digits (Q)
-           or else P'Length > 18 or else Q'Length > 18
+         if not All_Digits (P)
+           or else not All_Digits (Q)
+           or else P'Length > 18
+           or else Q'Length > 18
          then
             return False;
          end if;
@@ -703,14 +735,13 @@ is
       end;
    end Parse_Fraction;
 
-   function Parse_Number (V : String; Value : out Long_Float) return Boolean
-   is
-      I          : Natural := V'First;
-      Neg        : Boolean := False;
-      Int_S      : Natural;
-      Frac_S     : Natural := 0;
-      Frac_E     : Natural := 0;
-      Exp_S      : Natural := 0;
+   function Parse_Number (V : String; Value : out Long_Float) return Boolean is
+      I      : Natural := V'First;
+      Neg    : Boolean := False;
+      Int_S  : Natural;
+      Frac_S : Natural := 0;
+      Frac_E : Natural := 0;
+      Exp_S  : Natural := 0;
    begin
       Value := 0.0;
       if (for some C of V => C = '/') then
@@ -762,12 +793,14 @@ is
               (if Int_E >= Int_S then V (Int_S .. Int_E) else "0");
             Fp : constant String :=
               (if Frac_S > 0 and then Frac_E >= Frac_S
-               then V (Frac_S .. Frac_E) else "0");
+               then V (Frac_S .. Frac_E)
+               else "0");
             Ep : constant String :=
               (if Exp_S > 0 then "E" & V (Exp_S .. V'Last) else "");
          begin
-            Value := Long_Float'Value
-              ((if Neg then "-" else "") & Ip & "." & Fp & Ep);
+            Value :=
+              Long_Float'Value
+                ((if Neg then "-" else "") & Ip & "." & Fp & Ep);
             return Value in -Long_Float'Last .. Long_Float'Last;
          exception
             when Constraint_Error =>
@@ -781,8 +814,8 @@ is
    procedure Digits_Of
      (V : Long_Float; Dig : out String; N : out Natural; Exp : out Integer)
    is
-      Buf : String (1 .. 40);
-      A   : constant Long_Float := abs V;
+      Buf  : String (1 .. 40);
+      A    : constant Long_Float := abs V;
       E_At : Natural;
    begin
       Dig := [others => '0'];
@@ -863,7 +896,8 @@ is
       P := 0;
       Q := 0;
       Found := False;
-      if abs V >= 4.5e15 or else V = Long_Float'Rounding (V)
+      if abs V >= 4.5e15
+        or else V = Long_Float'Rounding (V)
         or else Shortest_Digits (V) <= 15
       then
          return;
@@ -871,8 +905,9 @@ is
       for Den in 1 .. 100_000 loop
          X := V * Long_Float (Den);
          exit when abs X > 9.0e15;
-         P := Long_Long_Integer
-           (Long_Float'Truncation (X + (if X < 0.0 then -0.5 else 0.5)));
+         P :=
+           Long_Long_Integer
+             (Long_Float'Truncation (X + (if X < 0.0 then -0.5 else 0.5)));
          Q := Long_Long_Integer (Den);
          F := Fraction (P, Q, Ok);
          if Ok and then F = V then

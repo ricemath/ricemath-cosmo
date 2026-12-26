@@ -7,6 +7,7 @@ with Ricemath_Cosmo.Parameter_Sets;
 --  src/settings.rs. Change a value as a field, in the section cosmo of a .yml
 --  text or in a RICEMATH_COSMO_* line of a .env text. Nothing is read when
 --  the package starts: Settings_From_File reads a file by its name.
+
 generic
    with package PS is new Ricemath_Cosmo.Parameter_Sets (<>);
    with package H is new Ricemath_Cosmo.Halo (<>);
@@ -64,8 +65,10 @@ is
       Err   : out Config_Error);
 
    procedure Set_Fraction
-     (S : in out Cosmo_Settings; Key : String; Num, Den : Long_Long_Integer;
-      Err : out Config_Error);
+     (S        : in out Cosmo_Settings;
+      Key      : String;
+      Num, Den : Long_Long_Integer;
+      Err      : out Config_Error);
 
    --  Select a named set or choice: parameters, concentration_relation,
    --  multiplicity_function or halo_reference.
@@ -78,20 +81,26 @@ is
    --  Apply the section cosmo of .yml text; Count is the number of
    --  `key: value` lines applied. S stays unchanged on an error.
    procedure Apply_Yaml
-     (S : in out Cosmo_Settings; Text : String; Count : out Natural;
-      Err : out Config_Error);
+     (S     : in out Cosmo_Settings;
+      Text  : String;
+      Count : out Natural;
+      Err   : out Config_Error);
 
    --  Apply the text of a .env file; lines whose name does not start with
    --  RICEMATH_COSMO_ are ignored.
    procedure Apply_Env_Text
-     (S : in out Cosmo_Settings; Text : String; Count : out Natural;
-      Err : out Config_Error);
+     (S     : in out Cosmo_Settings;
+      Text  : String;
+      Count : out Natural;
+      Err   : out Config_Error);
 
    --  Apply one environment variable; Applied is False when the name is not
    --  for this library.
    procedure Apply_Env_Var
-     (S : in out Cosmo_Settings; Var_Name, Var_Value : String;
-      Applied : out Boolean; Err : out Config_Error);
+     (S                   : in out Cosmo_Settings;
+      Var_Name, Var_Value : String;
+      Applied             : out Boolean;
+      Err                 : out Config_Error);
 
    --  The defaults with the text applied.
    procedure Settings_From_Yaml
@@ -102,8 +111,10 @@ is
    --  Read a file by its name. Read_Ok is False when the file can not be
    --  read; Err is the error of the text.
    procedure Settings_From_File
-     (Path : String; S : out Cosmo_Settings; Read_Ok : out Boolean;
-      Err : out Config_Error);
+     (Path    : String;
+      S       : out Cosmo_Settings;
+      Read_Ok : out Boolean;
+      Err     : out Config_Error);
 
    --  The defaults with each RICEMATH_COSMO_* variable of the process.
    procedure Settings_From_Env
