@@ -73,7 +73,7 @@ func (e *ConfigError) Error() string {
 const envPrefix = "RICEMATH_COSMO_"
 
 func cerr(kind ConfigErrorKind, line uint32, start, end int) *ConfigError {
-	return &ConfigError{Kind: kind, Line: line, Start: uint32(start), End: uint32(end)}
+	return &ConfigError{Kind: kind, Line: line, Start: uint32(start), End: uint32(end)} //nolint:gosec // offsets are bounded by the text length
 }
 
 // entry is one `key: value` line (or a block header) of a text.
@@ -113,7 +113,7 @@ func envKey(name []byte) (string, bool) {
 	buf := make([]byte, 0, keyBuf)
 	for i := 0; i < len(name); {
 		c := name[i]
-		if !(isAlnum(c) || c == '_') || len(buf) >= keyBuf {
+		if (!isAlnum(c) && c != '_') || len(buf) >= keyBuf {
 			return "", false
 		}
 		if c == '_' && i+1 < len(name) && name[i+1] == '_' {
@@ -171,14 +171,17 @@ func contentEnd(b []byte, s, e int) int {
 	cut := e
 	for i := s; i < e; i++ {
 		c := at(b, i)
-		if q != 0 {
+		switch {
+		case q != 0:
 			if c == q {
 				q = 0
 			}
-		} else if c == '\'' || c == '"' {
+		case c == '\'' || c == '"':
 			q = c
-		} else if c == '#' && (i == s || isWS(at(b, i-1))) {
+		case c == '#' && (i == s || isWS(at(b, i-1))):
 			cut = i
+		}
+		if cut != e {
 			break
 		}
 	}
@@ -199,7 +202,7 @@ func containsByte(s []byte, c byte) bool {
 
 // parseKV splits [cs, ce) into `key: value`. It gives the key range and the value range
 // (inside the quotes when quoted); an empty value range means a block header.
-func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigError) {
+func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigError) { //nolint:gocyclo,funlen // single-pass scanner mirrors src/config.rs
 	whole := func(k ConfigErrorKind) *ConfigError { return cerr(k, line, cs, ce) }
 	c0 := at(b, cs)
 	if c0 == '[' || c0 == '{' || c0 == '&' || c0 == '*' || c0 == '!' || c0 == '?' {
@@ -225,7 +228,7 @@ func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigEr
 	okKey := ke != cs
 	if okKey {
 		for _, c := range sub(b, cs, ke) {
-			if !(isAlnum(c) || c == '_' || c == '.' || c == '-') {
+			if !isAlnum(c) && c != '_' && c != '.' && c != '-' {
 				okKey = false
 				break
 			}
@@ -265,7 +268,7 @@ func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigEr
 	}
 	slash := containsByte(sub(b, vs, ve), '/')
 	for _, c := range sub(b, vs, ve) {
-		if !(isAlnum(c) || c == '_' || c == '.' || c == '+' || c == '-' || (slash && (c == '/' || c == ' '))) {
+		if !isAlnum(c) && c != '_' && c != '.' && c != '+' && c != '-' && !(slash && (c == '/' || c == ' ')) {
 			return 0, 0, 0, 0, cerr(ConfigBadSyntax, line, vs, ve)
 		}
 	}
@@ -279,7 +282,7 @@ type pending struct {
 }
 
 // scanYAML scans the .yml text. It stops before the line stop when stop is not 0.
-func scanYAML(text string, stop uint32, f sink) *ConfigError {
+func scanYAML(text string, stop uint32, f sink) *ConfigError { //nolint:gocyclo,funlen // single-pass scanner mirrors src/config.rs
 	b := []byte(text)
 	pos := 0
 	var lineNo uint32
@@ -443,7 +446,7 @@ func scanYAML(text string, stop uint32, f sink) *ConfigError {
 }
 
 // scanEnv scans the text of a .env file.
-func scanEnv(text string, stop uint32, f sink) *ConfigError {
+func scanEnv(text string, stop uint32, f sink) *ConfigError { //nolint:gocyclo,funlen // single-pass scanner mirrors src/config.rs
 	b := []byte(text)
 	pos := 0
 	var lineNo uint32

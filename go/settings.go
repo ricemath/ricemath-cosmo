@@ -225,7 +225,7 @@ func Fraction(num, den int64) (float64, bool) {
 		}
 		n = -n
 	}
-	if uint64(n) > fractionLimit {
+	if uint64(n) > fractionLimit { //nolint:gosec // n is non-negative here
 		return 0, false
 	}
 	return float64(num) / float64(den), true
@@ -323,7 +323,7 @@ func (s *Settings) isPower() bool { return !s.ConcentrationRelation.Form.LogLine
 
 func (s *Settings) accepts(sl slot) bool {
 	power := s.isPower()
-	switch sl {
+	switch sl { //nolint:exhaustive // other slots handled by the default arm
 	case slCA, slCB, slCD:
 		return power
 	case slCA0, slCAInf, slCK, slCP, slCB0, slCB1:
@@ -339,12 +339,12 @@ func b2f(b bool) float64 {
 	return 0
 }
 
-func (s *Settings) valueOf(sl slot) (float64, bool) {
+func (s *Settings) valueOf(sl slot) (float64, bool) { //nolint:gocyclo,funlen // one flat switch over the settings slots
 	m := &s.MultiplicityFunction
 	c := &s.ConcentrationRelation
 	f := &c.Form
 	p := &s.Parameters
-	switch sl {
+	switch sl { //nolint:exhaustive // other slots handled by the default arm
 	case slCA, slCB, slCD:
 		if f.LogLinear {
 			return 0, false
@@ -406,7 +406,7 @@ func (s *Settings) valueOf(sl slot) (float64, bool) {
 func (s *Settings) sdOf(sl slot) (float64, bool) {
 	p := &s.Parameters
 	f := &s.ConcentrationRelation.Form
-	switch sl {
+	switch sl { //nolint:exhaustive // other slots handled by the default arm
 	case slCA, slCB, slCD:
 		if f.LogLinear {
 			return 0, false
@@ -438,7 +438,7 @@ func (s *Settings) sdOf(sl slot) (float64, bool) {
 func withValue(n *SetNumber, v float64) { *n = SetNumber{Value: v} }
 func withSD(n *SetNumber, sd float64)   { n.ErrPlus, n.ErrMinus = sd, sd }
 
-func (s *Settings) putValue(sl slot, v float64) {
+func (s *Settings) putValue(sl slot, v float64) { //nolint:gocyclo,funlen // one flat switch over the settings slots
 	f := &s.ConcentrationRelation.Form
 	m := &s.MultiplicityFunction
 	zero := func(c *Coefficient) {
@@ -448,7 +448,7 @@ func (s *Settings) putValue(sl slot, v float64) {
 		}
 	}
 	if !f.LogLinear {
-		switch sl {
+		switch sl { //nolint:exhaustive // other slots handled by the default arm
 		case slCA:
 			zero(&f.A)
 			return
@@ -460,7 +460,7 @@ func (s *Settings) putValue(sl slot, v float64) {
 			return
 		}
 	} else {
-		switch sl {
+		switch sl { //nolint:exhaustive // other slots handled by the default arm
 		case slCA0:
 			f.A0 = v
 			return
@@ -482,7 +482,7 @@ func (s *Settings) putValue(sl slot, v float64) {
 		}
 	}
 	p := &s.Parameters
-	switch sl {
+	switch sl { //nolint:exhaustive // other slots handled by the default arm
 	case slH0:
 		withValue(&p.H0, v)
 	case slOm0:
@@ -532,7 +532,7 @@ func (s *Settings) putSD(sl slot, sd float64) (ConfigErrorKind, bool) {
 	p := &s.Parameters
 	f := &s.ConcentrationRelation.Form
 	if !f.LogLinear {
-		switch sl {
+		switch sl { //nolint:exhaustive // other slots handled by the default arm
 		case slCA:
 			f.A.StdDev, f.A.HasStdDev = sd, true
 			return 0, true
@@ -780,7 +780,7 @@ func SettingsInfo() []KeyDoc {
 }
 
 func (s *Settings) nameOf(sl slot) (string, bool) {
-	switch sl {
+	switch sl { //nolint:exhaustive // other slots handled by the default arm
 	case slParameters:
 		return s.Parameters.Key, true
 	case slHaloReference:
@@ -1085,7 +1085,7 @@ func LuminosityErgSWith(s *Settings, z, fluxErgSCm2 float64) (float64, error) {
 }
 
 func (s *Settings) overdensity(c *Cosmology[float64], z float64) (float64, error) {
-	switch s.HaloReference {
+	switch s.HaloReference { //nolint:exhaustive // other slots handled by the default arm
 	case HaloReferenceMean:
 		om, err := OmegaMatter(c, z)
 		if err != nil {

@@ -1,6 +1,7 @@
 package cosmo
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"os"
@@ -14,8 +15,8 @@ const rustDefaultFingerprint = uint64(16982217922858535653)
 
 func cfgKind(t *testing.T, err error) *ConfigError {
 	t.Helper()
-	ce, ok := err.(*ConfigError)
-	if !ok || ce == nil {
+	var ce *ConfigError
+	if !errors.As(err, &ce) || ce == nil {
 		t.Fatalf("want *ConfigError, got %T %v", err, err)
 	}
 	return ce
