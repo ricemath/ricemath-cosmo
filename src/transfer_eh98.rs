@@ -99,6 +99,11 @@ fn t0_tilde<T: Float>(q: T, alpha: T, beta: T) -> T {
 /// let large_scale = transfer_eh98(1e-6_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
 /// assert!((large_scale - 1.0).abs() < 1e-3);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/transfer_eh98.md#transfer_eh98`
+/// - Eisenstein (1998), formula, locator: Section 2, Eqs. (2)-(7), (10)-(12), (14)-(24), and Section 3.3; read directly.
 pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> Result<T, Error> {
     check(k, omega_m, omega_b, h, t_cmb, false)?;
     let theta = t_cmb / c(2.7);
@@ -201,6 +206,11 @@ pub fn transfer_eh98<T: Float>(k: T, omega_m: T, omega_b: T, h: T, t_cmb: T) -> 
 /// let t = transfer_eh98_nowiggle(0.1_f64, 0.3, 0.05, 0.7, 2.725).unwrap();
 /// assert!(t > 0.0 && t < 1.0);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/transfer_eh98.md#transfer_eh98_nowiggle`
+/// - Eisenstein (1998), formula, locator: Section 2, Eqs. (26), (28)-(31), and Section 3.3; read directly.
 pub fn transfer_eh98_nowiggle<T: Float>(
     k: T,
     omega_m: T,
@@ -246,6 +256,10 @@ pub fn transfer_eh98_nowiggle<T: Float>(
 /// ```
 /// # See also
 /// [`transfer_eh98_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `transfer_eh98`.
 pub fn transfer_eh98_u<T: Float>(
     k: crate::uncertain::Measured<T>,
     omega_m: crate::uncertain::Measured<T>,
@@ -290,6 +304,10 @@ pub fn transfer_eh98_u<T: Float>(
 /// ```
 /// # See also
 /// [`transfer_eh98_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `transfer_eh98`.
 pub fn transfer_eh98_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -314,6 +332,10 @@ pub fn transfer_eh98_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`transfer_eh98_nowiggle_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `transfer_eh98_nowiggle`.
 pub fn transfer_eh98_nowiggle_u<T: Float>(
     k: crate::uncertain::Measured<T>,
     omega_m: crate::uncertain::Measured<T>,
@@ -358,6 +380,10 @@ pub fn transfer_eh98_nowiggle_u<T: Float>(
 /// ```
 /// # See also
 /// [`transfer_eh98_nowiggle_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `transfer_eh98_nowiggle`.
 pub fn transfer_eh98_nowiggle_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],

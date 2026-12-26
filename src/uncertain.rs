@@ -39,6 +39,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::exact`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measurednew`
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -54,6 +58,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::new`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredexact`
     pub fn exact(value: T) -> Self {
         Self {
             value,
@@ -69,6 +77,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::std_dev`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredvalue`
     pub fn value(self) -> T {
         self.value
     }
@@ -81,6 +93,10 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::value`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredstd_dev`
     pub fn std_dev(self) -> T {
         self.std_dev
     }
@@ -206,6 +222,10 @@ impl<T: Float> MeasuredCosmology<T> {
     /// ```
     /// # See also
     /// [`Self::new_u`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredcosmologyexact`
     pub fn exact(plain: Cosmology<T>) -> Self {
         Self {
             plain,
@@ -228,6 +248,10 @@ impl<T: Float> MeasuredCosmology<T> {
     /// ```
     /// # See also
     /// [`Self::flat_u`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredcosmologynew_u`
     pub fn new_u(
         h0: Measured<T>,
         om0: Measured<T>,
@@ -271,6 +295,10 @@ impl<T: Float> MeasuredCosmology<T> {
     /// ```
     /// # See also
     /// [`Self::new_u`]
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/uncertain.md#measuredcosmologyflat_u`
     pub fn flat_u(
         h0: Measured<T>,
         om0: Measured<T>,

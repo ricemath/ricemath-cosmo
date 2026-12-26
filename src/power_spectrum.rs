@@ -82,6 +82,12 @@ fn hubble_h<T: Float>(c: &Cosmology<T>) -> T {
 ///
 /// - [`crate::transfer_eh98::transfer_eh98`]: the transfer function used here.
 /// - [`amplitude_from_sigma8`]: the amplitude for a chosen `sigma8`.
+///
+/// # References
+///
+/// - Method: `docs/methods/power_spectrum.md#power_spectrum_eh98`
+/// - Eisenstein (1998), formula, locator: Section 2, text after Eq. (1); read directly.
+/// - Heath (1977), see-also, locator: missing; not read.
 pub fn power_spectrum_eh98<T: Float>(
     c: &Cosmology<T>,
     k: T,
@@ -203,6 +209,11 @@ pub(crate) fn unit_variance<T: Float>(
 /// let s = sigma8_from_amplitude(&c, 0.96, a, 0.05, 2.725).unwrap();
 /// assert!((s - 0.8).abs() < 1e-9);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/power_spectrum.md#sigma8_from_amplitude`
+/// - Eisenstein (1998), see-also, locator: Section 2, text after Eq. (1); read directly.
 pub fn sigma8_from_amplitude<T: Float>(
     c: &Cosmology<T>,
     n_s: T,
@@ -254,6 +265,10 @@ pub fn sigma8_from_amplitude<T: Float>(
 /// let a = amplitude_from_sigma8(&c, 0.96, 0.8, 0.05, 2.725).unwrap();
 /// assert!(a > 0.0);
 /// ```
+///
+/// # References
+///
+/// - Method: `docs/methods/power_spectrum.md#amplitude_from_sigma8`
 pub fn amplitude_from_sigma8<T: Float>(
     c: &Cosmology<T>,
     n_s: T,
