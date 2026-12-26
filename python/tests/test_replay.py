@@ -130,8 +130,8 @@ def test_fixture_replay() -> None:
     assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
         differences[:10]
     )
-    # These functions are not in the oracle transcript; python/tests/test_remaining.py
-    # compares them with the reference files of tests/data.
+    # These functions are not in the oracle transcript; python/tests/test_remaining.py and
+    # python/tests/test_halo_sets.py compare them with the reference files of tests/data.
     outside_transcript = {
         base + suffix
         for base in (
@@ -147,8 +147,28 @@ def test_fixture_replay() -> None:
             "sound_horizon",
             "transfer_eh98",
             "transfer_eh98_nowiggle",
+            "halo_concentration",
+            "halo_mass_msun",
+            "halo_multiplicity",
+            "halo_radius_kpc",
+            "lookback_time_between",
+            "nfw_circular_velocity_km_s",
+            "nfw_convert_concentration",
+            "nfw_density_msun_kpc3",
+            "nfw_enclosed_mass_msun",
+            "nfw_potential_km2_s2",
+            "proper_kpc_per_arcsec",
+            "survey_comoving_volume",
+            "virial_overdensity_bn98",
         )
         for suffix in ("", "_f32")
+    } | {
+        "band_luminosity_erg_s",
+        "cosmology_from_set",
+        "cosmology_set",
+        "cosmology_set_keys",
+        "flux_erg_s_cm2",
+        "luminosity_erg_s",
     }
     # Not a C-backed numeric function: reads a file and returns text pairs.
     outside_transcript.add("load_env_file")
