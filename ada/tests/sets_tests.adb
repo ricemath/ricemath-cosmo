@@ -71,12 +71,18 @@ procedure Sets_Tests is
          Assert (Sv.Ok and then Full.Ok and then abs (Sv.Value - Full.Value) <= 1.0e3 * Eps * Full.Value, "whole sky");
          Sv := P.Survey_Comoving_Volume (C, 0.5, 1.0, 0.0);
          Assert (not Sv.Ok and then Sv.Err.Kind = Invalid_Input, "area 0");
-         L := P.Luminosity_Erg_S (C, 0.5, 1.0e-13);
-         Assert (L.Ok, "luminosity");
-         F := P.Flux_Erg_S_Cm2 (C, 0.5, L.Value);
-         Assert (F.Ok and then abs (F.Value - 1.0e-13) <= 1.0e3 * Eps * 1.0e-13, "round trip");
-         Bl := P.Band_Luminosity_Erg_S (C, 0.5, 1.0e-13, 2.0);
-         Assert (Bl.Ok and then Bl.Value = L.Value, "index 2");
+         --  A luminosity is above the largest Float: f64 only, as in Rust.
+         if Real'Digits < 10 then
+            L := P.Luminosity_Erg_S (C, 0.5, 1.0e-13);
+            Assert (not L.Ok and then L.Err.Kind = No_Value, "float range");
+         else
+            L := P.Luminosity_Erg_S (C, 0.5, 1.0e-13);
+            Assert (L.Ok, "luminosity");
+            F := P.Flux_Erg_S_Cm2 (C, 0.5, L.Value);
+            Assert (F.Ok and then abs (F.Value - 1.0e-13) <= 1.0e3 * Eps * 1.0e-13, "round trip");
+            Bl := P.Band_Luminosity_Erg_S (C, 0.5, 1.0e-13, 2.0);
+            Assert (Bl.Ok and then Bl.Value = L.Value, "index 2");
+         end if;
          Bl := P.Band_Luminosity_Erg_S (C, 0.5, -1.0, 2.0);
          Assert (not Bl.Ok and then Bl.Err.Kind = Invalid_Input, "flux -1");
          Bl := P.Band_Luminosity_Erg_S (C, 0.5, 1.0, M.Ops.Sqrt (-1.0));
