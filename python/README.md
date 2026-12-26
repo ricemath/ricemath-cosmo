@@ -1842,7 +1842,7 @@ h0: 67.36 +0.54 -0.54
 ### `cosmology_from_set`
 
 - **In plain words:** Tells you the flat model of the universe that a published parameter set describes. Use it as the model for any function.
-- **Call:** `cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology`.
+- **Call:** `cosmology_from_set(key: str, *, use_radiation: bool = True) -> Cosmology`.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |

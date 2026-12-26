@@ -27,7 +27,8 @@ def test_public_stub() -> None:
             assert name in definitions
             if inspect.isfunction(getattr(rc, name)):
                 assert list(inspect.signature(getattr(rc, name)).parameters) == [
-                    arg.arg for arg in definitions[name].args.args
+                    arg.arg
+                    for arg in (*definitions[name].args.args, *definitions[name].args.kwonlyargs)
                 ]
     for method in ("flat", "curved"):
         stub = next(
