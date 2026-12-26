@@ -278,7 +278,7 @@ func toF64[T Float](x []T) []float64 {
 func checkInputs[T Float](in []Input[T]) (s []float64, warning *Warning, err error) {
 	s = make([]float64, len(in))
 	for i, x := range in {
-		if err = x.Measured.Validate(x.Name); err != nil {
+		if err := x.Measured.Validate(x.Name); err != nil {
 			return nil, nil, err
 		}
 		s[i] = float64(x.Measured.StdDev)
@@ -309,8 +309,8 @@ func finish[T Float](value T, sd float64, g []float64, w *Warning) (Propagated[T
 
 // gradDev checks one gradient and returns it with its deviation. A non-finite partial
 // derivative of an exact input becomes zero; for an uncertain input the output is unavailable.
-func gradDev[T Float](gr []T, s []float64, l [][]float64, names []string) ([]float64, float64, error) {
-	g := toF64(gr)
+func gradDev[T Float](gr []T, s []float64, l [][]float64, names []string) (g []float64, sd float64, err error) {
+	g = toF64(gr)
 	if len(g) != len(s) {
 		return nil, 0, unavailable("gradient length differs from the input count")
 	}
@@ -322,8 +322,8 @@ func gradDev[T Float](gr []T, s []float64, l [][]float64, names []string) ([]flo
 			g[i] = 0
 		}
 	}
-	d, err := deviation(g, s, l)
-	return g, d, err
+	sd, err = deviation(g, s, l)
+	return g, sd, err
 }
 
 // propagateOne computes one output given the checked inputs.

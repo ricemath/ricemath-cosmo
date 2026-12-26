@@ -164,8 +164,8 @@ func TestRestFunctionsRefuseInvalidInput(t *testing.T) {
 	}
 	for _, tc := range cases {
 		var in *InvalidInputError
-		if err := tc.call(); !errors.As(err, &in) || in.Name != tc.want || !errors.Is(err, ErrInvalidInput) {
-			t.Errorf("%s: got %v, want InvalidInputError for %s", tc.name, err, tc.want)
+		if callErr := tc.call(); !errors.As(callErr, &in) || in.Name != tc.want || !errors.Is(callErr, ErrInvalidInput) {
+			t.Errorf("%s: got %v, want InvalidInputError for %s", tc.name, callErr, tc.want)
 		}
 	}
 	// A model with a wall of dark energy other than Lambda is refused by the growth functions.
