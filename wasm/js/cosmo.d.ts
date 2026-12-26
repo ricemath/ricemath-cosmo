@@ -70,6 +70,11 @@ export interface Uncertain {
   warnings: UncertainWarning[];
 }
 
+export interface CosmologySetValues {
+  h0: number; om0: number; ode0: number; obH2: number; ocH2: number; nS: number; sigma8: number;
+  tCmb0: number; nEff: number; sumMNuEv: number; ob0: number;
+}
+
 export interface ModelValues {
   h0: number;
   om0: number;
@@ -110,6 +115,23 @@ export interface Functions {
   sigma8FromAmplitude(params: ParamsU, nS: Input, amplitude: Input, omegaB: Input, tCmb: Input, options?: UncertainOptions): Uncertain;
   amplitudeFromSigma8(params: Params, nS: number, sigma8: number, omegaB: number, tCmb: number): number;
   amplitudeFromSigma8(params: ParamsU, nS: Input, sigma8: Input, omegaB: Input, tCmb: Input, options?: UncertainOptions): Uncertain;
+  virialOverdensityBn98(params: Params, z: number): number;
+  haloRadiusKpc(params: Params, z: number, massMsun: number, overdensity: number): number;
+  haloMassMsun(params: Params, z: number, radiusKpc: number, overdensity: number): number;
+  nfwDensityMsunKpc3(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwEnclosedMassMsun(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwCircularVelocityKmS(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwPotentialKm2S2(massMsun: number, radiusKpc: number, concentration: number, rKpc: number): number;
+  nfwConvertConcentration(concentration: number, fromOverdensity: number, toOverdensity: number): number;
+  haloConcentration(key: string, massMsunPerH: number, z: number): number;
+  haloMultiplicity(key: string, sigma: number, z: number): number;
+  properKpcPerArcsec(params: Params, z: number): number;
+  lookbackTimeBetween(params: Params, z1: number, z2: number): number;
+  surveyComovingVolume(params: Params, zLow: number, zHigh: number, areaDeg2: number): number;
+  luminosityErgS(params: Params, z: number, fluxErgSCm2: number): number;
+  fluxErgSCm2(params: Params, z: number, luminosityErgS: number): number;
+  bandLuminosityErgS(params: Params, z: number, fluxErgSCm2: number, photonIndex: number): number;
+  cosmologySet(key: string): CosmologySetValues;
   call(name: string, params: Params, args: number[]): Float64Array;
   model(params: Params): ModelValues;
   age(params: Params, z: number): number;

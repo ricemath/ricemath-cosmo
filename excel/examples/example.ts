@@ -7,6 +7,8 @@ import {
   comoving_volume,
   distance_modulus,
   e_function,
+  halo_radius_kpc,
+  nfw_circular_velocity_km_s,
   omega_matter,
   redshift_at_comoving_distance,
 } from "../src/functions.ts";
@@ -22,6 +24,11 @@ const rows: [string, () => number][] = [
   ["=COSMO.AGE(A1:C1,1)", (): number => age(c, 1)],
   ["=COSMO.COMOVING_VOLUME(A1:C1,1)", (): number => comoving_volume(c, 1)],
   ["=COSMO.DISTANCE_MODULUS(A1:C1,0)", (): number => distance_modulus(c, 0)],
+  ["=COSMO.HALO_RADIUS_KPC(A1:C1,1,1E12,200)", (): number => halo_radius_kpc(c, 1, 1e12, 200)],
+  [
+    "=COSMO.NFW_CIRCULAR_VELOCITY_KM_S(1E12,200,5,50)",
+    (): number => nfw_circular_velocity_km_s(1e12, 200, 5, 50),
+  ],
   [
     "=COSMO.REDSHIFT_AT_COMOVING_DISTANCE(A1:C1,5E-324)",
     (): number => redshift_at_comoving_distance(c, Number.MIN_VALUE),
