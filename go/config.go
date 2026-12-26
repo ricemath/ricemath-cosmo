@@ -54,6 +54,8 @@ func (k ConfigErrorKind) Text() string {
 		return "key occurs two times"
 	case ConfigDuplicateSection:
 		return "section occurs two times"
+	case ConfigNotSupported:
+		return "YAML outside the accepted subset"
 	default:
 		return "YAML outside the accepted subset"
 	}

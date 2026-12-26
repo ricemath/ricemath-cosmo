@@ -20,18 +20,27 @@ func TestF4DarkEnergyTailsMatchClosedForm(t *testing.T) {
 		if err != nil || math.Abs(got-want) > 1e-11*want {
 			t.Fatalf("f64 age z=%v: %v %v want %v", z, got, err, want)
 		}
-		c32, _ := Flat(float32(70), 0, DarkEnergy[float32]{Kind: DarkEnergyConstantW, W: -0.9}, Radiation[float32]{})
+		c32, ec32 := Flat(float32(70), 0, DarkEnergy[float32]{Kind: DarkEnergyConstantW, W: -0.9}, Radiation[float32]{})
+		if ec32 != nil {
+			t.Fatal(ec32)
+		}
 		got32, err := Age(&c32, float32(z))
 		if err != nil || math.Abs(float64(got32)-want) > 1e-4*want {
 			t.Fatalf("f32 age z=%v: %v %v want %v", z, got32, err, want)
 		}
-		ch, _ := Flat(70.0, 0.0, DarkEnergy[float64]{Kind: DarkEnergyConstantW, W: -0.3}, Radiation[float64]{})
+		ch, ech := Flat(70.0, 0.0, DarkEnergy[float64]{Kind: DarkEnergyConstantW, W: -0.3}, Radiation[float64]{})
+		if ech != nil {
+			t.Fatal(ech)
+		}
 		wantH := ch.hubbleDistanceMpc() * 2 * math.Pow(s, 1-0.9) / (1 - 0.9)
 		h, err := ParticleHorizon(&ch, z)
 		if err != nil || math.Abs(h-wantH) > 1e-11*wantH {
 			t.Fatalf("f64 horizon z=%v: %v %v want %v", z, h, err, wantH)
 		}
-		ch32, _ := Flat(float32(70), 0, DarkEnergy[float32]{Kind: DarkEnergyConstantW, W: -0.3}, Radiation[float32]{})
+		ch32, ech32 := Flat(float32(70), 0, DarkEnergy[float32]{Kind: DarkEnergyConstantW, W: -0.3}, Radiation[float32]{})
+		if ech32 != nil {
+			t.Fatal(ech32)
+		}
 		h32, err := ParticleHorizon(&ch32, float32(z))
 		if err != nil || math.Abs(float64(h32)-wantH) > 1e-4*wantH {
 			t.Fatalf("f32 horizon z=%v: %v %v want %v", z, h32, err, wantH)
