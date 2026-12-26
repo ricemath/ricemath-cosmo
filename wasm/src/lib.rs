@@ -198,8 +198,12 @@ fn call_halo<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Resul
         50 => ricemath_cosmo::halo::nfw_potential_km2_s2(a(0), a(1), a(2), a(3)),
         51 => ricemath_cosmo::halo::nfw_convert_concentration(a(0), a(1), a(2)),
         52 => {
-            let key = nth_key(concentration_relation_keys(), args.get(9).copied().unwrap_or(0.0))?;
-            let relation = concentration_relation(key).ok_or_else(|| nth_key(&[], 0.0).unwrap_err())?;
+            let key = nth_key(
+                concentration_relation_keys(),
+                args.get(9).copied().unwrap_or(0.0),
+            )?;
+            let relation =
+                concentration_relation(key).ok_or_else(|| nth_key(&[], 0.0).unwrap_err())?;
             ricemath_cosmo::halo_relations::halo_concentration(relation, a(1), a(2))
         }
         53 => {
