@@ -203,6 +203,23 @@ def table(funcs: list[tuple[str, list[str]]]) -> str:
     return "\n".join(out)
 
 
+SETTINGS_WITH = {"comoving_distance": 1, "luminosity_distance": 1, "angular_diameter_distance": 1,
+                 "distance_modulus": 1, "lookback_time": 1, "age": 1, "proper_kpc_per_arcsec": 1,
+                 "luminosity_erg_s": 2, "halo_radius_kpc": 2, "halo_mass_msun": 2}
+
+
+def settings_dispatch(name: str, first: str, args: list[str]) -> list[str]:
+    """Return the lines that send a call with a settings value in place of the model."""
+    n = SETTINGS_WITH.get(name, 0)
+    if n == 0:
+        return []
+    used = ", ".join(args[:n])
+    return [f"    if isstruct({first}) && isfield({first}, 'rm_settings')",
+            f"        out = ricemath_cosmo_settings('call', {first}, '{name}', {used});",
+            "        return",
+            "    end"]
+
+
 def wrapper(name: str, args: list[str]) -> str:
     """Return the text of one wrapper file."""
     sig = ", ".join(["c", *args])
@@ -234,9 +251,14 @@ def wrapper(name: str, args: list[str]) -> str:
                   "    %   and unavailable (cell of reasons). Inputs are independent unless a last",
                   "    %   argument, a square correlation matrix over the model fields and the",
                   "    %   arguments, links them."]
+    if name in SETTINGS_WITH:
+        lines.append("    % A settings value (ricemath.cosmo.settings) may replace c: the model and the")
+        lines.append("    %   choices come from the settings, and the arguments after the first "
+                     f"{SETTINGS_WITH[name]} are not used.")
     lines += ["    %   A single input gives single (the _f32 export).",
               "    % Errors: ricemath:cosmo:<kind name> with the error detail text.",
               f"    % {COPYRIGHT}",
+              *settings_dispatch(name, "c", args),
               f"    out = ricemath_cosmo_call('{name}', {tail});",
               "end", ""]
     return "\n".join(lines)
@@ -259,8 +281,14 @@ def keyed_wrapper(name: str, a1: str, a2: str) -> str:
         f"    %   out = ricemath.cosmo.{name}(key, {a1}, {a2})\n"
         "    % Inputs: key (char vector), two real arrays (scalar broadcast).\n"
         "    % Outputs: array of the input shape, dimensionless; single when any input is single.\n"
+        "    % A settings value (ricemath.cosmo.settings) may replace key: the relation then\n"
+        "    %   comes from the settings.\n"
         "    % Errors: ricemath:cosmo:<kind name> with the error detail text.\n"
         f"    % {COPYRIGHT}\n"
+        "    if isstruct(key) && isfield(key, 'rm_settings')\n"
+        f"        out = ricemath_cosmo_settings('call', key, '{name}', {a1}, {a2});\n"
+        "        return\n"
+        "    end\n"
         f"    use_single = isa({a1}, 'single') || isa({a2}, 'single');\n"
         f"    out = ricemath_cosmo_mex('{name}', double(use_single), char(key), ...\n"
         f"        double({a1}), double({a2}));\n"
@@ -310,6 +338,19 @@ def set_wrappers() -> dict[str, str]:
     }
 
 
+SETTINGS_WRAPPER = (
+    "function out = settings(op, varargin)\n"
+    "    % SETTINGS  The settings value: default, from_file, from_env, get, set, set_named,\n"
+    "    %   apply_yaml, apply_env_text, apply_env_var, yaml, fingerprint, describe, validate.\n"
+    "    %   s = ricemath.cosmo.settings('default')\n"
+    "    %   See ricemath_cosmo_settings for each form. Give s as the first argument of a\n"
+    "    %   function that has a settings form (for example age) to use it.\n"
+    f"    % {COPYRIGHT}\n"
+    "    out = ricemath_cosmo_settings(op, varargin{:});\n"
+    "end\n"
+)
+
+
 def generate() -> dict[str, str]:
     """Return a dict of relative path to text."""
     funcs = functions(HEADER.read_text())
@@ -324,6 +365,7 @@ def generate() -> dict[str, str]:
     files[f"{base}halo_multiplicity.m"] = keyed_wrapper("halo_multiplicity", "sigma", "z")
     for rel, text in set_wrappers().items():
         files[f"{base}{rel}"] = text
+    files[f"{base}settings.m"] = SETTINGS_WRAPPER
     files[f"{base}version.m"] = fixed("version", "char vector, the library version.",
                                       "Library version.")
     files[f"{base}functions.m"] = fixed("functions", "cell array of the bound function names.",

@@ -13,6 +13,7 @@ function out = ricemath_cosmo_settings(op, varargin)
     %   h = ricemath_cosmo_settings('fingerprint', s)
     %   d = ricemath_cosmo_settings('describe', s)
     %   s = ricemath_cosmo_settings('validate', s)
+    %   r = ricemath_cosmo_settings('call', s, name, a1 [, a2])   (the settings forms)
     %
     % A settings value s is a struct with the field rm_settings (the bytes of the C record).
     % It is a value: an edit gives a new s. The order of the sources, last wins: defaults,
@@ -35,12 +36,32 @@ function out = ricemath_cosmo_settings(op, varargin)
             out = get_value(varargin{:});
         case 'describe'
             out = describe(varargin{1});
+        case 'call'
+            out = call(varargin{:});
         case 'yaml'
             out = ricemath_cosmo_mex('settings', 'yaml', varargin{1}.rm_settings);
         case 'fingerprint'
             out = ricemath_cosmo_mex('settings', 'fingerprint', varargin{1}.rm_settings);
         otherwise
             out = edit(op, varargin{:});
+    end
+end
+
+function out = call(s, name, varargin)
+    % Call a function with the settings: real arrays, a scalar is broadcast.
+    check(s);
+    args = cell(size(varargin));
+    use_single = false;
+    for k = 1:numel(varargin)
+        if ~(isnumeric(varargin{k}) || islogical(varargin{k})) || ~isreal(varargin{k})
+            error('ricemath:cosmo:invalid_input', 'argument %d must be a real array', k);
+        end
+        use_single = use_single || isa(varargin{k}, 'single');
+        args{k} = double(varargin{k});
+    end
+    out = ricemath_cosmo_mex('settings', 'call', s.rm_settings, name, args{:});
+    if use_single
+        out = single(out);
     end
 end
 

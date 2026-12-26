@@ -15,8 +15,14 @@ function out = angular_diameter_distance(c, z, varargin)
     %   and unavailable (cell of reasons). Inputs are independent unless a last
     %   argument, a square correlation matrix over the model fields and the
     %   arguments, links them.
+    % A settings value (ricemath.cosmo.settings) may replace c: the model and the
+    %   choices come from the settings, and the arguments after the first 1 are not used.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice
+    if isstruct(c) && isfield(c, 'rm_settings')
+        out = ricemath_cosmo_settings('call', c, 'angular_diameter_distance', z);
+        return
+    end
     out = ricemath_cosmo_call('angular_diameter_distance', c, z, varargin{:});
 end

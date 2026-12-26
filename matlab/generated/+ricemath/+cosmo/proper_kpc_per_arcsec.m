@@ -10,8 +10,14 @@ function out = proper_kpc_per_arcsec(c, z)
     %   z  real array, dimensionless; a scalar is broadcast.
     % Outputs:
     %   out  array of the input shape, unit: kpc per arcsecond.
+    % A settings value (ricemath.cosmo.settings) may replace c: the model and the
+    %   choices come from the settings, and the arguments after the first 1 are not used.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice
+    if isstruct(c) && isfield(c, 'rm_settings')
+        out = ricemath_cosmo_settings('call', c, 'proper_kpc_per_arcsec', z);
+        return
+    end
     out = ricemath_cosmo_call('proper_kpc_per_arcsec', c, z);
 end
