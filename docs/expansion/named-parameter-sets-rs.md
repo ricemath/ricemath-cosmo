@@ -38,6 +38,7 @@ The validation pages, specs and report rows for the six new root functions are i
 
 ## Languages
 
-- Implemented: Rust, C (`capi/`), C# (`csharp/`), Java (`java/`), R (`r/`), MATLAB and Octave (`matlab/`), Go (`go/parameter_sets.go`) and Ada (`ricemath_cosmo-parameter_sets`).
+- Implemented: Rust, C (`capi/`), C# (`csharp/`), Java (`java/`), R (`r/`), MATLAB and Octave (`matlab/`), Go (`go/parameter_sets.go`), Ada (`ricemath_cosmo-parameter_sets`), Fortran (`fortran/src/ricemath_cosmo_halo.f90`) and COBOL (`cobol/copy/rmcosmo-types.cpy`, tests in `cobol/tests/halo.cob`).
 - In C and the bindings over C: `rm_cosmo_set_count`, `rm_cosmo_set_key`, `rm_cosmo_set_values_of` and `rm_cosmo_set_params` expose the named parameter sets (`ob0` and optional radiation fields included; absent optional values are `NaN`). `measured_cosmology_from_set` is Rust-only because `_u` and `_propagate` forms of the new functions are deferred.
-- Deferred to later tasks: Python, Perl, Fortran, COBOL, Excel XLL, WebAssembly/JS, Excel add-in (WebAssembly and Excel: COSMO-SETS-AND-HALOS-WASM-AND-EXCEL).
+- Fortran and COBOL call the same four C exports and the observer exports (f64 in COBOL; f64 and f32 in Fortran except the three luminosity and flux functions, which are f64 only). They have no callbacks, so every error comes back as a status code.
+- Deferred to later tasks: Python, Perl, Excel XLL, WebAssembly/JS, Excel add-in (WebAssembly and Excel: COSMO-SETS-AND-HALOS-WASM-AND-EXCEL).
