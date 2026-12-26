@@ -278,4 +278,103 @@ internal static partial class Native
 
     [LibraryImport(Library)]
     internal static partial int rm_cosmo_drag_redshift_eh98_f32(float baryonH2, float matterH2, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_proper_kpc_per_arcsec(in CosmoParams p, double z, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_proper_kpc_per_arcsec_f32(in CosmoParamsF32 p, float z, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_lookback_time_between(in CosmoParams p, double z1, double z2, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_lookback_time_between_f32(in CosmoParamsF32 p, float z1, float z2, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_survey_comoving_volume(in CosmoParams p, double z1, double z2, double areaDeg2, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_survey_comoving_volume_f32(in CosmoParamsF32 p, float z1, float z2, float areaDeg2, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_virial_overdensity_bn98(in CosmoParams p, double z, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_virial_overdensity_bn98_f32(in CosmoParamsF32 p, float z, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_halo_radius_kpc(in CosmoParams p, double z, double massMsun, double overdensity, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_halo_radius_kpc_f32(in CosmoParamsF32 p, float z, float massMsun, float overdensity, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_halo_mass_msun(in CosmoParams p, double z, double radiusKpc, double overdensity, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_halo_mass_msun_f32(in CosmoParamsF32 p, float z, float radiusKpc, float overdensity, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_luminosity_erg_s(in CosmoParams p, double z, double fluxErgSCm2, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_flux_erg_s_cm2(in CosmoParams p, double z, double luminosityErgS, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_band_luminosity_erg_s(in CosmoParams p, double z, double fluxErgSCm2, double photonIndex, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_density_msun_kpc3(double massMsun, double radiusKpc, double concentration, double rKpc, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_density_msun_kpc3_f32(float massMsun, float radiusKpc, float concentration, float rKpc, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_enclosed_mass_msun(double massMsun, double radiusKpc, double concentration, double rKpc, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_enclosed_mass_msun_f32(float massMsun, float radiusKpc, float concentration, float rKpc, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_circular_velocity_km_s(double massMsun, double radiusKpc, double concentration, double rKpc, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_circular_velocity_km_s_f32(float massMsun, float radiusKpc, float concentration, float rKpc, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_potential_km2_s2(double massMsun, double radiusKpc, double concentration, double rKpc, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_potential_km2_s2_f32(float massMsun, float radiusKpc, float concentration, float rKpc, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_convert_concentration(double concentration, double overdensityFrom, double overdensityTo, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_nfw_convert_concentration_f32(float concentration, float overdensityFrom, float overdensityTo, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int rm_cosmo_halo_concentration(string key, double massMsunPerH, double z, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int rm_cosmo_halo_concentration_f32(string key, float massMsunPerH, float z, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int rm_cosmo_halo_multiplicity(string key, double sigma, double z, out double result, out NativeDetail detail);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int rm_cosmo_halo_multiplicity_f32(string key, float sigma, float z, out float result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
+    internal static partial nuint rm_cosmo_set_count();
+
+    [LibraryImport(Library)]
+    internal static partial int rm_cosmo_set_key(nuint index, Span<byte> buffer, nuint capacity);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int rm_cosmo_set_values_of(string key, out SetValues result, out NativeDetail detail);
+
+    [LibraryImport(Library, StringMarshalling = StringMarshalling.Utf8)]
+    internal static partial int rm_cosmo_set_params(string key, int useRadiation, out CosmoParams result, out NativeDetail detail);
 }
