@@ -48,7 +48,10 @@ NO_MODEL: set[str] = set()  # exports with no model; wrapper keeps c, unused
 HAS_F32: set[str] = set()  # exports that have an _f32 counterpart in the header
 KEYED = {"halo_concentration", "halo_multiplicity"}
 SET_FUNCS = {"set_key", "set_values_of", "set_params"}
-EXTRA_FUNCS = ["halo_concentration", "halo_multiplicity", "set_count", "set_key", "set_values_of", "set_params"]
+EXTRA_FUNCS = [
+    "halo_concentration", "halo_multiplicity",
+    "set_count", "set_key", "set_values_of", "set_params",
+]
 NOTE = "\n    %      This function takes no model: c is unused."
 SIG = re.compile(r"^int32_t rm_cosmo_(\w+)\((.*)\);$", re.MULTILINE)
 USIG = re.compile(r"^int32_t rm_cosmo_(\w+)_propagate\((.*)\);$", re.MULTILINE)
@@ -132,7 +135,10 @@ def adapter(name: str, args: list[str]) -> tuple[str, int]:
              "    double *out, rm_cosmo_error_detail *d)", "{"]
     if not args:
         lines.append("    (void)a;")
-    precisions = (("_f32", "float", "(float)"), ("", "double", "")) if name in HAS_F32 else (("", "double", ""),)
+    precisions = (
+        (("_f32", "float", "(float)"), ("", "double", ""))
+        if name in HAS_F32 else (("", "double", ""),)
+    )
     if name not in HAS_F32:
         lines.append("    (void)single;")
     for suffix, ctype, cast in precisions:
@@ -251,11 +257,12 @@ def keyed_wrapper(name: str, a1: str, a2: str) -> str:
         f"    % {name.upper()}  The C library function rm_cosmo_{name} ({title}).\n"
         f"    %   out = ricemath.cosmo.{name}(key, {a1}, {a2})\n"
         "    % Inputs: key (char vector), two real arrays (scalar broadcast).\n"
-        "    % Outputs: array of the input shape, dimensionless; single when any numeric input is single.\n"
+        "    % Outputs: array of the input shape, dimensionless; single when any input is single.\n"
         "    % Errors: ricemath:cosmo:<kind name> with the error detail text.\n"
         f"    % {COPYRIGHT}\n"
         f"    use_single = isa({a1}, 'single') || isa({a2}, 'single');\n"
-        f"    out = ricemath_cosmo_mex('{name}', double(use_single), char(key), double({a1}), double({a2}));\n"
+        f"    out = ricemath_cosmo_mex('{name}', double(use_single), char(key), ...\n"
+        f"        double({a1}), double({a2}));\n"
         "    if use_single\n"
         "        out = single(out);\n"
         "    end\n"
@@ -281,7 +288,7 @@ def set_wrappers() -> dict[str, str]:
             "function out = set_values_of(key)\n"
             "    % SET_VALUES_OF  The C library function rm_cosmo_set_values_of.\n"
             "    %   out = ricemath.cosmo.set_values_of(key)\n"
-            "    % Outputs: struct of published values and errors; NaN when optional field is absent.\n"
+            "    % Outputs: struct of published values and errors; NaN when optional is absent.\n"
             f"    % {COPYRIGHT}\n"
             "    out = ricemath_cosmo_mex('set_values_of', char(key));\n"
             "end\n"
@@ -295,7 +302,8 @@ def set_wrappers() -> dict[str, str]:
             "    if nargin < 2\n"
             "        use_radiation = false;\n"
             "    end\n"
-            "    out = ricemath_cosmo_mex('set_params', char(key), double(logical(use_radiation)));\n"
+            "    out = ricemath_cosmo_mex('set_params', char(key), ...\n"
+            "        double(logical(use_radiation)));\n"
             "end\n"
         ),
     }
@@ -309,7 +317,9 @@ def generate() -> dict[str, str]:
     base = "+ricemath/+cosmo/"
     for name, args in funcs:
         files[f"{base}{name}.m"] = wrapper(name, args)
-    files[f"{base}halo_concentration.m"] = keyed_wrapper("halo_concentration", "mass_msun_per_h", "z")
+    files[f"{base}halo_concentration.m"] = keyed_wrapper(
+        "halo_concentration", "mass_msun_per_h", "z"
+    )
     files[f"{base}halo_multiplicity.m"] = keyed_wrapper("halo_multiplicity", "sigma", "z")
     for rel, text in set_wrappers().items():
         files[f"{base}{rel}"] = text

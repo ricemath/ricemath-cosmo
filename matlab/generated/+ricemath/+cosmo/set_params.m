@@ -6,5 +6,6 @@ function out = set_params(key, use_radiation)
     if nargin < 2
         use_radiation = false;
     end
-    out = ricemath_cosmo_mex('set_params', char(key), double(logical(use_radiation)));
+    out = ricemath_cosmo_mex('set_params', char(key), ...
+        double(logical(use_radiation)));
 end
