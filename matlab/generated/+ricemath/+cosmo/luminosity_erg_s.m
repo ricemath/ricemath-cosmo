@@ -12,7 +12,8 @@ function out = luminosity_erg_s(c, z, flux_erg_s_cm2)
     % Outputs:
     %   out  array of the input shape, unit: erg/s.
     % A settings value (ricemath.cosmo.settings) may replace c: the model and the
-    %   choices come from the settings, and the arguments after the first 2 are not used.
+    %   choices come from the settings, and the arguments after the first 2
+    %   are not used.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice

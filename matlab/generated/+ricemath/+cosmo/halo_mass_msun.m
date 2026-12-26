@@ -13,7 +13,8 @@ function out = halo_mass_msun(c, z, radius_kpc, overdensity)
     % Outputs:
     %   out  array of the input shape, unit: solar masses.
     % A settings value (ricemath.cosmo.settings) may replace c: the model and the
-    %   choices come from the settings, and the arguments after the first 2 are not used.
+    %   choices come from the settings, and the arguments after the first 2
+    %   are not used.
     %   A single input gives single (the _f32 export).
     % Errors: ricemath:cosmo:<kind name> with the error detail text.
     % Copyright (c) 2026 Kevin J. Rice
