@@ -598,12 +598,11 @@ const FRACTION_LIMIT: u64 = 1 << 53;
 /// - [`Settings::set_fraction`].
 #[must_use]
 #[expect(
-    clippy::cast_sign_loss,
     clippy::cast_precision_loss,
-    reason = "den is 1 or more; both integers are at most 2^53 in size, so the conversions are exact"
+    reason = "both integers are at most 2^53 in size, so the conversions are exact; the const signature stays, so no checked conversion"
 )]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
-    if den < 1 || (den as u64) > FRACTION_LIMIT || num.unsigned_abs() > FRACTION_LIMIT {
+    if den < 1 || den.unsigned_abs() > FRACTION_LIMIT || num.unsigned_abs() > FRACTION_LIMIT {
         return None;
     }
     Some(num as f64 / den as f64)
