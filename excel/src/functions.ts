@@ -628,3 +628,74 @@ export function cosmology_set(key: string): number[][] {
     ];
   });
 }
+/** Proper size in kpc of one arcsecond at redshift z.
+ * @customfunction PROPER_KPC_PER_ARCSEC
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Proper kpc per arcsecond.
+ */
+export function proper_kpc_per_arcsec(c: number[][], z: number): number {
+  return call(() => engine().f64.properKpcPerArcsec(cosmology(c), z));
+}
+/** Time between two redshifts.
+ * @customfunction LOOKBACK_TIME_BETWEEN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z1 First redshift (dimensionless, finite and at least 0).
+ * @param z2 Second redshift (dimensionless, finite and at least 0).
+ * @returns Time in Gyr.
+ */
+export function lookback_time_between(c: number[][], z1: number, z2: number): number {
+  return call(() => engine().f64.lookbackTimeBetween(cosmology(c), z1, z2));
+}
+/** Comoving volume of a survey between two redshifts.
+ * @customfunction SURVEY_COMOVING_VOLUME
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z_low Lower redshift (dimensionless, finite and at least 0).
+ * @param z_high Upper redshift (dimensionless, finite and at least z_low).
+ * @param area_deg2 Sky area in square degrees (positive).
+ * @returns Volume in Mpc^3.
+ */
+export function survey_comoving_volume(
+  c: number[][],
+  z_low: number,
+  z_high: number,
+  area_deg2: number,
+): number {
+  return call(() => engine().f64.surveyComovingVolume(cosmology(c), z_low, z_high, area_deg2));
+}
+/** Luminosity from a flux at redshift z.
+ * @customfunction LUMINOSITY_ERG_S
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and greater than 0).
+ * @param flux_erg_s_cm2 Flux in erg/s/cm^2 (nonnegative).
+ * @returns Luminosity in erg/s.
+ */
+export function luminosity_erg_s(c: number[][], z: number, flux_erg_s_cm2: number): number {
+  return call(() => engine().f64.luminosityErgS(cosmology(c), z, flux_erg_s_cm2));
+}
+/** Flux from a luminosity at redshift z.
+ * @customfunction FLUX_ERG_S_CM2
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and greater than 0).
+ * @param luminosity_erg_s Luminosity in erg/s (nonnegative).
+ * @returns Flux in erg/s/cm^2.
+ */
+export function flux_erg_s_cm2(c: number[][], z: number, luminosity_erg_s: number): number {
+  return call(() => engine().f64.fluxErgSCm2(cosmology(c), z, luminosity_erg_s));
+}
+/** Luminosity in the rest-frame band from a flux, with a K correction for a power law.
+ * @customfunction BAND_LUMINOSITY_ERG_S
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and greater than 0).
+ * @param flux_erg_s_cm2 Flux in erg/s/cm^2 (nonnegative).
+ * @param photon_index Photon index of the power law (finite).
+ * @returns Luminosity in erg/s.
+ */
+export function band_luminosity_erg_s(
+  c: number[][],
+  z: number,
+  flux_erg_s_cm2: number,
+  photon_index: number,
+): number {
+  return call(() => engine().f64.bandLuminosityErgS(cosmology(c), z, flux_erg_s_cm2, photon_index));
+}

@@ -1458,6 +1458,186 @@
       }
     },
     {
+      "id": "PROPER_KPC_PER_ARCSEC",
+      "name": "PROPER_KPC_PER_ARCSEC",
+      "description": "Proper size in kpc of one arcsecond at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOOKBACK_TIME_BETWEEN",
+      "name": "LOOKBACK_TIME_BETWEEN",
+      "description": "Time between two redshifts.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "First redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Second redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURVEY_COMOVING_VOLUME",
+      "name": "SURVEY_COMOVING_VOLUME",
+      "description": "Comoving volume of a survey between two redshifts.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_low",
+          "description": "Lower redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_high",
+          "description": "Upper redshift (dimensionless, finite and at least z_low).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_deg2",
+          "description": "Sky area in square degrees (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LUMINOSITY_ERG_S",
+      "name": "LUMINOSITY_ERG_S",
+      "description": "Luminosity from a flux at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_erg_s_cm2",
+          "description": "Flux in erg/s/cm^2 (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_ERG_S_CM2",
+      "name": "FLUX_ERG_S_CM2",
+      "description": "Flux from a luminosity at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "luminosity_erg_s",
+          "description": "Luminosity in erg/s (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAND_LUMINOSITY_ERG_S",
+      "name": "BAND_LUMINOSITY_ERG_S",
+      "description": "Luminosity in the rest-frame band from a flux, with a K correction for a power law.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_erg_s_cm2",
+          "description": "Flux in erg/s/cm^2 (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "photon_index",
+          "description": "Photon index of the power law (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "OMEGA_MATTER_U",
       "name": "OMEGA_MATTER_U",
       "description": "Matter fraction of the critical density at redshift z. With standard deviations: one row of value, std_dev and note.",

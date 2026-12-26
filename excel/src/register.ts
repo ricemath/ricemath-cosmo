@@ -10,6 +10,12 @@ declare const CustomFunctions: {
 };
 export const registrations = {
   OMEGA_MATTER: functions.omega_matter,
+  PROPER_KPC_PER_ARCSEC: functions.proper_kpc_per_arcsec,
+  LOOKBACK_TIME_BETWEEN: functions.lookback_time_between,
+  SURVEY_COMOVING_VOLUME: functions.survey_comoving_volume,
+  LUMINOSITY_ERG_S: functions.luminosity_erg_s,
+  FLUX_ERG_S_CM2: functions.flux_erg_s_cm2,
+  BAND_LUMINOSITY_ERG_S: functions.band_luminosity_erg_s,
   VIRIAL_OVERDENSITY_BN98: functions.virial_overdensity_bn98,
   HALO_RADIUS_KPC: functions.halo_radius_kpc,
   HALO_MASS_MSUN: functions.halo_mass_msun,
