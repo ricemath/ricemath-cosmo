@@ -27,6 +27,7 @@
  *   rm_cosmo_wasm_result_ptr: () => number,
  *   rm_cosmo_wasm_call: (number: number) => number,
  *   rm_cosmo_wasm_call_f32: (number: number) => number,
+ *   [name: string]: any,
  * }} CosmoExports
  */
 
@@ -34,7 +35,7 @@
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NO_CONVERGENCE: 3,
   NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100,
-  BAD_STD_DEV: 101, BAD_CORRELATION: 102, UNAVAILABLE: 103,
+  BAD_STD_DEV: 101, BAD_CORRELATION: 102, UNAVAILABLE: 103, CONFIG: 104,
 });
 
 /** Names of the model values that can be measured, in the order of the module's coordinates. */
@@ -44,6 +45,20 @@ const RECORD_KEYS = [...MODEL_KEYS, "w"];
 /** Names of the same coordinates in the module, for warnings. */
 const isRecord = (/** @type {unknown} */ x) => typeof x === "object" && x !== null;
 
+
+/** An error of config text: the kind, the line (0 for a call of set) and the byte range. */
+export class ConfigError extends Error {
+  /** @override */
+  name = "ConfigError";
+  /** @param {string} kind @param {number} line @param {number} start @param {number} end */
+  constructor(kind, line, start, end) {
+    super(`line ${line}: ${kind}`);
+    this.kind = kind;
+    this.line = line;
+    this.start = start;
+    this.end = end;
+  }
+}
 
 /** A module error, or an invalid wrapper call. */
 export class CosmoError extends Error {
@@ -306,7 +321,104 @@ export async function load(source) {
     }
     return api;
   };
-  return { version, exports, functionNames,
+  const encoder = new TextEncoder();
+  /** Settings kinds of a config text error, by the code of the module. */
+  const CONFIG_KINDS = ["", "unknown key", "unknown set name", "not a finite number",
+    "value outside its range", "negative standard deviation", "text outside the accepted syntax",
+    "block deeper than two levels", "key occurs two times", "section occurs two times",
+    "YAML outside the accepted subset"];
+  /** @param {string} value */
+  const putText = (value) => {
+    const bytes = encoder.encode(value);
+    const address = exports.rm_cosmo_wasm_text(bytes.length);
+    new Uint8Array(exports.memory.buffer, address, bytes.length).set(bytes);
+  };
+  const outText = () => decoder.decode(new Uint8Array(exports.memory.buffer,
+    exports.rm_cosmo_wasm_text_out_ptr(), exports.rm_cosmo_wasm_text_out_len()));
+  /** @param {number} status */
+  const check = (status) => {
+    if (status === STATUS.OK) return;
+    const pointer = exports.rm_cosmo_wasm_error_ptr();
+    const recorded = new DataView(exports.memory.buffer).getInt32(pointer, true);
+    if (recorded === STATUS.CONFIG) {
+      const [kind, line, start, end] = new Uint32Array(exports.memory.buffer,
+        exports.rm_cosmo_wasm_config_error_ptr(), 4);
+      throw new ConfigError(CONFIG_KINDS[kind] ?? "config error", line, start, end);
+    }
+    throw new CosmoError(recorded, text(exports.rm_cosmo_wasm_status_name(recorded)),
+      text(pointer + 4, 28), text(pointer + 32, 96));
+  };
+  const result0 = () => new Float64Array(exports.memory.buffer, exports.rm_cosmo_wasm_result_ptr(), 1)[0];
+  /** Member names of the calls that have a settings form, and their function numbers. */
+  const WITH = { age: 1, angularDiameterDistance: 2, comovingDistance: 4,
+    distanceModulus: 12, lookbackTime: 18, luminosityDistance: 19 };
+  /** The settings record of the module. The wrapper reads no file; give it text. */
+  class Settings {
+    /** The default settings. */
+    constructor() { this.handle = exports.rm_cosmo_wasm_settings_new(); }
+    /** @param {string} config @returns {Settings} */
+    static fromYaml(config) {
+      putText(config);
+      check(exports.rm_cosmo_wasm_settings_from_yaml());
+      return Settings.#adopt(result0());
+    }
+    /** @param {string} config @returns {Settings} */
+    static fromEnvText(config) {
+      putText(config);
+      check(exports.rm_cosmo_wasm_settings_from_env_text());
+      return Settings.#adopt(result0());
+    }
+    /** @param {number} handle */
+    static #adopt(handle) {
+      const made = new Settings();
+      exports.rm_cosmo_wasm_settings_free(made.handle);
+      made.handle = handle;
+      return made;
+    }
+    /** @param {string} key @returns {number} */
+    get(key) {
+      putText(key);
+      check(exports.rm_cosmo_wasm_settings_get(this.handle));
+      return result0();
+    }
+    /** @param {string} key @param {number} value @returns {this} */
+    set(key, value) {
+      putText(key);
+      check(exports.rm_cosmo_wasm_settings_set(this.handle, value));
+      return this;
+    }
+    /** @param {string} key @param {string} name @returns {this} */
+    setNamed(key, name) {
+      putText(`${key}\0${name}`);
+      check(exports.rm_cosmo_wasm_settings_set_named(this.handle));
+      return this;
+    }
+    /** @returns {string} */
+    yaml() {
+      check(exports.rm_cosmo_wasm_settings_yaml(this.handle));
+      return outText();
+    }
+    /** @returns {bigint} FNV-1a, 64 bit, of the config text. */
+    fingerprint() {
+      check(exports.rm_cosmo_wasm_settings_fingerprint(this.handle));
+      return BigInt(`0x${outText()}`);
+    }
+    /**
+     * A function with the model of the settings, such as "comovingDistance".
+     * @param {string} member @param {number} z @returns {number}
+     */
+    call(member, z) {
+      const number = /** @type {Record<string, number>} */ (WITH)[member];
+      if (number === undefined) throw badCall(member, "function has no settings form");
+      const address = exports.rm_cosmo_wasm_args(1);
+      new Float64Array(exports.memory.buffer, address, 1)[0] = z;
+      check(exports.rm_cosmo_wasm_call_with(this.handle, number));
+      return result0();
+    }
+    /** Frees the record in the module. */
+    free() { exports.rm_cosmo_wasm_settings_free(this.handle); }
+  }
+  return { version, exports, functionNames, Settings,
     f64: functions(exports.rm_cosmo_wasm_call, exports.rm_cosmo_wasm_call_u),
     f32: functions(exports.rm_cosmo_wasm_call_f32, exports.rm_cosmo_wasm_call_u_f32) };
 }

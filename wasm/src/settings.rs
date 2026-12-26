@@ -166,8 +166,8 @@ export!(rm_cosmo_wasm_settings_fingerprint(handle: u32) -> i32 => "Writes the fi
         Ok(())
     }) { Ok(()) => ok(), Err(c) => c });
 
-/// Function numbers of the table that have a `_with` form: age, angular_diameter_distance,
-/// comoving_distance, distance_modulus, lookback_time, luminosity_distance.
+// Function numbers of the table that have a `_with` form: age, angular_diameter_distance,
+// comoving_distance, distance_modulus, lookback_time, luminosity_distance.
 export!(rm_cosmo_wasm_call_with(handle: u32, function: u32) -> i32 => "Runs a function with the model of the settings; the argument list holds one redshift.";
     match with_settings(handle, |s, i| {
         let z = STATE.with_borrow(|st| if st.args.len() == 1 { Some(st.args[0]) } else { None });
