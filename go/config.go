@@ -296,16 +296,164 @@ type pending struct {
 	ks, ke int
 }
 
+// yamlScan holds the state of scanYAML.
+type yamlScan struct {
+	b                                      []byte
+	f                                      sink
+	lineNo                                 uint32
+	seenContent, seenDoc, inCosmo, seenCos bool
+	base, blk                              int
+	parent                                 [2]int
+	pend                                   *pending
+}
+
+func (y *yamlScan) pendErr(p *pending) *ConfigError {
+	return cerr(ConfigBadSyntax, p.line, p.ks, p.ke)
+}
+
+// isCosmoHeader tells whether the content c starts the section `cosmo:`.
+func isCosmoHeader(b []byte, cs, ce int) bool {
+	c := sub(b, cs, ce)
+	if len(c) < 5 || string(c[:5]) != "cosmo" {
+		return false
+	}
+	for _, x := range sub(b, cs+5, ce) {
+		if !isWS(x) {
+			return x == ':'
+		}
+	}
+	return false
+}
+
+// topLine handles a line that starts in column 0 (not a document marker).
+func (y *yamlScan) topLine(cs, ce int) *ConfigError {
+	if y.pend != nil {
+		return y.pendErr(y.pend)
+	}
+	y.blk = -1
+	y.parent = [2]int{}
+	y.base = -1
+	y.inCosmo = false
+	if !isCosmoHeader(y.b, cs, ce) {
+		return nil
+	}
+	ks, ke, vs, ve, e := parseKV(y.b, y.lineNo, cs, ce)
+	if e != nil {
+		return e
+	}
+	if y.seenCos {
+		return cerr(ConfigDuplicateSection, y.lineNo, ks, ke)
+	}
+	if vs != ve {
+		return cerr(ConfigBadSyntax, y.lineNo, vs, ve)
+	}
+	y.seenCos = true
+	y.inCosmo = true
+	return nil
+}
+
+// baseLine handles a line at the base indent of the section.
+func (y *yamlScan) baseLine(cs, ce int) *ConfigError {
+	if y.pend != nil {
+		return y.pendErr(y.pend)
+	}
+	y.blk = -1
+	ks, ke, vs, ve, e := parseKV(y.b, y.lineNo, cs, ce)
+	if e != nil {
+		return e
+	}
+	ent := entry{line: y.lineNo, ks: ks, ke: ke, vs: vs, ve: ve}
+	if vs == ve {
+		y.parent = [2]int{ks, ke}
+		ent.header = true
+		y.pend = &pending{level2: false, line: y.lineNo, ks: ks, ke: ke}
+	} else {
+		y.parent = [2]int{}
+	}
+	return y.f(&ent)
+}
+
+// blockLine handles a line that is indented more than the base of the section.
+func (y *yamlScan) blockLine(indent, cs, ce int) *ConfigError {
+	if y.blk < 0 {
+		if y.pend == nil || y.pend.level2 {
+			return cerr(ConfigBadSyntax, y.lineNo, cs, ce)
+		}
+		y.blk = indent
+	}
+	if indent > y.blk {
+		kend := ce
+		if _, k2, _, _, e := parseKV(y.b, y.lineNo, cs, ce); e == nil {
+			kend = k2
+		}
+		return cerr(ConfigTooDeep, y.lineNo, cs, kend)
+	}
+	if indent < y.blk {
+		return cerr(ConfigBadSyntax, y.lineNo, cs, ce)
+	}
+	if p := y.pend; p != nil {
+		y.pend = nil
+		if p.level2 {
+			return y.pendErr(p)
+		}
+	}
+	ks, ke, vs, ve, e := parseKV(y.b, y.lineNo, cs, ce)
+	if e != nil {
+		return e
+	}
+	if vs == ve {
+		y.pend = &pending{level2: true, line: y.lineNo, ks: ks, ke: ke}
+		return nil
+	}
+	ent := entry{line: y.lineNo, ks: ks, ke: ke, vs: vs, ve: ve, ps: y.parent[0], pe: y.parent[1]}
+	return y.f(&ent)
+}
+
+// nestedLine handles a content line inside the section `cosmo:` that does not start in column 0.
+func (y *yamlScan) nestedLine(pos, cs, ce int) *ConfigError {
+	for i, c := range sub(y.b, pos, cs) {
+		if c == '\t' {
+			return cerr(ConfigBadSyntax, y.lineNo, pos+i, pos+i+1)
+		}
+	}
+	indent := cs - pos
+	if y.base < 0 {
+		y.base = indent
+	}
+	if indent < y.base {
+		return cerr(ConfigBadSyntax, y.lineNo, cs, ce)
+	}
+	if indent == y.base {
+		return y.baseLine(cs, ce)
+	}
+	return y.blockLine(indent, cs, ce)
+}
+
+// line handles one content line [cs, ce) that starts its physical line at pos.
+func (y *yamlScan) line(pos, cs, ce int) *ConfigError {
+	top := cs == pos
+	if top && string(sub(y.b, cs, ce)) == "---" {
+		if y.seenContent || y.seenDoc {
+			return cerr(ConfigBadSyntax, y.lineNo, cs, ce)
+		}
+		y.seenDoc = true
+		return nil
+	}
+	y.seenContent = true
+	if top {
+		return y.topLine(cs, ce)
+	}
+	if !y.inCosmo {
+		return nil
+	}
+	return y.nestedLine(pos, cs, ce)
+}
+
 // scanYAML scans the .yml text. It stops before the line stop when stop is not 0.
 func scanYAML(text string, stop uint32, f sink) *ConfigError {
-	b := []byte(text)
+	y := &yamlScan{b: []byte(text), f: f, base: -1, blk: -1}
+	b := y.b
 	pos := 0
-	var lineNo uint32
-	seenContent, seenDoc, inCosmo, seenCosmo := false, false, false, false
-	base, blk := -1, -1
-	parent := [2]int{}
-	var pend *pending
-	pendErr := func(p *pending) *ConfigError { return cerr(ConfigBadSyntax, p.line, p.ks, p.ke) }
 	for pos < len(b) {
 		end := pos
 		for end < len(b) && b[end] != '\n' {
@@ -316,8 +464,8 @@ func scanYAML(text string, stop uint32, f sink) *ConfigError {
 		if lend > pos && at(b, lend-1) == '\r' {
 			lend--
 		}
-		lineNo++
-		if stop != 0 && lineNo >= stop {
+		y.lineNo++
+		if stop != 0 && y.lineNo >= stop {
 			return nil
 		}
 		cs := pos
@@ -325,139 +473,61 @@ func scanYAML(text string, stop uint32, f sink) *ConfigError {
 			cs++
 		}
 		ce := contentEnd(b, cs, lend)
-		if ce <= cs {
-			pos = next
-			continue
-		}
-		top := cs == pos
-		if top && string(sub(b, cs, ce)) == "---" {
-			if seenContent || seenDoc {
-				return cerr(ConfigBadSyntax, lineNo, cs, ce)
-			}
-			seenDoc = true
-			pos = next
-			continue
-		}
-		seenContent = true
-		if top {
-			if pend != nil {
-				return pendErr(pend)
-			}
-			blk = -1
-			parent = [2]int{}
-			base = -1
-			c := sub(b, cs, ce)
-			named := len(c) >= 5 && string(c[:5]) == "cosmo"
-			if named {
-				named = false
-				for _, x := range sub(b, cs+5, ce) {
-					if !isWS(x) {
-						named = x == ':'
-						break
-					}
-				}
-			}
-			inCosmo = false
-			if named {
-				ks, ke, vs, ve, e := parseKV(b, lineNo, cs, ce)
-				if e != nil {
-					return e
-				}
-				if seenCosmo {
-					return cerr(ConfigDuplicateSection, lineNo, ks, ke)
-				}
-				if vs != ve {
-					return cerr(ConfigBadSyntax, lineNo, vs, ve)
-				}
-				seenCosmo = true
-				inCosmo = true
-			}
-			pos = next
-			continue
-		}
-		if !inCosmo {
-			pos = next
-			continue
-		}
-		for i, c := range sub(b, pos, cs) {
-			if c == '\t' {
-				return cerr(ConfigBadSyntax, lineNo, pos+i, pos+i+1)
-			}
-		}
-		indent := cs - pos
-		if base < 0 {
-			base = indent
-		}
-		if indent < base {
-			return cerr(ConfigBadSyntax, lineNo, cs, ce)
-		}
-		ent := entry{line: lineNo}
-		if indent == base {
-			if pend != nil {
-				return pendErr(pend)
-			}
-			blk = -1
-			ks, ke, vs, ve, e := parseKV(b, lineNo, cs, ce)
-			if e != nil {
-				return e
-			}
-			ent.ks, ent.ke, ent.vs, ent.ve = ks, ke, vs, ve
-			if vs == ve {
-				parent = [2]int{ks, ke}
-				ent.header = true
-				pend = &pending{level2: false, line: lineNo, ks: ks, ke: ke}
-			} else {
-				parent = [2]int{}
-			}
-			if e := f(&ent); e != nil {
-				return e
-			}
-		} else {
-			if blk < 0 {
-				if pend != nil && !pend.level2 {
-					blk = indent
-				} else {
-					return cerr(ConfigBadSyntax, lineNo, cs, ce)
-				}
-			}
-			if indent > blk {
-				kend := ce
-				if _, k2, _, _, e := parseKV(b, lineNo, cs, ce); e == nil {
-					kend = k2
-				}
-				return cerr(ConfigTooDeep, lineNo, cs, kend)
-			}
-			if indent < blk {
-				return cerr(ConfigBadSyntax, lineNo, cs, ce)
-			}
-			if pend != nil {
-				p := pend
-				pend = nil
-				if p.level2 {
-					return pendErr(p)
-				}
-			}
-			ks, ke, vs, ve, e := parseKV(b, lineNo, cs, ce)
-			if e != nil {
-				return e
-			}
-			if vs == ve {
-				pend = &pending{level2: true, line: lineNo, ks: ks, ke: ke}
-				pos = next
-				continue
-			}
-			ent.ks, ent.ke, ent.vs, ent.ve = ks, ke, vs, ve
-			ent.ps, ent.pe = parent[0], parent[1]
-			if e := f(&ent); e != nil {
+		if ce > cs {
+			if e := y.line(pos, cs, ce); e != nil {
 				return e
 			}
 		}
 		pos = next
 	}
-	if pend != nil && stop == 0 {
-		return pendErr(pend)
+	if y.pend != nil && stop == 0 {
+		return y.pendErr(y.pend)
 	}
 	return nil
+}
+
+func hasBytePrefix(s, p []byte) bool { return len(s) >= len(p) && string(s[:len(p)]) == string(p) }
+
+// envLine handles the trimmed, non-comment line [s, lend) of a .env file.
+func envLine(b []byte, lineNo uint32, s, lend int, f sink) *ConfigError {
+	if hasBytePrefix(sub(b, s, lend), []byte("export ")) {
+		s += 7
+		for s < lend && isWS(at(b, s)) {
+			s++
+		}
+	}
+	prefix := []byte(envPrefix)
+	if !hasBytePrefix(sub(b, s, lend), prefix) {
+		return nil
+	}
+	ks := s + len(prefix)
+	eq := -1
+	for i, c := range sub(b, s, lend) {
+		if c == '=' {
+			eq = s + i
+			break
+		}
+	}
+	if eq < 0 {
+		return cerr(ConfigBadSyntax, lineNo, s, lend)
+	}
+	ke := eq
+	for ke > ks && isWS(at(b, ke-1)) {
+		ke--
+	}
+	vs, ve := eq+1, lend
+	for vs < ve && isWS(at(b, vs)) {
+		vs++
+	}
+	if ve-vs >= 1 && (at(b, vs) == '"' || at(b, vs) == '\'') {
+		q := at(b, vs)
+		if ve-vs < 2 || at(b, ve-1) != q {
+			return cerr(ConfigBadSyntax, lineNo, vs, ve)
+		}
+		vs++
+		ve--
+	}
+	return f(&entry{line: lineNo, ks: ks, ke: ke, vs: vs, ve: ve, env: true})
 }
 
 // scanEnv scans the text of a .env file.
@@ -465,8 +535,6 @@ func scanEnv(text string, stop uint32, f sink) *ConfigError {
 	b := []byte(text)
 	pos := 0
 	var lineNo uint32
-	prefix := []byte(envPrefix)
-	hasPrefix := func(s []byte, p []byte) bool { return len(s) >= len(p) && string(s[:len(p)]) == string(p) }
 	for pos < len(b) {
 		end := pos
 		for end < len(b) && b[end] != '\n' {
@@ -489,43 +557,8 @@ func scanEnv(text string, stop uint32, f sink) *ConfigError {
 			lend--
 		}
 		if s < lend && at(b, s) != '#' {
-			if hasPrefix(sub(b, s, lend), []byte("export ")) {
-				s += 7
-				for s < lend && isWS(at(b, s)) {
-					s++
-				}
-			}
-			if hasPrefix(sub(b, s, lend), prefix) {
-				ks := s + len(prefix)
-				eq := -1
-				for i, c := range sub(b, s, lend) {
-					if c == '=' {
-						eq = s + i
-						break
-					}
-				}
-				if eq < 0 {
-					return cerr(ConfigBadSyntax, lineNo, s, lend)
-				}
-				ke := eq
-				for ke > ks && isWS(at(b, ke-1)) {
-					ke--
-				}
-				vs, ve := eq+1, lend
-				for vs < ve && isWS(at(b, vs)) {
-					vs++
-				}
-				if ve-vs >= 1 && (at(b, vs) == '"' || at(b, vs) == '\'') {
-					q := at(b, vs)
-					if ve-vs < 2 || at(b, ve-1) != q {
-						return cerr(ConfigBadSyntax, lineNo, vs, ve)
-					}
-					vs++
-					ve--
-				}
-				if e := f(&entry{line: lineNo, ks: ks, ke: ke, vs: vs, ve: ve, env: true}); e != nil {
-					return e
-				}
+			if e := envLine(b, lineNo, s, lend, f); e != nil {
+				return e
 			}
 		}
 		pos = next
