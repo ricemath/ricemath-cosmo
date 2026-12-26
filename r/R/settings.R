@@ -10,6 +10,7 @@
   res <- .Call(C_rm_settings, op, s$block, as.character(a), as.character(b), as.numeric(nums))
   if (res$code != 0L) {
     k <- if (nzchar(res$field)) res$field else key
+    if (res$end > res$start && nchar(a) >= res$end) k <- substr(a, res$start + 1, res$end)
     line <- as.integer(res$line)
     msg <- if (line > 0L) sprintf("%s (%s, line %d)", res$reason, k, line) else sprintf("%s (%s)", res$reason, k)
     kind <- .Call(C_rm_kind_name, bitwAnd(res$code, 255L))
@@ -236,11 +237,19 @@ print.ricemath_settings <- function(x, ...) {
 }
 
 .cfg_wrap <- function(fn, old) {
-  force(fn); force(old)
-  function(..., settings = NULL) {
-    if (is.null(settings)) return(old(...))
-    .cfg_call(fn, settings, list(...))
-  }
+  w <- old
+  formals(w) <- c(formals(old), alist(settings = NULL))
+  body(w) <- bquote({
+    if (is.null(settings)) {
+      .(body(old))
+    } else {
+      mc <- as.list(match.call(expand.dots = FALSE))[-1L]
+      mc <- mc[setdiff(names(mc), c("settings", "single"))]
+      .cfg_call(.(fn), settings, lapply(mc, eval, envir = parent.frame()))
+    }
+  })
+  environment(w) <- environment(old)
+  w
 }
 
 for (.n in names(.cfg_with)) assign(.n, .cfg_wrap(.n, get(.n)))

@@ -56,7 +56,7 @@ test_that("env text, variable, file and set_named", {
 
 test_that("the order of the sources: file, variables, program, argument", {
   f <- tempfile(fileext = ".yml")
-  writeLines("cosmo:\n  w0: -0.9\n  wa: 0.1\n", f)
+  writeLines(c("cosmo:", "  w0: -0.9", "  wa: 0.1"), f)
   w <- function(s) c(settings_get(s, "w0"), settings_get(s, "wa"), settings_get(s, "halo_overdensity"))
   expect_equal(w(settings_from_env(list())), c(-1, 0, 200))
   expect_equal(w(settings_from_env(list(RICEMATH_CONFIG = f))), c(-0.9, 0.1, 200))
@@ -64,7 +64,7 @@ test_that("the order of the sources: file, variables, program, argument", {
   expect_equal(w(both), c(-0.8, 0.1, 200))
   settings_set(both, "w0", -0.7)
   expect_equal(settings_get(both, "w0"), -0.7)
-  expect_error(settings_from_env(list(RICEMATH_CONFIG = tempfile(fileext = ".yml"))))
+  expect_error(suppressWarnings(settings_from_env(list(RICEMATH_CONFIG = tempfile(fileext = ".yml")))))
   s <- settings_default()
   settings_set(s, "w0", -0.6)
   expect_false(comoving_distance(1, settings = s) == comoving_distance(1, settings = settings_default()))
