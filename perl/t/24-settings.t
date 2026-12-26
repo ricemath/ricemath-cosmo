@@ -2,7 +2,7 @@ package main;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp       qw(croak);
 use File::Temp qw(tempfile);
 use Test2::V0;
 use Math::RiceMath::Cosmo           qw(comoving_distance age);

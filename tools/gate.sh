@@ -463,6 +463,7 @@ node wasm/tests/replay.mjs target/wasm/ricemath_cosmo_wasm.wasm < target/wasm/fi
 node --test wasm/tests/readme.mjs
 node wasm/tests/spectrum.mjs target/wasm/ricemath_cosmo_wasm.wasm
 node wasm/tests/uncertain.mjs target/wasm/ricemath_cosmo_wasm.wasm
+node wasm/tests/settings.mjs target/wasm/ricemath_cosmo_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_cosmo_wasm.wasm > target/wasm/example.actual

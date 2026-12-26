@@ -1220,6 +1220,15 @@ fmt.Printf("%.6f %v\n", v, err)
 
 - **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
 
+### Settings and config text
+
+`DefaultSettings()` gives the settings record of the Rust crate. Change a field, call
+`ApplyYAML` (the section `cosmo:` of a `.yml` text) or `ApplyEnvText` (`RICEMATH_COSMO_*` lines), or
+read a file or the environment yourself with `SettingsFromFile(path)` and `SettingsFromEnv()`.
+The package reads nothing when it starts. A text error is a `*ConfigError` with `Kind`, `Line` and
+the byte range `Start`, `End`. `ComovingDistanceWith(&s, z)` and the other `...With` functions
+use the settings; `s.Fingerprint()` equals the Rust value for the same settings.
+
 ## Errors
 
 There are three error types. Each has a sentinel value for `errors.Is`.
