@@ -674,6 +674,378 @@ Every function above needs a model of the universe. Make it with these functions
 
 The functions above work in `f64` and `f32` through the COBOL binding. Each result shows the error of the C library: a status code and a detail record.
 
+### proper_kpc_per_arcsec
+
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit. Finite and at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** A length in kpc for each arcsecond, at the time of emission. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** `z` is not finite or is below 0, or the result has no finite value.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_proper_kpc_per_arcsec"
+    USING RM-COSMO-PARAMS BY VALUE Z
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### lookback_time_between
+
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z1`: the first redshift, at least 0.
+- `Z2`: the second redshift, at least `z1`.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** A time in Gyr. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid or `z2` is below `z1`.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_lookback_time_between"
+    USING RM-COSMO-PARAMS BY VALUE Z1 Z2
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### survey_comoving_volume
+
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z1`: the first redshift, at least 0.
+- `Z2`: the second redshift, at least `z1`.
+- `AREA-DEG2`: the survey area in square degrees, above 0 and at most the whole sky.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** A volume in Mpc^3. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is out of range.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_survey_comoving_volume"
+    USING RM-COSMO-PARAMS BY VALUE Z1 Z2 AREA-DEG2
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### luminosity_erg_s
+
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit. Above 0.
+- `FLUX-ERG-S-CM2`: the flux in erg/s/cm^2, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The luminosity in erg/s. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** the flux is below 0 or not finite, or `z` is not valid.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_luminosity_erg_s"
+    USING RM-COSMO-PARAMS BY VALUE Z FLUX-ERG-S-CM2
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### flux_erg_s_cm2
+
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit. Above 0.
+- `LUMINOSITY-ERG-S`: the luminosity in erg/s, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The flux in erg/s/cm^2. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** the luminosity is below 0, or `z` is 0.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_flux_erg_s_cm2"
+    USING RM-COSMO-PARAMS BY VALUE Z LUMINOSITY-ERG-S
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### band_luminosity_erg_s
+
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit. Above 0.
+- `FLUX-ERG-S-CM2`: the flux in the band, in erg/s/cm^2, at least 0.
+- `PHOTON-INDEX`: the photon index Gamma of the spectrum, no unit.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The luminosity in the rest-frame band, in erg/s. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid or not finite.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_band_luminosity_erg_s"
+    USING RM-COSMO-PARAMS BY VALUE Z FLUX-ERG-S-CM2 PHOTON-INDEX
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### virial_overdensity_bn98
+
+**In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit. Finite and at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The overdensity relative to the critical density at `z`, no unit. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** `z` is not valid, or the model is not flat with a cosmological constant.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_virial_overdensity_bn98"
+    USING RM-COSMO-PARAMS BY VALUE Z
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### halo_radius_kpc
+
+**In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit.
+- `MASS-MSUN`: the mass in solar masses, above 0.
+- `OVERDENSITY`: relative to the critical density at `z`, above 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The proper radius in kpc. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid, or the result is not finite.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_halo_radius_kpc"
+    USING RM-COSMO-PARAMS BY VALUE Z MASS-MSUN OVERDENSITY
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### halo_mass_msun
+
+**In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+**Inputs:**
+- `c`: the universe model, a `RM-COSMO-PARAMS` record (set `RM-H0` and `RM-OM0`).
+- `Z`: the redshift, no unit.
+- `RADIUS-KPC`: the proper radius in kpc, above 0.
+- `OVERDENSITY`: relative to the critical density at `z`, above 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The mass in solar masses. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid, or the result is not finite.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_halo_mass_msun"
+    USING RM-COSMO-PARAMS BY VALUE Z RADIUS-KPC OVERDENSITY
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### nfw_density_msun_kpc3
+
+**In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+**Inputs:**
+- `MASS-MSUN`: the mass inside `radius_kpc`, in solar masses, above 0.
+- `RADIUS-KPC`: the halo radius in kpc, above 0.
+- `CONCENTRATION`: the radius over the scale radius, above 0.
+- `R-KPC`: the distance from the centre in kpc, above 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The density in solar masses per kpc^3. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid, or `r_kpc` is 0.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_nfw_density_msun_kpc3"
+    USING BY VALUE MASS-MSUN RADIUS-KPC CONCENTRATION R-KPC
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### nfw_enclosed_mass_msun
+
+**In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+**Inputs:**
+- `mass_msun, radius_kpc, concentration`: as for `nfw_density_msun_kpc3`, all above 0.
+- `R-KPC`: the distance from the centre in kpc, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The enclosed mass in solar masses; 0 at `r_kpc` = 0. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_nfw_enclosed_mass_msun"
+    USING BY VALUE MASS-MSUN RADIUS-KPC CONCENTRATION R-KPC
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### nfw_circular_velocity_km_s
+
+**In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+**Inputs:**
+- `mass_msun, radius_kpc, concentration`: as for `nfw_density_msun_kpc3`, all above 0.
+- `R-KPC`: the distance from the centre in kpc, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The circular speed in km/s; 0 at `r_kpc` = 0. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_nfw_circular_velocity_km_s"
+    USING BY VALUE MASS-MSUN RADIUS-KPC CONCENTRATION R-KPC
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### nfw_potential_km2_s2
+
+**In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+**Inputs:**
+- `mass_msun, radius_kpc, concentration`: as for `nfw_density_msun_kpc3`, all above 0.
+- `R-KPC`: the distance from the centre in kpc, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The potential in km^2/s^2, negative. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_nfw_potential_km2_s2"
+    USING BY VALUE MASS-MSUN RADIUS-KPC CONCENTRATION R-KPC
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### nfw_convert_concentration
+
+**In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+**Inputs:**
+- `CONCENTRATION`: above 0.
+- `overdensity_from, overdensity_to`: both relative to the same density, above 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The new concentration, no unit. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** an input is not valid, or no solution is found within the step limit.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_nfw_convert_concentration"
+    USING BY VALUE CONCENTRATION OVERDENSITY-FROM OVERDENSITY-TO
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### halo_concentration
+
+**In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+**Inputs:**
+- `KEY`: the name of a concentration relation, for example `duffy2008_200c_full_z0_2`, `duttonmaccio2014_nfw_200c` or `duttonmaccio2014_nfw_vir`.
+- `MASS-MSUN-PER-H`: the mass in solar masses per h, above 0.
+- `Z`: the redshift, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The median NFW concentration, no unit. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** the key is unknown, an input is not valid, or the result is not finite.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_halo_concentration"
+    USING BY REFERENCE key-text BY VALUE MASS-MSUN-PER-H Z
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### halo_multiplicity
+
+**In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+**Inputs:**
+- `KEY`: the name of a multiplicity set, for example `tinker2008_table2_delta200`.
+- `SIGMA`: the linear rms density fluctuation, above 0.
+- `Z`: the redshift, at least 0.
+- `RM-COSMO-ERROR-DETAIL`: the error record.
+
+**Result:** The multiplicity f(sigma), no unit. The call returns the status code; 0 is success. Only the `f64` export is called from COBOL.
+
+**It fails when:** the key is unknown, an input is not valid, or the result is not finite.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_halo_multiplicity"
+    USING BY REFERENCE key-text BY VALUE SIGMA Z
+    BY REFERENCE RESULT-VALUE RM-COSMO-ERROR-DETAIL RETURNING CODE-VALUE
+```
+
+### Named parameter sets
+
+**In plain words:** These four calls give you published sets of cosmological numbers (for example from the Planck papers) by a key.
+
+**Calls:**
+- `rm_cosmo_set_count` returns the number of sets.
+- `rm_cosmo_set_key` takes an index from 0, a text field and its size. It writes the key and returns 0, or returns an error code when the index is out of range.
+- `rm_cosmo_set_values_of` takes a key and fills `RM-COSMO-SET-VALUES` (copybook `rmcosmo-types.cpy`): `h0`, `om0`, `ode0`, `ob_h2`, `oc_h2`, `n_s` and `sigma8` (each with a value and two errors), then `t_cmb0`, `n_eff`, `sum_m_nu_ev` and `ob0`. A value that the set does not give is NaN.
+- `rm_cosmo_set_params` takes a key and a radiation flag (1 or 0) and fills `RM-COSMO-PARAMS` for a flat model with a cosmological constant.
+
+A key is a text that ends with a null byte (`X"00"`).
+
+**It fails when:** the key is not known, or the index is out of range.
+
+**Example:**
+
+```cobol
+CALL "rm_cosmo_set_params" USING BY REFERENCE key-text BY VALUE use-radiation
+    BY REFERENCE RM-COSMO-PARAMS RM-COSMO-ERROR-DETAIL RETURNING code-value
+```
+
 ## Uncertain inputs
 
 Plain calls above do not change. This section is for programs that know how exact their inputs are.
@@ -711,4 +1083,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
 
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity
