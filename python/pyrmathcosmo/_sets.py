@@ -17,7 +17,6 @@ from ._native import (
     SetValues,
 )
 
-
 band_luminosity_erg_s: Callable[..., float]
 flux_erg_s_cm2: Callable[..., float]
 halo_concentration: Callable[..., float]
