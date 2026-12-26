@@ -11,6 +11,8 @@ t/01-smoke.t
 lib/Math/RiceMath/Cosmo/FFI.pm
 lib/Math/RiceMath/Cosmo/Measured.pm
 lib/Math/RiceMath/Cosmo/Error.pm
+lib/Math/RiceMath/Cosmo/Settings.pm
+t/24-settings.t
 t/02-part2.t
 t/03-part3.t
 t/10-replay.t

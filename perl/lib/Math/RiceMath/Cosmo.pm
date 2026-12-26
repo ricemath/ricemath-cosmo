@@ -8,7 +8,9 @@ our $VERSION = 'v0.1.2';
 use Exporter 'import';
 use Math::RiceMath::Cosmo::FFI      ();
 use Math::RiceMath::Cosmo::Measured ();
+use Math::RiceMath::Cosmo::Settings ();
 our @EXPORT_OK;
+my %with_settings = map { $_ => 1 } Math::RiceMath::Cosmo::Settings->with_names;
 my @table = (
     [ model                           => 'rm_cosmo_model',                           [] ],
     [ omega_matter                    => 'rm_cosmo_omega_matter',                    ['z'] ],
@@ -83,7 +85,14 @@ for my $row (@table) {
             plain  => $plain
         };
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table.
+        my $uses_settings = $with_settings{$name} && !$single;
         *{$public} = sub {
+
+            # With settings => $s the model is in the settings: give the numbers only.
+            if ( $uses_settings && @_ >= 2 && !ref $_[-2] && defined $_[-2] && $_[-2] eq 'settings' ) {
+                my $settings = $_[-1];
+                return $settings->call( $name, @_[ 0 .. $#_ - 2 ] );
+            }
 
             # A reference argument or a reference model field starts the measured path.
             for my $x ( @_[ $first .. $#_ ] ) {
