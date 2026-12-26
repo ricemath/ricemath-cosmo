@@ -329,9 +329,6 @@ pub fn angular_diameter_distance_between_propagate<T: Float>(
     )
 }
 
-/// Propagation through [`crate::volume::comoving_volume_between`]: the volume is the difference of two
-/// enclosed volumes, each a function of the model and its own redshift, so the gradient of the
-/// difference is the difference of the two exact gradients.
 /// The nine-input gradient of the volume between two ends: end 2 minus end 1.
 fn volume_gradient<T: Float>(
     p1: &Propagated<T, 8>,
@@ -372,6 +369,9 @@ fn near_zero_warning(v9: &[f64; 9], std64: &[f64; 9]) -> Option<Warning> {
     warning
 }
 
+/// Propagation through [`crate::volume::comoving_volume_between`]: the volume is the difference of two
+/// enclosed volumes, each a function of the model and its own redshift, so the gradient of the
+/// difference is the difference of the two exact gradients.
 fn propagate_volume_between<T: Float>(
     template: &Cosmology<T>,
     values: [T; 9],

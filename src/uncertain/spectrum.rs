@@ -246,10 +246,69 @@ fn assemble<T: Float, const N: usize>(
 // power_spectrum_eh98
 // ---------------------------------------------------------------------------------------------
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "the product rule over growth, transfer and power law reads best in one place"
-)]
+/// `k^n` and its derivatives in `k` and `n`.
+fn k_power(k: f64, n: f64) -> (f64, f64, f64) {
+    if k > 0.0 {
+        let kn = libm::pow(k, n);
+        (kn, n * libm::pow(k, n - 1.0), kn * libm::log(k))
+    } else {
+        let slope = if n > 1.0 {
+            0.0
+        } else if n.to_bits() == 1.0_f64.to_bits() {
+            1.0
+        } else {
+            f64::INFINITY
+        };
+        (0.0, slope, 0.0)
+    }
+}
+
+/// The pieces of the product rule: amplitude, `k^n` with slopes, transfer and growth with gradients.
+struct PowerParts {
+    amp: f64,
+    kn: f64,
+    slope_k: f64,
+    slope_n: f64,
+    tv: f64,
+    dv: f64,
+    dg: [f64; 8],
+    td: [f64; 8],
+}
+
+/// The gradient of the product `amp * k^n * T^2 * D^2` in the thirteen inputs.
+fn power_gradient(p: &PowerParts) -> [f64; 13] {
+    let PowerParts {
+        amp,
+        kn,
+        slope_k,
+        slope_n,
+        tv,
+        dv,
+        ..
+    } = *p;
+    let (dg, td) = (&p.dg, &p.td);
+    let base = amp * kn;
+    core::array::from_fn(|j| {
+        let via_d = if j < 7 {
+            base * tv * tv * 2.0 * dv * at(dg, j)
+        } else {
+            0.0
+        };
+        match j {
+            0 => via_d + base * dv * dv * 2.0 * tv * at(td, 3) / 100.0,
+            1 => via_d + base * dv * dv * 2.0 * tv * at(td, 1),
+            2..=6 => via_d,
+            7 => amp * dv * dv * (slope_k * tv * tv + kn * 2.0 * tv * at(td, 0)),
+            8 => base * tv * tv * 2.0 * dv * at(dg, 7),
+            9 => amp * slope_n * tv * tv * dv * dv,
+            10 => kn * tv * tv * dv * dv,
+            11 => base * dv * dv * 2.0 * tv * at(td, 2),
+            _ => base * dv * dv * 2.0 * tv * at(td, 4),
+        }
+    })
+}
+
+/// Propagation through the power spectrum: the product rule over growth, transfer and power law.
 fn propagate_power<T: Float>(
     template: &Cosmology<T>,
     values: [T; 13],
@@ -297,40 +356,19 @@ fn propagate_power<T: Float>(
         ],
         true,
     );
-    // k^n and its two derivatives.
-    let (kn, slope_k, slope_n) = if k > 0.0 {
-        let kn = libm::pow(k, n);
-        (kn, n * libm::pow(k, n - 1.0), kn * libm::log(k))
-    } else {
-        let slope = if n > 1.0 {
-            0.0
-        } else if n.to_bits() == 1.0_f64.to_bits() {
-            1.0
-        } else {
-            f64::INFINITY
-        };
-        (0.0, slope, 0.0)
-    };
+    let (kn, slope_k, slope_n) = k_power(k, n);
     let (tv, dv) = (td.v, dg.v);
-    let base = amp * kn;
-    let g: [f64; 13] = core::array::from_fn(|j| {
-        let via_d = if j < 7 {
-            base * tv * tv * 2.0 * dv * at(&dg.g, j)
-        } else {
-            0.0
-        };
-        match j {
-            0 => via_d + base * dv * dv * 2.0 * tv * at(&td.g, 3) / 100.0,
-            1 => via_d + base * dv * dv * 2.0 * tv * at(&td.g, 1),
-            2..=6 => via_d,
-            7 => amp * dv * dv * (slope_k * tv * tv + kn * 2.0 * tv * at(&td.g, 0)),
-            8 => base * tv * tv * 2.0 * dv * at(&dg.g, 7),
-            9 => amp * slope_n * tv * tv * dv * dv,
-            10 => kn * tv * tv * dv * dv,
-            11 => base * dv * dv * 2.0 * tv * at(&td.g, 2),
-            _ => base * dv * dv * 2.0 * tv * at(&td.g, 4),
-        }
+    let g = power_gradient(&PowerParts {
+        amp,
+        kn,
+        slope_k,
+        slope_n,
+        tv,
+        dv,
+        dg: dg.g,
+        td: td.g,
     });
+    let base = amp * kn;
     let seam = 2.0 * tv.abs() * seam_t * (base * dv * dv).abs();
     let lift = |g8: &[f64; 8]| -> [f64; 13] {
         core::array::from_fn(|j| match j {
