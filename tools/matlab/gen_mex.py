@@ -255,7 +255,7 @@ def wrapper(name: str, args: list[str]) -> str:
         lines.extend((
             "    % A settings value (ricemath.cosmo.settings) may replace c: the model and the",
             "    %   choices come from the settings, and the arguments after the first "
-            f"{SETTINGS_WITH[name]} are not used.",
+            + f"{SETTINGS_WITH[name]} are not used.",
         ))
     lines += ["    %   A single input gives single (the _f32 export).",
               "    % Errors: ricemath:cosmo:<kind name> with the error detail text.",
