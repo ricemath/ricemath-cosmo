@@ -1202,12 +1202,11 @@ fn boundary_artifact_has_neighbors_for_each_statement() {
     assert!(boundary_rows("f32").iter().any(|r| r[2] == "D3.24"));
 }
 /// Open findings: rows where the crate does not meet its spec today. Each entry is
-/// (type, statement, function, z). The test asserts that each one still fails, so a fix
-/// must remove its entry; every other row must pass.
-/// Found by this artifact: D3.12 relative error of age (about 1.5e-12) and particle horizon
-/// (about 6e-10) at extreme z in f64; D3.19 and D3.20 `NoConvergence` on convergent pure
-/// dark-energy tails (w = -0.9 age, w = -0.3 horizon); D3.24 f32 premature E overflow.
-const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[
+/// (type, statement, function, z). F4 is closed, so the list is empty and every row must pass.
+const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[];
+/// The rows of the closed finding F4 (extreme-z age and particle horizon, convergent pure
+/// dark-energy tails, f32 premature E overflow). Each entry is (type, statement, function, z).
+const F4_ROWS: &[(&str, &str, &str, &str)] = &[
     ("f64", "D3.12", "age", "1e+30"),
     ("f64", "D3.12", "age", "1e+150"),
     ("f64", "D3.12", "age", "1e+154"),
@@ -1230,12 +1229,12 @@ const OPEN_FINDINGS: &[(&str, &str, &str, &str)] = &[
     ("f32", "D3.24", "e_function", "3.1e+19"),
     ("f32", "D3.24", "inv_e_function", "3.1e+19"),
 ];
-/// True for an open finding; the D3.19 and D3.20 entries are only the pure dark-energy models
-/// with convergent tails (w = -0.9 age, w = -0.3 horizon).
-fn is_open(r: &[&str]) -> bool {
+/// True for a row of the closed finding F4; the D3.19 and D3.20 entries are only the pure
+/// dark-energy models with convergent tails (w = -0.9 age, w = -0.3 horizon).
+fn is_f4_row(r: &[&str]) -> bool {
     let f: Vec<&str> = r[3].split(',').collect();
     let pure = |w: f64| f[2] == "0.0" && f[6] == "w" && (common::num(f[7]) - w).abs() < 1e-6;
-    OPEN_FINDINGS.contains(&(r[1], r[2], r[4], r[5]))
+    F4_ROWS.contains(&(r[1], r[2], r[4], r[5]))
         && match r[2] {
             "D3.19" => pure(-0.9),
             "D3.20" => pure(-0.3),
@@ -1251,9 +1250,8 @@ fn boundary_replay<T: Float>(p: &str) {
         }
         let key = (r[1], r[2], r[4], r[5]);
         let ok = std::panic::catch_unwind(|| replay_boundary::<T>(&r)).is_ok();
-        let open = is_open(&r);
-        if ok == open {
-            failures.push(format!("{key:?} open={open}"));
+        if !ok {
+            failures.push(format!("{key:?}"));
         }
         count += 1;
     }
@@ -1268,11 +1266,11 @@ fn boundary_neighbors_meet_bounds_f64() {
 fn boundary_neighbors_meet_bounds_f32() {
     boundary_replay::<f32>("f32");
 }
-/// Replays only the `OPEN_FINDINGS` rows and requires each to meet its spec today.
+/// Replays only the rows of the closed finding F4 and requires each to meet its spec.
 fn open_rows_meet_spec<T: Float>(p: &str) {
     let rows: Vec<_> = boundary_rows(p)
         .into_iter()
-        .filter(|r| is_open(r))
+        .filter(|r| is_f4_row(r))
         .collect();
     assert!(!rows.is_empty(), "{p}: no open rows");
     let failing: Vec<_> = rows
@@ -1281,6 +1279,10 @@ fn open_rows_meet_spec<T: Float>(p: &str) {
         .map(|r| (r[2], r[4], r[5]))
         .collect();
     assert!(failing.is_empty(), "{p}: {failing:?}");
+}
+#[test]
+fn no_open_findings_remain() {
+    assert!(OPEN_FINDINGS.is_empty());
 }
 #[test]
 fn open_finding_f4_rows_meet_spec_f64() {
@@ -1297,10 +1299,6 @@ fn precision_extremes_f32_overflow_where_f64_succeeds() {
     let (mut overflow, mut values) = (0, 0);
     for r in boundary_rows("f32").iter().filter(|r| r[2] == "D3.24") {
         let replay = std::panic::catch_unwind(|| replay_boundary::<f32>(r));
-        if is_open(r) {
-            assert!(replay.is_err(), "open finding now passes: {r:?}");
-            continue;
-        }
         if replay.unwrap() == Outcome::Value {
             values += 1;
         } else {

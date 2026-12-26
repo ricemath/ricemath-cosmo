@@ -146,7 +146,8 @@ pub(crate) fn integrate_power_tail<T: Float, F: Fn(T) -> T>(
             // Below `s_c` the integrand is the power law `f(s_c) (s / s_c)^beta` to far better
             // than the type's precision, and `s * s` may underflow. With `s = u^k` the
             // factor `s^beta u^(k - 1)` is exactly 1, so the integrand is a constant.
-            let s_c = T::from_f64(1e-15);
+            // For `f32`, `P(s^2)` (a power up to `s^8`) must stay a normal number at `s_c`.
+            let s_c = T::from_f64(if T::MANTISSA_DIGITS == 53 { 1e-15 } else { 1e-4 });
             if s < s_c {
                 f(s_c) * k / s_c.powf(beta)
             } else {
