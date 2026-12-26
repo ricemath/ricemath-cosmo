@@ -144,3 +144,29 @@ authors = ["IAU"]
 title = "IAU 2015 Resolution B3, nominal conversion constants (GM of the Sun)"
 year = 2015
 checked = "no"
+
+[eisenstein1998]
+kind = "paper"
+authors = ["Eisenstein, D. J.", "Hu, W."]
+title = "Baryonic Features in the Matter Transfer Function"
+year = 1998
+container = "The Astrophysical Journal"
+volume = "496"
+issue = "2"
+pages = "605-614"
+doi = "10.1086/305424"
+url = "https://arxiv.org/abs/astro-ph/9709112"
+checked = "Crossref register, 2026-12-25"
+
+[hu1996]
+kind = "paper"
+authors = ["Hu, W.", "Sugiyama, N."]
+title = "Small-Scale Cosmological Perturbations: An Analytic Approach"
+year = 1996
+container = "The Astrophysical Journal"
+volume = "471"
+issue = "2"
+pages = "542-570"
+doi = "10.1086/177989"
+url = "https://arxiv.org/abs/astro-ph/9510117"
+checked = "Crossref register, 2026-12-25"
