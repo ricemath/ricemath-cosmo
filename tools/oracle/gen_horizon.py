@@ -68,7 +68,7 @@ def oracle_horizon(orc: Oracle, z: float) -> float | None:
     pts = [x0 + 3 * i for i in range(30)] + [mp.inf]
 
 
-    def f(x: mpf) -> mpf:
+    def f(x):
         return mp.exp(-x) / mp.sqrt(orc.p(mp.exp(-x)))
 
     # mp.quad judges its error in absolute terms, so the integrand is scaled to order one by
