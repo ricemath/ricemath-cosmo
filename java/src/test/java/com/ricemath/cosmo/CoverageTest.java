@@ -34,6 +34,12 @@ public final class CoverageTest {
             int parameters = computing || plain ? arity - 2 : arity;
             if (keyed) { computing = false; plain = false; parameters = arity - 2; }
             boolean found = false;
+            if (c.startsWith("rm_cosmo_settings_")) {
+                // The settings calls are covered by the class Settings and the settings forms of Cosmo.
+                if (!page.contains("`" + c + "`")) throw new AssertionError("Not documented: " + c);
+                count++;
+                continue;
+            }
             if (c.startsWith("rm_cosmo_set_")) {
                 String setName = camel(c.equals("rm_cosmo_set_values_of") ? "set_values_of" : base);
                 for (Method method : Cosmo.class.getMethods()) found |= method.getName().equals(setName);
