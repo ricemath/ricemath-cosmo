@@ -5,6 +5,9 @@
 //! result. A function returns a status code and writes its value through a pointer only when
 //! the status is [`RM_COSMO_OK`]. The returned code carries the error kind and argument position.
 
+mod settings_c;
+pub use settings_c::*;
+
 use core::ffi::{CStr, c_char};
 use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;

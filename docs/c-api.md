@@ -3042,6 +3042,1035 @@ printf("%.15g %.15g\n", q.h0, q.om0);
 
 **Method:** It looks up the row of the key and builds the model, with the radiation shares only when `use_radiation` is not 0.
 
+### Settings
+
+The settings are an opaque block of the caller. Give `rm_cosmo_settings_size()` bytes with the alignment `rm_cosmo_settings_align()`, and call `rm_cosmo_settings_default` first. The C library reads no file and no variable: read them in the caller and give the text to `rm_cosmo_settings_apply_yaml`, `rm_cosmo_settings_apply_env_text` or `rm_cosmo_settings_apply_env_var`. `rm_cosmo_settings_info_count()` gives the number of keys that `rm_cosmo_settings_info` documents. The functions with `settings` in the name use the model and the constants of the settings.
+
+### settings_default (`rm_cosmo_settings_default`)
+
+**In plain words:** Writes the default settings into a block of the caller.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_default(void *settings);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+
+**Result:** The block holds the default settings, with the cited defaults of the Rust crate.
+
+**Errors:**
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double h0;
+check(rm_cosmo_settings_get(b, "parameters.h0", &h0, NULL));
+printf("%.15g\n", h0);
+```
+
+```text
+67.36
+```
+
+**Method:** It writes `Settings::DEFAULT` into the block.
+
+### settings_get (`rm_cosmo_settings_get`)
+
+**In plain words:** Reads one number of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_get(void *settings, const char *key, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `key` | `const char *` | text | the key, or the key with `_sd`. Not null | a key of the settings |
+| `out` | `double *` | see Result | where the number goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The value, or the standard deviation for a key with `_sd`, in the unit of the key.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double w0;
+check(rm_cosmo_settings_get(b, "w0", &w0, NULL));
+printf("%.15g\n", w0);
+```
+
+```text
+-1
+```
+
+**Method:** It calls `Settings::get`.
+
+### settings_set (`rm_cosmo_settings_set`)
+
+**In plain words:** Sets one number of the settings. A key with `_sd` sets the standard deviation.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_set(void *settings, const char *key, double value, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `key` | `const char *` | text | the key, or the key with `_sd`. Not null | a key of the settings |
+| `value` | `double` | the unit of the key | the new number | inside the range of the key |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The number is set.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double w0;
+check(rm_cosmo_settings_set(b, "w0", -0.9, NULL));
+check(rm_cosmo_settings_get(b, "w0", &w0, NULL));
+printf("%.15g\n", w0);
+```
+
+```text
+-0.9
+```
+
+**Method:** It calls `Settings::set`.
+
+### settings_set_with_sd (`rm_cosmo_settings_set_with_sd`)
+
+**In plain words:** Sets one number and its standard deviation. Nothing changes on an error.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_set_with_sd(void *settings, const char *key, double value, double std_dev, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `key` | `const char *` | text | the key, or the key with `_sd`. Not null | a key of the settings |
+| `value` | `double` | the unit of the key | the new number | inside the range of the key |
+| `std_dev` | `double` | the unit of the key | the new standard deviation | at least 0 |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The number and its standard deviation are set.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double sd;
+check(rm_cosmo_settings_set_with_sd(b, "parameters.h0", 68.0, 0.5, NULL));
+check(rm_cosmo_settings_get(b, "parameters.h0_sd", &sd, NULL));
+printf("%.15g\n", sd);
+```
+
+```text
+0.5
+```
+
+**Method:** It calls `Settings::set` for the key and for the key with `_sd`, on a copy.
+
+### settings_set_named (`rm_cosmo_settings_set_named`)
+
+**In plain words:** Sets a set or a choice of the settings by its name.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_set_named(void *settings, const char *key, const char *name, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `key` | `const char *` | text | the key, or the key with `_sd`. Not null | a key of the settings |
+| `name` | `const char *` | text | the name of the set or the choice. Not null | a known name |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The set or the choice is set.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double om0;
+check(rm_cosmo_settings_set_named(b, "parameters", "planck2018_ttteee_lowe_lensing_bao", NULL));
+check(rm_cosmo_settings_get(b, "parameters.om0", &om0, NULL));
+printf("%.15g\n", om0);
+```
+
+```text
+0.3111
+```
+
+**Method:** It calls `Settings::set_named`.
+
+### settings_apply_yaml (`rm_cosmo_settings_apply_yaml`)
+
+**In plain words:** Applies the text of a `.yml` file. C reads no file: the caller gives the text.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_apply_yaml(void *settings, const char *text, size_t *applied, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `text` | `const char *` | text | the config text. Not null | zero-terminated UTF-8 |
+| `applied` | `size_t *` | none | where the number of lines applied goes. May be null | valid and writable, or NULL |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The settings have the values of the text; `applied` has the number of lines.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+size_t n;
+check(rm_cosmo_settings_apply_yaml(b, "cosmo:\n  parameters.h0: 70\n  w0: -0.9\n", &n, NULL));
+printf("%zu\n", n);
+```
+
+```text
+2
+```
+
+**Method:** It calls `Settings::apply_yaml`.
+
+### settings_apply_env_text (`rm_cosmo_settings_apply_env_text`)
+
+**In plain words:** Applies the text of a `.env` file. A name without the prefix `RICEMATH_COSMO_` is ignored.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_apply_env_text(void *settings, const char *text, size_t *applied, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `text` | `const char *` | text | the config text. Not null | zero-terminated UTF-8 |
+| `applied` | `size_t *` | none | where the number of lines applied goes. May be null | valid and writable, or NULL |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The settings have the values of the text; `applied` has the number of lines.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+size_t n;
+check(rm_cosmo_settings_apply_env_text(b, "RICEMATH_COSMO_W0=-0.9\nOTHER=1\n", &n, NULL));
+printf("%zu\n", n);
+```
+
+```text
+1
+```
+
+**Method:** It calls `Settings::apply_env_text`.
+
+### settings_apply_env_var (`rm_cosmo_settings_apply_env_var`)
+
+**In plain words:** Applies one environment variable that the caller read.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_apply_env_var(void *settings, const char *name, const char *value, int32_t *applied, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `name` | `const char *` | text | the name of the variable. Not null | zero-terminated UTF-8 |
+| `value` | `const char *` | text | the value. Not null | zero-terminated UTF-8 |
+| `applied` | `int32_t *` | none | 1 when the name has the prefix, else 0. May be null | valid and writable, or NULL |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The settings have the value when `applied` is 1.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+int32_t used;
+check(rm_cosmo_settings_apply_env_var(b, "RICEMATH_COSMO_HALO_OVERDENSITY", "500", &used, NULL));
+printf("%d\n", used);
+```
+
+```text
+1
+```
+
+**Method:** It calls `Settings::apply_env_var`.
+
+### settings_yaml (`rm_cosmo_settings_yaml`)
+
+**In plain words:** Writes the settings as `.yml` text into a buffer of the caller.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_yaml(void *settings, char *buffer, size_t capacity, size_t *needed, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `buffer` | `char *` | text | where the text goes. Null only with capacity 0 | valid for `capacity` bytes |
+| `capacity` | `size_t` | bytes | the size of the buffer | any |
+| `needed` | `size_t *` | bytes | the length of the whole text without the zero. May be null | valid and writable, or NULL |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The text, zero-terminated.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the buffer is too small; it has the cut text and `needed` has the size to use.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+char t[8192];
+size_t n;
+check(rm_cosmo_settings_yaml(b, t, sizeof t, &n, NULL));
+printf("%d\n", t[0] != 0 && n > 6);
+```
+
+```text
+1
+```
+
+**Method:** It writes `Settings::yaml`.
+
+### settings_fingerprint (`rm_cosmo_settings_fingerprint`)
+
+**In plain words:** Gives the 64-bit fingerprint of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_fingerprint(void *settings, uint64_t *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `out` | `uint64_t *` | see Result | where the number goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The FNV-1a hash of the `.yml` text of the settings.
+
+**Errors:**
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+uint64_t f1, f2;
+check(rm_cosmo_settings_fingerprint(b, &f1, NULL));
+check(rm_cosmo_settings_set(b, "w0", -0.9, NULL));
+check(rm_cosmo_settings_fingerprint(b, &f2, NULL));
+printf("%d\n", f1 != f2);
+```
+
+```text
+1
+```
+
+**Method:** It calls `Settings::fingerprint`.
+
+### settings_validate (`rm_cosmo_settings_validate`)
+
+**In plain words:** Checks each number of the settings against the range of its key.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_validate(void *settings, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** Status 0 when each number is allowed.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the key is unknown or the number is outside its range. The detail has the line (`index`) and the byte range (`expected`, `found`) of a config text; nothing changes.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+printf("%d\n", (int)rm_cosmo_settings_validate(b, NULL));
+```
+
+```text
+0
+```
+
+**Method:** It calls `Settings::validate`.
+
+### settings_info (`rm_cosmo_settings_info`)
+
+**In plain words:** Reads the documentation of one key: unit, citation, locator, limits and default.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_info(size_t index, rm_cosmo_key_info *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `index` | `size_t` | none | the number of the key | below the count |
+| `out` | `rm_cosmo_key_info *` | see Result | where the record goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The record, with zero-terminated text fields.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: the index is out of range.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+rm_cosmo_key_info k;
+check(rm_cosmo_settings_info(0, &k, NULL));
+printf("%d\n", k.key[0] != 0 && k.citation[0] != 0);
+```
+
+```text
+1
+```
+
+**Method:** It reads the entry of `Settings::info`.
+
+### settings_cosmology (`rm_cosmo_settings_cosmology`)
+
+**In plain words:** Builds the parameter record of the flat model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_cosmology(void *settings, rm_cosmo_params *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `out` | `rm_cosmo_params *` | see Result | where the record goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** A model record that the other functions take as `params`.
+
+**Errors:**
+- status `RM_COSMO_NO_VALUE`: the set has no `t_cmb0` or `n_eff` and radiation is on.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+rm_cosmo_params q;
+check(rm_cosmo_settings_cosmology(b, &q, NULL));
+printf("%.15g %.15g\n", q.h0, q.om0);
+```
+
+```text
+67.36 0.3153
+```
+
+**Method:** It calls `settings::cosmology` and copies the numbers.
+
+### settings_comoving_distance (`rm_cosmo_settings_comoving_distance`)
+
+**In plain words:** Gives the comoving distance in Mpc for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_comoving_distance(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The comoving distance in Mpc.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_comoving_distance(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+3402.36
+```
+
+**Method:** It calls `settings::comoving_distance_with`.
+
+### settings_luminosity_distance (`rm_cosmo_settings_luminosity_distance`)
+
+**In plain words:** Gives the luminosity distance in Mpc for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_luminosity_distance(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The luminosity distance in Mpc.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_luminosity_distance(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+6804.73
+```
+
+**Method:** It calls `settings::luminosity_distance_with`.
+
+### settings_angular_diameter_distance (`rm_cosmo_settings_angular_diameter_distance`)
+
+**In plain words:** Gives the angular diameter distance in Mpc for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_angular_diameter_distance(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The angular diameter distance in Mpc.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_angular_diameter_distance(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+1701.18
+```
+
+**Method:** It calls `settings::angular_diameter_distance_with`.
+
+### settings_distance_modulus (`rm_cosmo_settings_distance_modulus`)
+
+**In plain words:** Gives the distance modulus in mag for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_distance_modulus(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The distance modulus in mag.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_distance_modulus(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+44.1641
+```
+
+**Method:** It calls `settings::distance_modulus_with`.
+
+### settings_lookback_time (`rm_cosmo_settings_lookback_time`)
+
+**In plain words:** Gives the lookback time in Gyr for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_lookback_time(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The lookback time in Gyr.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_lookback_time(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+7.95344
+```
+
+**Method:** It calls `settings::lookback_time_with`.
+
+### settings_age (`rm_cosmo_settings_age`)
+
+**In plain words:** Gives the age in Gyr for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_age(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The age in Gyr.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_age(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+5.84174
+```
+
+**Method:** It calls `settings::age_with`.
+
+### settings_proper_kpc_per_arcsec (`rm_cosmo_settings_proper_kpc_per_arcsec`)
+
+**In plain words:** Gives the proper size of one arcsecond in kpc for the model of the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_proper_kpc_per_arcsec(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `z` | `double` | none | the redshift | at least 0 |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The proper size of one arcsecond in kpc.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: `z` is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_proper_kpc_per_arcsec(b, 1.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+8.24757
+```
+
+**Method:** It calls `settings::proper_kpc_per_arcsec_with`.
+
+### settings_luminosity_erg_s (`rm_cosmo_settings_luminosity_erg_s`)
+
+**In plain words:** Gives the luminosity in erg/s of a flux in erg/s/cm^2 for the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_luminosity_erg_s(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `x` | `double` | see the function | the number `z` | allowed by the function |
+| `y` | `double` | see the function | the number `flux` | allowed by the function |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The luminosity in erg/s of a flux in erg/s/cm^2.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: an input is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_luminosity_erg_s(b, 1.0, 1e-13, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+5.54029e+44
+```
+
+**Method:** It calls `settings::luminosity_erg_s_with`.
+
+### settings_halo_radius_kpc (`rm_cosmo_settings_halo_radius_kpc`)
+
+**In plain words:** Gives the halo radius in kpc for the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_halo_radius_kpc(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `x` | `double` | see the function | the number `z` | allowed by the function |
+| `y` | `double` | see the function | the number `mass_msun` | allowed by the function |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The halo radius in kpc.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: an input is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_halo_radius_kpc(b, 0.0, 1e12, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+211.634
+```
+
+**Method:** It calls `settings::halo_radius_kpc_with`.
+
+### settings_halo_mass_msun (`rm_cosmo_settings_halo_mass_msun`)
+
+**In plain words:** Gives the halo mass in Msun for the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_halo_mass_msun(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `x` | `double` | see the function | the number `z` | allowed by the function |
+| `y` | `double` | see the function | the number `radius_kpc` | allowed by the function |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The halo mass in Msun.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: an input is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_halo_mass_msun(b, 0.0, 200.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+8.43982e+11
+```
+
+**Method:** It calls `settings::halo_mass_msun_with`.
+
+### settings_halo_concentration (`rm_cosmo_settings_halo_concentration`)
+
+**In plain words:** Gives the halo concentration for the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_halo_concentration(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `x` | `double` | see the function | the number `mass_msun` | allowed by the function |
+| `y` | `double` | see the function | the number `z` | allowed by the function |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The halo concentration.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: an input is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_halo_concentration(b, 1e12, 0.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+8.36241
+```
+
+**Method:** It calls `settings::halo_concentration_with`.
+
+### settings_halo_multiplicity (`rm_cosmo_settings_halo_multiplicity`)
+
+**In plain words:** Gives the halo multiplicity function for the settings.
+
+**Call:**
+
+```c
+int32_t rm_cosmo_settings_halo_multiplicity(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+```
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `settings` | `void *` | none | the settings block. Not null | written by `rm_cosmo_settings_default`, aligned |
+| `x` | `double` | see the function | the number `sigma` | allowed by the function |
+| `y` | `double` | see the function | the number `z` | allowed by the function |
+| `out` | `double *` | see Result | where the value goes. Not null | valid and writable |
+| `detail` | `rm_cosmo_error_detail *` | none | where the error detail goes. May be null | valid and writable, or NULL |
+
+**Result:** The halo multiplicity function.
+
+**Errors:**
+- status `RM_COSMO_INVALID_INPUT`: an input is not allowed.
+- status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
+
+**Example:**
+
+```c
+uint64_t b[256];
+check(rm_cosmo_settings_default(b));
+double v;
+check(rm_cosmo_settings_halo_multiplicity(b, 0.8, 0.0, &v, NULL));
+printf("%.6g\n", v);
+```
+
+```text
+0.190059
+```
+
+**Method:** It calls `settings::halo_multiplicity_with`.
+
 ## Uncertainty propagation
 
 The optional header `ricemath_cosmo_uncertain.h` declares a `_propagate` call for each function below, in `double` and in `_f32` form (`rm_cosmo_<name>_propagate` and `rm_cosmo_<name>_propagate_f32`). Each call takes the real inputs in plain argument order as the array `value`, a matching array `std_dev` (0 marks an exact input), and an optional row-major correlation matrix `corr` (`NULL` means independent inputs).

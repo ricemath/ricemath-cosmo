@@ -295,6 +295,49 @@ int32_t rm_cosmo_set_values_of(const char *key, rm_cosmo_set_values *out, rm_cos
 int32_t rm_cosmo_set_params(const char *key, int32_t use_radiation, rm_cosmo_params *out, rm_cosmo_error_detail *detail);
 
 
+/*
+ * Settings: an opaque block of the caller. Ask for the size and the alignment, give memory,
+ * and call rm_cosmo_settings_default before any other call. A key is a name of the settings
+ * (for example "h0", "parameters.om0", "w0"); a key with the suffix _sd is the standard deviation.
+ * On a config error the status is RM_COSMO_INVALID_INPUT and the detail has the line (index),
+ * the first byte (expected) and the byte after the last byte (found) of the text; nothing changes.
+ * C reads no file and no variable: read them in the caller and give the text.
+ */
+typedef struct rm_cosmo_key_info {
+    int32_t has_default;
+    double default_value, min, max;
+    int32_t min_open;
+    char key[48], unit[32], default_name[64], citation[160], locator[64], text[192];
+} rm_cosmo_key_info;
+size_t rm_cosmo_settings_size(void);
+size_t rm_cosmo_settings_align(void);
+int32_t rm_cosmo_settings_default(void *settings);
+int32_t rm_cosmo_settings_get(void *settings, const char *key, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_set(void *settings, const char *key, double value, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_set_with_sd(void *settings, const char *key, double value, double std_dev, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_set_named(void *settings, const char *key, const char *name, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_apply_yaml(void *settings, const char *text, size_t *applied, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_apply_env_text(void *settings, const char *text, size_t *applied, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_apply_env_var(void *settings, const char *name, const char *value, int32_t *applied, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_yaml(void *settings, char *buffer, size_t capacity, size_t *needed, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_fingerprint(void *settings, uint64_t *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_validate(void *settings, rm_cosmo_error_detail *detail);
+size_t rm_cosmo_settings_info_count(void);
+int32_t rm_cosmo_settings_info(size_t index, rm_cosmo_key_info *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_cosmology(void *settings, rm_cosmo_params *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_comoving_distance(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_luminosity_distance(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_angular_diameter_distance(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_distance_modulus(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_lookback_time(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_age(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_proper_kpc_per_arcsec(void *settings, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_luminosity_erg_s(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_halo_radius_kpc(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_halo_mass_msun(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_halo_concentration(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_settings_halo_multiplicity(void *settings, double x, double y, double *out, rm_cosmo_error_detail *detail);
+
 #ifdef __cplusplus
 }
 #endif
