@@ -13,6 +13,7 @@ import inspect
 import os
 import re
 from collections.abc import Callable, Mapping
+from contextlib import suppress
 from functools import wraps
 from pathlib import Path
 from typing import Any
@@ -233,16 +234,14 @@ class Settings:
         return found
 
     def _snapshot(self) -> dict[str, Any]:
-        snap: dict[str, Any] = dict(self._selects())
+        snap: dict[str, Any] = self._selects().copy()
         for i in _info():
             k = i["key"]
             if k in _SELECTS:
                 continue
             for suffix in ("", "_sd"):
-                try:
+                with suppress(ConfigError):
                     snap[k + suffix] = self._get(k + suffix)
-                except ConfigError:
-                    pass
         return snap
 
     def _get(self, key: str) -> float:
@@ -326,13 +325,13 @@ class Settings:
         """Set the value of a key and, when given, its standard deviation."""
         before = self._snapshot()
         if std_dev is None:
-            _call("set", self._p(), key.encode(), float(value), key=key)
+            _call("set", self._p(), key.encode(), value, key=key)
         else:
             _call(
                 "set_with_sd",
                 self._p(),
                 key.encode(),
-                float(value),
+                value,
                 float(std_dev),
                 key=key,
             )

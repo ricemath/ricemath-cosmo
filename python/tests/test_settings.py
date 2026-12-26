@@ -62,9 +62,9 @@ def test_env_text_and_var_and_file(tmp_path: Path) -> None:
     assert g.describe()["parameters.h0"]["source"] == f"file:{f}"
     e = tmp_path / "x.env"
     e.write_text("RICEMATH_COSMO_W0=-0.8\n", encoding="utf-8")
-    before = dict(os.environ)
+    before = os.environ.copy()
     assert rc.load_env_file(e) == {"RICEMATH_COSMO_W0": "-0.8"}
-    assert dict(os.environ) == before
+    assert os.environ.copy() == before
 
 
 def test_settings_argument_bits() -> None:
