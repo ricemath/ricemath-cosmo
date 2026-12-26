@@ -84,8 +84,8 @@ fn utf8_ok(s: &Store) -> bool {
     core::str::from_utf8(&s.text_in).is_ok()
 }
 
-fn add(s: &mut Store, v: Settings) -> u32 {
-    s.table.push(Some(v));
+fn add(s: &mut Store, v: &Settings) -> u32 {
+    s.table.push(Some(*v));
     low32(s.table.len())
 }
 
@@ -114,29 +114,29 @@ export!(rm_cosmo_wasm_text_out_len() -> u32 => "Returns the byte count of the la
 export!(rm_cosmo_wasm_config_error_ptr() -> u32 => "Returns the address of four u32: kind code, line, start byte, end byte.";
     STORE.with_borrow(|s| address(s.cfg.as_ptr())));
 export!(rm_cosmo_wasm_settings_new() -> u32 => "Returns the handle of a new record with the default settings.";
-    STORE.with_borrow_mut(|s| add(s, Settings::DEFAULT)));
+    STORE.with_borrow_mut(|s| add(s, &Settings::DEFAULT)));
 export!(rm_cosmo_wasm_settings_free(handle: u32) -> i32 => "Frees a settings handle.";
-    match with_settings(handle, |s, i| { s.table[i] = None; Ok(()) }) { Ok(()) => ok(), Err(c) => c });
+    match with_settings(handle, |s, i| { if let Some(slot) = s.table.get_mut(i) { *slot = None; } Ok(()) }) { Ok(()) => ok(), Err(c) => c });
 export!(rm_cosmo_wasm_settings_get(handle: u32) -> i32 => "Reads the key in the text buffer; the number is the result.";
     match with_settings(handle, |s, i| {
-        let key = text_parts(s)[0].to_owned();
+        let key = text_parts(s).first().copied().unwrap_or("").to_owned();
         if !utf8_ok(s) { return Err(bad("text is not UTF-8")); }
-        let rec = s.table[i].as_ref().ok_or(1)?;
+        let rec = s.table.get(i).and_then(Option::as_ref).ok_or(1)?;
         match rec.get(&key) { Ok(v) => Ok(v), Err(e) => Err(fail_config(s, &e)) }
     }) { Ok(v) => { push_out(v); ok() } Err(c) => c });
 export!(rm_cosmo_wasm_settings_set(handle: u32, value: f64) -> i32 => "Sets the key in the text buffer to a number.";
     match with_settings(handle, |s, i| {
         if !utf8_ok(s) { return Err(bad("text is not UTF-8")); }
-        let key = text_parts(s)[0].to_owned();
-        let r = s.table[i].as_mut().ok_or(1)?.set(&key, value);
+        let key = text_parts(s).first().copied().unwrap_or("").to_owned();
+        let r = s.table.get_mut(i).and_then(Option::as_mut).ok_or(1)?.set(&key, value);
         r.map_err(|e| fail_config(s, &e))
     }) { Ok(()) => ok(), Err(c) => c });
 export!(rm_cosmo_wasm_settings_set_named(handle: u32) -> i32 => "Sets the key to a named set or choice; the buffer holds key, a 0 byte, name.";
     match with_settings(handle, |s, i| {
         if !utf8_ok(s) { return Err(bad("text is not UTF-8")); }
         let parts: Vec<String> = text_parts(s).into_iter().map(str::to_owned).collect();
-        if parts.len() != 2 { return Err(bad("expected key and name")); }
-        let r = s.table[i].as_mut().ok_or(1)?.set_named(&parts[0], &parts[1]);
+        let [key, name] = parts.as_slice() else { return Err(bad("expected key and name")) };
+        let r = s.table.get_mut(i).and_then(Option::as_mut).ok_or(1)?.set_named(key, name);
         r.map_err(|e| fail_config(s, &e))
     }) { Ok(()) => ok(), Err(c) => c });
 
@@ -154,7 +154,7 @@ fn from_text(env: bool) -> i32 {
         };
         match r {
             Ok(()) => {
-                let h = add(s, v);
+                let h = add(s, &v);
                 push_out(f64::from(h));
                 ok()
             }
@@ -167,10 +167,10 @@ export!(rm_cosmo_wasm_settings_from_yaml() -> i32 => "Reads the text buffer as c
 export!(rm_cosmo_wasm_settings_from_env_text() -> i32 => "Reads the text buffer as env text; the handle of the new record is the result.";
     from_text(true));
 export!(rm_cosmo_wasm_settings_yaml(handle: u32) -> i32 => "Writes the config text of the record to the output text.";
-    match with_settings(handle, |s, i| { let t = s.table[i].as_ref().ok_or(1)?.yaml().to_string(); s.text_out = t; Ok(()) }) { Ok(()) => ok(), Err(c) => c });
+    match with_settings(handle, |s, i| { let t = s.table.get(i).and_then(Option::as_ref).ok_or(1)?.yaml().to_string(); s.text_out = t; Ok(()) }) { Ok(()) => ok(), Err(c) => c });
 export!(rm_cosmo_wasm_settings_fingerprint(handle: u32) -> i32 => "Writes the fingerprint as 16 hex digits to the output text.";
     match with_settings(handle, |s, i| {
-        let f = s.table[i].as_ref().ok_or(1)?.fingerprint();
+        let f = s.table.get(i).and_then(Option::as_ref).ok_or(1)?.fingerprint();
         s.text_out.clear();
         let _ = write!(s.text_out, "{f:016x}");
         Ok(())
@@ -180,9 +180,9 @@ export!(rm_cosmo_wasm_settings_fingerprint(handle: u32) -> i32 => "Writes the fi
 // comoving_distance, distance_modulus, lookback_time, luminosity_distance.
 export!(rm_cosmo_wasm_call_with(handle: u32, function: u32) -> i32 => "Runs a function with the model of the settings; the argument list holds one redshift.";
     match with_settings(handle, |s, i| {
-        let z = STATE.with_borrow(|st| if st.args.len() == 1 { Some(st.args[0]) } else { None });
+        let z = STATE.with_borrow(|st| match st.args.as_slice() { [z] => Some(*z), _ => None });
         let Some(z) = z else { return Err(bad("wrong argument count")) };
-        let rec = s.table[i].as_ref().ok_or(1)?;
+        let rec = s.table.get(i).and_then(Option::as_ref).ok_or(1)?;
         let r = match function {
             1 => settings::age_with(rec, z),
             2 => settings::angular_diameter_distance_with(rec, z),
