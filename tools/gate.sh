@@ -345,7 +345,7 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes java/src/main/java/
 step "Java: header coverage, oracle replay, error recovery, four threads and loader"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include java/src/test/native_reference.c target/release/libricemath_cosmo_capi.a -ldl -lpthread -lm -o target/java/native-reference
 target/java/native-reference > target/java/reference.tsv
-for test in CoverageTest HaloTest ReplayTest BehaviorTest LoaderTest PageTest NativeReferenceTest StructureTest UncertainTypesTest UncertainPropagateTest CompatibilityTest; do
+for test in CoverageTest SettingsTest HaloTest ReplayTest BehaviorTest LoaderTest PageTest NativeReferenceTest StructureTest UncertainTypesTest UncertainPropagateTest CompatibilityTest; do
   timeout 60 java -XX:-UsePerfData --enable-native-access=ALL-UNNAMED -Dricemath.cosmo.lib="$PWD/target/release/libricemath_cosmo_capi.so" -cp target/java/classes "com.ricemath.cosmo.$test"
 done
 step "Java: javadoc with full doclint and warnings as errors"
