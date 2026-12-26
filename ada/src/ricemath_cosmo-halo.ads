@@ -8,10 +8,12 @@ is
    use M;
    use M.Types;
 
-   --  Virial overdensity of Bryan and Norman (1998) for a flat model with a cosmological
-   --  constant, in units of the critical density. No_Value for another model; Invalid_Input names z.
+   --  Virial overdensity of Bryan and Norman (1998) for a flat model with
+   --  a cosmological constant, in units of the critical density. No_Value
+   --  for another model; Invalid_Input names z.
    function Virial_Overdensity_Bn98 (C : Cosmology; Z : Real) return Result;
-   --  Radius in kpc of a halo of Mass_Msun at the Overdensity (a multiple of the critical density).
+   --  Radius in kpc of a halo of Mass_Msun at the Overdensity (a multiple
+   --  of the critical density).
    function Halo_Radius_Kpc
      (C : Cosmology; Z, Mass_Msun, Overdensity : Real) return Result;
    --  Mass in solar masses inside Radius_Kpc at the Overdensity.
@@ -29,7 +31,8 @@ is
    --  NFW potential in km^2/s^2 at R_Kpc (negative).
    function Nfw_Potential_Km2_S2
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result;
-   --  Concentration at Overdensity_To for a halo with Concentration at Overdensity_From.
+   --  Concentration at Overdensity_To for a halo with Concentration at
+   --  Overdensity_From.
    --  No_Convergence when no bracket is found within 200 steps.
    function Nfw_Convert_Concentration
      (Concentration, Overdensity_From, Overdensity_To : Real) return Result;
@@ -49,7 +52,8 @@ is
    type Concentration_Relation is record
       Key                 : String (1 .. 26) := [others => ' '];
       Log_Linear          : Boolean := False;
-      A, B, D             : Coefficient;  --  the power law a (M/pivot)^b (1+z)^d
+      --  the power law a (M/pivot)^b (1+z)^d
+      A, B, D             : Coefficient;
       A_0, A_Inf, K, P    : Long_Float := 0.0;  --  the log-linear form
       B_0, B_1            : Long_Float := 0.0;
       Pivot_Mass_Msun_Per_H : Long_Float := 1.0;
@@ -82,9 +86,12 @@ is
    procedure Multiplicity_Set_By_Key
      (Key : String; Item : out Multiplicity_Set; Found : out Boolean);
 
-   --  Concentration of a halo of Mass_Msun_Per_H (solar masses per h) at redshift Z.
+   --  Concentration of a halo of Mass_Msun_Per_H (solar masses per h) at
+   --  redshift Z.
    function Halo_Concentration
-     (Relation : Concentration_Relation; Mass_Msun_Per_H, Z : Real) return Result;
+     (Relation        : Concentration_Relation;
+      Mass_Msun_Per_H : Real;
+      Z               : Real) return Result;
    --  Multiplicity function f(sigma) at redshift Z.
    function Halo_Multiplicity
      (Set : Multiplicity_Set; Sigma, Z : Real) return Result;
@@ -97,29 +104,29 @@ private
      (Key => "duffy2008_200c_full_z0_2  ",
       Log_Linear => False,
       A => Coef (5.71, 0.12),
-        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      --  cited: Duffy et al. 2008, Table 1, row F, A200 block
       B => Coef (-0.084, 0.006),
-        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      --  cited: Duffy et al. 2008, Table 1, row F, A200 block
       D => Coef (-0.47, 0.04),
-        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      --  cited: Duffy et al. 2008, Table 1, row F, A200 block
       A_0 | A_Inf | K | P | B_0 | B_1 => 0.0,
       Pivot_Mass_Msun_Per_H => 2.0e12,
       Has_Z_Range => True, Z_Min => 0.0, Z_Max => 2.0,
       Definition => (Critical, 200.0),
       Scatter_Log10_C => 0.15,
-        -- cited: Duffy et al. 2008, Table 1, row F, A200 block
+      --  cited: Duffy et al. 2008, Table 1, row F, A200 block
       Has_Scatter => True);
 
    Dutton_Maccio2014_Nfw_200c : constant Concentration_Relation :=
      (Key => "duttonmaccio2014_nfw_200c ",
       Log_Linear => True,
       A | B | D => (0.0, 0.0, False),
-      A_0 => 0.905,   -- cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      A_Inf => 0.520, -- cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      K => 0.617,     -- cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      P => 1.21,      -- cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      B_0 => -0.101,  -- cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
-      B_1 => 0.026,   -- cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      A_0 => 0.905,   --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      A_Inf => 0.520, --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      K => 0.617,     --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      P => 1.21,      --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      B_0 => -0.101,  --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
+      B_1 => 0.026,   --  cited: Dutton & Maccio 2014, Eqs. 8, 10, 11
       Pivot_Mass_Msun_Per_H => 1.0e12,
       Has_Z_Range => False, Z_Min => 0.0, Z_Max => 0.0,
       Definition => (Critical, 200.0),
@@ -129,12 +136,12 @@ private
      (Key => "duttonmaccio2014_nfw_vir  ",
       Log_Linear => True,
       A | B | D => (0.0, 0.0, False),
-      A_0 => 1.025,   -- cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      A_Inf => 0.537, -- cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      K => 0.718,     -- cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      P => 1.08,      -- cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      B_0 => -0.097,  -- cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
-      B_1 => 0.024,   -- cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      A_0 => 1.025,   --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      A_Inf => 0.537, --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      K => 0.718,     --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      P => 1.08,      --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      B_0 => -0.097,  --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
+      B_1 => 0.024,   --  cited: Dutton & Maccio 2014, Eqs. 9, 12, 13
       Pivot_Mass_Msun_Per_H => 1.0e12,
       Has_Z_Range => False, Z_Min => 0.0, Z_Max => 0.0,
       Definition => (Virial_Bn98, 0.0),
@@ -142,13 +149,13 @@ private
 
    Tinker2008_Table2_Multiple200 : constant Multiplicity_Set :=
      (Key => "tinker2008_table2_delta200",
-      A_Amp => 0.186,   -- cited: Tinker et al. 2008, Table 2 row 200
-      A_Slope => 1.47,  -- cited: Tinker et al. 2008, Table 2 row 200
-      B_Scale => 2.57,  -- cited: Tinker et al. 2008, Table 2 row 200
-      C_Cut => 1.19,    -- cited: Tinker et al. 2008, Table 2 row 200
+      A_Amp => 0.186,   --  cited: Tinker et al. 2008, Table 2 row 200
+      A_Slope => 1.47,  --  cited: Tinker et al. 2008, Table 2 row 200
+      B_Scale => 2.57,  --  cited: Tinker et al. 2008, Table 2 row 200
+      C_Cut => 1.19,    --  cited: Tinker et al. 2008, Table 2 row 200
       Z_Exponents =>
-        [-0.14,  -- cited: Tinker et al. 2008, Eqs. 5-8
-         -0.06,  -- cited: Tinker et al. 2008, Eqs. 5-8
+        [-0.14,  --  cited: Tinker et al. 2008, Eqs. 5-8
+         -0.06,  --  cited: Tinker et al. 2008, Eqs. 5-8
          -0.010_675_628_652_295_906,
          0.0],
       Has_Z_Range => True, Z_Min => 0.0, Z_Max => 2.5,

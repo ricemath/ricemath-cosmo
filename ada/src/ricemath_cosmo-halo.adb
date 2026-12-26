@@ -11,7 +11,8 @@ is
    function F (V : Long_Float) return Real renames From_F64;
 
    Solar_Mass_Parameter_M3_S2 : constant Long_Float := 1.327_124_4e20;
-   Pi_64                      : constant Long_Float := 3.141_592_653_589_793_238_462_643;
+   Pi_64                      : constant Long_Float :=
+     3.141_592_653_589_793_238_462_643;
 
    --  The two constants are computed in the order of the Rust code.
    function Radius_Constant return Real
@@ -52,7 +53,7 @@ is
        else
          (False,
           No_Value_Error
-            ("the result is not finite or is above the largest value of the type")));
+            ("the result is not finite or is above the largest value")));
 
    function Check_Halo (Mass, Radius, Conc : Real) return Error is
       E : Error := Check ("mass_msun", Mass, True);
@@ -249,7 +250,9 @@ is
             No_Convergence_Error
               ("no bracket for the concentration within the step limit"));
       begin
-         if Is_Nan (Target) or else Target <= 0.0 or else not Is_Finite (Target)
+         if Is_Nan (Target)
+           or else Target <= 0.0
+           or else not Is_Finite (Target)
          then
             return
               (False,
