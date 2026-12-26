@@ -2,6 +2,7 @@ package main;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 use File::Temp qw(tempfile);
 use Test2::V0;
 use Math::RiceMath::Cosmo           qw(comoving_distance age);
@@ -53,7 +54,7 @@ is( $n->apply_env_var( 'RICEMATH_COSMO_HALO_OVERDENSITY', '500' ),  1,   'variab
 is( $n->get('halo_overdensity'),                                    500, 'overdensity' );
 my ( $fh, $file ) = tempfile( SUFFIX => '.yml', UNLINK => 1 );
 print {$fh} $yaml;
-close $fh or die "close: $!";
+close $fh or croak "close: $!";
 my $g = $class->from_file($file);
 is( $g->get('parameters.h0'),                70,           'from file' );
 is( $g->describe->{'parameters.h0'}{source}, "file:$file", 'source file' );
@@ -66,7 +67,7 @@ is( $c->fingerprint, $n->fingerprint, 'copy' );
 # Scenario: the order of the sources.
 my ( $fh2, $cfg ) = tempfile( SUFFIX => '.yml', UNLINK => 1 );
 print {$fh2} "cosmo:\n  w0: -0.9\n  wa: 0.1\n";
-close $fh2 or die "close: $!";
+close $fh2 or croak "close: $!";
 my $w = sub {
     [ map { $_[0]->get($_) } qw(w0 wa halo_overdensity) ]
 };
@@ -108,3 +109,5 @@ ok( dies { comoving_distance( -1, settings => $m ) }, 'bad redshift' );
 is( age( $model, 1 ), age( $model, 1 ), 'plain call' );
 
 done_testing;
+
+1;
