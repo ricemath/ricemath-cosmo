@@ -101,7 +101,7 @@ fn call_halo_f64(
             // SAFETY: every pointer is valid for the call.
             unsafe { rm_cosmo_halo_multiplicity(key.as_ptr(), a[0], a[1], po, pd) }
         }
-        other => panic!("unexpected function {other}"),
+        _ => -1,
     }
 }
 
@@ -157,7 +157,7 @@ fn call_halo_f32(
             // SAFETY: every pointer is valid for the call.
             unsafe { rm_cosmo_halo_multiplicity_f32(key.as_ptr(), a[0], a[1], po, pd) }
         }
-        other => panic!("unexpected function {other}"),
+        _ => -1,
     }
 }
 
@@ -235,57 +235,37 @@ fn invalid_inputs_give_an_error() {
     let po = ptr::from_mut(&mut out);
     let pd = ptr::from_mut(&mut d);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_halo_radius_kpc(pp, 0.0, -1.0, 200.0, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_halo_radius_kpc(pp, 0.0, -1.0, 200.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_nfw_convert_concentration(-5.0, 200.0, 500.0, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_nfw_convert_concentration(-5.0, 200.0, 500.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_proper_kpc_per_arcsec(pp, -1.0, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_proper_kpc_per_arcsec(pp, -1.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_lookback_time_between(pp, 1.0, -1.0, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_lookback_time_between(pp, 1.0, -1.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_survey_comoving_volume(pp, 0.5, 1.0, 0.0, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_survey_comoving_volume(pp, 0.5, 1.0, 0.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_luminosity_erg_s(pp, -1.0, 1e-12, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_luminosity_erg_s(pp, -1.0, 1e-12, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     let key = CString::new("no_such_key").unwrap();
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_halo_concentration(key.as_ptr(), 1e12, 0.0, po, pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_halo_concentration(key.as_ptr(), 1e12, 0.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     // SAFETY: null key is intentionally tested; output and detail pointers are valid.
-    assert_eq!(
-        unsafe { rm_cosmo_halo_multiplicity(ptr::null(), 0.3, 0.0, po, pd) } & 255,
-        RM_COSMO_NULL_POINTER
-    );
+    let s = unsafe { rm_cosmo_halo_multiplicity(ptr::null(), 0.3, 0.0, po, pd) };
+    assert_eq!(s & 255, RM_COSMO_NULL_POINTER);
     // SAFETY: null output is intentionally tested; key and detail pointers are valid.
-    assert_eq!(
-        unsafe { rm_cosmo_set_params(key.as_ptr(), 0, ptr::null_mut(), pd) } & 255,
-        RM_COSMO_NULL_POINTER
-    );
+    let s = unsafe { rm_cosmo_set_params(key.as_ptr(), 0, ptr::null_mut(), pd) };
+    assert_eq!(s & 255, RM_COSMO_NULL_POINTER);
     let mut v = core::mem::MaybeUninit::<RmCosmoSetValues>::uninit();
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_set_values_of(key.as_ptr(), v.as_mut_ptr(), pd) } & 255,
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_set_values_of(key.as_ptr(), v.as_mut_ptr(), pd) };
+    assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
 }
 
 #[test]
@@ -303,10 +283,8 @@ fn observer_functions_agree_with_rust() {
     let po = ptr::from_mut(&mut out);
     let pd = ptr::from_mut(&mut d);
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_proper_kpc_per_arcsec(pp, 1.0, po, pd) },
-        RM_COSMO_OK
-    );
+    let s = unsafe { rm_cosmo_proper_kpc_per_arcsec(pp, 1.0, po, pd) };
+    assert_eq!(s, RM_COSMO_OK);
     assert_eq!(
         out.to_bits(),
         ricemath_cosmo::scale::proper_kpc_per_arcsec(&c, 1.0)
@@ -314,10 +292,8 @@ fn observer_functions_agree_with_rust() {
             .to_bits()
     );
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_survey_comoving_volume(pp, 0.5, 1.0, 100.0, po, pd) },
-        RM_COSMO_OK
-    );
+    let s = unsafe { rm_cosmo_survey_comoving_volume(pp, 0.5, 1.0, 100.0, po, pd) };
+    assert_eq!(s, RM_COSMO_OK);
     assert_eq!(
         out.to_bits(),
         ricemath_cosmo::volume::survey_comoving_volume(&c, 0.5, 1.0, 100.0)
@@ -325,10 +301,8 @@ fn observer_functions_agree_with_rust() {
             .to_bits()
     );
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_band_luminosity_erg_s(pp, 0.1, 1e-12, 1.8, po, pd) },
-        RM_COSMO_OK
-    );
+    let s = unsafe { rm_cosmo_band_luminosity_erg_s(pp, 0.1, 1e-12, 1.8, po, pd) };
+    assert_eq!(s, RM_COSMO_OK);
     assert_eq!(
         out.to_bits(),
         ricemath_cosmo::distance::band_luminosity_erg_s(&c, 0.1, 1e-12, 1.8)
@@ -336,10 +310,8 @@ fn observer_functions_agree_with_rust() {
             .to_bits()
     );
     // SAFETY: every pointer is valid for the call.
-    assert_eq!(
-        unsafe { rm_cosmo_flux_erg_s_cm2(pp, 0.1, 1e43, po, pd) },
-        RM_COSMO_OK
-    );
+    let s = unsafe { rm_cosmo_flux_erg_s_cm2(pp, 0.1, 1e43, po, pd) };
+    assert_eq!(s, RM_COSMO_OK);
     assert_eq!(
         out.to_bits(),
         ricemath_cosmo::distance::flux_erg_s_cm2(&c, 0.1, 1e43)
@@ -356,50 +328,40 @@ fn named_sets_are_listed_and_build_a_model() {
     assert!(n >= 3);
     for i in 0..n {
         // SAFETY: the buffer is valid for 64 bytes; the key is zero-terminated by the call.
-        assert_eq!(
-            unsafe { rm_cosmo_set_key(i, buffer.as_mut_ptr(), buffer.len()) },
-            RM_COSMO_OK
-        );
+        let s = unsafe { rm_cosmo_set_key(i, buffer.as_mut_ptr(), buffer.len()) };
+        assert_eq!(s, RM_COSMO_OK);
         let mut v = core::mem::MaybeUninit::<RmCosmoSetValues>::uninit();
         // SAFETY: every pointer is valid for the call.
-        assert_eq!(
-            unsafe {
-                rm_cosmo_set_values_of(buffer.as_ptr(), v.as_mut_ptr(), ptr::from_mut(&mut d))
-            },
-            RM_COSMO_OK
-        );
+        let s = unsafe {
+            rm_cosmo_set_values_of(buffer.as_ptr(), v.as_mut_ptr(), ptr::from_mut(&mut d))
+        };
+        assert_eq!(s, RM_COSMO_OK);
         // SAFETY: rm_cosmo_set_values_of returned RM_COSMO_OK, initializing v.
         let v = unsafe { v.assume_init() };
         let mut p = core::mem::MaybeUninit::<RmCosmoParams<f64>>::uninit();
         // SAFETY: every pointer is valid for the call.
-        assert_eq!(
-            unsafe {
-                rm_cosmo_set_params(buffer.as_ptr(), 1, p.as_mut_ptr(), ptr::from_mut(&mut d))
-            },
-            RM_COSMO_OK
-        );
+        let s = unsafe {
+            rm_cosmo_set_params(buffer.as_ptr(), 1, p.as_mut_ptr(), ptr::from_mut(&mut d))
+        };
+        assert_eq!(s, RM_COSMO_OK);
         // SAFETY: rm_cosmo_set_params returned RM_COSMO_OK, initializing p.
         let p = unsafe { p.assume_init() };
         assert_eq!(p.h0.to_bits(), v.h0.value.to_bits());
         assert_eq!(p.om0.to_bits(), v.om0.value.to_bits());
         let mut out = 0.0;
         // SAFETY: every pointer is valid for the call.
-        assert_eq!(
-            unsafe {
-                rm_cosmo_age(
-                    ptr::from_ref(&p),
-                    0.0,
-                    ptr::from_mut(&mut out),
-                    ptr::from_mut(&mut d),
-                )
-            },
-            RM_COSMO_OK
-        );
+        let s = unsafe {
+            rm_cosmo_age(
+                ptr::from_ref(&p),
+                0.0,
+                ptr::from_mut(&mut out),
+                ptr::from_mut(&mut d),
+            )
+        };
+        assert_eq!(s, RM_COSMO_OK);
         assert!(out > 12.0 && out < 15.0);
     }
     // SAFETY: the buffer is valid; index n is out of range.
-    assert_eq!(
-        unsafe { rm_cosmo_set_key(n, buffer.as_mut_ptr(), buffer.len()) },
-        RM_COSMO_INVALID_INPUT
-    );
+    let s = unsafe { rm_cosmo_set_key(n, buffer.as_mut_ptr(), buffer.len()) };
+    assert_eq!(s, RM_COSMO_INVALID_INPUT);
 }
