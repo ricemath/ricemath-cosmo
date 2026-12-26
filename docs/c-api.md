@@ -2297,7 +2297,6 @@ int32_t rm_cosmo_proper_kpc_per_arcsec_f32(const rm_cosmo_params_f32 *params, fl
 **Result:** A length in kpc for each arcsecond, at the time of emission. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
 
 ### lookback_time_between (`rm_cosmo_lookback_time_between`)
@@ -2324,7 +2323,6 @@ int32_t rm_cosmo_lookback_time_between_f32(const rm_cosmo_params_f32 *params, fl
 **Result:** A time in Gyr. It is the lookback time of `z2` minus that of `z1`. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or the model is not valid.
 
 ### survey_comoving_volume (`rm_cosmo_survey_comoving_volume`)
@@ -2352,7 +2350,6 @@ int32_t rm_cosmo_survey_comoving_volume_f32(const rm_cosmo_params_f32 *params, f
 **Result:** A volume in Mpc^3. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `area_deg2` is not above 0 or is larger than the whole sky, a redshift is not valid, or the model is not valid.
 
 ### virial_overdensity_bn98 (`rm_cosmo_virial_overdensity_bn98`)
@@ -2378,7 +2375,6 @@ int32_t rm_cosmo_virial_overdensity_bn98_f32(const rm_cosmo_params_f32 *params, 
 **Result:** The overdensity, a number without unit. It is 18 pi squared at redshift 0 when om0 is 1. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: The model is not flat with a cosmological constant (status `RM_COSMO_NO_VALUE`), or `z` is not valid.
 
 ### halo_radius_kpc (`rm_cosmo_halo_radius_kpc`)
@@ -2406,7 +2402,6 @@ int32_t rm_cosmo_halo_radius_kpc_f32(const rm_cosmo_params_f32 *params, float z,
 **Result:** A radius in kpc. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `mass_msun` or `overdensity` is not above 0, `z` is not valid, or the model is not valid.
 
 ### halo_mass_msun (`rm_cosmo_halo_mass_msun`)
@@ -2434,7 +2429,6 @@ int32_t rm_cosmo_halo_mass_msun_f32(const rm_cosmo_params_f32 *params, float z, 
 **Result:** A mass in solar masses. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `radius_kpc` or `overdensity` is not above 0, `z` is not valid, or the model is not valid.
 
 ### luminosity_erg_s (`rm_cosmo_luminosity_erg_s`)
@@ -2460,7 +2454,6 @@ int32_t rm_cosmo_luminosity_erg_s(const rm_cosmo_params *params, double z, doubl
 **Result:** A luminosity in erg/s. There is no `_f32` call. It goes to `*out` as a `double`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `z` or the flux is not valid, or the model is not valid.
 
 The line is the `f64` result.
@@ -2488,7 +2481,6 @@ int32_t rm_cosmo_flux_erg_s_cm2(const rm_cosmo_params *params, double z, double 
 **Result:** A flux in erg/s/cm^2. There is no `_f32` call. It goes to `*out` as a `double`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `z` or the luminosity is not valid, or the model is not valid.
 
 The line is the `f64` result.
@@ -2517,7 +2509,6 @@ int32_t rm_cosmo_band_luminosity_erg_s(const rm_cosmo_params *params, double z, 
 **Result:** A luminosity in erg/s. There is no `_f32` call. It goes to `*out` as a `double`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `z`, the flux or the photon index is not valid, or the model is not valid.
 
 The line is the `f64` result.
@@ -2547,7 +2538,6 @@ int32_t rm_cosmo_nfw_density_msun_kpc3_f32(float mass_msun, float radius_kpc, fl
 **Result:** A density in solar masses per kpc^3. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
 ### nfw_enclosed_mass_msun (`rm_cosmo_nfw_enclosed_mass_msun`)
@@ -2575,7 +2565,6 @@ int32_t rm_cosmo_nfw_enclosed_mass_msun_f32(float mass_msun, float radius_kpc, f
 **Result:** A mass in solar masses. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
 ### nfw_circular_velocity_km_s (`rm_cosmo_nfw_circular_velocity_km_s`)
@@ -2603,7 +2592,6 @@ int32_t rm_cosmo_nfw_circular_velocity_km_s_f32(float mass_msun, float radius_kp
 **Result:** A speed in km/s. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
 ### nfw_potential_km2_s2 (`rm_cosmo_nfw_potential_km2_s2`)
@@ -2631,7 +2619,6 @@ int32_t rm_cosmo_nfw_potential_km2_s2_f32(float mass_msun, float radius_kpc, flo
 **Result:** A potential in km^2/s^2. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
 
 ### nfw_convert_concentration (`rm_cosmo_nfw_convert_concentration`)
@@ -2658,7 +2645,6 @@ int32_t rm_cosmo_nfw_convert_concentration_f32(float concentration, float overde
 **Result:** The concentration at the second overdensity. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0, or no solution exists.
 
 ### halo_concentration (`rm_cosmo_halo_concentration`)
@@ -2685,7 +2671,6 @@ int32_t rm_cosmo_halo_concentration_f32(const char *key, float mass_msun_per_h, 
 **Result:** The concentration, a number without unit. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or an input is not valid (status `RM_COSMO_INVALID_INPUT`); the key is null (status `RM_COSMO_NULL_POINTER`).
 
 ### halo_multiplicity (`rm_cosmo_halo_multiplicity`)
@@ -2712,7 +2697,6 @@ int32_t rm_cosmo_halo_multiplicity_f32(const char *key, float sigma, float z, fl
 **Result:** The multiplicity f, a number without unit. It goes to `*out` as a `double`. The `_f32` call takes `float` and writes a `float`. `*out` changes only when the status is 0.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or an input is not valid (status `RM_COSMO_INVALID_INPUT`); the key is null (status `RM_COSMO_NULL_POINTER`).
 
 ### set_key (`rm_cosmo_set_key`)
@@ -2736,7 +2720,6 @@ int32_t rm_cosmo_set_key(size_t index, char *buffer, size_t capacity);
 **Result:** The key goes to `buffer`, cut to fit. There is no `out` or `detail` argument.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: `index` is out of range.
 - status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
 
@@ -2763,7 +2746,6 @@ int32_t rm_cosmo_set_values_of(const char *key, rm_cosmo_set_values *out, rm_cos
 **Result:** The struct `rm_cosmo_set_values`: `h0` in km/s/Mpc, `om0`, `ode0`, `ob_h2`, `oc_h2`, `n_s`, `sigma8`, each as value with `err_plus` and `err_minus`; `t_cmb0` in K, `n_eff`, `sum_m_nu_ev` in eV; `ob0`.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown.
 - status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
 
@@ -2791,7 +2773,6 @@ int32_t rm_cosmo_set_params(const char *key, int32_t use_radiation, rm_cosmo_par
 **Result:** A model record that the other functions take as `params`.
 
 **Errors:**
-
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or the set gives a model that is not valid.
 - status `RM_COSMO_NULL_POINTER`: a pointer that must not be null is null.
 
