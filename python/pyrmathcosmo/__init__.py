@@ -212,7 +212,6 @@ __all__ = [
     "ConfigError",
     "Settings",
     "load_env_file",
-    "settings",
     "halo_concentration",
     "halo_mass_msun",
     "halo_multiplicity",

@@ -9,6 +9,7 @@ No folder is searched.
 from __future__ import annotations
 
 import ctypes as ct
+import inspect
 import os
 import re
 from collections.abc import Callable, Mapping
@@ -16,6 +17,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Any
 
+from ._errors import check
 from ._native import LIB, ErrorDetail
 
 _CAPACITY = 16384
@@ -419,63 +421,75 @@ def resolve(argument: Settings | None) -> Settings:
     return argument if argument is not None else settings._get_real()  # noqa: SLF001
 
 
-_WITH = {
-    1: (
-        "comoving_distance",
-        "luminosity_distance",
-        "angular_diameter_distance",
-        "distance_modulus",
-        "lookback_time",
-        "age",
-        "proper_kpc_per_arcsec",
-    ),
-    2: (
-        "luminosity_erg_s",
-        "halo_radius_kpc",
-        "halo_mass_msun",
-        "halo_concentration",
-        "halo_multiplicity",
-    ),
+_WITH: dict[str, tuple[str, ...]] = {
+    "comoving_distance": ("z",),
+    "luminosity_distance": ("z",),
+    "angular_diameter_distance": ("z",),
+    "distance_modulus": ("z",),
+    "lookback_time": ("z",),
+    "age": ("z",),
+    "proper_kpc_per_arcsec": ("z",),
+    "luminosity_erg_s": ("z", "flux_erg_s_cm2"),
+    "halo_radius_kpc": ("z", "mass_msun"),
+    "halo_mass_msun": ("z", "radius_kpc"),
+    "halo_concentration": ("mass_msun", "z"),
+    "halo_multiplicity": ("sigma", "z"),
 }
 
 
-def _bind_with(name: str, count: int) -> Callable[..., float]:
+def _bind_with(name: str, names: tuple[str, ...]) -> Callable[..., float]:
     fn = getattr(LIB, "rm_cosmo_settings_" + name)
-    fn.argtypes = [_S, *([_D] * count), ct.POINTER(_D), _DP]
+    fn.argtypes = [_S, *([_D] * len(names)), ct.POINTER(_D), _DP]
     fn.restype = ct.c_int32
 
-    def call(*values: float, settings: Settings | None = None) -> float:
-        s = resolve(settings)
+    def call(*args: float, **kw: Any) -> float:  # noqa: ANN401
+        bound = call.__signature__.bind(*args, **kw)  # type: ignore[attr-defined]
+        bound.apply_defaults()
+        values = [bound.arguments[n] for n in names]
+        s = resolve(bound.arguments["settings"])
         out = ct.c_double()
-        _call(name, s._p(), *(float(v) for v in values), ct.byref(out))  # noqa: SLF001
+        detail = ErrorDetail()
+        status = getattr(LIB, "rm_cosmo_settings_" + name)(
+            s._p(), *(float(v) for v in values), ct.byref(out), ct.byref(detail)  # noqa: SLF001
+        )
+        check(status, ("settings", *names, "out"), detail)
         return out.value
 
     call.__name__ = name
     call.__doc__ = f"Return {name} for the model and the constants of ``settings``."
+    params = [inspect.Parameter(n, inspect.Parameter.POSITIONAL_OR_KEYWORD) for n in names]
+    params.append(
+        inspect.Parameter("settings", inspect.Parameter.POSITIONAL_OR_KEYWORD, default=None)
+    )
+    call.__signature__ = inspect.Signature(params)  # type: ignore[attr-defined]
     return call
 
 
 def install(namespace: dict[str, Any]) -> None:
-    """Add ``settings=`` to the functions that have a form with settings in Rust."""
-    for count, names in _WITH.items():
-        for name in names:
-            with_settings = _bind_with(name, count)
-            old = namespace.get(name)
-            if old is None:
-                namespace[name] = with_settings
-                continue
+    """Add ``settings=`` to the functions that have a form with settings in Rust.
 
-            def make(old: Callable[..., Any], with_settings: Callable[..., float]) -> Callable[..., Any]:
-                @wraps(old)
-                def wrapper(*args: Any, settings: Settings | None = None, **kw: Any) -> Any:  # noqa: ANN401
-                    if settings is None:
-                        return old(*args, **kw)
-                    if args and not isinstance(args[0], (int, float)):
-                        message = "give the numbers only: the model is in settings="
-                        raise TypeError(message)
-                    # With settings= the model comes from the settings: give only the numbers.
-                    return with_settings(*args, settings=settings)
+    A function that exists with a model (``comoving_distance(model, z)``) keeps its bits and
+    its signature; with ``settings=`` the model is in the settings and only the numbers follow.
+    A function that exists only with settings is added with ``settings=None`` meaning the
+    module-level ``settings``.
+    """
+    for name, names in _WITH.items():
+        with_settings = _bind_with(name, names)
+        old = namespace.get(name)
+        if old is None:
+            namespace[name] = with_settings
+            continue
 
-                return wrapper
+        def make(old: Callable[..., Any], with_settings: Callable[..., float]) -> Callable[..., Any]:
+            @wraps(old)
+            def wrapper(*args: Any, settings: Settings | None = None, **kw: Any) -> Any:  # noqa: ANN401
+                if settings is None:
+                    return old(*args, **kw)
+                if args and not isinstance(args[0], (int, float)):
+                    message = "give the numbers only: the model is in settings="
+                    raise TypeError(message)
+                return with_settings(*args, settings=settings, **kw)
 
-            namespace[name] = make(old, with_settings)
+            return wrapper
+
+        namespace[name] = make(old, with_settings)
