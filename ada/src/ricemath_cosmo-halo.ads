@@ -78,7 +78,7 @@ is
    Duffy2008_200c_Full_Z0_2    : constant Concentration_Relation;
    Dutton_Maccio2014_Nfw_200c  : constant Concentration_Relation;
    Dutton_Maccio2014_Nfw_Vir   : constant Concentration_Relation;
-   Tinker2008_Table2_Multiple200  : constant Multiplicity_Set;
+   Tinker2008_Table2_Delta200  : constant Multiplicity_Set;
 
    --  The key of a relation or set; Found is False for an unknown key.
    procedure Concentration_Relation_By_Key
@@ -147,7 +147,7 @@ private
       Definition => (Virial_Bn98, 0.0),
       Scatter_Log10_C => 0.0, Has_Scatter => False);
 
-   Tinker2008_Table2_Multiple200 : constant Multiplicity_Set :=
+   Tinker2008_Table2_Delta200 : constant Multiplicity_Set :=
      (Key => "tinker2008_table2_delta200",
       A_Amp => 0.186,   --  cited: Tinker et al. 2008, Table 2 row 200
       A_Slope => 1.47,  --  cited: Tinker et al. 2008, Table 2 row 200

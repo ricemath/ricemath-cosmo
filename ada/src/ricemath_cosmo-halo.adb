@@ -321,8 +321,8 @@ is
    procedure Multiplicity_Set_By_Key
      (Key : String; Item : out Multiplicity_Set; Found : out Boolean) is
    begin
-      Item := Tinker2008_Table2_Multiple200;
-      Found := Same_Key (Tinker2008_Table2_Multiple200.Key, Key);
+      Item := Tinker2008_Table2_Delta200;
+      Found := Same_Key (Tinker2008_Table2_Delta200.Key, Key);
    end Multiplicity_Set_By_Key;
 
    function Halo_Concentration
