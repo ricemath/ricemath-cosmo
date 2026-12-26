@@ -13,7 +13,8 @@ for my $name ( @kinds, 'LibraryNotFound' ) {
     @{ __PACKAGE__ . '::' . $name . '::ISA' } = (__PACKAGE__);
 }
 for my $field (
-    qw(status kind kind_name field reason position expected found index expected_value found_value))
+    qw(status kind kind_name field reason position expected found index expected_value found_value
+        key line start end))
 {
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install read-only accessors.
     *{$field} = sub { return $_[0]->{$field} };
