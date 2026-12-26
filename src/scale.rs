@@ -115,6 +115,11 @@ use crate::model::Cosmology;
 ///
 /// - [`crate::luminosity_distance`]: the underlying distance in Mpc.
 /// - [`crate::redshift_at_distance_modulus`]: invert a modulus to a redshift.
+///
+/// # References
+///
+/// - Method: `docs/methods/scale.md#distance_modulus`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let d = crate::distance::luminosity_distance(c, z)?;
     if d > T::ZERO {
@@ -218,6 +223,11 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 ///
 /// - [`comoving_kpc_per_arcmin`]: the scale in comoving coordinates.
 /// - [`crate::angular_diameter_distance`]: the underlying distance in Mpc.
+///
+/// # References
+///
+/// - Method: `docs/methods/scale.md#proper_kpc_per_arcmin`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let kpc = T::from_f64(1000.0) * T::from_f64(crate::constants::ARCMINUTE_RAD);
     value(crate::distance::angular_diameter_distance(c, z)? * kpc)
@@ -251,6 +261,10 @@ pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`proper_kpc_per_arcmin`]: per arcminute.
+///
+/// # References
+///
+/// - Method: `docs/methods/scale.md#proper_kpc_per_arcsec`
 pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     value(proper_kpc_per_arcmin(c, z)? / T::from_f64(60.0))
 }
@@ -352,6 +366,11 @@ pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 ///
 /// - [`proper_kpc_per_arcmin`]: the scale in proper coordinates.
 /// - [`crate::transverse_comoving_distance`]: the underlying distance in Mpc.
+///
+/// # References
+///
+/// - Method: `docs/methods/scale.md#comoving_kpc_per_arcmin`
+/// - Hogg (1999), see-also, locator: missing; not read.
 pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let kpc = T::from_f64(1000.0) * T::from_f64(crate::constants::ARCMINUTE_RAD);
@@ -377,6 +396,10 @@ pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// ```
 /// # See also
 /// [`distance_modulus_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `distance_modulus`.
 pub fn distance_modulus_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -409,6 +432,10 @@ pub fn distance_modulus_u<T: Float>(
 /// ```
 /// # See also
 /// [`distance_modulus_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `distance_modulus`.
 pub fn distance_modulus_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -445,6 +472,10 @@ pub fn distance_modulus_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`proper_kpc_per_arcmin_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `proper_kpc_per_arcmin`.
 pub fn proper_kpc_per_arcmin_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -477,6 +508,10 @@ pub fn proper_kpc_per_arcmin_u<T: Float>(
 /// ```
 /// # See also
 /// [`proper_kpc_per_arcmin_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `proper_kpc_per_arcmin`.
 pub fn proper_kpc_per_arcmin_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],
@@ -513,6 +548,10 @@ pub fn proper_kpc_per_arcmin_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`comoving_kpc_per_arcmin_propagate`] accepts linked inputs and returns the full gradient.
+///
+/// # References
+///
+/// - Same method as `comoving_kpc_per_arcmin`.
 pub fn comoving_kpc_per_arcmin_u<T: Float>(
     c: &crate::uncertain::MeasuredCosmology<T>,
     z: crate::uncertain::Measured<T>,
@@ -545,6 +584,10 @@ pub fn comoving_kpc_per_arcmin_u<T: Float>(
 /// ```
 /// # See also
 /// [`comoving_kpc_per_arcmin_u`] accepts individual measured inputs.
+///
+/// # References
+///
+/// - Same method as `comoving_kpc_per_arcmin`.
 pub fn comoving_kpc_per_arcmin_propagate<T: Float>(
     c: &Cosmology<T>,
     values: [T; 8],

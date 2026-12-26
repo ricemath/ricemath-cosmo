@@ -558,3 +558,440 @@ of = "redshift_at_age"
 ["redshift_at_age_propagate"]
 kind = "same-as"
 of = "redshift_at_age"
+
+["fraction"]
+kind = "definition"
+method = "docs/methods/config.md#fraction"
+
+["Settings::set_fraction"]
+kind = "definition"
+method = "docs/methods/config.md#settingsset_fraction"
+
+["power_spectrum_eh98"]
+kind = "published"
+method = "docs/methods/power_spectrum.md#power_spectrum_eh98"
+note = "Uses growth_factor for D(z) (which cites Heath 1977 with read none)."
+[["power_spectrum_eh98".refs]]
+work = "eisenstein1998"
+locator = "Section 2, text after Eq. (1)"
+read = "direct"
+role = "formula"
+[["power_spectrum_eh98".refs]]
+work = "heath1977"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["sigma8_from_amplitude"]
+kind = "derived"
+method = "docs/methods/power_spectrum.md#sigma8_from_amplitude"
+[["sigma8_from_amplitude".refs]]
+work = "eisenstein1998"
+locator = "Section 2, text after Eq. (1)"
+read = "direct"
+role = "see-also"
+
+["amplitude_from_sigma8"]
+kind = "derived"
+method = "docs/methods/power_spectrum.md#amplitude_from_sigma8"
+
+["recombination_redshift_hs96"]
+kind = "published"
+method = "docs/methods/recombination.md#recombination_redshift_hs96"
+[["recombination_redshift_hs96".refs]]
+work = "hu1996"
+locator = "Appendix E, Eq. (E-1)"
+read = "direct"
+role = "formula"
+
+["drag_redshift_eh98"]
+kind = "published"
+method = "docs/methods/recombination.md#drag_redshift_eh98"
+[["drag_redshift_eh98".refs]]
+work = "eisenstein1998"
+locator = "Eq. (4) and Section 3.3"
+read = "direct"
+role = "formula"
+[["drag_redshift_eh98".refs]]
+work = "hu1996"
+locator = "Appendix E"
+read = "direct"
+role = "range"
+
+["recombination_redshift_hs96_u"]
+kind = "same-as"
+of = "recombination_redshift_hs96"
+
+["recombination_redshift_hs96_propagate"]
+kind = "same-as"
+of = "recombination_redshift_hs96"
+
+["drag_redshift_eh98_u"]
+kind = "same-as"
+of = "drag_redshift_eh98"
+
+["drag_redshift_eh98_propagate"]
+kind = "same-as"
+of = "drag_redshift_eh98"
+
+["distance_modulus"]
+kind = "definition"
+method = "docs/methods/scale.md#distance_modulus"
+[["distance_modulus".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["proper_kpc_per_arcmin"]
+kind = "derived"
+method = "docs/methods/scale.md#proper_kpc_per_arcmin"
+[["proper_kpc_per_arcmin".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["proper_kpc_per_arcsec"]
+kind = "derived"
+method = "docs/methods/scale.md#proper_kpc_per_arcsec"
+
+["comoving_kpc_per_arcmin"]
+kind = "derived"
+method = "docs/methods/scale.md#comoving_kpc_per_arcmin"
+[["comoving_kpc_per_arcmin".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["distance_modulus_u"]
+kind = "same-as"
+of = "distance_modulus"
+
+["distance_modulus_propagate"]
+kind = "same-as"
+of = "distance_modulus"
+
+["proper_kpc_per_arcmin_u"]
+kind = "same-as"
+of = "proper_kpc_per_arcmin"
+
+["proper_kpc_per_arcmin_propagate"]
+kind = "same-as"
+of = "proper_kpc_per_arcmin"
+
+["comoving_kpc_per_arcmin_u"]
+kind = "same-as"
+of = "comoving_kpc_per_arcmin"
+
+["comoving_kpc_per_arcmin_propagate"]
+kind = "same-as"
+of = "comoving_kpc_per_arcmin"
+
+["HaloReference::name"]
+kind = "definition"
+method = "docs/methods/settings.md#haloreferencename"
+
+["Settings::get"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsget"
+
+["Settings::set"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsset"
+
+["Settings::set_named"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsset_named"
+
+["Settings::validate"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsvalidate"
+
+["Settings::info"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsinfo"
+
+["Settings::apply_yaml"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsapply_yaml"
+
+["Settings::apply_env_text"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsapply_env_text"
+
+["Settings::apply_env_var"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsapply_env_var"
+
+["Settings::from_yaml"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsfrom_yaml"
+
+["Settings::yaml"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsyaml"
+
+["Settings::fingerprint"]
+kind = "definition"
+method = "docs/methods/settings.md#settingsfingerprint"
+
+["cosmology"]
+kind = "definition"
+method = "docs/methods/settings.md#cosmology"
+
+["measured_cosmology"]
+kind = "definition"
+method = "docs/methods/settings.md#measured_cosmology"
+
+["luminosity_erg_s_with"]
+kind = "same-as"
+of = "luminosity_erg_s"
+
+["halo_radius_kpc_with"]
+kind = "same-as"
+of = "halo_radius_kpc"
+
+["halo_mass_msun_with"]
+kind = "same-as"
+of = "halo_mass_msun"
+
+["halo_concentration_with"]
+kind = "same-as"
+of = "halo_concentration"
+
+["halo_multiplicity_with"]
+kind = "same-as"
+of = "halo_multiplicity"
+
+["hubble_time"]
+kind = "definition"
+method = "docs/methods/time.md#hubble_time"
+[["hubble_time".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["lookback_time"]
+kind = "derived"
+method = "docs/methods/time.md#lookback_time"
+[["lookback_time".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["lookback_time_between"]
+kind = "derived"
+method = "docs/methods/time.md#lookback_time_between"
+[["lookback_time_between".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["age"]
+kind = "derived"
+method = "docs/methods/time.md#age"
+[["age".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["lookback_time_u"]
+kind = "same-as"
+of = "lookback_time"
+
+["lookback_time_propagate"]
+kind = "same-as"
+of = "lookback_time"
+
+["age_u"]
+kind = "same-as"
+of = "age"
+
+["age_propagate"]
+kind = "same-as"
+of = "age"
+
+["transfer_eh98"]
+kind = "published"
+method = "docs/methods/transfer_eh98.md#transfer_eh98"
+[["transfer_eh98".refs]]
+work = "eisenstein1998"
+locator = "Section 2, Eqs. (2)-(7), (10)-(12), (14)-(24), and Section 3.3"
+read = "direct"
+role = "formula"
+
+["transfer_eh98_nowiggle"]
+kind = "published"
+method = "docs/methods/transfer_eh98.md#transfer_eh98_nowiggle"
+[["transfer_eh98_nowiggle".refs]]
+work = "eisenstein1998"
+locator = "Section 2, Eqs. (26), (28)-(31), and Section 3.3"
+read = "direct"
+role = "formula"
+
+["transfer_eh98_u"]
+kind = "same-as"
+of = "transfer_eh98"
+
+["transfer_eh98_propagate"]
+kind = "same-as"
+of = "transfer_eh98"
+
+["transfer_eh98_nowiggle_u"]
+kind = "same-as"
+of = "transfer_eh98_nowiggle"
+
+["transfer_eh98_nowiggle_propagate"]
+kind = "same-as"
+of = "transfer_eh98_nowiggle"
+
+["hubble_distance"]
+kind = "definition"
+method = "docs/methods/transverse.md#hubble_distance"
+[["hubble_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["transverse_comoving_distance"]
+kind = "derived"
+method = "docs/methods/transverse.md#transverse_comoving_distance"
+[["transverse_comoving_distance".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["comoving_distance_between"]
+kind = "derived"
+method = "docs/methods/transverse.md#comoving_distance_between"
+[["comoving_distance_between".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["angular_diameter_distance_between"]
+kind = "derived"
+method = "docs/methods/transverse.md#angular_diameter_distance_between"
+[["angular_diameter_distance_between".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["particle_horizon"]
+kind = "derived"
+method = "docs/methods/transverse.md#particle_horizon"
+[["particle_horizon".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["sound_horizon"]
+kind = "derived"
+method = "docs/methods/transverse.md#sound_horizon"
+[["sound_horizon".refs]]
+work = "eisenstein1998"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["transverse_comoving_distance_u"]
+kind = "same-as"
+of = "transverse_comoving_distance"
+
+["transverse_comoving_distance_propagate"]
+kind = "same-as"
+of = "transverse_comoving_distance"
+
+["particle_horizon_u"]
+kind = "same-as"
+of = "particle_horizon"
+
+["particle_horizon_propagate"]
+kind = "same-as"
+of = "particle_horizon"
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Measured::value"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredvalue"
+
+["Measured::std_dev"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredstd_dev"
+
+["MeasuredCosmology::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredcosmologyexact"
+
+["MeasuredCosmology::new_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredcosmologynew_u"
+
+["MeasuredCosmology::flat_u"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredcosmologyflat_u"
+
+["survey_comoving_volume"]
+kind = "definition"
+method = "docs/methods/volume.md#survey_comoving_volume"
+
+["comoving_volume"]
+kind = "derived"
+method = "docs/methods/volume.md#comoving_volume"
+[["comoving_volume".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["comoving_volume_between"]
+kind = "derived"
+method = "docs/methods/volume.md#comoving_volume_between"
+[["comoving_volume_between".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["differential_comoving_volume"]
+kind = "derived"
+method = "docs/methods/volume.md#differential_comoving_volume"
+[["differential_comoving_volume".refs]]
+work = "hogg1999"
+locator = "missing"
+read = "none"
+role = "see-also"
+
+["comoving_volume_u"]
+kind = "same-as"
+of = "comoving_volume"
+
+["comoving_volume_propagate"]
+kind = "same-as"
+of = "comoving_volume"
+
+["differential_comoving_volume_u"]
+kind = "same-as"
+of = "differential_comoving_volume"
+
+["differential_comoving_volume_propagate"]
+kind = "same-as"
+of = "differential_comoving_volume"

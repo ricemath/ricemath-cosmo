@@ -64,6 +64,10 @@ impl HaloReference {
     /// # See also
     ///
     /// - [`Settings::set_named`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#haloreferencename`
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
@@ -564,11 +568,128 @@ fn lookup(name: &str) -> Option<(&'static Key, bool)> {
         .map(|k| (k, true))
 }
 
+/// The limit of the size of a numerator and of a denominator of a fraction: 2^53.
+const FRACTION_LIMIT: u64 = 1 << 53;
+
+/// The `f64` nearest to the fraction `num / den`.
+///
+/// Both integers are at most 2^53 in size, so each conversion to `f64` is exact and the one
+/// division is correctly rounded: the result is the `f64` nearest to the fraction.
+///
+/// # Errors
+///
+/// `None` when `den` is below 1, or when `num` or `den` is above 2^53 in size.
+///
+/// # Usage
+///
+/// Use it for an exact number such as 1/3; it allocates nothing.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_cosmo::settings::fraction;
+/// assert_eq!(fraction(1, 4), Some(0.25));
+/// assert_eq!(fraction(1, 0), None);
+/// assert_eq!(fraction(i64::MIN, 1), None);
+/// ```
+///
+/// # See also
+///
+/// - [`Settings::set_fraction`].
+#[must_use]
+#[expect(
+    clippy::cast_sign_loss,
+    clippy::cast_precision_loss,
+    reason = "den is 1 or more; both integers are at most 2^53 in size, so the conversions are exact"
+)]
+pub const fn fraction(num: i64, den: i64) -> Option<f64> {
+    if den < 1 || (den as u64) > FRACTION_LIMIT || num.unsigned_abs() > FRACTION_LIMIT {
+        return None;
+    }
+    Some(num as f64 / den as f64)
+}
+
+/// Parses the text `p/q`: an optional sign, digits, `/`, digits.
+fn parse_fraction(v: &str) -> Result<f64, Kind> {
+    let (p, q) = v.split_once('/').ok_or(Kind::BadNumber)?;
+    let digits = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
+    let (neg, p) = match p.as_bytes().first() {
+        Some(b'-') => (true, &p[1..]),
+        Some(b'+') => (false, &p[1..]),
+        _ => (false, p),
+    };
+    if !digits(p) || !digits(q) {
+        return Err(Kind::BadNumber);
+    }
+    let pn: i64 = p.parse().map_err(|_| Kind::BadNumber)?;
+    let qn: i64 = q.parse().map_err(|_| Kind::BadNumber)?;
+    fraction(if neg { -pn } else { pn }, qn).ok_or(Kind::BadNumber)
+}
+
 fn parse_num(v: &str) -> Result<f64, Kind> {
+    if v.contains('/') {
+        return parse_fraction(v);
+    }
     match v.parse::<f64>() {
         Ok(x) if x.is_finite() => Ok(x),
         _ => Err(Kind::BadNumber),
     }
+}
+
+/// The text `p/q` of an exact value, or `None` when the decimal text is better.
+#[expect(
+    clippy::cast_precision_loss,
+    clippy::cast_possible_truncation,
+    clippy::float_cmp,
+    reason = "q is at most 100000 and p is at most 9e15 in size: both casts are exact; the integer test compares exactly on purpose"
+)]
+fn fraction_text(v: f64) -> Option<(i64, i64)> {
+    if !v.is_finite() || v.abs() >= 4.5e15 || v == (v as i64) as f64 {
+        return None;
+    }
+    let dec = alloc_free_digits(v);
+    if dec <= 15 {
+        return None;
+    }
+    for q in 1..=100_000_i64 {
+        let x = v * q as f64;
+        if x.abs() > 9.0e15 {
+            break;
+        }
+        // Round half away from zero without `f64::round` (not in no_std core).
+        let p = if x < 0.0 {
+            (x - 0.5) as i64
+        } else {
+            (x + 0.5) as i64
+        };
+        if fraction(p, q).is_some_and(|x| x.to_bits() == v.to_bits()) {
+            return Some((p, q));
+        }
+    }
+    None
+}
+
+/// The number of significant digits of the shortest decimal text of `v`.
+fn alloc_free_digits(v: f64) -> usize {
+    use fmt::Write;
+    struct Count(usize, bool);
+    impl Write for Count {
+        fn write_str(&mut self, s: &str) -> fmt::Result {
+            for b in s.bytes() {
+                if b == b'e' {
+                    self.1 = true;
+                }
+                if !self.1 && b.is_ascii_digit() {
+                    self.0 += 1;
+                }
+            }
+            Ok(())
+        }
+    }
+    // `{:e}` prints the shortest digits, one before the point.
+    let mut c = Count(0, false);
+    let _ = write!(c, "{:e}", v.abs());
+    c.0
 }
 
 fn set_number_sd(n: SetNumber) -> f64 {
@@ -835,6 +956,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsget`
     pub fn get(&self, key: &str) -> Result<f64, ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
@@ -877,6 +1002,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::get`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsset`
     pub fn set(&mut self, key: &str, value: f64) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         let (k, sd) = lookup(key).ok_or_else(|| e(Kind::UnknownKey))?;
@@ -903,6 +1032,47 @@ impl Settings {
         Ok(())
     }
 
+    /// Sets a numeric key to the fraction `num / den`. The key has a standard deviation of 0
+    /// afterwards where it has one.
+    ///
+    /// # Errors
+    ///
+    /// `BadNumber` for a refused fraction (see [`fraction`]); the other errors of
+    /// [`Settings::set`]. The settings stay unchanged on an error.
+    ///
+    /// # Usage
+    ///
+    /// Call it with checked inputs; it allocates nothing.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_cosmo::settings::Settings;
+    /// let mut s = Settings::DEFAULT;
+    /// s.set_fraction("halo_overdensity", 1000, 3).unwrap();
+    /// assert_eq!(s.halo_overdensity, 1000.0 / 3.0);
+    /// assert!(s.set_fraction("halo_overdensity", 1, 0).is_err());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/config.md#settingsset_fraction`
+    pub fn set_fraction(&mut self, key: &str, num: i64, den: i64) -> Result<(), ConfigError> {
+        if let Some(v) = fraction(num, den) {
+            return self.set(key, v);
+        }
+        let kind = if lookup(key).is_none() {
+            Kind::UnknownKey
+        } else {
+            Kind::BadNumber
+        };
+        Err(err(kind, 0, 0, 0))
+    }
+
     /// Selects a named set or choice: `parameters`, `concentration_relation`,
     /// `multiplicity_function` or `halo_reference`.
     ///
@@ -926,6 +1096,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsset_named`
     pub fn set_named(&mut self, key: &str, name: &str) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         match lookup(key) {
@@ -954,6 +1128,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::set`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsvalidate`
     pub fn validate(&self) -> Result<(), ConfigError> {
         let e = |k| err(k, 0, 0, 0);
         for k in &KEYS {
@@ -988,6 +1166,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::get`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsinfo`
     pub fn info() -> impl Iterator<Item = KeyDoc> {
         KEYS.iter().map(|k| KeyDoc {
             key: k.name,
@@ -1108,6 +1290,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::from_yaml`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsapply_yaml`
     pub fn apply_yaml(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_text(text, false)
     }
@@ -1134,6 +1320,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::apply_env_var`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsapply_env_text`
     pub fn apply_env_text(&mut self, text: &str) -> Result<usize, ConfigError> {
         self.apply_text(text, true)
     }
@@ -1160,6 +1350,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::apply_env_text`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsapply_env_var`
     pub fn apply_env_var(&mut self, name: &str, value: &str) -> Result<bool, ConfigError> {
         let Some(rest) = name.strip_prefix(ENV_PREFIX) else {
             return Ok(false);
@@ -1195,6 +1389,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::yaml`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsfrom_yaml`
     pub fn from_yaml(text: &str) -> Result<Self, ConfigError> {
         let mut s = Self::DEFAULT;
         s.apply_yaml(text)?;
@@ -1218,6 +1416,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::fingerprint`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsyaml`
     #[must_use]
     pub fn yaml(&self) -> impl fmt::Display + '_ {
         YamlText(self)
@@ -1243,6 +1445,10 @@ impl Settings {
     /// # See also
     ///
     /// - [`Settings::yaml`].
+    ///
+    /// # References
+    ///
+    /// - Method: `docs/methods/settings.md#settingsfingerprint`
     #[must_use]
     pub fn fingerprint(&self) -> u64 {
         use fmt::Write;
@@ -1325,7 +1531,11 @@ impl fmt::Display for YamlText<'_> {
             }
             if s.accepts(k.slot) {
                 if let Some(v) = s.value_of(k.slot) {
-                    writeln!(f, "{ind}{bare}: {v}   # {cite}")?;
+                    let exact_sd = s.sd_of(k.slot).is_none_or(|sd| sd == 0.0 || !k.sd);
+                    match fraction_text(v).filter(|_| exact_sd) {
+                        Some((p, q)) => writeln!(f, "{ind}{bare}: {p}/{q}   # {cite}")?,
+                        None => writeln!(f, "{ind}{bare}: {v}   # {cite}")?,
+                    }
                     if let Some(sd) = s.sd_of(k.slot) {
                         if sd != 0.0 && k.sd {
                             writeln!(f, "{ind}{bare}_sd: {sd}   # {cite}")?;
@@ -1360,6 +1570,10 @@ impl fmt::Display for YamlText<'_> {
 /// # See also
 ///
 /// - [`measured_cosmology`].
+///
+/// # References
+///
+/// - Method: `docs/methods/settings.md#cosmology`
 pub fn cosmology(settings: &Settings) -> Result<Cosmology<f64>, Error> {
     let p = &settings.parameters;
     Cosmology::flat(
@@ -1418,6 +1632,10 @@ fn radiation(s: &Settings) -> Result<Radiation<f64>, Error> {
 /// # See also
 ///
 /// - [`cosmology`].
+///
+/// # References
+///
+/// - Method: `docs/methods/settings.md#measured_cosmology`
 pub fn measured_cosmology(settings: &Settings) -> Result<MeasuredCosmology<f64>, UncertainError> {
     let p = &settings.parameters;
     let r = radiation(settings)?;
@@ -1514,6 +1732,10 @@ with_fn!(
 /// # See also
 ///
 /// - [`cosmology`].
+///
+/// # References
+///
+/// - Same method as `luminosity_erg_s`.
 pub fn luminosity_erg_s_with(
     settings: &Settings,
     z: f64,
@@ -1550,6 +1772,11 @@ fn overdensity(s: &Settings, c: &Cosmology<f64>, z: f64) -> Result<f64, Error> {
 /// # See also
 ///
 /// - [`halo_mass_msun_with`].
+///
+/// # References
+///
+/// - Same method as `halo_radius_kpc`.
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_radius_kpc_with(settings: &Settings, z: f64, mass_msun: f64) -> Result<f64, Error> {
     let c = cosmology(settings)?;
     halo_radius_kpc(&c, z, mass_msun, overdensity(settings, &c, z)?)
@@ -1575,6 +1802,11 @@ pub fn halo_radius_kpc_with(settings: &Settings, z: f64, mass_msun: f64) -> Resu
 /// # See also
 ///
 /// - [`halo_radius_kpc_with`].
+///
+/// # References
+///
+/// - Same method as `halo_mass_msun`.
+/// - Not complete: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Result<f64, Error> {
     let c = cosmology(settings)?;
     halo_mass_msun(&c, z, radius_kpc, overdensity(settings, &c, z)?)
@@ -1603,6 +1835,10 @@ pub fn halo_mass_msun_with(settings: &Settings, z: f64, radius_kpc: f64) -> Resu
 /// # See also
 ///
 /// - [`halo_multiplicity_with`].
+///
+/// # References
+///
+/// - Same method as `halo_concentration`.
 pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> Result<f64, Error> {
     let same = match (
         settings.concentration_relation.definition,
@@ -1648,6 +1884,10 @@ pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> R
 /// # See also
 ///
 /// - [`halo_concentration_with`].
+///
+/// # References
+///
+/// - Same method as `halo_multiplicity`.
 pub fn halo_multiplicity_with(settings: &Settings, sigma: f64, z: f64) -> Result<f64, Error> {
     halo_multiplicity(&settings.multiplicity_function, sigma, z)
 }
