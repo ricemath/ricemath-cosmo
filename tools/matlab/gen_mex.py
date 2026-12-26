@@ -25,7 +25,17 @@ UNITS = {
     "kg/m^3": "critical_density",
     "mag": "distance_modulus",
     "kpc per arcminute": "proper_kpc_per_arcmin comoving_kpc_per_arcmin",
+    "kpc per arcsecond": "proper_kpc_per_arcsec",
+    "erg/s": "luminosity_erg_s band_luminosity_erg_s",
+    "erg/s/cm^2": "flux_erg_s_cm2",
+    "kpc": "halo_radius_kpc",
+    "solar masses": "halo_mass_msun nfw_enclosed_mass_msun",
+    "solar masses per kpc^3": "nfw_density_msun_kpc3",
+    "km/s": "nfw_circular_velocity_km_s",
+    "km^2/s^2": "nfw_potential_km2_s2",
 }
+UNITS["Gyr"] += " lookback_time_between"
+UNITS["Mpc^3"] += " survey_comoving_volume"
 RESULT_UNIT = {n: u for u, names in UNITS.items() for n in names.split()}
 ARG_UNIT = {
     "redshift_at_comoving_distance": "Mpc",
@@ -35,6 +45,13 @@ ARG_UNIT = {
     "redshift_at_age": "Gyr",
 }
 NO_MODEL: set[str] = set()  # exports with no model; wrapper keeps c, unused
+HAS_F32: set[str] = set()  # exports that have an _f32 counterpart in the header
+KEYED = {"halo_concentration", "halo_multiplicity"}
+SET_FUNCS = {"set_key", "set_values_of", "set_params"}
+EXTRA_FUNCS = [
+    "halo_concentration", "halo_multiplicity",
+    "set_count", "set_key", "set_values_of", "set_params",
+]
 NOTE = "\n    %      This function takes no model: c is unused."
 SIG = re.compile(r"^int32_t rm_cosmo_(\w+)\((.*)\);$", re.MULTILINE)
 USIG = re.compile(r"^int32_t rm_cosmo_(\w+)_propagate\((.*)\);$", re.MULTILINE)
@@ -44,9 +61,14 @@ MODEL_REALS = PARAMS[:7]
 
 def functions(text: str) -> list[tuple[str, list[str]]]:
     """Return (name, argument names) of each double-precision computing export."""
+    NO_MODEL.clear()
+    HAS_F32.clear()
+    for name, _ in SIG.findall(text):
+        if name.endswith("_f32"):
+            HAS_F32.add(name[:-4])
     found = []
     for name, args in SIG.findall(text):
-        if name.endswith("_f32") or name == "error_kind":
+        if name.endswith("_f32") or name == "error_kind" or name in KEYED or name in SET_FUNCS:
             continue
         parts = [a.split()[-1].lstrip("*") for a in args.split(",")]
         if "params" not in parts and name != "model":
@@ -113,7 +135,13 @@ def adapter(name: str, args: list[str]) -> tuple[str, int]:
              "    double *out, rm_cosmo_error_detail *d)", "{"]
     if not args:
         lines.append("    (void)a;")
-    for suffix, ctype, cast in (("_f32", "float", "(float)"), ("", "double", "")):
+    precisions = (
+        (("_f32", "float", "(float)"), ("", "double", ""))
+        if name in HAS_F32 else (("", "double", ""),)
+    )
+    if name not in HAS_F32:
+        lines.append("    (void)single;")
+    for suffix, ctype, cast in precisions:
         pf = "rm_cosmo_params_f32" if suffix else "rm_cosmo_params"
         init = ", ".join(f"{cast}p[{i}]" for i in range(7)) + ", (int32_t)p[7], (int32_t)p[8]"
         widen = "(double)" if suffix else ""
@@ -221,6 +249,66 @@ def fixed(name: str, body: str, doc: str) -> str:
             f"    out = ricemath_cosmo_mex('{name}');\nend\n")
 
 
+def keyed_wrapper(name: str, a1: str, a2: str) -> str:
+    """Return a wrapper for a keyed halo relation (key string plus two real arrays)."""
+    title = name.replace("_", " ")
+    return (
+        f"function out = {name}(key, {a1}, {a2})\n"
+        f"    % {name.upper()}  The C library function rm_cosmo_{name} ({title}).\n"
+        f"    %   out = ricemath.cosmo.{name}(key, {a1}, {a2})\n"
+        "    % Inputs: key (char vector), two real arrays (scalar broadcast).\n"
+        "    % Outputs: array of the input shape, dimensionless; single when any input is single.\n"
+        "    % Errors: ricemath:cosmo:<kind name> with the error detail text.\n"
+        f"    % {COPYRIGHT}\n"
+        f"    use_single = isa({a1}, 'single') || isa({a2}, 'single');\n"
+        f"    out = ricemath_cosmo_mex('{name}', double(use_single), char(key), ...\n"
+        f"        double({a1}), double({a2}));\n"
+        "    if use_single\n"
+        "        out = single(out);\n"
+        "    end\n"
+        "end\n"
+    )
+
+
+def set_wrappers() -> dict[str, str]:
+    """Return wrappers for the named parameter set functions."""
+    return {
+        "set_count.m": fixed("set_count", "scalar double, the number of named parameter sets.",
+                             "Number of named parameter sets."),
+        "set_key.m": (
+            "function out = set_key(index)\n"
+            "    % SET_KEY  The C library function rm_cosmo_set_key (0-based key lookup).\n"
+            "    %   out = ricemath.cosmo.set_key(index)\n"
+            "    % Outputs: char vector, the set key.\n"
+            f"    % {COPYRIGHT}\n"
+            "    out = ricemath_cosmo_mex('set_key', double(index));\n"
+            "end\n"
+        ),
+        "set_values_of.m": (
+            "function out = set_values_of(key)\n"
+            "    % SET_VALUES_OF  The C library function rm_cosmo_set_values_of.\n"
+            "    %   out = ricemath.cosmo.set_values_of(key)\n"
+            "    % Outputs: struct of published values and errors; NaN when optional is absent.\n"
+            f"    % {COPYRIGHT}\n"
+            "    out = ricemath_cosmo_mex('set_values_of', char(key));\n"
+            "end\n"
+        ),
+        "set_params.m": (
+            "function out = set_params(key, use_radiation)\n"
+            "    % SET_PARAMS  The C library function rm_cosmo_set_params.\n"
+            "    %   out = ricemath.cosmo.set_params(key, use_radiation)\n"
+            "    % Outputs: scalar model struct for the named parameter set.\n"
+            f"    % {COPYRIGHT}\n"
+            "    if nargin < 2\n"
+            "        use_radiation = false;\n"
+            "    end\n"
+            "    out = ricemath_cosmo_mex('set_params', char(key), ...\n"
+            "        double(logical(use_radiation)));\n"
+            "end\n"
+        ),
+    }
+
+
 def generate() -> dict[str, str]:
     """Return a dict of relative path to text."""
     funcs = functions(HEADER.read_text())
@@ -229,6 +317,12 @@ def generate() -> dict[str, str]:
     base = "+ricemath/+cosmo/"
     for name, args in funcs:
         files[f"{base}{name}.m"] = wrapper(name, args)
+    files[f"{base}halo_concentration.m"] = keyed_wrapper(
+        "halo_concentration", "mass_msun_per_h", "z"
+    )
+    files[f"{base}halo_multiplicity.m"] = keyed_wrapper("halo_multiplicity", "sigma", "z")
+    for rel, text in set_wrappers().items():
+        files[f"{base}{rel}"] = text
     files[f"{base}version.m"] = fixed("version", "char vector, the library version.",
                                       "Library version.")
     files[f"{base}functions.m"] = fixed("functions", "cell array of the bound function names.",
@@ -241,7 +335,7 @@ def main(argv: list[str]) -> int:
     mode = argv[1] if len(argv) > 1 else ""
     files = generate()
     if mode == "--list":
-        print("\n".join(n for n, _ in functions(HEADER.read_text())))
+        print("\n".join([n for n, _ in functions(HEADER.read_text())] + EXTRA_FUNCS))
         return 0
     if mode == "--check":
         bad = False

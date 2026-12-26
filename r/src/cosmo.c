@@ -17,6 +17,8 @@ typedef struct entry {
 } entry;
 
 #define E(n, k) {#n, k, (any_fn)rm_cosmo_##n, (any_fn)rm_cosmo_##n##_f32}
+/* A function that has a double form only. */
+#define E64(n, k) {#n, k, (any_fn)rm_cosmo_##n, NULL}
 
 static const entry table[] = {
     E(e_function, 1), E(inv_e_function, 1), E(hubble_parameter, 1),
@@ -34,12 +36,17 @@ static const entry table[] = {
     E(redshift_at_age, 1), E(growth_factor, 1), E(growth_rate, 1),
     E(particle_horizon, 1), E(sound_horizon, 2), E(comoving_volume_between, 2),
     E(power_spectrum_eh98, 6), E(sigma8_from_amplitude, 4), E(amplitude_from_sigma8, 4),
+    E(proper_kpc_per_arcsec, 1), E(lookback_time_between, 2), E(survey_comoving_volume, 3),
+    E(virial_overdensity_bn98, 1), E(halo_radius_kpc, 3), E(halo_mass_msun, 3),
+    E64(luminosity_erg_s, 2), E64(flux_erg_s_cm2, 2), E64(band_luminosity_erg_s, 3),
 };
 
 /* Functions that take no params: k or the physical densities come as plain numbers. */
 static const entry table_np[] = {
     E(transfer_eh98, 5), E(transfer_eh98_nowiggle, 5),
     E(recombination_redshift_hs96, 2), E(drag_redshift_eh98, 2),
+    E(nfw_density_msun_kpc3, 4), E(nfw_enclosed_mass_msun, 4), E(nfw_circular_velocity_km_s, 4),
+    E(nfw_potential_km2_s2, 4), E(nfw_convert_concentration, 3),
 };
 
 /* The nine numbers of params: kind, dark_energy, h0, om0, ode0, t_cmb0, n_eff, w0, wa. */
@@ -100,6 +107,7 @@ SEXP C_rm_call(SEXP name, SEXP params, SEXP args, SEXP single) {
     int32_t code;
     double out64 = 0.0;
     if (asLogical(single) == 1) {
+        if (e->f32 == NULL) error("%s has a double form only", nm);
         rm_cosmo_params_f32 c;
         fill32(p, &c);
         float out = 0.0f;
@@ -112,6 +120,9 @@ SEXP C_rm_call(SEXP name, SEXP params, SEXP args, SEXP single) {
             break;
         case 2:
             code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], (float)a[1], &out, &d);
+            break;
+        case 3:
+            code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], (float)a[1], (float)a[2], &out, &d);
             break;
         case 4:
             code = ((int32_t (*)(const rm_cosmo_params_f32 *, float, float, float, float, float *, rm_cosmo_error_detail *))e->f32)(&c, (float)a[0], (float)a[1], (float)a[2], (float)a[3], &out, &d);
@@ -133,6 +144,9 @@ SEXP C_rm_call(SEXP name, SEXP params, SEXP args, SEXP single) {
             break;
         case 2:
             code = ((int32_t (*)(const rm_cosmo_params *, double, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], a[1], &out64, &d);
+            break;
+        case 3:
+            code = ((int32_t (*)(const rm_cosmo_params *, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], a[1], a[2], &out64, &d);
             break;
         case 4:
             code = ((int32_t (*)(const rm_cosmo_params *, double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(&c, a[0], a[1], a[2], a[3], &out64, &d);
@@ -162,16 +176,36 @@ SEXP C_rm_call_np(SEXP name, SEXP args, SEXP single) {
     double out64 = 0.0;
     if (asLogical(single) == 1) {
         float out = 0.0f;
-        if (e->nargs == 2) {
+        switch (e->nargs) {
+        case 2:
             code = ((int32_t (*)(float, float, float *, rm_cosmo_error_detail *))e->f32)((float)a[0], (float)a[1], &out, &d);
-        } else {
+            break;
+        case 3:
+            code = ((int32_t (*)(float, float, float, float *, rm_cosmo_error_detail *))e->f32)((float)a[0], (float)a[1], (float)a[2], &out, &d);
+            break;
+        case 4:
+            code = ((int32_t (*)(float, float, float, float, float *, rm_cosmo_error_detail *))e->f32)((float)a[0], (float)a[1], (float)a[2], (float)a[3], &out, &d);
+            break;
+        default:
             code = ((int32_t (*)(float, float, float, float, float, float *, rm_cosmo_error_detail *))e->f32)((float)a[0], (float)a[1], (float)a[2], (float)a[3], (float)a[4], &out, &d);
+            break;
         }
         out64 = (double)out;
-    } else if (e->nargs == 2) {
-        code = ((int32_t (*)(double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], &out64, &d);
     } else {
-        code = ((int32_t (*)(double, double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], a[2], a[3], a[4], &out64, &d);
+        switch (e->nargs) {
+        case 2:
+            code = ((int32_t (*)(double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], &out64, &d);
+            break;
+        case 3:
+            code = ((int32_t (*)(double, double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], a[2], &out64, &d);
+            break;
+        case 4:
+            code = ((int32_t (*)(double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], a[2], a[3], &out64, &d);
+            break;
+        default:
+            code = ((int32_t (*)(double, double, double, double, double, double *, rm_cosmo_error_detail *))e->f64)(a[0], a[1], a[2], a[3], a[4], &out64, &d);
+            break;
+        }
     }
     return result(code, &out64, 1, &d);
 }
@@ -310,7 +344,79 @@ SEXP C_rm_version(void) { return mkString(rm_cosmo_version()); }
 
 SEXP C_rm_kind_name(SEXP code) { return mkString(rm_cosmo_error_kind_name(asInteger(code))); }
 
+
+/* Keyed halo relations: the key is text, then two numbers. */
+SEXP C_rm_call_key(SEXP name, SEXP key, SEXP args, SEXP single) {
+    if (TYPEOF(name) != STRSXP || XLENGTH(name) != 1) error("name must be one string");
+    if (TYPEOF(key) != STRSXP || XLENGTH(key) != 1) error("key must be one string");
+    if (TYPEOF(args) != REALSXP || XLENGTH(args) != 2) error("args must be two numbers");
+    const char *nm = CHAR(STRING_ELT(name, 0));
+    const char *k = CHAR(STRING_ELT(key, 0));
+    const double *a = REAL(args);
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    int32_t code;
+    double out64 = 0.0;
+    int concentration = strcmp(nm, "halo_concentration") == 0;
+    if (!concentration && strcmp(nm, "halo_multiplicity") != 0) error("unknown function: %s", nm);
+    if (asLogical(single) == 1) {
+        float out = 0.0f;
+        code = concentration ? rm_cosmo_halo_concentration_f32(k, (float)a[0], (float)a[1], &out, &d)
+                             : rm_cosmo_halo_multiplicity_f32(k, (float)a[0], (float)a[1], &out, &d);
+        out64 = (double)out;
+    } else {
+        code = concentration ? rm_cosmo_halo_concentration(k, a[0], a[1], &out64, &d)
+                             : rm_cosmo_halo_multiplicity(k, a[0], a[1], &out64, &d);
+    }
+    return result(code, &out64, 1, &d);
+}
+
+/* Named parameter sets. */
+SEXP C_rm_set_count(void) { return ScalarInteger((int)rm_cosmo_set_count()); }
+
+SEXP C_rm_set_key(SEXP index) {
+    char buffer[128];
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    double zero = 0.0;
+    int32_t code = rm_cosmo_set_key((size_t)asInteger(index), buffer, sizeof buffer);
+    SEXP out = PROTECT(result(code, &zero, 1, &d));
+    SET_VECTOR_ELT(out, 2, mkString(code == 0 ? buffer : ""));
+    UNPROTECT(1);
+    return out;
+}
+
+SEXP C_rm_set_values(SEXP key) {
+    if (TYPEOF(key) != STRSXP || XLENGTH(key) != 1) error("key must be one string");
+    rm_cosmo_set_values v;
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    memset(&v, 0, sizeof v);
+    int32_t code = rm_cosmo_set_values_of(CHAR(STRING_ELT(key, 0)), &v, &d);
+    const rm_cosmo_set_number *n[7] = {&v.h0, &v.om0, &v.ode0, &v.ob_h2, &v.oc_h2, &v.n_s, &v.sigma8};
+    double x[25];
+    for (int i = 0; i < 7; i++) { x[3 * i] = n[i]->value; x[3 * i + 1] = n[i]->err_plus; x[3 * i + 2] = n[i]->err_minus; }
+    x[21] = v.t_cmb0; x[22] = v.n_eff; x[23] = v.sum_m_nu_ev; x[24] = v.ob0;
+    return result(code, x, 25, &d);
+}
+
+SEXP C_rm_set_params(SEXP key, SEXP radiation) {
+    if (TYPEOF(key) != STRSXP || XLENGTH(key) != 1) error("key must be one string");
+    rm_cosmo_params c;
+    rm_cosmo_error_detail d;
+    memset(&d, 0, sizeof d);
+    memset(&c, 0, sizeof c);
+    int32_t code = rm_cosmo_set_params(CHAR(STRING_ELT(key, 0)), asLogical(radiation) == 1, &c, &d);
+    double x[9] = {(double)c.kind, (double)c.dark_energy, c.h0, c.om0, c.ode0, c.t_cmb0, c.n_eff, c.w0, c.wa};
+    return result(code, x, 9, &d);
+}
+
 static const R_CallMethodDef calls[] = {
+    {"rm_call_key", (DL_FUNC)&C_rm_call_key, 4},
+    {"rm_set_count", (DL_FUNC)&C_rm_set_count, 0},
+    {"rm_set_key", (DL_FUNC)&C_rm_set_key, 1},
+    {"rm_set_values", (DL_FUNC)&C_rm_set_values, 1},
+    {"rm_set_params", (DL_FUNC)&C_rm_set_params, 2},
     {"rm_call", (DL_FUNC)&C_rm_call, 4},
     {"rm_call_np", (DL_FUNC)&C_rm_call_np, 3},
     {"rm_model", (DL_FUNC)&C_rm_model, 2},

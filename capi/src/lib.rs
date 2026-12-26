@@ -453,6 +453,319 @@ export_plain!(rm_cosmo_transfer_eh98_nowiggle | rm_cosmo_transfer_eh98_nowiggle_
 export_plain!(rm_cosmo_recombination_redshift_hs96 | rm_cosmo_recombination_redshift_hs96_f32 => recombination::recombination_redshift_hs96(baryon_h2, matter_h2));
 export_plain!(rm_cosmo_drag_redshift_eh98 | rm_cosmo_drag_redshift_eh98_f32 => recombination::drag_redshift_eh98(baryon_h2, matter_h2));
 
+export!(rm_cosmo_proper_kpc_per_arcsec | rm_cosmo_proper_kpc_per_arcsec_f32 => scale::proper_kpc_per_arcsec(z); "Result in kpc per arcsecond.");
+export!(rm_cosmo_lookback_time_between | rm_cosmo_lookback_time_between_f32 => time::lookback_time_between(z1, z2); "Result in Gyr.");
+export!(rm_cosmo_survey_comoving_volume | rm_cosmo_survey_comoving_volume_f32 => volume::survey_comoving_volume(z1, z2, area_deg2); "Result in Mpc^3; area in square degrees.");
+export!(rm_cosmo_virial_overdensity_bn98 | rm_cosmo_virial_overdensity_bn98_f32 => halo::virial_overdensity_bn98(z); "Dimensionless, relative to the critical density.");
+export!(rm_cosmo_halo_radius_kpc | rm_cosmo_halo_radius_kpc_f32 => halo::halo_radius_kpc(z, mass_msun, overdensity); "Result in kpc; mass in solar masses.");
+export!(rm_cosmo_halo_mass_msun | rm_cosmo_halo_mass_msun_f32 => halo::halo_mass_msun(z, radius_kpc, overdensity); "Result in solar masses; radius in kpc.");
+export!(@one rm_cosmo_luminosity_erg_s, f64, [ricemath_cosmo::distance::luminosity_erg_s] (z, flux_erg_s_cm2) -> Value; "Result in erg/s; flux in erg/s/cm^2.");
+export!(@one rm_cosmo_flux_erg_s_cm2, f64, [ricemath_cosmo::distance::flux_erg_s_cm2] (z, luminosity_erg_s) -> Value; "Result in erg/s/cm^2; luminosity in erg/s.");
+export!(@one rm_cosmo_band_luminosity_erg_s, f64, [ricemath_cosmo::distance::band_luminosity_erg_s] (z, flux_erg_s_cm2, photon_index) -> Value; "Result in erg/s; flux in erg/s/cm^2.");
+
+export_plain!(rm_cosmo_nfw_density_msun_kpc3 | rm_cosmo_nfw_density_msun_kpc3_f32 => halo::nfw_density_msun_kpc3(mass_msun, radius_kpc, concentration, r_kpc));
+export_plain!(rm_cosmo_nfw_enclosed_mass_msun | rm_cosmo_nfw_enclosed_mass_msun_f32 => halo::nfw_enclosed_mass_msun(mass_msun, radius_kpc, concentration, r_kpc));
+export_plain!(rm_cosmo_nfw_circular_velocity_km_s | rm_cosmo_nfw_circular_velocity_km_s_f32 => halo::nfw_circular_velocity_km_s(mass_msun, radius_kpc, concentration, r_kpc));
+export_plain!(rm_cosmo_nfw_potential_km2_s2 | rm_cosmo_nfw_potential_km2_s2_f32 => halo::nfw_potential_km2_s2(mass_msun, radius_kpc, concentration, r_kpc));
+export_plain!(rm_cosmo_nfw_convert_concentration | rm_cosmo_nfw_convert_concentration_f32 => halo::nfw_convert_concentration(concentration, overdensity_from, overdensity_to));
+
+/// Reads a zero-terminated key; `None` for a null pointer or text that is not UTF-8.
+///
+/// # Safety
+///
+/// `key` is null or points to a zero-terminated string.
+unsafe fn read_key<'a>(key: *const c_char) -> Option<&'a str> {
+    if key.is_null() {
+        return None;
+    }
+    // SAFETY: `key` is not null and the caller gives a zero-terminated string.
+    unsafe { CStr::from_ptr(key) }.to_str().ok()
+}
+
+/// Runs a core call that needs a key and writes one value; shared by the keyed exports.
+///
+/// # Safety
+///
+/// `key` is null or a zero-terminated string; `out` and `detail` follow [`finish`].
+unsafe fn keyed_call<O>(
+    key: *const c_char,
+    out: *mut O,
+    arguments: &[&str],
+    f: impl FnOnce(&str) -> Result<O, Error>,
+) -> i32 {
+    let result = if out.is_null() {
+        Err(Fault {
+            code: error_code(RM_COSMO_NULL_POINTER, "out", arguments),
+            field: "out",
+            reason: "the pointer is null",
+        })
+    } else {
+        // SAFETY: the caller's contract for `key` is that of `read_key`.
+        match unsafe { read_key(key) } {
+            None => Err(Fault {
+                code: error_code(RM_COSMO_NULL_POINTER, "key", arguments),
+                field: "key",
+                reason: "the key is null or not UTF-8",
+            }),
+            Some(k) => match catch_unwind(AssertUnwindSafe(|| f(k))) {
+                Ok(Ok(v)) => {
+                    // SAFETY: `out` is not null, and the caller gives a pointer valid for a write.
+                    unsafe { out.write(v) };
+                    Ok(())
+                }
+                Ok(Err(e)) => Err(fault_of(&e, arguments)),
+                Err(_) => Err(Fault {
+                    code: RM_COSMO_PANIC,
+                    field: "",
+                    reason: "the library had an internal error",
+                }),
+            },
+        }
+    };
+    result
+        .map_or_else(
+            |f| f,
+            |()| Fault {
+                code: RM_COSMO_OK,
+                field: "",
+                reason: "",
+            },
+        )
+        .code
+}
+
+/// Makes the `f64` and `_f32` export of one function that takes a key and two numbers.
+macro_rules! export_keyed {
+    ($name:ident | $name32:ident => $lookup:path, $core:path, ($a:ident, $b:ident), $missing:literal) => {
+        export_keyed!(@one $name, f64, $lookup, $core, ($a, $b), $missing);
+        export_keyed!(@one $name32, f32, $lookup, $core, ($a, $b), $missing);
+    };
+    (@one $name:ident, $t:ty, $lookup:path, $core:path, ($a:ident, $b:ident), $missing:literal) => {
+        #[doc = concat!("`", stringify!($core), "` for the record named by `key`; dimensionless result.")]
+        ///
+        /// # Safety
+        ///
+        /// `key` is null or a zero-terminated string. `out` is null or valid for a write.
+        /// `detail` is null, or aligned and valid for a write of one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            key: *const c_char,
+            $a: $t,
+            $b: $t,
+            out: *mut $t,
+            detail: *mut RmCosmoErrorDetail,
+        ) -> i32 {
+            let arguments: &[&str] = &["key", stringify!($a), stringify!($b), "out"];
+            // SAFETY: the contracts for `key` and `out` are those of `keyed_call`.
+            let code = unsafe {
+                keyed_call(key, out, arguments, |k| {
+                    let record = $lookup(k).ok_or(Error::InvalidInput {
+                        name: "key",
+                        reason: $missing,
+                    })?;
+                    $core(record, $a, $b)
+                })
+            };
+            if !detail.is_null() {
+                // SAFETY: the caller supplies a valid aligned detail pointer, checked non-null.
+                unsafe { detail.write(detail_of_code(code, arguments)) };
+            }
+            code
+        }
+    };
+}
+
+/// Rebuilds the detail of a keyed call from its status code.
+fn detail_of_code(code: i32, arguments: &[&str]) -> RmCosmoErrorDetail {
+    if code == RM_COSMO_OK {
+        return RmCosmoErrorDetail::ZERO;
+    }
+    let position = usize::try_from(code / 256).unwrap_or(0);
+    let field = position
+        .checked_sub(1)
+        .and_then(|i| arguments.get(i))
+        .copied()
+        .unwrap_or("");
+    let field = match field {
+        "key" => "key",
+        "out" => "out",
+        _ => "",
+    };
+    Fault {
+        code,
+        field,
+        reason: "see the status code; the core reason is not kept for a keyed call",
+    }
+    .detail()
+}
+
+export_keyed!(rm_cosmo_halo_concentration | rm_cosmo_halo_concentration_f32 => ricemath_cosmo::halo_relations::concentration_relation, ricemath_cosmo::halo_relations::halo_concentration, (mass_msun_per_h, z), "unknown concentration relation key");
+export_keyed!(rm_cosmo_halo_multiplicity | rm_cosmo_halo_multiplicity_f32 => ricemath_cosmo::halo_relations::multiplicity_set, ricemath_cosmo::halo_relations::halo_multiplicity, (sigma, z), "unknown multiplicity set key");
+
+/// A number of a parameter set with its two errors.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCosmoSetNumber {
+    /// The value.
+    pub value: f64,
+    /// The upper 68 percent error.
+    pub err_plus: f64,
+    /// The lower 68 percent error.
+    pub err_minus: f64,
+}
+
+/// The values of a named parameter set. A missing optional value is NaN.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmCosmoSetValues {
+    /// The Hubble constant, in km/s/Mpc.
+    pub h0: RmCosmoSetNumber,
+    /// The matter density, fraction of critical.
+    pub om0: RmCosmoSetNumber,
+    /// The dark energy density, fraction of critical.
+    pub ode0: RmCosmoSetNumber,
+    /// The baryon density `Omega_b h^2`.
+    pub ob_h2: RmCosmoSetNumber,
+    /// The cold dark matter density `Omega_c h^2`.
+    pub oc_h2: RmCosmoSetNumber,
+    /// The scalar spectral index.
+    pub n_s: RmCosmoSetNumber,
+    /// The fluctuation amplitude `sigma_8`.
+    pub sigma8: RmCosmoSetNumber,
+    /// The CMB temperature today, in K, or NaN.
+    pub t_cmb0: f64,
+    /// The effective neutrino number, or NaN.
+    pub n_eff: f64,
+    /// The sum of neutrino masses, in eV, or NaN.
+    pub sum_m_nu_ev: f64,
+    /// The baryon fraction `ob_h2 / (h0 / 100)^2`.
+    pub ob0: f64,
+}
+
+/// The number of named parameter sets.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_cosmo_set_count() -> usize {
+    ricemath_cosmo::parameter_sets::cosmology_set_keys().len()
+}
+
+/// Copies the key of set `index` into `buffer` (zero-terminated, cut to `capacity`).
+/// Returns `RM_COSMO_INVALID_INPUT` when `index` is out of range.
+///
+/// # Safety
+///
+/// `buffer` is null or valid for a write of `capacity` bytes.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_cosmo_set_key(
+    index: usize,
+    buffer: *mut c_char,
+    capacity: usize,
+) -> i32 {
+    if buffer.is_null() || capacity == 0 {
+        return RM_COSMO_NULL_POINTER;
+    }
+    let Some(key) = ricemath_cosmo::parameter_sets::cosmology_set_keys().get(index) else {
+        return RM_COSMO_INVALID_INPUT;
+    };
+    let n = key.len().min(capacity - 1);
+    for (i, b) in key.bytes().take(n).enumerate() {
+        // SAFETY: `i < capacity`, and the caller gives a buffer valid for `capacity` bytes.
+        unsafe { buffer.wrapping_add(i).write(c_char::from_ne_bytes([b])) };
+    }
+    // SAFETY: `n < capacity`.
+    unsafe { buffer.wrapping_add(n).write(0) };
+    RM_COSMO_OK
+}
+
+/// Reads the values of the set named `key`.
+///
+/// # Safety
+///
+/// `key` is null or a zero-terminated string; `out` is null or valid for a write;
+/// `detail` is null, or aligned and valid for a write of one struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_cosmo_set_values_of(
+    key: *const c_char,
+    out: *mut RmCosmoSetValues,
+    detail: *mut RmCosmoErrorDetail,
+) -> i32 {
+    let arguments: &[&str] = &["key", "out"];
+    let n = |s: ricemath_cosmo::parameter_sets::SetNumber| RmCosmoSetNumber {
+        value: s.value,
+        err_plus: s.err_plus,
+        err_minus: s.err_minus,
+    };
+    // SAFETY: the contracts for `key` and `out` are those of `keyed_call`.
+    let code = unsafe {
+        keyed_call(key, out, arguments, |k| {
+            let s = ricemath_cosmo::parameter_sets::cosmology_set(k)?;
+            Ok(RmCosmoSetValues {
+                h0: n(s.h0),
+                om0: n(s.om0),
+                ode0: n(s.ode0),
+                ob_h2: n(s.ob_h2),
+                oc_h2: n(s.oc_h2),
+                n_s: n(s.n_s),
+                sigma8: n(s.sigma8),
+                t_cmb0: s.t_cmb0.unwrap_or(f64::NAN),
+                n_eff: s.n_eff.unwrap_or(f64::NAN),
+                sum_m_nu_ev: s.sum_m_nu_ev.unwrap_or(f64::NAN),
+                ob0: s.ob0(),
+            })
+        })
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller supplies a valid aligned detail pointer, checked non-null.
+        unsafe { detail.write(detail_of_code(code, arguments)) };
+    }
+    code
+}
+
+/// Builds the flat model of the set named `key` as a parameter record.
+/// With `use_radiation` not 0 the record takes `t_cmb0` and `n_eff` of the set when it has both.
+///
+/// # Safety
+///
+/// `key` is null or a zero-terminated string; `out` is null or valid for a write;
+/// `detail` is null, or aligned and valid for a write of one struct.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_cosmo_set_params(
+    key: *const c_char,
+    use_radiation: i32,
+    out: *mut RmCosmoParams<f64>,
+    detail: *mut RmCosmoErrorDetail,
+) -> i32 {
+    let arguments: &[&str] = &["key", "use_radiation", "out"];
+    // SAFETY: the contracts for `key` and `out` are those of `keyed_call`.
+    let code = unsafe {
+        keyed_call(key, out, arguments, |k| {
+            let s = ricemath_cosmo::parameter_sets::cosmology_set(k)?;
+            let radiation = if use_radiation != 0 {
+                s.radiation()
+            } else {
+                None
+            };
+            let c = ricemath_cosmo::parameter_sets::cosmology_from_set(s, radiation)?;
+            let r = radiation.unwrap_or(Radiation::NONE);
+            Ok(RmCosmoParams {
+                h0: c.h0(),
+                om0: c.om0(),
+                ode0: c.ode0(),
+                t_cmb0: r.t_cmb0,
+                n_eff: r.n_eff,
+                w0: -1.0,
+                wa: 0.0,
+                kind: RM_COSMO_KIND_FLAT,
+                dark_energy: RM_COSMO_DE_LAMBDA,
+            })
+        })
+    };
+    if !detail.is_null() {
+        // SAFETY: the caller supplies a valid aligned detail pointer, checked non-null.
+        unsafe { detail.write(detail_of_code(code, arguments)) };
+    }
+    code
+}
+
 /// Status: a standard deviation is negative, infinite or NaN (optional uncertainty header).
 pub const RM_COSMO_BAD_STD_DEV: i32 = 7;
 /// Status: the correlation matrix is not valid (optional uncertainty header).

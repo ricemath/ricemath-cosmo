@@ -1887,4 +1887,328 @@ public final class Cosmo {
      * @return readable kind name
      */
     public static String errorKindName(int code) { return NativeLibrary.text("error_kind_name", code); }
+    /** Calls {@code rm_cosmo_proper_kpc_per_arcsec}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double properKpcPerArcsec(Params params, double z) {
+        return NativeLibrary.number("proper_kpc_per_arcsec", params, false, false, z).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_proper_kpc_per_arcsec_f32}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float properKpcPerArcsec(ParamsF32 params, float z) {
+        return NativeLibrary.number("proper_kpc_per_arcsec_f32", params, true, false, z).floatValue();
+    }
+    /** Calls {@code rm_cosmo_lookback_time_between}. See the user page for units.
+      * @param params model parameters
+      * @param z1 input, see the user page for its unit
+      * @param z2 input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double lookbackTimeBetween(Params params, double z1, double z2) {
+        return NativeLibrary.number("lookback_time_between", params, false, false, z1, z2).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_lookback_time_between_f32}. See the user page for units.
+      * @param params model parameters
+      * @param z1 input, see the user page for its unit
+      * @param z2 input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float lookbackTimeBetween(ParamsF32 params, float z1, float z2) {
+        return NativeLibrary.number("lookback_time_between_f32", params, true, false, z1, z2).floatValue();
+    }
+    /** Calls {@code rm_cosmo_survey_comoving_volume}. See the user page for units.
+      * @param params model parameters
+      * @param z1 input, see the user page for its unit
+      * @param z2 input, see the user page for its unit
+      * @param areaDeg2 input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double surveyComovingVolume(Params params, double z1, double z2, double areaDeg2) {
+        return NativeLibrary.number("survey_comoving_volume", params, false, false, z1, z2, areaDeg2).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_survey_comoving_volume_f32}. See the user page for units.
+      * @param params model parameters
+      * @param z1 input, see the user page for its unit
+      * @param z2 input, see the user page for its unit
+      * @param areaDeg2 input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float surveyComovingVolume(ParamsF32 params, float z1, float z2, float areaDeg2) {
+        return NativeLibrary.number("survey_comoving_volume_f32", params, true, false, z1, z2, areaDeg2).floatValue();
+    }
+    /** Calls {@code rm_cosmo_virial_overdensity_bn98}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double virialOverdensityBn98(Params params, double z) {
+        return NativeLibrary.number("virial_overdensity_bn98", params, false, false, z).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_virial_overdensity_bn98_f32}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float virialOverdensityBn98(ParamsF32 params, float z) {
+        return NativeLibrary.number("virial_overdensity_bn98_f32", params, true, false, z).floatValue();
+    }
+    /** Calls {@code rm_cosmo_halo_radius_kpc}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param massMsun input, see the user page for its unit
+      * @param overdensity input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloRadiusKpc(Params params, double z, double massMsun, double overdensity) {
+        return NativeLibrary.number("halo_radius_kpc", params, false, false, z, massMsun, overdensity).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_halo_radius_kpc_f32}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param massMsun input, see the user page for its unit
+      * @param overdensity input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float haloRadiusKpc(ParamsF32 params, float z, float massMsun, float overdensity) {
+        return NativeLibrary.number("halo_radius_kpc_f32", params, true, false, z, massMsun, overdensity).floatValue();
+    }
+    /** Calls {@code rm_cosmo_halo_mass_msun}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param overdensity input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloMassMsun(Params params, double z, double radiusKpc, double overdensity) {
+        return NativeLibrary.number("halo_mass_msun", params, false, false, z, radiusKpc, overdensity).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_halo_mass_msun_f32}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param overdensity input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float haloMassMsun(ParamsF32 params, float z, float radiusKpc, float overdensity) {
+        return NativeLibrary.number("halo_mass_msun_f32", params, true, false, z, radiusKpc, overdensity).floatValue();
+    }
+    /** Calls {@code rm_cosmo_luminosity_erg_s}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param fluxErgSCm2 input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double luminosityErgS(Params params, double z, double fluxErgSCm2) {
+        return NativeLibrary.number("luminosity_erg_s", params, false, false, z, fluxErgSCm2).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_flux_erg_s_cm2}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param luminosityErgS input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double fluxErgSCm2(Params params, double z, double luminosityErgS) {
+        return NativeLibrary.number("flux_erg_s_cm2", params, false, false, z, luminosityErgS).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_band_luminosity_erg_s}. See the user page for units.
+      * @param params model parameters
+      * @param z input, see the user page for its unit
+      * @param fluxErgSCm2 input, see the user page for its unit
+      * @param photonIndex input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double bandLuminosityErgS(Params params, double z, double fluxErgSCm2, double photonIndex) {
+        return NativeLibrary.number("band_luminosity_erg_s", params, false, false, z, fluxErgSCm2, photonIndex).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_density_msun_kpc3}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double nfwDensityMsunKpc3(double massMsun, double radiusKpc, double concentration, double rKpc) {
+        return NativeLibrary.plain("nfw_density_msun_kpc3", false, massMsun, radiusKpc, concentration, rKpc).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_density_msun_kpc3_f32}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float nfwDensityMsunKpc3(float massMsun, float radiusKpc, float concentration, float rKpc) {
+        return NativeLibrary.plain("nfw_density_msun_kpc3_f32", true, massMsun, radiusKpc, concentration, rKpc).floatValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_enclosed_mass_msun}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double nfwEnclosedMassMsun(double massMsun, double radiusKpc, double concentration, double rKpc) {
+        return NativeLibrary.plain("nfw_enclosed_mass_msun", false, massMsun, radiusKpc, concentration, rKpc).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_enclosed_mass_msun_f32}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float nfwEnclosedMassMsun(float massMsun, float radiusKpc, float concentration, float rKpc) {
+        return NativeLibrary.plain("nfw_enclosed_mass_msun_f32", true, massMsun, radiusKpc, concentration, rKpc).floatValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_circular_velocity_km_s}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double nfwCircularVelocityKmS(double massMsun, double radiusKpc, double concentration, double rKpc) {
+        return NativeLibrary.plain("nfw_circular_velocity_km_s", false, massMsun, radiusKpc, concentration, rKpc).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_circular_velocity_km_s_f32}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float nfwCircularVelocityKmS(float massMsun, float radiusKpc, float concentration, float rKpc) {
+        return NativeLibrary.plain("nfw_circular_velocity_km_s_f32", true, massMsun, radiusKpc, concentration, rKpc).floatValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_potential_km2_s2}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double nfwPotentialKm2S2(double massMsun, double radiusKpc, double concentration, double rKpc) {
+        return NativeLibrary.plain("nfw_potential_km2_s2", false, massMsun, radiusKpc, concentration, rKpc).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_potential_km2_s2_f32}. See the user page for units.
+      * @param massMsun input, see the user page for its unit
+      * @param radiusKpc input, see the user page for its unit
+      * @param concentration input, see the user page for its unit
+      * @param rKpc input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float nfwPotentialKm2S2(float massMsun, float radiusKpc, float concentration, float rKpc) {
+        return NativeLibrary.plain("nfw_potential_km2_s2_f32", true, massMsun, radiusKpc, concentration, rKpc).floatValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_convert_concentration}. See the user page for units.
+      * @param concentration input, see the user page for its unit
+      * @param overdensityFrom input, see the user page for its unit
+      * @param overdensityTo input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double nfwConvertConcentration(double concentration, double overdensityFrom, double overdensityTo) {
+        return NativeLibrary.plain("nfw_convert_concentration", false, concentration, overdensityFrom, overdensityTo).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_nfw_convert_concentration_f32}. See the user page for units.
+      * @param concentration input, see the user page for its unit
+      * @param overdensityFrom input, see the user page for its unit
+      * @param overdensityTo input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float nfwConvertConcentration(float concentration, float overdensityFrom, float overdensityTo) {
+        return NativeLibrary.plain("nfw_convert_concentration_f32", true, concentration, overdensityFrom, overdensityTo).floatValue();
+    }
+    /** Calls {@code rm_cosmo_halo_concentration}. See the user page for units.
+      * @param key name of the record
+      * @param massMsunPerH input, see the user page for its unit
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloConcentration(String key, double massMsunPerH, double z) {
+        return NativeLibrary.keyed("halo_concentration", false, key, massMsunPerH, z).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_halo_concentration_f32}. See the user page for units.
+      * @param key name of the record
+      * @param massMsunPerH input, see the user page for its unit
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float haloConcentration(String key, float massMsunPerH, float z) {
+        return NativeLibrary.keyed("halo_concentration_f32", true, key, massMsunPerH, z).floatValue();
+    }
+    /** Calls {@code rm_cosmo_halo_multiplicity}. See the user page for units.
+      * @param key name of the record
+      * @param sigma input, see the user page for its unit
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static double haloMultiplicity(String key, double sigma, double z) {
+        return NativeLibrary.keyed("halo_multiplicity", false, key, sigma, z).doubleValue();
+    }
+    /** Calls {@code rm_cosmo_halo_multiplicity_f32}. See the user page for units.
+      * @param key name of the record
+      * @param sigma input, see the user page for its unit
+      * @param z input, see the user page for its unit
+     * @return computed value in the units documented on the user page
+     * @throws CosmoException if the C library rejects the call
+     */
+    public static float haloMultiplicity(String key, float sigma, float z) {
+        return NativeLibrary.keyed("halo_multiplicity_f32", true, key, sigma, z).floatValue();
+    }
+    /** Calls {@code rm_cosmo_set_count}.
+     * @return the number of named parameter sets
+     */
+    public static int setCount() { return NativeLibrary.setCount(); }
+    /** Calls {@code rm_cosmo_set_key}.
+     * @param index place of the set, from 0 below {@link #setCount()}
+     * @return the key of the set
+     * @throws CosmoException if the index is out of range
+     */
+    public static String setKey(int index) { return NativeLibrary.setKey(index); }
+    /** Calls {@code rm_cosmo_set_values_of}. See the user page for the order of the 25 numbers.
+     * @param key name of the set
+     * @return 25 numbers: for each of h0, om0, ode0, obH2, ocH2, nS and sigma8 the value, the upper and the lower error; then tCmb0, nEff, sumMNuEv and ob0 (NaN when the table gives none)
+     * @throws CosmoException if the key is unknown
+     */
+    public static double[] setValuesOf(String key) { return NativeLibrary.setValues(key); }
+    /** Calls {@code rm_cosmo_set_params}.
+     * @param key name of the set
+     * @param useRadiation true to take the temperature and neutrino number of the set when it has both
+     * @return the flat model of the set
+     * @throws CosmoException if the key is unknown
+     */
+    public static Params setParams(String key, boolean useRadiation) { return NativeLibrary.setParams(key, useRadiation); }
 }

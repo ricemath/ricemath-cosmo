@@ -245,6 +245,56 @@ int32_t rm_cosmo_recombination_redshift_hs96_f32(float baryon_h2, float matter_h
 int32_t rm_cosmo_drag_redshift_eh98(double baryon_h2, double matter_h2, double *out, rm_cosmo_error_detail *detail);
 int32_t rm_cosmo_drag_redshift_eh98_f32(float baryon_h2, float matter_h2, float *out, rm_cosmo_error_detail *detail);
 
+/* Sets and halos. Model functions: scale in kpc per arcsecond, time in Gyr, survey volume in Mpc^3
+   (area in square degrees), overdensity relative to critical, radius in kpc, mass in solar masses.
+   Luminosity and flux functions have no _f32 form. */
+int32_t rm_cosmo_proper_kpc_per_arcsec(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_proper_kpc_per_arcsec_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_between(const rm_cosmo_params *params, double z1, double z2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_lookback_time_between_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_survey_comoving_volume(const rm_cosmo_params *params, double z1, double z2, double area_deg2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_survey_comoving_volume_f32(const rm_cosmo_params_f32 *params, float z1, float z2, float area_deg2, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_virial_overdensity_bn98(const rm_cosmo_params *params, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_virial_overdensity_bn98_f32(const rm_cosmo_params_f32 *params, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_radius_kpc(const rm_cosmo_params *params, double z, double mass_msun, double overdensity, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_radius_kpc_f32(const rm_cosmo_params_f32 *params, float z, float mass_msun, float overdensity, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_mass_msun(const rm_cosmo_params *params, double z, double radius_kpc, double overdensity, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_mass_msun_f32(const rm_cosmo_params_f32 *params, float z, float radius_kpc, float overdensity, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_luminosity_erg_s(const rm_cosmo_params *params, double z, double flux_erg_s_cm2, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_flux_erg_s_cm2(const rm_cosmo_params *params, double z, double luminosity_erg_s, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_band_luminosity_erg_s(const rm_cosmo_params *params, double z, double flux_erg_s_cm2, double photon_index, double *out, rm_cosmo_error_detail *detail);
+
+/* NFW profile: mass in solar masses, radii in kpc, density in solar masses per kpc^3, speed in km/s,
+   potential in km^2/s^2. Concentration is dimensionless. */
+int32_t rm_cosmo_nfw_density_msun_kpc3(double mass_msun, double radius_kpc, double concentration, double r_kpc, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_density_msun_kpc3_f32(float mass_msun, float radius_kpc, float concentration, float r_kpc, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_enclosed_mass_msun(double mass_msun, double radius_kpc, double concentration, double r_kpc, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_enclosed_mass_msun_f32(float mass_msun, float radius_kpc, float concentration, float r_kpc, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_circular_velocity_km_s(double mass_msun, double radius_kpc, double concentration, double r_kpc, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_circular_velocity_km_s_f32(float mass_msun, float radius_kpc, float concentration, float r_kpc, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_potential_km2_s2(double mass_msun, double radius_kpc, double concentration, double r_kpc, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_potential_km2_s2_f32(float mass_msun, float radius_kpc, float concentration, float r_kpc, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_convert_concentration(double concentration, double overdensity_from, double overdensity_to, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_nfw_convert_concentration_f32(float concentration, float overdensity_from, float overdensity_to, float *out, rm_cosmo_error_detail *detail);
+
+/* Halo relations by key (zero-terminated UTF-8). An unknown key gives RM_COSMO_INVALID_INPUT. */
+int32_t rm_cosmo_halo_concentration(const char *key, double mass_msun_per_h, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_concentration_f32(const char *key, float mass_msun_per_h, float z, float *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_multiplicity(const char *key, double sigma, double z, double *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_halo_multiplicity_f32(const char *key, float sigma, float z, float *out, rm_cosmo_error_detail *detail);
+
+/* Named parameter sets. A missing optional value is NaN. */
+typedef struct { double value, err_plus, err_minus; } rm_cosmo_set_number;
+typedef struct {
+    rm_cosmo_set_number h0, om0, ode0, ob_h2, oc_h2, n_s, sigma8;
+    double t_cmb0, n_eff, sum_m_nu_ev, ob0;
+} rm_cosmo_set_values;
+size_t rm_cosmo_set_count(void);
+int32_t rm_cosmo_set_key(size_t index, char *buffer, size_t capacity);
+int32_t rm_cosmo_set_values_of(const char *key, rm_cosmo_set_values *out, rm_cosmo_error_detail *detail);
+int32_t rm_cosmo_set_params(const char *key, int32_t use_radiation, rm_cosmo_params *out, rm_cosmo_error_detail *detail);
+
+
 #ifdef __cplusplus
 }
 #endif

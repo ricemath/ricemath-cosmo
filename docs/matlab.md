@@ -1389,6 +1389,271 @@ The dimensionless EH98 drag redshift. Inputs after the unused model struct are p
 
 Errors use `ricemath:cosmo:invalid_input` for invalid arguments. Core arithmetic or integration failures use `no_value` or `no_convergence`. A single numeric input selects single precision; otherwise the result is double.
 
+#### proper_kpc_per_arcsec (`rm_cosmo_proper_kpc_per_arcsec`)
+
+**In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.proper_kpc_per_arcsec(c, 1));
+```
+
+```text
+8.2448939769
+```
+
+Inputs: model struct `c` and redshift `z` (at least 0). Result: proper scale in kpc per arcsecond. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### lookback_time_between (`rm_cosmo_lookback_time_between`)
+
+**In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.lookback_time_between(c, 0.5, 2));
+```
+
+```text
+5.31291208568
+```
+
+Inputs: model struct `c` and redshifts `z1`, `z2` (at least 0). Result: time interval in Gyr. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### survey_comoving_volume (`rm_cosmo_survey_comoving_volume`)
+
+**In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.survey_comoving_volume(c, 0.5, 1.5, 1000));
+```
+
+```text
+8388250378.58
+```
+
+Inputs: model struct `c`, redshifts `z1`, `z2` (at least 0), and sky area `area_deg2` in square degrees. Result: survey comoving volume in Mpc^3. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### luminosity_erg_s (`rm_cosmo_luminosity_erg_s`)
+
+**In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.luminosity_erg_s(c, 1, 1e-12));
+```
+
+```text
+5.53670461161e+45
+```
+
+Inputs: model struct `c`, redshift `z` (at least 0), and flux in erg/s/cm^2. Result: luminosity in erg/s. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### flux_erg_s_cm2 (`rm_cosmo_flux_erg_s_cm2`)
+
+**In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.flux_erg_s_cm2(c, 1, 1e45));
+```
+
+```text
+1.80612850088e-13
+```
+
+Inputs: model struct `c`, redshift `z` (positive), and luminosity in erg/s. Result: flux in erg/s/cm^2. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### band_luminosity_erg_s (`rm_cosmo_band_luminosity_erg_s`)
+
+**In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.band_luminosity_erg_s(c, 1, 1e-12, 1.7));
+```
+
+```text
+4.49720158869e+45
+```
+
+Inputs: model struct `c`, redshift `z`, flux in erg/s/cm^2, and finite photon index. Result: band luminosity in erg/s. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### virial_overdensity_bn98 (`rm_cosmo_virial_overdensity_bn98`)
+
+**In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.virial_overdensity_bn98(c, 0));
+```
+
+```text
+103.18310422
+```
+
+Inputs: model struct `c` and redshift `z` (at least 0). Result: dimensionless virial overdensity relative to critical density. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### halo_radius_kpc (`rm_cosmo_halo_radius_kpc`)
+
+**In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.halo_radius_kpc(c, 0, 1e12, 200));
+```
+
+```text
+211.550358307
+```
+
+Inputs: model struct `c`, redshift `z`, mass in solar masses, and positive overdensity. Result: halo radius in kpc. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### halo_mass_msun (`rm_cosmo_halo_mass_msun`)
+
+**In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+
+<!-- example -->
+```octave
+c = struct('h0', 67.4, 'om0', 0.315);
+fprintf('%.12g\n', ricemath.cosmo.halo_mass_msun(c, 0, 200, 200));
+```
+
+```text
+844984400262
+```
+
+Inputs: model struct `c`, redshift `z`, radius in kpc, and positive overdensity. Result: halo mass in solar masses. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### nfw_density_msun_kpc3 (`rm_cosmo_nfw_density_msun_kpc3`)
+
+**In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.nfw_density_msun_kpc3(struct(), 1e12, 200, 10, 10));
+```
+
+```text
+5938954.43782
+```
+
+Inputs after the unused model struct: mass in solar masses, halo radius in kpc, concentration, and radius `r_kpc` in kpc. Result: density in solar masses per kpc^3. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### nfw_enclosed_mass_msun (`rm_cosmo_nfw_enclosed_mass_msun`)
+
+**In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.nfw_enclosed_mass_msun(struct(), 1e12, 200, 10, 10));
+```
+
+```text
+48449464908.3
+```
+
+Inputs after the unused model struct: mass in solar masses, halo radius in kpc, concentration, and radius `r_kpc` in kpc. Result: enclosed mass in solar masses. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### nfw_circular_velocity_km_s (`rm_cosmo_nfw_circular_velocity_km_s`)
+
+**In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.nfw_circular_velocity_km_s(struct(), 1e12, 200, 10, 10));
+```
+
+```text
+144.352741695
+```
+
+Inputs after the unused model struct: mass in solar masses, halo radius in kpc, concentration, and radius `r_kpc` in kpc. Result: circular speed in km/s. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### nfw_potential_km2_s2 (`rm_cosmo_nfw_potential_km2_s2`)
+
+**In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.nfw_potential_km2_s2(struct(), 1e12, 200, 10, 10));
+```
+
+```text
+-117132.373357
+```
+
+Inputs after the unused model struct: mass in solar masses, halo radius in kpc, concentration, and radius `r_kpc` in kpc. Result: potential in km^2/s^2. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### nfw_convert_concentration (`rm_cosmo_nfw_convert_concentration`)
+
+**In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.nfw_convert_concentration(struct(), 10, 200, 500));
+```
+
+```text
+6.82950942562
+```
+
+Inputs after the unused model struct: positive concentration, source overdensity, and target overdensity. Result: dimensionless converted concentration. Errors use `ricemath:cosmo:invalid_input` for invalid arguments.
+
+#### halo_concentration (`rm_cosmo_halo_concentration`)
+
+**In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.halo_concentration('duttonmaccio2014_nfw_200c', 1e12, 0));
+```
+
+```text
+8.03526122186
+```
+
+Inputs: relation key string, mass in Msun/h, and redshift `z`. Result: dimensionless concentration. Errors use `ricemath:cosmo:invalid_input` for invalid arguments or unknown keys.
+
+#### halo_multiplicity (`rm_cosmo_halo_multiplicity`)
+
+**In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+
+<!-- example -->
+```octave
+fprintf('%.12g\n', ricemath.cosmo.halo_multiplicity('tinker2008_table2_delta200', 1.0, 0));
+```
+
+```text
+0.283208268705
+```
+
+Inputs: multiplicity set key string, positive `sigma`, and redshift `z`. Result: dimensionless multiplicity value. Errors use `ricemath:cosmo:invalid_input` for invalid arguments or unknown keys.
+
+#### Named parameter sets (`rm_cosmo_set_count`, `rm_cosmo_set_key`, `rm_cosmo_set_values_of`, `rm_cosmo_set_params`)
+
+<!-- example -->
+```octave
+fprintf('%.12g %s ', ricemath.cosmo.set_count(), ricemath.cosmo.set_key(0));
+v = ricemath.cosmo.set_values_of('planck2018_ttteee_lowe_lensing');
+p = ricemath.cosmo.set_params('planck2018_ttteee_lowe_lensing', false);
+fprintf('%.12g %.12g\n', v.h0(1), p.h0);
+```
+
+```text
+4 planck2018_ttteee_lowe_lensing 67.36 67.36
+```
+
+Use `ricemath.cosmo.set_count()`, `ricemath.cosmo.set_key(index)` (0-based), `ricemath.cosmo.set_values_of(key)` and `ricemath.cosmo.set_params(key, use_radiation)` to list and load published cosmological parameter sets. Errors use `ricemath:cosmo:invalid_input` for out-of-range indices or unknown keys.
+
 ## Number types
 
 - **double:** the default. Every input of class double gives a double result.
@@ -1486,5 +1751,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 <!-- user-page -->
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
-
-Not in this language: proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity

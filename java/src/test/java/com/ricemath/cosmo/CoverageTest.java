@@ -28,14 +28,32 @@ public final class CoverageTest {
             String name = camel(base);
             int arity = declarations.group(2).equals("void") ? 0
                 : (int) declarations.group(2).chars().filter(ch -> ch == ',').count() + 1;
+            boolean keyed = declarations.group(2).startsWith("const char *key");
             boolean computing = declarations.group(2).contains("params");
             boolean plain = !computing && declarations.group(2).contains("*out");
             int parameters = computing || plain ? arity - 2 : arity;
+            if (keyed) { computing = false; plain = false; parameters = arity - 2; }
             boolean found = false;
+            if (c.startsWith("rm_cosmo_set_")) {
+                String setName = camel(c.equals("rm_cosmo_set_values_of") ? "set_values_of" : base);
+                for (Method method : Cosmo.class.getMethods()) found |= method.getName().equals(setName);
+                if (!found) throw new AssertionError("Missing set method: " + c);
+                if (!page.contains("`" + c + "`")) throw new AssertionError("Not documented: " + c);
+                count++;
+                continue;
+            }
             for (Method method : Cosmo.class.getMethods()) {
                 if (!method.getName().equals(name) || method.getParameterCount() != parameters) continue;
                 if (java.util.Arrays.asList(method.getParameterTypes()).contains(Measured.class)) continue;
                 if (computing && method.getParameterTypes()[0] != (single ? ParamsF32.class : Params.class)) continue;
+                if (keyed) {
+                    Class<?> scalar = single ? float.class : double.class;
+                    if (method.getParameterTypes()[0] != String.class || method.getParameterTypes()[1] != scalar) continue;
+                    for (int i = 1; i < parameters; i++) {
+                        if (method.getParameterTypes()[i] != scalar) throw new AssertionError("Wrong scalar precision: " + c);
+                    }
+                    if (method.getReturnType() != scalar) throw new AssertionError("Wrong return type: " + c);
+                }
                 if (plain) {
                     Class<?> scalar = single ? float.class : double.class;
                     if (method.getParameterTypes()[0] != scalar) continue;
