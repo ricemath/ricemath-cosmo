@@ -765,7 +765,8 @@ is
             Ep : constant String :=
               (if Exp_S > 0 then "E" & V (Exp_S .. V'Last) else "");
          begin
-            Value := Long_Float'Value ((if Neg then "-" else "") & Ip & "." & Fp & Ep);
+            Value := Long_Float'Value
+              ((if Neg then "-" else "") & Ip & "." & Fp & Ep);
             return Value in -Long_Float'Last .. Long_Float'Last;
          exception
             when Constraint_Error =>
