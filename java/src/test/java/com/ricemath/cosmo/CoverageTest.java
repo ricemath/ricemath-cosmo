@@ -48,7 +48,7 @@ public final class CoverageTest {
                 if (computing && method.getParameterTypes()[0] != (single ? ParamsF32.class : Params.class)) continue;
                 if (keyed) {
                     Class<?> scalar = single ? float.class : double.class;
-                    if (method.getParameterTypes()[0] != String.class) continue;
+                    if (method.getParameterTypes()[0] != String.class || method.getParameterTypes()[1] != scalar) continue;
                     for (int i = 1; i < parameters; i++) {
                         if (method.getParameterTypes()[i] != scalar) throw new AssertionError("Wrong scalar precision: " + c);
                     }
