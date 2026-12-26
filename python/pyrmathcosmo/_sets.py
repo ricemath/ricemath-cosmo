@@ -105,7 +105,9 @@ def cosmology_set(key: str) -> dict:
     out = SetValues()
     detail = ErrorDetail()
     check(
-        LIB.rm_cosmo_set_values_of(str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)),
+        LIB.rm_cosmo_set_values_of(
+            str(key).encode("utf-8"), ct.byref(out), ct.byref(detail)
+        ),
         ("key", "out"),
         detail,
     )
@@ -120,7 +122,7 @@ def cosmology_set(key: str) -> dict:
     return result
 
 
-def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:  # noqa: FBT001, FBT002
+def cosmology_from_set(key: str, use_radiation: bool = True) -> Cosmology:
     """Return the flat Lambda model of a set, with its radiation when it has one."""
     out = type(params(Cosmology.flat(70.0, 0.3), ""))()
     detail = ErrorDetail()
