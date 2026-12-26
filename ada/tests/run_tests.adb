@@ -324,6 +324,7 @@ procedure Run_Tests is
       Register_Routine (T, Test_Volume'Unrestricted_Access, "volume replay");
       Register_Routine (T, Test_Halo'Unrestricted_Access, "halo replay");
       Register_Routine (T, Test_Sets'Unrestricted_Access, "named sets and observers");
+      Register_Routine (T, Test_Settings'Unrestricted_Access, "settings and config text");
       Register_Routine
         (T, Test_Spectrum'Unrestricted_Access, "spectrum replay");
       Register_Routine (T, Test_Transverse'Unrestricted_Access, "transverse replay");

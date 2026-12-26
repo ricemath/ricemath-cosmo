@@ -84,14 +84,14 @@ procedure Settings_Tests is
       Assert (V = -0.1, "b");
       Get (S, "concentration_relation.b_sd", V, E);
       Assert (V = 0.0, "b_sd");
-      for T of [1 => "a: 1" & ASCII.LF, 2 => ""] loop
-         declare
-            D : Cosmo_Settings := Default_Settings;
-         begin
-            Apply_Yaml (D, T, N, E);
-            Assert (N = 0 and then E.Kind = None, "no section cosmo");
-         end;
-      end loop;
+      declare
+         D : Cosmo_Settings := Default_Settings;
+      begin
+         Apply_Yaml (D, "a: 1" & ASCII.LF, N, E);
+         Assert (N = 0 and then E.Kind = None, "no section cosmo");
+         Apply_Yaml (D, "", N, E);
+         Assert (N = 0 and then E.Kind = None, "empty text");
+      end;
    end Check_Forms;
 
    procedure Check_Errors is
@@ -106,9 +106,10 @@ procedure Settings_Tests is
       Fails ("cosmo:" & Lf & "  concentration_relation:" & Lf
              & "    set: duffy2008_200c_full_z0_2" & Lf & "    a:" & Lf
              & "      x: 1" & Lf, Too_Deep, 5, "x");
-      for V of ["inf", "nan", "infinity", "1e999"] loop
-         Fails ("cosmo:" & Lf & "  w0: " & V & Lf, Bad_Number, 2, "*");
-      end loop;
+      Fails ("cosmo:" & Lf & "  w0: inf" & Lf, Bad_Number, 2, "inf");
+      Fails ("cosmo:" & Lf & "  w0: nan" & Lf, Bad_Number, 2, "nan");
+      Fails ("cosmo:" & Lf & "  w0: infinity" & Lf, Bad_Number, 2, "*");
+      Fails ("cosmo:" & Lf & "  w0: 1e999" & Lf, Bad_Number, 2, "1e999");
       Fails ("cosmo:" & Lf & "  parameters.om0: 1.5" & Lf,
              Out_Of_Range, 2, "1.5");
       Fails ("cosmo:" & Lf & "  parameters.h0: 0" & Lf, Out_Of_Range, 2, "0");
