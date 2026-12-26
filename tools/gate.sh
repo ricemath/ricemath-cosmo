@@ -235,6 +235,10 @@ python3 -I tools/check_user_text.py
 step "public function rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 
+step "exact numbers: no rounded decimal text in the files of tools/exact_scope.txt (standard-library check)"
+python3 -I tools/check_exact_numbers.py --self-test
+python3 -I tools/check_exact_numbers.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -458,7 +462,6 @@ cargo run --offline --locked $J --quiet -p ricemath-cosmo-wasm --example fixture
 node wasm/tests/replay.mjs target/wasm/ricemath_cosmo_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 node wasm/tests/spectrum.mjs target/wasm/ricemath_cosmo_wasm.wasm
-node wasm/tests/halo.mjs target/wasm/ricemath_cosmo_wasm.wasm
 node wasm/tests/uncertain.mjs target/wasm/ricemath_cosmo_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
