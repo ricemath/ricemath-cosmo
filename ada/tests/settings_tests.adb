@@ -33,7 +33,8 @@ procedure Settings_Tests is
    procedure Fails
      (Text : String; Kind : Config_Kind; Line : Natural; Item : String)
    is
-      S, Before : Cosmo_Settings := Default_Settings;
+      S      : Cosmo_Settings := Default_Settings;
+      Before : constant Cosmo_Settings := Default_Settings;
       N         : Natural;
       E         : Config_Error;
    begin
