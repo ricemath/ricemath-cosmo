@@ -37,7 +37,7 @@
 
 use crate::error::{Error, check_z, value};
 use crate::float::Float;
-use crate::integrate::integrate;
+use crate::integrate::{integrate, integrate_power_tail};
 use crate::model::{Cosmology, DarkEnergy};
 
 /// Tells you the basic time scale of the model: one divided by the Hubble constant. It is about
@@ -386,19 +386,30 @@ pub fn age<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
             reason: "the age integral has no finite value",
         });
     }
-    let integral = integrate(
-        |s| {
-            let a = s * s;
-            let p = c.scaled_e2(a);
-            if p > T::ZERO {
-                T::TWO * s * a / p.sqrt()
-            } else {
-                T::NAN
-            }
-        },
-        T::ZERO,
-        T::ONE / (T::ONE + z).sqrt(),
-    )?;
+    let f = |s: T| {
+        let a = s * s;
+        let p = c.scaled_e2(a);
+        if p > T::ZERO {
+            T::TWO * s * a / p.sqrt()
+        } else {
+            T::NAN
+        }
+    };
+    let hi = T::ONE / (T::ONE + z).sqrt();
+    // A model with dark energy only: the integrand is `s^(2 + 3 w)` at 0, which converges
+    // for `-1 < 2 + 3 w < 0` but is singular; a change of variable removes the singularity.
+    let beta = T::TWO + T::from_f64(3.0) * early_w;
+    let integral = if c.om0() == T::ZERO
+        && c.or0() == T::ZERO
+        && c.ok0() == T::ZERO
+        && c.ode0() != T::ZERO
+        && beta > -T::ONE
+        && beta < T::ZERO
+    {
+        integrate_power_tail(f, hi, beta)?
+    } else {
+        integrate(f, T::ZERO, hi)?
+    };
     value(hubble_time(c) * integral)
 }
 

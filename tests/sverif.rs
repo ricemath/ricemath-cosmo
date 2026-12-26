@@ -1283,12 +1283,10 @@ fn open_rows_meet_spec<T: Float>(p: &str) {
     assert!(failing.is_empty(), "{p}: {failing:?}");
 }
 #[test]
-#[ignore = "F4 open (D3.12, D3.19, D3.20): f64 age/particle_horizon extreme-z accuracy and NoConvergence on convergent pure dark-energy tails"]
 fn open_finding_f4_rows_meet_spec_f64() {
     open_rows_meet_spec::<f64>("f64");
 }
 #[test]
-#[ignore = "F4 open (D3.19, D3.20, D3.24): f32 NoConvergence on convergent pure dark-energy tails and premature E overflow"]
 fn open_finding_f4_rows_meet_spec_f32() {
     open_rows_meet_spec::<f32>("f32");
 }

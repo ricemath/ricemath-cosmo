@@ -129,6 +129,35 @@ pub(crate) fn integrate<T: Float, F: Fn(T) -> T>(f: F, lo: T, hi: T) -> Result<T
     Ok(total)
 }
 
+/// The integral of `f` over `[0, hi]` where `f(s)` behaves like `s^beta` at 0 with
+/// `-1 < beta < 0` (a convergent but singular end point). The change of variable
+/// `s = u^k` with `k = 1 / (beta + 1)` turns the integrand into `k * g(s)` with `g` finite
+/// at 0, so the rule converges. Errors are those of [`integrate`].
+pub(crate) fn integrate_power_tail<T: Float, F: Fn(T) -> T>(
+    f: F,
+    hi: T,
+    beta: T,
+) -> Result<T, Error> {
+    let k = T::ONE / (beta + T::ONE);
+    let inv_k = beta + T::ONE;
+    integrate(
+        |u| {
+            let s = u.powf(k);
+            // Below `s_c` the integrand is the power law `f(s_c) (s / s_c)^beta` to far better
+            // than the type's precision, and `s * s` may underflow. With `s = u^k` the
+            // factor `s^beta u^(k - 1)` is exactly 1, so the integrand is a constant.
+            let s_c = T::from_f64(1e-15);
+            if s < s_c {
+                f(s_c) * k / s_c.powf(beta)
+            } else {
+                f(s) * k * u.powf(k - T::ONE)
+            }
+        },
+        T::ZERO,
+        hi.powf(inv_k),
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::{MAX_INTERVALS, integrate, tolerance};
