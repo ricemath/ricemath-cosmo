@@ -7,7 +7,17 @@ import pytest
 from pyrmathcosmo import _errors, _functions, _model
 from pyrmathcosmo import _native_pyo3 as rp  # pyright: ignore[reportMissingModuleSource]
 
-SHARED = ("LibraryNotFoundError", "NearLimitWarning", "UnavailableError", "__version__")
+# The settings names come from pyrmathcosmo._settings in both layers (C library parser).
+SHARED = (
+    "ConfigError",
+    "LibraryNotFoundError",
+    "NearLimitWarning",
+    "Settings",
+    "UnavailableError",
+    "__version__",
+    "load_env_file",
+    "settings",
+)
 
 
 def ctypes_object(name: str) -> object:
