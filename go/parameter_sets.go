@@ -192,7 +192,7 @@ func SurveyComovingVolume[T Float](c *Cosmology[T], z1, z2, areaDeg2 T) (T, erro
 	pi := fromF64[T](math.Pi)
 	deg := fromF64[T](180.0) / pi
 	sky := T(T(T(fromF64[T](4.0)*pi)*deg) * deg)
-	if !(areaDeg2 > 0 && areaDeg2 <= sky) {
+	if areaDeg2 <= 0 || areaDeg2 > sky || areaDeg2 != areaDeg2 {
 		return 0, &InvalidInputError{Name: "area_deg2", Reason: "must be above 0 and at most the whole sky (about 41253 square degrees)"}
 	}
 	shell, err := ComovingVolumeBetween(c, z1, z2)

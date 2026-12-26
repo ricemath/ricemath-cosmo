@@ -169,7 +169,7 @@ def model_of(kind: str, spec: tuple) -> tuple[Oracle, str]:
     return models.Oracle(*r), ",".join("-" if v is None else str(v) for v in r)
 
 
-def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
+def integral_o(orc: Oracle, n: int, a1, a2):
     """Integral of t^n / sqrt(P) on [a1, a2], NaN across P <= 0; from 0 it substitutes t = s^2."""
     if a1 == a2:
         return mp.mpf(0)
@@ -177,7 +177,18 @@ def integral_o(orc: Oracle, n: int, a1: mpf, a2: mpf) -> mpf:
         return mp.nan
     if a1 == 0:
         s2 = mp.linspace(0, mp.sqrt(a2), 9)
-        return mp.quad(lambda s: 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s)), s2)
+        # mp.quad judges its error in absolute terms, so a tiny integral (a2 near 0) is scaled
+        # to order one by its integrand at the upper end and scaled back afterwards.
+        top = mp.sqrt(a2)
+
+        def f(s):
+            return 2 * s ** (2 * n + 1) / mp.sqrt(orc.p(s * s))
+
+        sc = f(top)
+        if sc <= 0 or not mp.isfinite(sc):
+            return mp.quad(f, s2)
+        # Integrate over t = s / top in [0, 1] so that the integral itself is of order one.
+        return sc * top * mp.quad(lambda t: f(top * t) / sc, mp.linspace(0, 1, 9))
     return mp.quad(lambda t: t**n / mp.sqrt(orc.p(t)), mp.linspace(a1, a2, 9))
 
 

@@ -15,6 +15,50 @@ func haloModel[T Float](t *testing.T, h0, om float64) Cosmology[T] {
 	return c
 }
 
+func haloCall[T Float](t *testing.T, f []string, a func(int) T) (T, error) {
+	t.Helper()
+	var got T
+	var err error
+	switch f[0] {
+	case "virial_overdensity_bn98":
+		c := haloModel[T](t, float64(a(0)), float64(a(1)))
+		got, err = VirialOverdensityBn98(&c, a(2))
+	case "halo_radius_kpc":
+		c := haloModel[T](t, float64(a(0)), float64(a(1)))
+		got, err = HaloRadiusKpc(&c, a(2), a(3), a(4))
+	case "halo_mass_msun":
+		c := haloModel[T](t, float64(a(0)), float64(a(1)))
+		got, err = HaloMassMsun(&c, a(2), a(3), a(4))
+	case "nfw_density_msun_kpc3":
+		got, err = NfwDensityMsunKpc3(a(0), a(1), a(2), a(3))
+	case "nfw_enclosed_mass_msun":
+		got, err = NfwEnclosedMassMsun(a(0), a(1), a(2), a(3))
+	case "nfw_circular_velocity_km_s":
+		got, err = NfwCircularVelocityKmS(a(0), a(1), a(2), a(3))
+	case "nfw_potential_km2_s2":
+		got, err = NfwPotentialKm2S2(a(0), a(1), a(2), a(3))
+	case "nfw_convert_concentration":
+		got, err = NfwConvertConcentration(a(0), a(1), a(2))
+	case "halo_concentration":
+		r, ok := LookupConcentrationRelation(f[2])
+		if !ok {
+			t.Fatalf("no relation %s", f[2])
+		}
+		got, err = HaloConcentration(r, a(0), a(1))
+	case "halo_multiplicity":
+		s, ok := LookupMultiplicitySet(f[2])
+		if !ok {
+			t.Fatalf("no set %s", f[2])
+		}
+		got, err = HaloMultiplicity(s, a(0), a(1))
+	case "tinker_alpha":
+		got = T(-tinker2008.ZExponents[2])
+	default:
+		t.Fatalf("unexpected function %s", f[0])
+	}
+	return got, err
+}
+
 func haloReplay[T Float](t *testing.T, kind string) {
 	t.Helper()
 	table := dataTable(t, "halo.tsv")
@@ -25,45 +69,7 @@ func haloReplay[T Float](t *testing.T, kind string) {
 		}
 		a := func(i int) T { return T(num(t, f[3+i])) }
 		oracle := num(t, f[8])
-		var got T
-		var err error
-		switch f[0] {
-		case "virial_overdensity_bn98":
-			c := haloModel[T](t, float64(a(0)), float64(a(1)))
-			got, err = VirialOverdensityBn98(&c, a(2))
-		case "halo_radius_kpc":
-			c := haloModel[T](t, float64(a(0)), float64(a(1)))
-			got, err = HaloRadiusKpc(&c, a(2), a(3), a(4))
-		case "halo_mass_msun":
-			c := haloModel[T](t, float64(a(0)), float64(a(1)))
-			got, err = HaloMassMsun(&c, a(2), a(3), a(4))
-		case "nfw_density_msun_kpc3":
-			got, err = NfwDensityMsunKpc3(a(0), a(1), a(2), a(3))
-		case "nfw_enclosed_mass_msun":
-			got, err = NfwEnclosedMassMsun(a(0), a(1), a(2), a(3))
-		case "nfw_circular_velocity_km_s":
-			got, err = NfwCircularVelocityKmS(a(0), a(1), a(2), a(3))
-		case "nfw_potential_km2_s2":
-			got, err = NfwPotentialKm2S2(a(0), a(1), a(2), a(3))
-		case "nfw_convert_concentration":
-			got, err = NfwConvertConcentration(a(0), a(1), a(2))
-		case "halo_concentration":
-			r, ok := LookupConcentrationRelation(f[2])
-			if !ok {
-				t.Fatalf("no relation %s", f[2])
-			}
-			got, err = HaloConcentration(r, a(0), a(1))
-		case "halo_multiplicity":
-			s, ok := LookupMultiplicitySet(f[2])
-			if !ok {
-				t.Fatalf("no set %s", f[2])
-			}
-			got, err = HaloMultiplicity(s, a(0), a(1))
-		case "tinker_alpha":
-			got = T(-tinker2008.ZExponents[2])
-		default:
-			t.Fatalf("unexpected function %s", f[0])
-		}
+		got, err := haloCall(t, f, a)
 		if err != nil {
 			t.Fatalf("%v: %v", f, err)
 		}

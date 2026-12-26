@@ -3,7 +3,7 @@ package cosmo
 import "math"
 
 // SolarMassParameterM3S2 is the nominal solar mass parameter G*M_sun, in m^3 s^-2.
-var SolarMassParameterM3S2 float64 = 1.327_124_4e20
+var SolarMassParameterM3S2 = 1.327_124_4e20
 
 // haloRadiusConstant and haloG are computed at run time, in the order of the Rust code.
 var (
@@ -33,7 +33,7 @@ func nfwM[T Float](x T) T {
 		sign := T(1)
 		k := 2.0
 		for k < 30.0 {
-			sum = sum + T(sign*T(fromF64[T]((k-1.0)/k)*term))
+			sum += T(sign * T(fromF64[T]((k-1.0)/k)*term))
 			term = T(term * x)
 			sign = -sign
 			k += 1.0
@@ -178,7 +178,7 @@ func NfwConvertConcentration[T Float](concentration, overdensityFrom, overdensit
 	} else {
 		for g(lo) < target {
 			hi = lo
-			lo = lo / two
+			lo /= two
 			steps++
 			if steps > 200 || lo == 0 {
 				return 0, &NoConvergenceError{Reason: "no bracket for the concentration within the step limit"}

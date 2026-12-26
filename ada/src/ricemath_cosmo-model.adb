@@ -212,4 +212,24 @@ is
       end loop;
       return (True, Total);
    end Integrate;
+   function Integrate_Power_Tail
+     (F : not null access function (X : Real) return Real; Hi, Beta : Real)
+      return Result
+   is
+      K  : constant Real := 1.0 / (Beta + 1.0);
+      Sc : constant Real :=
+        (if Real'Machine_Mantissa = 53 then 1.0E-15 else 1.0E-4);
+      --  Below Sc the integrand is the power law continued from Sc; with
+      --  S = U ** K the factor S ** Beta * U ** (K - 1) is 1: a constant.
+      function G (U : Real) return Real is
+         S : constant Real := Powf (U, K);
+      begin
+         if S < Sc then
+            return F (Sc) * K / Powf (Sc, Beta);
+         end if;
+         return F (S) * K * Powf (U, K - 1.0);
+      end G;
+   begin
+      return Integrate (G'Access, 0.0, Powf (Hi, Beta + 1.0));
+   end Integrate_Power_Tail;
 end Ricemath_Cosmo.Model;

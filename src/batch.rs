@@ -135,7 +135,10 @@ pub fn e_function_batch<T: Float>(
     z: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(c, z, out, T::k_e_value)
+    run(c, z, out, |y, p, e| {
+        T::k_e_value(y, p, e);
+        refill_overflowed(y, p, e, false);
+    })
 }
 
 /// Computes the inverse expansion ratio for a whole slice of redshifts in one call. Use it when
@@ -189,7 +192,10 @@ pub fn inv_e_function_batch<T: Float>(
     z: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    run(c, z, out, T::k_inv_e_value)
+    run(c, z, out, |y, p, e| {
+        T::k_inv_e_value(y, p, e);
+        refill_overflowed(y, p, e, true);
+    })
 }
 
 /// Computes the Hubble parameter in km/s/Mpc for a whole slice of redshifts in one call. Use it
@@ -248,6 +254,17 @@ pub fn hubble_parameter_batch<T: Float>(
     run(c, z, out, |y, p, out| {
         T::k_hubble_value(c.h0(), y, p, out);
     })
+}
+
+/// Where `(1 + z)^2` overflows, the scalar functions form `E` as `((1 + z) sqrt(P)) (1 + z)`
+/// (see `hubble.rs`); the same value is formed here so the bits stay equal to the scalar call.
+fn refill_overflowed<T: Float>(y: &[T], p: &[T], e: &mut [T], inverse: bool) {
+    for ((&y, &p), e) in y.iter().zip(p).zip(e) {
+        if !(y * y).is_finite() && p > T::ZERO {
+            let v = (y * p.sqrt()) * y;
+            *e = if inverse { T::ONE / v } else { v };
+        }
+    }
 }
 
 fn run<T: Float>(
