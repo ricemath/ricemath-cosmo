@@ -467,9 +467,8 @@ func (s *Settings) sdOf(sl slot) (float64, bool) {
 func withValue(n *SetNumber, v float64) { *n = SetNumber{Value: v} }
 func withSD(n *SetNumber, sd float64)   { n.ErrPlus, n.ErrMinus = sd, sd }
 
-func (s *Settings) putValue(sl slot, v float64) {
+func (s *Settings) putForm(sl slot, v float64) bool {
 	f := &s.ConcentrationRelation.Form
-	m := &s.MultiplicityFunction
 	zero := func(c *Coefficient) {
 		c.Value = v
 		if c.HasStdDev {
@@ -480,13 +479,13 @@ func (s *Settings) putValue(sl slot, v float64) {
 		switch sl {
 		case slCA:
 			zero(&f.A)
-			return
+			return true
 		case slCB:
 			zero(&f.B)
-			return
+			return true
 		case slCD:
 			zero(&f.D)
-			return
+			return true
 		default:
 			// the other slots are handled after the switch
 		}
@@ -494,26 +493,37 @@ func (s *Settings) putValue(sl slot, v float64) {
 		switch sl {
 		case slCA0:
 			f.A0 = v
-			return
+			return true
 		case slCAInf:
 			f.AInf = v
-			return
+			return true
 		case slCK:
 			f.K = v
-			return
+			return true
 		case slCP:
 			f.P = v
-			return
+			return true
 		case slCB0:
 			f.B0 = v
-			return
+			return true
 		case slCB1:
 			f.B1 = v
-			return
+			return true
 		default:
 			// the other slots are handled after the switch
 		}
 	}
+	return false
+}
+
+func (s *Settings) putValue(sl slot, v float64) {
+	if s.putForm(sl, v) {
+		return
+	}
+	s.putOther(sl, v)
+}
+
+func (s *Settings) putOther(sl slot, v float64) {
 	p := &s.Parameters
 	switch sl {
 	case slH0:
@@ -542,6 +552,15 @@ func (s *Settings) putValue(sl slot, v float64) {
 		s.ConcentrationRelation.PivotMassMsunPerH = v
 	case slCScatter:
 		s.ConcentrationRelation.ScatterLog10C, s.ConcentrationRelation.HasScatterLog10C = v, true
+	default:
+		s.putMultiplicity(sl, v)
+		// the other slots are handled after the switch
+	}
+}
+
+func (s *Settings) putMultiplicity(sl slot, v float64) {
+	m := &s.MultiplicityFunction
+	switch sl {
 	case slMA:
 		m.AAmp = v
 	case slMSlope:
@@ -559,7 +578,6 @@ func (s *Settings) putValue(sl slot, v float64) {
 	case slMZ3:
 		m.ZExponents[3] = v
 	default:
-		// the other slots are handled after the switch
 	}
 }
 

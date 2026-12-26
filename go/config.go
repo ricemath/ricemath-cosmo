@@ -201,77 +201,91 @@ func containsByte(s []byte, c byte) bool {
 	return false
 }
 
+// kvColon returns the index of the first `:` that ends a key in [cs, ce), or -1.
+func kvColon(b []byte, cs, ce int) int {
+	for i, c := range sub(b, cs, ce) {
+		if c == ':' && (cs+i+1 == ce || isWS(at(b, cs+i+1))) {
+			return cs + i
+		}
+	}
+	return -1
+}
+
+// kvKeyOK tells whether [cs, ke) is a plain key.
+func kvKeyOK(b []byte, cs, ke int) bool {
+	if ke == cs {
+		return false
+	}
+	for _, c := range sub(b, cs, ke) {
+		if !isAlnum(c) && c != '_' && c != '.' && c != '-' {
+			return false
+		}
+	}
+	return true
+}
+
+// kvStartBad tells whether the line starts with a character that the reader does not support.
+func kvStartBad(b []byte, cs, ce int) bool {
+	c0 := at(b, cs)
+	if c0 == '[' || c0 == '{' || c0 == '&' || c0 == '*' || c0 == '!' || c0 == '?' {
+		return true
+	}
+	return c0 == '-' && (cs+1 == ce || isWS(at(b, cs+1)))
+}
+
+// kvValue checks the value range [vs, ve) and gives the range inside the quotes when quoted.
+func kvValue(b []byte, line uint32, vs, ve int) (int, int, *ConfigError) {
+	v0 := at(b, vs)
+	switch v0 {
+	case '[', '{', '&', '*', '!', '|', '>', '%', '@', '`':
+		return 0, 0, cerr(ConfigNotSupported, line, vs, ve)
+	}
+	if v0 == '-' && vs+1 < ve && isWS(at(b, vs+1)) {
+		return 0, 0, cerr(ConfigNotSupported, line, vs, ve)
+	}
+	if v0 == '"' || v0 == '\'' {
+		if ve-vs < 2 || at(b, ve-1) != v0 || containsByte(sub(b, vs+1, ve-1), v0) {
+			return 0, 0, cerr(ConfigBadSyntax, line, vs, ve)
+		}
+		return vs + 1, ve - 1, nil
+	}
+	slash := containsByte(sub(b, vs, ve), '/')
+	for _, c := range sub(b, vs, ve) {
+		if !isAlnum(c) && c != '_' && c != '.' && c != '+' && c != '-' && (!slash || (c != '/' && c != ' ')) {
+			return 0, 0, cerr(ConfigBadSyntax, line, vs, ve)
+		}
+	}
+	return vs, ve, nil
+}
+
 // parseKV splits [cs, ce) into `key: value`. It gives the key range and the value range
 // (inside the quotes when quoted); an empty value range means a block header.
 func parseKV(b []byte, line uint32, cs, ce int) (ks, ke, vs, ve int, e *ConfigError) {
-	whole := func(k ConfigErrorKind) *ConfigError { return cerr(k, line, cs, ce) }
-	c0 := at(b, cs)
-	if c0 == '[' || c0 == '{' || c0 == '&' || c0 == '*' || c0 == '!' || c0 == '?' {
-		return 0, 0, 0, 0, whole(ConfigNotSupported)
+	if kvStartBad(b, cs, ce) {
+		return 0, 0, 0, 0, cerr(ConfigNotSupported, line, cs, ce)
 	}
-	if c0 == '-' && (cs+1 == ce || isWS(at(b, cs+1))) {
-		return 0, 0, 0, 0, whole(ConfigNotSupported)
-	}
-	colon := -1
-	for i, c := range sub(b, cs, ce) {
-		if c == ':' && (cs+i+1 == ce || isWS(at(b, cs+i+1))) {
-			colon = cs + i
-			break
-		}
-	}
+	colon := kvColon(b, cs, ce)
 	if colon < 0 {
-		return 0, 0, 0, 0, whole(ConfigBadSyntax)
+		return 0, 0, 0, 0, cerr(ConfigBadSyntax, line, cs, ce)
 	}
 	ke = colon
 	for ke > cs && isWS(at(b, ke-1)) {
 		ke--
 	}
-	okKey := ke != cs
-	if okKey {
-		for _, c := range sub(b, cs, ke) {
-			if !isAlnum(c) && c != '_' && c != '.' && c != '-' {
-				okKey = false
-				break
-			}
-		}
-	}
-	if !okKey {
-		end := ke
-		if cs+1 > end {
-			end = cs + 1
-		}
-		if end > ce {
-			end = ce
-		}
+	if !kvKeyOK(b, cs, ke) {
+		end := min(max(ke, cs+1), ce)
 		return 0, 0, 0, 0, cerr(ConfigBadSyntax, line, cs, end)
 	}
 	vs = colon + 1
 	for vs < ce && isWS(at(b, vs)) {
 		vs++
 	}
-	ve = ce
-	if vs == ve {
-		return cs, ke, vs, ve, nil
+	if vs == ce {
+		return cs, ke, vs, ce, nil
 	}
-	v0 := at(b, vs)
-	switch v0 {
-	case '[', '{', '&', '*', '!', '|', '>', '%', '@', '`':
-		return 0, 0, 0, 0, cerr(ConfigNotSupported, line, vs, ve)
-	}
-	if v0 == '-' && vs+1 < ve && isWS(at(b, vs+1)) {
-		return 0, 0, 0, 0, cerr(ConfigNotSupported, line, vs, ve)
-	}
-	if v0 == '"' || v0 == '\'' {
-		if ve-vs < 2 || at(b, ve-1) != v0 || containsByte(sub(b, vs+1, ve-1), v0) {
-			return 0, 0, 0, 0, cerr(ConfigBadSyntax, line, vs, ve)
-		}
-		return cs, ke, vs + 1, ve - 1, nil
-	}
-	slash := containsByte(sub(b, vs, ve), '/')
-	for _, c := range sub(b, vs, ve) {
-		if !isAlnum(c) && c != '_' && c != '.' && c != '+' && c != '-' && (!slash || (c != '/' && c != ' ')) {
-			return 0, 0, 0, 0, cerr(ConfigBadSyntax, line, vs, ve)
-		}
+	vs, ve, e = kvValue(b, line, vs, ce)
+	if e != nil {
+		return 0, 0, 0, 0, e
 	}
 	return cs, ke, vs, ve, nil
 }
