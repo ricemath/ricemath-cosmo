@@ -4,6 +4,11 @@
 //! gives memory, and `rm_cosmo_settings_default` writes the default record into it. A call with
 //! a config text gives the text to the parser of the Rust crate; C reads no file and no variable.
 
+#![allow(
+    clippy::multiple_unsafe_ops_per_block,
+    reason = "each call of the guarded closure reads the arguments the C contract makes valid"
+)]
+
 use core::ffi::{CStr, c_char, c_void};
 use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
@@ -547,7 +552,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_cosmology(
         let (w0, wa) = (s.w0.value(), s.wa.value());
         let de = if wa != 0.0 {
             RM_COSMO_DE_W0WA
-        } else if w0 == -1.0 {
+        } else if w0.to_bits() == (-1.0_f64).to_bits() {
             RM_COSMO_DE_LAMBDA
         } else {
             RM_COSMO_DE_CONSTANT_W
