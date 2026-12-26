@@ -680,7 +680,7 @@ fn comoving_family(
     let one = Dual::constant(1.0);
     let chi = m.integral((one + z).ln(), Integrand::Distance)?;
     let dh = Dual::constant(crate::constants::SPEED_OF_LIGHT_KM_S) / m.h;
-    if matches!(kind, Function::Comoving) {
+    Ok(if matches!(kind, Function::Comoving) {
         dh * chi
     } else {
         let q = m.k * chi.pow(2.0);
@@ -689,15 +689,14 @@ fn comoving_family(
         match kind {
             Function::Luminosity => dh * chi * factor / a,
             Function::DistanceModulus => {
-                Dual::constant(5.0 / core::f64::consts::LN_10)
-                    * (dh * chi * factor / a).ln()
+                Dual::constant(5.0 / core::f64::consts::LN_10) * (dh * chi * factor / a).ln()
                     + Dual::constant(25.0)
             }
             Function::ProperKpc => dh * chi * factor * a * kpc,
             Function::ComovingKpc => dh * chi * factor * kpc,
             _ => dh * chi * factor * a,
         }
-    }
+    })
 }
 
 fn evaluate(
@@ -780,9 +779,7 @@ fn evaluate(
         | Function::InvLuminosity
         | Function::InvDistanceModulus
         | Function::InvLookback
-        | Function::InvAge => {
-            comoving_family(&m, kind, z, a)?
-        }
+        | Function::InvAge => comoving_family(&m, kind, z, a)?,
     };
     Ok((y, m))
 }
@@ -992,7 +989,7 @@ fn pair_dual(v: [f64; 2], drag: bool) -> Dual {
         c(1048.0) * (one + c(0.00124) * b.pow(-0.738)) * (one + g1 * powd(m, g2))
     }
 }
-fn pair_correlation<T: Float>(correlation: Option<[[T; 2]; 2]>) -> [[f64; 8]; 8] {
+fn pair_correlation<T: Float, const N: usize>(correlation: Option<[[T; N]; N]>) -> [[f64; 8]; 8] {
     let mut r = [[0.0; 8]; 8];
     for (i, row) in r.iter_mut().enumerate() {
         if let Some(x) = row.get_mut(i) {
@@ -1193,12 +1190,29 @@ fn seam_rule(sides: &[Side], s: [f64; 8], l: &[[f64; 8]; 8]) -> Result<Ruled, Un
     })
 }
 
+fn lower_warning<const N: usize>(
+    v: &[f64; N],
+    std64: &[f64; N],
+    lower: &[Option<f64>; N],
+    names: &[&'static str; N],
+) -> Option<Warning> {
+    let mut warning = None;
+    for (i, ((&x, &s), &lo)) in v.iter().zip(std64.iter()).zip(lower.iter()).enumerate() {
+        if let Some(lo) = lo {
+            if s > 0.0 && x - 2.0 * s < lo {
+                warning = Some(Warning {
+                    kind: WarningKind::NearLimit,
+                    input: names.get(i).copied().unwrap_or(""),
+                });
+                break;
+            }
+        }
+    }
+    warning
+}
+
 /// Generic forward-mode propagation for functions of at most eight real inputs.
 /// `limits` holds the lower bound that an input may not cross (`None` for no bound).
-#[expect(
-    clippy::too_many_lines,
-    reason = "one shared routine keeps the checks of every dual-number function identical"
-)]
 fn propagate_dual<T: Float, const N: usize>(
     values: [T; N],
     std_dev: [T; N],
@@ -1215,21 +1229,7 @@ fn propagate_dual<T: Float, const N: usize>(
             return Err(UncertainError::BadStdDev { input });
         }
     }
-    let mut r = [[0.0; 8]; 8];
-    for (i, row) in r.iter_mut().enumerate() {
-        if let Some(x) = row.get_mut(i) {
-            *x = 1.0;
-        }
-    }
-    if let Some(rows) = correlation {
-        for (i, row) in rows.iter().enumerate() {
-            for (j, &x) in row.iter().enumerate() {
-                if let Some(out) = r.get_mut(i).and_then(|q| q.get_mut(j)) {
-                    *out = x.to_f64();
-                }
-            }
-        }
-    }
+    let r = pair_correlation(correlation);
     let l = cholesky(Some(&r))?;
     let value = plain()?;
     if !full && std64.iter().all(|&s| s == 0.0) {
@@ -1272,18 +1272,7 @@ fn propagate_dual<T: Float, const N: usize>(
     }
     let ruled = seam_rule(checked.as_slice(), s8, &l)?;
     let (sd, y_g) = (ruled.sd, ruled.gradient);
-    let mut warning = None;
-    for (i, ((&x, &s), &lo)) in v.iter().zip(std64.iter()).zip(lower.iter()).enumerate() {
-        if let Some(lo) = lo {
-            if s > 0.0 && x - 2.0 * s < lo {
-                warning = Some(Warning {
-                    kind: WarningKind::NearLimit,
-                    input: names.get(i).copied().unwrap_or(""),
-                });
-                break;
-            }
-        }
-    }
+    let mut warning = lower_warning(&v, &std64, &lower, &names);
     if ruled.touched {
         warning = warning.or(Some(Warning {
             kind: WarningKind::NearLimit,
