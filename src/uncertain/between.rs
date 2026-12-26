@@ -180,13 +180,13 @@ fn measured_between<T: Float>(
     angular: bool,
     plain: Between<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let k = coordinates(&c.plain, z1.value);
+    let k = coordinates(&c.plain, z1.value());
     let [a, b, d, e, f, g, h, _] = k;
     let [sa, sb, sd, se, sf, sg, sh, _] = c.std_dev;
     propagate_between(
         &c.plain,
-        [a, b, d, e, f, g, h, z1.value, z2.value],
-        [sa, sb, sd, se, sf, sg, sh, z1.std_dev, z2.std_dev],
+        [a, b, d, e, f, g, h, z1.value(), z2.value()],
+        [sa, sb, sd, se, sf, sg, sh, z1.std_dev(), z2.std_dev()],
         None,
         angular,
         plain,
@@ -439,13 +439,13 @@ pub fn comoving_volume_between_u<T: Float>(
     z1: Measured<T>,
     z2: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let k = coordinates(&c.plain, z1.value);
+    let k = coordinates(&c.plain, z1.value());
     let [a, b, d, e, f, g, h, _] = k;
     let [sa, sb, sd, se, sf, sg, sh, _] = c.std_dev;
     propagate_volume_between(
         &c.plain,
-        [a, b, d, e, f, g, h, z1.value, z2.value],
-        [sa, sb, sd, se, sf, sg, sh, z1.std_dev, z2.std_dev],
+        [a, b, d, e, f, g, h, z1.value(), z2.value()],
+        [sa, sb, sd, se, sf, sg, sh, z1.std_dev(), z2.std_dev()],
         None,
         false,
     )

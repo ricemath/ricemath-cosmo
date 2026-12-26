@@ -1074,7 +1074,7 @@ For a worked example, see the [guide to numbers with an uncertainty](https://git
 The plain calls above keep their signatures and results. Use a `MeasuredCosmology`
 for uncertain model inputs, and one `Measured` redshift in the same argument position.
 `Measured::new(value, std_dev)` checks the standard deviation; `Measured::exact(value)`
-sets it to zero. The result displays any warning alongside its value and uncertainty.
+sets it to zero. The result displays any warning alongside its value and uncertainty. The type is shared by the ricemath libraries (`ricemath_core::measured`), so a measured value goes into another ricemath library with no conversion; `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
 The units of each standard deviation are the units of that input or output.
 The uncertainty is a first-order linear estimate; large uncertainties can need sampling.
 
