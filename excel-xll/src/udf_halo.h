@@ -5,8 +5,8 @@
 #define ARGS_C3 XLOPER12 *c, double a, double b, double d
 #define ARGS_N3 double a, double b, double d
 #define ARGS_N4 double a, double b, double d, double e
-#define ARGS_K2 XLOPER12 *key, double a, double b
-#define ARGS_K1 XLOPER12 *key
+#define ARGS_K2 const XLOPER12 *key, double a, double b
+#define ARGS_K1 const XLOPER12 *key
 #define PASS_C3 c, a, b, d
 #define PASS_N3 a, b, d
 #define PASS_N4 a, b, d, e
