@@ -1487,6 +1487,12 @@ use ricemath_cosmo::{
     nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_potential_km2_s2, virial_overdensity_bn98,
 };
 
+fn inf<T: Float>() -> T {
+    T::from_f64(f64::INFINITY)
+}
+fn largest<T: Float>() -> T {
+    T::from_f64(if T::MANTISSA_DIGITS == 24 { f32::MAX as f64 } else { f64::MAX })
+}
 fn fresh2_rows(precision: &str) -> Vec<Vec<&'static str>> {
     include_str!("sverif/generated/fresh_points.tsv")
         .lines()
@@ -1505,7 +1511,7 @@ fn fresh2_call<T: Float>(name: &str, a: &[T]) -> Result<T, Error> {
             Measured::new(a[1], a[3]).unwrap(),
         )
         .map(|u| u.std_dev)
-        .map_err(|_| Error::NoValue { name: "u" }),
+        .map_err(|_| Error::NoValue { reason: "uncertain error" }),
         "nfw_enclosed_mass_msun" => nfw_enclosed_mass_msun(a[0], a[1], a[2], a[3]),
         "nfw_density_msun_kpc3" => nfw_density_msun_kpc3(a[0], a[1], a[2], a[3]),
         "nfw_potential_over_speed2" => {
@@ -1589,7 +1595,7 @@ fn recombination_edges<T: Float>() {
         assert!(named(f(t(0.25).next(), t(0.3)), "baryon_h2"));
         assert!(named(f(t(0.0224), t(0.025).prev()), "matter_h2"));
         assert!(named(f(t(0.03), t(0.026)).and(f(t(0.0224), t(0.0224))), "matter_h2"));
-        for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY, T::MIN_POSITIVE / t(4.0), T::MAX] {
+        for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>(), tiny::<T>(), largest::<T>()] {
             assert!(named(f(bad, t(0.14)), "baryon_h2"), "{:?}", f(bad, t(0.14)));
             assert!(named(f(t(0.0224), bad), "matter_h2"), "{:?}", f(t(0.0224), bad));
         }
@@ -1636,22 +1642,22 @@ fn halo_edges_and_properties<T: Float>() {
         nfw_circular_velocity_km_s,
         nfw_potential_km2_s2,
     ] {
-        for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
+        for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>()] {
             assert!(inv(f(bad, rv, c, t(10.0)), "mass_msun"));
             assert!(inv(f(m, bad, c, t(10.0)), "radius_kpc"));
             assert!(inv(f(m, rv, bad, t(10.0)), "concentration"));
         }
-        assert!(f(m, rv, c, T::NAN).is_err() && f(m, rv, c, T::INFINITY).is_err());
+        assert!(f(m, rv, c, T::NAN).is_err() && f(m, rv, c, inf::<T>()).is_err());
         assert!(f(m, rv, c, -T::ONE).is_err());
         // The largest finite mass never gives NaN or infinity as Ok.
-        if let Ok(v) = f(T::MAX, rv, c, t(10.0)) {
+        if let Ok(v) = f(largest::<T>(), rv, c, t(10.0)) {
             assert!(v.is_finite());
         }
     }
     // D3.26: r = 0 gives zero enclosed mass; D4.18 monotone profile and G-free ratio.
     assert_eq!(nfw_enclosed_mass_msun(m, rv, c, T::ZERO).ok().map(|v| v.to_f64()), Some(0.0));
     let rs = [0.01, 0.1, 0.5, 1.0, 2.0].map(|f| rv * t(f));
-    let mut last = (T::ZERO, T::INFINITY, -T::INFINITY);
+    let mut last = (T::ZERO, inf::<T>(), -inf::<T>());
     for r in rs {
         let enc = nfw_enclosed_mass_msun(m, rv, c, r).unwrap();
         let rho = nfw_density_msun_kpc3(m, rv, c, r).unwrap();
@@ -1671,7 +1677,7 @@ fn halo_edges_and_properties<T: Float>() {
     let again = nfw_convert_concentration(there, t(500.0), t(200.0)).unwrap().to_f64();
     assert!((again / 8.0 - 1.0).abs() < 1e3 * common::eps::<T>(), "{again}");
     // D3.27: invalid inputs of the cosmology functions.
-    for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
+    for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>()] {
         assert!(inv(halo_radius_kpc(&cos, T::ZERO, bad, c0), "mass_msun"));
         assert!(inv(halo_radius_kpc(&cos, T::ZERO, m, bad), "overdensity"));
         assert!(inv(halo_mass_msun(&cos, T::ZERO, rad, bad), "overdensity"));
@@ -1694,7 +1700,7 @@ fn spectrum_and_uncertain_edges<T: Float>() {
     // D3.28: k tends to 0, transfer tends to 1; nonpositive or nonfinite k is rejected or finite.
     let low = transfer_eh98(t(1e-6), t(0.3), t(0.05), t(0.7), t(2.725)).unwrap().to_f64();
     assert!((low - 1.0).abs() < 1e-3, "{low}");
-    for bad in [T::ZERO, -T::ONE, T::NAN, T::INFINITY] {
+    for bad in [T::ZERO, -T::ONE, T::NAN, inf::<T>()] {
         match transfer_eh98(bad, t(0.3), t(0.05), t(0.7), t(2.725)) {
             Err(_) => {}
             Ok(v) => assert!(bad == T::ZERO && (v.to_f64() - 1.0).abs() < 1e-3, "{bad:?} {v:?}"),
@@ -1702,7 +1708,7 @@ fn spectrum_and_uncertain_edges<T: Float>() {
     }
     assert!(transfer_eh98(t(0.1), t(0.05), t(0.3), t(0.7), t(2.725)).is_err());
     // D3.29 and D4.20: bad deviations are rejected; zero deviation equals the plain value.
-    for bad in [-T::ONE, T::NAN, T::INFINITY] {
+    for bad in [-T::ONE, T::NAN, inf::<T>()] {
         assert!(Measured::new(t(0.0224), bad).is_err());
     }
     assert_eq!(Measured::exact(t(0.5)).std_dev().to_f64(), 0.0);
