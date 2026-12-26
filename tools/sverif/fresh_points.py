@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib
+import random
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -19,6 +21,7 @@ if TYPE_CHECKING:
     from tools.oracle.models import Oracle
 
 PARSER = argparse.ArgumentParser(description=__doc__)
+PARSER.add_argument("--new-only", action="store_true", help="replace only the #@fresh2 rows")
 PARSER.add_argument("--upstream-src", type=Path, help="approved numerical package directory")
 ARGS = PARSER.parse_args()
 ROOT = Path(__file__).resolve().parents[2]
@@ -377,6 +380,119 @@ def field_rows(kind: str) -> list[str]:
     ]
 
 
+def known_tokens() -> set[float]:
+    """Every number in the fixture and data tables, to keep fresh inputs out of them."""
+    out = set()
+    for folder in ("tests/fixtures", "tests/data"):
+        for path in (ROOT / folder).glob("*.tsv"):
+            for tok in re.findall(r"[-+]?\d+\.?\d*(?:[eE][-+]?\d+)?", path.read_text()):
+                out.add(float(tok))
+    return out
+
+
+def beta(w: object, m: object) -> tuple:
+    """HS96 Appendix E (E-1) factors for baryon and matter densities w and m."""
+    g1 = mp.mpf("0.0783") * w ** mp.mpf("-0.238") / (1 + mp.mpf("39.5") * w ** mp.mpf("0.763"))
+    g2 = mp.mpf("0.560") / (1 + mp.mpf("21.1") * w ** mp.mpf("1.81"))
+    return g1, g2
+
+
+def hs96(w: object, m: object) -> object:
+    """Last-scattering redshift, HS96 (E-1), spec/recombination.yaml."""
+    g1, g2 = beta(w, m)
+    return 1048 * (1 + mp.mpf("0.00124") * w ** mp.mpf("-0.738")) * (1 + g1 * m**g2)
+
+
+def eh98(w: object, m: object) -> object:
+    """Baryon-drag redshift, EH98 (4), spec/recombination.yaml."""
+    b1 = mp.mpf("0.313") * m ** mp.mpf("-0.419") * (1 + mp.mpf("0.607") * m ** mp.mpf("0.674"))
+    b2 = mp.mpf("0.238") * m ** mp.mpf("0.223")
+    return 1291 * m ** mp.mpf("0.251") / (1 + mp.mpf("0.659") * m ** mp.mpf("0.828")) * (1 + b1 * w**b2)
+
+
+def nfw_m(x: object) -> object:
+    """NFW mass function m(x) = ln(1 + x) - x / (1 + x)."""
+    return mp.log(1 + x) - x / (1 + x)
+
+
+def nfw_values(m: object, rv: object, c: object, r: object) -> dict:
+    """Enclosed mass, density and the potential over circular-speed-squared ratio."""
+    x = r * c / rv
+    return {
+        "nfw_enclosed_mass_msun": m * nfw_m(x) / nfw_m(c),
+        "nfw_density_msun_kpc3": c**3 * m / (4 * mp.pi * rv**3 * nfw_m(c) * x * (1 + x) ** 2),
+        "nfw_potential_over_speed2": -mp.log(1 + x) / nfw_m(x),
+    }
+
+
+def bn98(h0: object, om0: object, z: object) -> object:
+    """Bryan and Norman (1998) virial overdensity for a flat Lambda model without radiation."""
+    ez2 = om0 * (1 + z) ** 3 + (1 - om0)
+    x = om0 * (1 + z) ** 3 / ez2 - 1
+    return 18 * mp.pi**2 + 82 * x - 39 * x**2
+
+
+def draw(rng: random.Random, lo: float, hi: float, log: bool = False) -> float:
+    """Draw a value, uniform or log-uniform."""
+    return float(mp.exp(rng.uniform(mp.log(lo), mp.log(hi)))) if log else rng.uniform(lo, hi)
+
+
+def new_rows(kind: str, rng: random.Random) -> list[str]:
+    """Rows `#@fresh2 kind function args o scale k stmt` for the families added since 2026-12-07."""
+    T = lambda v: float(gf.DT[kind](v))  # noqa: E731
+    bad = known_tokens()
+    eps = float(np.finfo(np.float64 if kind == "f64" else np.float32).eps)
+    rows = []
+
+    def add(fn: str, args: list[float], o: object, k: float, stmt: str, scale: object = None) -> None:
+        if any(a in bad for a in args):
+            return
+        sc = abs(o) if scale is None else abs(scale)
+        rows.append("\t".join(("#@fresh2", kind, fn, ",".join(format(a, ".17g") for a in args),
+                              format(float(o), ".17g"), format(float(sc), ".17g"), str(k), stmt)))  # fmt: skip
+
+    # D2.24, D2.25, D3.25: baryon and matter densities, inside, near each end and wb close to wm.
+    pairs = [(T(draw(rng, 0.0025, 0.25, True)), T(draw(rng, 0.025, 0.25, True))) for _ in range(14)]
+    pairs += [(T(a), T(b)) for a, b in ((0.00251, 0.0251), (0.2499, 0.2499), (0.0026, 0.6399), (0.0249, 0.0251), (0.1, 0.6399), (0.2, 0.2001))]
+    for w, m in pairs:
+        if w > m:
+            continue
+        mw, mm = mp.mpf(w), mp.mpf(m)
+        if m <= 0.25:
+            add("drag_redshift_eh98", [w, m], eh98(mw, mm), 64, "D2.25")
+        add("recombination_redshift_hs96", [w, m], hs96(mw, mm), 64, "D2.24")
+        # D2.32: deviation of an independent pair, derivative from mpmath.
+        dw, dm = mp.diff(lambda a: hs96(a, mm), mw), mp.diff(lambda b: hs96(mw, b), mm)
+        sw, sm = T(w * 0.01), T(m * 0.02)
+        sig = mp.sqrt((dw * mp.mpf(sw)) ** 2 + (dm * mp.mpf(sm)) ** 2)
+        add("recombination_redshift_hs96_u_sigma", [w, m, sw, sm], sig, 256, "D2.32")
+    # D2.26, D2.27: NFW profile, r far inside, near R, at R and beyond; concentration low and high.
+    for _ in range(18):
+        mass, rv = T(draw(rng, 1e8, 1e15, True)), T(draw(rng, 5, 3000, True))
+        c = T(draw(rng, 1.2, 40, True))
+        r = T(rv * draw(rng, 1e-4, 3, True))
+        for name, val in nfw_values(*(mp.mpf(a) for a in (mass, rv, c, r))).items():
+            add(name, [mass, rv, c, r], val, 256, "D2.27" if "over" in name else "D2.26")
+    for mass, rv, c, r in ((1e12, 200.0, 1.0625, 1.5), (3.3e11, 90.5, 120.0, 0.0125), (5.5e13, 700.0, 7.25, 699.5)):
+        for name, val in nfw_values(*(mp.mpf(T(a)) for a in (mass, rv, c, r))).items():
+            add(name, [T(mass), T(rv), T(c), T(r)], val, 256, "D2.27" if "over" in name else "D2.26")
+    # D2.29: BN98 on both sides of the matter-dominated limit, h0 irrelevant.
+    for z in (T(draw(rng, 0.0, 10, False)) for _ in range(6)):
+        for om0 in (T(0.2713), T(0.3517), T(0.9)):
+            add("virial_overdensity_bn98", [T(67.31), om0, z], bn98(0, mp.mpf(om0), mp.mpf(z)), 64, "D2.29")
+    return rows
+
+
+def main_new() -> None:
+    """Replace the #@fresh2 rows and the first header line; keep every other row."""
+    path = ROOT / "tests/sverif/generated/fresh_points.tsv"
+    lines = [ln for ln in path.read_text().splitlines() if not ln.startswith("#@fresh2")]
+    lines[0] = f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} mpmath {gf.mpmath.__version__} upstream none"
+    rng = random.Random(20261226)
+    lines += [r for kind in ("f64", "f32") for r in new_rows(kind, rng)]
+    path.write_text("\n".join(lines) + "\n")
+
+
 def main() -> None:
     """Write only the dedicated fresh-point artifact."""
     # Report the upstream check only when scipy is imported from the approved directory.
@@ -409,4 +525,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     with mp.workdps(60):
-        main()
+        main_new() if ARGS.new_only else main()
