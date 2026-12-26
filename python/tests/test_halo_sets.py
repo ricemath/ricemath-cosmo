@@ -14,8 +14,10 @@ KEYED = {"halo_concentration", "halo_multiplicity"}
 
 
 def backends() -> list[object]:
-    """The public package, and the ctypes layer when the package is the pyo3 module."""
+    """The public package, and its ctypes layer when the package is already the ctypes one."""
     found = [rc]
+    if not hasattr(rc.Cosmology, "__dataclass_fields__"):
+        return found  # the pyo3 model cannot be given to the ctypes layer
     try:
         from pyrmathcosmo import _functions, _sets
     except ImportError:  # pragma: no cover - no C library
