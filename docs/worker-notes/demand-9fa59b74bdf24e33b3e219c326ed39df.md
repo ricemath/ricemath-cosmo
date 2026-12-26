@@ -9,3 +9,4 @@ C# wrappers: writing via /tmp/gen_cs.py (Native.cs, Cosmology.Generated.cs, Cosm
 - 2026-12-26T00:58:16Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: capi/include/ricemath_cosmo.h, capi/src/lib.rs, capi/tests/halo_sets.rs, csharp/README.md, csharp/src/Cosmology.Generated.cs, csharp/src/CosmologySets.cs, csharp/src/Native.cs, csharp/tests/HaloSets.cs, csharp/tests/Program.cs, docs/c-api.md, docs/worker-notes/demand-9fa59b74bdf24e33b3e219c326ed39df.md.
 C# done (tests, README, check_pages). Next Java
 Java: gen via /tmp/gen_java.py; CoverageTest patched for keyed+set fns
+Java: methods+README done, now adding replay test for halo.tsv in Java

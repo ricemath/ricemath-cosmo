@@ -32,7 +32,7 @@ public final class CoverageTest {
             boolean computing = declarations.group(2).contains("params");
             boolean plain = !computing && declarations.group(2).contains("*out");
             int parameters = computing || plain ? arity - 2 : arity;
-            if (keyed) { computing = false; plain = false; }
+            if (keyed) { computing = false; plain = false; parameters = arity - 2; }
             boolean found = false;
             if (c.startsWith("rm_cosmo_set_")) {
                 String setName = camel(c.equals("rm_cosmo_set_values_of") ? "set_values_of" : base);
