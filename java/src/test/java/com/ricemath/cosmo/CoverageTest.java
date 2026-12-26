@@ -28,12 +28,12 @@ public final class CoverageTest {
             String name = camel(base);
             int arity = declarations.group(2).equals("void") ? 0
                 : (int) declarations.group(2).chars().filter(ch -> ch == ',').count() + 1;
+            boolean keyed = declarations.group(2).startsWith("const char *key");
             boolean computing = declarations.group(2).contains("params");
             boolean plain = !computing && declarations.group(2).contains("*out");
             int parameters = computing || plain ? arity - 2 : arity;
             if (keyed) { computing = false; plain = false; }
             boolean found = false;
-            boolean keyed = declarations.group(2).startsWith("const char *key");
             if (c.startsWith("rm_cosmo_set_")) {
                 String setName = camel(c.equals("rm_cosmo_set_values_of") ? "set_values_of" : base);
                 for (Method method : Cosmo.class.getMethods()) found |= method.getName().equals(setName);
