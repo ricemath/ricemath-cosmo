@@ -37,4 +37,6 @@ __declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *acti
 #define UDF(fn, id, shape, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##fn(XLOPER12 *c, double z);
 #include "udf_list.h"
 #undef UDF
+#include "udf_halo.h"
+#undef HUDF
 #endif
