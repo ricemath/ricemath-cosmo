@@ -2299,7 +2299,6 @@ int32_t rm_cosmo_proper_kpc_per_arcsec_f32(const rm_cosmo_params_f32 *params, fl
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `z` is not finite or is below 0, or the model is not valid. Give a finite `z` of at least 0.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2315,8 +2314,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 8.00797346028109
 8.00797
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It is the proper length per arcminute divided by 60.
 
@@ -2346,7 +2343,6 @@ int32_t rm_cosmo_lookback_time_between_f32(const rm_cosmo_params_f32 *params, fl
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `z1` or `z2` is not finite or is below 0, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2362,8 +2358,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 2.6746990743035
 2.6747
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It subtracts the two lookback times.
 
@@ -2394,7 +2388,6 @@ int32_t rm_cosmo_survey_comoving_volume_f32(const rm_cosmo_params_f32 *params, f
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `area_deg2` is not above 0 or is larger than the whole sky, a redshift is not valid, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2410,8 +2403,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 297770465.346141
 2.9777e+08
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It takes the comoving volume between the two redshifts for the whole sky and multiplies it by the fraction of the sky that the area covers.
 
@@ -2440,7 +2431,6 @@ int32_t rm_cosmo_virial_overdensity_bn98_f32(const rm_cosmo_params_f32 *params, 
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: The model is not flat with a cosmological constant (status `RM_COSMO_NO_VALUE`), or `z` is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2456,8 +2446,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 101.142879219608
 101.143
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It uses the fit x = Omega_m(z) - 1 and 18 pi^2 + 82 x - 39 x^2.
 
@@ -2488,7 +2476,6 @@ int32_t rm_cosmo_halo_radius_kpc_f32(const rm_cosmo_params_f32 *params, float z,
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `mass_msun` or `overdensity` is not above 0, `z` is not valid, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2504,8 +2491,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 206.278993139937
 206.279
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It takes the cube root of the mass divided by the overdensity and the square of the Hubble parameter, times a constant.
 
@@ -2536,7 +2521,6 @@ int32_t rm_cosmo_halo_mass_msun_f32(const rm_cosmo_params_f32 *params, float z, 
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `radius_kpc` or `overdensity` is not above 0, `z` is not valid, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2552,8 +2536,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 1000000099768.71
 1e+12
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It is the inverse of `halo_radius_kpc`.
 
@@ -2582,7 +2564,6 @@ int32_t rm_cosmo_luminosity_erg_s(const rm_cosmo_params *params, double z, doubl
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `z` or the flux is not valid, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2625,7 +2606,6 @@ int32_t rm_cosmo_flux_erg_s_cm2(const rm_cosmo_params *params, double z, double 
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `z` or the luminosity is not valid, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2669,7 +2649,6 @@ int32_t rm_cosmo_band_luminosity_erg_s(const rm_cosmo_params *params, double z, 
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: `z`, the flux or the photon index is not valid, or the model is not valid.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2714,7 +2693,6 @@ int32_t rm_cosmo_nfw_density_msun_kpc3_f32(float mass_msun, float radius_kpc, fl
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2730,8 +2708,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 654967526.962566
 6.54968e+08
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It is the NFW profile, scaled so that the mass inside the halo radius is the halo mass.
 
@@ -2762,7 +2738,6 @@ int32_t rm_cosmo_nfw_enclosed_mass_msun_f32(float mass_msun, float radius_kpc, f
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2778,8 +2753,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 33141193.9412323
 3.31412e+07
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It integrates the NFW profile out to the radius.
 
@@ -2810,7 +2783,6 @@ int32_t rm_cosmo_nfw_circular_velocity_km_s_f32(float mass_msun, float radius_kp
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2826,8 +2798,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 26.6962107209495
 26.6962
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It is the square root of G times the enclosed mass over the radius.
 
@@ -2858,7 +2828,6 @@ int32_t rm_cosmo_nfw_potential_km2_s2_f32(float mass_msun, float radius_kpc, flo
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2874,8 +2843,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 -143724.557947945
 -143725
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It uses the closed form of the NFW potential.
 
@@ -2905,7 +2872,6 @@ int32_t rm_cosmo_nfw_convert_concentration_f32(float concentration, float overde
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: An input is not finite or not above 0, or no solution exists.
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2921,8 +2887,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 3.30515572185149
 3.30516
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It solves for the concentration at which the profile has the second overdensity at the same mass.
 
@@ -2952,7 +2916,6 @@ int32_t rm_cosmo_halo_concentration_f32(const char *key, float mass_msun_per_h, 
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or an input is not valid (status `RM_COSMO_INVALID_INPUT`); the key is null (status `RM_COSMO_NULL_POINTER`).
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -2968,8 +2931,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 5.71
 5.71
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It evaluates the formula of the named relation.
 
@@ -2999,7 +2960,6 @@ int32_t rm_cosmo_halo_multiplicity_f32(const char *key, float sigma, float z, fl
 **Errors:**
 
 - status `RM_COSMO_INVALID_INPUT`: The key is unknown, or an input is not valid (status `RM_COSMO_INVALID_INPUT`); the key is null (status `RM_COSMO_NULL_POINTER`).
-- status `RM_COSMO_NO_VALUE`: the result has no value for these inputs. Choose other inputs.
 
 **Example:**
 
@@ -3015,8 +2975,6 @@ printf("%.15g\n%.6g\n", x, (double)y);
 8.25086927386103e-06
 8.25087e-06
 ```
-
-The first line is the `f64` result. The second line is the `f32` result.
 
 **Method:** It evaluates the formula of the named set.
 
