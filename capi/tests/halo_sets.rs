@@ -52,7 +52,10 @@ fn call_halo_f64(
     let po = ptr::from_mut(out);
     let pd = ptr::from_mut(d);
     // SAFETY: every pointer is valid for each call below.
-    #[allow(clippy::undocumented_unsafe_blocks, reason = "one comment covers the table")]
+    #[allow(
+        clippy::undocumented_unsafe_blocks,
+        reason = "one comment covers the table"
+    )]
     match name {
         "virial_overdensity_bn98" => unsafe { rm_cosmo_virial_overdensity_bn98(pp, a[2], po, pd) },
         "halo_radius_kpc" => unsafe { rm_cosmo_halo_radius_kpc(pp, a[2], a[3], a[4], po, pd) },
