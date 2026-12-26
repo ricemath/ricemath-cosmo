@@ -56,6 +56,15 @@ module ricemath_cosmo_halo
     interface halo_mass_msun
         module procedure halo_mass_msun_f64, halo_mass_msun_f32
     end interface halo_mass_msun
+    interface luminosity_erg_s
+        module procedure luminosity_erg_s_f64
+    end interface luminosity_erg_s
+    interface flux_erg_s_cm2
+        module procedure flux_erg_s_cm2_f64
+    end interface flux_erg_s_cm2
+    interface band_luminosity_erg_s
+        module procedure band_luminosity_erg_s_f64
+    end interface band_luminosity_erg_s
     interface nfw_density_msun_kpc3
         module procedure nfw_density_msun_kpc3_f64, nfw_density_msun_kpc3_f32
     end interface nfw_density_msun_kpc3

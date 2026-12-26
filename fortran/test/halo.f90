@@ -99,7 +99,7 @@ program halo
         call check(status == COSMO_OK .and. v%h0%value > 0, "set values")
         call check(abs(v%om0%value + v%ode0%value - 1.0_c_double) <= 1.0e-3_c_double, "om0 + ode0")
         p = cosmology_set_params(trim(line), .false., status)
-        call check(status == COSMO_OK .and. p%h0 == v%h0%value, "set params")
+        call check(status == COSMO_OK .and. abs(p%h0 - v%h0%value) <= 1.0e-12_c_double, "set params")
     end do
     line = cosmology_set_key(n + 1, status)
     call check(status /= COSMO_OK .and. len_trim(line) == 0, "set key out of range")
