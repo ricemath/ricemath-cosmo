@@ -15,3 +15,5 @@ Log:
 - 2026-12-26T00:39:46Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: README.md, docs/bibliography/functions.toml, docs/bibliography/works.bib, docs/bibliography/works.toml, docs/methods/power_spectrum.md, docs/methods/recombination.md, docs/methods/scale.md, docs/methods/settings.md, docs/methods/time.md, docs/methods/transfer_eh98.md, docs/methods/transverse.md, docs/methods/uncertain.md.
 - Ran tools/bibliography.py --write and --check (ok), check_specs.py (ok), check_pages.py (ok), check_fn_docs.py (ok), check_user_text.py (ok), check_lints.py (ok), check_fixtures.py (ok), cargo fmt --check (ok), cargo doc -D warnings (ok), cargo clippy --all-targets -D warnings (ok), tests/bibliography.rs (12/12 ok), tests/lint_standard.rs (1/1 ok), and verified src/ diff is doc-comments-only.
 - Running unit and integration tests for all 9 modules (task-92). Next: run doc tests, finalize worker notes, commit.
+- Unit and integration tests for all 9 modules passed (task-92, exit 0). Running doctests and no_std lib tests, then final commit.
+- Doctests (248 passed) and no_std lib tests (52 passed) all green. Ready to finish.
