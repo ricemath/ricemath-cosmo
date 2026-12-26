@@ -829,8 +829,7 @@ is
             return False;
          end if;
          return
-           Convert_Number
-             (V, Neg, Int_S, Int_E, Frac_S, Frac_E, Exp_S, Value);
+           Convert_Number (V, Neg, Int_S, Int_E, Frac_S, Frac_E, Exp_S, Value);
       end;
    end Parse_Number;
 
