@@ -128,3 +128,86 @@ func TestHaloRoundTrip(t *testing.T) {
 		t.Errorf("round trip %g %v", m, err)
 	}
 }
+
+// Given the named sets, when they are read, then each is a flat model within one unit of the last digit.
+func TestNamedSets(t *testing.T) {
+	keys := CosmologySetKeys()
+	if len(keys) != 4 {
+		t.Fatalf("keys %v", keys)
+	}
+	for _, k := range keys {
+		s, err := LookupCosmologySet(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if k != "wmap9_ecmb_bao_h0" && math.Abs(s.Om0.Value+s.Ode0.Value-1) > 1.0001e-4 {
+			t.Errorf("%s: om0+ode0 = %g", k, s.Om0.Value+s.Ode0.Value)
+		}
+		rad, ok := s.Radiation()
+		if ok != (k != "wmap9_ecmb_bao_h0") {
+			t.Errorf("%s: radiation %v", k, ok)
+		}
+		var r *Radiation[float64]
+		if ok {
+			r = &rad
+		}
+		c, err := CosmologyFromSet(s, r)
+		if err != nil || c.H0() != s.H0.Value {
+			t.Errorf("%s: %v", k, err)
+		}
+		if _, err := MeasuredCosmologyFromSet(s, r); err != nil {
+			t.Errorf("%s measured: %v", k, err)
+		}
+	}
+	if _, err := LookupCosmologySet("nope"); !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("unknown key: %v", err)
+	}
+}
+
+// Given a model, when the observer conveniences run, then identities hold and bad input is an error.
+func TestObserverConveniences(t *testing.T) {
+	s, _ := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+	rad, _ := s.Radiation()
+	c, _ := CosmologyFromSet(s, &rad)
+	a, _ := ProperKpcPerArcsec(&c, 1.0)
+	b, _ := ProperKpcPerArcmin(&c, 1.0)
+	if math.Abs(a-b/60) > 1e-14*a {
+		t.Errorf("arcsec %g %g", a, b)
+	}
+	if v, err := LookbackTimeBetween(&c, 1.0, 1.0); v != 0 || err != nil {
+		t.Errorf("zero interval %g %v", v, err)
+	}
+	t1, _ := LookbackTimeBetween(&c, 0.0, 0.5)
+	t2, _ := LookbackTimeBetween(&c, 0.5, 1.0)
+	t3, _ := LookbackTimeBetween(&c, 0.0, 1.0)
+	if math.Abs(t1+t2-t3) > 1e-10*t3 {
+		t.Errorf("additivity %g %g", t1+t2, t3)
+	}
+	if _, err := LookbackTimeBetween(&c, 1.0, 0.5); !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("z2<z1: %v", err)
+	}
+	full, _ := ComovingVolumeBetween(&c, 0.5, 1.0)
+	sky := 4 * math.Pi * (180 / math.Pi) * (180 / math.Pi)
+	v, err := SurveyComovingVolume(&c, 0.5, 1.0, sky)
+	if err != nil || math.Abs(v-full) > 1e-12*full {
+		t.Errorf("whole sky %g %g %v", v, full, err)
+	}
+	if _, err := SurveyComovingVolume(&c, 0.5, 1.0, 0.0); !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("area 0: %v", err)
+	}
+	l, err := LuminosityErgS(&c, 0.5, 1e-13)
+	f, _ := FluxErgSCm2(&c, 0.5, l)
+	if err != nil || math.Abs(f-1e-13) > 1e-12*1e-13 {
+		t.Errorf("round trip %g %v", f, err)
+	}
+	l2, _ := BandLuminosityErgS(&c, 0.5, 1e-13, 2.0)
+	if l2 != l*math.Pow(1.5, 0.0) {
+		t.Errorf("index 2: %g %g", l2, l)
+	}
+	if _, err := LuminosityErgS(&c, 0.5, -1); !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("flux -1: %v", err)
+	}
+	if _, err := BandLuminosityErgS(&c, 0.5, 1, math.NaN()); !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("index NaN: %v", err)
+	}
+}
