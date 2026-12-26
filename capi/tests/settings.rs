@@ -1,4 +1,10 @@
 //! The settings record through the C calls: the config cases of `tests/settings.rs`.
+#![allow(
+    clippy::undocumented_unsafe_blocks,
+    clippy::borrow_as_ptr,
+    clippy::unwrap_used,
+    reason = "a C-call test: every pointer is valid for the call, and a failed unwrap fails the test"
+)]
 
 use core::ffi::{CStr, c_void};
 use core::ptr;
