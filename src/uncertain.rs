@@ -11,8 +11,8 @@ pub(crate) mod between;
 pub(crate) mod spectrum;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 use num_core::measured::UncertainError as CoreError;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 /// Errors specific to uncertainty calls; the plain error type is unchanged.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -200,7 +200,9 @@ impl<T: Float> MeasuredCosmology<T> {
 fn measured_de<T: Float>(de: DarkEnergy<Measured<T>>) -> (DarkEnergy<T>, T, T) {
     match de {
         DarkEnergy::Lambda => (DarkEnergy::Lambda, T::ZERO, T::ZERO),
-        DarkEnergy::ConstantW { w } => (DarkEnergy::ConstantW { w: w.value() }, w.std_dev(), T::ZERO),
+        DarkEnergy::ConstantW { w } => {
+            (DarkEnergy::ConstantW { w: w.value() }, w.std_dev(), T::ZERO)
+        }
         DarkEnergy::W0Wa { w0, wa } => (
             DarkEnergy::W0Wa {
                 w0: w0.value(),

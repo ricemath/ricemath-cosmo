@@ -2567,6 +2567,8 @@ Found a fault or have a question? Open an issue on [the issues page](https://git
 
 ## Values with uncertainty
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (`ricemath_core::measured`) and are re-exported at `ricemath_cosmo::uncertain`. Read a `Measured` with `value()` and `std_dev()`.
+
 Plain calls keep their signatures, values and cost. Add a measured model and redshift
 when you need an uncertainty:
 

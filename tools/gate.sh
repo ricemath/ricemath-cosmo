@@ -40,10 +40,6 @@ PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 [ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
 [ -d /usr/riscv64-linux-gnu ] || fail "required sysroot /usr/riscv64-linux-gnu is missing"
-step "the checked copy of the shared number crate matches its SNAPSHOT (standard-library check)"
-python3 -I tools/check_core_snapshot.py
-python3 -I tools/check_core_snapshot.py --self-test
-
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
 for tool in javac java javadoc jar; do
@@ -59,6 +55,10 @@ export CARGO_NET_OFFLINE=true
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
+
+step "the checked copy of the shared number crate matches its SNAPSHOT (standard-library check)"
+python3 -I tools/check_core_snapshot.py
+python3 -I tools/check_core_snapshot.py --self-test
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
