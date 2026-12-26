@@ -41,6 +41,12 @@ is
    function Integrate
      (F : not null access function (X : Real) return Real; Lo, Hi : Real)
       return Result;
+   --  Integral of F over [0, Hi] where F (S) is like S ** Beta at 0,
+   --  -1 < Beta < 0. The change S = U ** K, K = 1 / (Beta + 1), removes
+   --  the singularity.
+   function Integrate_Power_Tail
+     (F : not null access function (X : Real) return Real; Hi, Beta : Real)
+      return Result;
 private
    type Cosmology is record
       H, Om, Ode, Og, Onu, Ok : Real := 0.0;

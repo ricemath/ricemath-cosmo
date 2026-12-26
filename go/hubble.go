@@ -20,6 +20,16 @@ func value[T Float](v T) (T, error) {
 	return v, nil
 }
 
+// eFromScaled returns y^2 sqrt(p). When y^2 alone overflows the type, the product is
+// formed as (y sqrt(p)) y, so a result below the largest value of the type is not lost.
+func eFromScaled[T Float](y, p T) T {
+	y2 := T(y * y)
+	if isFinite(y2) {
+		return T(y2 * sqrt(p))
+	}
+	return T(T(y*sqrt(p)) * y)
+}
+
 // EFunction returns dimensionless E(z)=H(z)/H0=(1+z)^2 sqrt(P(1/(1+z))).
 // P(a)=Or0+Om0*a+Ok0*a^2+Ode0*a^4*rho_de(z)/rho_de(0).
 // InvalidInputError names z if it is negative or non-finite; NoValueError means
@@ -29,7 +39,7 @@ func EFunction[T Float](c *Cosmology[T], z T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return value(T(y*y) * sqrt(p))
+	return value(eFromScaled(y, p))
 }
 
 // InvEFunction returns the dimensionless reciprocal 1/E(z).
@@ -40,7 +50,7 @@ func InvEFunction[T Float](c *Cosmology[T], z T) (T, error) {
 	if err != nil {
 		return 0, err
 	}
-	return value(1 / (T(y*y) * sqrt(p)))
+	return value(1 / eFromScaled(y, p))
 }
 
 // HubbleParameter returns H(z)=H0*E(z), in km/s/Mpc.

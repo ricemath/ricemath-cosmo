@@ -42,7 +42,7 @@
 
 use crate::error::{Error, check_non_negative, check_z, value};
 use crate::float::Float;
-use crate::integrate::integrate;
+use crate::integrate::{integrate, integrate_power_tail};
 use crate::model::{Cosmology, DarkEnergy};
 
 pub use crate::uncertain::between::{
@@ -491,6 +491,10 @@ pub fn angular_diameter_distance_between<T: Float>(
 ///
 /// Current extension: not a release 0.1 promise; `spec/particle_horizon.yaml` tracks it.
 ///
+/// A model with dark energy only (no matter, radiation or curvature) whose integrand is
+/// `s^(3 w)` at 0 with `-1 < 3 w < 0` has a finite horizon; the function gives it (a change
+/// of variable removes the singular end point) and does not return [`Error::NoConvergence`].
+///
 /// # Precision
 ///
 /// The computation type is the caller's type `T`: an `f32` cosmology and an `f32` redshift
@@ -569,18 +573,29 @@ pub fn particle_horizon<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
             reason: "the particle horizon integral has no finite value",
         });
     }
-    let integral = integrate(
-        |s| {
-            let p = c.scaled_e2(s * s);
-            if p > T::ZERO {
-                T::TWO * s / p.sqrt()
-            } else {
-                T::NAN
-            }
-        },
-        T::ZERO,
-        T::ONE / (T::ONE + z).sqrt(),
-    )?;
+    let f = |s: T| {
+        let p = c.scaled_e2(s * s);
+        if p > T::ZERO {
+            T::TWO * s / p.sqrt()
+        } else {
+            T::NAN
+        }
+    };
+    let hi = T::ONE / (T::ONE + z).sqrt();
+    // A model with dark energy only: the integrand is `s^(3 w)` at 0, which converges for
+    // `-1 < 3 w < 0` but is singular; a change of variable removes the singularity.
+    let beta = three * early_w;
+    let integral = if c.om0() == T::ZERO
+        && c.or0() == T::ZERO
+        && c.ok0() == T::ZERO
+        && c.ode0() != T::ZERO
+        && beta > -T::ONE
+        && beta < T::ZERO
+    {
+        integrate_power_tail(f, hi, beta)?
+    } else {
+        integrate(f, T::ZERO, hi)?
+    };
     value(c.hubble_distance_mpc() * integral)
 }
 

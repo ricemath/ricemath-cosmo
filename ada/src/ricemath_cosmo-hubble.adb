@@ -2,6 +2,15 @@ package body Ricemath_Cosmo.Hubble
   with SPARK_Mode => Off --  Floating point expansion rates.
 is
    use M.Ops;
+   --  Y * Y * Sqrt (P); when Y * Y overflows, (Y * Sqrt (P)) * Y is used.
+   function E_Of (Y, P : Real) return Real is
+      Y2 : constant Real := Y * Y;
+   begin
+      if Is_Finite (Y2) then
+         return Y2 * Sqrt (P);
+      end if;
+      return (Y * Sqrt (P)) * Y;
+   end E_Of;
    function Compute (C : Cosmology; Z : Real; Mode : Natural) return Result is
       E    : constant Error := Check ("z", Z);
       Y, P : Real;
@@ -18,10 +27,10 @@ is
       end if;
       case Mode is
          when 0      =>
-            return Value (Y * Y * Sqrt (P));
+            return Value (E_Of (Y, P));
 
          when 1      =>
-            return Value (1.0 / (Y * Y * Sqrt (P)));
+            return Value (1.0 / E_Of (Y, P));
 
          when others =>
             return Value (H0 (C) * (Y * Y * Sqrt (P)));
