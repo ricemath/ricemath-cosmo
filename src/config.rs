@@ -295,13 +295,10 @@ fn parse_kv(
         }
         return Ok((cs, ke, vs + 1, ve - 1));
     }
-    // A text with a `/` is a fraction `p/q` or a bad number: its checker gives the error.
-    let slash = sub(b, vs, ve).contains(&b'/');
-    if !sub(b, vs, ve).iter().all(|&c| {
-        c.is_ascii_alphanumeric()
-            || matches!(c, b'_' | b'.' | b'+' | b'-')
-            || (slash && matches!(c, b'/' | b' '))
-    }) {
+    if !sub(b, vs, ve)
+        .iter()
+        .all(|&c| c.is_ascii_alphanumeric() || matches!(c, b'_' | b'.' | b'+' | b'-'))
+    {
         return Err(err(ConfigErrorKind::BadSyntax, line, vs, ve));
     }
     Ok((cs, ke, vs, ve))

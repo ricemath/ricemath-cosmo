@@ -141,7 +141,6 @@ const PLANCK2018_CITATION: &str =
 /// The neutrino mass sum 0.06 eV is fixed in the model.
 pub const PLANCK2018_TTTEEE_LOWE_LENSING: CosmologySet = CosmologySet {
     key: "planck2018_ttteee_lowe_lensing",
-    // cited-begin: the citation and table of this set
     citation: PLANCK2018_CITATION,
     table: "Table 2, column TT,TE,EE+lowE+lensing",
     h0: SetNumber::sym(67.36, 0.54),
@@ -154,14 +153,12 @@ pub const PLANCK2018_TTTEEE_LOWE_LENSING: CosmologySet = CosmologySet {
     t_cmb0: Some(2.7255),
     n_eff: Some(3.046),
     sum_m_nu_ev: Some(0.06),
-    // cited-end
 };
 
 /// Planck 2018 base LCDM, TT,TE,EE+lowE+lensing+BAO (Table 2, last column).
 /// The neutrino mass sum 0.06 eV is fixed in the model.
 pub const PLANCK2018_TTTEEE_LOWE_LENSING_BAO: CosmologySet = CosmologySet {
     key: "planck2018_ttteee_lowe_lensing_bao",
-    // cited-begin: the citation and table of this set
     citation: PLANCK2018_CITATION,
     table: "Table 2, column TT,TE,EE+lowE+lensing+BAO",
     h0: SetNumber::sym(67.66, 0.42),
@@ -174,7 +171,6 @@ pub const PLANCK2018_TTTEEE_LOWE_LENSING_BAO: CosmologySet = CosmologySet {
     t_cmb0: Some(2.7255),
     n_eff: Some(3.046),
     sum_m_nu_ev: Some(0.06),
-    // cited-end
 };
 
 /// Planck 2015 base LCDM, TT,TE,EE+lowP+lensing+ext (Table 4, last column; arXiv:1502.01589,
@@ -182,7 +178,6 @@ pub const PLANCK2018_TTTEEE_LOWE_LENSING_BAO: CosmologySet = CosmologySet {
 /// are the base-model values stated in the text of the paper.
 pub const PLANCK2015_TTTEEE_LOWP_LENSING_EXT: CosmologySet = CosmologySet {
     key: "planck2015_ttteee_lowp_lensing_ext",
-    // cited-begin: the citation and table of this set
     citation: "Planck Collaboration 2016 (2015 results XIII), A&A 594, A13, arXiv:1502.01589",
     table: "Table 4, column TT,TE,EE+lowP+lensing+ext",
     h0: SetNumber::sym(67.74, 0.46),
@@ -195,7 +190,6 @@ pub const PLANCK2015_TTTEEE_LOWP_LENSING_EXT: CosmologySet = CosmologySet {
     t_cmb0: Some(2.7255),
     n_eff: Some(3.046),
     sum_m_nu_ev: Some(0.06),
-    // cited-end
 };
 
 /// WMAP 9-year LCDM, WMAP+eCMB+BAO+H0 (Table 4, last column; arXiv:1212.5226, `read: direct`).
@@ -204,7 +198,6 @@ pub const PLANCK2015_TTTEEE_LOWP_LENSING_EXT: CosmologySet = CosmologySet {
 /// the reading gives no value for them. `n_eff` is the standard model value 3.046 of the paper.
 pub const WMAP9_ECMB_BAO_H0: CosmologySet = CosmologySet {
     key: "wmap9_ecmb_bao_h0",
-    // cited-begin: the citation and table of this set
     citation: "Hinshaw et al. 2013 (WMAP9), ApJS 208, 19, arXiv:1212.5226",
     table: "Table 4, column WMAP+eCMB+BAO+H0",
     h0: SetNumber::sym(69.32, 0.80),
@@ -217,7 +210,6 @@ pub const WMAP9_ECMB_BAO_H0: CosmologySet = CosmologySet {
     t_cmb0: None,
     n_eff: Some(3.046),
     sum_m_nu_ev: None,
-    // cited-end
 };
 
 static SETS: [&CosmologySet; 4] = [
