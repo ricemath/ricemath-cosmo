@@ -493,13 +493,14 @@ static void fail_config(int32_t status, const rm_cosmo_error_detail *d, const ch
     mexErrMsgIdAndTxt(id, "%s: %s", found, d->reason);
 }
 
-static char *text_arg(const mxArray *a, const char *what)
+static const char *text_arg(const mxArray *a, const char *what)
 {
-    char *t = mxIsChar(a) ? mxArrayToString(a) : NULL;
+    const char *t = mxIsChar(a) ? mxArrayToString(a) : NULL;
     if (t == NULL) {
         char msg[96];
         (void)snprintf(msg, sizeof msg, "%s must be a char vector", what);
         invalid(msg);
+        return "";
     }
     return t;
 }
@@ -523,7 +524,7 @@ static void need_args(int nrhs, int lo, int hi)
 
 static void run_with(void *block, mxArray *plhs[], const mxArray *prhs[], int nrhs)
 {
-    char *fname = text_arg(prhs[3], "function name");
+    const char *fname = text_arg(prhs[3], "function name");
     const rmx_with_entry *w = NULL;
     for (size_t i = 0; i < RMX_WITH_COUNT; i++) {
         if (strcmp(rmx_with_table[i].name, fname) == 0) {
@@ -606,8 +607,8 @@ static void run_edit(const char *op, void *block, const mxArray *prhs[], int nrh
     rm_cosmo_error_detail d;
     (void)memset(&d, 0, sizeof d);
     int32_t st = 0;
-    char *text = NULL;
-    char *key = NULL;
+    const char *text = NULL;
+    const char *key = NULL;
     if (strcmp(op, "set") == 0 || strcmp(op, "set_with_sd") == 0) {
         need_args(nrhs, 5, 6);
         key = text_arg(prhs[3], "key");
@@ -671,7 +672,7 @@ static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
         plhs[0] = block_out(block, size);
     } else if (strcmp(op, "get") == 0) {
         need_args(nrhs, 4, 4);
-        char *key = text_arg(prhs[3], "key");
+        const char *key = text_arg(prhs[3], "key");
         double v = 0.0;
         const int32_t st = rm_cosmo_settings_get(block, key, &v, &d);
         if (st != 0) {
