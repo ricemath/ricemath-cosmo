@@ -3,3 +3,4 @@ Start: read expansion notes, port named sets and halo functions to go, ada, wasm
 - go halo + relations + test pass; next: pendingGo update, named sets Go, commit
 - Go done+committed (go test ok). Next Ada.
 - Ada: wrote ricemath_cosmo-halo.ads/.adb; next compile (gprbuild), tests, sets
+- Ada halo done+test pass. Next: Ada sets/observers
