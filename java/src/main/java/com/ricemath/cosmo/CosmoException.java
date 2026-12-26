@@ -69,7 +69,35 @@ public final class CosmoException extends RuntimeException {
     }
 
     CosmoException(int code, MemorySegment detail) {
-        super(Kind.of(code) + " field=" + detail.getString(48) + ": " + detail.getString(80));
+        this(code, detail, null);
+    }
+
+    private static String describe(int code, MemorySegment detail, String text) {
+        String key = keyOf(detail, text);
+        String line = (detail.get(JAVA_INT, 4) & 4) != 0 ? " line=" + detail.get(JAVA_LONG, 24) : "";
+        return Kind.of(code) + " field=" + key + ": " + detail.getString(80) + line;
+    }
+
+    private static String keyOf(MemorySegment detail, String text) {
+        boolean range = (detail.get(JAVA_INT, 4) & 4) != 0;
+        if (range && text != null) {
+            byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            long from = detail.get(JAVA_LONG, 8);
+            long to = detail.get(JAVA_LONG, 16);
+            if (from >= 0 && from < to && to <= bytes.length) {
+                return new String(bytes, (int) from, (int) (to - from), java.nio.charset.StandardCharsets.UTF_8);
+            }
+        }
+        return detail.getString(48);
+    }
+
+    /** Builds an error of a settings call; the text is the config text that the call read.
+     * @param code the C status
+     * @param detail the C error detail
+     * @param text the config text, or null
+     */
+    CosmoException(int code, MemorySegment detail, String text) {
+        super(describe(code, detail, text));
         this.code = detail.get(JAVA_INT, 0);
         kind = Kind.of(code);
         argumentPosition = (code >>> 8) - 1;
@@ -79,7 +107,21 @@ public final class CosmoException extends RuntimeException {
         index = detail.get(JAVA_LONG, 24);
         expectedValue = detail.get(JAVA_DOUBLE, 32);
         foundValue = detail.get(JAVA_DOUBLE, 40);
-        field = detail.getString(48);
+        field = keyOf(detail, text);
         reason = detail.getString(80);
+    }
+
+    /** The line of the config text that the error names.
+     * @return the line number counted from 1, or 0 when the error has no line
+     */
+    public long line() {
+        return (set & 4) != 0 ? index : 0;
+    }
+
+    /** The key or the word of the config text that the error names.
+     * @return the key
+     */
+    public String key() {
+        return field;
     }
 }
