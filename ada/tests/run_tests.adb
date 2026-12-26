@@ -13,6 +13,7 @@ with Replay_Rules;
 with Density_Distance_Tests;
 with Hubble_Inverse_Tests;
 with Time_Scale_Tests;
+with F4_Tests;
 with Transverse_Tests;
 with Spectrum_Tests;
 with Volume_Tests;
@@ -253,6 +254,11 @@ procedure Run_Tests is
    begin
       Hubble_Inverse_Tests;
    end Test_Hubble_Inverse;
+   procedure Test_F4 (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      F4_Tests;
+   end Test_F4;
    procedure Test_Time_Scale (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -295,6 +301,7 @@ procedure Run_Tests is
         (T, Test_Spectrum'Unrestricted_Access, "spectrum replay");
       Register_Routine (T, Test_Transverse'Unrestricted_Access, "transverse replay");
       Register_Routine (T, Test_Time_Scale'Unrestricted_Access, "time and scale replay");
+      Register_Routine (T, Test_F4'Unrestricted_Access, "F4 dark-energy tails and f32 E");
       Register_Routine (T, Test_Hubble_Inverse'Unrestricted_Access, "Hubble and inverse replay");
       Register_Routine (T, Test_Density_Distance'Unrestricted_Access, "density and distance replay");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
