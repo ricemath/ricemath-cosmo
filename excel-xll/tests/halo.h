@@ -232,8 +232,10 @@ static int check_halo(HMODULE dll)
     int bad = 0;
     for (size_t i = 0; i < HCOUNT; ++i) { bad |= seen_h[i] != 1; }
     bad |= halo_replay(dll);
-    bad |= halo_others(dll);
-    bad |= halo_invalid(dll);
+    const int others = halo_others(dll);
+    const int invalid = halo_invalid(dll);
+    if (others != 0 || invalid != 0) { fprintf(stderr, "XLL halo: identities %d, invalid inputs %d\n", others, invalid); }
+    bad |= others | invalid;
     printf("XLL halo: %u functions, %d failures\n", (unsigned)HCOUNT, bad);
     return bad;
 }
