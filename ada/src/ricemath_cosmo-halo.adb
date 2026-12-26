@@ -79,7 +79,10 @@ is
    function Halo_Radius_Kpc
      (C : Cosmology; Z, Mass_Msun, Overdensity : Real) return Result
    is
-      E : constant Error := First (Check ("mass_msun", Mass_Msun, True), Check ("overdensity", Overdensity, True));
+      E : constant Error :=
+        First
+          (Check ("mass_msun", Mass_Msun, True),
+           Check ("overdensity", Overdensity, True));
    begin
       if E.Kind /= Ok then
          return Fail (E);
@@ -100,7 +103,10 @@ is
    function Halo_Mass_Msun
      (C : Cosmology; Z, Radius_Kpc, Overdensity : Real) return Result
    is
-      E : constant Error := First (Check ("radius_kpc", Radius_Kpc, True), Check ("overdensity", Overdensity, True));
+      E : constant Error :=
+        First
+          (Check ("radius_kpc", Radius_Kpc, True),
+           Check ("overdensity", Overdensity, True));
    begin
       if E.Kind /= Ok then
          return Fail (E);
@@ -120,11 +126,11 @@ is
    function Nfw_Density_Msun_Kpc3
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
-      E : Error := Check_Halo (Mass_Msun, Radius_Kpc, Concentration);
+      E : constant Error :=
+        First
+          (Check_Halo (Mass_Msun, Radius_Kpc, Concentration),
+           Check ("r_kpc", R_Kpc, True));
    begin
-      if E.Kind = Ok then
-         E := Check ("r_kpc", R_Kpc, True);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
@@ -141,11 +147,11 @@ is
    function Nfw_Enclosed_Mass_Msun
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
-      E : Error := Check_Halo (Mass_Msun, Radius_Kpc, Concentration);
+      E : constant Error :=
+        First
+          (Check_Halo (Mass_Msun, Radius_Kpc, Concentration),
+           Check ("r_kpc", R_Kpc, False));
    begin
-      if E.Kind = Ok then
-         E := Check ("r_kpc", R_Kpc, False);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       elsif R_Kpc = 0.0 then
@@ -175,11 +181,11 @@ is
    function Nfw_Potential_Km2_S2
      (Mass_Msun, Radius_Kpc, Concentration, R_Kpc : Real) return Result
    is
-      E : Error := Check_Halo (Mass_Msun, Radius_Kpc, Concentration);
+      E : constant Error :=
+        First
+          (Check_Halo (Mass_Msun, Radius_Kpc, Concentration),
+           Check ("r_kpc", R_Kpc, False));
    begin
-      if E.Kind = Ok then
-         E := Check ("r_kpc", R_Kpc, False);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
@@ -198,15 +204,12 @@ is
    function Nfw_Convert_Concentration
      (Concentration, Overdensity_From, Overdensity_To : Real) return Result
    is
-      E : Error := Check ("concentration", Concentration, True);
+      E : constant Error :=
+        First
+          (First (Check ("concentration", Concentration, True), Check ("overdensity_from", Overdensity_From, True)),
+           Check ("overdensity_to", Overdensity_To, True));
       function G (X : Real) return Real is (Nfw_M (X) / (X * X * X));
    begin
-      if E.Kind = Ok then
-         E := Check ("overdensity_from", Overdensity_From, True);
-      end if;
-      if E.Kind = Ok then
-         E := Check ("overdensity_to", Overdensity_To, True);
-      end if;
       if E.Kind /= Ok then
          return Fail (E);
       end if;
@@ -296,7 +299,10 @@ is
      (Relation : Concentration_Relation; Mass_Msun_Per_H, Z : Real)
       return Result
    is
-      E : constant Error := First (Check ("mass_msun_per_h", Mass_Msun_Per_H, True), Check ("z", Z, False));
+      E : constant Error :=
+        First
+          (Check ("mass_msun_per_h", Mass_Msun_Per_H, True),
+           Check ("z", Z, False));
    begin
       if E.Kind /= Ok then
          return Fail (E);
@@ -334,7 +340,8 @@ is
    function Halo_Multiplicity
      (Set : Multiplicity_Set; Sigma, Z : Real) return Result
    is
-      E : constant Error := First (Check ("sigma", Sigma, True), Check ("z", Z, False));
+      E : constant Error :=
+        First (Check ("sigma", Sigma, True), Check ("z", Z, False));
    begin
       if E.Kind /= Ok then
          return Fail (E);
