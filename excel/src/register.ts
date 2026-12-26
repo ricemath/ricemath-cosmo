@@ -10,6 +10,17 @@ declare const CustomFunctions: {
 };
 export const registrations = {
   OMEGA_MATTER: functions.omega_matter,
+  VIRIAL_OVERDENSITY_BN98: functions.virial_overdensity_bn98,
+  HALO_RADIUS_KPC: functions.halo_radius_kpc,
+  HALO_MASS_MSUN: functions.halo_mass_msun,
+  NFW_DENSITY_MSUN_KPC3: functions.nfw_density_msun_kpc3,
+  NFW_ENCLOSED_MASS_MSUN: functions.nfw_enclosed_mass_msun,
+  NFW_CIRCULAR_VELOCITY_KM_S: functions.nfw_circular_velocity_km_s,
+  NFW_POTENTIAL_KM2_S2: functions.nfw_potential_km2_s2,
+  NFW_CONVERT_CONCENTRATION: functions.nfw_convert_concentration,
+  HALO_CONCENTRATION: functions.halo_concentration,
+  HALO_MULTIPLICITY: functions.halo_multiplicity,
+  COSMOLOGY_SET: functions.cosmology_set,
   OMEGA_DARK_ENERGY: functions.omega_dark_energy,
   OMEGA_PHOTON: functions.omega_photon,
   OMEGA_NEUTRINO: functions.omega_neutrino,

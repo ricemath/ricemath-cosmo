@@ -1121,6 +1121,343 @@
       }
     },
     {
+      "id": "VIRIAL_OVERDENSITY_BN98",
+      "name": "VIRIAL_OVERDENSITY_BN98",
+      "description": "Virial overdensity of a halo in the Bryan and Norman 1998 fit.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_RADIUS_KPC",
+      "name": "HALO_RADIUS_KPC",
+      "description": "Halo radius for a mass and an overdensity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity",
+          "description": "Overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_MASS_MSUN",
+      "name": "HALO_MASS_MSUN",
+      "description": "Halo mass for a radius and an overdensity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity",
+          "description": "Overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_DENSITY_MSUN_KPC3",
+      "name": "NFW_DENSITY_MSUN_KPC3",
+      "description": "NFW density at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_ENCLOSED_MASS_MSUN",
+      "name": "NFW_ENCLOSED_MASS_MSUN",
+      "description": "NFW mass inside a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_CIRCULAR_VELOCITY_KM_S",
+      "name": "NFW_CIRCULAR_VELOCITY_KM_S",
+      "description": "NFW circular velocity at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_POTENTIAL_KM2_S2",
+      "name": "NFW_POTENTIAL_KM2_S2",
+      "description": "NFW potential at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_CONVERT_CONCENTRATION",
+      "name": "NFW_CONVERT_CONCENTRATION",
+      "description": "NFW concentration for another overdensity.",
+      "parameters": [
+        {
+          "name": "concentration",
+          "description": "NFW concentration at the first overdensity (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity_from",
+          "description": "First overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity_to",
+          "description": "Second overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_CONCENTRATION",
+      "name": "HALO_CONCENTRATION",
+      "description": "Halo concentration from a named relation.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Relation name: duffy2008_200c_full_z0_2, duttonmaccio2014_nfw_200c or duttonmaccio2014_nfw_vir.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_msun_per_h",
+          "description": "Halo mass in solar masses per h (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_MULTIPLICITY",
+      "name": "HALO_MULTIPLICITY",
+      "description": "Halo multiplicity function f(sigma) from a named set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Set name: tinker2008_table2_delta200.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Mass variance sigma (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSMOLOGY_SET",
+      "name": "COSMOLOGY_SET",
+      "description": "Values of a named cosmological parameter set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Set name: planck2018_ttteee_lowe_lensing, planck2018_ttteee_lowe_lensing_bao, planck2015_ttteee_lowp_lensing_ext or wmap9_ecmb_bao_h0.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OMEGA_MATTER_U",
       "name": "OMEGA_MATTER_U",
       "description": "Matter fraction of the critical density at redshift z. With standard deviations: one row of value, std_dev and note.",

@@ -466,3 +466,165 @@ export function model(c: number[][]): (number | boolean)[][] {
     return [[m.h0, m.om0, m.ode0, m.ogamma0, m.onu0, m.or0, m.ok0, m.flat]];
   });
 }
+/** Virial overdensity of a halo in the Bryan and Norman 1998 fit.
+ * @customfunction VIRIAL_OVERDENSITY_BN98
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Overdensity relative to the critical density (dimensionless).
+ */
+export function virial_overdensity_bn98(c: number[][], z: number): number {
+  return call(() => engine().f64.virialOverdensityBn98(cosmology(c), z));
+}
+/** Halo radius for a mass and an overdensity.
+ * @customfunction HALO_RADIUS_KPC
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @param mass_msun Halo mass in solar masses (positive).
+ * @param overdensity Overdensity relative to the critical density (positive).
+ * @returns Radius in kpc.
+ */
+export function halo_radius_kpc(
+  c: number[][],
+  z: number,
+  mass_msun: number,
+  overdensity: number,
+): number {
+  return call(() => engine().f64.haloRadiusKpc(cosmology(c), z, mass_msun, overdensity));
+}
+/** Halo mass for a radius and an overdensity.
+ * @customfunction HALO_MASS_MSUN
+ * @param c Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @param radius_kpc Halo radius in kpc (positive).
+ * @param overdensity Overdensity relative to the critical density (positive).
+ * @returns Mass in solar masses.
+ */
+export function halo_mass_msun(
+  c: number[][],
+  z: number,
+  radius_kpc: number,
+  overdensity: number,
+): number {
+  return call(() => engine().f64.haloMassMsun(cosmology(c), z, radius_kpc, overdensity));
+}
+/** NFW density at a radius.
+ * @customfunction NFW_DENSITY_MSUN_KPC3
+ * @param mass_msun Halo mass in solar masses (positive).
+ * @param radius_kpc Halo radius in kpc (positive).
+ * @param concentration NFW concentration (positive).
+ * @param r_kpc Radius of the point in kpc (positive).
+ * @returns Density in solar masses per kpc cubed.
+ */
+export function nfw_density_msun_kpc3(
+  mass_msun: number,
+  radius_kpc: number,
+  concentration: number,
+  r_kpc: number,
+): number {
+  return call(() =>
+    engine().f64.nfwDensityMsunKpc3(mass_msun, radius_kpc, concentration, r_kpc),
+  );
+}
+/** NFW mass inside a radius.
+ * @customfunction NFW_ENCLOSED_MASS_MSUN
+ * @param mass_msun Halo mass in solar masses (positive).
+ * @param radius_kpc Halo radius in kpc (positive).
+ * @param concentration NFW concentration (positive).
+ * @param r_kpc Radius of the point in kpc (nonnegative).
+ * @returns Mass in solar masses.
+ */
+export function nfw_enclosed_mass_msun(
+  mass_msun: number,
+  radius_kpc: number,
+  concentration: number,
+  r_kpc: number,
+): number {
+  return call(() =>
+    engine().f64.nfwEnclosedMassMsun(mass_msun, radius_kpc, concentration, r_kpc),
+  );
+}
+/** NFW circular velocity at a radius.
+ * @customfunction NFW_CIRCULAR_VELOCITY_KM_S
+ * @param mass_msun Halo mass in solar masses (positive).
+ * @param radius_kpc Halo radius in kpc (positive).
+ * @param concentration NFW concentration (positive).
+ * @param r_kpc Radius of the point in kpc (positive).
+ * @returns Speed in km/s.
+ */
+export function nfw_circular_velocity_km_s(
+  mass_msun: number,
+  radius_kpc: number,
+  concentration: number,
+  r_kpc: number,
+): number {
+  return call(() =>
+    engine().f64.nfwCircularVelocityKmS(mass_msun, radius_kpc, concentration, r_kpc),
+  );
+}
+/** NFW potential at a radius.
+ * @customfunction NFW_POTENTIAL_KM2_S2
+ * @param mass_msun Halo mass in solar masses (positive).
+ * @param radius_kpc Halo radius in kpc (positive).
+ * @param concentration NFW concentration (positive).
+ * @param r_kpc Radius of the point in kpc (positive).
+ * @returns Potential in km^2/s^2.
+ */
+export function nfw_potential_km2_s2(
+  mass_msun: number,
+  radius_kpc: number,
+  concentration: number,
+  r_kpc: number,
+): number {
+  return call(() =>
+    engine().f64.nfwPotentialKm2S2(mass_msun, radius_kpc, concentration, r_kpc),
+  );
+}
+/** NFW concentration for another overdensity.
+ * @customfunction NFW_CONVERT_CONCENTRATION
+ * @param concentration NFW concentration at the first overdensity (positive).
+ * @param overdensity_from First overdensity relative to the critical density (positive).
+ * @param overdensity_to Second overdensity relative to the critical density (positive).
+ * @returns Concentration at the second overdensity (dimensionless).
+ */
+export function nfw_convert_concentration(
+  concentration: number,
+  overdensity_from: number,
+  overdensity_to: number,
+): number {
+  return call(() =>
+    engine().f64.nfwConvertConcentration(concentration, overdensity_from, overdensity_to),
+  );
+}
+/** Halo concentration from a named relation.
+ * @customfunction HALO_CONCENTRATION
+ * @param key Relation name: duffy2008_200c_full_z0_2, duttonmaccio2014_nfw_200c or duttonmaccio2014_nfw_vir.
+ * @param mass_msun_per_h Halo mass in solar masses per h (positive).
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Concentration (dimensionless).
+ */
+export function halo_concentration(key: string, mass_msun_per_h: number, z: number): number {
+  return call(() => engine().f64.haloConcentration(key, mass_msun_per_h, z));
+}
+/** Halo multiplicity function f(sigma) from a named set.
+ * @customfunction HALO_MULTIPLICITY
+ * @param key Set name: tinker2008_table2_delta200.
+ * @param sigma Mass variance sigma (positive).
+ * @param z Redshift (dimensionless, finite and at least 0).
+ * @returns Multiplicity (dimensionless).
+ */
+export function halo_multiplicity(key: string, sigma: number, z: number): number {
+  return call(() => engine().f64.haloMultiplicity(key, sigma, z));
+}
+/** Values of a named cosmological parameter set.
+ * @customfunction COSMOLOGY_SET
+ * @param key Set name: planck2018_ttteee_lowe_lensing, planck2018_ttteee_lowe_lensing_bao, planck2015_ttteee_lowp_lensing_ext or wmap9_ecmb_bao_h0.
+ * @returns One row: h0 (km/s/Mpc), om0, ode0, obH2, ocH2, nS, sigma8, Tcmb0 (K), Neff, sum of neutrino masses (eV), ob0; a value that the set does not give is #NUM!.
+ */
+export function cosmology_set(key: string): number[][] {
+  return call(() => {
+    const s = engine().f64.cosmologySet(key);
+    return [
+      [s.h0, s.om0, s.ode0, s.obH2, s.ocH2, s.nS, s.sigma8, s.tCmb0, s.nEff, s.sumMNuEv, s.ob0],
+    ];
+  });
+}
