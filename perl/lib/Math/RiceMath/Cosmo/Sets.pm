@@ -9,8 +9,11 @@ use Math::RiceMath::Cosmo::FFI   ();
 package Math::RiceMath::Cosmo::Sets::Values;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI record stays with its users.
 use FFI::Platypus::Record;
 record_layout_1(
-    ( map { my $n = $_; map { ( double => "${n}_$_" ) } qw(value err_plus err_minus) }
-            qw(h0 om0 ode0 ob_h2 oc_h2 n_s sigma8) ),
+    (   map {
+            my $n = $_;
+            map { ( double => "${n}_$_" ) } qw(value err_plus err_minus)
+        } qw(h0 om0 ode0 ob_h2 oc_h2 n_s sigma8)
+    ),
     ( map { ( double => $_ ) } qw(t_cmb0 n_eff sum_m_nu_ev ob0) )
 );
 
@@ -76,7 +79,7 @@ sub _observer {
 sub cosmology_set_keys {
     my $lib   = Math::RiceMath::Cosmo::FFI::library();
     my $count = $lib->function( rm_cosmo_set_count => [] => 'size_t' )->call;
-    my $key   = $lib->function( rm_cosmo_set_key   => [ 'size_t', 'opaque', 'size_t' ] => 'sint32' );
+    my $key   = $lib->function( rm_cosmo_set_key => [ 'size_t', 'opaque', 'size_t' ] => 'sint32' );
     my @keys;
     for my $index ( 0 .. $count - 1 ) {
         my $buffer = "\0" x 128;
@@ -91,13 +94,14 @@ sub cosmology_set_keys {
 # The values of one set: [value, err_plus, err_minus] per number, undef where a value is absent.
 sub cosmology_set {
     my ($key) = @_;
-    my $fn    = _function( rm_cosmo_set_values_of => [ 'string', 'record(Math::RiceMath::Cosmo::Sets::Values)*' ] );
-    my $out   = Math::RiceMath::Cosmo::Sets::Values->new;
-    my $d     = Math::RiceMath::Cosmo::FFI::Detail->new;
+    my $fn = _function(
+        rm_cosmo_set_values_of => [ 'string', 'record(Math::RiceMath::Cosmo::Sets::Values)*' ] );
+    my $out = Math::RiceMath::Cosmo::Sets::Values->new;
+    my $d   = Math::RiceMath::Cosmo::FFI::Detail->new;
     _throw_if( $fn->call( $key, $out, $d ), $d );
     my %set = ( key => $key );
     for my $n (@numbers) {
-        my @v = map { $out->${\"${n}_$_"} } qw(value err_plus err_minus);
+        my @v = map { my $field = "${n}_$_"; $out->$field } qw(value err_plus err_minus);
         $set{$n} = $v[0] == $v[0] ? \@v : undef;
     }
     for my $n (@scalars) {
@@ -130,7 +134,8 @@ sub install {
             my $suffix = $single ? '_f32' : q{};
             my $call;
             $define{ $name . $suffix } = sub {
-                $call //= _keyed( "rm_cosmo_$name$suffix", scalar @{$args}, $single ? 'float' : 'double' );
+                $call //= _keyed( "rm_cosmo_$name$suffix", scalar @{$args},
+                    $single ? 'float' : 'double' );
                 return $call->(@_);
             };
         }
