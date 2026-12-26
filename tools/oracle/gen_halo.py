@@ -19,32 +19,32 @@ import numpy as np
 GM = mp.mpf("1.3271244e20")
 
 
-def rnd(v, ty):
+def rnd(v: float, ty: str) -> mp.mpf:
     """Round a decimal to the type and return it as an exact mpf."""
     return mp.mpf(float(np.float32(v)) if ty == "f32" else v)
 
 
-def hubble(h0, om, z):
+def hubble(h0: mp.mpf, om: mp.mpf, z: mp.mpf) -> mp.mpf:
     """H(z) in km/s/Mpc for a flat Lambda model with no radiation."""
     return h0 * mp.sqrt(om * (1 + z) ** 3 + (1 - om))
 
 
-def kpc_m():
+def kpc_m() -> mp.mpf:
     """One kpc in m: 1000 parsec, parsec = 648000 / pi au."""
     return 648000 / mp.pi * mp.mpf(149597870700) * 1000
 
 
-def hubble_s(h0, om, z):
+def hubble_s(h0: mp.mpf, om: mp.mpf, z: mp.mpf) -> mp.mpf:
     """H(z) in 1/s: km/s/Mpc times 1000 m/km over (1000 kpc) in m."""
     return hubble(h0, om, z) * 1000 / (kpc_m() * 1000)
 
 
-def mfun(x):
+def mfun(x: mp.mpf) -> mp.mpf:
     """NFW m(x) = ln(1+x) - x/(1+x)."""
     return mp.log(1 + x) - x / (1 + x)
 
 
-def radius(h0, om, z, mass, delta):
+def radius(h0: mp.mpf, om: mp.mpf, z: mp.mpf, mass: mp.mpf, delta: mp.mpf) -> mp.mpf:
     """Radius in kpc: R^3 = 2 G M / (delta H^2)."""
     return (2 * GM * mass / (delta * hubble_s(h0, om, z) ** 2)) ** (mp.mpf(1) / 3) / kpc_m()
 
@@ -52,8 +52,11 @@ def radius(h0, om, z, mass, delta):
 K = {"f64": 64, "f32": 256}
 
 
-def add(out, fn, ty, key, args, val, extra=0):
+def add(
+    out: list[str], head: tuple[str, str, str], args: list, val: mp.mpf, extra: float = 0
+) -> None:
     """Append one reference row, unless the f32 value is below the f32 range."""
+    fn, ty, key = head
     if ty == "f32" and abs(val) < mp.mpf("1e-30"):
         return  # below the f32 range: the result is 0, tested in tests/halo.rs
     a = list(args) + ["-"] * (5 - len(args))
@@ -61,50 +64,55 @@ def add(out, fn, ty, key, args, val, extra=0):
     out.append("\t".join([fn, ty, key, *cells, str(mp.nstr(val, 20)), str(K[ty] + int(extra))]))
 
 
-def rows_background(out, ty):
+def rows_background(out: list[str], ty: str) -> None:
     """Rows for the overdensity, radius and mass functions."""
-    for h0, om, z in ((70, 0.3, 0), (67.4, 0.315, 0.5), (70, 1.0, 0), (72, 0.27, 2.0), (65, 0.4, 5.0)):
-        h0, om, z = rnd(h0, ty), rnd(om, ty), rnd(z, ty)
+    cosmologies = (
+        (70, 0.3, 0), (67.4, 0.315, 0.5), (70, 1.0, 0), (72, 0.27, 2.0), (65, 0.4, 5.0),
+    )
+    for h0_in, om_in, z_in in cosmologies:
+        h0, om, z = rnd(h0_in, ty), rnd(om_in, ty), rnd(z_in, ty)
         x = om * (1 + z) ** 3 / (om * (1 + z) ** 3 + 1 - om) - 1
-        add(out, "virial_overdensity_bn98", ty, "-", [h0, om, z], 18 * mp.pi**2 + 82 * x - 39 * x**2)
-        for mass, delta in ((1e12, 200), (3e14, 500), (1e10, 98.5)):
-            mass, delta = rnd(mass, ty), rnd(delta, ty)
+        overdensity = 18 * mp.pi**2 + 82 * x - 39 * x**2
+        add(out, ("virial_overdensity_bn98", ty, "-"), [h0, om, z], overdensity)
+        for mass_in, delta_in in ((1e12, 200), (3e14, 500), (1e10, 98.5)):
+            mass, delta = rnd(mass_in, ty), rnd(delta_in, ty)
             rad = radius(h0, om, z, mass, delta)
-            add(out, "halo_radius_kpc", ty, "-", [h0, om, z, mass, delta], rad)
+            add(out, ("halo_radius_kpc", ty, "-"), [h0, om, z, mass, delta], rad)
             rr = rnd(float(rad), ty)
             # mass at the type-rounded radius, by the inverse definition
             m2 = (rr * kpc_m()) ** 3 * delta * hubble_s(h0, om, z) ** 2 / (2 * GM)
-            add(out, "halo_mass_msun", ty, "-", [h0, om, z, rr, delta], m2)
+            add(out, ("halo_mass_msun", ty, "-"), [h0, om, z, rr, delta], m2)
 
 
-def rows_nfw(out, ty):
+def rows_nfw(out: list[str], ty: str) -> None:
     """Rows for the NFW profile functions."""
     g_kpc = GM / (kpc_m() * 10**6)
-    for mass, rad, c in ((1e12, 200, 10), (3e14, 1500, 4.5), (1e9, 30, 15), (1e12, 250, 1.0)):
-        mass, rad, c = rnd(mass, ty), rnd(rad, ty), rnd(c, ty)
+    halos = ((1e12, 200, 10), (3e14, 1500, 4.5), (1e9, 30, 15), (1e12, 250, 1.0))
+    for mass_in, rad_in, c_in in halos:
+        mass, rad, c = rnd(mass_in, ty), rnd(rad_in, ty), rnd(c_in, ty)
         rs = rad / c
         for rf in (0.001, 0.05, 0.5, 1.0, 3.0):
             rk = rnd(rf * float(rad), ty)
             y = rk / rs
             args = [mass, rad, c, rk]
-            add(out, "nfw_density_msun_kpc3", ty, "-", args,
+            add(out, ("nfw_density_msun_kpc3", ty, "-"), args,
                 mass / (4 * mp.pi * rs**3 * mfun(c)) / (y * (1 + y) ** 2))
             menc = mass * mfun(y) / mfun(c)
-            add(out, "nfw_enclosed_mass_msun", ty, "-", args, menc)
-            add(out, "nfw_circular_velocity_km_s", ty, "-", args, mp.sqrt(g_kpc * menc / rk))
-            add(out, "nfw_potential_km2_s2", ty, "-", args,
+            add(out, ("nfw_enclosed_mass_msun", ty, "-"), args, menc)
+            add(out, ("nfw_circular_velocity_km_s", ty, "-"), args, mp.sqrt(g_kpc * menc / rk))
+            add(out, ("nfw_potential_km2_s2", ty, "-"), args,
                 -(g_kpc * mass / (rs * mfun(c))) * mp.log(1 + y) / y)
 
 
-def convert_root(c, target):
+def convert_root(c: mp.mpf, target: mp.mpf) -> mp.mpf:
     """Solve m(C2)/C2^3 = target in log space."""
-    def f(t):
+    def f(t: mp.mpf) -> mp.mpf:
         return mp.log(mfun(mp.exp(t)) / mp.exp(3 * t)) - mp.log(target)
 
     return mp.exp(mp.findroot(f, mp.log(c)))
 
 
-def concentration_value(key, m, z, ms):
+def concentration_value(key: str, m: mp.mpf, z: mp.mpf, ms: float) -> mp.mpf:
     """Median concentration of a named relation."""
     if key.startswith("duffy"):
         return mp.mpf("5.71") * (m / mp.mpf(ms)) ** mp.mpf("-0.084") * (1 + z) ** mp.mpf("-0.47")
@@ -117,35 +125,35 @@ def concentration_value(key, m, z, ms):
     return 10 ** (a + b * mp.log10(m / mp.mpf(10) ** 12))
 
 
-def rows_concentration(out, ty):
+def rows_concentration(out: list[str], ty: str) -> None:
     """Rows for concentration conversion and relations."""
-    for c, d1, d2 in ((5, 200, 500), (10, 200, 98), (3, 500, 200), (8, 100, 1000)):
-        c, d1, d2 = rnd(c, ty), rnd(d1, ty), rnd(d2, ty)
-        add(out, "nfw_convert_concentration", ty, "-", [c, d1, d2],
+    for c_in, d1_in, d2_in in ((5, 200, 500), (10, 200, 98), (3, 500, 200), (8, 100, 1000)):
+        c, d1, d2 = rnd(c_in, ty), rnd(d1_in, ty), rnd(d2_in, ty)
+        add(out, ("nfw_convert_concentration", ty, "-"), [c, d1, d2],
             convert_root(c, mfun(c) / c**3 * d2 / d1))
     for key, ms in (("duffy2008_200c_full_z0_2", 2e12), ("duttonmaccio2014_nfw_200c", 1e12),
                     ("duttonmaccio2014_nfw_vir", 1e12)):
-        for mf, z in ((1.0, 0.0), (0.01, 0.7), (100.0, 1.5), (5.0, 2.0)):
-            m, z = rnd(mf * ms, ty), rnd(z, ty)
-            add(out, "halo_concentration", ty, key, [m, z], concentration_value(key, m, z, ms))
+        for mf, z_in in ((1.0, 0.0), (0.01, 0.7), (100.0, 1.5), (5.0, 2.0)):
+            m, z = rnd(mf * ms, ty), rnd(z_in, ty)
+            add(out, ("halo_concentration", ty, key), [m, z], concentration_value(key, m, z, ms))
 
 
-def rows_mass_function(out, ty):
+def rows_mass_function(out: list[str], ty: str) -> None:
     """Rows for the Tinker multiplicity function."""
     alpha = mp.mpf(10) ** (-((mp.mpf("0.75") / mp.log10(mp.mpf(200) / 75)) ** mp.mpf("1.2")))
     if ty == "f64":
-        add(out, "tinker_alpha", ty, "-", [], alpha)
-    for s, z in ((0.3, 0.0), (0.8, 0.0), (1.0, 1.0), (2.5, 2.0), (0.1, 0.5)):
-        s, z = rnd(s, ty), rnd(z, ty)
+        add(out, ("tinker_alpha", ty, "-"), [], alpha)
+    for s_in, z_in in ((0.3, 0.0), (0.8, 0.0), (1.0, 1.0), (2.5, 2.0), (0.1, 0.5)):
+        s, z = rnd(s_in, ty), rnd(z_in, ty)
         amp = mp.mpf("0.186") * (1 + z) ** mp.mpf("-0.14")
         a = mp.mpf("1.47") * (1 + z) ** mp.mpf("-0.06")
         b = mp.mpf("2.57") * (1 + z) ** (-alpha)
         c = mp.mpf("1.19")
-        add(out, "halo_multiplicity", ty, "tinker2008_table2_delta200", [s, z],
+        add(out, ("halo_multiplicity", ty, "tinker2008_table2_delta200"), [s, z],
             amp * ((s / b) ** (-a) + 1) * mp.exp(-c / s**2), extra=4 * c / s**2)
 
 
-def rows():
+def rows() -> list[str]:
     """All reference rows."""
     out = []
     for ty in ("f64", "f32"):
@@ -156,9 +164,8 @@ def rows():
     return out
 
 
-
-
 def main() -> None:
+    """Write the reference table to the file of the first argument."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
