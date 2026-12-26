@@ -100,11 +100,81 @@ EXTRA = [
     ("recombination_redshift_hs96", False, ("baryon_h2", "matter_h2")),
     ("drag_redshift_eh98", False, ("baryon_h2", "matter_h2")),
 ]
+# Sets-and-halos functions: the same layout, but no uncertain-input (_u, _propagate) forms.
+EXTRA_NEW = [
+    ("proper_kpc_per_arcsec", True, ("z",)),
+    ("lookback_time_between", True, ("z1", "z2")),
+    ("survey_comoving_volume", True, ("z1", "z2", "area_deg2")),
+    ("virial_overdensity_bn98", True, ("z",)),
+    ("halo_radius_kpc", True, ("z", "mass_msun", "overdensity")),
+    ("halo_mass_msun", True, ("z", "radius_kpc", "overdensity")),
+    (
+        "nfw_density_msun_kpc3",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_enclosed_mass_msun",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_circular_velocity_km_s",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_potential_km2_s2",
+        False,
+        ("mass_msun", "radius_kpc", "concentration", "r_kpc"),
+    ),
+    (
+        "nfw_convert_concentration",
+        False,
+        ("concentration", "overdensity_from", "overdensity_to"),
+    ),
+]
+# Functions with a text key first: (name, input names). Each has an ``_f32`` twin.
+KEYED = [
+    ("halo_concentration", ("mass_msun_per_h", "z")),
+    ("halo_multiplicity", ("sigma", "z")),
+]
+# Observer functions of the f64 model only: (name, input names). They have no ``_f32`` twin.
+OBSERVER = [
+    ("luminosity_erg_s", ("z", "flux_erg_s_cm2")),
+    ("flux_erg_s_cm2", ("z", "luminosity_erg_s")),
+    ("band_luminosity_erg_s", ("z", "flux_erg_s_cm2", "photon_index")),
+]
+SET_FIELDS = ["h0", "om0", "ode0", "ob_h2", "oc_h2", "n_s", "sigma8"]
+SET_SCALARS = ["t_cmb0", "n_eff", "sum_m_nu_ev", "ob0"]
+
+
+class SetNumber(ct.Structure):
+    """A named-set number: value and its two errors."""
+
+    _fields_ = [(n, ct.c_double) for n in ("value", "err_plus", "err_minus")]
+
+
+class SetValues(ct.Structure):
+    """The values of one named parameter set."""
+
+    _fields_ = [(n, SetNumber) for n in SET_FIELDS] + [(n, ct.c_double) for n in SET_SCALARS]
 
 
 def _existing(*paths: Path) -> list[str]:
     """Return the paths that are files, as strings."""
     return [str(path) for path in paths if path.is_file()]
+
+
+def _open(candidates: list[str]) -> tuple[ct.CDLL | None, list[str]]:
+    """Return the first library that loads, and the errors of the ones before it."""
+    errors = []
+    for candidate in candidates:
+        try:
+            return ct.CDLL(candidate), errors
+        except OSError as error:
+            errors.append(f"{candidate}: {error}")
+    return None, errors
 
 
 def load() -> ct.CDLL:
@@ -125,14 +195,7 @@ def load() -> ct.CDLL:
     module_file = spec.origin if spec is not None and spec.origin else None
     found = _existing(bundled, fallback) + ([module_file] if module_file else [])
     candidates = [configured] if configured is not None else found
-    lib = None
-    errors = []
-    for candidate in candidates:
-        try:
-            lib = ct.CDLL(candidate)
-            break
-        except OSError as error:
-            errors.append(f"{candidate}: {error}")
+    lib, errors = _open(candidates)
     if lib is None:
         message = (
             f"Cannot load RICEMATH_COSMO_LIB={configured!r}; wheel library: {bundled}; "
@@ -162,7 +225,7 @@ def load() -> ct.CDLL:
             for name, arguments in FUNCTIONS
         ]
     for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
-        for name, takes_model, names in EXTRA:
+        for name, takes_model, names in EXTRA + EXTRA_NEW:
             signatures.append(
                 (
                     name + suffix,
@@ -172,6 +235,36 @@ def load() -> ct.CDLL:
                     ct.c_int32,
                 )
             )
+    detail = ct.POINTER(ErrorDetail)
+    for name, names in KEYED:
+        for suffix, scalar in (("", ct.c_double), ("_f32", ct.c_float)):
+            signatures.append(
+                (
+                    name + suffix,
+                    [ct.c_char_p] + [scalar] * len(names) + [ct.POINTER(scalar), detail],
+                    ct.c_int32,
+                )
+            )
+    signatures += [
+        (
+            name,
+            [ct.POINTER(PARAMS[""])]
+            + [ct.c_double] * len(names)
+            + [ct.POINTER(ct.c_double), detail],
+            ct.c_int32,
+        )
+        for name, names in OBSERVER
+    ]
+    signatures += [
+        ("set_count", [], ct.c_size_t),
+        ("set_key", [ct.c_size_t, ct.c_char_p, ct.c_size_t], ct.c_int32),
+        ("set_values_of", [ct.c_char_p, ct.POINTER(SetValues), detail], ct.c_int32),
+        (
+            "set_params",
+            [ct.c_char_p, ct.c_int32, ct.POINTER(PARAMS[""]), detail],
+            ct.c_int32,
+        ),
+    ]
     for name, arguments, result in signatures:
         function = getattr(lib, "rm_cosmo_" + name)
         for attribute, value in (("argtypes", arguments), ("restype", result)):

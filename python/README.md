@@ -1249,6 +1249,628 @@ redshift for 5.0 Gyr: 1.243731
 
 - **Method:** It searches for the redshift with a bracket and bisection on `age`.
 
+### `proper_kpc_per_arcsec`
+
+- **In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
+- **Call:** `proper_kpc_per_arcsec(model: Cosmology, z: float) -> float`; the single precision form is `proper_kpc_per_arcsec_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, at least 0. |
+
+- **Result:** `float` A length in kpc for each arcsecond, at the time of emission.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is not finite or is below 0. Give `z` in its limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.proper_kpc_per_arcsec(model, 1.0)
+print(f"proper_kpc_per_arcsec: {result:.6f}")
+```
+
+Output:
+
+```text
+proper_kpc_per_arcsec: 8.255818
+```
+
+- **Method:** It divides `proper_kpc_per_arcmin` by 60.
+
+### `lookback_time_between`
+
+- **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
+- **Call:** `lookback_time_between(model: Cosmology, z1: float, z2: float) -> float`; the single precision form is `lookback_time_between_f32(model: Cosmology, z1: float, z2: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z1` | `float` | none | The the lower redshift. | Finite, at least 0. |
+| `z2` | `float` | none | The the higher redshift. | Finite, at least `z1`. |
+
+- **Result:** `float` A time in Gyr.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is not finite, is below 0, or `z2` is below `z1`. Give redshifts in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.lookback_time_between(model, 0.5, 1.0)
+print(f"lookback_time_between: {result:.6f}")
+```
+
+Output:
+
+```text
+lookback_time_between: 2.748376
+```
+
+- **Method:** It adds up dz / ((1+z) H(z)) from `z1` to `z2` in one integral.
+
+### `survey_comoving_volume`
+
+- **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
+- **Call:** `survey_comoving_volume(model: Cosmology, z1: float, z2: float, area_deg2: float) -> float`; the single precision form is `survey_comoving_volume_f32(model: Cosmology, z1: float, z2: float, area_deg2: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z1` | `float` | none | The the lower redshift. | Finite, at least 0. |
+| `z2` | `float` | none | The the higher redshift. | Finite, at least `z1`. |
+| `area_deg2` | `float` | square degrees | The the sky area of the survey. | Above 0, at most the whole sky. |
+
+- **Result:** `float` A comoving volume in Mpc^3.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is outside its limits. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.survey_comoving_volume(model, 0.5, 1.0, 100.0)
+print(f"survey_comoving_volume: {result:.6e}")
+```
+
+Output:
+
+```text
+survey_comoving_volume: 3.256332e+08
+```
+
+- **Method:** It multiplies the volume of the shell between the redshifts by the survey area over the whole sky.
+
+### `luminosity_erg_s`
+
+- **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
+- **Call:** `luminosity_erg_s(model: Cosmology, z: float, flux_erg_s_cm2: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, above 0. |
+| `flux_erg_s_cm2` | `float` | erg/s/cm^2 | The the observed flux. | Finite, at least 0. |
+
+- **Result:** `float` A luminosity in erg/s.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): the flux is below 0 or not finite, or `z` is invalid. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.luminosity_erg_s(model, 0.1, 1e-12)
+print(f"luminosity_erg_s: {result:.6e}")
+```
+
+Output:
+
+```text
+luminosity_erg_s: 2.722233e+43
+```
+
+- **Method:** It multiplies the flux by 4 pi times the square of the luminosity distance.
+
+### `flux_erg_s_cm2`
+
+- **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
+- **Call:** `flux_erg_s_cm2(model: Cosmology, z: float, luminosity_erg_s: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, above 0. |
+| `luminosity_erg_s` | `float` | erg/s | The the luminosity. | Finite, at least 0. |
+
+- **Result:** `float` A flux in erg/s/cm^2.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): the luminosity is below 0 or not finite, or `z` is 0 or invalid. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.flux_erg_s_cm2(model, 0.1, 1e40)
+print(f"flux_erg_s_cm2: {result:.6e}")
+```
+
+Output:
+
+```text
+flux_erg_s_cm2: 3.673455e-16
+```
+
+- **Method:** It divides the luminosity by 4 pi times the square of the luminosity distance.
+
+### `band_luminosity_erg_s`
+
+- **In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
+- **Call:** `band_luminosity_erg_s(model: Cosmology, z: float, flux_erg_s_cm2: float, photon_index: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, above 0. |
+| `flux_erg_s_cm2` | `float` | erg/s/cm^2 | The the observed flux in the band. | Finite, at least 0. |
+| `photon_index` | `float` | none | The the slope of the photon spectrum. | Finite; no default. |
+
+- **Result:** `float` A luminosity in erg/s in the same band at the source.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid or not finite. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.band_luminosity_erg_s(model, 0.5, 1e-13, 1.8)
+print(f"band_luminosity_erg_s: {result:.6e}")
+```
+
+Output:
+
+```text
+band_luminosity_erg_s: 9.456215e+43
+```
+
+- **Method:** It multiplies the flux by 4 pi times the square of the luminosity distance and by (1+z) to the power photon_index minus 2.
+
+### `virial_overdensity_bn98`
+
+- **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
+- **Call:** `virial_overdensity_bn98(model: Cosmology, z: float) -> float`; the single precision form is `virial_overdensity_bn98_f32(model: Cosmology, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, at least 0. |
+
+- **Result:** `float` The mean density inside a just-collapsed halo, in multiples of the critical density.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): `z` is invalid, or the model is not flat with a cosmological constant. Use such a model. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.virial_overdensity_bn98(model, 0.0)
+print(f"virial_overdensity_bn98: {result:.6f}")
+```
+
+Output:
+
+```text
+virial_overdensity_bn98: 102.504979
+```
+
+- **Method:** It uses the fit of Bryan and Norman (1998).
+
+### `halo_radius_kpc`
+
+- **In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
+- **Call:** `halo_radius_kpc(model: Cosmology, z: float, mass_msun: float, overdensity: float) -> float`; the single precision form is `halo_radius_kpc_f32(model: Cosmology, z: float, mass_msun: float, overdensity: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, at least 0. |
+| `mass_msun` | `float` | solar masses | The the halo mass. | Finite, above 0. |
+| `overdensity` | `float` | none | The the mean density inside the radius, in critical densities at `z`. | Finite, above 0. |
+
+- **Result:** `float` The proper radius in kpc.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid, or the result is not finite. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.halo_radius_kpc(model, 0.0, 1000000000000.0, 200.0)
+print(f"halo_radius_kpc: {result:.6f}")
+```
+
+Output:
+
+```text
+halo_radius_kpc: 211.341368
+```
+
+- **Method:** The mean density inside the radius is overdensity times the critical density, which gives the radius.
+
+### `halo_mass_msun`
+
+- **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
+- **Call:** `halo_mass_msun(model: Cosmology, z: float, radius_kpc: float, overdensity: float) -> float`; the single precision form is `halo_mass_msun_f32(model: Cosmology, z: float, radius_kpc: float, overdensity: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `model` | `Cosmology` | none | The universe model, made with `Cosmology.flat` or `Cosmology.curved`. | A model that was checked when you made it. |
+| `z` | `float` | none | The the redshift. | Finite, at least 0. |
+| `radius_kpc` | `float` | kpc | The the proper halo radius. | Finite, above 0. |
+| `overdensity` | `float` | none | The the mean density inside the radius, in critical densities at `z`. | Finite, above 0. |
+
+- **Result:** `float` The mass in solar masses.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid, or the result is not finite. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.Cosmology.flat(67.5, 0.31, t_cmb0=2.725, n_eff=3.046)
+result = pc.halo_mass_msun(model, 0.0, 200.0, 200.0)
+print(f"halo_mass_msun: {result:.6e}")
+```
+
+Output:
+
+```text
+halo_mass_msun: 8.474936e+11
+```
+
+- **Method:** It is the inverse of `halo_radius_kpc`.
+
+### `nfw_density_msun_kpc3`
+
+- **In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
+- **Call:** `nfw_density_msun_kpc3(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`; the single precision form is `nfw_density_msun_kpc3_f32(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | `float` | solar masses | The the mass inside `radius_kpc`. | Finite, above 0. |
+| `radius_kpc` | `float` | kpc | The the halo radius. | Finite, above 0. |
+| `concentration` | `float` | none | The the halo radius divided by its scale radius. | Finite, above 0. |
+| `r_kpc` | `float` | kpc | The the distance from the centre. | Finite, above 0. |
+
+- **Result:** `float` The density in solar masses per kpc^3.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid, or `r_kpc` is 0. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.nfw_density_msun_kpc3(1000000000000.0, 200.0, 10.0, 20.0)
+print(f"nfw_density_msun_kpc3: {result:.6e}")
+```
+
+Output:
+
+```text
+nfw_density_msun_kpc3: 1.670331e+06
+```
+
+- **Method:** It uses the profile of Navarro, Frenk and White (1997).
+
+### `nfw_enclosed_mass_msun`
+
+- **In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
+- **Call:** `nfw_enclosed_mass_msun(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`; the single precision form is `nfw_enclosed_mass_msun_f32(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | `float` | solar masses | The the mass inside `radius_kpc`. | Finite, above 0. |
+| `radius_kpc` | `float` | kpc | The the halo radius. | Finite, above 0. |
+| `concentration` | `float` | none | The the halo radius divided by its scale radius. | Finite, above 0. |
+| `r_kpc` | `float` | kpc | The the distance from the centre. | Finite, at least 0. |
+
+- **Result:** `float` The mass inside `r_kpc` in solar masses; 0 at the centre.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.nfw_enclosed_mass_msun(1000000000000.0, 200.0, 10.0, 20.0)
+print(f"nfw_enclosed_mass_msun: {result:.6e}")
+```
+
+Output:
+
+```text
+nfw_enclosed_mass_msun: 1.297331e+11
+```
+
+- **Method:** It uses the profile of Navarro, Frenk and White (1997).
+
+### `nfw_circular_velocity_km_s`
+
+- **In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
+- **Call:** `nfw_circular_velocity_km_s(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`; the single precision form is `nfw_circular_velocity_km_s_f32(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | `float` | solar masses | The the mass inside `radius_kpc`. | Finite, above 0. |
+| `radius_kpc` | `float` | kpc | The the halo radius. | Finite, above 0. |
+| `concentration` | `float` | none | The the halo radius divided by its scale radius. | Finite, above 0. |
+| `r_kpc` | `float` | kpc | The the distance from the centre. | Finite, at least 0. |
+
+- **Result:** `float` The circular speed in km/s; 0 at the centre.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.nfw_circular_velocity_km_s(1000000000000.0, 200.0, 10.0, 20.0)
+print(f"nfw_circular_velocity_km_s: {result:.6f}")
+```
+
+Output:
+
+```text
+nfw_circular_velocity_km_s: 167.028629
+```
+
+- **Method:** It takes the square root of G times the enclosed mass over the distance.
+
+### `nfw_potential_km2_s2`
+
+- **In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
+- **Call:** `nfw_potential_km2_s2(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`; the single precision form is `nfw_potential_km2_s2_f32(mass_msun: float, radius_kpc: float, concentration: float, r_kpc: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mass_msun` | `float` | solar masses | The the mass inside `radius_kpc`. | Finite, above 0. |
+| `radius_kpc` | `float` | kpc | The the halo radius. | Finite, above 0. |
+| `concentration` | `float` | none | The the halo radius divided by its scale radius. | Finite, above 0. |
+| `r_kpc` | `float` | kpc | The the distance from the centre. | Finite, at least 0. |
+
+- **Result:** `float` The potential in km^2/s^2; it is negative.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.nfw_potential_km2_s2(1000000000000.0, 200.0, 10.0, 20.0)
+print(f"nfw_potential_km2_s2: {result:.6e}")
+```
+
+Output:
+
+```text
+nfw_potential_km2_s2: -1.001196e+05
+```
+
+- **Method:** It uses the potential of the profile of Navarro, Frenk and White (1997).
+
+### `nfw_convert_concentration`
+
+- **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
+- **Call:** `nfw_convert_concentration(concentration: float, overdensity_from: float, overdensity_to: float) -> float`; the single precision form is `nfw_convert_concentration_f32(concentration: float, overdensity_from: float, overdensity_to: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `concentration` | `float` | none | The the concentration at `overdensity_from`. | Finite, above 0. |
+| `overdensity_from` | `float` | none | The the overdensity that defines the first edge. | Finite, above 0. |
+| `overdensity_to` | `float` | none | The the overdensity that defines the new edge. | Finite, above 0. |
+
+- **Result:** `float` The concentration at the new edge.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): an input is invalid, or no solution is found. Give inputs in their limits. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.nfw_convert_concentration(5.0, 200.0, 500.0)
+print(f"nfw_convert_concentration: {result:.6f}")
+```
+
+Output:
+
+```text
+nfw_convert_concentration: 3.305156
+```
+
+- **Method:** It solves for the new concentration with the same profile.
+
+### `halo_concentration`
+
+- **In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
+- **Call:** `halo_concentration(key: str, mass_msun_per_h: float, z: float) -> float`; the single precision form is `halo_concentration_f32(key: str, mass_msun_per_h: float, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | `str` | none | The the name of the published relation. | One of the relation names. |
+| `mass_msun_per_h` | `float` | solar masses per h | The the halo mass. | Finite, above 0. |
+| `z` | `float` | none | The the redshift. | Finite, at least 0. |
+
+- **Result:** `float` The median concentration.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): the key is unknown, or an input is invalid. Use a name of the relation list. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.halo_concentration("duffy2008_200c_full_z0_2", 2000000000000.0, 0.0)
+print(f"halo_concentration: {result:.6f}")
+```
+
+Output:
+
+```text
+halo_concentration: 5.710000
+```
+
+- **Method:** It evaluates the named published relation.
+
+### `halo_multiplicity`
+
+- **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
+- **Call:** `halo_multiplicity(key: str, sigma: float, z: float) -> float`; the single precision form is `halo_multiplicity_f32(key: str, sigma: float, z: float) -> float`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | `str` | none | The the name of the published multiplicity set. | One of the set names. |
+| `sigma` | `float` | none | The the rms density fluctuation. | Finite, above 0. |
+| `z` | `float` | none | The the redshift. | Finite, at least 0. |
+
+- **Result:** `float` The multiplicity function value.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): the key is unknown, or an input is invalid. Use a name of the set list. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+result = pc.halo_multiplicity("tinker2008_table2_delta200", 0.8, 0.0)
+print(f"halo_multiplicity: {result:.6e}")
+```
+
+Output:
+
+```text
+halo_multiplicity: 1.900586e-01
+```
+
+- **Method:** It evaluates the named published multiplicity set.
+
+### `cosmology_set_keys`
+
+- **In plain words:** Tells you the names of the published parameter sets. Use a name with `cosmology_set` or `cosmology_from_set`.
+- **Call:** `cosmology_set_keys() -> list[str]`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+
+- **Result:**  A list of names, newest paper first.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): never, for a valid library. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+for key in pc.cosmology_set_keys():
+    print(key)
+```
+
+Output:
+
+```text
+planck2018_ttteee_lowe_lensing
+planck2018_ttteee_lowe_lensing_bao
+planck2015_ttteee_lowp_lensing_ext
+wmap9_ecmb_bao_h0
+```
+
+- **Method:** It lists the names in the library.
+
+### `cosmology_set`
+
+- **In plain words:** Tells you the numbers of one published parameter set, each with its two errors. Use it to see what a paper measured.
+- **Call:** `cosmology_set(key: str) -> dict`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | `str` | none | The the name of the set. | One of the names of `cosmology_set_keys`. |
+
+- **Result:**  The numbers of the set: for each number, its value and its upper and lower error. A number that the paper does not give is missing.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): the key is unknown. Use a name of `cosmology_set_keys`. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+values = pc.cosmology_set("planck2018_ttteee_lowe_lensing")
+value, err_plus, err_minus = values["h0"]
+print(f"h0: {value} +{err_plus} -{err_minus}")
+```
+
+Output:
+
+```text
+h0: 67.36 +0.54 -0.54
+```
+
+- **Method:** It reads the set from the library.
+
+### `cosmology_from_set`
+
+- **In plain words:** Tells you the flat model of the universe that a published parameter set describes. Use it as the model for any function.
+- **Call:** `cosmology_from_set(key: str, *, use_radiation: bool = True) -> Cosmology`.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `key` | `str` | none | The the name of the set. | One of the names of `cosmology_set_keys`. |
+| `use_radiation` | `bool` | none | The whether to add the radiation of the set. | Optional; true by default. |
+
+- **Result:**  A flat model with a cosmological constant, ready for any function.
+- **Errors:**
+- `InvalidInputError` (a `CosmoError` and an `Exception`): the key is unknown. Use a name of `cosmology_set_keys`. `error.name` names the input.
+- **Example:**
+
+```python
+import pyrmathcosmo as pc
+
+model = pc.cosmology_from_set("planck2018_ttteee_lowe_lensing")
+result = pc.luminosity_distance(model, 1.0)
+print(f"luminosity distance at z 1: {result:.6f} Mpc")
+```
+
+Output:
+
+```text
+luminosity distance at z 1: 6804.729813 Mpc
+```
+
+- **Method:** It takes `h0` and `om0` of the set, and its radiation when you ask for it and the set has it.
+
 ### Settings
 
 `pc.Settings` holds the numbers and the choices of a calculation: one attribute for each key (a dot is an underscore, so `parameters.h0` is `parameters_h0`, and its standard deviation is `parameters_h0_sd`). Change a value as an attribute, or read a `.yml` file with `Settings.from_file(path)`. `Settings.from_env()` reads the file that `RICEMATH_CONFIG` names, then the variables `RICEMATH_COSMO_*`; the module object `pc.settings` is made the same way at the first use. No folder is searched. The order is defaults, file, environment, program, argument. `load_env_file(path)` reads a `.env` file and does not change `os.environ`. `yaml()`, `fingerprint()` and `describe()` (value, standard deviation, unit, citation, locator and source) show the record. Python reads the files and the environment; the text goes to the parser of the C library.
@@ -1385,7 +2007,7 @@ Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/mai
 
 Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-cosmo/issues).
 
-Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate, proper_kpc_per_arcsec, lookback_time_between, survey_comoving_volume, luminosity_erg_s, flux_erg_s_cm2, band_luminosity_erg_s, virial_overdensity_bn98, halo_radius_kpc, halo_mass_msun, nfw_density_msun_kpc3, nfw_enclosed_mass_msun, nfw_circular_velocity_km_s, nfw_potential_km2_s2, nfw_convert_concentration, halo_concentration, halo_multiplicity
+Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

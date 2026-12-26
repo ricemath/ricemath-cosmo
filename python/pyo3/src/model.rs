@@ -140,6 +140,19 @@ impl Cosmology {
     }
 }
 
+impl Cosmology {
+    /// The flat Lambda model of a named set: `h0`, `om0` and the radiation of the set.
+    pub(crate) fn flat_lambda(h0: f64, om0: f64, radiation: (f64, f64)) -> PyResult<Self> {
+        Self::make(Spec {
+            h0,
+            om0,
+            ode0: None,
+            energy: None,
+            radiation,
+        })
+    }
+}
+
 #[pymethods]
 impl Cosmology {
     /// Derive the dark energy density with exactly zero curvature.

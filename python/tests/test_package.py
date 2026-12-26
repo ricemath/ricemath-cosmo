@@ -31,13 +31,16 @@ def test_public_stub() -> None:
         if name != "__version__":
             assert name in definitions
             if inspect.isfunction(getattr(rc, name)):
+                stub_def = definitions[name]
+                assert isinstance(stub_def, ast.FunctionDef)
                 assert list(inspect.signature(getattr(rc, name)).parameters) == [
-                    arg.arg for arg in definitions[name].args.args
+                    arg.arg for arg in (*stub_def.args.args, *stub_def.args.kwonlyargs)
                 ]
     for method in ("flat", "curved"):
         stub = next(
             node for node in definitions["Cosmology"].body if getattr(node, "name", "") == method
         )
+        assert isinstance(stub, ast.FunctionDef)
         assert list(inspect.signature(getattr(rc.Cosmology, method)).parameters) == [
             arg.arg for arg in stub.args.args if arg.arg != "cls"
         ]

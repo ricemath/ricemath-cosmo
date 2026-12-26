@@ -54,6 +54,14 @@ func TestDistanceGroupReplaysReference(t *testing.T) {
 	}
 }
 
+// okOrPanic returns v and panics when err is set: the test inputs here are valid by construction.
+func okOrPanic[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
 func curvedModel(t *testing.T) Cosmology[float64] {
 	t.Helper()
 	c, err := NewCosmology(67.5, 0.31, 0.5, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046))
@@ -102,7 +110,7 @@ func TestTransverseGradientMatchesCentralDifference(t *testing.T) {
 	for _, flat := range []bool{false, true} {
 		c := curvedModel(t)
 		if flat {
-			c, _ = Flat(67.5, 0.31, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046))
+			c = okOrPanic(Flat(67.5, 0.31, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046)))
 		}
 		v := []float64{67.5, 0.31, 0.5, 2.725, 3.046, -0.9, 0.2, 0.7}
 		p, err := TransverseComovingDistancePropagate(&c, v, make([]float64, 8), nil)
@@ -141,7 +149,7 @@ func TestBetweenGradientsMatchCentralDifference(t *testing.T) {
 			return plain(m, x[7], x[8])
 		})
 		checkGradient(t, name, p.Gradient, want)
-		wantValue, _ := plain(&c, v[7], v[8])
+		wantValue := okOrPanic(plain(&c, v[7], v[8]))
 		if math.Float64bits(p.Output.Value) != math.Float64bits(wantValue) {
 			t.Errorf("%s: value bits differ", name)
 		}
@@ -155,7 +163,7 @@ func TestDistanceGroupExactInputs(t *testing.T) {
 	z := Measured[float64]{Value: 0.9}
 	for name, f := range distanceFns() {
 		u, err := f.u(m, z)
-		want, _ := f.plain(&c, 0.9)
+		want := okOrPanic(f.plain(&c, 0.9))
 		if err != nil || u.StdDev != 0 || u.Value != want || u.Warning != nil {
 			t.Errorf("%s: exact U: %v %v", name, u, err)
 		}
@@ -211,7 +219,7 @@ func TestDistanceGroupLinkedInputs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := ComovingDistanceBetweenPropagate(&c, v9, s9, nil)
+	b := okOrPanic(ComovingDistanceBetweenPropagate(&c, v9, s9, nil))
 	if a.Output.StdDev == b.Output.StdDev {
 		t.Error("between: the correlation did not change the deviation")
 	}
@@ -219,7 +227,7 @@ func TestDistanceGroupLinkedInputs(t *testing.T) {
 
 // Seams and input limits: errors of the plain call, bad deviations, near-limit warnings.
 func TestDistanceGroupLimitsAndSeams(t *testing.T) {
-	flat, _ := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	flat := okOrPanic(Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]()))
 	v := []float64{70, 0.3, 0.7, 0, 0, -1, 0, 1}
 	var bad *BadStdDevError
 	s := make([]float64, 8)
@@ -229,7 +237,6 @@ func TestDistanceGroupLimitsAndSeams(t *testing.T) {
 	}
 	v[7] = -1
 	var in *InvalidInputError
-	var err error
 	if _, err := ComovingDistancePropagate(&flat, v, make([]float64, 8), nil); !errors.As(err, &in) || in.Name != "z" {
 		t.Errorf("nominal z: %v", err)
 	}
@@ -252,7 +259,7 @@ func TestDistanceGroupLimitsAndSeams(t *testing.T) {
 
 // The between functions: order of the checks, empty interval, warnings.
 func TestDistanceGroupBetweenSeams(t *testing.T) {
-	flat, _ := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	flat := okOrPanic(Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]()))
 	var in *InvalidInputError
 	var err error
 
