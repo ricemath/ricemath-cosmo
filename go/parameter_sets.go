@@ -102,8 +102,8 @@ var cosmologySets = [...]CosmologySet{
 // CosmologySetKeys returns the keys of the named sets.
 func CosmologySetKeys() []string {
 	keys := make([]string, len(cosmologySets))
-	for i, s := range cosmologySets {
-		keys[i] = s.Key
+	for i := range cosmologySets {
+		keys[i] = cosmologySets[i].Key
 	}
 	return keys
 }
@@ -111,9 +111,9 @@ func CosmologySetKeys() []string {
 // LookupCosmologySet returns the set with the key. InvalidInputError names key when
 // there is none.
 func LookupCosmologySet(key string) (CosmologySet, error) {
-	for _, s := range cosmologySets {
-		if s.Key == key {
-			return s, nil
+	for i := range cosmologySets {
+		if cosmologySets[i].Key == key {
+			return cosmologySets[i], nil
 		}
 	}
 	return CosmologySet{}, &InvalidInputError{Name: "key", Reason: "unknown cosmology set key"}

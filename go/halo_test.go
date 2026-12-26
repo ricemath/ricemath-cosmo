@@ -99,7 +99,10 @@ func TestHaloErrors(t *testing.T) {
 	if _, err := VirialOverdensityBn98(&c, -1); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("z -1: %v", err)
 	}
-	w, _ := Flat(70.0, 0.3, ConstantW(-0.9), NoRadiation[float64]())
+	w, ew := Flat(70.0, 0.3, ConstantW(-0.9), NoRadiation[float64]())
+	if ew != nil {
+		t.Fatal(ew)
+	}
 	if _, err := VirialOverdensityBn98(&w, 0); !errors.Is(err, ErrNoValue) {
 		t.Errorf("w model: %v", err)
 	}
@@ -109,11 +112,17 @@ func TestHaloErrors(t *testing.T) {
 	if _, err := NfwEnclosedMassMsun(1e12, 200.0, 5.0, -1.0); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("r -1: %v", err)
 	}
-	r, _ := LookupConcentrationRelation(ConcentrationRelationKeys()[0])
+	r, er := LookupConcentrationRelation(ConcentrationRelationKeys()[0])
+	if !er {
+		t.Fatal("no relation")
+	}
 	if _, err := HaloConcentration(r, 0.0, 0); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("mass 0: %v", err)
 	}
-	s, _ := LookupMultiplicitySet(MultiplicitySetKeys()[0])
+	s, es := LookupMultiplicitySet(MultiplicitySetKeys()[0])
+	if !es {
+		t.Fatal(es)
+	}
 	if _, err := HaloMultiplicity(s, math.NaN(), 0); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("sigma NaN: %v", err)
 	}
@@ -159,17 +168,41 @@ func TestNamedSets(t *testing.T) {
 
 // Given a model, when the observer conveniences run, then identities hold and bad input is an error.
 func TestObserverConveniences(t *testing.T) {
-	s, _ := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
-	rad, _ := s.Radiation()
-	c, _ := CosmologyFromSet(s, &rad)
-	a, _ := ProperKpcPerArcsec(&c, 1.0)
-	b, _ := ProperKpcPerArcmin(&c, 1.0)
+	s, es := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+	if es != nil {
+		t.Fatal(es)
+	}
+	rad, erad := s.Radiation()
+	if !erad {
+		t.Fatal("no radiation")
+	}
+	c, ec := CosmologyFromSet(s, &rad)
+	if ec != nil {
+		t.Fatal(ec)
+	}
+	a, ea := ProperKpcPerArcsec(&c, 1.0)
+	if ea != nil {
+		t.Fatal(ea)
+	}
+	b, eb := ProperKpcPerArcmin(&c, 1.0)
+	if eb != nil {
+		t.Fatal(eb)
+	}
 	if math.Abs(a-b/60) > 1e-14*a {
 		t.Errorf("arcsec %g %g", a, b)
 	}
-	t1, _ := LookbackTimeBetween(&c, 0.0, 0.5)
-	t2, _ := LookbackTimeBetween(&c, 0.5, 1.0)
-	t3, _ := LookbackTimeBetween(&c, 0.0, 1.0)
+	t1, et1 := LookbackTimeBetween(&c, 0.0, 0.5)
+	if et1 != nil {
+		t.Fatal(et1)
+	}
+	t2, et2 := LookbackTimeBetween(&c, 0.5, 1.0)
+	if et2 != nil {
+		t.Fatal(et2)
+	}
+	t3, et3 := LookbackTimeBetween(&c, 0.0, 1.0)
+	if et3 != nil {
+		t.Fatal(et3)
+	}
 	if math.Abs(t1+t2-t3) > 1e-10*t3 {
 		t.Errorf("additivity %g %g", t1+t2, t3)
 	}
@@ -180,7 +213,10 @@ func TestObserverConveniences(t *testing.T) {
 		t.Errorf("area 0: %v", err)
 	}
 	l, err := LuminosityErgS(&c, 0.5, 1e-13)
-	f, _ := FluxErgSCm2(&c, 0.5, l)
+	f, ef := FluxErgSCm2(&c, 0.5, l)
+	if ef != nil {
+		t.Fatal(ef)
+	}
 	if err != nil || math.Abs(f-1e-13) > 1e-12*1e-13 {
 		t.Errorf("round trip %g %v", f, err)
 	}

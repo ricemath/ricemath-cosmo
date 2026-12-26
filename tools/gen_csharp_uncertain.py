@@ -16,11 +16,13 @@ for m in re.finditer(r"^export_propagate(_plain)?!\((rm_cosmo_(\w+?)_propagate) 
     rows.append((bool(plain), cname, base, int(n), names))
 
 
-def pascal(s):
+def pascal(s: str) -> str:
+    """Return the PascalCase form of a snake_case name."""
     return "".join(p[:1].upper() + p[1:] for p in s.split("_"))
 
 
-def camel(s):
+def camel(s: str) -> str:
+    """Return the camelCase form of a snake_case name."""
     p = pascal(s)
     return p[:1].lower() + p[1:]
 

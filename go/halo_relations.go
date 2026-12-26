@@ -140,9 +140,10 @@ func ConcentrationRelationKeys() []string {
 
 // LookupConcentrationRelation returns the relation with the key, and false if there is none.
 func LookupConcentrationRelation(key string) (ConcentrationRelation, bool) {
-	for _, r := range []ConcentrationRelation{duffy2008, duttonMaccio200c, duttonMaccioVir} {
-		if r.Key == key {
-			return r, true
+	rels := [...]ConcentrationRelation{duffy2008, duttonMaccio200c, duttonMaccioVir}
+	for i := range rels {
+		if rels[i].Key == key {
+			return rels[i], true
 		}
 	}
 	return ConcentrationRelation{}, false

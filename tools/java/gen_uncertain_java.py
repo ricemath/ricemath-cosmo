@@ -15,17 +15,19 @@ END = "    // END GENERATED UNCERTAIN METHODS\n"
 ANCHOR = "    /** Returns the native library version.\n"
 
 
-def snake(name):
+def snake(name: str) -> str:
+    """Return the snake_case form of a camelCase name."""
     return re.sub(r"([A-Z])", lambda m: "_" + m.group(1).lower(), name)
 
 
-def main():
+def main() -> None:
+    """Write the Java measured wrappers into the source file."""
     text = Path(COSMO).read_text()
     if BEGIN in text:
         text = text[:text.index(BEGIN)] + text[text.index(END) + len(END):]
     header = Path(HEADER).read_text()
     out = [BEGIN]
-    helper = '''    private static Uncertain measured(String name, Params params, Measured... inputs) {
+    helper = """    private static Uncertain measured(String name, Params params, Measured... inputs) {
         int model = params == null ? 0 : 7;
         double[] value = new double[model + inputs.length];
         double[] stdDev = new double[model + inputs.length];
@@ -39,7 +41,7 @@ def main():
         }
         return NativeLibrary.propagate(name, params, value.length, value, stdDev, null);
     }
-'''
+"""
     out.append(helper)
     pattern = re.compile(r"public static double (\w+)\((Params params)?(?:, )?((?:double \w+(?:, )?)*)\) \{")
     count = 0

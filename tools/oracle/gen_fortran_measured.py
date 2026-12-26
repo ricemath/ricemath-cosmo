@@ -1,8 +1,11 @@
-"""Write fortran/src/ricemath_cosmo_uncertain.f90: measured generic interfaces over the C _propagate functions.
+"""Write fortran/src/ricemath_cosmo_uncertain.f90.
+
+The file holds the measured generic interfaces over the C _propagate functions.
 
 Run from the repository root: python3 tools/oracle/gen_fortran_measured.py
 Do not edit the generated file by hand. Only double precision is generated. hubble_time and
-hubble_distance have no measured input in Fortran (the model fields are exact), so they are not listed.
+hubble_distance have no measured input in Fortran (the model fields are exact), so they are
+not listed.
 """
 
 from pathlib import Path
@@ -41,7 +44,8 @@ HEAD = """\
 !> `corr` is the optional k x k correlation matrix of the k measured inputs (identity by default);
 !> `grad` is the optional array of the k partial derivatives. A std_dev of 0 marks an exact input.
 module ricemath_cosmo_uncertain
-    use, intrinsic :: iso_c_binding, only: c_char, c_double, c_int32_t, c_null_char, c_ptr, c_f_pointer
+    use, intrinsic :: iso_c_binding, only: c_char, c_double, c_int32_t, c_null_char, c_ptr, \
+c_f_pointer
     use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
     use ricemath_cosmo
     implicit none
@@ -82,10 +86,12 @@ module ricemath_cosmo_uncertain
 
 
 def names(d: dict) -> list:
+    """Return the sorted names of a function table."""
     return sorted(d)
 
 
 def generic_blocks() -> str:
+    """Return the generic interface blocks."""
     out = []
     for n in names(MODEL) + names(FREE):
         out.extend((
@@ -95,7 +101,8 @@ def generic_blocks() -> str:
     return "".join(out)
 
 
-def c_iface(n: str, model: bool) -> str:
+def c_iface(n: str, *, model: bool) -> str:
+    """Return the interface of the C propagate function."""
     p = "        type(cosmo_params), intent(in) :: params\n" if model else ""
     pa = "params, " if model else ""
     imp = "c_int32_t, c_double, cosmo_error_detail" + (", cosmo_params" if model else "")
@@ -111,7 +118,8 @@ def c_iface(n: str, model: bool) -> str:
 """
 
 
-def wrapper(n: str, args: list, model: bool) -> str:
+def wrapper(n: str, args: list, *, model: bool) -> str:
+    """Return the Fortran wrapper of one function."""
     k = len(args)
     nm = 7 if model else 0
     tot = nm + k
@@ -122,7 +130,8 @@ def wrapper(n: str, args: list, model: bool) -> str:
     vals = ", ".join(f"{a}%value" for a in args)
     sds = ", ".join(f"{a}%std_dev" for a in args)
     model_fill = (
-        "        v(1:7) = [params%h0, params%om0, params%ode0, params%t_cmb0, params%n_eff, params%w0, params%wa]\n"
+        "        v(1:7) = [params%h0, params%om0, params%ode0, params%t_cmb0, params%n_eff, "
+        "params%w0, params%wa]\n"
         if model else ""
     )
     return f"""
@@ -147,11 +156,10 @@ def wrapper(n: str, args: list, model: bool) -> str:
 
 
 def main() -> None:
+    """Write the generated Fortran module."""
     parts = [HEAD, generic_blocks(), "\n    interface\n"]
-    for n in names(MODEL):
-        parts.append(c_iface(n, True))
-    for n in names(FREE):
-        parts.append(c_iface(n, False))
+    parts.extend(c_iface(n, model=True) for n in names(MODEL))
+    parts.extend(c_iface(n, model=False) for n in names(FREE))
     parts.extend(("    end interface\n\ncontains\n", """
     !> Text of a note code; empty for no note.
     function cosmo_note_text(note) result(text)
@@ -220,10 +228,8 @@ def main() -> None:
         end if
     end subroutine finish
 """))
-    for n in names(MODEL):
-        parts.append(wrapper(n, MODEL[n], True))
-    for n in names(FREE):
-        parts.append(wrapper(n, FREE[n], False))
+    parts.extend(wrapper(n, MODEL[n], model=True) for n in names(MODEL))
+    parts.extend(wrapper(n, FREE[n], model=False) for n in names(FREE))
     parts.append("\nend module ricemath_cosmo_uncertain\n")
     Path("fortran/src/ricemath_cosmo_uncertain.f90").write_text("".join(parts))
 
