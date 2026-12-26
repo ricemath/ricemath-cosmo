@@ -559,6 +559,14 @@ of = "redshift_at_age"
 kind = "same-as"
 of = "redshift_at_age"
 
+["fraction"]
+kind = "definition"
+method = "docs/methods/config.md#fraction"
+
+["Settings::set_fraction"]
+kind = "definition"
+method = "docs/methods/config.md#settingsset_fraction"
+
 ["power_spectrum_eh98"]
 kind = "published"
 method = "docs/methods/power_spectrum.md#power_spectrum_eh98"

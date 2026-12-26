@@ -116,3 +116,24 @@ let c = cosmology(&Settings::DEFAULT)?;
 let om = omega_matter(&c, 1.0)?;
 # Ok::<(), ricemath_cosmo::Error>(())
 ```
+
+## Fractions
+
+An exact number such as 1/3 does not need rounded decimal text. Write it as a fraction `p/q`: an optional sign, digits, `/`, digits, with no space, no decimal point and no exponent. `q` is 1 or more, and `p` and `q` are at most 2^53 in size. The value is the `f64` nearest to the fraction. A fraction has the quote rules of each other number and works for a `_sd` line too. Another text with a `/` is `BadNumber`, and the settings stay unchanged.
+
+In a `.yml` text:
+
+```yaml
+cosmo:
+  parameters.h0: 200/3
+  parameters.h0_sd: 1/8
+```
+
+In a `.env` text:
+
+```text
+RICEMATH_COSMO_PARAMETERS__H0=200/3
+RICEMATH_COSMO_PARAMETERS__H0_SD=1/8
+```
+
+In Rust, `settings::fraction(num, den)` gives the number, and `Settings::set_fraction(key, num, den)` sets a key. The written text from `yaml()` uses `p/q` for a value with no standard deviation, or a standard deviation of 0, when the value is not an integer, its shortest decimal text has more than 15 significant digits, and a fraction with `q` of at most 100000 gives the same `f64`. It gives the same settings back, bit for bit.

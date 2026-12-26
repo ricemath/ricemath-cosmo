@@ -81,6 +81,10 @@ The answers are the same on every computer. The library takes all its maths from
 - **<abbr title="the root-mean-square size of the clumping of matter inside spheres of radius 8 Mpc/h today">`sigma8`</abbr>**: How lumpy matter is inside spheres of 8 Mpc/h. Astronomers use it to set the size of the power spectrum.
 - **[Quadrature](https://en.wikipedia.org/wiki/Numerical_integration)**: A way to find an integral (an area under a curve) with a computer.
 
+## Exact numbers
+
+A number that a formula contains is exact: an integer, a fraction of two integers such as 1/2, 4/405 or 743/336, a number that a standard defines, or a mathematical constant. The library never writes it as rounded decimal text and rounds it to the float type one time only. For the new functions (named parameter sets, halo functions, settings and config text) a check in the gate stops a rounded decimal text in the source. A number that a paper measured or fitted is not exact: the source prints it, and the library cites it. A result can differ in the last bit from an older version where the old code rounded more than one time.
+
 ## How the parts fit together
 
 ![A flow map: you make a model first; the model feeds expansion, density and structure functions; expansion feeds distances and times; distances and times feed scales, volumes and the redshift solvers.](../images/map-of-the-functions.svg)

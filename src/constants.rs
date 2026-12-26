@@ -50,12 +50,12 @@
 pub const SPEED_OF_LIGHT_M_S: f64 = 299_792_458.0;
 
 /// The speed of light in vacuum, in km/s. Exact (from [`SPEED_OF_LIGHT_M_S`]).
-pub const SPEED_OF_LIGHT_KM_S: f64 = 299_792.458;
+pub const SPEED_OF_LIGHT_KM_S: f64 = 299_792_458.0 / 1000.0;
 
 /// The Newtonian constant of gravitation G, in m^3 kg^-1 s^-2. Standard: the CODATA 2018
 /// recommended value (relative uncertainty about 2.2e-5; it is the least exact constant of
 /// this file). `read: none`.
-pub const GRAVITATIONAL_CONSTANT: f64 = 6.674_30e-11;
+pub const GRAVITATIONAL_CONSTANT: f64 = 6.674_30e-11; // cited: CODATA 2018 recommended value of G (Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010)
 
 /// The nominal solar mass parameter `G M_sun`, in m^3 s^-2. Exact by definition. Standard:
 /// IAU 2015 Resolution B3 (`1.3271244e20`). `read: none`.
@@ -79,33 +79,33 @@ pub const JULIAN_YEAR_S: f64 = 31_557_600.0;
 pub const GIGAYEAR_S: f64 = 3.155_76e16;
 
 /// The Boltzmann constant, in J/K. Exact. Standard: the SI (2019 revision). `read: none`.
-pub const BOLTZMANN_CONSTANT: f64 = 1.380_649e-23;
+pub const BOLTZMANN_CONSTANT: f64 = 1.380_649e-23; // cited: SI 2019 revision, defining value k = 1.380649e-23 J/K
 
 /// The Planck constant, in J s. Exact. Standard: the SI (2019 revision). `read: none`.
-pub const PLANCK_CONSTANT: f64 = 6.626_070_15e-34;
+pub const PLANCK_CONSTANT: f64 = 6.626_070_15e-34; // cited: SI 2019 revision, defining value h = 6.62607015e-34 J s
 
 /// The Stefan-Boltzmann constant, in W m^-2 K^-4: `2 pi^5 k^4 / (15 h^3 c^2)` from the exact SI
 /// values of `k`, `h` and `c`. Derived (the nearest `f64`). The radiation constant is
 /// `4 sigma / c`.
-pub const STEFAN_BOLTZMANN_CONSTANT: f64 = 5.670_374_419_184_429_4e-8;
+pub const STEFAN_BOLTZMANN_CONSTANT: f64 = 5.670_374_419_184_429_4e-8; // exact-ok: one 17-digit constant of 2 pi^5 k^4 / (15 h^3 c^2) from the exact SI k, h, c (tools/oracle)
 
 /// The Hubble time `1 / H0` in Gyr, times `H0` in km/s/Mpc:
 /// `(MEGAPARSEC_M / 1000) / GIGAYEAR_S`. Derived (the nearest `f64`).
-pub const HUBBLE_TIME_GYR_KM_S_MPC: f64 = 977.792_221_680_789_2;
+pub const HUBBLE_TIME_GYR_KM_S_MPC: f64 = 977.792_221_680_789_2; // exact-ok: one 17-digit constant of (MEGAPARSEC_M / 1000) / GIGAYEAR_S
 
 /// The critical density `3 H^2 / (8 pi G)` in kg/m^3, divided by `H^2` in (km/s/Mpc)^2:
 /// `3 (1000 / MEGAPARSEC_M)^2 / (8 pi G)`. Derived (the nearest `f64`).
-pub const CRITICAL_DENSITY_KG_M3_PER_H2: f64 = 1.878_341_616_933_167_7e-30;
+pub const CRITICAL_DENSITY_KG_M3_PER_H2: f64 = 1.878_341_616_933_167_7e-30; // exact-ok: one 17-digit constant of 3 (1000 / MEGAPARSEC_M)^2 / (8 pi G)
 
 /// The photon density parameter times `H0^2 / T^4` (`H0` in km/s/Mpc, `T` in K):
 /// `(4 sigma / c^3) / CRITICAL_DENSITY_KG_M3_PER_H2`. The photon mass density is
 /// `4 sigma T^4 / c^3`. Derived (the nearest `f64`).
-pub const PHOTON_DENSITY_H2_PER_K4: f64 = 0.004_481_620_089_297_255;
+pub const PHOTON_DENSITY_H2_PER_K4: f64 = 0.004_481_620_089_297_255; // exact-ok: one 17-digit constant of (4 sigma / c^3) / CRITICAL_DENSITY_KG_M3_PER_H2
 
 /// The density of one massless neutrino species divided by the photon density:
 /// `(7/8) (4/11)^(4/3)`. Standard: the common textbook value for instantaneous neutrino
 /// decoupling. `read: none`. Derived (the nearest `f64`).
-pub const NEUTRINO_DENSITY_PER_PHOTON_DENSITY: f64 = 0.227_107_317_660_238_95;
+pub const NEUTRINO_DENSITY_PER_PHOTON_DENSITY: f64 = 0.227_107_317_660_238_95; // exact-ok: one 17-digit constant of (7/8) (4/11)^(4/3)
 
 /// One minute of arc, in radians: `pi / 10800`. Derived (the nearest `f64`).
-pub const ARCMINUTE_RAD: f64 = 2.908_882_086_657_216e-4;
+pub const ARCMINUTE_RAD: f64 = 2.908_882_086_657_216e-4; // exact-ok: one 17-digit constant of pi / 10800
