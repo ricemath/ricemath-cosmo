@@ -340,7 +340,7 @@ spill cells empty.
 
 ### `COSMO.VIRIAL_OVERDENSITY_BN98`
 
-- **In plain words:** Gives the overdensity that marks the edge of a virialised halo at a redshift.
+- **In plain words:** Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. Use it to pick the halo edge.
 - **Call:** `=COSMO.VIRIAL_OVERDENSITY_BN98(A1:C1,z)`
 
 **Inputs:**
@@ -362,7 +362,7 @@ spill cells empty.
 
 ### `COSMO.HALO_RADIUS_KPC`
 
-- **In plain words:** Gives the radius of a halo of a given mass and overdensity.
+- **In plain words:** Tells you the radius of a halo of a given mass, in kpc. Use it to size a halo from its mass.
 - **Call:** `=COSMO.HALO_RADIUS_KPC(A1:C1,z,mass_msun,overdensity)`
 
 **Inputs:**
@@ -386,7 +386,7 @@ spill cells empty.
 
 ### `COSMO.HALO_MASS_MSUN`
 
-- **In plain words:** Gives the mass inside a halo radius for a given overdensity.
+- **In plain words:** Tells you the mass of a halo of a given radius, in solar masses. Use it to weigh a halo from its size.
 - **Call:** `=COSMO.HALO_MASS_MSUN(A1:C1,z,radius_kpc,overdensity)`
 
 **Inputs:**
@@ -410,7 +410,7 @@ spill cells empty.
 
 ### `COSMO.NFW_DENSITY_MSUN_KPC3`
 
-- **In plain words:** Gives the density of an NFW halo at a radius.
+- **In plain words:** Tells you how dense a dark matter halo is at a distance from its centre. Use it for the radial density of an NFW halo.
 - **Call:** `=COSMO.NFW_DENSITY_MSUN_KPC3(mass_msun,radius_kpc,concentration,r_kpc)`
 
 **Inputs:**
@@ -434,7 +434,7 @@ spill cells empty.
 
 ### `COSMO.NFW_ENCLOSED_MASS_MSUN`
 
-- **In plain words:** Gives the mass of an NFW halo inside a radius.
+- **In plain words:** Tells you how much mass of an NFW halo lies inside a distance from its centre.
 - **Call:** `=COSMO.NFW_ENCLOSED_MASS_MSUN(mass_msun,radius_kpc,concentration,r_kpc)`
 
 **Inputs:**
@@ -458,7 +458,7 @@ spill cells empty.
 
 ### `COSMO.NFW_CIRCULAR_VELOCITY_KM_S`
 
-- **In plain words:** Gives the circular speed of an NFW halo at a radius.
+- **In plain words:** Tells you how fast a body orbits in an NFW halo at a distance from its centre, in km/s.
 - **Call:** `=COSMO.NFW_CIRCULAR_VELOCITY_KM_S(mass_msun,radius_kpc,concentration,r_kpc)`
 
 **Inputs:**
@@ -482,7 +482,7 @@ spill cells empty.
 
 ### `COSMO.NFW_POTENTIAL_KM2_S2`
 
-- **In plain words:** Gives the gravitational potential of an NFW halo at a radius.
+- **In plain words:** Tells you the gravity potential of an NFW halo at a distance from its centre, in km^2/s^2.
 - **Call:** `=COSMO.NFW_POTENTIAL_KM2_S2(mass_msun,radius_kpc,concentration,r_kpc)`
 
 **Inputs:**
@@ -506,7 +506,7 @@ spill cells empty.
 
 ### `COSMO.NFW_CONVERT_CONCENTRATION`
 
-- **In plain words:** Converts the concentration of a halo to another overdensity.
+- **In plain words:** Tells you the concentration of a halo when you measure its edge at a different overdensity.
 - **Call:** `=COSMO.NFW_CONVERT_CONCENTRATION(concentration,overdensity_from,overdensity_to)`
 
 **Inputs:**
@@ -529,7 +529,7 @@ spill cells empty.
 
 ### `COSMO.HALO_CONCENTRATION`
 
-- **In plain words:** Gives the halo concentration from a named relation.
+- **In plain words:** Tells you the typical concentration of a halo of a given mass and redshift, from a named published relation.
 - **Call:** `=COSMO.HALO_CONCENTRATION(key,mass_msun_per_h,z)`
 
 **Inputs:**
@@ -552,7 +552,7 @@ spill cells empty.
 
 ### `COSMO.HALO_MULTIPLICITY`
 
-- **In plain words:** Gives the multiplicity function of a named set.
+- **In plain words:** Tells you the share of mass in halos of a given size, from a named published mass function fit.
 - **Call:** `=COSMO.HALO_MULTIPLICITY(key,sigma,z)`
 
 **Inputs:**
@@ -575,7 +575,7 @@ spill cells empty.
 
 ### `COSMO.COSMOLOGY_SET`
 
-- **In plain words:** Gives the values of a named set of cosmological parameters. Put it in one cell: the row spills over 11 cells.
+- **In plain words:** Gives you a published set of cosmological numbers by its key.
 - **Call:** `=COSMO.COSMOLOGY_SET(key)`
 
 **Inputs:**
@@ -596,7 +596,7 @@ spill cells empty.
 
 ### `COSMO.PROPER_KPC_PER_ARCSEC`
 
-- **In plain words:** Gives the proper size in kpc of one arcsecond on the sky at a redshift.
+- **In plain words:** The length across the line of sight, in proper kpc, that one arcsecond covers at redshift `z`: `proper_kpc_per_arcmin` divided by 60.
 - **Call:** `=COSMO.PROPER_KPC_PER_ARCSEC(A1:C1,z)`
 
 **Inputs:**
@@ -618,7 +618,7 @@ spill cells empty.
 
 ### `COSMO.LOOKBACK_TIME_BETWEEN`
 
-- **In plain words:** Gives the time that passes between two redshifts.
+- **In plain words:** The time in Gyr from redshift `z2` to redshift `z1`, as one integral of dz / ((1+z) H(z)).
 - **Call:** `=COSMO.LOOKBACK_TIME_BETWEEN(A1:C1,z1,z2)`
 
 **Inputs:**
@@ -641,7 +641,7 @@ spill cells empty.
 
 ### `COSMO.SURVEY_COMOVING_VOLUME`
 
-- **In plain words:** Gives the comoving volume of a survey between two redshifts over a sky area.
+- **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
 - **Call:** `=COSMO.SURVEY_COMOVING_VOLUME(A1:C1,z_low,z_high,area_deg2)`
 
 **Inputs:**
@@ -665,7 +665,7 @@ spill cells empty.
 
 ### `COSMO.LUMINOSITY_ERG_S`
 
-- **In plain words:** Gives the luminosity of a source from its flux.
+- **In plain words:** The luminosity in erg/s from a flux in erg/s/cm^2: 4 pi D_L^2 F. For nu F_nu or lambda F_lambda it gives nu L_nu or lambda L_lambda at the rest frequency or wavelength. `f64` only.
 - **Call:** `=COSMO.LUMINOSITY_ERG_S(A1:C1,z,flux_erg_s_cm2)`
 
 **Inputs:**
@@ -688,7 +688,7 @@ spill cells empty.
 
 ### `COSMO.FLUX_ERG_S_CM2`
 
-- **In plain words:** Gives the flux of a source from its luminosity.
+- **In plain words:** The inverse of `luminosity_erg_s`. `f64` only.
 - **Call:** `=COSMO.FLUX_ERG_S_CM2(A1:C1,z,luminosity_erg_s)`
 
 **Inputs:**
@@ -711,7 +711,7 @@ spill cells empty.
 
 ### `COSMO.BAND_LUMINOSITY_ERG_S`
 
-- **In plain words:** Gives the luminosity in the rest-frame band from a flux, for a power-law spectrum.
+- **In plain words:** The luminosity in a rest-frame energy band from the flux in the same observed band, for a photon spectrum proportional to E^(-Gamma): 4 pi D_L^2 F (1+z)^(Gamma - 2). `photon_index` has no default. `f64` only.
 - **Call:** `=COSMO.BAND_LUMINOSITY_ERG_S(A1:C1,z,flux_erg_s_cm2,photon_index)`
 
 **Inputs:**
@@ -1438,7 +1438,7 @@ This part is for maintainers.
 
 ### `COSMO.TRANSFER_EH98`
 
-- **In plain words:** Tells you how much clumping at a scale is damped, with the baryon wiggles.
+- **In plain words:** Tells you how early pressure and gravity changed the strength of matter clumping across scales, including baryon oscillations.
 - **Call:** `=COSMO.TRANSFER_EH98(k,omega_m,omega_b,h,t_cmb)`
 
 **Inputs:**
@@ -1463,7 +1463,7 @@ This part is for maintainers.
 
 ### `COSMO.TRANSFER_EH98_NOWIGGLE`
 
-- **In plain words:** Tells you the same damping with the wiggles left out.
+- **In plain words:** Tells you the smooth change in matter clumping across scales, with the baryon oscillations removed.
 - **Call:** `=COSMO.TRANSFER_EH98_NOWIGGLE(k,omega_m,omega_b,h,t_cmb)`
 
 **Inputs:**
@@ -1488,7 +1488,7 @@ This part is for maintainers.
 
 ### `COSMO.RECOMBINATION_REDSHIFT_HS96`
 
-- **In plain words:** Tells you the redshift at which the early gas turned neutral.
+- **In plain words:** Estimates when the oldest freely travelling light was last scattered.
 - **Call:** `=COSMO.RECOMBINATION_REDSHIFT_HS96(baryon_h2,matter_h2)`
 
 **Inputs:**
@@ -1510,7 +1510,7 @@ This part is for maintainers.
 
 ### `COSMO.DRAG_REDSHIFT_EH98`
 
-- **In plain words:** Tells you the redshift at which baryons stopped being dragged by light.
+- **In plain words:** Estimates when matter stops being dragged along by light.
 - **Call:** `=COSMO.DRAG_REDSHIFT_EH98(baryon_h2,matter_h2)`
 
 **Inputs:**
@@ -1532,7 +1532,7 @@ This part is for maintainers.
 
 ### `COSMO.POWER_SPECTRUM_EH98`
 
-- **In plain words:** Tells you how strongly matter clumps at a scale and a redshift.
+- **In plain words:** Tells you how strongly matter clumps at a given size scale and redshift. Use it to compare a model with galaxy surveys.
 - **Call:** `=COSMO.POWER_SPECTRUM_EH98(A1:C1,k,z,n_s,amplitude,omega_b,t_cmb)`
 
 **Inputs:**
@@ -1559,7 +1559,7 @@ This part is for maintainers.
 
 ### `COSMO.SIGMA8_FROM_AMPLITUDE`
 
-- **In plain words:** Tells you sigma8 for a spectrum amplitude.
+- **In plain words:** Tells you how lumpy matter is inside spheres of 8 Mpc/h, for a given amplitude. Use it to check the amplitude against the usual sigma8 number.
 - **Call:** `=COSMO.SIGMA8_FROM_AMPLITUDE(A1:C1,n_s,amplitude,omega_b,t_cmb)`
 
 **Inputs:**
@@ -1584,7 +1584,7 @@ This part is for maintainers.
 
 ### `COSMO.AMPLITUDE_FROM_SIGMA8`
 
-- **In plain words:** Tells you the spectrum amplitude for a wanted sigma8.
+- **In plain words:** Tells you which amplitude gives a chosen sigma8. Use it to fix the size of the power spectrum from a measured sigma8.
 - **Call:** `=COSMO.AMPLITUDE_FROM_SIGMA8(A1:C1,n_s,sigma8,omega_b,t_cmb)`
 
 **Inputs:**
