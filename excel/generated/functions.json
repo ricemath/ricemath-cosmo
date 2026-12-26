@@ -1121,6 +1121,523 @@
       }
     },
     {
+      "id": "VIRIAL_OVERDENSITY_BN98",
+      "name": "VIRIAL_OVERDENSITY_BN98",
+      "description": "Virial overdensity of a halo at redshift z (flat model with Lambda).",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_RADIUS_KPC",
+      "name": "HALO_RADIUS_KPC",
+      "description": "Radius of a halo of a given mass.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_msun",
+          "description": "Mass in solar masses (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity",
+          "description": "Overdensity relative to the critical density (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_MASS_MSUN",
+      "name": "HALO_MASS_MSUN",
+      "description": "Mass of a halo of a given radius.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Radius in kpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity",
+          "description": "Overdensity relative to the critical density (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_DENSITY_MSUN_KPC3",
+      "name": "NFW_DENSITY_MSUN_KPC3",
+      "description": "NFW density at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "Concentration (dimensionless, finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_ENCLOSED_MASS_MSUN",
+      "name": "NFW_ENCLOSED_MASS_MSUN",
+      "description": "NFW mass inside a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "Concentration (dimensionless, finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_CIRCULAR_VELOCITY_KM_S",
+      "name": "NFW_CIRCULAR_VELOCITY_KM_S",
+      "description": "NFW circular speed at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "Concentration (dimensionless, finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_POTENTIAL_KM2_S2",
+      "name": "NFW_POTENTIAL_KM2_S2",
+      "description": "NFW potential at a radius (negative).",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "Concentration (dimensionless, finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_CONVERT_CONCENTRATION",
+      "name": "NFW_CONVERT_CONCENTRATION",
+      "description": "Concentration of an NFW halo at another overdensity.",
+      "parameters": [
+        {
+          "name": "concentration",
+          "description": "Concentration (dimensionless, finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity_from",
+          "description": "Overdensity of the given concentration (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity_to",
+          "description": "Overdensity of the result (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_CONCENTRATION",
+      "name": "HALO_CONCENTRATION",
+      "description": "Concentration from a named relation.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Key of the relation, for example duffy2008_200c_full_z0_2.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_msun_per_h",
+          "description": "Mass in solar masses per h (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_MULTIPLICITY",
+      "name": "HALO_MULTIPLICITY",
+      "description": "Multiplicity function from a named set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Key of the set, for example tinker2008_table2_delta200.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Variance of the density field, sigma (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PROPER_KPC_PER_ARCSEC",
+      "name": "PROPER_KPC_PER_ARCSEC",
+      "description": "Proper size of one arcsecond at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOOKBACK_TIME_BETWEEN",
+      "name": "LOOKBACK_TIME_BETWEEN",
+      "description": "Time between two redshifts.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "First redshift (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Second redshift (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURVEY_COMOVING_VOLUME",
+      "name": "SURVEY_COMOVING_VOLUME",
+      "description": "Comoving volume of a survey between two redshifts.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Low redshift (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "High redshift (finite, at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_deg2",
+          "description": "Survey area in square degrees (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LUMINOSITY_ERG_S",
+      "name": "LUMINOSITY_ERG_S",
+      "description": "Luminosity of a source from its flux.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_erg_s_cm2",
+          "description": "Flux in erg/s/cm^2 (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_ERG_S_CM2",
+      "name": "FLUX_ERG_S_CM2",
+      "description": "Flux of a source from its luminosity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "luminosity_erg_s",
+          "description": "Luminosity in erg/s (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAND_LUMINOSITY_ERG_S",
+      "name": "BAND_LUMINOSITY_ERG_S",
+      "description": "Luminosity of a power-law source in the observed band.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_erg_s_cm2",
+          "description": "Flux in erg/s/cm^2 (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "photon_index",
+          "description": "Photon index of the power law (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSMOLOGY_SET",
+      "name": "COSMOLOGY_SET",
+      "description": "Values of a named cosmological parameter set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Key of the set, for example planck2018_ttteee_lowe_lensing.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "OMEGA_MATTER_U",
       "name": "OMEGA_MATTER_U",
       "description": "Matter fraction of the critical density at redshift z. With standard deviations: one row of value, std_dev and note.",
