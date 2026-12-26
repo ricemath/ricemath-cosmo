@@ -3,6 +3,7 @@ package cosmo
 import (
 	"errors"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -209,5 +210,15 @@ func TestObserverConveniences(t *testing.T) {
 	}
 	if _, err := BandLuminosityErgS(&c, 0.5, 1, math.NaN()); !errors.Is(err, ErrInvalidInput) {
 		t.Errorf("index NaN: %v", err)
+	}
+}
+
+// Given the halo example, when docs/go.md is read, then it holds the output of the example.
+func TestDocsGoHoldsTheHaloExample(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	for _, line := range []string{"radius = 211.634 kpc", "speed at the radius = 142.557 km/s", "scale = 8.24836 kpc per arcsec"} {
+		if !strings.Contains(doc, line) || !strings.Contains(string(repoFile(t, "go/halo_example_test.go")), "// "+line) {
+			t.Errorf("line %q is not in docs/go.md and the example", line)
+		}
 	}
 }

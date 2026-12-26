@@ -128,6 +128,55 @@ cannot give it.
 Each function has a test in `go/rest_functions_test.go` that compares it with the reference files of
 `tests/data/` at the tolerance of the Rust test, and one test of an invalid input.
 
+### Halos, named parameter sets and observer conveniences
+
+Masses are in solar masses, radii in kpc, speeds in km/s, potentials in km^2/s^2, densities in solar masses
+per kpc^3 and times in Gyr. An overdensity is a multiple of the critical density. Each function returns an
+`error`: `InvalidInputError` names the input that is not valid, `NoValueError` means the result is not finite or
+the model cannot give it, and `NoConvergenceError` means a search found no bracket.
+
+| Rust | Go | Result |
+| --- | --- | --- |
+| `virial_overdensity_bn98` | `VirialOverdensityBn98` | virial overdensity of a flat model with a cosmological constant |
+| `halo_radius_kpc` | `HaloRadiusKpc` | radius of a halo of a given mass |
+| `halo_mass_msun` | `HaloMassMsun` | mass inside a given radius |
+| `nfw_density_msun_kpc3` | `NfwDensityMsunKpc3` | NFW density at a radius |
+| `nfw_enclosed_mass_msun` | `NfwEnclosedMassMsun` | NFW mass inside a radius |
+| `nfw_circular_velocity_km_s` | `NfwCircularVelocityKmS` | NFW circular speed |
+| `nfw_potential_km2_s2` | `NfwPotentialKm2S2` | NFW potential (negative) |
+| `nfw_convert_concentration` | `NfwConvertConcentration` | concentration at another overdensity |
+| `halo_concentration` | `HaloConcentration` | concentration from a named relation |
+| `halo_multiplicity` | `HaloMultiplicity` | multiplicity function from a named set |
+| `proper_kpc_per_arcsec` | `ProperKpcPerArcsec` | proper size of one arcsecond |
+| `lookback_time_between` | `LookbackTimeBetween` | time between two redshifts |
+| `survey_comoving_volume` | `SurveyComovingVolume` | comoving volume of a survey of a given area |
+| `luminosity_erg_s` | `LuminosityErgS` | luminosity from a flux |
+| `flux_erg_s_cm2` | `FluxErgSCm2` | flux from a luminosity |
+| `band_luminosity_erg_s` | `BandLuminosityErgS` | luminosity of a power-law source in the band |
+
+The named sets are `CosmologySetKeys`, `LookupCosmologySet`, `CosmologyFromSet` and `MeasuredCosmologyFromSet`.
+The relations are `ConcentrationRelationKeys`, `LookupConcentrationRelation`, `MultiplicitySetKeys` and
+`LookupMultiplicitySet`. A `nil` radiation means no radiation. The plain call comes first:
+
+```go
+set, _ := cosmo.LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+c, _ := cosmo.CosmologyFromSet(set, nil)
+r, _ := cosmo.HaloRadiusKpc(&c, 0.0, 1e12, 200.0)
+v, _ := cosmo.NfwCircularVelocityKmS(1e12, r, 8.0, r)
+s, _ := cosmo.ProperKpcPerArcsec(&c, 1.0)
+```
+
+<!-- expected output of go/halo_example_test.go -->
+
+```text
+radius = 211.634 kpc
+speed at the radius = 142.557 km/s
+scale = 8.24836 kpc per arcsec
+```
+
+Each function has a test in `go/halo_test.go` that compares it with `tests/data/halo.tsv` at the tolerance of
+the Rust test, and one test of an invalid input.
+
 ## Errors
 
 There are three error types and three sentinels: `InvalidInputError` with `ErrInvalidInput`, `NoValueError`

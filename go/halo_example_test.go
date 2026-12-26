@@ -22,4 +22,7 @@ func Example_halos() {
 	fmt.Printf("speed at the radius = %.6g km/s\n", v)
 	fmt.Printf("scale = %.6g kpc per arcsec\n", s)
 	// Output:
+	// radius = 211.634 kpc
+	// speed at the radius = 142.557 km/s
+	// scale = 8.24836 kpc per arcsec
 }
