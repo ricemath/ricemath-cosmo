@@ -1,0 +1,3 @@
+COSMO-SETS-AND-HALOS-EXCEL-XLL-AND-R-PAGE: record the four cppcheck suppressions of the XLL in the lint baseline
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
