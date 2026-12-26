@@ -560,6 +560,35 @@ test('platform workflows own their jobs and use portable runners', () => {
   }
 });
 
+// Given release-ci.yml, when checked, then the jobs native, musl (Alpine) and emulated test the unpacked package.
+test('release-ci tests the crate package as the user gets it', () => {
+  const text = readFileSync(join(root, '.github/workflows/release-ci.yml'), 'utf8');
+  const job = name => text.match(new RegExp(`\\n  ${name}:\\n([\\s\\S]*?)(?=\\n  [a-z]+:\\n|$)`))?.[1] ?? '';
+  const core = /--config '?"?patch\.crates-io\.ricemath-core\.path=\\?"vendor\/generated\/num-core\\?"/;
+  for (const name of ['native', 'musl', 'emulated']) {
+    const body = job(name);
+    assert.ok(body.length > 0, `${name} job exists`);
+    assert.match(body, /cargo package --no-verify --allow-dirty --locked --config /, `${name} packages`);
+    assert.match(body, core, `${name} patches the core crate`);
+    assert.match(body, /test "(\$\{#crates\[@\]\}|\$#)" -eq 1/, `${name} checks one .crate file`);
+    assert.match(body, /cp -R vendor\/generated\/num-core/, `${name} copies the core`);
+  }
+  const native = job('native');
+  assert.match(native, /--workspace --exclude ricemath-cosmo/);
+  assert.match(native, /cygpath -u/);
+  assert.match(native, /cargo test --release --config /);
+  assert.match(job('musl'), /\$\{CARGO_TARGET_DIR:-target\}\/package/);
+  assert.match(job('musl'), /cargo test --release --config /);
+  assert.match(job('emulated'), /CROSS_CONFIG="\$repo\/\.github\/cross\.toml" cross test --release --target \$\{\{ matrix\.target \}\}/);
+  const cross = readFileSync(join(root, '.github/cross.toml'), 'utf8');
+  for (const target of text.match(/- [a-z0-9_]+-unknown-linux-gnu[a-z]*/g).map(t => t.slice(2))) {
+    assert.match(cross, new RegExp(`^\\[target\\.${target}\\]$`, 'm'), target);
+  }
+  for (const target of ['s390x-unknown-linux-gnu', 'powerpc64le-unknown-linux-gnu']) {
+    assert.match(cross, new RegExp(`\\[target\\.${target}\\]\\nrunner = "native"`));
+  }
+});
+
 // Given the supplied templates, when adapted, then the platform matrices and LF settings stay intact.
 test('platform workflows retain template matrices and library values', () => {
   for (const name of ['release-ci', 'wheels', 'c-release']) {
