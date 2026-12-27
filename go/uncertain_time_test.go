@@ -72,7 +72,7 @@ func TestTimeGroupGradientsMatchCentralDifference(t *testing.T) {
 				want[2] = 0 // ode0 is derived in a flat model
 			}
 			checkGradient(t, name, p.Gradient, want)
-			if w, _ := f.plain(&c, v[7]); math.Float64bits(w) != math.Float64bits(p.Output.Value) {
+			if w, werr := f.plain(&c, v[7]); werr != nil || math.Float64bits(w) != math.Float64bits(p.Output.Value) {
 				t.Errorf("%s: value bits differ", name)
 			}
 		}
