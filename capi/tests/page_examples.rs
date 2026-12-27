@@ -99,20 +99,18 @@ fn compile_and_run(name: &str, source: &str) -> Checked<Vec<String>> {
         .collect())
 }
 
-const PRE: &str = "#include <stdio.h>\n#include <stdlib.h>\n#include \"ricemath_cosmo.h\"\n\
-static void check(int32_t s) { if (s != RM_COSMO_OK) { exit(EXIT_FAILURE); } }\n\
-int main(void)\n{\n\
-const rm_cosmo_params p = {70.0, 0.3, 0.0, 2.725, 3.046, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};\n\
-const rm_cosmo_params_f32 pf = {70.0F, 0.3F, 0.0F, 2.725F, 3.046F, 0.0F, 0.0F, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};\n\
-const rm_cosmo_params g = {70.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};\n\
-const rm_cosmo_params_f32 gf = {70.0F, 0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};\n";
-
 // Given the Functions section, when the C example of each function is compiled and run, then it prints the text after it.
+// The set-up (includes, `check` and the models) is the block after the label `**Set-up:**` on the page itself.
 #[test]
 fn function_examples_print_the_text_of_the_page() -> Checked<()> {
     let text = page()?;
     let lines = part(&text, "## Functions")?;
-    let mut source = PRE.to_string();
+    let setup_at = lines
+        .iter()
+        .position(|l| *l == "**Set-up:**")
+        .ok_or("the Functions section has no **Set-up:** block")?;
+    let (setup, _) = block(&lines, setup_at, "c").ok_or("the set-up has no C code block")?;
+    let mut source = format!("{}\nint main(void)\n{{\n", setup.join("\n"));
     let mut expected: Vec<String> = Vec::new();
     let mut at = 0;
     let mut count = 0;
