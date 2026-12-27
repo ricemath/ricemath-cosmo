@@ -39,7 +39,7 @@ Publication data checked: arXiv PDF astro-ph/9905116v4, read 2026-12-27 (sha256 
 - `omega_photon`: see-also; not read; locator: missing
 - `omega_neutrino`: see-also; not read; locator: missing
 - `omega_curvature`: see-also; read directly; locator: Eq. (7), Sect. 2, p. 2
-- `critical_density`: see-also; read directly; locator: Eq. (5), Sect. 2, p. 2 (Omega_M = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun D_H^-3)
+- `critical_density`: see-also; read directly; locator: Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun `D_H^-3`)
 - `comoving_distance`: see-also; read directly; locator: Eq. (15), Sect. 4, p. 4
 - `luminosity_distance`: see-also; read directly; locator: Eq. (21), Sect. 7, p. 6
 - `angular_diameter_distance`: see-also; read directly; locator: Eq. (18), Sect. 6, p. 5
@@ -47,8 +47,8 @@ Publication data checked: arXiv PDF astro-ph/9905116v4, read 2026-12-27 (sha256 
 - `redshift_at_luminosity_distance`: see-also; not read; locator: missing
 - `redshift_at_distance_modulus`: see-also; not read; locator: missing
 - `distance_modulus`: see-also; read directly; locator: Eq. (25), Sect. 7, p. 7
-- `proper_kpc_per_arcmin`: see-also; read directly; locator: Sect. 6, p. 5 (D_A converts an angular separation into a proper separation; Eq. (18))
-- `comoving_kpc_per_arcmin`: see-also; read directly; locator: Sect. 5, p. 4 (the comoving separation is D_M delta-theta; Eq. (16))
+- `proper_kpc_per_arcmin`: see-also; read directly; locator: Sect. 6, p. 5 (`D_A` converts an angular separation into a proper separation; Eq. (18))
+- `comoving_kpc_per_arcmin`: see-also; read directly; locator: Sect. 5, p. 4 (the comoving separation is `D_M` delta-theta; Eq. (16))
 - `hubble_time`: see-also; read directly; locator: Eq. (3), Sect. 2, p. 1
 - `lookback_time`: see-also; read directly; locator: Eq. (30), Sect. 10, p. 8
 - `lookback_time_between`: see-also; read directly; locator: Eq. (30), Sect. 10, p. 8 (the document integrates from z = 0; the code integrates between two redshifts)

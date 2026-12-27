@@ -297,7 +297,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
 
-**Sources:** Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2 (Omega_M = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun D_H^-3); read directly.; Codata (2018), constants, locator: missing; not read. Method: docs/methods/density.md#critical_density. Not complete: The factor K uses G (CODATA 2018 value); the value was not read..
+**Sources:** Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun `D_H^-3`); read directly.; Codata (2018), constants, locator: missing; not read. Method: docs/methods/density.md#critical_density. Not complete: The factor K uses G (CODATA 2018 value); the value was not read..
 
 **Uncertain form:** `critical_density_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `critical_density_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -546,7 +546,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
 
-**Sources:** Hogg (1999), see-also, locator: Sect. 6, p. 5 (D_A converts an angular separation into a proper separation; Eq. (18)); read directly. Method: docs/methods/scale.md#proper_kpc_per_arcmin.
+**Sources:** Hogg (1999), see-also, locator: Sect. 6, p. 5 (`D_A` converts an angular separation into a proper separation; Eq. (18)); read directly. Method: docs/methods/scale.md#proper_kpc_per_arcmin.
 
 **Uncertain form:** `proper_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `proper_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -568,7 +568,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
 
-**Sources:** Hogg (1999), see-also, locator: Sect. 5, p. 4 (the comoving separation is D_M delta-theta; Eq. (16)); read directly. Method: docs/methods/scale.md#comoving_kpc_per_arcmin.
+**Sources:** Hogg (1999), see-also, locator: Sect. 5, p. 4 (the comoving separation is `D_M` delta-theta; Eq. (16)); read directly. Method: docs/methods/scale.md#comoving_kpc_per_arcmin.
 
 **Uncertain form:** `comoving_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 

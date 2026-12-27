@@ -116,7 +116,7 @@ method = "docs/methods/density.md#critical_density"
 note = "The factor K uses G (CODATA 2018 value); the value was not read."
 [["critical_density".refs]]
 work = "hogg1999"
-locator = "Eq. (5), Sect. 2, p. 2 (Omega_M = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun D_H^-3)"
+locator = "Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun `D_H^-3`)"
 read = "direct"
 role = "see-also"
 [["critical_density".refs]]
@@ -659,7 +659,7 @@ kind = "derived"
 method = "docs/methods/scale.md#proper_kpc_per_arcmin"
 [["proper_kpc_per_arcmin".refs]]
 work = "hogg1999"
-locator = "Sect. 6, p. 5 (D_A converts an angular separation into a proper separation; Eq. (18))"
+locator = "Sect. 6, p. 5 (`D_A` converts an angular separation into a proper separation; Eq. (18))"
 read = "direct"
 role = "see-also"
 
@@ -672,7 +672,7 @@ kind = "derived"
 method = "docs/methods/scale.md#comoving_kpc_per_arcmin"
 [["comoving_kpc_per_arcmin".refs]]
 work = "hogg1999"
-locator = "Sect. 5, p. 4 (the comoving separation is D_M delta-theta; Eq. (16))"
+locator = "Sect. 5, p. 4 (the comoving separation is `D_M` delta-theta; Eq. (16))"
 read = "direct"
 role = "see-also"
 
