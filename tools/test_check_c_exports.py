@@ -1,9 +1,13 @@
 """Tests of the header reader in tools/check_c_exports.py (standard library, unittest)."""
 
 import importlib
+import importlib.util
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -69,6 +73,59 @@ class DeclaredNamesTest(unittest.TestCase):
         """Names that do not start with rm_ are ignored, in any case."""
         text = "int other_fn(void);\nint xrm_fn(void);\nint RM_UPPER(void);\n"
         assert not self.names(text)
+
+
+class ProcessLaunchTest(unittest.TestCase):
+    """Direct process execution preserves capture and failure semantics."""
+
+    def setUp(self) -> None:
+        """Load the documentation generator without running its CLI."""
+        path = Path(__file__).parent / "capi_docs/gen_settings_sections.py"
+        spec = importlib.util.spec_from_file_location("settings_sections", path)
+        assert spec is not None and spec.loader is not None
+        self.generator = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.generator)
+
+    def test_capture_success_and_large_streams(self) -> None:
+        """Capture stdout even when both output streams exceed pipe capacity."""
+        command = [
+            sys.executable,
+            "-c",
+            'import sys; sys.stderr.write("e" * 200000); print("o" * 200000)',
+        ]
+        assert self.generator._run(command, capture=True) == "o" * 200000 + "\n"
+
+    def test_capture_failure_keeps_both_streams(self) -> None:
+        """A failing example reports its exit code and captured streams."""
+        command = [
+            sys.executable,
+            "-c",
+            'import sys; print("out"); print("err", file=sys.stderr); sys.exit(7)',
+        ]
+        with self.assertRaises(subprocess.CalledProcessError) as raised:
+            self.generator._run(command, capture=True)
+        error = raised.exception
+        assert (error.returncode, error.stdout, error.stderr) == (7, "out\n", "err\n")
+
+    def test_uncaptured_success_and_failure(self) -> None:
+        """The compiler path accepts success and rejects a nonzero exit."""
+        assert self.generator._run([sys.executable, "-c", "pass"], capture=False) == ""
+        with self.assertRaises(subprocess.CalledProcessError) as raised:
+            self.generator._run([sys.executable, "-c", "raise SystemExit(3)"], capture=False)
+        assert raised.exception.returncode == 3
+
+    def test_export_capture_and_literal_arguments(self) -> None:
+        """The resolved nm receives filenames literally and its stdout is parsed."""
+        with tempfile.TemporaryDirectory() as directory:
+            executable = Path(directory) / "nm"
+            executable.write_text(
+                f"#!{sys.executable}\nimport sys\n"
+                'assert sys.argv[1:] == ["-g", "--defined-only", "missing;file"]\n'
+                'print("00000000 T rm_test")\n'
+            )
+            executable.chmod(0o700)
+            with patch.object(check_c_exports.shutil, "which", return_value=str(executable)):
+                assert check_c_exports.exported_names("missing;file") == {"rm_test"}
 
 
 if __name__ == "__main__":

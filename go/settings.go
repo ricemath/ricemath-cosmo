@@ -587,7 +587,6 @@ func (s *Settings) putOther(sl slot, v float64) {
 	}
 
 	s.putMultiplicity(sl, v)
-	// the other slots are handled after the switch
 }
 
 func (s *Settings) putMultiplicity(sl slot, v float64) {
