@@ -65,6 +65,7 @@ PAGES = [
     "docs/pages/*.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 ]
+OWN_LINK_PAGE_GLOBS = ["README.md", "docs/**/*.md", "*/README.md", "*/*/README.md"]
 LABELS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
 NO_RELEASE = ("functions.md", "under-construction.md")
 
@@ -94,6 +95,41 @@ def plain(body: str) -> str | None:
         return None
     para = body.split("**In plain words:**", 1)[1].split("\n\n", 1)[0].strip()
     return para or None
+
+
+def page_prose(text: str) -> str:
+    """Remove fenced and inline code, which cannot contain page links."""
+    text = re.sub(r"(?ms)^\s*(`{3,}|~{3,}).*?^\s*\1[^\n]*$", "", text)
+    return re.sub(r"(`+)(.*?)\1", "", text, flags=re.DOTALL)
+
+
+def check_template_marks(name: str, text: str) -> list[str]:
+    """Reject unresolved template tokens in a user page."""
+    if re.search(r"@@[A-Za-z0-9_]+@@", page_prose(text)):
+        return [f"{name}: unresolved template mark"]
+    return []
+
+
+def check_own_links(name: str, text: str, root: Path | None = None) -> list[str]:
+    """Reject relative or repository GitHub links whose target is absent."""
+    root = root or Path()
+    prose = page_prose(text)
+    faults = []
+    for target in re.findall(r"!?\[[^\]]*\]\(([^)\s]+)(?:\s+[^)]*)?\)", prose):
+        path = None
+        if target.startswith(U):
+            path = target[len(U):].split("#", 1)[0].split("?", 1)[0]
+        elif target.startswith("https://github.com/ricemath/ricemath-cosmo/blob/main/"):
+            path = target.split("/blob/main/", 1)[1].split("#", 1)[0].split("?", 1)[0]
+        elif not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", target) and not target.startswith("//"):
+            path = target.split("#", 1)[0].split("?", 1)[0]
+            if path.startswith("/"):
+                path = path.lstrip("/")
+            else:
+                path = str((Path(name).parent / path))
+        if path and not (root / path).exists():
+            faults.append(f"{name}: link target does not exist: {path}")
+    return faults
 
 
 def check_functions(text: str, names: list[str]) -> list[str]:
@@ -174,6 +210,11 @@ def self_test() -> int:
     assert check_functions(fn, ["pitch", "rise"])
     assert check_functions(fn.replace("**Method:** a", ""), ["pitch"])
     assert check_functions(fn.replace("**In plain words:** a", ""), ["pitch"])
+    assert check_template_marks("p.md", "template @@NAME@@")
+    assert not check_template_marks("p.md", "`@@NAME@@`")
+    assert check_own_links("docs/p.md", "[bad](missing.md)", Path("."))
+    assert not check_own_links("docs/p.md", "`f(x)[n](y)` [ok](../README.md)", Path("."))
+    assert check_own_links("docs/p.md", "[bad](https://github.com/ricemath/ricemath-cosmo/blob/main/nope.md)", Path("."))
     print("self-test ok")
     return 0
 
@@ -194,6 +235,13 @@ def main() -> int:
             if MARK in text.splitlines():
                 count += 1
                 faults += check_page(path, text, names, ref)
+    link_pages = set()
+    for pat in OWN_LINK_PAGE_GLOBS:
+        link_pages.update(str(path) for path in Path().glob(pat) if path.is_file())
+    for path in sorted(link_pages):
+        text = Path(path).read_text(encoding="utf-8")
+        faults += check_template_marks(path, text)
+        faults += check_own_links(path, text)
     for f in faults:
         print("FAIL", f)
     if faults:
