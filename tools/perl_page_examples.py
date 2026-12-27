@@ -70,8 +70,7 @@ def main() -> None:
         # Only an example with its output block is an example of the page.
         if doc.startswith("\n\n```text\n", match.end()):
             code = fix_example(code, names)
-        out.append(doc[last : match.start()])
-        out.append("```perl\n" + code + "\n```")
+        out.extend((doc[last : match.start()], "```perl\n" + code + "\n```"))
         last = match.end()
     out.append(doc[last:])
     new = "".join(out)
