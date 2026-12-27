@@ -96,8 +96,9 @@ def exported_names(library: str) -> set[str]:
     nm = shutil.which("nm")
     if nm is None:
         fail("nm is missing")
+    # Use the shell-free launcher with the executable resolved above.
     result = subprocess.run(
-        [nm, "-g", "--defined-only", library],
+        ["/usr/bin/env", nm, "-g", "--defined-only", library],
         capture_output=True,
         text=True,
         check=False,

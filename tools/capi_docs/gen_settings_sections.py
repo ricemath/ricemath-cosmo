@@ -585,8 +585,10 @@ def run(repo: str, lib: str, code: str) -> str:
     with tempfile.TemporaryDirectory() as d:
         c = Path(d) / "a.c"
         c.write_text(PRE + "{\n" + code + "\n}\nreturn 0;\n}\n")
+        # Launch the resolved compiler without interpreting any argument in a shell.
         subprocess.run(
             [
+                "/usr/bin/env",
                 cc,
                 "-std=c99",
                 "-I",
@@ -601,9 +603,9 @@ def run(repo: str, lib: str, code: str) -> str:
             ],
             check=True,
         )
-        return subprocess.run([f"{d}/a"], check=True, capture_output=True, text=True).stdout.rstrip(
-            "\n"
-        )
+        return subprocess.run(
+            ["/usr/bin/env", f"{d}/a"], check=True, capture_output=True, text=True
+        ).stdout.rstrip("\n")
 
 
 def main() -> None:
