@@ -128,18 +128,18 @@ func TestTimeGroupExactInputs(t *testing.T) {
 			}[name]
 		}
 		u, err := f.u(m, Measured[float64]{Value: x})
-		want, err := f.plain(&c, x)
-		if err != nil {
-			t.Fatal(err)
+		want, perr := f.plain(&c, x)
+		if perr != nil {
+			t.Fatal(perr)
 		}
 		if err != nil || u.StdDev != 0 || u.Value != want || u.Warning != nil {
 			t.Errorf("%s: exact U: %v %v", name, u, err)
 		}
 	}
 	u, err := ComovingVolumeBetweenU(m, Measured[float64]{Value: 0.2}, Measured[float64]{Value: 0.9})
-	want, err := ComovingVolumeBetween(&c, 0.2, 0.9)
-	if err != nil {
-		t.Fatal(err)
+	want, perr := ComovingVolumeBetween(&c, 0.2, 0.9)
+	if perr != nil {
+		t.Fatal(perr)
 	}
 	if err != nil || u.StdDev != 0 || u.Value != want {
 		t.Errorf("between exact U: %v %v", u, err)

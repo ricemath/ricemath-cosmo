@@ -266,9 +266,9 @@ func TestSettingsFunctionsMatchPlainCalls(t *testing.T) {
 		t.Fatal("comoving distance")
 	}
 	r, err := HaloRadiusKpcWith(&s, 0.3, 1e13)
-	pr, err := HaloRadiusKpc(&c, 0.3, 1e13, 200)
-	if err != nil {
-		t.Fatal(err)
+	pr, perr := HaloRadiusKpc(&c, 0.3, 1e13, 200)
+	if perr != nil {
+		t.Fatal(perr)
 	}
 	if err != nil || math.Float64bits(r) != math.Float64bits(pr) {
 		t.Fatal("halo radius", err)

@@ -328,9 +328,9 @@ func TestSpectrumExactInputs(t *testing.T) {
 	for _, f := range specFns(t) {
 		z := make([]float64, len(f.values))
 		u, err := f.u(f.values, z)
-		want, err := f.plain(f.values)
-		if err != nil {
-			t.Fatal(err)
+		want, perr := f.plain(f.values)
+		if perr != nil {
+			t.Fatal(perr)
 		}
 		if err != nil || u.StdDev != 0 || u.Warning != nil || math.Float64bits(u.Value) != math.Float64bits(want) {
 			t.Errorf("%s: exact U %v %v", f.name, u, err)
