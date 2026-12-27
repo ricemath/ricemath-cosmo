@@ -70,6 +70,11 @@ test('tarball contains no file that names ricemath-cosmo-rust', () => {
 test('tarball lists the .wasm file and no file outside "files"', () => {
   const names = packed.files.map(f => f.path).sort();
   assert(names.includes('cosmo.wasm'), 'tarball holds cosmo.wasm');
+  for (const file of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    assert(names.includes(file), `tarball holds ${file}`);
+    assert.deepEqual(readFileSync(join(installedDir, file)), readFileSync(join(root, file)),
+      `tarball ${file} matches the root file`);
+  }
   const allowed = new Set([...packageJson.files, 'package.json']);
   const extra = names.filter(name => !allowed.has(name));
   assert.deepEqual(extra, [], 'no file outside the "files" list');
