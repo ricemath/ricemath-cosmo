@@ -31,11 +31,12 @@ is( scalar @pairs, $headings, 'each example heading has a perl block and a text 
 
 my $dir = tempdir( CLEANUP => 1 );
 for my $i ( 0 .. $#pairs ) {
+
     # Each example is written as it is on the page, with no line added, and run alone.
     my $file = File::Spec->catfile( $dir, "example_$i.pl" );
     open my $out, '>', $file or croak "$file: $!";
     print {$out} $pairs[$i][0], "\n" or croak "$file: $!";
-    close $out                       or croak "$file: $!";
+    close $out or croak "$file: $!";
 
     open my $run, '-|', $^X, "-I$lib", $file or croak "run: $!";
     my $text = do { local $/ = undef; <$run> };
