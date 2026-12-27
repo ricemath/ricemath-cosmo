@@ -22,15 +22,15 @@ HEADING_RE = re.compile(r"^### `([a-z][a-z0-9_]*)`$", re.MULTILINE)
 PERL_RE = re.compile(r"```perl\n((?:(?!\n```).)*)\n```", re.DOTALL)
 
 
-def exported_names(doc):
-    """Every function heading of the page, and its _f32 twin when the page names one."""
+def exported_names(doc: str) -> set[str]:
+    """Return every function heading of the page, and its _f32 twin when the page names one."""
     names = set(HEADING_RE.findall(doc))
     names |= {n + "_f32" for n in names if n + "_f32" in doc}
     return names
 
 
-def called_names(code, names):
-    """The exported names that the code uses as a function, not as a method or a hash key."""
+def called_names(code: str, names: set[str]) -> list[str]:
+    """Return the exported names that the code uses as a function, not as a method or a hash key."""
     found = []
     for name in sorted(names):
         pattern = r"(?<![\w$@%&>:{])" + re.escape(name) + r"(?!\w)(?!\s*=>)"
@@ -39,7 +39,7 @@ def called_names(code, names):
     return found
 
 
-def fix_example(code, names):
+def fix_example(code: str, names: set[str]) -> str:
     """Return the example with its import and model lines added where they are missing."""
     if re.search(r"^use " + re.escape(MODULE) + r"\b", code, re.MULTILINE):
         return code
@@ -54,7 +54,8 @@ def fix_example(code, names):
     return "\n".join(head) + "\n" + code
 
 
-def main():
+def main() -> None:
+    """Add the missing lines to each example of the page, in place."""
     doc = PAGE.read_text(encoding="utf-8")
     names = exported_names(doc)
     error_done = ERROR_LINE in doc
