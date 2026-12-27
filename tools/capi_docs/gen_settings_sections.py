@@ -612,11 +612,12 @@ def main() -> None:
     for name, plain, params, rows, result, errs, ex, method, pre in F:
         if name in ("settings_size", "settings_align", "settings_info_count"):
             continue
-        out = []
-        out.append(f"### {name} (`rm_cosmo_{name}`)\n")
-        out.append(f"**In plain words:** {plain}\n")
-        out.append(f"**Call:**\n\n```c\n{sig(name, params)}\n```\n")
-        out.append("**Inputs:**\n")
+        out = [
+            f"### {name} (`rm_cosmo_{name}`)\n",
+            f"**In plain words:** {plain}\n",
+            f"**Call:**\n\n```c\n{sig(name, params)}\n```\n",
+            "**Inputs:**\n",
+        ]
         if rows:
             out.append("| Name | Type | Unit | Meaning | Limits |\n| --- | --- | --- | --- | --- |")
             out.extend("| " + " | ".join(r) + " |" for r in rows)
@@ -627,8 +628,12 @@ def main() -> None:
         out.extend(errs)
         code = pre + ex
         text = run(repo, lib, code)
-        out.append(f"\n**Example:**\n\n```c\n{code}\n```\n\n```text\n{text}\n```\n")
-        out.append(f"**Method:** {method}\n")
+        out.extend(
+            (
+                f"\n**Example:**\n\n```c\n{code}\n```\n\n```text\n{text}\n```\n",
+                f"**Method:** {method}\n",
+            )
+        )
         print("\n".join(out))
 
 
