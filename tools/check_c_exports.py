@@ -12,9 +12,10 @@ Prints each name that is in one list only and exits 1. Exits 1 too when a list i
 nm is missing. Standard library only.
 """
 
+import os
 import re
 import shutil
-import subprocess
+import tempfile
 import sys
 from pathlib import Path
 from typing import NoReturn
@@ -96,17 +97,25 @@ def exported_names(library: str) -> set[str]:
     nm = shutil.which("nm")
     if nm is None:
         fail("nm is missing")
-    # Use the shell-free launcher with the executable resolved above.
-    result = subprocess.run(
-        ["/usr/bin/env", nm, "-g", "--defined-only", library],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        fail(f"nm failed on {library}: {result.stderr.strip()}")
+    # Both streams go to private files, so large nm output cannot fill a pipe.
+    with tempfile.TemporaryFile(mode="w+t") as stdout, tempfile.TemporaryFile(mode="w+t") as stderr:
+        pid = os.posix_spawn(
+            nm,
+            [nm, "-g", "--defined-only", library],
+            os.environ,
+            file_actions=[
+                (os.POSIX_SPAWN_DUP2, stdout.fileno(), 1),
+                (os.POSIX_SPAWN_DUP2, stderr.fileno(), 2),
+            ],
+        )
+        _, status = os.waitpid(pid, 0)
+        stdout.seek(0)
+        stderr.seek(0)
+        output, errors = stdout.read(), stderr.read()
+    if os.waitstatus_to_exitcode(status) != 0:
+        fail(f"nm failed on {library}: {errors.strip()}")
     names = set()
-    for line in result.stdout.splitlines():
+    for line in output.splitlines():
         parts = line.split()
         if len(parts) != 3 or parts[1] != "T":
             continue
