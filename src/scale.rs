@@ -227,7 +227,7 @@ pub fn distance_modulus<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/scale.md#proper_kpc_per_arcmin`
-/// - Hogg (1999), see-also, locator: Sect. 6, p. 5 (`D_A` converts an angular separation into a proper separation; Eq. (18)); read directly.
+/// - Hogg (1999), see-also, locator: Sect. 6, p. 5 (D_A converts an angular separation into a proper separation; Eq. (18)); read directly.
 pub fn proper_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let kpc = T::from_f64(1000.0) * T::from_f64(crate::constants::ARCMINUTE_RAD);
     value(crate::distance::angular_diameter_distance(c, z)? * kpc)
@@ -370,7 +370,7 @@ pub fn proper_kpc_per_arcsec<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Erro
 /// # References
 ///
 /// - Method: `docs/methods/scale.md#comoving_kpc_per_arcmin`
-/// - Hogg (1999), see-also, locator: Sect. 5, p. 4 (the comoving separation is `D_M` delta-theta; Eq. (16)); read directly.
+/// - Hogg (1999), see-also, locator: Sect. 5, p. 4 (the comoving separation is D_M delta-theta; Eq. (16)); read directly.
 pub fn comoving_kpc_per_arcmin<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let kpc = T::from_f64(1000.0) * T::from_f64(crate::constants::ARCMINUTE_RAD);

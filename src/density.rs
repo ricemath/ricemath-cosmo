@@ -455,7 +455,7 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/density.md#critical_density`
-/// - Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 `h^-1 Msun` `D_H^-3`); read directly.
+/// - Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2 (Omega_M = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun D_H^-3); read directly.
 /// - Codata (2018), constants, locator: missing; not read.
 /// - Not complete: The factor K uses G (CODATA 2018 value); the value was not read.
 pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
