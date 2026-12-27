@@ -4,7 +4,7 @@
 #![cfg(target_os = "linux")]
 
 use std::env;
-use std::error::Error;
+use core::error::Error;
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
