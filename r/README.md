@@ -8,11 +8,16 @@
 
 ## Install
 
-You need R 4.0 or newer, a C compiler and the ricemath cosmo C library (`libricemath_cosmo_capi`). Get the source folder from [the source folder](https://github.com/ricemath/ricemath-cosmo/tree/main/r). Tell the installer where the library and its header `ricemath_cosmo.h` are, then install:
+You need R 4.0 or newer, a C compiler and Rust (`cargo`). The package builds on the ricemath cosmo C library (`libricemath_cosmo_capi`), which comes from the same repository. The steps below run in a fresh clone, from the first command to the last:
 
 ```sh
-RICEMATH_COSMO_INCLUDE_DIR=/path/to/include RICEMATH_COSMO_LIB_DIR=/path/to/lib R CMD INSTALL r
+git clone https://github.com/ricemath/ricemath-cosmo.git
+cd ricemath-cosmo
+cargo build --release -p ricemath-cosmo-capi
+RICEMATH_COSMO_INCLUDE_DIR="$PWD/capi/include" RICEMATH_COSMO_LIB_DIR="$PWD/target/release" R CMD INSTALL r
 ```
+
+The package links the static library, so you can move or delete the folder after the install.
 
 Then load the package:
 
