@@ -1,3 +1,0 @@
-- Fixing ruff C901 (stub_problems complexity 11>10), SIM102 nested if, FURB115 in python/pyo3/tests/test_package.py by splitting helpers.
-- ran ruff + pytest on test_package.py after refactor
-- refurb clean, ruff clean, py_compile ok. pytest cannot import pyrmathcosmo here (not built); committing.
