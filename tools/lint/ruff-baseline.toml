@@ -4,5 +4,4 @@ extend = "ruff.toml"
 "tools/java/gen_uncertain_java.py" = ["E501"]
 "tools/check_c_exports.py" = ["S603"]
 "tools/gen_csharp_uncertain.py" = ["E501"]
-"tools/bibliography.py" = ["ARG001", "D401", "E501", "PLR0913", "PLR0917", "RUF005"]
 "tools/capi_docs/gen_settings_sections.py" = ["ANN001", "ANN002", "ANN201", "D103", "E501", "E731", "S603", "S607"]
