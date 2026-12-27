@@ -1,4 +1,5 @@
 package main;
+use Math::RiceMath::Cosmo::Error;
 
 use strict;
 use warnings;
