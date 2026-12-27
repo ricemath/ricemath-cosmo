@@ -14,7 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_stub_parameters() -> None:
     """Given each public name, when compared with the stub, then parameter names agree."""
     tree = ast.parse((ROOT.parent / "pyrmathcosmo" / "_native_pyo3.pyi").read_text())
-    stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
+    stub = {
+        n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)
+    }
 
     def names(node: ast.AST) -> list[str]:
         assert isinstance(node, ast.FunctionDef)
@@ -38,8 +40,12 @@ def test_stub_parameters() -> None:
                 n for n in names(stub[name]) if n != "self"
             ]
     for method in ("flat", "curved"):
-        node = next(n for n in stub["Cosmology"].body if getattr(n, "name", "") == method)
-        assert list(inspect.signature(getattr(rp.Cosmology, method)).parameters) == names(node)
+        node = next(
+            n for n in stub["Cosmology"].body if getattr(n, "name", "") == method
+        )
+        assert list(
+            inspect.signature(getattr(rp.Cosmology, method)).parameters
+        ) == names(node)
 
 
 def test_version() -> None:
@@ -77,30 +83,42 @@ def test_parameters_read_only() -> None:
         model.parameters = (1.0,) * 9  # type: ignore[misc]
 
 
+def _public_name(node: ast.AST) -> str | None:
+    """Return the public name a stub statement declares, or None."""
+    name = getattr(node, "name", None) or getattr(
+        getattr(node, "target", None), "id", None
+    )
+    return name if name and not name.startswith("_") else None
+
+
+def _class_problems(name: str, node: ast.ClassDef, cls: object) -> list[str]:
+    """Return missing fields of a stub class and non-int members of an IntEnum class."""
+    problems = [
+        f"missing field {name}.{member}"
+        for member in map(_public_name, node.body)
+        if member and cls is not None and not hasattr(cls, member)
+    ]
+    if any(getattr(base, "id", "") == "IntEnum" for base in node.bases):
+        problems += [
+            f"member {name} is not an int"
+            for member in node.body
+            if isinstance(getattr(member, "value", None), ast.Constant)
+            and not isinstance(member.value.value, int)
+        ]
+    return problems
+
+
 def stub_problems(source: str, module: object) -> list[str]:
     """Return the names where a type stub and a module disagree (public names, members, IntEnum)."""
-    tree = ast.parse(source)
     problems: list[str] = []
-    for node in tree.body:
-        name = getattr(node, "name", None) or getattr(getattr(node, "target", None), "id", None)
-        if not name or name.startswith("_"):
+    for node in ast.parse(source).body:
+        name = _public_name(node)
+        if name is None:
             continue
         if not hasattr(module, name):
             problems.append(f"missing name {name}")
         if isinstance(node, ast.ClassDef):
-            cls = getattr(module, name, None)
-            for member in node.body:
-                member_name = getattr(member, "name", None) or getattr(
-                    getattr(member, "target", None), "id", None
-                )
-                if member_name and not member_name.startswith("_") and cls is not None:
-                    if not hasattr(cls, member_name):
-                        problems.append(f"missing field {name}.{member_name}")
-            if any(getattr(base, "id", "") == "IntEnum" for base in node.bases):
-                for member in node.body:
-                    value = getattr(member, "value", None)
-                    if isinstance(value, ast.Constant) and not isinstance(value.value, int):
-                        problems.append(f"member {name} is not an int")
+            problems += _class_problems(name, node, getattr(module, name, None))
     return problems
 
 
@@ -109,7 +127,7 @@ STUB = ROOT.parent / "pyrmathcosmo" / "_native_pyo3.pyi"
 
 def test_stub_matches_package() -> None:
     """Given the real stub, when compared with the package, then no name, field or member is missing."""
-    assert stub_problems(STUB.read_text(), rp) == []
+    assert not stub_problems(STUB.read_text(), rp)
 
 
 def test_stub_finds_missing_name(tmp_path: Path) -> None:
@@ -123,7 +141,9 @@ def test_stub_finds_missing_field(tmp_path: Path) -> None:
     """Given a stub with an extra method on Cosmology, when compared, then the missing field is found."""
     copy = tmp_path / "stub.pyi"
     text = STUB.read_text().replace(
-        "class Cosmology:\n", "class Cosmology:\n    def not_a_method(self) -> int: ...\n", 1
+        "class Cosmology:\n",
+        "class Cosmology:\n    def not_a_method(self) -> int: ...\n",
+        1,
     )
     copy.write_text(text)
     assert "missing field Cosmology.not_a_method" in stub_problems(copy.read_text(), rp)
@@ -132,7 +152,11 @@ def test_stub_finds_missing_field(tmp_path: Path) -> None:
 def test_stub_finds_non_int_intenum_member(tmp_path: Path) -> None:
     """Given an IntEnum stub class with a str member, when compared, then the member is found."""
     text = STUB.read_text() + '\nclass Mode(IntEnum):\n    FAST = "fast"\n'
-    text = text.replace("from typing import Protocol", "from enum import IntEnum\nfrom typing import Protocol", 1)
+    text = text.replace(
+        "from typing import Protocol",
+        "from enum import IntEnum\nfrom typing import Protocol",
+        1,
+    )
     copy = tmp_path / "stub.pyi"
     copy.write_text(text)
     assert "member Mode is not an int" in stub_problems(copy.read_text(), rp)
