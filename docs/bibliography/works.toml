@@ -41,7 +41,7 @@ authors = ["Hogg, D. W."]
 title = "Distance measures in cosmology"
 year = 1999
 url = "https://arxiv.org/abs/astro-ph/9905116"
-checked = "no"
+checked = "arXiv PDF astro-ph/9905116v4, read 2026-12-27 (sha256 in PROVENANCE.md)"
 
 [bryan1998]
 kind = "paper"

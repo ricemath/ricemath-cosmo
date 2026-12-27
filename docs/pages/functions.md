@@ -119,7 +119,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It adds the matter, radiation, curvature and dark energy terms and takes the square root.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/hubble.md#e_function.
+**Sources:** Hogg (1999), see-also, locator: Eq. (14), Sect. 4, p. 4; read directly. Method: docs/methods/hubble.md#e_function.
 
 **Uncertain form:** `e_function_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `e_function_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -141,7 +141,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It computes one divided by `e_function`.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/hubble.md#inv_e_function.
+**Sources:** Hogg (1999), see-also, locator: Eq. (14), Sect. 4, p. 4 (the integrand 1/E of Eq. (15)); read directly. Method: docs/methods/hubble.md#inv_e_function.
 
 **Uncertain form:** `inv_e_function_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `inv_e_function_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; E(z)^2 > 0 at the redshift, else NoValue, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -187,7 +187,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It scales the matter density of today to this redshift and divides by the total.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_matter.
+**Sources:** Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2; read directly. Method: docs/methods/density.md#omega_matter.
 
 **Uncertain form:** `omega_matter_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_matter_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -209,7 +209,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It scales the dark energy density to this redshift and divides by the total.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_dark_energy.
+**Sources:** Hogg (1999), see-also, locator: Eq. (6), Sect. 2, p. 2; read directly. Method: docs/methods/density.md#omega_dark_energy.
 
 **Uncertain form:** `omega_dark_energy_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_dark_energy_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -275,7 +275,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It scales the curvature term to this redshift and divides by the total.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/density.md#omega_curvature.
+**Sources:** Hogg (1999), see-also, locator: Eq. (7), Sect. 2, p. 2; read directly. Method: docs/methods/density.md#omega_curvature.
 
 **Uncertain form:** `omega_curvature_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `omega_curvature_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -297,7 +297,7 @@ A number that a formula contains is exact: an integer, a fraction of two integer
 
 **Method:** It computes three times the square of the Hubble parameter, divided by eight pi times the gravity constant.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read.; Codata (2018), constants, locator: missing; not read. Method: docs/methods/density.md#critical_density. Not complete: The factor K uses G (CODATA 2018 value); the value was not read..
+**Sources:** Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2 (Omega_M = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun D_H^-3); read directly.; Codata (2018), constants, locator: missing; not read. Method: docs/methods/density.md#critical_density. Not complete: The factor K uses G (CODATA 2018 value); the value was not read..
 
 **Uncertain form:** `critical_density_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `critical_density_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -370,7 +370,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides the speed of light by the Hubble constant.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#hubble_distance.
+**Sources:** Hogg (1999), see-also, locator: Eq. (4), Sect. 2, p. 1; read directly. Method: docs/methods/transverse.md#hubble_distance.
 
 **Uncertain form:** `hubble_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: none (model values only), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -392,7 +392,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It integrates the inverse expansion ratio from redshift 0 to `z` with a fixed Gauss rule.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/distance.md#comoving_distance.
+**Sources:** Hogg (1999), see-also, locator: Eq. (15), Sect. 4, p. 4; read directly. Method: docs/methods/distance.md#comoving_distance.
 
 **Uncertain form:** `comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -414,7 +414,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It takes the comoving distance and bends it by the curvature of the model.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#transverse_comoving_distance.
+**Sources:** Hogg (1999), see-also, locator: Eq. (16), Sect. 5, p. 4; read directly. Method: docs/methods/transverse.md#transverse_comoving_distance.
 
 **Uncertain form:** `transverse_comoving_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `transverse_comoving_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; closed model below the antipode, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (sinh, linear, sin); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -436,7 +436,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the transverse comoving distance by one plus `z`.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/distance.md#luminosity_distance.
+**Sources:** Hogg (1999), see-also, locator: Eq. (21), Sect. 7, p. 6; read directly. Method: docs/methods/distance.md#luminosity_distance.
 
 **Uncertain form:** `luminosity_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `luminosity_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (analytic corner, step 0); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -458,7 +458,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides the transverse comoving distance by one plus `z`.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/distance.md#angular_diameter_distance.
+**Sources:** Hogg (1999), see-also, locator: Eq. (18), Sect. 6, p. 5; read directly. Method: docs/methods/distance.md#angular_diameter_distance.
 
 **Uncertain form:** `angular_diameter_distance_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `angular_diameter_distance_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite; integral finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0 (analytic corner, step 0); a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -502,7 +502,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It bends the comoving distance between the two redshifts by the curvature and divides by one plus `z2`.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/transverse.md#angular_diameter_distance_between.
+**Sources:** Hogg (1999), see-also, locator: Eq. (19), Sect. 6, p. 5; read directly. Method: docs/methods/transverse.md#angular_diameter_distance_between.
 
 **Uncertain form:** `angular_diameter_distance_between_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `angular_diameter_distance_between_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z1, z2 >= 0, finite; either order, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -524,7 +524,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It takes five times the base-10 logarithm of the luminosity distance in Mpc and adds 25.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/scale.md#distance_modulus.
+**Sources:** Hogg (1999), see-also, locator: Eq. (25), Sect. 7, p. 7; read directly. Method: docs/methods/scale.md#distance_modulus.
 
 **Uncertain form:** `distance_modulus_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `distance_modulus_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z > 0 (distance must be positive), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -546,7 +546,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the angular diameter distance by the angle of one arcminute.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/scale.md#proper_kpc_per_arcmin.
+**Sources:** Hogg (1999), see-also, locator: Sect. 6, p. 5 (D_A converts an angular separation into a proper separation; Eq. (18)); read directly. Method: docs/methods/scale.md#proper_kpc_per_arcmin.
 
 **Uncertain form:** `proper_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `proper_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -568,7 +568,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the transverse comoving distance by the angle of one arcminute.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/scale.md#comoving_kpc_per_arcmin.
+**Sources:** Hogg (1999), see-also, locator: Sect. 5, p. 4 (the comoving separation is D_M delta-theta; Eq. (16)); read directly. Method: docs/methods/scale.md#comoving_kpc_per_arcmin.
 
 **Uncertain form:** `comoving_kpc_per_arcmin_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `comoving_kpc_per_arcmin_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -592,7 +592,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It uses the volume of a sphere in flat space and the curved-space form for an open or closed model.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/volume.md#comoving_volume.
+**Sources:** Hogg (1999), see-also, locator: Eq. (29), Sect. 9, p. 8; read directly. Method: docs/methods/volume.md#comoving_volume.
 
 ### differential_comoving_volume
 
@@ -612,7 +612,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It multiplies the square of the transverse distance by the Hubble distance and the inverse expansion ratio.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/volume.md#differential_comoving_volume.
+**Sources:** Hogg (1999), see-also, locator: Eq. (28), Sect. 9, p. 7; read directly. Method: docs/methods/volume.md#differential_comoving_volume.
 
 **Uncertain form:** `differential_comoving_volume_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `differential_comoving_volume_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: seam: curvature sign at ok0 = 0; a corner (step at most 1 % of the std_dev) gives a warning, a jump makes that output unavailable with a reason. Jumps where an output is unavailable: only where the step is larger than 1 % of the std_dev.
 
@@ -635,7 +635,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It divides a fixed constant by the Hubble constant.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#hubble_time.
+**Sources:** Hogg (1999), see-also, locator: Eq. (3), Sect. 2, p. 1; read directly. Method: docs/methods/time.md#hubble_time.
 
 **Uncertain form:** `hubble_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `hubble_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: none (model values only), when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -657,7 +657,7 @@ In an expanding universe, "how far" has more than one answer. The three main ans
 
 **Method:** It integrates the time step of the expansion from redshift 0 to `z`.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#lookback_time.
+**Sources:** Hogg (1999), see-also, locator: Eq. (30), Sect. 10, p. 8; read directly. Method: docs/methods/time.md#lookback_time.
 
 **Uncertain form:** `lookback_time_u` takes the measured model and measured inputs in the plain order and returns the value with its std_dev; `lookback_time_propagate` also takes a correlation matrix. Limits that give a near_limit warning: z >= 0, finite, when the nominal value is within 2 std_dev of the limit. Corners: no corner or jump is known, so no seam warning. Jumps where an output is unavailable: none.
 
@@ -2056,7 +2056,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Method:** One integral of dz / ((1+z) H(z)) from z1 to z2.
 
-**Sources:** Hogg (1999), see-also, locator: missing; not read. Method: docs/methods/time.md#lookback_time_between.
+**Sources:** Hogg (1999), see-also, locator: Eq. (30), Sect. 10, p. 8 (the document integrates from z = 0; the code integrates between two redshifts); read directly. Method: docs/methods/time.md#lookback_time_between.
 ### survey_comoving_volume
 
 **In plain words:** The comoving volume in Mpc^3 of a survey between `z1` and `z2` that covers `area_deg2` square degrees: `comoving_volume_between` times area over the whole sky (4 pi (180/pi)^2 square degrees).
