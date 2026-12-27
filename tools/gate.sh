@@ -731,6 +731,8 @@ python3 -I tools/gen_keep.py --check
 sdist_dir=target/sdist
 mkdir -p "$sdist_dir"
 find "$sdist_dir" -maxdepth 1 -name '*.tar.gz' -delete
+# maturin finds the root licence files itself; a copy in python/ would be added twice to the source package.
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do rm -f "python/$f"; done
 (cd python && CARGO_TARGET_DIR="$ROOT/target/pyo3" maturin sdist -o "$ROOT/$sdist_dir")
 python3 -I - "$sdist_dir" <<'PY_SDIST'
 import glob
