@@ -599,11 +599,11 @@ def run(repo: str, lib: str, code: str) -> str:
             "-o",
             f"{d}/a",
         ]
-        _run(command, capture=False)
-        return _run([f"{d}/a"], capture=True).rstrip("\n")
+        run_command(command, capture=False)
+        return run_command([f"{d}/a"], capture=True).rstrip("\n")
 
 
-def _run(command: list[str], *, capture: bool) -> str:
+def run_command(command: list[str], *, capture: bool) -> str:
     """Run a resolved executable directly, optionally capturing both text streams."""
     if not capture:
         pid = os.posix_spawn(command[0], command, os.environ)

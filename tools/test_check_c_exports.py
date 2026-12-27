@@ -82,7 +82,8 @@ class ProcessLaunchTest(unittest.TestCase):
         """Load the documentation generator without running its CLI."""
         path = Path(__file__).parent / "capi_docs/gen_settings_sections.py"
         spec = importlib.util.spec_from_file_location("settings_sections", path)
-        assert spec is not None and spec.loader is not None
+        assert spec is not None
+        assert spec.loader is not None
         self.generator = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.generator)
 
@@ -93,7 +94,7 @@ class ProcessLaunchTest(unittest.TestCase):
             "-c",
             'import sys; sys.stderr.write("e" * 200000); print("o" * 200000)',
         ]
-        assert self.generator._run(command, capture=True) == "o" * 200000 + "\n"
+        assert self.generator.run_command(command, capture=True) == "o" * 200000 + "\n"
 
     def test_capture_failure_keeps_both_streams(self) -> None:
         """A failing example reports its exit code and captured streams."""
@@ -102,17 +103,22 @@ class ProcessLaunchTest(unittest.TestCase):
             "-c",
             'import sys; print("out"); print("err", file=sys.stderr); sys.exit(7)',
         ]
-        with self.assertRaises(subprocess.CalledProcessError) as raised:
-            self.generator._run(command, capture=True)
-        error = raised.exception
-        assert (error.returncode, error.stdout, error.stderr) == (7, "out\n", "err\n")
+        failure = None
+        try:
+            self.generator.run_command(command, capture=True)
+        except subprocess.CalledProcessError as error:
+            failure = (error.returncode, error.stdout, error.stderr)
+        assert failure == (7, "out\n", "err\n")
 
     def test_uncaptured_success_and_failure(self) -> None:
         """The compiler path accepts success and rejects a nonzero exit."""
-        assert self.generator._run([sys.executable, "-c", "pass"], capture=False) == ""
-        with self.assertRaises(subprocess.CalledProcessError) as raised:
-            self.generator._run([sys.executable, "-c", "raise SystemExit(3)"], capture=False)
-        assert raised.exception.returncode == 3
+        assert self.generator.run_command([sys.executable, "-c", "pass"], capture=False) == ""
+        failure = None
+        try:
+            self.generator.run_command([sys.executable, "-c", "raise SystemExit(3)"], capture=False)
+        except subprocess.CalledProcessError as error:
+            failure = error.returncode
+        assert failure == 3
 
     def test_export_capture_and_literal_arguments(self) -> None:
         """The resolved nm receives filenames literally and its stdout is parsed."""
