@@ -623,8 +623,10 @@ def main() -> None:
             out.extend("| " + " | ".join(r) + " |" for r in rows)
         else:
             out.append("The function has no input.")
-        out.append(f"\n**Result:** {result}\n")
-        out.append("**Errors:**" if errs else "**Errors:** None.")
+        out.extend((
+            f"\n**Result:** {result}\n",
+            "**Errors:**" if errs else "**Errors:** None.",
+        ))
         out.extend(errs)
         code = pre + ex
         text = run(repo, lib, code)
