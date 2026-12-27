@@ -328,6 +328,8 @@ func (s *Settings) accepts(sl slot) bool {
 		return power
 	case slCA0, slCAInf, slCK, slCP, slCB0, slCB1:
 		return !power
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		// the other slots are handled after the switch
 	}
@@ -354,6 +356,8 @@ func (s *Settings) formValue(sl slot) (float64, bool, bool) {
 			return 0, false, true
 		}
 		return map[slot]float64{slCA0: f.A0, slCAInf: f.AInf, slCK: f.K, slCP: f.P, slCB0: f.B0, slCB1: f.B1}[sl], true, true
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		return 0, false, false
 	}
@@ -382,6 +386,8 @@ func (s *Settings) paramValue(sl slot) (float64, bool, bool) {
 		return s.W0.Value, true, true
 	case slWa:
 		return s.Wa.Value, true, true
+	case slParameters, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		return 0, false, false
 	}
@@ -425,6 +431,8 @@ func (s *Settings) otherValue(sl slot) (float64, bool) {
 		return m.ZExponents[2], true
 	case slMZ3:
 		return m.ZExponents[3], true
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slMultiplicity:
+		fallthrough
 	default:
 		return 0, false
 	}
@@ -458,6 +466,8 @@ func (s *Settings) sdOf(sl slot) (float64, bool) {
 		return s.W0.StdDev, true
 	case slWa:
 		return s.Wa.StdDev, true
+	case slParameters, slIncludeRadiation, slHaloOverdensity, slHaloReference, slConcentration, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		// the other slots are handled after the switch
 	}
@@ -486,6 +496,8 @@ func (s *Settings) putForm(sl slot, v float64) bool {
 		case slCD:
 			zero(&f.D)
 			return true
+		case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+			fallthrough
 		default:
 			// the other slots are handled after the switch
 		}
@@ -509,6 +521,8 @@ func (s *Settings) putForm(sl slot, v float64) bool {
 		case slCB1:
 			f.B1 = v
 			return true
+		case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+			fallthrough
 		default:
 			// the other slots are handled after the switch
 		}
@@ -552,6 +566,8 @@ func (s *Settings) putOther(sl slot, v float64) {
 		s.ConcentrationRelation.PivotMassMsunPerH = v
 	case slCScatter:
 		s.ConcentrationRelation.ScatterLog10C, s.ConcentrationRelation.HasScatterLog10C = v, true
+	case slParameters, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		s.putMultiplicity(sl, v)
 		// the other slots are handled after the switch
@@ -577,6 +593,8 @@ func (s *Settings) putMultiplicity(sl slot, v float64) {
 		m.ZExponents[2] = v
 	case slMZ3:
 		m.ZExponents[3] = v
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity:
+		fallthrough
 	default:
 	}
 }
@@ -595,6 +613,8 @@ func (s *Settings) putSD(sl slot, sd float64) (ConfigErrorKind, bool) {
 		case slCD:
 			f.D.StdDev, f.D.HasStdDev = sd, true
 			return 0, true
+		case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+			fallthrough
 		default:
 			// the other slots are handled after the switch
 		}
@@ -655,6 +675,8 @@ func (s *Settings) selectNamed(sl slot, name string) (ConfigErrorKind, bool) {
 			return ConfigUnknownSet, false
 		}
 		s.ConcentrationRelation = r
+	case slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		m, ok := LookupMultiplicitySet(name)
 		if !ok {
@@ -844,6 +866,8 @@ func (s *Settings) nameOf(sl slot) (string, bool) {
 		return s.ConcentrationRelation.Key, true
 	case slMultiplicity:
 		return s.MultiplicityFunction.Key, true
+	case slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		fallthrough
 	default:
 		// the other slots are handled after the switch
 	}
