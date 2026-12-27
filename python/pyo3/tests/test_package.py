@@ -80,6 +80,8 @@ def test_parameters_read_only() -> None:
 def _public_name(node: ast.AST) -> str | None:
     """Return the public name a stub statement declares, or None."""
     name = getattr(node, "name", None) or getattr(getattr(node, "target", None), "id", None)
+    if isinstance(name, ast.Name):
+        name = name.id
     return name if name and not name.startswith("_") else None
 
 
