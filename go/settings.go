@@ -540,23 +540,29 @@ func (s *Settings) putValue(sl slot, v float64) {
 	s.putOther(sl, v)
 }
 
-func (s *Settings) putOther(sl slot, v float64) {
+func (s *Settings) putSetNumber(sl slot, v float64) {
 	p := &s.Parameters
 	switch sl {
 	case slH0:
 		withValue(&p.H0, v)
-		return
 	case slOm0:
 		withValue(&p.Om0, v)
-		return
 	case slObH2:
 		withValue(&p.ObH2, v)
-		return
 	case slNs:
 		withValue(&p.NS, v)
-		return
 	case slSigma8:
 		withValue(&p.Sigma8, v)
+	case slParameters, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		// These slots have no measured set number.
+	}
+}
+
+func (s *Settings) putOther(sl slot, v float64) {
+	p := &s.Parameters
+	switch sl {
+	case slH0, slOm0, slObH2, slNs, slSigma8:
+		s.putSetNumber(sl, v)
 		return
 	case slTCMB0:
 		p.TCMB0, p.HasTCMB0, s.TCMB0SD = v, true, 0
