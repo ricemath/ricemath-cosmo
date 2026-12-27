@@ -4,6 +4,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- Python: `Cosmology.parameters` is now present on the compiled class as on the type stub: a read-only tuple of the nine model values in the same order in both the compiled and the ctypes layers; the package test reads the stub and fails on a missing name, field or non-int IntEnum member.
 - Licences: NOTICE ends with the licence texts of each crate that a compiled package contains (`tools/third_party_notices.py`, checked by the gate); libm is MIT only. The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE (`license-files`), and the npm package and C archive carry the same three files.
 - Tests: the gate and the platform run test the unpacked crate package (`tools/gate.sh`, `release-ci.yml`); the tests that read repository files or start other programs are left out of the package and still run in the gate.
 - Gate: gnatcheck and AUnit are found through the default install folders; a gnatcheck failure or a missing AUnit is red. Four rules in ada/gnatcheck.rules (cyclomatic complexity 20); five subprograms split into private helpers with no change of result.
