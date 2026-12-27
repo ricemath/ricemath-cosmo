@@ -2579,7 +2579,7 @@ let plain = ricemath_cosmo::comoving_distance(&c, 1.0)?;
 let measured = MeasuredCosmology::exact(c);
 let uncertain = ricemath_cosmo::comoving_distance_u(&measured, Measured::new(1.0, 0.01)?)?;
 assert_eq!(plain.to_bits(), uncertain.value.to_bits());
-# Ok::<(), ricemath_cosmo::UncertainError>(())
+Ok::<(), ricemath_cosmo::UncertainError>(())
 ```
 
 Use `MeasuredCosmology::new_u` or `flat_u` for uncertain constructor parameters.
