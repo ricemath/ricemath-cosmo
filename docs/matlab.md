@@ -10,14 +10,14 @@ This page is for MATLAB and Octave. The package is `ricemath.cosmo`. Each functi
 
 The package is in this repository only. It is not on Octave Forge, on MATLAB File Exchange or in any other registry. You build it from a checkout of the repository.
 
-- **Supported versions:** Octave 8 or newer with `mkoctfile`. MATLAB with a configured C compiler (the gate does not run MATLAB).
+- **Supported versions:** Octave 8 or newer with `mkoctfile`. MATLAB with a configured C compiler.
 - **Platforms:** the commands below are for Linux. Adjust the system libraries for other platforms. A built Octave package works only on the platform and Octave version that built it.
 - **Tools:** a C compiler and the Rust toolchain.
 - **Import line:** in Octave, run `pkg('load', 'ricemath-cosmo')` once. In MATLAB, call `addpath` as shown. Then call `ricemath.cosmo.version()` to test the install.
 
 ### Build with Octave
 
-Use Octave 8 or newer, `mkoctfile`, a C compiler, and the repository's Rust toolchain. From the repository root on Linux, run the same build commands as the gate:
+Use Octave 8 or newer, `mkoctfile`, a C compiler, and the repository's Rust toolchain. From the repository root on Linux, run these build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cosmo-capi
@@ -58,8 +58,8 @@ addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), 
         fullfile(root, 'target', 'matlab'));
 ```
 
-Adjust system libraries for other platforms. MATLAB uses its own MEX extension; an Octave MEX file is not a MATLAB binary. The gate does not build or run MATLAB: no MATLAB licence is available to it.
-MATLAB `checkcode` remains an owner step (D54). The Octave package builder is for Octave; MATLAB uses the paths above directly.
+Adjust system libraries for other platforms. MATLAB uses its own MEX extension; an Octave MEX file is not a MATLAB binary.
+The Octave package builder is for Octave; MATLAB uses the paths above directly.
 
 ## Quick start
 
@@ -1664,6 +1664,8 @@ Use `ricemath.cosmo.set_count()`, `ricemath.cosmo.set_key(index)` (0-based), `ri
 
 The test compares each result of this package with the result of the Rust library, bit for bit, in double and in single precision. The Rust library is compared with values that mpmath computes at 60 digits. The largest measured error is 51.04 times the machine epsilon, scaled by the size of the test values, in double precision, and 23.27 in single precision. These are test measurements, not a guarantee for the whole domain. Read the [validation report](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/validation-report.json).
 
+Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
+
 ## Release notes
 
 Newest first. Only changes that a MATLAB or Octave user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has all changes.
@@ -1753,5 +1755,3 @@ distance modulus at z 0: status 2 (no_value): the luminosity distance is not gre
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate

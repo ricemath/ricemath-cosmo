@@ -596,16 +596,31 @@ const FRACTION_LIMIT: u64 = 1 << 53;
 /// # See also
 ///
 /// - [`Settings::set_fraction`].
+///
+/// # References
+///
+/// - Method: `docs/methods/config.md#fraction`
 #[must_use]
-#[expect(
-    clippy::cast_precision_loss,
-    reason = "both integers are at most 2^53 in size, so the conversions are exact; the const signature stays, so no checked conversion"
-)]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || den.unsigned_abs() > FRACTION_LIMIT || num.unsigned_abs() > FRACTION_LIMIT {
         return None;
     }
-    Some(num as f64 / den as f64)
+    Some(exact_integer(num) / exact_integer(den))
+}
+
+/// Converts an integer already checked by `fraction` to have magnitude at most 2^53.
+const fn exact_integer(value: i64) -> f64 {
+    let magnitude = value.unsigned_abs();
+    if magnitude == 0 {
+        return 0.0;
+    }
+    // Normalize the leading one to bit 63, then discard it and the 11 low zero bits.
+    // The bound ensures those discarded low bits are zero, including for 2^53 itself.
+    let zeros = magnitude.leading_zeros();
+    let significand = ((magnitude << zeros) >> 11) & ((1_u64 << 52) - 1);
+    let exponent = (1023 + 63 - zeros as u64) << 52;
+    let sign = if value < 0 { 1_u64 << 63 } else { 0 };
+    f64::from_bits(sign | exponent | significand)
 }
 
 /// Parses the text `p/q`: an optional sign, digits, `/`, digits.

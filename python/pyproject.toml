@@ -9,6 +9,7 @@ description = "Calculate distances, times, volumes and densities of the expandin
 readme = "README.md"
 keywords = ["cosmology", "astronomy", "astrophysics", "redshift", "luminosity distance", "lookback time", "hubble", "flrw", "lcdm"]
 license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [

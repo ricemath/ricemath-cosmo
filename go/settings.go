@@ -26,9 +26,11 @@ func (h HaloReference) Name() string {
 		return "mean"
 	case HaloReferenceVirialBn98:
 		return "virial_bn98"
-	default:
-		return "critical"
+	case HaloReferenceCritical:
+		// The fallback below handles these values.
 	}
+
+	return "critical"
 }
 
 // Settings holds the settings of the cosmology functions. Change a value as a field, in the
@@ -113,17 +115,26 @@ var (
 const libChoice = "choice of the library"
 
 func defaultPlanck() CosmologySet {
-	s, _ := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+	s, err := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+	if err != nil {
+		return CosmologySet{}
+	}
 	return s
 }
 
 func defaultConcentration() ConcentrationRelation {
-	r, _ := LookupConcentrationRelation("duttonmaccio2014_nfw_200c")
+	r, ok := LookupConcentrationRelation("duttonmaccio2014_nfw_200c")
+	if !ok {
+		return ConcentrationRelation{}
+	}
 	return r
 }
 
 func defaultMultiplicity() MultiplicitySet {
-	s, _ := LookupMultiplicitySet("tinker2008_table2_delta200")
+	s, ok := LookupMultiplicitySet("tinker2008_table2_delta200")
+	if !ok {
+		return MultiplicitySet{}
+	}
 	return s
 }
 
@@ -328,7 +339,7 @@ func (s *Settings) accepts(sl slot) bool {
 		return power
 	case slCA0, slCAInf, slCK, slCP, slCB0, slCB1:
 		return !power
-	default:
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
 		// the other slots are handled after the switch
 	}
 	return true
@@ -341,7 +352,7 @@ func b2f(b bool) float64 {
 	return 0
 }
 
-func (s *Settings) formValue(sl slot) (float64, bool, bool) {
+func (s *Settings) formValue(sl slot) (value float64, present, hit bool) {
 	f := &s.ConcentrationRelation.Form
 	switch sl {
 	case slCA, slCB, slCD:
@@ -354,12 +365,14 @@ func (s *Settings) formValue(sl slot) (float64, bool, bool) {
 			return 0, false, true
 		}
 		return map[slot]float64{slCA0: f.A0, slCAInf: f.AInf, slCK: f.K, slCP: f.P, slCB0: f.B0, slCB1: f.B1}[sl], true, true
-	default:
-		return 0, false, false
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		// The fallback below handles these values.
 	}
+
+	return 0, false, false
 }
 
-func (s *Settings) paramValue(sl slot) (float64, bool, bool) {
+func (s *Settings) paramValue(sl slot) (value float64, present, hit bool) {
 	p := &s.Parameters
 	switch sl {
 	case slH0:
@@ -382,9 +395,11 @@ func (s *Settings) paramValue(sl slot) (float64, bool, bool) {
 		return s.W0.Value, true, true
 	case slWa:
 		return s.Wa.Value, true, true
-	default:
-		return 0, false, false
+	case slParameters, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		// The fallback below handles these values.
 	}
+
+	return 0, false, false
 }
 
 func (s *Settings) valueOf(sl slot) (float64, bool) {
@@ -425,9 +440,11 @@ func (s *Settings) otherValue(sl slot) (float64, bool) {
 		return m.ZExponents[2], true
 	case slMZ3:
 		return m.ZExponents[3], true
-	default:
-		return 0, false
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slMultiplicity:
+		// The fallback below handles these values.
 	}
+
+	return 0, false
 }
 
 func (s *Settings) sdOf(sl slot) (float64, bool) {
@@ -458,7 +475,7 @@ func (s *Settings) sdOf(sl slot) (float64, bool) {
 		return s.W0.StdDev, true
 	case slWa:
 		return s.Wa.StdDev, true
-	default:
+	case slParameters, slIncludeRadiation, slHaloOverdensity, slHaloReference, slConcentration, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
 		// the other slots are handled after the switch
 	}
 	return 0, false
@@ -486,7 +503,7 @@ func (s *Settings) putForm(sl slot, v float64) bool {
 		case slCD:
 			zero(&f.D)
 			return true
-		default:
+		case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
 			// the other slots are handled after the switch
 		}
 	} else {
@@ -509,7 +526,7 @@ func (s *Settings) putForm(sl slot, v float64) bool {
 		case slCB1:
 			f.B1 = v
 			return true
-		default:
+		case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
 			// the other slots are handled after the switch
 		}
 	}
@@ -523,7 +540,7 @@ func (s *Settings) putValue(sl slot, v float64) {
 	s.putOther(sl, v)
 }
 
-func (s *Settings) putOther(sl slot, v float64) {
+func (s *Settings) putSetNumber(sl slot, v float64) {
 	p := &s.Parameters
 	switch sl {
 	case slH0:
@@ -536,26 +553,46 @@ func (s *Settings) putOther(sl slot, v float64) {
 		withValue(&p.NS, v)
 	case slSigma8:
 		withValue(&p.Sigma8, v)
+	case slParameters, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		// These slots have no measured set number.
+	}
+}
+
+func (s *Settings) putOther(sl slot, v float64) {
+	p := &s.Parameters
+	switch sl {
+	case slH0, slOm0, slObH2, slNs, slSigma8:
+		s.putSetNumber(sl, v)
+		return
 	case slTCMB0:
 		p.TCMB0, p.HasTCMB0, s.TCMB0SD = v, true, 0
+		return
 	case slNEff:
 		p.NEff, p.HasNEff, s.NEffSD = v, true, 0
+		return
 	case slIncludeRadiation:
 		s.IncludeRadiation = v != 0
+		return
 	case slW0:
 		s.W0 = Measured[float64]{Value: v}
+		return
 	case slWa:
 		s.Wa = Measured[float64]{Value: v}
+		return
 	case slHaloOverdensity:
 		s.HaloOverdensity = v
+		return
 	case slCPivot:
 		s.ConcentrationRelation.PivotMassMsunPerH = v
+		return
 	case slCScatter:
 		s.ConcentrationRelation.ScatterLog10C, s.ConcentrationRelation.HasScatterLog10C = v, true
-	default:
-		s.putMultiplicity(sl, v)
-		// the other slots are handled after the switch
+		return
+	case slParameters, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		// The fallback below handles these values.
 	}
+
+	s.putMultiplicity(sl, v)
 }
 
 func (s *Settings) putMultiplicity(sl slot, v float64) {
@@ -577,7 +614,8 @@ func (s *Settings) putMultiplicity(sl slot, v float64) {
 		m.ZExponents[2] = v
 	case slMZ3:
 		m.ZExponents[3] = v
-	default:
+	case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity:
+		// The fallback below handles these values.
 	}
 }
 
@@ -595,7 +633,7 @@ func (s *Settings) putSD(sl slot, sd float64) (ConfigErrorKind, bool) {
 		case slCD:
 			f.D.StdDev, f.D.HasStdDev = sd, true
 			return 0, true
-		default:
+		case slParameters, slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slHaloReference, slConcentration, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
 			// the other slots are handled after the switch
 		}
 	}
@@ -638,6 +676,7 @@ func (s *Settings) selectNamed(sl slot, name string) (ConfigErrorKind, bool) {
 			return ConfigUnknownSet, false
 		}
 		s.Parameters, s.TCMB0SD, s.NEffSD = set, 0, 0
+		return 0, true
 	case slHaloReference:
 		switch name {
 		case "critical":
@@ -649,19 +688,23 @@ func (s *Settings) selectNamed(sl slot, name string) (ConfigErrorKind, bool) {
 		default:
 			return ConfigUnknownSet, false
 		}
+		return 0, true
 	case slConcentration:
 		r, ok := LookupConcentrationRelation(name)
 		if !ok {
 			return ConfigUnknownSet, false
 		}
 		s.ConcentrationRelation = r
-	default:
-		m, ok := LookupMultiplicitySet(name)
-		if !ok {
-			return ConfigUnknownSet, false
-		}
-		s.MultiplicityFunction = m
+		return 0, true
+	case slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMultiplicity, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
+		// The fallback below handles these values.
 	}
+
+	m, ok := LookupMultiplicitySet(name)
+	if !ok {
+		return ConfigUnknownSet, false
+	}
+	s.MultiplicityFunction = m
 	return 0, true
 }
 
@@ -828,7 +871,9 @@ func SettingsInfo() []KeyDoc {
 		if !isSelect(k.slot) {
 			doc.Default, doc.HasDefault = d.valueOf(k.slot)
 		}
-		doc.DefaultName, _ = d.nameOf(k.slot)
+		if name, ok := d.nameOf(k.slot); ok {
+			doc.DefaultName = name
+		}
 		out = append(out, doc)
 	}
 	return out
@@ -844,7 +889,7 @@ func (s *Settings) nameOf(sl slot) (string, bool) {
 		return s.ConcentrationRelation.Key, true
 	case slMultiplicity:
 		return s.MultiplicityFunction.Key, true
-	default:
+	case slH0, slOm0, slObH2, slNs, slSigma8, slTCMB0, slNEff, slIncludeRadiation, slW0, slWa, slHaloOverdensity, slCA, slCB, slCD, slCA0, slCAInf, slCK, slCP, slCB0, slCB1, slCPivot, slCScatter, slMA, slMSlope, slMB, slMC, slMZ0, slMZ1, slMZ2, slMZ3:
 		// the other slots are handled after the switch
 	}
 	return "", false
@@ -1082,6 +1127,8 @@ func SettingsMeasuredCosmology(s *Settings) (*MeasuredCosmology[float64], error)
 		de = MeasuredDarkEnergy[float64]{Kind: DarkEnergyConstantW, W: s.W0}
 	case DarkEnergyW0Wa:
 		de = MeasuredDarkEnergy[float64]{Kind: DarkEnergyW0Wa, W0: s.W0, Wa: s.Wa}
+	case DarkEnergyLambda:
+		de = MeasuredDarkEnergy[float64]{Kind: DarkEnergyLambda}
 	default:
 		de = MeasuredDarkEnergy[float64]{Kind: DarkEnergyLambda}
 	}
@@ -1151,6 +1198,8 @@ func (s *Settings) overdensity(c *Cosmology[float64], z float64) (float64, error
 		return s.HaloOverdensity * om, nil
 	case HaloReferenceVirialBn98:
 		return VirialOverdensityBn98(c, z)
+	case HaloReferenceCritical:
+		return s.HaloOverdensity, nil
 	default:
 		// the other slots are handled after the switch
 	}

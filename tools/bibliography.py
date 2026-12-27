@@ -71,7 +71,7 @@ def slug(heading: str) -> str:
 
 
 def anchors(root: Path, method: str) -> bool:
-    """True when `docs/methods/<module>.md#<heading>` names a heading that exists."""
+    """Tell whether `docs/methods/<module>.md#<heading>` names a heading that exists."""
     m = re.fullmatch(r"docs/methods/([\w-]+\.md)#([\w-]+)", method)
     if not m:
         return False
@@ -88,7 +88,7 @@ def anchors(root: Path, method: str) -> bool:
 
 
 def lookup(funcs: dict, name: str) -> dict | None:
-    """The entry of a name; `Type::*` covers the plain accessors of a type."""
+    """Return the entry of a name; `Type::*` covers the plain accessors of a type."""
     if name in funcs:
         return funcs[name]
     return funcs.get(name.split("::", maxsplit=1)[0] + "::*") if "::" in name else None
@@ -100,7 +100,7 @@ def complete(funcs: dict, name: str, root: Path, seen: tuple = ()) -> bool:
     if e is None or name in seen:
         return False
     if e.get("kind") == "same-as":
-        return complete(funcs, e.get("of", ""), root, seen + (name,))
+        return complete(funcs, e.get("of", ""), root, (*seen, name))
     if not anchors(root, e.get("method", "")):
         return False
     if e.get("kind") in ("definition", "derived"):
@@ -148,7 +148,8 @@ def _entry_faults(root: Path, name: str, e: dict, works: dict, names: dict) -> l
         return faults
     if not anchors(root, e.get("method", "")):
         faults.append(
-            f"{name}: method heading missing; write docs/methods/<module>.md#<heading> and its section"
+            f"{name}: method heading missing; "
+            "write docs/methods/<module>.md#<heading> and its section"
         )
     return faults + _ref_faults(name, e, works)
 
@@ -156,7 +157,8 @@ def _entry_faults(root: Path, name: str, e: dict, works: dict, names: dict) -> l
 def _name_faults(funcs: dict, gaps: dict, first: set, names: dict) -> list[str]:
     """Faults of the names: missing entries, unknown names, gap list rules."""
     faults = [
-        f"{n}: public function has no entry; add it to functions.toml or write 'name<TAB>reason' in docs/missing-citations.txt"
+        f"{n}: public function has no entry; add it to functions.toml "
+        "or write 'name<TAB>reason' in docs/missing-citations.txt"
         for n in names
         if lookup(funcs, n) is None and n not in gaps
     ]
@@ -168,7 +170,8 @@ def _name_faults(funcs: dict, gaps: dict, first: set, names: dict) -> list[str]:
     for name, why in gaps.items():
         if name not in first:
             faults.append(
-                f"{name}: gap name is not in docs/bibliography/first-gaps.txt (the list only gets shorter)"
+                f"{name}: gap name is not in docs/bibliography/first-gaps.txt "
+                "(the list only gets shorter)"
             )
         if not why.strip():
             faults.append(f"{name}: gap line has no reason")
@@ -186,7 +189,8 @@ def _complete_faults(root: Path, funcs: dict, gaps: dict, names: dict) -> list[s
             )
         if not done and lookup(funcs, name) is not None and name not in gaps:
             faults.append(
-                f"{name}: not complete (no read ref with a locator, no derivation); write 'name<TAB>reason' in docs/missing-citations.txt"
+                f"{name}: not complete (no read ref with a locator, no derivation); "
+                "write 'name<TAB>reason' in docs/missing-citations.txt"
             )
     return faults
 
@@ -217,7 +221,7 @@ def check(root: Path) -> list[str]:
 
 
 def spec_faults(root: Path, works: dict, funcs: dict) -> list[str]:
-    """A spec citation with `work:` names a work, and its read is not above the register."""
+    """Check that a `work:` citation names a work and its read is not above the register."""
     top: dict[str, int] = {}
     for e in funcs.values():
         for r in e.get("refs", []):
@@ -241,7 +245,11 @@ def ref_text(works: dict, r: dict) -> str:
     """One reference in words."""
     w = works.get(str(r.get("work")), {})
     first = (w.get("authors") or ["?"])[0].split(",")[0].title()
-    text = f"{first} ({w.get('year', '?')}), {r.get('role', '')}, locator: {r.get('locator', 'missing')}; {READ_WORDS.get(str(r.get('read')), '?')}"
+    read = READ_WORDS.get(str(r.get("read")), "?")
+    text = (
+        f"{first} ({w.get('year', '?')}), {r.get('role', '')}, "
+        f"locator: {r.get('locator', 'missing')}; {read}"
+    )
     if r.get("read") == "via":
         text += f" ({r.get('via')})"
     return text + "."
@@ -253,7 +261,7 @@ def doc_words(text: str) -> str:
 
 
 def rustdoc_block(works: dict, funcs: dict, gaps: dict, name: str) -> list[str]:
-    """The `# References` lines of a function."""
+    """Return the `# References` lines of a function."""
     e = lookup(funcs, name)
     lines = ["///", BEGIN, "///"]
     if e is None:
@@ -268,10 +276,9 @@ def rustdoc_block(works: dict, funcs: dict, gaps: dict, name: str) -> list[str]:
     return lines
 
 
-def patch_rustdoc(
-    text: str, names: dict, works: dict, funcs: dict, gaps: dict, path: Path
-) -> str:
+def patch_rustdoc(text: str, names: dict, path: Path, refs: tuple[dict, dict, dict]) -> str:
     """Put the References block at the end of the doc comment of each function in path."""
+    works, funcs, gaps = refs
     lines = text.split("\n")
     todo = sorted(
         ((ln, n) for n, (p, ln) in names.items() if p == path and lookup(funcs, n)),
@@ -348,24 +355,26 @@ def bib_files(works: dict, funcs: dict) -> tuple[str, str]:
             )
         )
         md += [
-            f"- `{n}`: {r.get('role')}; {READ_WORDS[r['read']]}; locator: {r.get('locator', 'missing')}"
+            f"- `{n}`: {r.get('role')}; {READ_WORDS[r['read']]}; "
+            f"locator: {r.get('locator', 'missing')}"
             for n, r in users
         ] or ["- No function uses it yet."]
         md.append("")
     return "\n".join(bib), "\n".join(md)
 
 
-def counts(names: dict, funcs: dict, gaps: dict, root: Path) -> str:
-    """The README line with the true counts."""
+def counts(names: dict, funcs: dict, root: Path) -> str:
+    """Return the README line with the true counts."""
     done = sum(1 for n in names if complete(funcs, n, root))
     return (
-        f"Sources and methods: {done} of {len(names)} public functions show a complete source and method; "
-        f"{len(names) - done} are in the gap list (see docs/bibliography/README.md and docs/pages/bibliography.md)."
+        f"Sources and methods: {done} of {len(names)} public functions show a complete "
+        f"source and method; {len(names) - done} are in the gap list "
+        "(see docs/bibliography/README.md and docs/pages/bibliography.md)."
     )
 
 
 def source_line(works: dict, e: dict, gaps: dict, name: str) -> str:
-    """The Sources line of a function page."""
+    """Return the Sources line of a function page."""
     if e["kind"] == "same-as":
         return f"**Sources:** same method as `{e['of']}`."
     line = (
@@ -379,7 +388,7 @@ def source_line(works: dict, e: dict, gaps: dict, name: str) -> str:
 
 
 def page_text(page: Path, funcs: dict, works: dict, gaps: dict) -> str:
-    """The text of docs/pages/functions.md with a Sources line per function."""
+    """Return the text of docs/pages/functions.md with a Sources line per function."""
     ptext = page.read_text(encoding="utf-8")
     for name, e in funcs.items():
         if "::" in name:
@@ -415,7 +424,7 @@ def outputs(
     out[root / "docs/pages/bibliography.md"] = md + "\n"
     for path in sorted({p for p, _ in names.values()}):
         old = path.read_text(encoding="utf-8")
-        new = patch_rustdoc(old, names, works, funcs, gaps, path)
+        new = patch_rustdoc(old, names, path, (works, funcs, gaps))
         if new != old:
             out[path] = new
     page = root / "docs/pages/functions.md"
@@ -424,7 +433,7 @@ def outputs(
     readme = root / "README.md"
     if readme.exists():
         rt = readme.read_text(encoding="utf-8")
-        line = counts(names, funcs, gaps, root)
+        line = counts(names, funcs, root)
         if re.search(r"^Sources and methods:.*$", rt, re.MULTILINE):
             rt = re.sub(
                 r"^Sources and methods:.*$",
@@ -442,7 +451,7 @@ def outputs(
 def generated_faults(
     root: Path, works: dict, funcs: dict, gaps: dict, names: dict
 ) -> list[str]:
-    """A written file that differs from what --write gives."""
+    """Return each written file that differs from what --write gives."""
     try:
         want = outputs(root, works, funcs, gaps, names)
     except (KeyError, AttributeError, TypeError) as exc:

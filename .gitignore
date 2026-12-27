@@ -20,3 +20,8 @@ __pycache__/
 
 # Test runner cache; never committed.
 /excel/node_modules/
+
+# Copied into python/ by tools/gate.sh for the wheel; never committed.
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE

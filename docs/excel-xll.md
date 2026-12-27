@@ -2,10 +2,23 @@
 
 This page has the install steps and the technical text of the XLL add-in. The [Excel page](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) lists every function with plain words, inputs, errors and examples.
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and is not
 published. It calls the f64 C library; there is no separate numerical implementation.
+The add-in is never code-signed. The build steps that make `ricemath_cosmo.xll` are in
+[Build](#build) under Technical notes.
+
+Windows SmartScreen or Excel may warn about an unsigned add-in. Install it as follows:
+
+1. Copy `ricemath_cosmo.xll` to a trusted folder on the Windows computer.
+2. For a downloaded file, right-click the copied XLL, select **Properties**, tick
+   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
+   Unblock is shown only when Windows has marked the file as downloaded.
+3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, select
+   **Excel Add-ins**, then **Go > Browse**. Choose the XLL and enable its checkbox.
+4. Load only one COSMO add-in. If Excel or Windows policy blocks unsigned
+   add-ins, you must change that policy before installation.
 
 ## Which route
 
@@ -98,98 +111,6 @@ nonnumeric type, or the core reports another failure such as nonconvergence.
 Only optional model cells may be blank. The XLL does not return the C error-detail
 struct to Excel.
 
-## Build
-
-Run from the repository root. The gate builds with mingw-w64
-(`x86_64-w64-mingw32-gcc`) and the Rust `x86_64-pc-windows-gnu` target. It needs
-Wine for execution and clang-tidy and cppcheck for the analysis steps. Missing
-optional tools or targets are reported as skipped by the gate.
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The output is `target/xll/ricemath_cosmo.xll`. The gate builds the static C library
-with these commands, then links it into the XLL and harness:
-
-```sh
-cargo build --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-cosmo-capi
-cargo rustc --offline --locked -j 2 --release \
-  --target x86_64-pc-windows-gnu -p ricemath-cosmo-capi \
-  --crate-type staticlib -- --print native-static-libs
-```
-
-The second command supplies the native system library link flags. The gate uses
-`-shared -static-libgcc` for the XLL, and links both programs against
-`target/x86_64-pc-windows-gnu/release/libricemath_cosmo_capi.a`.
-There is no signing step or certificate placeholder in the build.
-
-## Install and unblock (owner steps)
-
-The add-in is **never signed** (owner decision D55). Windows SmartScreen or Excel
-may warn about an unsigned add-in. The owner installs it as follows:
-
-1. Copy `ricemath_cosmo.xll` to a trusted folder on the Windows computer.
-2. For a downloaded file, right-click the copied XLL, select **Properties**, tick
-   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
-   Unblock is shown only when Windows has marked the file as downloaded.
-3. In 64-bit Excel, select **File > Options > Add-ins**. In **Manage**, select
-   **Excel Add-ins**, then **Go > Browse**. Choose the XLL and enable its checkbox.
-4. Load only one COSMO add-in. If Excel or Windows policy blocks unsigned
-   add-ins, the owner must resolve that policy before installation.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains our own declarations written from interoperability
-facts in the public Excel C API reference, as recorded in
-[PROVENANCE.md](../PROVENANCE.md). No Microsoft SDK file is in the tree, fetched,
-or copied. These declarations are project text under MIT OR Apache-2.0; they are
-not a redistribution of an SDK header.
-
-Compile-time size checks pin the Windows x64 layout: 8-byte pointers, 2-byte
-XCHAR, the XLOPER12 tag at byte 24 and total size 32 bytes. The harness checks
-registration names, argument shapes, help, callbacks and error handling. These
-checks do not replace a test in a real Excel installation.
-
-## Lint and tests
-
-The cross compiler uses these flags for both the XLL and harness:
-
-```text
--std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
--Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
--Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
--Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
--Icapi/include -Iexcel-xll/src
-```
-
-The gate runs clang-tidy with `excel-xll/.clang-tidy`, the Windows GNU target and
-mingw system includes. It runs cppcheck with `--platform=win64`,
-`--enable=warning,style,performance,portability`, `--error-exitcode=1`,
-`--inline-suppr`, `--std=c11` and `-D_WIN64`. A justified exception must use
-`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-
-The harness includes `replay.h` and `docs.h` in its translation unit. It verifies
-each registered function, replays f64 fixture results against the exported UDFs,
-and checks every function-table ID and the example below. The fixture results
-come from the existing fixture replay program, without hand-entered values:
-
-```sh
-cargo run --offline --locked -j 2 --quiet -p ricemath-cosmo-wasm \
-  --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
-  WINEDLLOVERRIDES="mscoree,mshtml=" \
-  wine target/xll/harness.exe target/xll/ricemath_cosmo.xll \
-  target/xll/fixture_results.tsv tests/fixtures
-```
-
-The Wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
-HTML engine loading. Run from the repository root so `docs/excel-xll.md` resolves.
-A changed example line fails with the first differing document line, its expected
-text and its actual text. Missing, duplicate or unknown function-table IDs fail.
-A successful full gate ends with `GATE GREEN`.
-
 ## Sets and halos functions
 
 These functions have the names and the arguments of the same functions in `docs/excel.md`. They have no `_U` form. `c` is the cosmology range of the first section. A text argument (`key`) is a text cell with the name of the set or relation. A name that is not known gives `#NUM!`, and a cell that is not text gives `#VALUE!`. `COSMO.COSMOLOGY_SET` gives one row of 11 cells; a value that the set does not give is `#NUM!` in its cell.
@@ -254,3 +175,83 @@ The result is one row of three cells: value, std_dev and note. The value has the
 The harness compares value and std_dev of every `_U` function with `tests/data/uncertain_reference.tsv`. Every function of the first table has a `_U` form (the functions of the table of sets and halos below have none); the argument lists follow the plain list, with the standard deviations after all inputs. The list of the add-in in `docs/excel.md` gives the same arguments.
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
+
+## Technical notes
+
+### Build
+
+Run from the repository root. The gate builds with mingw-w64
+(`x86_64-w64-mingw32-gcc`) and the Rust `x86_64-pc-windows-gnu` target. It needs
+Wine for execution and clang-tidy and cppcheck for the analysis steps. Missing
+optional tools or targets are reported as skipped by the gate.
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The output is `target/xll/ricemath_cosmo.xll`. The gate builds the static C library
+with these commands, then links it into the XLL and harness:
+
+```sh
+cargo build --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-cosmo-capi
+cargo rustc --offline --locked -j 2 --release \
+  --target x86_64-pc-windows-gnu -p ricemath-cosmo-capi \
+  --crate-type staticlib -- --print native-static-libs
+```
+
+The second command supplies the native system library link flags. The gate uses
+`-shared -static-libgcc` for the XLL, and links both programs against
+`target/x86_64-pc-windows-gnu/release/libricemath_cosmo_capi.a`.
+There is no signing step or certificate placeholder in the build.
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains our own declarations written from interoperability
+facts in the public Excel C API reference, as recorded in
+[PROVENANCE.md](../PROVENANCE.md). No Microsoft SDK file is in the tree, fetched,
+or copied. These declarations are project text under MIT OR Apache-2.0; they are
+not a redistribution of an SDK header.
+
+Compile-time size checks pin the Windows x64 layout: 8-byte pointers, 2-byte
+XCHAR, the XLOPER12 tag at byte 24 and total size 32 bytes. The harness checks
+registration names, argument shapes, help, callbacks and error handling. These
+checks do not replace a test in a real Excel installation.
+
+### Lint and tests
+
+The cross compiler uses these flags for both the XLL and harness:
+
+```text
+-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror
+-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes
+-Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef
+-Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+-Icapi/include -Iexcel-xll/src
+```
+
+The gate runs clang-tidy with `excel-xll/.clang-tidy`, the Windows GNU target and
+mingw system includes. It runs cppcheck with `--platform=win64`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1`,
+`--inline-suppr`, `--std=c11` and `-D_WIN64`. A justified exception must use
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+The harness includes `replay.h` and `docs.h` in its translation unit. It verifies
+each registered function, replays f64 fixture results against the exported UDFs,
+and checks every function-table ID and the example below. The fixture results
+come from the existing fixture replay program, without hand-entered values:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-cosmo-wasm \
+  --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all \
+  WINEDLLOVERRIDES="mscoree,mshtml=" \
+  wine target/xll/harness.exe target/xll/ricemath_cosmo.xll \
+  target/xll/fixture_results.tsv tests/fixtures
+```
+
+The Wine prefix stays in `target/xll/wine`; the DLL overrides disable Mono and
+HTML engine loading. Run from the repository root so `docs/excel-xll.md` resolves.
+A changed example line fails with the first differing document line, its expected
+text and its actual text. Missing, duplicate or unknown function-table IDs fail.
+A successful full gate ends with `GATE GREEN`.

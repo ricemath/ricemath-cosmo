@@ -129,12 +129,13 @@ func assembleLocal[T Float](c *MeasuredCosmology[T], n int, rest ...Measured[T])
 }
 
 // localModels is the plain model of the template with the first seven values, and its float64 copy.
-func localModels[T Float](tpl *Cosmology[T], v []T) (Cosmology[T], *Cosmology[float64], error) {
+func localModels[T Float](tpl *Cosmology[T], v []T) (model Cosmology[T], model64 *Cosmology[float64], err error) {
 	c, err := modelFrom(tpl, append(append([]T(nil), v[:7]...), 0))
 	if err != nil {
 		return c, nil, err
 	}
-	return c, cosmology64(&c), nil
+	c64 := cosmology64(&c)
+	return c, c64, nil
 }
 
 // ---- transfer functions ----
@@ -197,7 +198,7 @@ func transferNoWiggleDual(k, om, ob, h, th2 dual) dual {
 
 // transferDual is the dual-number form of the Eisenstein and Hu (1998) transfer function. The
 // second result is the step of the corner at x = 1e-8 (zero when there is no corner).
-func transferDual(inp [5]dual, wiggle bool) (dual, float64) {
+func transferDual(inp *[5]dual, wiggle bool) (transfer dual, cornerStep float64) {
 	k, om, ob, h, tcmb := inp[0], inp[1], inp[2], inp[3], inp[4]
 	c, one := dc, dc(1)
 	theta := tcmb.div(c(2.7))
@@ -264,7 +265,7 @@ func transferPropagate[T Float](values, std []T, corr [][]T, wiggle, full bool) 
 	for i := range in {
 		in[i] = localVar(i, v[i])
 	}
-	y, seam := transferDual(in, wiggle)
+	y, seam := transferDual(&in, wiggle)
 	var w *Warning
 	for i := range v {
 		if st.s[i] > 0 && v[i]-2*st.s[i] < 0 {
@@ -422,7 +423,7 @@ func kPower(k, n float64) (kn, slopeK, slopeN float64) {
 
 // powerGradient is the product rule over growth, transfer and power law. It returns the
 // gradient in the 13 inputs and k^n.
-func powerGradient(v []float64, td, dg dual) ([]float64, float64) {
+func powerGradient(v []float64, td, dg dual) (gradient []float64, kPowN float64) {
 	k, n, amp := v[7], v[9], v[10]
 	kn, slopeK, slopeN := kPower(k, n)
 	tv, dv := td.v, dg.v
@@ -480,14 +481,14 @@ func powerPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, ful
 	v := toF64(values)
 	k, z, amp, ob, tc := v[7], v[8], v[10], v[11], v[12]
 	v8 := [8]float64{v[0], v[1], float64(c.ode0), v[3], v[4], v[5], v[6], z}
-	dg, expansion, err := evaluate(c64, v8, fnGrowth)
+	dg, growthExpansion, err := evaluate(c64, v8, fnGrowth)
 	if err != nil {
 		return none, err
 	}
 	if st.s[3] > 0 {
 		return none, unavailable("t_cmb0: growth requires no radiation")
 	}
-	td, seamT := transferDual([5]dual{localVar(0, k), localVar(1, v[1]), localVar(2, ob), localVar(3, v[0]/100), localVar(4, tc)}, true)
+	td, seamT := transferDual(&[5]dual{localVar(0, k), localVar(1, v[1]), localVar(2, ob), localVar(3, v[0]/100), localVar(4, tc)}, true)
 	g, kn := powerGradient(v, td, dg)
 	tv, dv := td.v, dg.v
 	base := amp * kn
@@ -500,7 +501,7 @@ func powerPropagate[T Float](tpl *Cosmology[T], values, std []T, corr [][]T, ful
 	}
 	var de *dual
 	if c.flat {
-		de = &expansion.de
+		de = &growthExpansion.de
 	}
 	w, err := st.limitWarning(v, namesPower, []int{0, 1, 2, 3, 4, 7, 8, 10, 11, 12}, 1, 11, de, lift)
 	if err != nil {
@@ -573,7 +574,7 @@ func varianceGradient(om, ob, h, tc, n float64) [5]float64 {
 			u := mid + 0.5*step*nw[0]
 			k := math.Exp(u)
 			win := windowTopHat(k * psRadius)
-			td, _ := transferDual([5]dual{dc(k), localVar(1, om), localVar(2, ob), localVar(3, h), localVar(4, tc)}, true)
+			td, _ := transferDual(&[5]dual{dc(k), localVar(1, om), localVar(2, ob), localVar(3, h), localVar(4, tc)}, true)
 			common := 0.5 * step * nw[1] * math.Pow(k, n+3) * win * win
 			for j := range out {
 				if j == 4 {
