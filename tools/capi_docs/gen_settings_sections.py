@@ -4,6 +4,7 @@ Usage: python3 -I tools/capi_docs/gen_settings_sections.py <repo> <static-librar
 Prints the sections on stdout. Standard library only.
 """
 
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,7 +31,13 @@ SET = (
     "the settings block. Not null",
     ("written by `rm_cosmo_settings_default`, aligned"),
 )
-OUT = lambda t, what: ("`out`", f"`{t} *`", "see Result", f"{what}. Not null", "valid and writable")
+
+
+def OUT(t: str, what: str) -> tuple[str, ...]:
+    """Return the table row of the `out` argument."""
+    return ("`out`", f"`{t} *`", "see Result", f"{what}. Not null", "valid and writable")
+
+
 KEY = (
     "`key`",
     "`const char *`",
@@ -47,14 +54,16 @@ BADERR = (
 )
 
 
-def sig(name, params):
+def sig(name: str, params: str) -> str:
+    """Return the C declaration of one function."""
     return f"int32_t rm_cosmo_{name}({params});"
 
 
 F = []  # (name, plain, params, rows, result, errors, example, method)
 
 
-def add(*a):
+def add(*a: object) -> None:
+    """Add one function to the list."""
     F.append(a)
 
 
@@ -568,32 +577,37 @@ for n, a, b2, w in (
     )
 
 
-def run(repo, lib, code):
+def run(repo: str, lib: str, code: str) -> str:
+    """Compile the example, run it and return its output."""
+    cc = shutil.which("cc")
+    if cc is None:
+        sys.exit("cc is missing")
     with tempfile.TemporaryDirectory() as d:
         c = Path(d) / "a.c"
         c.write_text(PRE + "{\n" + code + "\n}\nreturn 0;\n}\n")
-        subprocess.run(
+        subprocess.run(  # noqa: S603 - the compiler path comes from shutil.which
             [
-                "cc",
+                cc,
                 "-std=c99",
                 "-I",
                 f"{repo}/capi/include",
                 str(c),
                 lib,
                 "-ldl",
-                ("-lpthread"),
-                ("-lm"),
-                ("-o"),
+                "-lpthread",
+                "-lm",
+                "-o",
                 f"{d}/a",
             ],
             check=True,
         )
-        return subprocess.run([f"{d}/a"], check=True, capture_output=True, text=True).stdout.rstrip(
-            "\n"
-        )
+        return subprocess.run(  # noqa: S603 - runs the program that was just compiled
+            [f"{d}/a"], check=True, capture_output=True, text=True
+        ).stdout.rstrip("\n")
 
 
-def main():
+def main() -> None:
+    """Print the sections."""
     repo, lib = sys.argv[1], sys.argv[2]
     for name, plain, params, rows, result, errs, ex, method, pre in F:
         if name in ("settings_size", "settings_align", "settings_info_count"):
