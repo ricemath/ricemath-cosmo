@@ -689,6 +689,21 @@ case "$(basename "$wheel_file")" in
 esac
 python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmathcosmo/_native_pyo3\.' || fail "the wheel holds no pyrmathcosmo/_native_pyo3"
 python3 -I -m zipfile -l "$wheel_file" | grep -q 'pyrmathcosmo/_functions\.py' || fail "the wheel holds no ctypes layer"
+python3 -I - "$wheel_file" <<'PY_WHEEL_NOTICES'
+import sys
+import zipfile
+from pathlib import Path
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    names = set(wheel.namelist())
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        matches = [path for path in names if path == name or path.endswith("/" + name)]
+        assert matches, f"wheel is missing {name}"
+        assert any(wheel.read(path) == Path(name).read_bytes() for path in matches), (
+            f"wheel {name} does not match the root file"
+        )
+print("wheel licence files match the root files")
+PY_WHEEL_NOTICES
 python3 -m venv --clear --system-site-packages "$wheel_venv"
 "$wheel_venv/bin/python" -m pip install -q --no-deps --no-index "$wheel_file"
 mkdir -p "$wheel_run"
