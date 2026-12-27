@@ -67,8 +67,8 @@ perl -e 'use Math::RiceMath::Cosmo qw(age luminosity_distance); print "ok\n"'
 This program gets results and shows an error. It uses a flat Lambda model with no radiation, `h0` 70 km/s/Mpc and `om0` 0.3. The same file is `perl/examples/example.pl`.
 
 ```perl
-use Math::RiceMath::Cosmo::Error;
 package main;
+use Math::RiceMath::Cosmo::Error;
 
 use strict;
 use warnings;

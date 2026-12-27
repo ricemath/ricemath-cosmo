@@ -65,7 +65,7 @@ def main() -> None:
         code = match.group(1)
         # The first error example loads the error classes.
         if not error_done and "$error" in code:
-            code = ERROR_LINE + "\n" + code
+            code = code.replace("package main;\n", "package main;\n" + ERROR_LINE + "\n", 1)
             error_done = True
         # Only an example with its output block is an example of the page.
         if doc.startswith("\n\n```text\n", match.end()):
