@@ -1,0 +1,3 @@
+- 11:58 Fixing pyright lint-red at test_package.py:106 (stmt has no attribute value) and cutting complexity of the stub checker helpers. Then run focused tests + pyright/ruff on changed file.
+- 11:58 Edited test_package.py: split _class_problems into helpers, removed attr-unknown access. Next: run pytest on it and pyright.
+- 11:58 pyright 0 errors and ruff pass on test_package.py. pytest cannot import pyrmathcosmo here (compiled layer not built). Committing.

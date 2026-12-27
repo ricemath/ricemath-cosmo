@@ -91,20 +91,30 @@ def _public_name(node: ast.AST) -> str | None:
     return name if name and not name.startswith("_") else None
 
 
-def _class_problems(name: str, node: ast.ClassDef, cls: object) -> list[str]:
-    """Return missing fields of a stub class and non-int members of an IntEnum class."""
-    problems = [
+def _missing_fields(name: str, node: ast.ClassDef, cls: object) -> list[str]:
+    """Return the fields of a stub class that the class in the package lacks."""
+    return [
         f"missing field {name}.{member}"
         for member in map(_public_name, node.body)
         if member and cls is not None and not hasattr(cls, member)
     ]
+
+
+def _non_int_members(name: str, node: ast.ClassDef) -> list[str]:
+    """Return the constant members of a stub IntEnum class whose value is not an int."""
+    problems: list[str] = []
+    for member in node.body:
+        value = member.value if isinstance(member, ast.Assign | ast.AnnAssign) else None
+        if isinstance(value, ast.Constant) and not isinstance(value.value, int):
+            problems.append(f"member {name} is not an int")
+    return problems
+
+
+def _class_problems(name: str, node: ast.ClassDef, cls: object) -> list[str]:
+    """Return missing fields of a stub class and non-int members of an IntEnum class."""
+    problems = _missing_fields(name, node, cls)
     if any(getattr(base, "id", "") == "IntEnum" for base in node.bases):
-        problems += [
-            f"member {name} is not an int"
-            for member in node.body
-            if isinstance(getattr(member, "value", None), ast.Constant)
-            and not isinstance(member.value.value, int)
-        ]
+        problems += _non_int_members(name, node)
     return problems
 
 
