@@ -126,7 +126,7 @@ def check_own_links(name: str, text: str, root: Path | None = None) -> list[str]
             if path.startswith("/"):
                 path = path.lstrip("/")
             else:
-                path = str((Path(name).parent / path))
+                path = str(Path(name).parent / path)
         if path and not (root / path).exists():
             faults.append(f"{name}: link target does not exist: {path}")
     return faults
@@ -212,9 +212,9 @@ def self_test() -> int:
     assert check_functions(fn.replace("**In plain words:** a", ""), ["pitch"])
     assert check_template_marks("p.md", "template @@NAME@@")
     assert not check_template_marks("p.md", "`@@NAME@@`")
-    assert check_own_links("docs/p.md", "[bad](missing.md)", Path("."))
-    assert not check_own_links("docs/p.md", "`f(x)[n](y)` [ok](../README.md)", Path("."))
-    assert check_own_links("docs/p.md", "[bad](https://github.com/ricemath/ricemath-cosmo/blob/main/nope.md)", Path("."))
+    assert check_own_links("docs/p.md", "[bad](missing.md)", Path())
+    assert not check_own_links("docs/p.md", "`f(x)[n](y)` [ok](../README.md)", Path())
+    assert check_own_links("docs/p.md", "[bad](https://github.com/ricemath/ricemath-cosmo/blob/main/nope.md)", Path())
     print("self-test ok")
     return 0
 
