@@ -111,8 +111,8 @@ macro_rules! builder {
 }
 
 impl Spec {
-    /// The nine inputs in the order of the ctypes layer: h0, om0, ode0, t_cmb0, n_eff,
-    /// w0, wa, a flag for ode0 given, and the dark energy code (0 Lambda, 1 ConstantW, 2 W0Wa).
+    /// The nine inputs in the order of the ctypes layer: h0, om0, ode0, `t_cmb0`, `n_eff`,
+    /// w0, wa, a flag for ode0 given, and the dark energy code (0 Lambda, 1 `ConstantW`, 2 `W0Wa`).
     fn values(&self) -> (f64, f64, f64, f64, f64, f64, f64, f64, f64) {
         let (code, w0, wa) = match self.energy {
             None | Some(Energy::Lambda(_)) => (0.0, -1.0, 0.0),

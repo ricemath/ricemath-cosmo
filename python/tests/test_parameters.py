@@ -17,4 +17,5 @@ def test_parameters_read_only() -> None:
         model.parameters = (1.0,) * 9  # type: ignore[misc]
     except AttributeError:
         return
-    raise AssertionError("parameters was assigned")
+    msg = "parameters was assigned"
+    raise AssertionError(msg)
