@@ -1,7 +1,3 @@
-#![expect(
-    clippy::print_stdout,
-    reason = "a build script must print cargo link instructions on stdout"
-)]
 //! Names the shared library so that a program finds it where it is installed, not in the build folder.
 use std::env;
 
@@ -12,9 +8,7 @@ fn main() {
         .unwrap_or_default()
         .replace('-', "_");
     match env::var("CARGO_CFG_TARGET_OS").unwrap_or_default().as_str() {
-        "macos" => {
-            println!("cargo:rustc-cdylib-link-arg=-Wl,-install_name,@rpath/lib{name}.dylib");
-        }
+        "macos" => println!("cargo:rustc-cdylib-link-arg=-Wl,-install_name,@rpath/lib{name}.dylib"),
         "linux" => println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,lib{name}.so"),
         _ => {}
     }
