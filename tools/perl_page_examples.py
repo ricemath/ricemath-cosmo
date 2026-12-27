@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make each example of docs/perl.md run alone.
 
 An example is a ```perl block that is followed by its ```text output block. The tool adds
@@ -19,9 +18,8 @@ MODULE = "Math::RiceMath::Cosmo"
 MODEL_LINE = "my $c = { h0 => 70, om0 => 0.3 };"
 ERROR_LINE = "use Math::RiceMath::Cosmo::Error;"
 
-HEADING_RE = re.compile(r"^### `([a-z][a-z0-9_]*)`$", re.M)
-PERL_RE = re.compile(r"```perl\n((?:(?!\n```).)*)\n```", re.S)
-PAIR_RE = re.compile(r"```perl\n((?:(?!\n```).)*)\n```\n\n```text\n", re.S)
+HEADING_RE = re.compile(r"^### `([a-z][a-z0-9_]*)`$", re.MULTILINE)
+PERL_RE = re.compile(r"```perl\n((?:(?!\n```).)*)\n```", re.DOTALL)
 
 
 def exported_names(doc):
@@ -43,7 +41,7 @@ def called_names(code, names):
 
 def fix_example(code, names):
     """Return the example with its import and model lines added where they are missing."""
-    if re.search(r"^use " + re.escape(MODULE) + r"\b", code, re.M):
+    if re.search(r"^use " + re.escape(MODULE) + r"\b", code, re.MULTILINE):
         return code
     used = called_names(code, names)
     head = []
