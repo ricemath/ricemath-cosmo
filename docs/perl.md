@@ -2250,7 +2250,7 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 
 ## Technical notes
 
-The module binds the shared C library with FFI::Platypus 2.00 or later. It contains no formulas. The loader opens the library at the first computing call. A missing file throws `Math::RiceMath::Cosmo::Error::LibraryNotFound`. An incompatible library can also give an FFI loader error or a missing-symbol error. The maintainer document of the C library is [docs/c-api.md](@@U@@docs/c-api.md).
+The module binds the shared C library with FFI::Platypus 2.00 or later. It contains no formulas. The loader opens the library at the first computing call. A missing file throws `Math::RiceMath::Cosmo::Error::LibraryNotFound`. An incompatible library can also give an FFI loader error or a missing-symbol error. The maintainer document of the C library is [docs/c-api.md](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md).
 
 Run `nice -n 10 tools/gate.sh` from the checkout. Its Perl steps check:
 
