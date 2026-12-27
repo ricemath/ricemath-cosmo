@@ -254,6 +254,21 @@ Memory: you own `params`, `out` and `detail`. The library only reads `params` an
 
 The examples below use `p` (and `pf` for `f32`) with `h0 = 70`, `om0 = 0.3`, `t_cmb0 = 2.725`, `n_eff = 3.046`. The growth examples use `g` and `gf` with no radiation. Each example prints the `double` result with 15 digits and the `float` result with 6 digits. The helper `check` ends the program when a status is not 0.
 
+**Set-up:** Each example below is the body of `main` after this block. The block has the includes, the function `check` and the models `p`, `pf`, `g` and `gf`.
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "ricemath_cosmo.h"
+
+static void check(int32_t s) { if (s != RM_COSMO_OK) { exit(EXIT_FAILURE); } }
+const rm_cosmo_params p = {70.0, 0.3, 0.0, 2.725, 3.046, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+const rm_cosmo_params_f32 pf = {70.0F, 0.3F, 0.0F, 2.725F, 3.046F, 0.0F, 0.0F, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+const rm_cosmo_params g = {70.0, 0.3, 0.0, 0.0, 0.0, 0.0, 0.0, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+const rm_cosmo_params_f32 gf = {70.0F, 0.3F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, RM_COSMO_KIND_FLAT, RM_COSMO_DE_LAMBDA};
+```
+
 ### model (`rm_cosmo_model`)
 
 **In plain words:** Builds the model from `params` and gives you its derived numbers: the dark energy share, the radiation shares and the curvature.
