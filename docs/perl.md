@@ -67,6 +67,7 @@ perl -e 'use Math::RiceMath::Cosmo qw(age luminosity_distance); print "ok\n"'
 This program gets results and shows an error. It uses a flat Lambda model with no radiation, `h0` 70 km/s/Mpc and `om0` 0.3. The same file is `perl/examples/example.pl`.
 
 ```perl
+use Math::RiceMath::Cosmo::Error;
 package main;
 
 use strict;
@@ -210,6 +211,8 @@ Units: distances in Mpc, the Hubble parameter in km/s/Mpc, densities in kg/m^3, 
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(critical_density);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", critical_density( $c, 1 );
 ```
 
@@ -240,6 +243,8 @@ printf "%.6f\n", critical_density( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(dark_energy_density_scale);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", dark_energy_density_scale( $c, 1 );
 ```
 
@@ -269,6 +274,8 @@ printf "%.6f\n", dark_energy_density_scale( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(dark_energy_w);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", dark_energy_w( $c, 1 );
 ```
 
@@ -299,6 +306,8 @@ printf "%.6f\n", dark_energy_w( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(omega_curvature);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", omega_curvature( $c, 1 );
 ```
 
@@ -329,6 +338,8 @@ printf "%.6f\n", omega_curvature( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(omega_dark_energy);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", omega_dark_energy( $c, 1 );
 ```
 
@@ -359,6 +370,8 @@ printf "%.6f\n", omega_dark_energy( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(omega_matter);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", omega_matter( $c, 1 );
 ```
 
@@ -389,6 +402,8 @@ printf "%.6f\n", omega_matter( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(omega_neutrino);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", omega_neutrino( $c, 1 );
 ```
 
@@ -419,6 +434,8 @@ printf "%.6f\n", omega_neutrino( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(omega_photon);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", omega_photon( $c, 1 );
 ```
 
@@ -450,6 +467,8 @@ printf "%.6f\n", omega_photon( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(angular_diameter_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", angular_diameter_distance( $c, 1 );
 ```
 
@@ -481,6 +500,8 @@ printf "%.6f\n", angular_diameter_distance( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(comoving_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", comoving_distance( $c, 1 );
 ```
 
@@ -512,6 +533,8 @@ printf "%.6f\n", comoving_distance( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(luminosity_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", luminosity_distance( $c, 1 );
 ```
 
@@ -542,6 +565,8 @@ printf "%.6f\n", luminosity_distance( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(e_function);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", e_function( $c, 1 );
 ```
 
@@ -572,6 +597,8 @@ printf "%.6f\n", e_function( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(hubble_parameter);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", hubble_parameter( $c, 1 );
 ```
 
@@ -602,6 +629,8 @@ printf "%.6f\n", hubble_parameter( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(inv_e_function);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", inv_e_function( $c, 1 );
 ```
 
@@ -633,6 +662,8 @@ printf "%.6f\n", inv_e_function( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(redshift_at_comoving_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", redshift_at_comoving_distance( $c, 3000 );
 ```
 
@@ -664,6 +695,8 @@ printf "%.6f\n", redshift_at_comoving_distance( $c, 3000 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(redshift_at_distance_modulus);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", redshift_at_distance_modulus( $c, 44 );
 ```
 
@@ -695,6 +728,8 @@ printf "%.6f\n", redshift_at_distance_modulus( $c, 44 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(redshift_at_luminosity_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", redshift_at_luminosity_distance( $c, 6000 );
 ```
 
@@ -726,6 +761,8 @@ printf "%.6f\n", redshift_at_luminosity_distance( $c, 6000 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(redshift_at_age);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", redshift_at_age( $c, 5 );
 ```
 
@@ -757,6 +794,8 @@ printf "%.6f\n", redshift_at_age( $c, 5 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(redshift_at_lookback_time);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", redshift_at_lookback_time( $c, 5 );
 ```
 
@@ -788,6 +827,8 @@ printf "%.6f\n", redshift_at_lookback_time( $c, 5 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(comoving_kpc_per_arcmin);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", comoving_kpc_per_arcmin( $c, 1 );
 ```
 
@@ -819,6 +860,8 @@ printf "%.6f\n", comoving_kpc_per_arcmin( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(distance_modulus);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", distance_modulus( $c, 1 );
 ```
 
@@ -850,6 +893,8 @@ printf "%.6f\n", distance_modulus( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(proper_kpc_per_arcmin);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", proper_kpc_per_arcmin( $c, 1 );
 ```
 
@@ -881,6 +926,8 @@ printf "%.6f\n", proper_kpc_per_arcmin( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(age);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", age( $c, 1 );
 ```
 
@@ -909,6 +956,8 @@ printf "%.6f\n", age( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(hubble_time);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", hubble_time( $c );
 ```
 
@@ -940,6 +989,8 @@ printf "%.6f\n", hubble_time( $c );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(lookback_time);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", lookback_time( $c, 1 );
 ```
 
@@ -972,6 +1023,8 @@ printf "%.6f\n", lookback_time( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(angular_diameter_distance_between);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", angular_diameter_distance_between( $c, 1, 2 );
 ```
 
@@ -1004,6 +1057,8 @@ printf "%.6f\n", angular_diameter_distance_between( $c, 1, 2 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(comoving_distance_between);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", comoving_distance_between( $c, 1, 2 );
 ```
 
@@ -1032,6 +1087,8 @@ printf "%.6f\n", comoving_distance_between( $c, 1, 2 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(hubble_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", hubble_distance( $c );
 ```
 
@@ -1063,6 +1120,8 @@ printf "%.6f\n", hubble_distance( $c );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(transverse_comoving_distance);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", transverse_comoving_distance( $c, 1 );
 ```
 
@@ -1094,6 +1153,8 @@ printf "%.6f\n", transverse_comoving_distance( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(comoving_volume);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", comoving_volume( $c, 1 );
 ```
 
@@ -1125,6 +1186,8 @@ printf "%.6f\n", comoving_volume( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(differential_comoving_volume);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", differential_comoving_volume( $c, 1 );
 ```
 
@@ -1153,6 +1216,8 @@ printf "%.6f\n", differential_comoving_volume( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(model);
+my $c = { h0 => 70, om0 => 0.3 };
 my $m = model($c);
 printf "%.1f %.1f %.1f %d\n", $m->{h0}, $m->{om0}, $m->{ode0}, $m->{flat};
 ```
@@ -1184,6 +1249,8 @@ printf "%.1f %.1f %.1f %d\n", $m->{h0}, $m->{om0}, $m->{ode0}, $m->{flat};
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(growth_factor);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", growth_factor( $c, 1 );
 ```
 
@@ -1214,6 +1281,8 @@ printf "%.6f\n", growth_factor( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(growth_rate);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", growth_rate( $c, 1 );
 ```
 
@@ -1245,6 +1314,8 @@ printf "%.6f\n", growth_rate( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(particle_horizon);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", particle_horizon( $c, 1 );
 ```
 
@@ -1277,6 +1348,7 @@ printf "%.6f\n", particle_horizon( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(sound_horizon);
 my $r = { h0 => 70, om0 => 0.3, t_cmb0 => 2.725, n_eff => 3.046 };
 printf "%.6f Mpc\n", sound_horizon( $r, 0.045, 1100 );
 ```
@@ -1310,6 +1382,8 @@ printf "%.6f Mpc\n", sound_horizon( $r, 0.045, 1100 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(comoving_volume_between);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", comoving_volume_between( $c, 1, 2 );
 ```
 
@@ -1344,6 +1418,7 @@ printf "%.6f\n", comoving_volume_between( $c, 1, 2 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(power_spectrum_eh98);
 my $c = { h0 => 70, om0 => 0.3 };
 printf "%.12g\n", power_spectrum_eh98( $c, 0.1, 0, 0.96, 25000, 0.05, 2.725 );
 ```
@@ -1377,6 +1452,7 @@ printf "%.12g\n", power_spectrum_eh98( $c, 0.1, 0, 0.96, 25000, 0.05, 2.725 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(sigma8_from_amplitude);
 my $c = { h0 => 70, om0 => 0.3 };
 printf "%.12g\n", sigma8_from_amplitude( $c, 0.96, 25000, 0.05, 2.725 );
 ```
@@ -1410,6 +1486,7 @@ printf "%.12g\n", sigma8_from_amplitude( $c, 0.96, 25000, 0.05, 2.725 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(amplitude_from_sigma8);
 my $c = { h0 => 70, om0 => 0.3 };
 printf "%.12g\n", amplitude_from_sigma8( $c, 0.96, 0.8, 0.05, 2.725 );
 ```
@@ -1443,6 +1520,7 @@ printf "%.12g\n", amplitude_from_sigma8( $c, 0.96, 0.8, 0.05, 2.725 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(transfer_eh98);
 printf "%.12g\n", transfer_eh98( 0.1, 0.3, 0.05, 0.7, 2.725 );
 ```
 
@@ -1475,6 +1553,7 @@ printf "%.12g\n", transfer_eh98( 0.1, 0.3, 0.05, 0.7, 2.725 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(transfer_eh98_nowiggle);
 printf "%.12g\n", transfer_eh98_nowiggle( 0.1, 0.3, 0.05, 0.7, 2.725 );
 ```
 
@@ -1504,6 +1583,7 @@ printf "%.12g\n", transfer_eh98_nowiggle( 0.1, 0.3, 0.05, 0.7, 2.725 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(recombination_redshift_hs96);
 printf "%.12g\n", recombination_redshift_hs96( 0.0224, 0.14 );
 ```
 
@@ -1533,6 +1613,7 @@ printf "%.12g\n", recombination_redshift_hs96( 0.0224, 0.14 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(drag_redshift_eh98);
 printf "%.12g\n", drag_redshift_eh98( 0.0224, 0.14 );
 ```
 
@@ -1562,6 +1643,8 @@ printf "%.12g\n", drag_redshift_eh98( 0.0224, 0.14 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(proper_kpc_per_arcsec);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", proper_kpc_per_arcsec( $c, 1 );
 ```
 
@@ -1592,6 +1675,8 @@ printf "%.6f\n", proper_kpc_per_arcsec( $c, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(lookback_time_between);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", lookback_time_between( $c, 0.5, 1 );
 ```
 
@@ -1623,6 +1708,8 @@ printf "%.6f\n", lookback_time_between( $c, 0.5, 1 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(survey_comoving_volume);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6e\n", survey_comoving_volume( $c, 0.5, 1, 100 );
 ```
 
@@ -1652,6 +1739,8 @@ printf "%.6e\n", survey_comoving_volume( $c, 0.5, 1, 100 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(luminosity_erg_s);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6e\n", luminosity_erg_s( $c, 0.1, 1e-12 );
 ```
 
@@ -1681,6 +1770,8 @@ printf "%.6e\n", luminosity_erg_s( $c, 0.1, 1e-12 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(flux_erg_s_cm2);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6e\n", flux_erg_s_cm2( $c, 0.1, 1e+40 );
 ```
 
@@ -1711,6 +1802,8 @@ printf "%.6e\n", flux_erg_s_cm2( $c, 0.1, 1e+40 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(band_luminosity_erg_s);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6e\n", band_luminosity_erg_s( $c, 0.5, 1e-13, 1.8 );
 ```
 
@@ -1740,6 +1833,8 @@ printf "%.6e\n", band_luminosity_erg_s( $c, 0.5, 1e-13, 1.8 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(virial_overdensity_bn98);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", virial_overdensity_bn98( $c, 0 );
 ```
 
@@ -1771,6 +1866,8 @@ printf "%.6f\n", virial_overdensity_bn98( $c, 0 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(halo_radius_kpc);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6f\n", halo_radius_kpc( $c, 0, 1e+12, 200 );
 ```
 
@@ -1802,6 +1899,8 @@ printf "%.6f\n", halo_radius_kpc( $c, 0, 1e+12, 200 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(halo_mass_msun);
+my $c = { h0 => 70, om0 => 0.3 };
 printf "%.6e\n", halo_mass_msun( $c, 0, 200, 200 );
 ```
 
@@ -1833,6 +1932,7 @@ printf "%.6e\n", halo_mass_msun( $c, 0, 200, 200 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(nfw_density_msun_kpc3);
 printf "%.6e\n", nfw_density_msun_kpc3( 1e+12, 200, 10, 20 );
 ```
 
@@ -1864,6 +1964,7 @@ printf "%.6e\n", nfw_density_msun_kpc3( 1e+12, 200, 10, 20 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(nfw_enclosed_mass_msun);
 printf "%.6e\n", nfw_enclosed_mass_msun( 1e+12, 200, 10, 20 );
 ```
 
@@ -1895,6 +1996,7 @@ printf "%.6e\n", nfw_enclosed_mass_msun( 1e+12, 200, 10, 20 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(nfw_circular_velocity_km_s);
 printf "%.6f\n", nfw_circular_velocity_km_s( 1e+12, 200, 10, 20 );
 ```
 
@@ -1926,6 +2028,7 @@ printf "%.6f\n", nfw_circular_velocity_km_s( 1e+12, 200, 10, 20 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(nfw_potential_km2_s2);
 printf "%.6e\n", nfw_potential_km2_s2( 1e+12, 200, 10, 20 );
 ```
 
@@ -1956,6 +2059,7 @@ printf "%.6e\n", nfw_potential_km2_s2( 1e+12, 200, 10, 20 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(nfw_convert_concentration);
 printf "%.6f\n", nfw_convert_concentration( 5, 200, 500 );
 ```
 
@@ -1986,6 +2090,7 @@ printf "%.6f\n", nfw_convert_concentration( 5, 200, 500 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(halo_concentration);
 printf "%.6f\n", halo_concentration( 'duffy2008_200c_full_z0_2', 2e+12, 0 );
 ```
 
@@ -2016,6 +2121,7 @@ printf "%.6f\n", halo_concentration( 'duffy2008_200c_full_z0_2', 2e+12, 0 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(halo_multiplicity);
 printf "%.6e\n", halo_multiplicity( 'tinker2008_table2_delta200', 0.8, 0 );
 ```
 
@@ -2042,6 +2148,7 @@ printf "%.6e\n", halo_multiplicity( 'tinker2008_table2_delta200', 0.8, 0 );
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(cosmology_set_keys);
 print "$_\n" for cosmology_set_keys();
 ```
 
@@ -2072,6 +2179,7 @@ wmap9_ecmb_bao_h0
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(cosmology_set);
 my $set = cosmology_set('planck2018_ttteee_lowe_lensing');
 printf "h0: %s +%s -%s\n", @{ $set->{h0} };
 ```
@@ -2101,6 +2209,7 @@ h0: 67.36 +0.54 -0.54
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(cosmology_from_set luminosity_distance);
 my $model = cosmology_from_set('planck2018_ttteee_lowe_lensing');
 printf "%.6f\n", luminosity_distance( $model, 1 );
 ```
@@ -2128,6 +2237,7 @@ that they are not.
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(luminosity_distance);
 my $flat = { h0 => 70, om0 => 0.3 };
 printf "plain: %.2f\n", luminosity_distance( $flat, 1 );
 my $measured = { h0 => { value => 70, std_dev => 2 }, om0 => { value => 0.3, std_dev => 0.01 } };
@@ -2150,6 +2260,7 @@ covariance formula. You can check it with the gradient: the variance is the sum 
 - **Example:**
 
 ```perl
+use Math::RiceMath::Cosmo qw(luminosity_distance);
 my $measured = { h0 => { value => 70, std_dev => 2 }, om0 => { value => 0.3, std_dev => 0.01 } };
 my $z = { value => 1, std_dev => 0.01 };
 my @s = ( 2, 0.01, 0, 0, 0, 0, 0, 0.01 );
@@ -2194,6 +2305,7 @@ A failed call throws an object. Its class is under `Math::RiceMath::Cosmo::Error
 Catch an error with `eval`. Save `$@` at once. Use `->isa` to find the class:
 
 ```perl
+use Math::RiceMath::Cosmo qw(distance_modulus);
 my $ok = eval { distance_modulus( { h0 => 70, om0 => 0.3 }, 0 ); 1 };
 my $error = $@;
 print $error->isa('Math::RiceMath::Cosmo::Error::NoValue') ? "no value\n" : "other\n";
@@ -2218,6 +2330,7 @@ Stringifying the object gives the message. Each call has its own detail. A later
 Perl numbers are double precision. The names without a suffix compute in double precision. The names with the suffix `_f32` round inputs and results to single precision.
 
 ```perl
+use Math::RiceMath::Cosmo qw(age age_f32);
 printf "%.6f\n", age( { h0 => 70, om0 => 0.3 }, 1 );
 printf "%.6f\n", age_f32( { h0 => 70, om0 => 0.3 }, 1 );
 ```

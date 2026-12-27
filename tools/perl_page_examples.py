@@ -60,26 +60,27 @@ def main():
     doc = PAGE.read_text(encoding="utf-8")
     names = exported_names(doc)
     error_done = ERROR_LINE in doc
-
-    def example(match):
-        nonlocal error_done
+    out = []
+    last = 0
+    for match in PERL_RE.finditer(doc):
         code = match.group(1)
-        if not error_done and "$error" in code and ERROR_LINE not in code:
+        # The first error example loads the error classes.
+        if not error_done and "$error" in code:
             code = ERROR_LINE + "\n" + code
             error_done = True
-        return "```perl\n" + fix_example(code, names) + "\n```"
-
-    # The error line goes in the first error example, which may have no output block.
-    doc_out = PERL_RE.sub(lambda m: example(m) if not PAIR_RE.match(doc, m.start()) and "$error" not in m.group(1) else m.group(0), doc)
-    doc_out = PAIR_RE.sub(lambda m: example(m) + "\n\n```text\n", doc_out)
-    if error_done and doc_out != doc:
-        PAGE.write_text(doc_out, encoding="utf-8")
-        print("docs/perl.md: examples updated")
-    elif doc_out != doc:
-        PAGE.write_text(doc_out, encoding="utf-8")
-        print("docs/perl.md: examples updated")
-    else:
+        # Only an example with its output block is an example of the page.
+        if doc.startswith("\n\n```text\n", match.end()):
+            code = fix_example(code, names)
+        out.append(doc[last : match.start()])
+        out.append("```perl\n" + code + "\n```")
+        last = match.end()
+    out.append(doc[last:])
+    new = "".join(out)
+    if new == doc:
         print("docs/perl.md: no change")
+        return
+    PAGE.write_text(new, encoding="utf-8")
+    print("docs/perl.md: examples updated")
 
 
 if __name__ == "__main__":
