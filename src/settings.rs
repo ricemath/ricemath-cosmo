@@ -596,6 +596,10 @@ const FRACTION_LIMIT: u64 = 1 << 53;
 /// # See also
 ///
 /// - [`Settings::set_fraction`].
+///
+/// # References
+///
+/// - Method: `docs/methods/config.md#fraction`
 #[must_use]
 pub const fn fraction(num: i64, den: i64) -> Option<f64> {
     if den < 1 || den.unsigned_abs() > FRACTION_LIMIT || num.unsigned_abs() > FRACTION_LIMIT {
