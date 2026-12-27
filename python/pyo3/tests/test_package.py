@@ -79,6 +79,9 @@ def test_parameters_read_only() -> None:
 
 def _public_name(node: ast.AST) -> str | None:
     """Return the public name a stub statement declares, or None."""
+    # PEP 695 aliases are typing declarations; they need not exist at runtime.
+    if isinstance(node, ast.TypeAlias):
+        return None
     name = getattr(node, "name", None) or getattr(getattr(node, "target", None), "id", None)
     if isinstance(name, ast.Name):
         name = name.id
@@ -86,11 +89,18 @@ def _public_name(node: ast.AST) -> str | None:
 
 
 def _missing_fields(name: str, node: ast.ClassDef, cls: object) -> list[str]:
-    """Return the fields of a stub class that the class in the package lacks."""
+    """Return missing class-visible fields and methods of a stub class."""
     return [
         f"missing field {name}.{member}"
         for member in map(_public_name, node.body)
-        if member and cls is not None and not hasattr(cls, member)
+        if member
+        and isinstance(member, str)
+        and cls is not None
+        and not hasattr(cls, member)
+        and not (
+            isinstance(next((item for item in node.body if _public_name(item) == member), None), ast.AnnAssign)
+            and member not in getattr(cls, "__annotations__", {})
+        )
     ]
 
 
