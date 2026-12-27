@@ -17,8 +17,8 @@ Two add-ins give the same functions. Load only one of them.
 
 Neither add-in is in a store or a registry. You build the Office add-in from a checkout of this repository. You need Node 22 or newer, the Rust toolchain, and an Excel that supports custom functions with a shared runtime. There is no import line: after the add-in loads, every `COSMO.` function works in every cell.
 
-These are owner steps from the repository root, requiring Excel with custom functions and shared
-runtime support. The gate does not sideload or start a server.
+Do these steps by hand on your computer, from the repository root. They need Excel with custom functions and shared
+runtime support.
 
 1. Install the wasm target if needed, then build and stage the module:
 
@@ -38,8 +38,8 @@ runtime support. The gate does not sideload or start a server.
    The build compiles the runtime and copies the wrapper, page, metadata, manifest
    and staged wasm, preserving repository-relative paths.
 
-3. Serve `target/excel/dist` over HTTPS on `localhost:3000` using an owner-managed
-   server and a locally trusted certificate. The manifest URLs are placeholders
+3. Serve `target/excel/dist` over HTTPS on `localhost:3000` using a server
+   that you manage and a locally trusted certificate. The manifest URLs are placeholders
    for sideloading, not a deployed service. For example, the page must resolve at
    `https://localhost:3000/excel/src/functions.html` and the metadata at
    `https://localhost:3000/excel/generated/functions.json`.
@@ -47,8 +47,8 @@ runtime support. The gate does not sideload or start a server.
    `target/excel/dist/excel/manifest.xml`. Enter the model cells and a formula
    from the example below. Menu availability depends on the host and policy.
 5. The online `office-addin-manifest validate` command, with
-   `target/excel/dist/excel/manifest.xml` as its argument, is an owner check.
-   The offline gate omits it. Check loading, help, spills and error messages in Excel.
+   `target/excel/dist/excel/manifest.xml` as its argument, is a check that you can run.
+   Check loading, help, spills and error messages in Excel.
 
 ## Quick start
 

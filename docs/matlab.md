@@ -10,14 +10,14 @@ This page is for MATLAB and Octave. The package is `ricemath.cosmo`. Each functi
 
 The package is in this repository only. It is not on Octave Forge, on MATLAB File Exchange or in any other registry. You build it from a checkout of the repository.
 
-- **Supported versions:** Octave 8 or newer with `mkoctfile`. MATLAB with a configured C compiler (the gate does not run MATLAB).
+- **Supported versions:** Octave 8 or newer with `mkoctfile`. MATLAB with a configured C compiler.
 - **Platforms:** the commands below are for Linux. Adjust the system libraries for other platforms. A built Octave package works only on the platform and Octave version that built it.
 - **Tools:** a C compiler and the Rust toolchain.
 - **Import line:** in Octave, run `pkg('load', 'ricemath-cosmo')` once. In MATLAB, call `addpath` as shown. Then call `ricemath.cosmo.version()` to test the install.
 
 ### Build with Octave
 
-Use Octave 8 or newer, `mkoctfile`, a C compiler, and the repository's Rust toolchain. From the repository root on Linux, run the same build commands as the gate:
+Use Octave 8 or newer, `mkoctfile`, a C compiler, and the repository's Rust toolchain. From the repository root on Linux, run these build commands:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-cosmo-capi
@@ -58,8 +58,8 @@ addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), 
         fullfile(root, 'target', 'matlab'));
 ```
 
-Adjust system libraries for other platforms. MATLAB uses its own MEX extension; an Octave MEX file is not a MATLAB binary. The gate does not build or run MATLAB: no MATLAB licence is available to it.
-MATLAB `checkcode` remains an owner step (D54). The Octave package builder is for Octave; MATLAB uses the paths above directly.
+Adjust system libraries for other platforms. MATLAB uses its own MEX extension; an Octave MEX file is not a MATLAB binary.
+The Octave package builder is for Octave; MATLAB uses the paths above directly.
 
 ## Quick start
 

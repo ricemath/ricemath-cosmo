@@ -49,7 +49,7 @@ The loader tries the file named by `-Dricemath.cosmo.lib`, then `RICEMATH_COSMO_
 It writes the jar file to a private temporary folder of the process, loads it, and removes it when the process ends.
 If your platform is not in the jar, the message names the platform and the property `ricemath.cosmo.lib`. It includes each loader failure as a suppressed exception.
 
-To build the jar from source for this platform, run `tools/gate.sh`, or compile the classes with `javac --release 22` and add the library with the `jar` tool under `native/<os>-<arch>/`.
+To build the jar from source for this platform, compile the classes with `javac --release 22` and add the library with the `jar` tool under `native/<os>-<arch>/`.
 
 ## Complete example
 
