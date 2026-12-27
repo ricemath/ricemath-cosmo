@@ -251,25 +251,17 @@ func TestSettingsFunctionsMatchPlainCalls(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, err := SettingsCosmology(&s)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	w, err := ComovingDistanceWith(&s, 0.5)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	p, err := ComovingDistance(&c, 0.5)
-	if err != nil {
-		t.Fatal(err)
-	}
+	requireNoError(t, err)
 	if math.Float64bits(w) != math.Float64bits(p) {
 		t.Fatal("comoving distance")
 	}
 	r, err := HaloRadiusKpcWith(&s, 0.3, 1e13)
 	pr, perr := HaloRadiusKpc(&c, 0.3, 1e13, 200)
-	if perr != nil {
-		t.Fatal(perr)
-	}
+	requireNoError(t, perr)
 	if err != nil || math.Float64bits(r) != math.Float64bits(pr) {
 		t.Fatal("halo radius", err)
 	}
@@ -361,5 +353,13 @@ func TestSettingsFromFileAndEnv(t *testing.T) {
 	t.Setenv("RICEMATH_COSMO_NOPE", "1")
 	if _, err := SettingsFromEnv(); err == nil {
 		t.Fatal("bad variable")
+	}
+}
+
+// requireNoError stops the test when err is set.
+func requireNoError(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
 	}
 }
