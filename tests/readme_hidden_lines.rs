@@ -22,7 +22,9 @@ fn readme_rust_examples_show_no_hidden_line() {
             continue;
         }
         if line.starts_with("# ") || line == "#" {
-            faults.push(format!("README.md:{number}: hidden line in a rust example: {line}"));
+            faults.push(format!(
+                "README.md:{number}: hidden line in a rust example: {line}"
+            ));
         }
     }
     assert!(faults.is_empty(), "{}", faults.join("\n"));
