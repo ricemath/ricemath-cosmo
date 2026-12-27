@@ -21,6 +21,7 @@ include = [
     "!/tests/generated_table.rs", "!/tests/guide_uncertainty.rs", "!/tests/lint_standard.rs",
     "!/tests/oracle_density.rs", "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_write.rs",
     "!/tests/sverif.rs", "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_pages.rs",
+    "!/tests/wheel_licence_steps.rs",
     "!/tests/validation_report_coverage.rs",
     "!/tests/tool_present/**", "!/tests/plain_api/**", "!/tests/sverif/**", "!/tests/data/plain_api.txt",
 ]
