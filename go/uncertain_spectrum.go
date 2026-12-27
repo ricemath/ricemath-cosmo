@@ -197,7 +197,7 @@ func transferNoWiggleDual(k, om, ob, h, th2 dual) dual {
 
 // transferDual is the dual-number form of the Eisenstein and Hu (1998) transfer function. The
 // second result is the step of the corner at x = 1e-8 (zero when there is no corner).
-func transferDual(inp [5]dual, wiggle bool) (dual, float64) {
+func transferDual(inp [5]dual, wiggle bool) (transfer dual, cornerStep float64) {
 	k, om, ob, h, tcmb := inp[0], inp[1], inp[2], inp[3], inp[4]
 	c, one := dc, dc(1)
 	theta := tcmb.div(c(2.7))
@@ -422,7 +422,7 @@ func kPower(k, n float64) (kn, slopeK, slopeN float64) {
 
 // powerGradient is the product rule over growth, transfer and power law. It returns the
 // gradient in the 13 inputs and k^n.
-func powerGradient(v []float64, td, dg dual) ([]float64, float64) {
+func powerGradient(v []float64, td, dg dual) (gradient []float64, kPowN float64) {
 	k, n, amp := v[7], v[9], v[10]
 	kn, slopeK, slopeN := kPower(k, n)
 	tv, dv := td.v, dg.v
