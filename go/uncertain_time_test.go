@@ -204,10 +204,10 @@ func TestTimeGroupLimitsAndSeams(t *testing.T) {
 	}
 	var in *InvalidInputError
 	var bad *BadStdDevError
-	if _, err := LookbackTimeU(ExactCosmology(flat), Measured[float64]{Value: -1}); !errors.As(err, &in) || in.Name != "z" {
+	if _, err = LookbackTimeU(ExactCosmology(flat), Measured[float64]{Value: -1}); !errors.As(err, &in) || in.Name != "z" {
 		t.Errorf("negative z: %v", err)
 	}
-	if _, err := ComovingVolumeU(ExactCosmology(flat), Measured[float64]{Value: 1, StdDev: math.NaN()}); !errors.As(err, &bad) || bad.Input != "z" {
+	if _, err = ComovingVolumeU(ExactCosmology(flat), Measured[float64]{Value: 1, StdDev: math.NaN()}); !errors.As(err, &bad) || bad.Input != "z" {
 		t.Errorf("bad std_dev: %v", err)
 	}
 	u, err := AgeU(ExactCosmology(flat), Measured[float64]{Value: 1, StdDev: 0.7})

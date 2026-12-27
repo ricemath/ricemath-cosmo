@@ -342,7 +342,7 @@ func TestSettingsFromFileAndEnv(t *testing.T) {
 	if err != nil || s.HaloOverdensity != 500 {
 		t.Fatal(s.HaloOverdensity, err)
 	}
-	if _, err := SettingsFromFile(path + ".none"); err == nil {
+	if _, err = SettingsFromFile(path + ".none"); err == nil {
 		t.Fatal("a missing file is an error")
 	}
 	t.Setenv("RICEMATH_COSMO_HALO_OVERDENSITY", "300")

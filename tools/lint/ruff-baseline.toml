@@ -1,7 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/java/gen_uncertain_java.py" = ["E501"]
-"tools/check_c_exports.py" = ["S603"]
-"tools/gen_csharp_uncertain.py" = ["E501"]
-"tools/capi_docs/gen_settings_sections.py" = ["S603"]

@@ -4,6 +4,7 @@ Usage: python3 -I tools/capi_docs/gen_settings_sections.py <repo> <static-librar
 Prints the sections on stdout. Standard library only.
 """
 
+import os
 import shutil
 import subprocess
 import sys
@@ -585,25 +586,51 @@ def run(repo: str, lib: str, code: str) -> str:
     with tempfile.TemporaryDirectory() as d:
         c = Path(d) / "a.c"
         c.write_text(PRE + "{\n" + code + "\n}\nreturn 0;\n}\n")
-        subprocess.run(
-            [
-                cc,
-                "-std=c99",
-                "-I",
-                f"{repo}/capi/include",
-                str(c),
-                lib,
-                "-ldl",
-                "-lpthread",
-                "-lm",
-                "-o",
-                f"{d}/a",
+        command = [
+            cc,
+            "-std=c99",
+            "-I",
+            f"{repo}/capi/include",
+            str(c),
+            lib,
+            "-ldl",
+            "-lpthread",
+            "-lm",
+            "-o",
+            f"{d}/a",
+        ]
+        run_command(command, capture=False)
+        return run_command([f"{d}/a"], capture=True).rstrip("\n")
+
+
+def run_command(command: list[str], *, capture: bool) -> str:
+    """Run a resolved executable directly, optionally capturing both text streams."""
+    if not capture:
+        pid = os.posix_spawn(command[0], command, os.environ)
+        _, status = os.waitpid(pid, 0)
+        code = os.waitstatus_to_exitcode(status)
+        if code:
+            raise subprocess.CalledProcessError(code, command)
+        return ""
+    # Private files avoid blocking on a full stdout or stderr pipe.
+    with tempfile.TemporaryFile(mode="w+t") as stdout, tempfile.TemporaryFile(mode="w+t") as stderr:
+        pid = os.posix_spawn(
+            command[0],
+            command,
+            os.environ,
+            file_actions=[
+                (os.POSIX_SPAWN_DUP2, stdout.fileno(), 1),
+                (os.POSIX_SPAWN_DUP2, stderr.fileno(), 2),
             ],
-            check=True,
         )
-        return subprocess.run([f"{d}/a"], check=True, capture_output=True, text=True).stdout.rstrip(
-            "\n"
-        )
+        _, status = os.waitpid(pid, 0)
+        stdout.seek(0)
+        stderr.seek(0)
+        output, errors = stdout.read(), stderr.read()
+    code = os.waitstatus_to_exitcode(status)
+    if code:
+        raise subprocess.CalledProcessError(code, command, output, errors)
+    return output
 
 
 def main() -> None:
@@ -623,10 +650,12 @@ def main() -> None:
             out.extend("| " + " | ".join(r) + " |" for r in rows)
         else:
             out.append("The function has no input.")
-        out.extend((
-            f"\n**Result:** {result}\n",
-            "**Errors:**" if errs else "**Errors:** None.",
-        ))
+        out.extend(
+            (
+                f"\n**Result:** {result}\n",
+                "**Errors:**" if errs else "**Errors:** None.",
+            )
+        )
         out.extend(errs)
         code = pre + ex
         text = run(repo, lib, code)
@@ -639,4 +668,5 @@ def main() -> None:
         print("\n".join(out))
 
 
-main()
+if __name__ == "__main__":
+    main()

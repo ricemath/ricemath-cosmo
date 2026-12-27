@@ -47,7 +47,8 @@ ov = [HEAD, "namespace RiceMath.Cosmo;\n\n"]
 pr = [
     HEAD,
     (
-        "/// <summary>The lower-level calls with spans and a correlation matrix. Each result "
+        "/// <summary>The lower-level calls with spans and a correlation "
+        "matrix. Each result "
         "is in the order of the C arguments.</summary>\npublic static class "
         "CosmologyUncertain\n{\n"
     ),
@@ -59,30 +60,58 @@ for plain, cname, base, n, names in rows:
     assert len(allnames) == n, cname
     pmodel = "" if plain else "in CosmoParams p, "
     nat.append(
-        f"    [LibraryImport(Library)]\n    internal static partial int {cname}_propagate({pmodel}in double value, in double stdDev, in double corr, out double outValue, out double outStdDev, out int outNote, ref double outGrad, out NativeDetail detail);\n\n".replace(
+        f"    [LibraryImport(Library)]\n    internal static partial int "
+        f"{cname}_propagate({pmodel}in double value, in double stdDev, in "
+        f"double corr, out double outValue, out double outStdDev, out int "
+        f"outNote, ref double outGrad, out NativeDetail detail);\n\n".replace(
             ("_propagate_propagate"), ("_propagate")
         )
     )
     nm = ", ".join(f'"{x}"' for x in allnames)
-    call = f"Native.{cname}({'' if plain else 'in model, '}in v, in s, in c, out ov, out os, out note, ref g, out detail)"
+    call = (
+        f"Native.{cname}({'' if plain else 'in model, '}in v, in s, in c, out "
+        f"ov, out os, out note, ref g, out detail)"
+    )
     if plain:
         pr.append(
-            f"    /// <summary>Propagates uncertainty through {P}. `value` and `stdDev` hold {n} numbers; `corr` is empty or {n} x {n} in row-major order.</summary>\n    public static MeasuredResult {P}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr) =>\n        UncertainCore.Run({n}, new[] {{ {nm} }}, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>\n            {call});\n\n"
+            f"    /// <summary>Propagates uncertainty through {P}. `value` and "
+            f"`stdDev` hold {n} numbers; `corr` is empty or {n} x {n} in row-major "
+            f"order.</summary>\n    public static MeasuredResult "
+            f"{P}Propagate(ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, "
+            f"ReadOnlySpan<double> corr) =>\n        UncertainCore.Run({n}, new[] "
+            f"{{ {nm} }}, value, stdDev, corr, (in double v, in double s, in double "
+            f"c, out double ov, out double os, out int note, ref double g, out "
+            f"NativeDetail detail) =>\n            {call});\n\n"
         )
     else:
         pr.append(
-            f"    /// <summary>Propagates uncertainty through {P}. `value` and `stdDev` hold {n} numbers (the seven model reals first); `corr` is empty or {n} x {n} in row-major order. The real fields of `p` are not read.</summary>\n    public static MeasuredResult {P}Propagate(CosmoParams p, ReadOnlySpan<double> value, ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)\n    {{\n        CosmoParams model = p;\n        return UncertainCore.Run({n}, new[] {{ {nm} }}, value, stdDev, corr, (in double v, in double s, in double c, out double ov, out double os, out int note, ref double g, out NativeDetail detail) =>\n            {call});\n    }}\n\n"
+            f"    /// <summary>Propagates uncertainty through {P}. `value` and "
+            f"`stdDev` hold {n} numbers (the seven model reals first); `corr` is "
+            f"empty or {n} x {n} in row-major order. The real fields of `p` are not "
+            f"read.</summary>\n    public static MeasuredResult "
+            f"{P}Propagate(CosmoParams p, ReadOnlySpan<double> value, "
+            f"ReadOnlySpan<double> stdDev, ReadOnlySpan<double> corr)\n    {{\n     "
+            f"   CosmoParams model = p;\n        return UncertainCore.Run({n}, "
+            f"new[] {{ {nm} }}, value, stdDev, corr, (in double v, in double s, in "
+            f"double c, out double ov, out double os, out int note, ref double g, "
+            f"out NativeDetail detail) =>\n            {call});\n    }}\n\n"
         )
     rest = names
     args = ", ".join(f"Measured {camel(x)}" for x in rest)
     cs_args = ", ".join(camel(x) for x in rest)
     if plain:
         ov.append(
-            f"    /// <summary>The call {P} with measured numbers. Each input is a value and a std_dev.</summary>\n    public static MeasuredResult {P}({args}) =>\n        UncertainCore.Call({n}, CosmologyUncertain.{P}Propagate, {cs_args});\n\n"
+            f"    /// <summary>The call {P} with measured numbers. Each input is a "
+            f"value and a std_dev.</summary>\n    public static MeasuredResult "
+            f"{P}({args}) =>\n        UncertainCore.Call({n}, "
+            f"CosmologyUncertain.{P}Propagate, {cs_args});\n\n"
         )
     else:
         ov.append(
-            f"    /// <summary>The call {P} with a measured model and measured numbers.</summary>\n    public static MeasuredResult {P}(MeasuredParams p, {args}) =>\n        UncertainCore.Call(p, {n}, CosmologyUncertain.{P}Propagate, {cs_args});\n\n"
+            f"    /// <summary>The call {P} with a measured model and measured "
+            f"numbers.</summary>\n    public static MeasuredResult "
+            f"{P}(MeasuredParams p, {args}) =>\n        UncertainCore.Call(p, {n}, "
+            f"CosmologyUncertain.{P}Propagate, {cs_args});\n\n"
         )
 nat.append("}\n")
 ov.append("}\n")
