@@ -4,6 +4,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- Licences: NOTICE ends with the licence texts of each crate that a compiled package contains (`tools/third_party_notices.py`, checked by the gate); libm is MIT only. The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE (`license-files`), and the npm package and C archive carry the same three files.
 - Tests: the gate and the platform run test the unpacked crate package (`tools/gate.sh`, `release-ci.yml`); the tests that read repository files or start other programs are left out of the package and still run in the gate.
 - Gate: gnatcheck and AUnit are found through the default install folders; a gnatcheck failure or a missing AUnit is red. Four rules in ada/gnatcheck.rules (cyclomatic complexity 20); five subprograms split into private helpers with no change of result.
 - Excel XLL: worksheet functions for the named parameter sets (`COSMO.COSMOLOGY_SET`), the observer functions (`COSMO.PROPER_KPC_PER_ARCSEC`, `COSMO.LOOKBACK_TIME_BETWEEN`, `COSMO.SURVEY_COMOVING_VOLUME`, `COSMO.LUMINOSITY_ERG_S`, `COSMO.FLUX_ERG_S_CM2`, `COSMO.BAND_LUMINOSITY_ERG_S`) and the halo functions (virial overdensity, halo radius and mass, NFW density, mass, speed and potential, concentration conversion, `COSMO.HALO_CONCENTRATION`, `COSMO.HALO_MULTIPLICITY`), with tests against `tests/data/halo.tsv`.

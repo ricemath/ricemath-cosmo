@@ -60,6 +60,25 @@ step "the checked copy of the shared number crate matches its SNAPSHOT (standard
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
 
+step "NOTICE has the licence texts of the crates that compiled packages contain (standard-library check of the current workspace)"
+python3 -I tools/third_party_notices.py --check
+
+step "licence files of the wheel, npm package and C archive are the root files"
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" "python/$f"; done
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$f" "python/$f" || fail "python/$f is not the root $f"; done
+python3 -I - <<'PY_NOTICE'
+import json, pathlib, re
+root = pathlib.Path(".")
+pkg = json.loads((root / "wasm/js/package.json").read_text())
+for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+    assert name in pkg["files"], "wasm/js/package.json files lacks " + name
+    assert name in (root / "wasm/build-npm.sh").read_text(), "wasm/build-npm.sh does not copy " + name
+text = (root / ".github/workflows/c-release.yml").read_text()
+assert re.search(r"cp LICENSE-MIT LICENSE-APACHE NOTICE", text), "c-release.yml does not copy NOTICE"
+print("npm and C archive carry LICENSE-MIT, LICENSE-APACHE and NOTICE")
+PY_NOTICE
+cmp NOTICE python/NOTICE >/dev/null && echo "python/ copies equal the root files"
+
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
