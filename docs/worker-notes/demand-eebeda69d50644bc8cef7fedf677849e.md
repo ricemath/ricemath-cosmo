@@ -1,2 +1,3 @@
 - Start: lint findings on head (ruff TRY003/EM101 in python/tests/test_parameters.py, ruff format in python/pyo3/tests/test_package.py, clippy doc-markdown in python/pyo3/src/model.rs). Plan: fix those only, run focused checks, commit.
 - Fixed clippy doc-markdown, TRY003/EM101, ruff format; ruff + pyo3 clippy clean. Committing.
+- Fixed 2 E501 docstrings in test_package.py; ruff clean. pytest collection errors are env (package not built) - checking.
