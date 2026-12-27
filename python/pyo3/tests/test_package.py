@@ -128,7 +128,7 @@ STUB = ROOT.parent / "pyrmathcosmo" / "_native_pyo3.pyi"
 
 
 def test_stub_matches_package() -> None:
-    """Given the real stub, when compared with the package, then no name, field or member is missing."""
+    """Given the real stub, when compared, then no name, field or member is missing."""
     assert not stub_problems(STUB.read_text(), rp)
 
 
@@ -140,7 +140,7 @@ def test_stub_finds_missing_name(tmp_path: Path) -> None:
 
 
 def test_stub_finds_missing_field(tmp_path: Path) -> None:
-    """Given a stub with an extra method on Cosmology, when compared, then the missing field is found."""
+    """Given a stub with a changed Cosmology, when compared, then the missing field is found."""
     copy = tmp_path / "stub.pyi"
     text = STUB.read_text().replace(
         "class Cosmology:\n",
