@@ -437,12 +437,12 @@ func TestSoundAndParticleHorizonLimits(t *testing.T) {
 	}
 	v := append([]float64(nil), sound.values...)
 	v[7] = 0.4
-	if _, err := sound.prop(v, make([]float64, 9), nil); !errors.As(err, &in) || in.Name != "ob0" {
+	if _, err = sound.prop(v, make([]float64, 9), nil); !errors.As(err, &in) || in.Name != "ob0" {
 		t.Errorf("ob0 above om0: %v", err)
 	}
 	var nv *NoValueError
 	none := specModel(t, NoRadiation[float64]())
-	if _, err := SoundHorizonU(ExactCosmology(none), Measured[float64]{Value: 0.05}, Measured[float64]{Value: 1100}); !errors.As(err, &nv) {
+	if _, err = SoundHorizonU(ExactCosmology(none), Measured[float64]{Value: 0.05}, Measured[float64]{Value: 1100}); !errors.As(err, &nv) {
 		t.Errorf("no photons: %v", err)
 	}
 	u, err = SoundHorizonU(m, Measured[float64]{Value: 0.049}, Measured[float64]{Value: 1, StdDev: 0.7})
@@ -488,7 +488,7 @@ func TestSpectrumSeamsAndUnavailable(t *testing.T) {
 		t.Errorf("away from the corner: %v %v", wide, err)
 	}
 	// omega_b = 0 is allowed for the no-wiggle form but has no slope in omega_b.
-	if _, err := TransferEH98NoWiggleU(exact(0.1), exact(0.3), exact(0), exact(0.7), exact(2.725)); err != nil {
+	if _, err = TransferEH98NoWiggleU(exact(0.1), exact(0.3), exact(0), exact(0.7), exact(2.725)); err != nil {
 		t.Errorf("exact omega_b = 0: %v", err)
 	}
 	_, err = TransferEH98NoWiggleU(exact(0.1), exact(0.3), Measured[float64]{Value: 0, StdDev: 0.01}, exact(0.7), exact(2.725))
