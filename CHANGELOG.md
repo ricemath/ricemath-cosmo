@@ -5,6 +5,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 ## Unreleased
 
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them.
+- R: the install steps of the R page work in a fresh clone (clone, `cargo build --release`, `R CMD INSTALL r`); the package links the static C library, so it loads after the build folder is gone; a test runs the R examples of the page in order.
 - C library: a program finds the shared library by its own name, on an rpath or in a standard folder, and not in the folder where the library was built.
 - Python: `Cosmology.parameters` is now present on the compiled class as on the type stub: a read-only tuple of the nine model values in the same order in both the compiled and the ctypes layers; the package test reads the stub and fails on a missing name, field or non-int IntEnum member.
 - README: the last Rust example of the uncertainty section no longer hides a line with "# ", so a copy of the example shows the same code as the page. A test in `tests/readme_hidden_lines.rs` keeps hidden lines out of the README's Rust examples.
