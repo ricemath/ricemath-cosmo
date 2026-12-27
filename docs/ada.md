@@ -1556,7 +1556,7 @@ R : constant Result := P.Band_Luminosity_Erg_S (Made.Value, 1.0, 1.0e-13, 1.7);
 
 ### Example with output
 
-The program `ada/examples/halo_example.adb` uses a named set, a halo radius, a circular speed, a scale and one invalid input. The gate builds it and compares its output with the block below.
+The program `ada/examples/halo_example.adb` uses a named set, a halo radius, a circular speed, a scale and one invalid input. Its output is the block below.
 
 ```text
 radius in kpc: 2.11634099173028E+02
