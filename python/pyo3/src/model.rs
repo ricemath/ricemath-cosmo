@@ -111,27 +111,6 @@ macro_rules! builder {
 }
 
 impl Spec {
-    builder!(build_f64, f64, Ok);
-    builder!(build_f32, f32, narrow);
-}
-
-/// A checked model: it keeps its inputs and the f64 build.
-#[pyclass(frozen, module = "pyrmathcosmo._native_pyo3")]
-#[derive(Debug)]
-pub(crate) struct Cosmology {
-    spec: Spec,
-    built: Core<f64>,
-}
-
-impl Cosmology {
-    pub(crate) fn build_f32(&self) -> PyResult<Core<f32>> {
-        self.spec.build_f32()
-    }
-
-    pub(crate) fn f64(&self) -> &Core<f64> {
-        &self.built
-    }
-
     /// The nine inputs in the order of the ctypes layer: h0, om0, ode0, t_cmb0, n_eff,
     /// w0, wa, a flag for ode0 given, and the dark energy code (0 Lambda, 1 ConstantW, 2 W0Wa).
     fn values(&self) -> (f64, f64, f64, f64, f64, f64, f64, f64, f64) {
@@ -155,6 +134,27 @@ impl Cosmology {
             given,
             code,
         )
+    }
+
+    builder!(build_f64, f64, Ok);
+    builder!(build_f32, f32, narrow);
+}
+
+/// A checked model: it keeps its inputs and the f64 build.
+#[pyclass(frozen, module = "pyrmathcosmo._native_pyo3")]
+#[derive(Debug)]
+pub(crate) struct Cosmology {
+    spec: Spec,
+    built: Core<f64>,
+}
+
+impl Cosmology {
+    pub(crate) fn build_f32(&self) -> PyResult<Core<f32>> {
+        self.spec.build_f32()
+    }
+
+    pub(crate) fn f64(&self) -> &Core<f64> {
+        &self.built
     }
 
     fn make(spec: Spec) -> PyResult<Self> {
@@ -183,7 +183,7 @@ impl Cosmology {
     /// The nine inputs of the model, in the order of the ctypes layer (read-only).
     #[getter]
     fn parameters(&self) -> (f64, f64, f64, f64, f64, f64, f64, f64, f64) {
-        self.values()
+        self.spec.values()
     }
 
     /// Derive the dark energy density with exactly zero curvature.
