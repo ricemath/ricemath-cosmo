@@ -77,8 +77,8 @@ fn program_linked_by_full_path_needs_short_name() -> TestResult {
     let status = Command::new("cc")
         .arg("-std=c99")
         .arg(&source)
-        .arg(&lib)
         .arg("-Wl,--no-as-needed")
+        .arg(&lib)
         .arg("-o")
         .arg(&exe)
         .status()?;
