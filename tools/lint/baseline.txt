@@ -3,5 +3,6 @@ src/float.rs 1
 src/lib.rs 1
 src/config.rs 1
 src/settings.rs 3
+capi/build.rs 1
 capi/src/settings_c.rs 1
 capi/tests/settings.rs 3

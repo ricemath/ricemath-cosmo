@@ -4,6 +4,7 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- C library: a program finds the shared library by its own name, on an rpath or in a standard folder, and not in the folder where the library was built.
 - Python: `Cosmology.parameters` is now present on the compiled class as on the type stub: a read-only tuple of the nine model values in the same order in both the compiled and the ctypes layers; the package test reads the stub and fails on a missing name, field or non-int IntEnum member.
 - README: the last Rust example of the uncertainty section no longer hides a line with "# ", so a copy of the example shows the same code as the page. A test in `tests/readme_hidden_lines.rs` keeps hidden lines out of the README's Rust examples.
 - Licences: NOTICE ends with the licence texts of each crate that a compiled package contains (`tools/third_party_notices.py`, checked by the gate); libm is MIT only. The wheel carries LICENSE-MIT, LICENSE-APACHE and NOTICE (`license-files`), and the npm package and C archive carry the same three files.

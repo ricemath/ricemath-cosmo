@@ -36,6 +36,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_cosmo_capi -lm -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library carries the name `libricemath_cosmo_capi.so` on Linux and `@rpath/libricemath_cosmo_capi.dylib` on macOS. A program finds that name on an rpath, or in a standard library folder.
+
 ## Prebuilt archives
 
 Download archives from [GitHub Releases](https://github.com/ricemath/ricemath-cosmo/releases).
