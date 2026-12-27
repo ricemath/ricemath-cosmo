@@ -1,0 +1,98 @@
+//! Linux check that the shared library carries its short SONAME and that a program
+//! linked with its full path records only the short name.
+
+#![cfg(target_os = "linux")]
+
+use std::env;
+use std::error::Error;
+use std::fs;
+use std::path::PathBuf;
+use std::process::Command;
+
+type TestResult = Result<(), Box<dyn Error>>;
+
+const PACKAGE: &str = env!("CARGO_PKG_NAME");
+const LIB_FILE: &str = "libricemath_cosmo_capi.so";
+
+fn target_dir() -> PathBuf {
+    match env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+    }
+}
+
+// Builds the shared library now, so that an old file in the target folder is never read.
+fn build_shared_library() -> Result<PathBuf, Box<dyn Error>> {
+    let cargo = env!("CARGO");
+    let status = Command::new(cargo)
+        .args(["build", "--offline", "-p", PACKAGE])
+        .status()?;
+    if !status.success() {
+        return Err("cargo build of the C library failed".into());
+    }
+    let lib = target_dir().join("debug").join(LIB_FILE);
+    if !lib.is_file() {
+        return Err(format!("missing {}", lib.display()).into());
+    }
+    Ok(lib)
+}
+
+// Returns the entries of one kind ("SONAME" or "NEEDED") from `readelf -d`.
+fn dynamic_entries(path: &PathBuf, kind: &str) -> Result<Vec<String>, Box<dyn Error>> {
+    let out = Command::new("readelf").arg("-d").arg(path).output()?;
+    if !out.status.success() {
+        return Err("readelf -d failed".into());
+    }
+    let text = String::from_utf8(out.stdout)?;
+    Ok(text
+        .lines()
+        .filter(|line| line.contains(&format!("({kind})")))
+        .filter_map(|line| {
+            let start = line.find('[')? + 1;
+            let end = line.rfind(']')?;
+            Some(line[start..end].to_string())
+        })
+        .collect())
+}
+
+// Given a Linux build, when the library is read, then its SONAME is the short name lib<name>.so.
+#[test]
+fn shared_library_has_short_soname() -> TestResult {
+    let lib = build_shared_library()?;
+    assert_eq!(dynamic_entries(&lib, "SONAME")?, vec![LIB_FILE.to_string()]);
+    Ok(())
+}
+
+// Given a program linked with the full path of the library, when its NEEDED list is read,
+// then the library appears only as its short name, never as a path of the build folder.
+#[test]
+fn program_linked_by_full_path_needs_short_name() -> TestResult {
+    let lib = build_shared_library()?;
+    let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-check");
+    fs::create_dir_all(&dir)?;
+    let source = dir.join("empty.c");
+    fs::write(&source, "int main(void) { return 0; }\n")?;
+    let exe = dir.join("empty");
+    // The program uses no symbol of the library, so the linker must keep it with --no-as-needed.
+    let status = Command::new("cc")
+        .arg("-std=c99")
+        .arg(&source)
+        .arg(&lib)
+        .arg("-Wl,--no-as-needed")
+        .arg("-o")
+        .arg(&exe)
+        .status()?;
+    if !status.success() {
+        return Err("cc failed to link the program".into());
+    }
+    let needed = dynamic_entries(&exe, "NEEDED")?;
+    assert!(
+        needed.iter().any(|name| name == LIB_FILE),
+        "NEEDED list lacks {LIB_FILE}: {needed:?}"
+    );
+    assert!(
+        needed.iter().all(|name| !name.contains('/')),
+        "NEEDED list holds a path: {needed:?}"
+    );
+    Ok(())
+}
