@@ -64,7 +64,7 @@ step "NOTICE has the licence texts of the crates that compiled packages contain 
 python3 -I tools/third_party_notices.py --check
 
 step "licence files of the wheel, npm package and C archive are the root files"
-for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cp "$f" "python/$f"; done
+bash tools/python/stage_licences.sh
 for f in LICENSE-MIT LICENSE-APACHE NOTICE; do cmp "$f" "python/$f" || fail "python/$f is not the root $f"; done
 python3 -I - <<'PY_NOTICE'
 import json, pathlib, re
@@ -678,6 +678,7 @@ wheel_venv=target/wheel-venv
 wheel_run=target/wheel-run
 [ ! -d target/wheels ] || rm -r target/wheels
 (cd python && CARGO_TARGET_DIR="$ROOT/target/pyo3" maturin build --offline --locked --release -i python3 -o "$ROOT/$wheel_dir")
+python3 -I tools/python/check_wheel_licences.py "$wheel_dir"
 shopt -s nullglob
 wheels=("$wheel_dir"/*.whl)
 shopt -u nullglob
