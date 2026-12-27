@@ -53,7 +53,11 @@ func TestTimeGroupGradientsMatchCentralDifference(t *testing.T) {
 	for _, flat := range []bool{false, true} {
 		c := curvedModel(t)
 		if flat {
-			c, _ = Flat(67.5, 0.31, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046))
+			var err error
+			c, err = Flat(67.5, 0.31, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046))
+			if err != nil {
+				t.Fatal(err)
+			}
 		}
 		for name, f := range timeFns() {
 			v := []float64{67.5, 0.31, 0.5, 2.725, 3.046, -0.9, 0.2, inputs[name]}
@@ -80,7 +84,11 @@ func TestVolumeBetweenGradientMatchesCentralDifference(t *testing.T) {
 	for _, flat := range []bool{false, true} {
 		c := curvedModel(t)
 		if flat {
-			c, _ = Flat(67.5, 0.31, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046))
+			var err error
+			c, err = Flat(67.5, 0.31, W0Wa(-0.9, 0.2), NewRadiation(2.725, 3.046))
+			if err != nil {
+				t.Fatal(err)
+			}
 		}
 		v := []float64{67.5, 0.31, 0.5, 2.725, 3.046, -0.9, 0.2, 0.4, 1.3}
 		p, err := ComovingVolumeBetweenPropagate(&c, v, make([]float64, 9), nil)
@@ -97,7 +105,10 @@ func TestVolumeBetweenGradientMatchesCentralDifference(t *testing.T) {
 			want[2] = 0
 		}
 		checkGradient(t, "volume_between", p.Gradient, want)
-		w, _ := ComovingVolumeBetween(&c, v[7], v[8])
+		w, err := ComovingVolumeBetween(&c, v[7], v[8])
+		if err != nil {
+			t.Fatal(err)
+		}
 		if math.Float64bits(p.Output.Value) != math.Float64bits(w) {
 			t.Error("value bits differ")
 		}
@@ -117,13 +128,19 @@ func TestTimeGroupExactInputs(t *testing.T) {
 			}[name]
 		}
 		u, err := f.u(m, Measured[float64]{Value: x})
-		want, _ := f.plain(&c, x)
+		want, err := f.plain(&c, x)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err != nil || u.StdDev != 0 || u.Value != want || u.Warning != nil {
 			t.Errorf("%s: exact U: %v %v", name, u, err)
 		}
 	}
 	u, err := ComovingVolumeBetweenU(m, Measured[float64]{Value: 0.2}, Measured[float64]{Value: 0.9})
-	want, _ := ComovingVolumeBetween(&c, 0.2, 0.9)
+	want, err := ComovingVolumeBetween(&c, 0.2, 0.9)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err != nil || u.StdDev != 0 || u.Value != want {
 		t.Errorf("between exact U: %v %v", u, err)
 	}
@@ -151,7 +168,10 @@ func TestTimeGroupLinkedInputs(t *testing.T) {
 	if math.Abs(linked.Output.StdDev-want) > 1e-9*want {
 		t.Errorf("linked deviation %g, want %g", linked.Output.StdDev, want)
 	}
-	indep, _ := ComovingVolumeBetweenPropagate(&c, v, s, nil)
+	indep, err := ComovingVolumeBetweenPropagate(&c, v, s, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if indep.Output.StdDev == linked.Output.StdDev {
 		t.Error("the correlation did not change the deviation")
 	}
@@ -163,8 +183,14 @@ func TestTimeGroupLinkedInputs(t *testing.T) {
 		r8[i][i] = 1
 	}
 	r8[0][1], r8[1][0] = -0.6, -0.6
-	a8, _ := LookbackTimePropagate(&c, v8, s8, r8)
-	b8, _ := LookbackTimePropagate(&c, v8, s8, nil)
+	a8, err := LookbackTimePropagate(&c, v8, s8, r8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b8, err := LookbackTimePropagate(&c, v8, s8, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if a8.Output.StdDev == b8.Output.StdDev {
 		t.Error("lookback: the correlation did not change the deviation")
 	}
@@ -172,7 +198,10 @@ func TestTimeGroupLinkedInputs(t *testing.T) {
 
 // Seams and input limits: errors of the plain call, bad deviations, near-limit warnings.
 func TestTimeGroupLimitsAndSeams(t *testing.T) {
-	flat, _ := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	flat, err := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	if err != nil {
+		t.Fatal(err)
+	}
 	var in *InvalidInputError
 	var bad *BadStdDevError
 	if _, err := LookbackTimeU(ExactCosmology(flat), Measured[float64]{Value: -1}); !errors.As(err, &in) || in.Name != "z" {
@@ -186,7 +215,10 @@ func TestTimeGroupLimitsAndSeams(t *testing.T) {
 		t.Errorf("near limit z: %v %v", u, err)
 	}
 	// an inverse age within two deviations of the age today
-	now, _ := Age(&flat, 0)
+	now, err := Age(&flat, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
 	u, err = RedshiftAtAgeU(ExactCosmology(flat), Measured[float64]{Value: now - 0.1, StdDev: 0.1})
 	if err != nil || u.Warning == nil || u.Warning.Input != "value" {
 		t.Errorf("near limit age: %v %v", u, err)
@@ -205,9 +237,11 @@ func TestTimeGroupLimitsAndSeams(t *testing.T) {
 
 // The between form: order of the checks, empty interval, warnings, wrong length.
 func TestTimeGroupBetweenSeams(t *testing.T) {
-	flat, _ := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	flat, err := Flat(70.0, 0.3, Lambda[float64](), NoRadiation[float64]())
+	if err != nil {
+		t.Fatal(err)
+	}
 	var in *InvalidInputError
-	var err error
 	z := Measured[float64]{Value: 1}
 	if _, err = ComovingVolumeBetweenU(ExactCosmology(flat), z, Measured[float64]{Value: 0.5}); !errors.As(err, &in) || in.Name != "z2" {
 		t.Errorf("z2 < z1: %v", err)

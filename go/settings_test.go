@@ -255,13 +255,22 @@ func TestSettingsFunctionsMatchPlainCalls(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	w, _ := ComovingDistanceWith(&s, 0.5)
-	p, _ := ComovingDistance(&c, 0.5)
+	w, err := ComovingDistanceWith(&s, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := ComovingDistance(&c, 0.5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if math.Float64bits(w) != math.Float64bits(p) {
 		t.Fatal("comoving distance")
 	}
 	r, err := HaloRadiusKpcWith(&s, 0.3, 1e13)
-	pr, _ := HaloRadiusKpc(&c, 0.3, 1e13, 200)
+	pr, err := HaloRadiusKpc(&c, 0.3, 1e13, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if err != nil || math.Float64bits(r) != math.Float64bits(pr) {
 		t.Fatal("halo radius", err)
 	}
@@ -298,7 +307,10 @@ func TestSettingsFunctionsMatchPlainCalls(t *testing.T) {
 
 func TestSettingsDarkEnergyAndRadiation(t *testing.T) {
 	s := DefaultSettings()
-	c, _ := SettingsCosmology(&s)
+	c, err := SettingsCosmology(&s)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if c.DarkEnergy().Kind != DarkEnergyLambda {
 		t.Fatal("lambda")
 	}
