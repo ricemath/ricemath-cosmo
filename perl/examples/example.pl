@@ -1,3 +1,4 @@
+use Math::RiceMath::Cosmo::Error;
 package main;
 
 use strict;
