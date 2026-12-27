@@ -42,6 +42,7 @@ Download archives from [GitHub Releases](https://github.com/ricemath/ricemath-co
 Each archive contains the C99 header in `include/` and the libraries in `lib/`.
 It also contains `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE`.
 You do not need Rust to use these files.
+A program finds the shared library through an rpath set by its build, or through a standard folder of the system, never through the folder where the library was built.
 
 The archive name is `ricemath-cosmo-capi-<version>-<target>.tar.gz`.
 Windows uses `ricemath-cosmo-capi-<version>-<target>.zip`.
