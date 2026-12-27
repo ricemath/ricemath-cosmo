@@ -31,7 +31,10 @@ fn stage_errors(text: &str) -> Vec<String> {
         }
         let start = step_start(&lines, i);
         if !(start..i).any(|j| lines[j].contains(STAGE)) {
-            errors.push(format!("line {}: maturin build has no {STAGE} call in its step", i + 1));
+            errors.push(format!(
+                "line {}: maturin build has no {STAGE} call in its step",
+                i + 1
+            ));
         }
     }
     errors
@@ -46,9 +49,15 @@ fn check_errors(text: &str) -> Vec<String> {
             continue;
         }
         let start = step_start(&lines, i);
-        let job = (0..start).rev().find(|&j| is_job_key(lines[j])).unwrap_or(0);
+        let job = (0..start)
+            .rev()
+            .find(|&j| is_job_key(lines[j]))
+            .unwrap_or(0);
         if !(job..start).any(|j| lines[j].contains(CHECK)) {
-            errors.push(format!("line {}: wheel upload has no {CHECK} call before it", i + 1));
+            errors.push(format!(
+                "line {}: wheel upload has no {CHECK} call before it",
+                i + 1
+            ));
         }
     }
     errors
@@ -72,7 +81,11 @@ fn source_package_does_not_call_the_staging_script() {
     for (i, line) in lines.iter().enumerate() {
         if line.contains("maturin sdist") {
             let start = step_start(&lines, i);
-            assert!(!(start..i).any(|j| lines[j].contains(STAGE)), "line {}", i + 1);
+            assert!(
+                !(start..i).any(|j| lines[j].contains(STAGE)),
+                "line {}",
+                i + 1
+            );
         }
     }
 }
@@ -95,7 +108,11 @@ fn a_step_without_the_staging_call_is_refused() {
 // Given a copy of the workflow with the check removed from a wheel job, when it is checked, then it is refused.
 #[test]
 fn a_wheel_job_without_the_licence_check_is_refused() {
-    let changed = WHEELS.replacen("run: python3 -I tools/python/check_wheel_licences.py wheelhouse\n", "", 1);
+    let changed = WHEELS.replacen(
+        "run: python3 -I tools/python/check_wheel_licences.py wheelhouse\n",
+        "",
+        1,
+    );
     assert_ne!(changed, WHEELS);
     assert_eq!(check_errors(&changed).len(), 1);
 }

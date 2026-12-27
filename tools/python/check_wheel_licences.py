@@ -12,10 +12,12 @@ NAMES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normal(data: bytes) -> bytes:
+    """Return the bytes with every line end made LF."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def licence_entries(names: list[str], name: str) -> list[str]:
+    """Return the archive names of NAME under a *.dist-info/licenses/ folder."""
     return [
         n
         for n in names
@@ -27,6 +29,7 @@ def licence_entries(names: list[str], name: str) -> list[str]:
 
 
 def check_wheel(path: Path) -> list[str]:
+    """Return one error line for each licence file that is missing or differs."""
     errors = []
     with zipfile.ZipFile(path) as wheel:
         names = wheel.namelist()
@@ -42,6 +45,7 @@ def check_wheel(path: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
+    """Check every wheel in the folder named by argv[1]; return 0 when all pass."""
     if len(argv) != 2:
         print("usage: check_wheel_licences.py FOLDER", file=sys.stderr)
         return 2
