@@ -921,12 +921,6 @@ C functions: `rm_cosmo_Cosmology::new`, `rm_cosmo_Cosmology::new_f32`.
 
 **Method:** It stores the two numbers.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 C functions: `rm_cosmo_Radiation::new`, `rm_cosmo_Radiation::new_f32`.
 
@@ -1061,19 +1055,6 @@ C functions: `rm_cosmo_comoving_volume_between`, `rm_cosmo_comoving_volume_betwe
 Each `double` method with a model has a same-name overload that takes a `Measured` for each real input and returns an `Uncertain`; the model fields are exact. A method ending in `Propagate` takes the C arrays (`value`, `stdDev`, and a row-major correlation matrix or `null`) and calls `rm_cosmo_<name>_propagate`; with a model, `value` starts with the seven model fields. A note of kind near_limit is in `warnings()` and goes to `System.Logger` at WARNING; an unavailable output throws `CosmoException` of kind `UNAVAILABLE`.
 
 See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/guide/numbers-with-an-uncertainty.md).
-
-## Release notes
-
-### 0.1
-
-Java 22 API over the C shared library, with float and double overloads, immutable model records, complete error details and concurrent calls.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ### properKpcPerArcsec
 
@@ -1314,6 +1295,11 @@ C functions: `rm_cosmo_set_key`, `rm_cosmo_set_values_of`, `rm_cosmo_set_params`
 
 Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_u, omega_dark_energy_propagate, omega_photon_u, omega_photon_propagate, omega_neutrino_u, omega_neutrino_propagate, omega_curvature_u, omega_curvature_propagate, critical_density_u, critical_density_propagate, dark_energy_density_scale_u, dark_energy_density_scale_propagate, dark_energy_w_u, dark_energy_w_propagate, growth_factor_u, growth_factor_propagate, growth_rate_u, growth_rate_propagate, comoving_distance_u, comoving_distance_propagate, luminosity_distance_u, luminosity_distance_propagate, angular_diameter_distance_u, angular_diameter_distance_propagate, e_function_u, e_function_propagate, inv_e_function_u, inv_e_function_propagate, hubble_parameter_u, hubble_parameter_propagate, redshift_at_comoving_distance_u, redshift_at_comoving_distance_propagate, redshift_at_luminosity_distance_u, redshift_at_luminosity_distance_propagate, redshift_at_distance_modulus_u, redshift_at_distance_modulus_propagate, proper_kpc_per_arcmin_u, proper_kpc_per_arcmin_propagate, comoving_kpc_per_arcmin_u, comoving_kpc_per_arcmin_propagate, lookback_time_u, lookback_time_propagate, age_u, age_propagate, redshift_at_lookback_time_u, redshift_at_lookback_time_propagate, redshift_at_age_u, redshift_at_age_propagate, distance_modulus_u, distance_modulus_propagate, transfer_eh98_u, transfer_eh98_propagate, transfer_eh98_nowiggle_u, transfer_eh98_nowiggle_propagate, transverse_comoving_distance_u, transverse_comoving_distance_propagate, particle_horizon_u, particle_horizon_propagate, comoving_volume_u, comoving_volume_propagate, differential_comoving_volume_u, differential_comoving_volume_propagate, angular_diameter_distance_between_propagate, angular_diameter_distance_between_u, comoving_distance_between_propagate, comoving_distance_between_u, comoving_volume_between_propagate, comoving_volume_between_u., power_spectrum_eh98_u, power_spectrum_eh98_propagate, sigma8_from_amplitude_u, sigma8_from_amplitude_propagate, amplitude_from_sigma8_u, amplitude_from_sigma8_propagate, sound_horizon_u, sound_horizon_propagate
 
+## Release notes
+
+### 0.1
+
+Java 22 API over the C shared library, with float and double overloads, immutable model records, complete error details and concurrent calls.
 
 ## Settings record
 
@@ -1353,3 +1339,10 @@ The settings record is a block that the caller owns. The Java package does not w
 `Settings` is the settings record of the C library: `Settings.defaults()`, `Settings.fromFile(path)`, `Settings.fromEnvironment()`, `get`, `getNamed`, `set`, `setNamed`, `applyYaml`, `applyEnvText`, `applyEnvVar`, `yaml()` (written text), `fingerprint()`, `validate()`, `describe()` and `copy()`. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program, the argument. No folder is searched. A config error is a `CosmoException` with `line()` and `key()`. The functions that have a settings form in Rust take a last argument of type `Settings` and then only the numbers, for example `Cosmo.comovingDistance(1.0, settings)`; a call without it gives the same bits as before.
 
 The C calls behind it: `rm_cosmo_settings_age` `rm_cosmo_settings_align` `rm_cosmo_settings_angular_diameter_distance` `rm_cosmo_settings_apply_env_text` `rm_cosmo_settings_apply_env_var` `rm_cosmo_settings_apply_yaml` `rm_cosmo_settings_comoving_distance` `rm_cosmo_settings_cosmology` `rm_cosmo_settings_default` `rm_cosmo_settings_distance_modulus` `rm_cosmo_settings_fingerprint` `rm_cosmo_settings_get` `rm_cosmo_settings_halo_concentration` `rm_cosmo_settings_halo_mass_msun` `rm_cosmo_settings_halo_multiplicity` `rm_cosmo_settings_halo_radius_kpc` `rm_cosmo_settings_info` `rm_cosmo_settings_info_count` `rm_cosmo_settings_lookback_time` `rm_cosmo_settings_luminosity_distance` `rm_cosmo_settings_luminosity_erg_s` `rm_cosmo_settings_proper_kpc_per_arcsec` `rm_cosmo_settings_set` `rm_cosmo_settings_set_named` `rm_cosmo_settings_set_with_sd` `rm_cosmo_settings_size` `rm_cosmo_settings_validate` `rm_cosmo_settings_yaml` 
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
