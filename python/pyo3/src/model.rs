@@ -111,6 +111,31 @@ macro_rules! builder {
 }
 
 impl Spec {
+    /// The nine inputs in the order of the ctypes layer: h0, om0, ode0, `t_cmb0`, `n_eff`,
+    /// w0, wa, a flag for ode0 given, and the dark energy code (0 Lambda, 1 `ConstantW`, 2 `W0Wa`).
+    fn values(&self) -> (f64, f64, f64, f64, f64, f64, f64, f64, f64) {
+        let (code, w0, wa) = match self.energy {
+            None | Some(Energy::Lambda(_)) => (0.0, -1.0, 0.0),
+            Some(Energy::ConstantW(e)) => (1.0, e.w, 0.0),
+            Some(Energy::W0Wa(e)) => (2.0, e.w0, e.wa),
+        };
+        let (ode0, given) = match self.ode0 {
+            None => (0.0, 0.0),
+            Some(ode0) => (ode0, 1.0),
+        };
+        (
+            self.h0,
+            self.om0,
+            ode0,
+            self.radiation.0,
+            self.radiation.1,
+            w0,
+            wa,
+            given,
+            code,
+        )
+    }
+
     builder!(build_f64, f64, Ok);
     builder!(build_f32, f32, narrow);
 }
@@ -155,6 +180,12 @@ impl Cosmology {
 
 #[pymethods]
 impl Cosmology {
+    /// The nine inputs of the model, in the order of the ctypes layer (read-only).
+    #[getter]
+    fn parameters(&self) -> (f64, f64, f64, f64, f64, f64, f64, f64, f64) {
+        self.spec.values()
+    }
+
     /// Derive the dark energy density with exactly zero curvature.
     #[staticmethod]
     #[pyo3(signature = (h0, om0, dark_energy=None, t_cmb0=0.0, n_eff=0.0))]

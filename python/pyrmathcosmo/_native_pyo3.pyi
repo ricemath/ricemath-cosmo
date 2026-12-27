@@ -26,6 +26,8 @@ class W0Wa:
 type Energy = Lambda | ConstantW | W0Wa | None
 
 class Cosmology:
+    @property
+    def parameters(self) -> tuple[float, ...]: ...
     @staticmethod
     def flat(
         h0: float,
