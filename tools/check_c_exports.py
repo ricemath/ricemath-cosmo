@@ -15,8 +15,8 @@ nm is missing. Standard library only.
 import os
 import re
 import shutil
-import tempfile
 import sys
+import tempfile
 from pathlib import Path
 from typing import NoReturn
 

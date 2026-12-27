@@ -633,7 +633,6 @@ def _run(command: list[str], *, capture: bool) -> str:
     return output
 
 
-
 def main() -> None:
     """Print the sections."""
     repo, lib = sys.argv[1], sys.argv[2]
@@ -651,10 +650,12 @@ def main() -> None:
             out.extend("| " + " | ".join(r) + " |" for r in rows)
         else:
             out.append("The function has no input.")
-        out.extend((
-            f"\n**Result:** {result}\n",
-            "**Errors:**" if errs else "**Errors:** None.",
-        ))
+        out.extend(
+            (
+                f"\n**Result:** {result}\n",
+                "**Errors:**" if errs else "**Errors:** None.",
+            )
+        )
         out.extend(errs)
         code = pre + ex
         text = run(repo, lib, code)
