@@ -488,9 +488,7 @@ test('platform workflows retain template matrices and library values', () => {
   assert.equal((wheels.match(/unset PYTHONPATH RICEMATH_COSMO_LIB/g) ?? []).length, 3);
 });
 
-const ciSource = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
 const gateJob = ciSource.split('\n  gate:\n')[1] ?? '';
-const setupSource = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
 
 // Given ci.yml, when checked, then the gate job runs in the shared image pinned by its sha256 digest.
 test('gate job runs in the shared image by digest', () => {
@@ -513,7 +511,7 @@ test('gate job has no tool install steps', () => {
 // Given gate-setup.sh, when read, then it names no tool installer.
 test('setup installs no tool', () => {
   const code = setupSource.split('\n').filter((line) => !line.trimStart().startsWith('#')).join('\n');
-  assert.doesNotMatch(code, /apt-get|sudo|rustup|npm|pip|python3|go install|octave|install /);
+  assert.doesNotMatch(code, /apt-get|sudo|rustup|npm|\bpip\b|python3|go install|octave|install /);
 });
 
 // Given the repository, when setup runs with stub tools, then only cargo fetch runs, once per tracked Cargo.lock.
