@@ -4,7 +4,6 @@ import sys
 from pathlib import Path
 
 U = "https://github.com/ricemath/ricemath-cosmo/blob/main/"
-UC = U + "docs/pages/under-construction.md#"
 _L = [
     ("Rust", U + "README.md"),
     ("Go", U + "go/README.md"),
@@ -16,14 +15,14 @@ _L = [
     ("Perl", U + "docs/perl.md"),
     ("Java", U + "java/README.md"),
     ("Ada", U + "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Kotlin", U + "kotlin/README.md"),
     ("Fortran", U + "fortran/README.md"),
     ("MATLAB and Octave", U + "docs/matlab.md"),
     ("C# and .NET", U + "csharp/README.md"),
     ("Excel", U + "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", U + "php/README.md"),
+    ("Swift", U + "swift/README.md"),
+    ("Visual Basic", U + "vb/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _L)
 FOOTER = (
@@ -53,6 +52,10 @@ BANNED = [
 ]
 PAGES = [
     "java/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
     "csharp/README.md",
     "README.md",
     "python/README.md",
@@ -67,6 +70,7 @@ PAGES = [
 ]
 OWN_LINK_PAGE_GLOBS = ["README.md", "docs/**/*.md", "*/README.md", "*/*/README.md"]
 LABELS = ["**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**"]
+PREP = "<!-- package: in preparation -->"
 NO_RELEASE = ("functions.md", "under-construction.md")
 
 
@@ -167,7 +171,7 @@ def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
             skip |= {norm(w) for w in re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1])}
     heads = sections(text)
     for n in names:
-        if norm(n) in skip or name.endswith(NO_RELEASE):
+        if norm(n) in skip or name.endswith(NO_RELEASE) or PREP in text.splitlines():
             continue
         want = {norm(n), "new" + norm(n)}
         hit = [b for h, b in heads if any(norm(w) in want for w in re.findall(r"[A-Za-z_]\w*", h))]
@@ -203,6 +207,9 @@ def self_test() -> int:
         r = check_page("p.md", bad, names[:1], ref)
         assert r, what
         assert what in " ".join(r), (what, r)
+    prep = ok.split("### Rafter")[0] + PREP + "\n\n" + FOOTER + "\n"
+    assert not check_page("kotlin/README.md", prep, names, ref)
+    assert check_page("kotlin/README.md", prep.replace(PREP, "x"), names, ref)
     tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
     assert not check_page("p.md", tail, names[:1], ref)
     fn = ("### pitch\n\n**In plain words:** a\n\n**Inputs:** a\n\n**Result:** a\n\n"
