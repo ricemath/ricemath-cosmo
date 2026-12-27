@@ -96,7 +96,7 @@ fn e_from_scaled<T: Float>(y: T, p: T) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/hubble.md#e_function`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (14), Sect. 4, p. 4; read directly.
 pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(e_from_scaled(y, p))
@@ -151,7 +151,7 @@ pub fn e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/hubble.md#inv_e_function`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (14), Sect. 4, p. 4 (the integrand 1/E of Eq. (15)); read directly.
 pub fn inv_e_function<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (y, p) = scaled(c, z)?;
     value(T::ONE / e_from_scaled(y, p))

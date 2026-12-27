@@ -30,37 +30,37 @@ Publication data checked: Crossref register, 2026-12-25.
 ## hogg1999
 
 Hogg, D. W. (1999), Distance measures in cosmology.
-Publication data checked: no.
+Publication data checked: arXiv PDF astro-ph/9905116v4, read 2026-12-27 (sha256 in PROVENANCE.md).
 
-- `e_function`: see-also; not read; locator: missing
-- `inv_e_function`: see-also; not read; locator: missing
-- `omega_matter`: see-also; not read; locator: missing
-- `omega_dark_energy`: see-also; not read; locator: missing
+- `e_function`: see-also; read directly; locator: Eq. (14), Sect. 4, p. 4
+- `inv_e_function`: see-also; read directly; locator: Eq. (14), Sect. 4, p. 4 (the integrand 1/E of Eq. (15))
+- `omega_matter`: see-also; read directly; locator: Eq. (5), Sect. 2, p. 2
+- `omega_dark_energy`: see-also; read directly; locator: Eq. (6), Sect. 2, p. 2
 - `omega_photon`: see-also; not read; locator: missing
 - `omega_neutrino`: see-also; not read; locator: missing
-- `omega_curvature`: see-also; not read; locator: missing
-- `critical_density`: see-also; not read; locator: missing
-- `comoving_distance`: see-also; not read; locator: missing
-- `luminosity_distance`: see-also; not read; locator: missing
-- `angular_diameter_distance`: see-also; not read; locator: missing
+- `omega_curvature`: see-also; read directly; locator: Eq. (7), Sect. 2, p. 2
+- `critical_density`: see-also; read directly; locator: Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun `D_H^-3`)
+- `comoving_distance`: see-also; read directly; locator: Eq. (15), Sect. 4, p. 4
+- `luminosity_distance`: see-also; read directly; locator: Eq. (21), Sect. 7, p. 6
+- `angular_diameter_distance`: see-also; read directly; locator: Eq. (18), Sect. 6, p. 5
 - `redshift_at_comoving_distance`: see-also; not read; locator: missing
 - `redshift_at_luminosity_distance`: see-also; not read; locator: missing
 - `redshift_at_distance_modulus`: see-also; not read; locator: missing
-- `distance_modulus`: see-also; not read; locator: missing
-- `proper_kpc_per_arcmin`: see-also; not read; locator: missing
-- `comoving_kpc_per_arcmin`: see-also; not read; locator: missing
-- `hubble_time`: see-also; not read; locator: missing
-- `lookback_time`: see-also; not read; locator: missing
-- `lookback_time_between`: see-also; not read; locator: missing
+- `distance_modulus`: see-also; read directly; locator: Eq. (25), Sect. 7, p. 7
+- `proper_kpc_per_arcmin`: see-also; read directly; locator: Sect. 6, p. 5 (`D_A` converts an angular separation into a proper separation; Eq. (18))
+- `comoving_kpc_per_arcmin`: see-also; read directly; locator: Sect. 5, p. 4 (the comoving separation is `D_M` delta-theta; Eq. (16))
+- `hubble_time`: see-also; read directly; locator: Eq. (3), Sect. 2, p. 1
+- `lookback_time`: see-also; read directly; locator: Eq. (30), Sect. 10, p. 8
+- `lookback_time_between`: see-also; read directly; locator: Eq. (30), Sect. 10, p. 8 (the document integrates from z = 0; the code integrates between two redshifts)
 - `age`: see-also; not read; locator: missing
-- `hubble_distance`: see-also; not read; locator: missing
-- `transverse_comoving_distance`: see-also; not read; locator: missing
+- `hubble_distance`: see-also; read directly; locator: Eq. (4), Sect. 2, p. 1
+- `transverse_comoving_distance`: see-also; read directly; locator: Eq. (16), Sect. 5, p. 4
 - `comoving_distance_between`: see-also; not read; locator: missing
-- `angular_diameter_distance_between`: see-also; not read; locator: missing
+- `angular_diameter_distance_between`: see-also; read directly; locator: Eq. (19), Sect. 6, p. 5
 - `particle_horizon`: see-also; not read; locator: missing
-- `comoving_volume`: see-also; not read; locator: missing
-- `comoving_volume_between`: see-also; not read; locator: missing
-- `differential_comoving_volume`: see-also; not read; locator: missing
+- `comoving_volume`: see-also; read directly; locator: Eq. (29), Sect. 9, p. 8
+- `comoving_volume_between`: see-also; read directly; locator: Eq. (29), Sect. 9, p. 8 (the document gives the volume from z = 0; the code integrates a shell directly)
+- `differential_comoving_volume`: see-also; read directly; locator: Eq. (28), Sect. 9, p. 7
 
 ## bryan1998
 

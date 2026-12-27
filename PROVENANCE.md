@@ -77,3 +77,4 @@ The same recorded terms and SHA256 apply; no paper text or tables are republishe
 | https://arxiv.org/pdf/0803.2706 | 2026-12-25 | 0adfb248b249c8a57ebeaac2df3e05700cba64025cb9417b02345dcaf4aabcba | not kept: docs/sources/arxiv-0803.2706.pdf |
 | https://arxiv.org/pdf/astro-ph/9710107 | 2026-12-25 | d7143df38010174cc98eff2655e11f61ef2e82a5ef126c6d09b9bf8d6c95e90b | not kept: docs/sources/arxiv-astro-ph-9710107.pdf |
 | https://arxiv.org/pdf/astro-ph/9611107 | 2026-12-25 | a5847011c47580d6e0a2df3eb0e4a809ed42387cbda6d507277b1c068648bbc4 | not kept: docs/sources/arxiv-astro-ph-9611107.pdf |
+| https://arxiv.org/pdf/astro-ph/9905116 | 2026-12-26 | 8e100249e7179dc686be105f84217d48b7b8101add14e8fa85d4020e55d9957a | not kept: docs/sources/hogg1999/astro-ph-9905116.pdf |

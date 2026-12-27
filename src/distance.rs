@@ -127,7 +127,7 @@ pub(crate) fn transverse_ratio<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Er
 /// # References
 ///
 /// - Method: `docs/methods/distance.md#comoving_distance`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (15), Sect. 4, p. 4; read directly.
 pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * chi(c, z)?)
@@ -192,7 +192,7 @@ pub fn comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/distance.md#luminosity_distance`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (21), Sect. 7, p. 6; read directly.
 pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? * (T::ONE + z))
@@ -255,7 +255,7 @@ pub fn luminosity_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error>
 /// # References
 ///
 /// - Method: `docs/methods/distance.md#angular_diameter_distance`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (18), Sect. 6, p. 5; read directly.
 pub fn angular_diameter_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * transverse_ratio(c, z)? / (T::ONE + z))

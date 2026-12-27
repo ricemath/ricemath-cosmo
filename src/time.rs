@@ -121,7 +121,7 @@ use crate::model::{Cosmology, DarkEnergy};
 /// # References
 ///
 /// - Method: `docs/methods/time.md#hubble_time`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (3), Sect. 2, p. 1; read directly.
 pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
     T::from_f64(crate::constants::HUBBLE_TIME_GYR_KM_S_MPC) / c.h0()
 }
@@ -213,7 +213,7 @@ pub fn hubble_time<T: Float>(c: &Cosmology<T>) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/time.md#lookback_time`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (30), Sect. 10, p. 8; read directly.
 pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let integral = integrate(
@@ -263,7 +263,7 @@ pub fn lookback_time<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/time.md#lookback_time_between`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (30), Sect. 10, p. 8 (the document integrates from z = 0; the code integrates between two redshifts); read directly.
 pub fn lookback_time_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     crate::error::check_non_negative("z1", z1)?;
     crate::error::check_non_negative("z2", z2)?;

@@ -100,7 +100,7 @@ fn scaled<T: Float>(c: &Cosmology<T>, z: T) -> Result<(T, T, T), Error> {
 /// # References
 ///
 /// - Method: `docs/methods/density.md#omega_matter`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2; read directly.
 pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
     value(c.om0() * a / p)
@@ -170,7 +170,7 @@ pub fn omega_matter<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/density.md#omega_dark_energy`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (6), Sect. 2, p. 2; read directly.
 pub fn omega_dark_energy<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
     if c.ode0() == T::ZERO {
@@ -383,7 +383,7 @@ pub fn omega_neutrino<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/density.md#omega_curvature`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (7), Sect. 2, p. 2; read directly.
 pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     let (_, a, p) = scaled(c, z)?;
     value(c.ok0() * a * a / p)
@@ -455,7 +455,7 @@ pub fn omega_curvature<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/density.md#critical_density`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun `D_H^-3`); read directly.
 /// - Codata (2018), constants, locator: missing; not read.
 /// - Not complete: The factor K uses G (CODATA 2018 value); the value was not read.
 pub fn critical_density<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {

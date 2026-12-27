@@ -41,18 +41,20 @@ kind = "derived"
 method = "docs/methods/hubble.md#e_function"
 [["e_function".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (14), Sect. 4, p. 4"
+read = "direct"
 role = "see-also"
+differs = "The code adds radiation, neutrino and (w0, wa) dark-energy terms that the document does not have; the document has only matter, curvature and Lambda."
 
 ["inv_e_function"]
 kind = "derived"
 method = "docs/methods/hubble.md#inv_e_function"
 [["inv_e_function".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (14), Sect. 4, p. 4 (the integrand 1/E of Eq. (15))"
+read = "direct"
 role = "see-also"
+differs = "The code adds radiation, neutrino and (w0, wa) dark-energy terms that the document does not have; the document has only matter, curvature and Lambda."
 
 ["hubble_parameter"]
 kind = "definition"
@@ -63,22 +65,25 @@ kind = "derived"
 method = "docs/methods/density.md#omega_matter"
 [["omega_matter".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (5), Sect. 2, p. 2"
+read = "direct"
 role = "see-also"
+differs = "The document defines Omega_M only at the present epoch; the code gives the value at redshift z (matter density over P)."
 
 ["omega_dark_energy"]
 kind = "derived"
 method = "docs/methods/density.md#omega_dark_energy"
 [["omega_dark_energy".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (6), Sect. 2, p. 2"
+read = "direct"
 role = "see-also"
+differs = "The document defines Omega_Lambda only at the present epoch for a constant Lambda; the code gives the value at redshift z and allows w and (w0, wa)."
 
 ["omega_photon"]
 kind = "derived"
 method = "docs/methods/density.md#omega_photon"
+note = "Hogg (1999) has no photon density parameter; its Eqs. (5) to (7) have only matter, Lambda and curvature. Gap left."
 [["omega_photon".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -88,6 +93,7 @@ role = "see-also"
 ["omega_neutrino"]
 kind = "derived"
 method = "docs/methods/density.md#omega_neutrino"
+note = "Hogg (1999) has no neutrino density parameter. Gap left."
 [["omega_neutrino".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -99,9 +105,10 @@ kind = "derived"
 method = "docs/methods/density.md#omega_curvature"
 [["omega_curvature".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (7), Sect. 2, p. 2"
+read = "direct"
 role = "see-also"
+differs = "The document has Omega_M + Omega_Lambda + Omega_k = 1; the code also has radiation and neutrino terms in the sum, and gives the value at redshift z."
 
 ["critical_density"]
 kind = "derived"
@@ -109,8 +116,8 @@ method = "docs/methods/density.md#critical_density"
 note = "The factor K uses G (CODATA 2018 value); the value was not read."
 [["critical_density".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (5), Sect. 2, p. 2 (`Omega_M` = 1 gives the critical density; the document gives it only as 7.5e21 h^-1 Msun `D_H^-3`)"
+read = "direct"
 role = "see-also"
 [["critical_density".refs]]
 work = "codata2018"
@@ -171,17 +178,18 @@ kind = "derived"
 method = "docs/methods/distance.md#comoving_distance"
 [["comoving_distance".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (15), Sect. 4, p. 4"
+read = "direct"
 role = "see-also"
+differs = "The code adds radiation, neutrino and (w0, wa) dark-energy terms that the document does not have; the document has only matter, curvature and Lambda."
 
 ["luminosity_distance"]
 kind = "derived"
 method = "docs/methods/distance.md#luminosity_distance"
 [["luminosity_distance".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (21), Sect. 7, p. 6"
+read = "direct"
 role = "see-also"
 
 ["angular_diameter_distance"]
@@ -189,8 +197,8 @@ kind = "derived"
 method = "docs/methods/distance.md#angular_diameter_distance"
 [["angular_diameter_distance".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (18), Sect. 6, p. 5"
+read = "direct"
 role = "see-also"
 
 ["luminosity_erg_s"]
@@ -323,6 +331,7 @@ role = "formula"
 ["redshift_at_comoving_distance"]
 kind = "definition"
 method = "docs/methods/inverse.md#redshift_at_comoving_distance"
+note = "Hogg (1999) gives D_C(z), Eq. (15), but no inverse; the inversion is not in the document. Gap left."
 [["redshift_at_comoving_distance".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -332,6 +341,7 @@ role = "see-also"
 ["redshift_at_luminosity_distance"]
 kind = "definition"
 method = "docs/methods/inverse.md#redshift_at_luminosity_distance"
+note = "Hogg (1999) gives D_L(z), Eq. (21), but no inverse. Gap left."
 [["redshift_at_luminosity_distance".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -341,6 +351,7 @@ role = "see-also"
 ["redshift_at_distance_modulus"]
 kind = "definition"
 method = "docs/methods/inverse.md#redshift_at_distance_modulus"
+note = "Hogg (1999) gives the distance modulus, Eq. (25), but no inverse. Gap left."
 [["redshift_at_distance_modulus".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -639,8 +650,8 @@ kind = "definition"
 method = "docs/methods/scale.md#distance_modulus"
 [["distance_modulus".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (25), Sect. 7, p. 7"
+read = "direct"
 role = "see-also"
 
 ["proper_kpc_per_arcmin"]
@@ -648,8 +659,8 @@ kind = "derived"
 method = "docs/methods/scale.md#proper_kpc_per_arcmin"
 [["proper_kpc_per_arcmin".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Sect. 6, p. 5 (`D_A` converts an angular separation into a proper separation; Eq. (18))"
+read = "direct"
 role = "see-also"
 
 ["proper_kpc_per_arcsec"]
@@ -661,8 +672,8 @@ kind = "derived"
 method = "docs/methods/scale.md#comoving_kpc_per_arcmin"
 [["comoving_kpc_per_arcmin".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Sect. 5, p. 4 (the comoving separation is `D_M` delta-theta; Eq. (16))"
+read = "direct"
 role = "see-also"
 
 ["distance_modulus_u"]
@@ -770,8 +781,8 @@ kind = "definition"
 method = "docs/methods/time.md#hubble_time"
 [["hubble_time".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (3), Sect. 2, p. 1"
+read = "direct"
 role = "see-also"
 
 ["lookback_time"]
@@ -779,22 +790,25 @@ kind = "derived"
 method = "docs/methods/time.md#lookback_time"
 [["lookback_time".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (30), Sect. 10, p. 8"
+read = "direct"
 role = "see-also"
+differs = "The code adds radiation, neutrino and (w0, wa) dark-energy terms that the document does not have; the document has only matter, curvature and Lambda."
 
 ["lookback_time_between"]
 kind = "derived"
 method = "docs/methods/time.md#lookback_time_between"
 [["lookback_time_between".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (30), Sect. 10, p. 8 (the document integrates from z = 0; the code integrates between two redshifts)"
+read = "direct"
 role = "see-also"
+differs = "The code adds radiation, neutrino and (w0, wa) dark-energy terms that the document does not have; the document has only matter, curvature and Lambda."
 
 ["age"]
 kind = "derived"
 method = "docs/methods/time.md#age"
+note = "Hogg (1999) gives the lookback time, Eq. (30), and says in Sect. 10 (p. 8) that the age integrates from z to infinity, but has no equation for the age. Gap left."
 [["age".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -856,8 +870,8 @@ kind = "definition"
 method = "docs/methods/transverse.md#hubble_distance"
 [["hubble_distance".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (4), Sect. 2, p. 1"
+read = "direct"
 role = "see-also"
 
 ["transverse_comoving_distance"]
@@ -865,13 +879,15 @@ kind = "derived"
 method = "docs/methods/transverse.md#transverse_comoving_distance"
 [["transverse_comoving_distance".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (16), Sect. 5, p. 4"
+read = "direct"
 role = "see-also"
+differs = "The document has three cases by the sign of Omega_k; the code uses one curvature function S for all signs, with E of the code (see e_function)."
 
 ["comoving_distance_between"]
 kind = "derived"
 method = "docs/methods/transverse.md#comoving_distance_between"
+note = "Hogg (1999) integrates D_C only from z = 0, Eq. (15); it has no formula between two redshifts. Gap left."
 [["comoving_distance_between".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -883,13 +899,15 @@ kind = "derived"
 method = "docs/methods/transverse.md#angular_diameter_distance_between"
 [["angular_diameter_distance_between".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (19), Sect. 6, p. 5"
+read = "direct"
 role = "see-also"
+differs = "The document gives Eq. (19) only for Omega_k >= 0 and says it is not correct for Omega_k < 0; the code uses D_H chi12 S(ok0 chi12^2) / (1 + z2) for every sign of curvature and does not use Eq. (19)."
 
 ["particle_horizon"]
 kind = "derived"
 method = "docs/methods/transverse.md#particle_horizon"
+note = "Hogg (1999) has no particle horizon. Gap left."
 [["particle_horizon".refs]]
 work = "hogg1999"
 locator = "missing"
@@ -942,17 +960,18 @@ kind = "derived"
 method = "docs/methods/volume.md#comoving_volume"
 [["comoving_volume".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (29), Sect. 9, p. 8"
+read = "direct"
 role = "see-also"
+differs = "The document has three cases by the sign of Omega_k; the code uses one series form g(v) for all signs, with E of the code (see e_function)."
 
 ["comoving_volume_between"]
 kind = "derived"
 method = "docs/methods/volume.md#comoving_volume_between"
 [["comoving_volume_between".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (29), Sect. 9, p. 8 (the document gives the volume from z = 0; the code integrates a shell directly)"
+read = "direct"
 role = "see-also"
 
 ["differential_comoving_volume"]
@@ -960,8 +979,8 @@ kind = "derived"
 method = "docs/methods/volume.md#differential_comoving_volume"
 [["differential_comoving_volume".refs]]
 work = "hogg1999"
-locator = "missing"
-read = "none"
+locator = "Eq. (28), Sect. 9, p. 7"
+read = "direct"
 role = "see-also"
 
 ["comoving_volume_u"]

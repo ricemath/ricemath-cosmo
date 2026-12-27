@@ -208,7 +208,7 @@ fn volume_factor<T: Float>(v: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/volume.md#comoving_volume`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (29), Sect. 9, p. 8; read directly.
 pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let x = crate::distance::chi(c, z)?;
@@ -307,7 +307,7 @@ pub fn comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
 /// # References
 ///
 /// - Method: `docs/methods/volume.md#comoving_volume_between`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (29), Sect. 9, p. 8 (the document gives the volume from z = 0; the code integrates a shell directly); read directly.
 pub fn comoving_volume_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Result<T, Error> {
     crate::error::check_non_negative("z1", z1)?;
     crate::error::check_non_negative("z2", z2)?;
@@ -441,7 +441,7 @@ fn shell_curvature_factor<T: Float>(u: T) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/volume.md#differential_comoving_volume`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (28), Sect. 9, p. 7; read directly.
 pub fn differential_comoving_volume<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     let y = T::ONE + z;

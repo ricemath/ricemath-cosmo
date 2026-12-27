@@ -131,7 +131,7 @@ pub use crate::uncertain::spectrum::{sound_horizon_propagate, sound_horizon_u};
 /// # References
 ///
 /// - Method: `docs/methods/transverse.md#hubble_distance`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (4), Sect. 2, p. 1; read directly.
 pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
     c.hubble_distance_mpc()
 }
@@ -229,7 +229,7 @@ pub fn hubble_distance<T: Float>(c: &Cosmology<T>) -> T {
 /// # References
 ///
 /// - Method: `docs/methods/transverse.md#transverse_comoving_distance`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (16), Sect. 5, p. 4; read directly.
 pub fn transverse_comoving_distance<T: Float>(c: &Cosmology<T>, z: T) -> Result<T, Error> {
     check_z(z)?;
     value(c.hubble_distance_mpc() * crate::distance::transverse_ratio(c, z)?)
@@ -441,7 +441,7 @@ pub fn comoving_distance_between<T: Float>(c: &Cosmology<T>, z1: T, z2: T) -> Re
 /// # References
 ///
 /// - Method: `docs/methods/transverse.md#angular_diameter_distance_between`
-/// - Hogg (1999), see-also, locator: missing; not read.
+/// - Hogg (1999), see-also, locator: Eq. (19), Sect. 6, p. 5; read directly.
 pub fn angular_diameter_distance_between<T: Float>(
     c: &Cosmology<T>,
     z1: T,
