@@ -34,17 +34,17 @@ func (s CosmologySet) Radiation() (Radiation[float64], bool) {
 }
 
 // planck adds the radiation numbers that the Planck tables share.
-func planck(s CosmologySet) CosmologySet {
+func planck(s *CosmologySet) CosmologySet {
 	s.TCMB0, s.HasTCMB0 = 2.7255, true
 	s.NEff, s.HasNEff = 3.046, true
 	s.SumMNuEV, s.HasSumMNuEV = 0.06, true
-	return s
+	return *s
 }
 
 const planck2018Citation = "Planck Collaboration 2020 (2018 results VI), A&A 641, A6, arXiv:1807.06209"
 
 var cosmologySets = [...]CosmologySet{
-	planck(CosmologySet{
+	planck(&CosmologySet{
 		Key: "planck2018_ttteee_lowe_lensing",
 		// cited: the citation and table of this set
 		Citation: planck2018Citation,
@@ -57,7 +57,7 @@ var cosmologySets = [...]CosmologySet{
 		NS:       symNumber(0.9649, 0.0042),
 		Sigma8:   symNumber(0.8111, 0.0060),
 	}),
-	planck(CosmologySet{
+	planck(&CosmologySet{
 		Key: "planck2018_ttteee_lowe_lensing_bao",
 		// cited: the citation and table of this set
 		Citation: planck2018Citation,
@@ -70,7 +70,7 @@ var cosmologySets = [...]CosmologySet{
 		NS:       symNumber(0.9665, 0.0038),
 		Sigma8:   symNumber(0.8102, 0.0060),
 	}),
-	planck(CosmologySet{
+	planck(&CosmologySet{
 		Key: "planck2015_ttteee_lowp_lensing_ext",
 		// cited: the citation and table of this set
 		Citation: "Planck Collaboration 2016 (2015 results XIII), A&A 594, A13, arXiv:1502.01589",

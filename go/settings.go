@@ -26,6 +26,8 @@ func (h HaloReference) Name() string {
 		return "mean"
 	case HaloReferenceVirialBn98:
 		return "virial_bn98"
+	case HaloReferenceCritical:
+		fallthrough
 	default:
 		return "critical"
 	}
@@ -113,17 +115,26 @@ var (
 const libChoice = "choice of the library"
 
 func defaultPlanck() CosmologySet {
-	s, _ := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+	s, err := LookupCosmologySet("planck2018_ttteee_lowe_lensing")
+	if err != nil {
+		return CosmologySet{}
+	}
 	return s
 }
 
 func defaultConcentration() ConcentrationRelation {
-	r, _ := LookupConcentrationRelation("duttonmaccio2014_nfw_200c")
+	r, err := LookupConcentrationRelation("duttonmaccio2014_nfw_200c")
+	if err != nil {
+		return ConcentrationRelation{}
+	}
 	return r
 }
 
 func defaultMultiplicity() MultiplicitySet {
-	s, _ := LookupMultiplicitySet("tinker2008_table2_delta200")
+	s, err := LookupMultiplicitySet("tinker2008_table2_delta200")
+	if err != nil {
+		return MultiplicitySet{}
+	}
 	return s
 }
 
@@ -343,7 +354,7 @@ func b2f(b bool) float64 {
 	return 0
 }
 
-func (s *Settings) formValue(sl slot) (float64, bool, bool) {
+func (s *Settings) formValue(sl slot) (value float64, present, hit bool) {
 	f := &s.ConcentrationRelation.Form
 	switch sl {
 	case slCA, slCB, slCD:
@@ -363,7 +374,7 @@ func (s *Settings) formValue(sl slot) (float64, bool, bool) {
 	}
 }
 
-func (s *Settings) paramValue(sl slot) (float64, bool, bool) {
+func (s *Settings) paramValue(sl slot) (value float64, present, hit bool) {
 	p := &s.Parameters
 	switch sl {
 	case slH0:
@@ -850,7 +861,9 @@ func SettingsInfo() []KeyDoc {
 		if !isSelect(k.slot) {
 			doc.Default, doc.HasDefault = d.valueOf(k.slot)
 		}
-		doc.DefaultName, _ = d.nameOf(k.slot)
+		if name, ok := d.nameOf(k.slot); ok {
+			doc.DefaultName = name
+		}
 		out = append(out, doc)
 	}
 	return out
