@@ -293,7 +293,10 @@ func TestSpectrumReplaysReferenceRows(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", cells[2], err)
 		}
-		want, _ := f.plain(v)
+		want, err := f.plain(v)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if math.Float64bits(p.Output.Value) != math.Float64bits(want) {
 			t.Errorf("%s: value bits differ", cells[2])
 		}
@@ -325,7 +328,10 @@ func TestSpectrumExactInputs(t *testing.T) {
 	for _, f := range specFns(t) {
 		z := make([]float64, len(f.values))
 		u, err := f.u(f.values, z)
-		want, _ := f.plain(f.values)
+		want, perr := f.plain(f.values)
+		if perr != nil {
+			t.Fatal(perr)
+		}
 		if err != nil || u.StdDev != 0 || u.Warning != nil || math.Float64bits(u.Value) != math.Float64bits(want) {
 			t.Errorf("%s: exact U %v %v", f.name, u, err)
 		}
@@ -376,7 +382,10 @@ func TestSpectrumLinkedInputs(t *testing.T) {
 		if math.Abs(p.Output.StdDev-math.Sqrt(sum)) > 1e-9*math.Sqrt(sum) {
 			t.Errorf("%s: std_dev %g, from the matrix %g", f.name, p.Output.StdDev, math.Sqrt(sum))
 		}
-		indep, _ := f.prop(f.values, s, nil)
+		indep, err := f.prop(f.values, s, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if indep.Output.StdDev == p.Output.StdDev {
 			t.Errorf("%s: the correlation changed nothing", f.name)
 		}

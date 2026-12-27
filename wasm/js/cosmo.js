@@ -200,7 +200,7 @@ async function packagedBytes() {
  * With no argument, load the module file packaged next to this file.
  * @param {BufferSource|WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports,
- * functionNames: ReadonlyArray<string>, f64: Functions, f32: Functions}>}
+ * functionNames: ReadonlyArray<string>, Settings: Function, f64: Functions, f32: Functions}>}
  */
 export async function load(source) {
   const input = source === undefined ? await packagedBytes() : source;

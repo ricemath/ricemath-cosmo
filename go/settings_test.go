@@ -2,7 +2,6 @@ package cosmo
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -76,7 +75,7 @@ func TestSettingsAcceptedForms(t *testing.T) {
 	if _, err := o.ApplyYAML("cosmo:\n  parameters.h0_sd: 1.2\n  parameters.h0: 70\n  parameters: planck2018_ttteee_lowe_lensing_bao\n"); err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := o.Get("parameters.h0_sd"); o.Parameters.H0.Value != 70 || v != 1.2 {
+	if v, gerr := o.Get("parameters.h0_sd"); gerr != nil || o.Parameters.H0.Value != 70 || v != 1.2 {
 		t.Fatal("line order matters")
 	}
 	for _, txt := range []string{"a: 1\n", ""} {
@@ -211,7 +210,7 @@ func TestSettingsSameChangeByAttributeYAMLEnv(t *testing.T) {
 			t.Fatal("attribute, yml and env give different bits")
 		}
 	}
-	if sd, _ := e.Get("parameters.h0_sd"); sd != 0 {
+	if sd, gerr := e.Get("parameters.h0_sd"); gerr != nil || sd != 0 {
 		t.Fatal("a set value is exact")
 	}
 }
@@ -252,21 +251,22 @@ func TestSettingsFunctionsMatchPlainCalls(t *testing.T) {
 		t.Fatal(err)
 	}
 	c, err := SettingsCosmology(&s)
-	if err != nil {
-		t.Fatal(err)
-	}
-	w, _ := ComovingDistanceWith(&s, 0.5)
-	p, _ := ComovingDistance(&c, 0.5)
+	requireNoError(t, err)
+	w, err := ComovingDistanceWith(&s, 0.5)
+	requireNoError(t, err)
+	p, err := ComovingDistance(&c, 0.5)
+	requireNoError(t, err)
 	if math.Float64bits(w) != math.Float64bits(p) {
 		t.Fatal("comoving distance")
 	}
 	r, err := HaloRadiusKpcWith(&s, 0.3, 1e13)
-	pr, _ := HaloRadiusKpc(&c, 0.3, 1e13, 200)
+	pr, perr := HaloRadiusKpc(&c, 0.3, 1e13, 200)
+	requireNoError(t, perr)
 	if err != nil || math.Float64bits(r) != math.Float64bits(pr) {
 		t.Fatal("halo radius", err)
 	}
 	s.HaloReference = HaloReferenceMean
-	if m, _ := HaloRadiusKpcWith(&s, 0.3, 1e13); !(m > r) {
+	if m, herr := HaloRadiusKpcWith(&s, 0.3, 1e13); herr != nil || !(m > r) {
 		t.Fatal("mean reference")
 	}
 	s.HaloReference = HaloReferenceVirialBn98
@@ -298,16 +298,19 @@ func TestSettingsFunctionsMatchPlainCalls(t *testing.T) {
 
 func TestSettingsDarkEnergyAndRadiation(t *testing.T) {
 	s := DefaultSettings()
-	c, _ := SettingsCosmology(&s)
+	c, err := SettingsCosmology(&s)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if c.DarkEnergy().Kind != DarkEnergyLambda {
 		t.Fatal("lambda")
 	}
 	s.W0 = Measured[float64]{Value: -0.9}
-	if c, _ = SettingsCosmology(&s); c.DarkEnergy().Kind != DarkEnergyConstantW {
+	if c, err = SettingsCosmology(&s); err != nil || c.DarkEnergy().Kind != DarkEnergyConstantW {
 		t.Fatal("constant w")
 	}
 	s.Wa = Measured[float64]{Value: 0.1}
-	if c, _ = SettingsCosmology(&s); c.DarkEnergy().Kind != DarkEnergyW0Wa {
+	if c, err = SettingsCosmology(&s); err != nil || c.DarkEnergy().Kind != DarkEnergyW0Wa {
 		t.Fatal("w0wa")
 	}
 	w := DefaultSettings()
@@ -351,5 +354,12 @@ func TestSettingsFromFileAndEnv(t *testing.T) {
 	if _, err := SettingsFromEnv(); err == nil {
 		t.Fatal("bad variable")
 	}
-	_ = fmt.Sprint()
+}
+
+// requireNoError stops the test when err is set.
+func requireNoError(t *testing.T, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
 }
