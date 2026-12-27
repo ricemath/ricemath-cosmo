@@ -90,18 +90,16 @@ def _public_name(node: ast.AST) -> str | None:
 
 def _missing_fields(name: str, node: ast.ClassDef, cls: object) -> list[str]:
     """Return missing class-visible fields and methods of a stub class."""
-    return [
-        f"missing field {name}.{member}"
-        for member in map(_public_name, node.body)
-        if member
-        and isinstance(member, str)
-        and cls is not None
-        and not hasattr(cls, member)
-        and not (
-            isinstance(next((item for item in node.body if _public_name(item) == member), None), ast.AnnAssign)
-            and member not in getattr(cls, "__annotations__", {})
-        )
-    ]
+    problems: list[str] = []
+    for item in node.body:
+        member = _public_name(item)
+        if member is None or cls is None or hasattr(cls, member):
+            continue
+        # PyO3 exposes annotated data fields on instances, not on the extension type.
+        if isinstance(item, ast.AnnAssign):
+            continue
+        problems.append(f"missing field {name}.{member}")
+    return problems
 
 
 def _non_int_members(name: str, node: ast.ClassDef) -> list[str]:
