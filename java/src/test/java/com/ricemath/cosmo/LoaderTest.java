@@ -40,6 +40,14 @@ public final class LoaderTest {
             System.out.println("loaded " + Cosmo.version());
             return;
         }
+        // Checked first, before any probe or call that could load the native library in this process.
+        try {
+            NativeLibrary.platform("Plan9", "mips");
+            throw new AssertionError("unknown platform accepted");
+        } catch (UnsatisfiedLinkError expected) {
+            ReplayTest.require(expected.getMessage().contains("Plan9-mips")
+                && expected.getMessage().contains("ricemath.cosmo.lib"), expected.getMessage());
+        }
         Path library = Path.of(System.getProperty("ricemath.cosmo.lib")).toAbsolutePath();
         Path temporary = Files.createTempDirectory("cosmo-java-loader-");
         Path jar = temporary.resolve("native.jar");
@@ -56,13 +64,6 @@ public final class LoaderTest {
                 archive.closeEntry();
             }
             probe(absent, absent, absent, jar.toString(), true);
-            try {
-                NativeLibrary.platform("Plan9", "mips");
-                throw new AssertionError("unknown platform accepted");
-            } catch (UnsatisfiedLinkError expected) {
-                ReplayTest.require(expected.getMessage().contains("Plan9-mips")
-                    && expected.getMessage().contains("ricemath.cosmo.lib"), expected.getMessage());
-            }
             ReplayTest.require(NativeLibrary.platform("Mac OS X", "aarch64").equals("macos-aarch64"), "macos name");
             System.out.println("LoaderTest: property, environment, packed jar, system path and failure message passed");
         } finally {
