@@ -123,16 +123,16 @@ func defaultPlanck() CosmologySet {
 }
 
 func defaultConcentration() ConcentrationRelation {
-	r, err := LookupConcentrationRelation("duttonmaccio2014_nfw_200c")
-	if err != nil {
+	r, ok := LookupConcentrationRelation("duttonmaccio2014_nfw_200c")
+	if !ok {
 		return ConcentrationRelation{}
 	}
 	return r
 }
 
 func defaultMultiplicity() MultiplicitySet {
-	s, err := LookupMultiplicitySet("tinker2008_table2_delta200")
-	if err != nil {
+	s, ok := LookupMultiplicitySet("tinker2008_table2_delta200")
+	if !ok {
 		return MultiplicitySet{}
 	}
 	return s
