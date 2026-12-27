@@ -96,7 +96,7 @@ def exported_names(library: str) -> set[str]:
     nm = shutil.which("nm")
     if nm is None:
         fail("nm is missing")
-    result = subprocess.run(  # noqa: S603 - nm path from shutil.which, fixed arguments
+    result = subprocess.run(
         [nm, "-g", "--defined-only", library],
         capture_output=True,
         text=True,

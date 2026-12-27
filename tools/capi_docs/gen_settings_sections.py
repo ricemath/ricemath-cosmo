@@ -585,7 +585,7 @@ def run(repo: str, lib: str, code: str) -> str:
     with tempfile.TemporaryDirectory() as d:
         c = Path(d) / "a.c"
         c.write_text(PRE + "{\n" + code + "\n}\nreturn 0;\n}\n")
-        subprocess.run(  # noqa: S603 - the compiler path comes from shutil.which
+        subprocess.run(
             [
                 cc,
                 "-std=c99",
@@ -601,9 +601,9 @@ def run(repo: str, lib: str, code: str) -> str:
             ],
             check=True,
         )
-        return subprocess.run(  # noqa: S603 - runs the program that was just compiled
-            [f"{d}/a"], check=True, capture_output=True, text=True
-        ).stdout.rstrip("\n")
+        return subprocess.run([f"{d}/a"], check=True, capture_output=True, text=True).stdout.rstrip(
+            "\n"
+        )
 
 
 def main() -> None:
