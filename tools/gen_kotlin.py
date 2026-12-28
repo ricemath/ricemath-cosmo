@@ -187,7 +187,8 @@ def render_function(method: Method) -> str:
 def render_cosmo(methods: list[Method]) -> str:
     """Return the text of Cosmo.kt."""
     head = (
-        BANNER + "// Each function calls the Java method of the same name. It does no calculation.\n"
+        BANNER
+        + "// Each function calls the Java method of the same name. It does no calculation.\n"
         + PACKAGE + "\nimport com.ricemath.cosmo.Cosmo as JavaCosmo\n\n"
     )
     return head + "\n".join(render_function(m) for m in methods)
@@ -206,7 +207,7 @@ def render_helpers() -> str:
     return BANNER + PACKAGE + HELPERS
 
 
-HELPERS = '''
+HELPERS = """
 /** One result with its standard deviation, gradient and warnings. */
 data class Estimate(
     /** The value of the result. */
@@ -247,14 +248,14 @@ fun params(
     kind: Int = 0,
     darkEnergy: Int = 0,
 ): Params = Params(h0, om0, ode0, tCmb0, nEff, w0, wa, kind, darkEnergy)
-'''
+"""
 
 
 def header_names() -> list[str]:
     """List the C function names of the headers, read now."""
     names = []
     for path in HEADERS:
-        text = re.sub(r"/\*.*?\*/|//[^\n]*", "", path.read_text(encoding="utf-8"), flags=re.S)
+        text = re.sub(r"/\*.*?\*/|//[^\n]*", "", path.read_text(encoding="utf-8"), flags=re.DOTALL)
         names += re.findall(r"\b(rm_cosmo_\w+)\s*\(", text)
     if not names:
         fail("no C function in the headers")
@@ -269,7 +270,7 @@ def camel(snake: str) -> str:
 
 def java_name(c_name: str) -> str:
     """Return the name of the Java method that wraps a C function."""
-    base = c_name.removeprefix("rm_cosmo_").removesuffix("_f32")
+    base = re.sub(r"_f32(?=_u$|_propagate$|$)", "", c_name.removeprefix("rm_cosmo_"))
     if base.endswith("_propagate"):
         return camel(base.removesuffix("_propagate")) + "Propagate"
     if base.endswith("_u"):
@@ -309,8 +310,8 @@ def first_sentence(text: str) -> str:
 def describe(base_snake: str, method: Method, docs: dict[str, str]) -> tuple[str, str]:
     """Return the inputs text and the result text of a function for the table."""
     body = docs.get(base_snake, "")
-    result = re.search(r"\*\*Result:\*\*\s*(.*?)(?:\n\s*\n|\Z)", body, re.S)
-    inputs = re.search(r"\*\*Inputs:\*\*\s*(.*?)(?:\n\s*\n|\Z)", body, re.S)
+    result = re.search(r"\*\*Result:\*\*\s*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
+    inputs = re.search(r"\*\*Inputs:\*\*\s*(.*?)(?:\n\s*\n|\Z)", body, re.DOTALL)
     names = [n for k, n in method.params if k not in ("Params", "ParamsF32", "Settings")]
     bullets = [b.strip() for b in (inputs.group(1) if inputs else "").split("\n- ") if b.strip()]
     bullets = [re.sub(r"^- ", "", b) for b in bullets]
@@ -328,6 +329,11 @@ def describe(base_snake: str, method: Method, docs: dict[str, str]) -> tuple[str
     )
 
 
+def is_plain(method: Method) -> bool:
+    """Tell whether a method is a plain double form."""
+    return all(k not in ("Measured", "ParamsF32", "float") for k, _ in method.params)
+
+
 def page_rows(methods: list[Method], c_names: list[str]) -> list[str]:
     """Return one table line for each Kotlin function."""
     docs = sections()
@@ -339,7 +345,7 @@ def page_rows(methods: list[Method], c_names: list[str]) -> list[str]:
         if method.name in seen or method.name not in groups:
             continue
         seen.add(method.name)
-        plain = next(m for m in methods if m.name == method.name and "Measured" not in str(m.params))
+        plain = next(m for m in methods if m.name == method.name and is_plain(m))
         base = re.sub(r"(?<!^)([A-Z])", r"_\1", method.name).lower()
         base = re.sub(r"([a-z])(\d)", r"\1\2", base)
         inputs, result = describe(base, plain, docs)
