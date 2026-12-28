@@ -354,7 +354,7 @@ public enum Cosmo {
         var buffer = [CChar](repeating: 0, count: 256)
         let status = rm_cosmo_set_key(index, &buffer, buffer.count)
         try checkStatus(status, rm_cosmo_error_detail())
-        return String(cString: buffer)
+        return cArrayText(buffer)
     }
 
     /// The values of a named parameter set.
@@ -414,9 +414,13 @@ public final class Settings: @unchecked Sendable {
                 var cDetail = rm_cosmo_error_detail()
                 let status = rm_cosmo_settings_yaml(h, &buffer, capacity, &needed, &cDetail)
                 try checkStatus(status, cDetail)
-                if needed < capacity { return String(cString: buffer) }
+                if needed < capacity { return cArrayText(buffer) }
                 capacity = needed + 1
             }
         }
     }
+}
+
+func cArrayText(_ buffer: [CChar]) -> String {
+    String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
 }
