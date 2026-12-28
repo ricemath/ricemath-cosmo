@@ -18,7 +18,7 @@ do {
 do {
     _ = try Cosmo.comovingDistance(model, -1.0)
 } catch let error as CosmoError {
-    print("Error: \(String(describing: error.kind)) field=\(error.field)")
+    print("Error: \(error.kind.map { "\($0)" } ?? "unknown") field=\(error.field)")
 } catch {
     print("Unexpected error: \(error)")
 }
