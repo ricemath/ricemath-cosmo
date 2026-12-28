@@ -1,0 +1,7 @@
+COSMO-SWIFT-1-PACKAGE-TESTS-AND-PAGE: Swift 6 package over the C library, tests and page
+
+The package swift/ has the system library target, the generated wrappers
+(tools/gen_swift.py, checked by swift/gate.sh), the example, XCTest tests (coverage,
+replay in double and float, errors, four threads) and the page with the function table.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

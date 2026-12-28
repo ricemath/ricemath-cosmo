@@ -6,3 +6,4 @@ t1: wrote Package.swift, modulemap. Next: Core.swift, tools/gen_swift.py, gate.s
 t2: wrote Core.swift, gen_swift.py, README draft. Next: run gen, build with swift, fix errors.
 t3: tests written (Replay, Behavior, Coverage, Float), gate.sh written; running swift/gate.sh
 t4: swift/gate.sh green (23 tests). Next: ruff, check_pages, check_lints, commit.
+t5: ruff, check_pages, check_lints, check_user_text green; committing. Final.
