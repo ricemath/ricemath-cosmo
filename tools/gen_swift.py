@@ -247,6 +247,12 @@ def is_settings(func: Func) -> bool:
     return bool(func.args) and func.args[0].ctype == "void*" and func.args[0].name == "settings"
 
 
+def is_output(arg: Arg) -> bool:
+    """Return true when the argument is a pointer that the call writes."""
+    plain = arg.ctype.endswith("*") and not arg.ctype.startswith("const")
+    return plain and arg.ctype not in ("char*", "void*", "rm_cosmo_error_detail*")
+
+
 def render_plain(func: Func) -> str:
     """Return the Swift text of a function that has plain inputs and one output."""
     args = list(func.args)
@@ -257,7 +263,7 @@ def render_plain(func: Func) -> str:
     settings = is_settings(func)
     if settings:
         args.pop(0)
-    out = args.pop() if args and args[-1].name.startswith("out") else None
+    out = args.pop() if args and is_output(args[-1]) else None
     params: list[str] = []
     call = ["h"] if settings else []
     setup: list[str] = []
@@ -376,7 +382,7 @@ def input_text(func: Func, base: str) -> str:
     parts = []
     skip = 1 if is_settings(func) else 0
     for arg in func.args[skip:]:
-        if arg.name.startswith("out") or arg.ctype == "rm_cosmo_error_detail*":
+        if is_output(arg) or arg.ctype == "rm_cosmo_error_detail*":
             continue
         unit = INPUT_UNITS.get(arg.name, "see the function text")
         if arg.name == "value" and base.startswith("redshift_at_"):
@@ -391,7 +397,7 @@ def signature(func: Func, base: str) -> str:
     names = [
         camel(a.name)
         for a in func.args[skip:]
-        if not a.name.startswith("out") and a.ctype != "rm_cosmo_error_detail*"
+        if not is_output(a) and a.ctype != "rm_cosmo_error_detail*"
     ]
     owner = "settings" if is_settings(func) else "Cosmo"
     return f"{owner}.{camel(base.removeprefix('settings_'))}({', '.join(names)})"
