@@ -170,6 +170,7 @@ def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
         if line.startswith("Not in this language:"):
             skip |= {norm(w) for w in re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1])}
     heads = sections(text)
+    skip |= table_names(text)
     for n in names:
         if norm(n) in skip or name.endswith(NO_RELEASE) or PREP in text.splitlines():
             continue
@@ -180,6 +181,15 @@ def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
         elif ref.get(n) and not any(ref[n] in b for b in hit):
             faults.append(f"function {n}: In plain words paragraph differs from functions.md")
     return [f"{name}: {f}" for f in faults]
+
+
+def table_names(text: str) -> set[str]:
+    """Return the names in a function table between the table marks of a page."""
+    begin, end = "<!-- functions:begin -->", "<!-- functions:end -->"
+    if begin not in text or end not in text:
+        return set()
+    block = text.split(begin, 1)[1].split(end, 1)[0]
+    return {norm(w) for w in re.findall(r"[A-Za-z_]\w*", block)}
 
 
 def self_test() -> int:
@@ -210,6 +220,8 @@ def self_test() -> int:
     prep = ok.split("### Rafter")[0] + PREP + "\n\n" + FOOTER + "\n"
     assert not check_page("kotlin/README.md", prep, names, ref)
     assert check_page("kotlin/README.md", prep.replace(PREP, "x"), names, ref)
+    table = ok.replace("### RafterLength", "<!-- functions:begin -->\n| `rafter_length` |\n<!-- functions:end -->")
+    assert not check_page("p.md", table, names[:1], ref)
     tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
     assert not check_page("p.md", tail, names[:1], ref)
     fn = ("### pitch\n\n**In plain words:** a\n\n**Inputs:** a\n\n**Result:** a\n\n"

@@ -50,7 +50,10 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.cosmo.lib="$PWD/target/releas
 Output:
 
 ```text
-OUTPUT
+H(0) = 70.0 km/s/Mpc
+INVALID_INPUT field=z
+D = 1888.6 +/- 65.5 Mpc
+warnings = []
 ```
 
 ## Errors
