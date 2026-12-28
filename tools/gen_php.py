@@ -289,6 +289,8 @@ def result_unit(base: str) -> str:
         return "ModelValues (h0 in km/s/Mpc)"
     if base == "set_params":
         return "Params"
+    if base.startswith("redshift_at_"):
+        return "no unit (redshift)"
     for key, unit in RESULT_UNITS:
         if key in base:
             return unit
