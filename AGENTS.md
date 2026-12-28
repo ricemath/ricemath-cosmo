@@ -84,6 +84,7 @@
 14. The Fortran package `fortran/` (module `ricemath_cosmo`, `iso_c_binding` over the C library, built with fpm) has no other dependency; Fortran rows edit only `fortran/` (the document row also `README.md`), add at most 6 new files and keep the Fortran step of `tools/gate.sh` green.
 
 15. Java rows edit `java/` and their steps in `tools/gate.sh`; the user-page row also updates the shared Languages links, `tools/check_pages.py` and `docs/pages/under-construction.md`. A Java row adds at most 30 new files.
+16. The folders `kotlin/`, `php/`, `swift/` and `vb/` each have their package, tests, page and own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
 
 ## 5a. Register of sources and methods
 
