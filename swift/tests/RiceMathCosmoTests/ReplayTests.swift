@@ -3,8 +3,8 @@ import XCTest
 
 @testable import RiceMathCosmo
 
-typealias Call64 = (Params, [Double]) throws -> Double
-typealias Call32 = (ParamsF32, [Float]) throws -> Float
+typealias Call64 = @Sendable (Params, [Double]) throws -> Double
+typealias Call32 = @Sendable (ParamsF32, [Float]) throws -> Float
 
 let calls64: [String: Call64] = [
     "age": { try Cosmo.age($0, $1[0]) },
