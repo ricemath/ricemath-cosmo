@@ -220,7 +220,8 @@ def self_test() -> int:
     prep = ok.split("### Rafter")[0] + PREP + "\n\n" + FOOTER + "\n"
     assert not check_page("kotlin/README.md", prep, names, ref)
     assert check_page("kotlin/README.md", prep.replace(PREP, "x"), names, ref)
-    table = ok.replace("### RafterLength", "<!-- functions:begin -->\n| `rafter_length` |\n<!-- functions:end -->")
+    mark = "<!-- functions:begin -->\n| `rafter_length` |\n<!-- functions:end -->"
+    table = ok.replace("### RafterLength", mark)
     assert not check_page("p.md", table, names[:1], ref)
     tail = ok.replace(FOOTER, "## Technical notes\n\nfixture\n\n" + FOOTER)
     assert not check_page("p.md", tail, names[:1], ref)
