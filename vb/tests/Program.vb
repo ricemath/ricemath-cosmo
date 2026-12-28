@@ -101,12 +101,12 @@ Module Program
         Dim count As Integer = 0
         For Each c In Rows(Path.Combine(root, "tests", "data", "transfer_eh98.tsv"))
             If c(0) = "function" Then Continue For
-            Dim v = c.Skip(1).Take(6).Select(AddressOf Num).ToArray()
+            Dim v = c.Skip(1).Take(5).Select(AddressOf Num).ToArray()
             Dim got As Double = If(c(0) = "transfer_eh98",
-                Cosmology.TransferEh98(v(5), v(0), v(1), v(2), v(3)),
-                Cosmology.TransferEh98Nowiggle(v(5), v(0), v(1), v(2), v(3)))
-            Dim want As Double = Num(c(7))
-            Check(Math.Abs(got - want) <= Num(c(8)) * Math.Abs(want), c(0) & ": got " & got.ToString("R", Ci) & ", want " & want.ToString("R", Ci))
+                Cosmology.TransferEh98(v(4), v(0), v(1), v(2), v(3)),
+                Cosmology.TransferEh98Nowiggle(v(4), v(0), v(1), v(2), v(3)))
+            Dim want As Double = Num(c(6))
+            Check(Math.Abs(got - want) <= Num(c(7)) * Math.Abs(want), c(0) & ": got " & got.ToString("R", Ci) & ", want " & want.ToString("R", Ci))
             count += 1
         Next
         Check(count >= 2, "transfer rows: " & count.ToString(Ci))
