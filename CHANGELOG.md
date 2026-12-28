@@ -4,6 +4,8 @@ Added opt-in Rust measured inputs, analytic gradients and correlated uncertainty
 
 ## Unreleased
 
+- C#: csharp/pack.sh builds the NuGet package RiceMath.Cosmo, checks it and replays the fixtures from it; nuget.yml builds and tests it and uploads the artifact nuget-package. Nothing is published.
+
 - Pages: Kotlin, PHP, Swift and Visual Basic have a page that says the package is in preparation; the Languages line links to them.
 - R: the install steps of the R page work in a fresh clone (clone, `cargo build --release`, `R CMD INSTALL r`); the package links the static C library, so it loads after the build folder is gone; a test runs the R examples of the page in order.
 - C library: a program finds the shared library by its own name, on an rpath or in a standard folder, and not in the folder where the library was built.

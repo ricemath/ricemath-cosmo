@@ -5,7 +5,7 @@
     <Description>Cosmology distances, ages and densities over the C library ricemath_cosmo_capi. The package holds the C library for each platform.</Description>
     <PackageId>RiceMath.Cosmo</PackageId>
     <Version>0.1.2</Version>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Copyright>RiceMath</Copyright>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -16,10 +16,10 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IncludeBuildOutput>true</IncludeBuildOutput>
     <!-- Folder with one sub folder per runtime id; each holds a folder native that holds the C library file of that platform. -->
-    <CosmoNativeRoot Condition="'$(CosmoNativeRoot)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</CosmoNativeRoot>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(CosmoNativeRoot)/*/native/*" Pack="true" PackagePath="runtimes" />
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes" />
   </ItemGroup>
 </Project>
