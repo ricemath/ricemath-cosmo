@@ -1,0 +1,30 @@
+rm_cosmo_set_key	It fills a caller buffer; use setCount and setParams to read the named sets.
+rm_cosmo_set_values_of	It returns a nested record of values with errors; this release has no PHP class for it.
+rm_cosmo_settings_size	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_align	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_default	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_get	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_set	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_set_with_sd	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_set_named	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_apply_yaml	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_apply_env_text	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_apply_env_var	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_yaml	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_fingerprint	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_validate	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_info_count	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_info	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_cosmology	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_comoving_distance	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_luminosity_distance	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_angular_diameter_distance	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_distance_modulus	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_lookback_time	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_age	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_proper_kpc_per_arcsec	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_luminosity_erg_s	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_halo_radius_kpc	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_halo_mass_msun	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_halo_concentration	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.
+rm_cosmo_settings_halo_multiplicity	The settings block is an opaque block of C memory that the caller owns; this release has no PHP class for it.

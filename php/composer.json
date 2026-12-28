@@ -1,0 +1,15 @@
+{
+    "name": "ricemath/cosmo",
+    "description": "Cosmology distances, ages, densities and redshifts over the ricemath-cosmo C library, with PHP FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "RiceMath\\Cosmo\\": "src/"
+        }
+    }
+}
