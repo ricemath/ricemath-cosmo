@@ -1,3 +1,4 @@
 Plan: write tools/gen_swift.py from headers (model on java/csharp generators), swift package, gate.sh, tests, README. Started.
 - 2026-12-28T01:34:25Z launcher: no commit for 60 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-629a4bf1eae54c82a44bbebb1304ac29.md.
 - 2026-12-28T01:35:26Z launcher: no commit for 60 s; 153 s elapsed. Files changed so far: docs/worker-notes/demand-629a4bf1eae54c82a44bbebb1304ac29.md.
+t1: wrote Package.swift, modulemap. Next: Core.swift, tools/gen_swift.py, gate.sh, tests, README.
