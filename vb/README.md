@@ -48,7 +48,11 @@ End Module
 Output:
 
 ```text
-@@OUT@@```
+Luminosity distance at z=0.5: 2832.9 Mpc
+Age today: 13.47 Gyr
+Comoving distance: 1888.6 +/- 32.7 Mpc
+Error kind: InvalidInput, argument 1
+```
 
 ## How to read an error
 
