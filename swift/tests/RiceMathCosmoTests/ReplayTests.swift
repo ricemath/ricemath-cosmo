@@ -90,15 +90,15 @@ final class ReplayTests: XCTestCase {
         var names = Set<String>()
         for r in try tableRows("models\(suffix).tsv") {
             let (kind, de) = modelKind(r)
-            let v = try (2...9).map { try real(r[$0]) }
+            let v = try [2, 3, 4, 5, 6, 8, 9].map { try real(r[$0]) }
             let expectedError = r[17]
             do {
                 let oracle = try (10...13).map { try real(r[$0]) }
                 let got: [Double]
                 if single {
                     let p = ParamsF32(h0: Float(v[0]), om0: Float(v[1]), ode0: Float(v[2]),
-                                      tCmb0: Float(v[3]), nEff: Float(v[4]), w0: Float(v[6]),
-                                      wa: Float(v[7]), kind: kind, darkEnergy: de)
+                                      tCmb0: Float(v[3]), nEff: Float(v[4]), w0: Float(v[5]),
+                                      wa: Float(v[6]), kind: kind, darkEnergy: de)
                     let m = try Cosmo.model(p)
                     got = [m.ogamma0, m.onu0, m.ode0, m.ok0].map(Double.init)
                     XCTAssertEqual(m.flat, kind == 0, r[0])
@@ -107,7 +107,7 @@ final class ReplayTests: XCTestCase {
                     models32[r[0]] = p
                 } else {
                     let p = Params(h0: v[0], om0: v[1], ode0: v[2], tCmb0: v[3], nEff: v[4],
-                                   w0: v[6], wa: v[7], kind: kind, darkEnergy: de)
+                                   w0: v[5], wa: v[6], kind: kind, darkEnergy: de)
                     let m = try Cosmo.model(p)
                     got = [m.ogamma0, m.onu0, m.ode0, m.ok0]
                     XCTAssertEqual(m.flat, kind == 0, r[0])
@@ -239,7 +239,7 @@ final class NativeReferenceTests: XCTestCase {
         case "comoving_volume_between": return try Cosmo.comovingVolumeBetween(p, x[0], x[1])
         case "particle_horizon": return try Cosmo.particleHorizon(p, x[0])
         case "sound_horizon": return try Cosmo.soundHorizon(p, x[0], x[1])
-        default: throw XCTSkipError(name)
+        default: throw UnknownReferenceName(name)
         }
     }
 
@@ -250,9 +250,9 @@ final class NativeReferenceTests: XCTestCase {
         case "comoving_volume_between": return try Cosmo.comovingVolumeBetween(p, x[0], x[1])
         case "particle_horizon": return try Cosmo.particleHorizon(p, x[0])
         case "sound_horizon": return try Cosmo.soundHorizon(p, x[0], x[1])
-        default: throw XCTSkipError(name)
+        default: throw UnknownReferenceName(name)
         }
     }
 }
 
-struct XCTSkipError: Error { let name: String; init(_ name: String) { self.name = name } }
+struct UnknownReferenceName: Error { let name: String; init(_ name: String) { self.name = name } }
