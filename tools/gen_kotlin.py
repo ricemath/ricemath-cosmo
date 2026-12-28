@@ -78,10 +78,9 @@ def fail(message: str) -> None:
 
 def clean_doc(text: str) -> str:
     """Turn Javadoc markup into plain KDoc text."""
-    text = re.sub(r"\{@code ([^}]*)\}", r"`\1`", text)
-    text = re.sub(r"\{@link ([^}]*)\}", r"\1", text)
-    text = re.sub(r"<[^>]+>", "", text)
-    return text.replace("*/", "* /").strip()
+    code = re.sub(r"\{@code ([^}]*)\}", r"`\1`", text)
+    link = re.sub(r"\{@link ([^}]*)\}", r"\1", code)
+    return re.sub(r"<[^>]+>", "", link).replace("*/", "* /").strip()
 
 
 def parse_doc(block: list[str], method: Method) -> None:
