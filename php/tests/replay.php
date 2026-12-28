@@ -134,7 +134,7 @@ function hexFloat(string $text): float
     }
     $fraction = $m[3] ?? '';
     $mantissa = (float) hexdec($m[2] . $fraction);
-    $value = ldexp($mantissa, (int) $m[4] - 4 * strlen($fraction));
+    $value = $mantissa * 2.0 ** ((int) $m[4] - 4 * strlen($fraction));
     return $m[1] === '-' ? -$value : $value;
 }
 
