@@ -123,19 +123,22 @@ class Func:
     form: str
 
 
+SUFFIXES = (
+    ("_f32_u", True, "u"),
+    ("_u", False, "u"),
+    ("_propagate_f32", True, "propagate"),
+    ("_propagate", False, "propagate"),
+    ("_f32", True, "plain"),
+)
+
+
 def split_name(name: str) -> tuple[str, bool, str]:
     """Split a C name into base, f32 flag and form (plain, u or propagate)."""
     base = name.removeprefix("rm_cosmo_")
-    form = "plain"
-    for tail, kind in (("_f32_u", "u"), ("_u", "u"), ("_propagate_f32", "propagate")):
+    for tail, f32, form in SUFFIXES:
         if base.endswith(tail):
-            base, form = base.removesuffix(tail), kind
-            return base, tail.endswith("f32") or "f32" in tail, form
-    if base.endswith("_propagate"):
-        return base.removesuffix("_propagate"), False, "propagate"
-    if base.endswith("_f32"):
-        return base.removesuffix("_f32"), True, "plain"
-    return base, False, form
+            return base.removesuffix(tail), f32, form
+    return base, False, "plain"
 
 
 def parse_args(text: str) -> list[tuple[str, str]]:
