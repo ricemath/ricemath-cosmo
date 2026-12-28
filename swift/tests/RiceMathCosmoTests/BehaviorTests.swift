@@ -153,11 +153,11 @@ final class BehaviorTests: XCTestCase {
 
     func testSettings() throws {
         let settings = try Settings()
-        try settings.set("h0", 68.0)
-        XCTAssertEqual(try settings.get("h0"), 68.0)
+        try settings.set("parameters.h0", 68.0)
+        XCTAssertEqual(try settings.get("parameters.h0"), 68.0)
         let before = try settings.fingerprint()
-        try settings.setWithSd("h0", 69.0, 0.5)
-        XCTAssertEqual(try settings.get("h0"), 69.0)
+        try settings.setWithSd("parameters.h0", 69.0, 0.5)
+        XCTAssertEqual(try settings.get("parameters.h0"), 69.0)
         XCTAssertNotEqual(try settings.fingerprint(), before)
         XCTAssertTrue(try settings.yaml().contains("h0"))
         try settings.validate()
