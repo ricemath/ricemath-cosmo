@@ -78,7 +78,8 @@ final class Native
         $outNote = $ffi->new('int32_t');
         $grad = $ffi->new($real . '[' . max($n, 1) . ']');
         $detail = $ffi->new('rm_cosmo_error_detail');
-        $args = $params === null ? [] : [self::convert($ffi, $real, $params)];
+        $keep = [];
+        $args = $params === null ? [] : [self::convert($ffi, $real, $params, $keep)];
         $status = $ffi->$fn(
             ...$args,
             ...[
@@ -107,7 +108,7 @@ final class Native
     public static function util(string $fn, array $args, string $kind): string|int
     {
         $result = Library::ffi()->$fn(...$args);
-        return $kind === 'string' ? \FFI::string($result) : (int) $result;
+        return $kind === 'string' ? (string) $result : (int) $result;
     }
 
     /** Return the static text of a note code. */
@@ -126,17 +127,20 @@ final class Native
         return $c;
     }
 
-    private static function convert(\FFI $ffi, string $real, mixed $arg): mixed
+    /** @param list<\FFI\CData> $keep the owners of the memory that a pointer argument uses */
+    private static function convert(\FFI $ffi, string $real, mixed $arg, array &$keep): mixed
     {
         $suffix = $real === 'float' ? '_f32' : '';
         if ($arg instanceof Params) {
             $c = $ffi->new('rm_cosmo_params' . $suffix);
             $arg->fill($c);
+            $keep[] = $c;
             return \FFI::addr($c);
         }
         if ($arg instanceof ParamsU) {
             $c = $ffi->new('rm_cosmo_params' . $suffix . '_u');
             $arg->fill($c);
+            $keep[] = $c;
             return \FFI::addr($c);
         }
         if ($arg instanceof Measured) {
@@ -153,8 +157,9 @@ final class Native
     {
         $detail = $ffi->new('rm_cosmo_error_detail');
         $converted = [];
+        $keep = [];
         foreach ($args as $arg) {
-            $converted[] = self::convert($ffi, $real, $arg);
+            $converted[] = self::convert($ffi, $real, $arg, $keep);
         }
         $status = $ffi->$fn(...$converted, ...[\FFI::addr($out), \FFI::addr($detail)]);
         if ($status !== 0) {
