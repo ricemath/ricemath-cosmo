@@ -1,0 +1,6 @@
+module CRiceMathCosmo {
+    header "../../../capi/include/ricemath_cosmo.h"
+    header "../../../capi/include/ricemath_cosmo_uncertain.h"
+    link "ricemath_cosmo_capi"
+    export *
+}
