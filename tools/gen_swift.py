@@ -161,7 +161,7 @@ class Func:
     args: tuple[Arg, ...]
 
 
-class Unsupported(Exception):  # noqa: N818
+class UnsupportedError(Exception):
     """A header function has a shape that this generator does not know."""
 
 
@@ -185,7 +185,7 @@ def parse_arg(text: str) -> Arg:
     match = re.match(r"^(.*?)\s*\b(\w+)$", flat)
     if match is None:
         message = f"cannot read the argument {text!r}"
-        raise Unsupported(message)
+        raise UnsupportedError(message)
     return Arg(re.sub(r"\s*\*\s*", "*", match.group(1)).strip(), match.group(2))
 
 
@@ -224,7 +224,7 @@ def swift_in(arg: Arg) -> tuple[str, str, list[str]]:
     if ctype in SCALARS:
         return SCALARS[ctype], camel(arg.name), []
     message = f"unknown argument type {arg.ctype} {arg.name}"
-    raise Unsupported(message)
+    raise UnsupportedError(message)
 
 
 def swift_out(arg: Arg) -> tuple[str, str]:
@@ -232,14 +232,14 @@ def swift_out(arg: Arg) -> tuple[str, str]:
     ctype = arg.ctype
     if not ctype.endswith("*") or ctype.startswith("const"):
         message = f"unknown output type {arg.ctype} {arg.name}"
-        raise Unsupported(message)
+        raise UnsupportedError(message)
     base = ctype[:-1]
     if base in SCALARS:
         return SCALARS[base], f"var cOut: {SCALARS[base]} = 0"
     if base in OUT_STRUCTS:
         return OUT_STRUCTS[base], f"var cOut = {base}()"
     message = f"unknown output type {arg.ctype} {arg.name}"
-    raise Unsupported(message)
+    raise UnsupportedError(message)
 
 
 def is_settings(func: Func) -> bool:
@@ -258,7 +258,7 @@ def render_plain(func: Func) -> str:
     args = list(func.args)
     if not args or args[-1].ctype != "rm_cosmo_error_detail*":
         message = f"no detail argument: {func.name}"
-        raise Unsupported(message)
+        raise UnsupportedError(message)
     args.pop()
     settings = is_settings(func)
     if settings:
@@ -284,12 +284,12 @@ def render_plain(func: Func) -> str:
     call.append("&cDetail")
     body = [*setup, f"let cStatus = rm_cosmo_{func.name}({', '.join(call)})"]
     body += ["try checkStatus(cStatus, cDetail)"] + ([ret] if ret else [])
-    return emit(func, name, params, result, body, settings=settings)
+    return emit(func, name, params, result, body)
 
 
-def emit(func: Func, name: str, params: list[str], result: str, body: list[str], *,
-         settings: bool) -> str:
+def emit(func: Func, name: str, params: list[str], result: str, body: list[str]) -> str:
     """Return the Swift method text for a prepared body."""
+    settings = is_settings(func)
     head = "public func" if settings else "public static func"
     out = [f"    /// Calls `rm_cosmo_{func.name}`. Throws `CosmoError` when the call fails."]
     out.append(f"    {head} {name}({', '.join(params)}) throws -> {result} {{")
@@ -331,7 +331,7 @@ def render_propagate(func: Func, funcs: dict[str, Func]) -> str:
     body += ["try checkStatus(cStatus, cDetail)",
              f"return {result}(value: cValue, stdDev: cStdDev, note: CosmoNote(cNote),",
              "    gradient: cGrad)"]
-    return emit(func, camel(base) + "Propagate", params, result, body, settings=False)
+    return emit(func, camel(base) + "Propagate", params, result, body)
 
 
 def render_file(title: str, extension: str, methods: list[str]) -> str:
@@ -469,7 +469,7 @@ def replace_block(text: str, tag: str, content: str) -> str:
     end = f"<!-- swift-{tag}: end -->"
     if begin not in text or end not in text:
         message = f"{PAGE}: the markers for {tag} are missing"
-        raise Unsupported(message)
+        raise UnsupportedError(message)
     head, rest = text.split(begin, 1)
     tail = rest.split(end, 1)[1]
     return f"{head}{begin}\n{content.rstrip()}\n{end}{tail}"
@@ -478,7 +478,8 @@ def replace_block(text: str, tag: str, content: str) -> str:
 def generate_page(funcs: list[Func], words: dict[str, str]) -> str:
     """Return the page text with the generated blocks."""
     text = (ROOT / PAGE).read_text(encoding="utf-8")
-    head = "| Swift call | Inputs and units | Result and unit | Other forms |\n| --- | --- | --- | --- |"
+    head = "| Swift call | Inputs and units | Result and unit | Other forms |\n"
+    head += "| --- | --- | --- | --- |"
     table = "\n".join([head, *table_rows(funcs)])
     text = replace_block(text, "function-table", table)
     text = replace_block(text, "function-sections", "\n".join(section_text(funcs, words)))
@@ -501,7 +502,7 @@ def main() -> int:
     check = "--check" in sys.argv
     try:
         files = collect()
-    except Unsupported as error:
+    except UnsupportedError as error:
         print(f"gen_swift: {error}", file=sys.stderr)
         return 1
     bad = 0
