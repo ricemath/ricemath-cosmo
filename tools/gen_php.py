@@ -151,8 +151,9 @@ def parse_args(text: str) -> list[tuple[str, str]]:
         match = re.match(r"(.*?)(\w+)$", item)
         if match is None:
             continue
-        pairs.append((match.group(1).strip().replace("* ", "*").replace("*", " *").strip(),
-                      match.group(2)))
+        pairs.append(
+            (match.group(1).strip().replace("* ", "*").replace("*", " *").strip(), match.group(2))
+        )
     return [(t.replace("  ", " "), n) for t, n in pairs]
 
 
@@ -173,7 +174,8 @@ def read_headers() -> tuple[list[Func], list[str], str]:
             args = parse_args(match.group(2))
             funcs.append(Func(match.group(1), args, base, f32, form))
             protos.append(" ".join(match.group(0).split()))
-    return funcs, types, "\n".join(["/* DO NOT EDIT. Made by tools/gen_php.py. */", *types, *protos])
+    head = "/* DO NOT EDIT. Made by tools/gen_php.py. */"
+    return funcs, types, "\n".join([head, *types, *protos])
 
 
 def camel(text: str) -> str:
@@ -224,16 +226,18 @@ def method_plain(f: Func) -> list[str]:
     out = OUT_KIND[f.args[-2][0]]
     real = real_name(f)
     values = [f"${camel(n)}" for _, n in ins]
-    ret = {"real": "float", "model": "ModelValues", "params": "Params",
-           "measured": "MeasuredOut"}[out]
+    ret = {"real": "float", "model": "ModelValues", "params": "Params", "measured": "MeasuredOut"}[
+        out
+    ]
     sig = f"public static function {php_method(f)}({', '.join(php_args(ins))}): {ret}"
     if out == "model":
         call = call_line("Native::model", [f"'{f.name}'", f"'{real}'", values[0]], ";")
     elif out == "params":
         call = call_line("Native::params", [f"'{f.name}'", f"[{', '.join(values)}]"], ";")
     else:
-        call = call_line(f"Native::{out}", [f"'{f.name}'", f"'{real}'", f"[{', '.join(values)}]"],
-                         ";")
+        call = call_line(
+            f"Native::{out}", [f"'{f.name}'", f"'{real}'", f"[{', '.join(values)}]"], ";"
+        )
     call[0] = call[0].replace("        ", "        return ", 1)
     return [f"    /** Call {f.name}. */", f"    {sig}", "    {", *call, "    }", ""]
 
@@ -242,17 +246,31 @@ def method_propagate(f: Func) -> list[str]:
     """Return the PHP lines of a _propagate function."""
     has_params = f.args[0][1] == "params"
     head = ["Params $params, "] if has_params else []
-    sig = (f"public static function {php_method(f)}({''.join(head)}"
-           "array $value, array $stdDev, ?array $corr = null): Propagated")
-    items = [f"'{f.name}'", f"'{real_name(f)}'", "$params" if has_params else "null",
-             "$value", "$stdDev", "$corr"]
+    sig = (
+        f"public static function {php_method(f)}({''.join(head)}"
+        "array $value, array $stdDev, ?array $corr = null): Propagated"
+    )
+    items = [
+        f"'{f.name}'",
+        f"'{real_name(f)}'",
+        "$params" if has_params else "null",
+        "$value",
+        "$stdDev",
+        "$corr",
+    ]
     call = call_line("Native::propagate", items, ";")
     call[0] = call[0].replace("        ", "        return ", 1)
     doc = "     * @param list<float> $value the real inputs in plain order\n"
     doc += "     * @param list<float> $stdDev one deviation for each input\n"
     doc += "     * @param list<float>|null $corr row-major n by n correlation, or null"
-    return [f"    /**\n     * Call {f.name}.\n     *\n{doc}\n     */", f"    {sig}", "    {",
-            *call, "    }", ""]
+    return [
+        f"    /**\n     * Call {f.name}.\n     *\n{doc}\n     */",
+        f"    {sig}",
+        "    {",
+        *call,
+        "    }",
+        "",
+    ]
 
 
 def method_util(f: Func) -> list[str]:
@@ -260,17 +278,36 @@ def method_util(f: Func) -> list[str]:
     kind, doc = UTILS[f.base]
     params = ", ".join(f"int ${camel(n)}" for _, n in f.args)
     values = ", ".join(f"${camel(n)}" for _, n in f.args)
-    return [f"    /** {doc} */", f"    public static function {camel(f.base)}({params}): {kind}",
-            "    {", f"        return Native::util('{f.name}', [{values}], '{kind}');", "    }", ""]
+    return [
+        f"    /** {doc} */",
+        f"    public static function {camel(f.base)}({params}): {kind}",
+        "    {",
+        f"        return Native::util('{f.name}', [{values}], '{kind}');",
+        "    }",
+        "",
+    ]
 
 
-def emit_class(funcs: list[Func], uncertain: bool) -> str:
+def emit_class(funcs: list[Func], *, uncertain: bool) -> str:
     """Return the text of the class Cosmo or the class Uncertain."""
     name = "Uncertain" if uncertain else "Cosmo"
-    doc = "The calls with measured inputs and the propagation calls." if uncertain else (
-        "The plain calls of the C library.")
-    lines = ["<?php", NOTICE, "", "declare(strict_types=1);", "", "namespace RiceMath\\Cosmo;", "",
-             f"/** {doc} */", f"final class {name}", "{"]
+    doc = (
+        "The calls with measured inputs and the propagation calls."
+        if uncertain
+        else ("The plain calls of the C library.")
+    )
+    lines = [
+        "<?php",
+        NOTICE,
+        "",
+        "declare(strict_types=1);",
+        "",
+        "namespace RiceMath\\Cosmo;",
+        "",
+        f"/** {doc} */",
+        f"final class {name}",
+        "{",
+    ]
     for f in funcs:
         if not wrapped(f) or (f.form != "plain") != uncertain:
             continue
@@ -313,8 +350,9 @@ def input_units(f: Func) -> str:
 def plain_words(text: str) -> dict[str, str]:
     """Return the In plain words paragraph of each function of docs/pages/functions.md."""
     found = {}
-    for head, body in re.findall(r"(?m)^### (\S+)\n\n\*\*In plain words:\*\* (.*?)\n\n", text,
-                                 flags=re.DOTALL):
+    for head, body in re.findall(
+        r"(?m)^### (\S+)\n\n\*\*In plain words:\*\* (.*?)\n\n", text, flags=re.DOTALL
+    ):
         found[head.strip("`")] = body
     return found
 
@@ -323,14 +361,14 @@ def table_rows(funcs: list[Func]) -> list[str]:
     """Return one table line for each base name."""
     rows, done = [], set()
     for f in funcs:
-        if f.base in done or not wrapped(f) or f.form != "plain" or f.f32 and f.base in done:
+        if f.base in done or not wrapped(f) or f.form != "plain":
             continue
         done.add(f.base)
         forms = [x for x in funcs if x.base == f.base]
         names = sorted({php_method(x) for x in forms if x.form == "plain"})
         extra = sorted({"Uncertain::" + php_method(x) for x in forms if x.form != "plain"})
-        sig = [x for x in forms if x.form == "plain" and not x.f32][0]
-        call = ", ".join(f"`Cosmo::{n}`" for n in names) if not is_util(sig) else f"`Cosmo::{names[0]}`"
+        sig = next(x for x in forms if x.form == "plain" and not x.f32)
+        call = ", ".join(f"`Cosmo::{n}`" for n in names)
         more = ", ".join(f"`{e}`" for e in extra) or "none"
         ins = "none" if is_util(sig) else input_units(sig)
         rows.append(f"| `{f.base}` | {call} | {more} | {ins} | {result_unit(f.base)} |")
@@ -346,20 +384,40 @@ def sections(funcs: list[Func], words: dict[str, str]) -> list[str]:
             continue
         done.add(f.base)
         text = words.get(f.base, "Calls the C function of this name.")
-        lines += [f"### {f.base}", "", f"**In plain words:** {text}", "",
-                  f"PHP: `Cosmo::{camel(f.base)}`. C functions: `rm_cosmo_{f.base}`.", ""]
+        lines += [
+            f"### {f.base}",
+            "",
+            f"**In plain words:** {text}",
+            "",
+            f"PHP: `Cosmo::{camel(f.base)}`. C functions: `rm_cosmo_{f.base}`.",
+            "",
+        ]
     return lines
 
 
 def page_region(funcs: list[Func], words: dict[str, str]) -> str:
     """Return the generated text between the page markers."""
-    head = ["| C function | PHP calls | Uncertain calls | Inputs (unit) | Result (unit) |",
-            "| --- | --- | --- | --- | --- |"]
-    skip = sorted({f"{f.base}_u" for f in funcs if f.form == "u"}
-                  | {f"{f.base}_propagate" for f in funcs if f.form == "propagate"})
-    lines = [BEGIN, "", *head, *table_rows(funcs), "", *sections(funcs, words),
-             "Each function above also has an uncertain form in the table.", "",
-             "Not in this language: " + ", ".join(skip), "", END]
+    head = [
+        "| C function | PHP calls | Uncertain calls | Inputs (unit) | Result (unit) |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+    skip = sorted(
+        {f"{f.base}_u" for f in funcs if f.form == "u"}
+        | {f"{f.base}_propagate" for f in funcs if f.form == "propagate"}
+    )
+    lines = [
+        BEGIN,
+        "",
+        *head,
+        *table_rows(funcs),
+        "",
+        *sections(funcs, words),
+        "Each function above also has an uncertain form in the table.",
+        "",
+        "Not in this language: " + ", ".join(skip),
+        "",
+        END,
+    ]
     return "\n".join(lines)
 
 
@@ -372,7 +430,7 @@ def build() -> dict[Path, str]:
     region = page_region(funcs, words)
     if BEGIN in page and END in page:
         start = page.index(BEGIN)
-        page = page[:start] + region + page[page.index(END) + len(END):]
+        page = page[:start] + region + page[page.index(END) + len(END) :]
     return {
         ROOT / "php/src/declarations.h": declarations + "\n",
         ROOT / "php/src/Cosmo.php": emit_class(funcs, uncertain=False),
