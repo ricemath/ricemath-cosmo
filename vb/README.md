@@ -76,6 +76,10 @@ A note called `near_limit` appears when the value plus or minus 2 standard devia
 
 Each function is a `Shared` method of the class `Cosmology`. The model is a `CosmoParams`; `CosmoParamsF32` and `Single` arguments give the `Single` form. The page [C# and .NET](https://github.com/ricemath/ricemath-cosmo/blob/main/csharp/README.md) lists the inputs, the result and the failure cases of each function.
 
+Not in this language: critical_density_u, dark_energy_density_scale_u, dark_energy_w_u, growth_factor_u, growth_rate_u, omega_curvature_u, omega_dark_energy_u, omega_matter_u, omega_neutrino_u, omega_photon_u, angular_diameter_distance_u, comoving_distance_u, luminosity_distance_u, e_function_u, hubble_parameter_u, inv_e_function_u, redshift_at_comoving_distance_u, redshift_at_distance_modulus_u, redshift_at_luminosity_distance_u, comoving_kpc_per_arcmin_u, distance_modulus_u, proper_kpc_per_arcmin_u, age_u, lookback_time_u, redshift_at_age_u, redshift_at_lookback_time_u, amplitude_from_sigma8_u, power_spectrum_eh98_u, sigma8_from_amplitude_u, angular_diameter_distance_between_u, comoving_distance_between_u, particle_horizon_u, sound_horizon_u, transverse_comoving_distance_u, comoving_volume_between_u, comoving_volume_u, differential_comoving_volume_u
+
+The names above end with `_u` in Rust. In Visual Basic they are the `Measured` overloads of the functions of the table, with the same name and no suffix.
+
 <!-- functions:begin -->
 | Function | What it does |
 | --- | --- |
@@ -139,6 +143,47 @@ Each function is a `Shared` method of the class `Cosmology`. The model is a `Cos
 | `TransferEh98Nowiggle` | Tells you the smooth change in matter clumping across scales, with the baryon oscillations removed. |
 | `TransverseComovingDistance` | Tells you the distance to use to convert an angle on the sky into a length across the line of sight, today. |
 | `VirialOverdensityBn98` | Tells you how many times the critical density the mean density inside a just-collapsed halo is, at a redshift. |
+| `AgePropagate` | Same as `Age`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `AmplitudeFromSigma8Propagate` | Same as `AmplitudeFromSigma8`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `AngularDiameterDistanceBetweenPropagate` | Same as `AngularDiameterDistanceBetween`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `AngularDiameterDistancePropagate` | Same as `AngularDiameterDistance`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ComovingDistanceBetweenPropagate` | Same as `ComovingDistanceBetween`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ComovingDistancePropagate` | Same as `ComovingDistance`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ComovingKpcPerArcminPropagate` | Same as `ComovingKpcPerArcmin`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ComovingVolumeBetweenPropagate` | Same as `ComovingVolumeBetween`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ComovingVolumePropagate` | Same as `ComovingVolume`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `CriticalDensityPropagate` | Same as `CriticalDensity`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `DarkEnergyDensityScalePropagate` | Same as `DarkEnergyDensityScale`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `DarkEnergyWPropagate` | Same as `DarkEnergyW`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `DifferentialComovingVolumePropagate` | Same as `DifferentialComovingVolume`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `DistanceModulusPropagate` | Same as `DistanceModulus`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `DragRedshiftEh98Propagate` | Same as `DragRedshiftEh98`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `EFunctionPropagate` | Same as `EFunction`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `GrowthFactorPropagate` | Same as `GrowthFactor`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `GrowthRatePropagate` | Same as `GrowthRate`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `HubbleParameterPropagate` | Same as `HubbleParameter`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `InvEFunctionPropagate` | Same as `InvEFunction`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `LookbackTimePropagate` | Same as `LookbackTime`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `LuminosityDistancePropagate` | Same as `LuminosityDistance`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `OmegaCurvaturePropagate` | Same as `OmegaCurvature`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `OmegaDarkEnergyPropagate` | Same as `OmegaDarkEnergy`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `OmegaMatterPropagate` | Same as `OmegaMatter`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `OmegaNeutrinoPropagate` | Same as `OmegaNeutrino`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `OmegaPhotonPropagate` | Same as `OmegaPhoton`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ParticleHorizonPropagate` | Same as `ParticleHorizon`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `PowerSpectrumEh98Propagate` | Same as `PowerSpectrumEh98`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `ProperKpcPerArcminPropagate` | Same as `ProperKpcPerArcmin`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `RecombinationRedshiftHs96Propagate` | Same as `RecombinationRedshiftHs96`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `RedshiftAtAgePropagate` | Same as `RedshiftAtAge`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `RedshiftAtComovingDistancePropagate` | Same as `RedshiftAtComovingDistance`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `RedshiftAtDistanceModulusPropagate` | Same as `RedshiftAtDistanceModulus`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `RedshiftAtLookbackTimePropagate` | Same as `RedshiftAtLookbackTime`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `RedshiftAtLuminosityDistancePropagate` | Same as `RedshiftAtLuminosityDistance`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `Sigma8FromAmplitudePropagate` | Same as `Sigma8FromAmplitude`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `SoundHorizonPropagate` | Same as `SoundHorizon`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `TransferEh98NowigglePropagate` | Same as `TransferEh98Nowiggle`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `TransferEh98Propagate` | Same as `TransferEh98`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
+| `TransverseComovingDistancePropagate` | Same as `TransverseComovingDistance`, with arrays of values and standard deviations; returns a `MeasuredResult`. |
 <!-- functions:end -->
 
 ## Release notes
