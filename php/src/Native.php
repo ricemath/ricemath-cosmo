@@ -79,7 +79,19 @@ final class Native
         $grad = $ffi->new($real . '[' . max($n, 1) . ']');
         $detail = $ffi->new('rm_cosmo_error_detail');
         $args = $params === null ? [] : [self::convert($ffi, $real, $params)];
-        $status = $ffi->$fn(...$args, ...[$values, $devs, $matrix, $outValue, $outDev, $outNote, $grad, $detail]);
+        $status = $ffi->$fn(
+            ...$args,
+            ...[
+                $values,
+                $devs,
+                $matrix,
+                \FFI::addr($outValue),
+                \FFI::addr($outDev),
+                \FFI::addr($outNote),
+                $grad,
+                \FFI::addr($detail),
+            ],
+        );
         if ($status !== 0) {
             throw CosmoException::fromDetail($status, $detail);
         }
@@ -120,12 +132,12 @@ final class Native
         if ($arg instanceof Params) {
             $c = $ffi->new('rm_cosmo_params' . $suffix);
             $arg->fill($c);
-            return $c;
+            return \FFI::addr($c);
         }
         if ($arg instanceof ParamsU) {
             $c = $ffi->new('rm_cosmo_params' . $suffix . '_u');
             $arg->fill($c);
-            return $c;
+            return \FFI::addr($c);
         }
         if ($arg instanceof Measured) {
             $c = $ffi->new('rm_measured' . $suffix);
@@ -144,7 +156,7 @@ final class Native
         foreach ($args as $arg) {
             $converted[] = self::convert($ffi, $real, $arg);
         }
-        $status = $ffi->$fn(...$converted, ...[$out, $detail]);
+        $status = $ffi->$fn(...$converted, ...[\FFI::addr($out), \FFI::addr($detail)]);
         if ($status !== 0) {
             throw CosmoException::fromDetail($status, $detail);
         }
