@@ -33,7 +33,9 @@ object TestMain {
     private fun call(name: String, model: Any, single: Boolean, vararg values: Double): Number {
         val types = arrayOf<Class<*>>(if (single) ParamsF32::class.java else Params::class.java) +
             Array(values.size) { if (single) Float::class.javaPrimitiveType!! else Double::class.javaPrimitiveType!! }
-        val arguments = arrayOf(model) + values.map { if (single) it.toFloat() else it }
+        val arguments: Array<Any> = Array(values.size + 1) { i ->
+            if (i == 0) model else if (single) values[i - 1].toFloat() else values[i - 1]
+        }
         try {
             return wrapper.getMethod(camel(name), *types).invoke(null, *arguments) as Number
         } catch (failure: InvocationTargetException) {
