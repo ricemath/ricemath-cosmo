@@ -493,7 +493,7 @@ const gateJob = ciSource.split('\n  gate:\n')[1] ?? '';
 // Given ci.yml, when checked, then the gate job runs in the shared image pinned by its sha256 digest.
 test('gate job runs in the shared image by digest', () => {
   assert.match(gateJob, /\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}\n/);
-  assert.match(gateJob, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c\n/);
+  assert.match(gateJob, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:228e761ebd0252ddda32759ecacd9cf058e94b2e3def95fdd3ce17352bf61bed\n/);
 });
 
 // Given the gate job, when checked, then the checkout keeps full history and marks the workspace safe for git.
