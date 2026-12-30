@@ -1,0 +1,1 @@
+- Ada: the maintainer entry in ada/alire.toml now carries the project contact; a test checks the author and maintainer fields.
