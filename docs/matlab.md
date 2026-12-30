@@ -1668,7 +1668,7 @@ Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_
 
 ## Release notes
 
-Newest first. Only changes that a MATLAB or Octave user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has all changes.
+Newest first. Only changes that a MATLAB or Octave user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md) has all changes.
 
 - **Unreleased:** a C library is in the `capi/` folder, and this package calls it. You build the package from a checkout. It has every function in the table above.
 - **0.1.1:** the package archive is named `ricemath-cosmo-0.1.1.tar.gz`. There is no MATLAB or Octave release in a registry.

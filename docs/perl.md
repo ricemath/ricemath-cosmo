@@ -2355,7 +2355,7 @@ The Perl module is not in a package registry. The list below has what a Perl use
 - Unreleased: a C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The module calls it.
 - Module version 0.1.1: `Math::RiceMath::Cosmo` gives the 31 functions of the Rust crate. It also gives `model`, `growth_factor`, `growth_rate`, `particle_horizon`, `sound_horizon` and `comoving_volume_between`, each with a `_f32` twin.
 
-For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

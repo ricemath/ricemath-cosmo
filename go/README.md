@@ -1286,7 +1286,7 @@ Each release of the Go package is a git tag of the form `go/vX.Y.Z`, for example
 - 0.1.2: the package `cosmo` has the same 31 functions as the Rust crate, for `float32` and `float64`.
 - 0.1.2: the package uses the standard library only. The optional cgo package `cosmo/cgo` calls the C library.
 
-For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

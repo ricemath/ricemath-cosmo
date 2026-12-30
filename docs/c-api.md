@@ -5143,7 +5143,7 @@ Every function was compared with reference values from mpmath, a Python library 
 
 - **Unreleased:** the C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The header is `capi/include/ricemath_cosmo.h`. Build it from a checkout.
 
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 
