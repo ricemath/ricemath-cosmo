@@ -1,6 +1,7 @@
 """Register of sources and methods for every public function.
 
-Run `python3 -I tools/bibliography.py --write` to make the generated files and
+Run `python3 -I tools/bibliography.py --write` to make the generated files (`--check` also writes
+works.bib and bibliography.md, which are not in git) and
 `python3 -I tools/bibliography.py --check` to verify the register (the gate runs it).
 Standard library only. The form is in docs/bibliography/README.md.
 """
@@ -13,6 +14,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 KINDS = {
     "published",
     "textbook",
@@ -217,6 +219,8 @@ def check(root: Path) -> list[str]:
     faults += _complete_faults(root, funcs, gaps, names)
     faults += spec_faults(root, works, funcs)
     faults += generated_faults(root, works, funcs, gaps, names)
+    if not faults:
+        write(root)
     return faults
 
 
@@ -363,16 +367,6 @@ def bib_files(works: dict, funcs: dict) -> tuple[str, str]:
     return "\n".join(bib), "\n".join(md)
 
 
-def counts(names: dict, funcs: dict, root: Path) -> str:
-    """Return the README line with the true counts."""
-    done = sum(1 for n in names if complete(funcs, n, root))
-    return (
-        f"Sources and methods: {done} of {len(names)} public functions show a complete "
-        f"source and method; {len(names) - done} are in the gap list "
-        "(see docs/bibliography/README.md and docs/pages/bibliography.md)."
-    )
-
-
 def source_line(works: dict, e: dict, gaps: dict, name: str) -> str:
     """Return the Sources line of a function page."""
     if e["kind"] == "same-as":
@@ -420,8 +414,8 @@ def outputs(
     """Every generated file with its text."""
     out = {}
     bib, md = bib_files(works, funcs)
-    out[root / "docs/bibliography/works.bib"] = bib + "\n"
-    out[root / "docs/pages/bibliography.md"] = md + "\n"
+    out[root / MADE[0]] = bib + "\n"
+    out[root / MADE[1]] = md + "\n"
     for path in sorted({p for p, _ in names.values()}):
         old = path.read_text(encoding="utf-8")
         new = patch_rustdoc(old, names, path, (works, funcs, gaps))
@@ -430,21 +424,6 @@ def outputs(
     page = root / "docs/pages/functions.md"
     if page.exists():
         out[page] = page_text(page, funcs, works, gaps)
-    readme = root / "README.md"
-    if readme.exists():
-        rt = readme.read_text(encoding="utf-8")
-        line = counts(names, funcs, root)
-        if re.search(r"^Sources and methods:.*$", rt, re.MULTILINE):
-            rt = re.sub(
-                r"^Sources and methods:.*$",
-                lambda _: line,
-                rt,
-                count=1,
-                flags=re.MULTILINE,
-            )
-        else:
-            rt = rt.replace("\n\n", "\n\n" + line + "\n\n", 1)
-        out[readme] = rt
     return out
 
 
@@ -459,7 +438,8 @@ def generated_faults(
     return [
         f"{p.relative_to(root)}: differs from `--write`; run tools/bibliography.py --write"
         for p, t in want.items()
-        if not p.exists() or p.read_text(encoding="utf-8") != t
+        if p.relative_to(root).as_posix() not in MADE
+        and (not p.exists() or p.read_text(encoding="utf-8") != t)
     ]
 
 

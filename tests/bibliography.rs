@@ -154,10 +154,13 @@ fn direct_ref_without_locator_fails() {
 }
 
 #[test]
-fn written_file_that_differs_fails() {
+fn made_file_is_written_and_not_compared() {
     let root = sample("differs");
     put(&root, "docs/bibliography/works.bib", "changed\n");
-    fails_with(&root, "works.bib: differs from `--write`");
+    let (ok, text) = run(&root, "--check");
+    assert!(ok, "{text}");
+    let bib = fs::read_to_string(root.join("docs/bibliography/works.bib")).unwrap();
+    assert!(bib.contains("@article{heath1977"), "{bib}");
 }
 
 #[test]
