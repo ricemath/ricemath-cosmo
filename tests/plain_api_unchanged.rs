@@ -77,3 +77,26 @@ fn pinned_data_covers_both_types_and_the_c_header() -> Result<(), Box<dyn core::
     }
     Ok(())
 }
+
+/// The version of libm is exact in each Cargo.toml that names it, so the bits of the plain calls
+/// do not change between computers or versions.
+#[test]
+fn libm_version_is_pinned_exactly() -> Result<(), Box<dyn core::error::Error>> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let manifest = fs::read_to_string(root.join("Cargo.toml"))?;
+    let mut found = 0_usize;
+    let mut problems = Vec::new();
+    for line in manifest.lines() {
+        let trimmed = line.trim_start();
+        if !trimmed.starts_with("libm") {
+            continue;
+        }
+        found += 1;
+        if trimmed != "libm = \"=0.2.16\"" {
+            problems.push(format!("not exact: {trimmed}"));
+        }
+    }
+    assert!(found > 0, "no libm line in Cargo.toml");
+    assert!(problems.is_empty(), "libm is not pinned to =0.2.16:\n{}", problems.join("\n"));
+    Ok(())
+}
