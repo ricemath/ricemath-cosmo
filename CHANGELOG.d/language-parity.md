@@ -1,0 +1,1 @@
+- The tool tools/check_language_functions.py compares each language with the C header and the C library; the list tools/language_gaps.txt only becomes shorter.
