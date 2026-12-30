@@ -7,6 +7,10 @@ use std::path::Path;
 fn workflows() -> Vec<(String, String)> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
     let mut out = Vec::new();
+    if !dir.is_dir() {
+        eprintln!("no .github/workflows folder here (unpacked crate file); nothing to check");
+        return out;
+    }
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_some_and(|e| e == "yml") {
