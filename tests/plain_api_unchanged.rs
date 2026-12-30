@@ -97,6 +97,10 @@ fn libm_version_is_pinned_exactly() -> Result<(), Box<dyn core::error::Error>> {
         }
     }
     assert!(found > 0, "no libm line in Cargo.toml");
-    assert!(problems.is_empty(), "libm is not pinned to =0.2.16:\n{}", problems.join("\n"));
+    assert!(
+        problems.is_empty(),
+        "libm is not pinned to =0.2.16:\n{}",
+        problems.join("\n")
+    );
     Ok(())
 }
