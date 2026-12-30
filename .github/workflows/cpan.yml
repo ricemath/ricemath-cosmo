@@ -20,10 +20,13 @@ jobs:
           persist-credentials: false
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-cosmo-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
           cpanm --notest FFI::Platypus Test2::V0
       - name: Build the CPAN tarball
         working-directory: perl
@@ -87,11 +90,15 @@ jobs:
             echo "Release not found on MetaCPAN (HTTP $code). Upload continues."
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install cpanm
+        if: steps.metacpan.outputs.exists == 'false'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: steps.metacpan.outputs.exists == 'false'
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cpanminus
           cpanm --notest CPAN::Uploader
       - name: Upload to CPAN
         if: steps.metacpan.outputs.exists == 'false'
