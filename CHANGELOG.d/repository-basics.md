@@ -1,0 +1,1 @@
+- Repository checks: tools/check_basics.py checks files, versions, workflows, links, words and the crate file; make_sbom.py and c_pkg_config.py write a parts list and a pkg-config file; the release workflows make a build proof.
