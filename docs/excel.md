@@ -1424,7 +1424,7 @@ Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_
 
 ## Release notes
 
-Newest first. Only changes that an Excel user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has all changes.
+Newest first. Only changes that an Excel user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md) has all changes.
 
 - **Unreleased:** a C library is in the `capi/` folder. The XLL add-in calls it. You build both add-ins from a checkout.
 - **0.1.1:** the Office add-in and the XLL add-in are not in a registry or a store. Rust, Python and JavaScript have their releases.

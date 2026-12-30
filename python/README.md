@@ -2001,7 +2001,7 @@ See the [guide to numbers with an uncertainty](https://github.com/ricemath/ricem
 - It has all 31 functions, each with an `_f32` form, the `Cosmology` model and the error classes.
 - It uses a compiled module that works with Python 3.11 and later.
 
-Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+Read the full [CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

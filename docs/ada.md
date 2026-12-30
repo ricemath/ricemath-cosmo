@@ -1588,7 +1588,7 @@ The version is the version of the Rust crate. The constant `Ricemath_Cosmo.Versi
 - 0.1.1: the Ada crate `ricemath_cosmo` has the same 31 functions as the Rust crate, for `Float` and `Long_Float`.
 - 0.1.1: the crate has no dependency.
 
-For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+For all changes of the library, read the [full change log](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

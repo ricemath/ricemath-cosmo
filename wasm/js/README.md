@@ -2513,7 +2513,7 @@ Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_
 - **0.1.1** (npm, 2026-12-10): the first release of `@ricemath/cosmo`. It runs a WebAssembly module and gives the same bits as the native build.
 - **Unreleased:** no change that a JavaScript user can see.
 
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

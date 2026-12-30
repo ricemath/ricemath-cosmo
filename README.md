@@ -1,6 +1,6 @@
 # ricemath-cosmo
 
-The [bibliography](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/bibliography/README.md) names the source of each function.
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-cosmo/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-cosmo/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-cosmo/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-cosmo/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/c-api.md) | [COBOL](https://github.com/ricemath/ricemath-cosmo/blob/main/cobol/README.md) | [R](https://github.com/ricemath/ricemath-cosmo/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-cosmo/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-cosmo/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-cosmo/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-cosmo/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-cosmo/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-cosmo/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-cosmo/blob/main/vb/README.md)
 
@@ -2277,7 +2277,7 @@ The crate is written new from the mathematical definitions: the Friedmann equati
 - Constants: the SI, CODATA 2018 and the IAU resolutions of 2012 and 2015. The values are the numbers as they are commonly given. No source text was read.
 - Reference tools for the tests: mpmath 1.3.0, SciPy 1.16.3 and NumPy 2.3.5. They are tools, not ported code.
 
-[PROVENANCE.md](https://github.com/ricemath/ricemath-cosmo/blob/main/PROVENANCE.md) holds the table of each source with its "Read" column. The value `none` in that column means that no source text was read.
+[PROVENANCE.md](https://github.com/ricemath/ricemath-cosmo/blob/main/PROVENANCE.d/_frame.md) holds the table of each source with its "Read" column. The value `none` in that column means that no source text was read.
 
 Rust expansion functions use public module paths; see [the power-spectrum API](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/expansion/x10-structure-functions-power-sp.md#rust-power-spectrum-api-2026-12-22).
 
@@ -2533,7 +2533,7 @@ let v = halo_multiplicity(set, 0.8, 0.0)?;
 
 ## Release notes
 
-Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.md) has more.
+Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md) has more.
 
 ### Unreleased
 
