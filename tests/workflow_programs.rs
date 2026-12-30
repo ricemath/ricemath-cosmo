@@ -118,7 +118,7 @@ fn program_errors(file: &str, text: &str) -> Vec<String> {
         let pytest_call = first(&|l| first_word_call(l, "pytest"));
         let pytest_inst = first(&|l| l.contains("pip install") && l.contains("pytest"));
         if let Some(c) = pytest_call {
-            if !pytest_inst.is_some_and(|i| i < c) {
+            if pytest_inst.is_none_or(|i| i >= c) {
                 errors.push(format!(
                     "{file}: job {name}: pytest is called before it is installed"
                 ));
@@ -131,7 +131,7 @@ fn program_errors(file: &str, text: &str) -> Vec<String> {
         });
         let java_setup = first(&|l| l.contains("actions/setup-java@"));
         if let Some(c) = java_call {
-            if !java_setup.is_some_and(|i| i < c) {
+            if java_setup.is_none_or(|i| i >= c) {
                 errors.push(format!(
                     "{file}: job {name}: java is used before the setup-java step"
                 ));
