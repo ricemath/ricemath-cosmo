@@ -10,6 +10,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Hogg, D. W. (1999), Distance measures in cosmology | as published | not code | text | named by the plan as the source of the distance measures; not read for the seed (`read: none`) |
 | Chevallier and Polarski (2001); Linder (2003) | as published | not code | text | the form `w(a) = w0 + wa (1 - a)`; not read for the seed (`read: none`) |
 | The SI, CODATA 2018, IAU 2012 Resolution B2, IAU 2015 Resolution B2 | as published | not code | text | the standards of the constants of `src/constants.rs`; no text was read (`read: none`), the values are the numbers as they are commonly given |
+<!-- parts -->
 
 Microsoft Excel C API reference (public documentation on Microsoft Learn): used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04.
 
