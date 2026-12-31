@@ -2,4 +2,3 @@
 src/float.rs 1
 src/lib.rs 1
 src/settings.rs 3
-capi/tests/settings.rs 3
