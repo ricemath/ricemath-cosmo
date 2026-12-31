@@ -43,4 +43,31 @@ pub fn comoving_kpc_per_arcmin_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn distance_modulus_forms() {
+        assert_eq!(distance_modulus_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::distance_modulus(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = distance_modulus_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn proper_kpc_per_arcmin_forms() {
+        assert_eq!(proper_kpc_per_arcmin_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::proper_kpc_per_arcmin(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = proper_kpc_per_arcmin_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn proper_kpc_per_arcsec_forms() {
+        assert_eq!(proper_kpc_per_arcsec_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::proper_kpc_per_arcsec(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = proper_kpc_per_arcsec_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn comoving_kpc_per_arcmin_forms() {
+        assert_eq!(comoving_kpc_per_arcmin_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::comoving_kpc_per_arcmin(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = comoving_kpc_per_arcmin_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

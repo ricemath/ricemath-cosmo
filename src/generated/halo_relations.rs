@@ -32,4 +32,17 @@ pub fn halo_multiplicity_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn halo_concentration_forms() {
+        assert_eq!(halo_concentration_ratio(crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 1_000_000_000_000_i64, (1, 2)), super::super::halo_concentration(crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 1_000_000_000_000.0, 0.5));
+        let big = halo_concentration_ratio(crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("mass_msun_per_h")));
+    }
+
+    #[test]
+    fn halo_multiplicity_forms() {
+        assert_eq!(halo_multiplicity_ratio(crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 1_i64, (1, 2)), super::super::halo_multiplicity(crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 1.0, 0.5));
+        let big = halo_multiplicity_ratio(crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 9_007_199_254_740_993_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("sigma")));
+    }
 }

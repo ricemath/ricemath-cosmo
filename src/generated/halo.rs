@@ -110,6 +110,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn virial_overdensity_bn98_forms() {
+        assert_eq!(virial_overdensity_bn98_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::virial_overdensity_bn98(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = virial_overdensity_bn98_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn halo_radius_kpc_forms() {
+        assert_eq!(halo_radius_kpc_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_000_000_000_000_i64, 200_i64), super::super::halo_radius_kpc(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1_000_000_000_000.0, 200.0));
+        let big = halo_radius_kpc_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_000_000_000_000_i64, 200_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn halo_mass_msun_forms() {
+        assert_eq!(halo_mass_msun_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 100_i64, 200_i64), super::super::halo_mass_msun(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 100.0, 200.0));
+        let big = halo_mass_msun_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 100_i64, 200_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
     fn nfw_density_msun_kpc3_forms() {
         assert_eq!(nfw_density_msun_kpc3_ratio(1_000_000_000_000_i64, 200_i64, 10_i64, 20_i64), super::super::nfw_density_msun_kpc3(1_000_000_000_000.0, 200.0, 10.0, 20.0));
         let big = nfw_density_msun_kpc3_ratio(9_007_199_254_740_993_i64, 200_i64, 10_i64, 20_i64);

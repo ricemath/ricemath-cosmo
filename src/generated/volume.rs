@@ -52,4 +52,31 @@ pub fn differential_comoving_volume_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn survey_comoving_volume_forms() {
+        assert_eq!(survey_comoving_volume_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_i64, 100_i64), super::super::survey_comoving_volume(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0, 100.0));
+        let big = survey_comoving_volume_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64, 100_i64);
+        assert_eq!(big.err(), Some(number::refused("z1")));
+    }
+
+    #[test]
+    fn comoving_volume_forms() {
+        assert_eq!(comoving_volume_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::comoving_volume(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = comoving_volume_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
+
+    #[test]
+    fn comoving_volume_between_forms() {
+        assert_eq!(comoving_volume_between_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_i64), super::super::comoving_volume_between(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0));
+        let big = comoving_volume_between_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("z1")));
+    }
+
+    #[test]
+    fn differential_comoving_volume_forms() {
+        assert_eq!(differential_comoving_volume_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::differential_comoving_volume(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = differential_comoving_volume_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("z")));
+    }
 }

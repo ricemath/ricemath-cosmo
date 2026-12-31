@@ -27,4 +27,17 @@ pub fn redshift_at_age_ratio(c: &Cosmology<f64>, value: impl ExactNumber) -> Res
 mod tests {
     use super::*;
 
+    #[test]
+    fn redshift_at_lookback_time_forms() {
+        assert_eq!(redshift_at_lookback_time_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 5_i64), super::super::redshift_at_lookback_time(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 5.0));
+        let big = redshift_at_lookback_time_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("value")));
+    }
+
+    #[test]
+    fn redshift_at_age_forms() {
+        assert_eq!(redshift_at_age_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 5_i64), super::super::redshift_at_age(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 5.0));
+        let big = redshift_at_age_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("value")));
+    }
 }

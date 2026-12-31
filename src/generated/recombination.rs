@@ -35,4 +35,11 @@ mod tests {
         let big = recombination_redshift_hs96_ratio(9_007_199_254_740_993_i64, (143, 1_000));
         assert_eq!(big.err(), Some(number::refused("baryon_h2")));
     }
+
+    #[test]
+    fn drag_redshift_eh98_forms() {
+        assert_eq!(drag_redshift_eh98_ratio((14, 625), (143, 1_000)), super::super::drag_redshift_eh98(0.022_4, 0.143));
+        let big = drag_redshift_eh98_ratio(9_007_199_254_740_993_i64, (143, 1_000));
+        assert_eq!(big.err(), Some(number::refused("baryon_h2")));
+    }
 }

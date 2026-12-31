@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 cosmology_set_keys	-	-	-	-	-			no real number
 cosmology_set	-	-	-	-	-			no real number
-cosmology_from_set	yes	-	-	-	-			?
-measured_cosmology_from_set	yes	-	-	-	-			?
+cosmology_from_set	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
+measured_cosmology_from_set	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
