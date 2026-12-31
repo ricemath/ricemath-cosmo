@@ -166,18 +166,18 @@ Each function has a form for `Params` with `Double` and a form for `ParamsF32` w
 | `lookbackTimeBetween` | `params`; `z1`: input, see the user page for its unit; `z2`: input, see the user page for its unit | The value in the unit named above. | `lookback_time_between`, `lookback_time_between_f32` |
 | `surveyComovingVolume` | `params`; `z1`: input, see the user page for its unit; `z2`: input, see the user page for its unit; `areaDeg2`: input, see the user page for its unit | The value in the unit named above. | `survey_comoving_volume`, `survey_comoving_volume_f32` |
 | `virialOverdensityBn98` | `params`; `z`: c: Cosmology<T>; flat model with DarkEnergy::Lambda. | The overdensity relative to the critical density at z (no unit). | `virial_overdensity_bn98`, `virial_overdensity_bn98_f32` |
-| `haloRadiusKpc` | `params`; `z`: input, see the user page for its unit; `massMsun`: input, see the user page for its unit; `overdensity`: input, see the user page for its unit | The proper radius in kpc. | `halo_radius_kpc`, `halo_radius_kpc_f32`, `settings_halo_radius_kpc` |
-| `haloMassMsun` | `params`; `z`: input, see the user page for its unit; `radiusKpc`: input, see the user page for its unit; `overdensity`: input, see the user page for its unit | The mass in solar masses. | `halo_mass_msun`, `halo_mass_msun_f32`, `settings_halo_mass_msun` |
-| `luminosityErgS` | `params`; `z`: input, see the user page for its unit; `fluxErgSCm2`: input, see the user page for its unit | The value in the unit named above. | `luminosity_erg_s`, `settings_luminosity_erg_s` |
-| `fluxErgSCm2` | `params`; `z`: input, see the user page for its unit; `luminosityErgS`: input, see the user page for its unit | The value in the unit named above. | `flux_erg_s_cm2` |
-| `bandLuminosityErgS` | `params`; `z`: input, see the user page for its unit; `fluxErgSCm2`: input, see the user page for its unit; `photonIndex`: input, see the user page for its unit | The value in the unit named above. | `band_luminosity_erg_s` |
+| `haloRadiusKpc` | `params`; `z`: input, see the user page for its unit; `massMsun`: input, see the user page for its unit; `overdensity`: input, see the user page for its unit | The proper radius in kpc. | `halo_radius_kpc`, `halo_radius_kpc_f32`, `settings_halo_radius_kpc`, `settings_halo_radius_kpc_f32` |
+| `haloMassMsun` | `params`; `z`: input, see the user page for its unit; `radiusKpc`: input, see the user page for its unit; `overdensity`: input, see the user page for its unit | The mass in solar masses. | `halo_mass_msun`, `halo_mass_msun_f32`, `settings_halo_mass_msun`, `settings_halo_mass_msun_f32` |
+| `luminosityErgS` | `params`; `z`: input, see the user page for its unit; `fluxErgSCm2`: input, see the user page for its unit | The value in the unit named above. | `luminosity_erg_s`, `luminosity_erg_s_f32`, `settings_luminosity_erg_s`, `settings_luminosity_erg_s_f32` |
+| `fluxErgSCm2` | `params`; `z`: input, see the user page for its unit; `luminosityErgS`: input, see the user page for its unit | The value in the unit named above. | `flux_erg_s_cm2`, `flux_erg_s_cm2_f32` |
+| `bandLuminosityErgS` | `params`; `z`: input, see the user page for its unit; `fluxErgSCm2`: input, see the user page for its unit; `photonIndex`: input, see the user page for its unit | The value in the unit named above. | `band_luminosity_erg_s`, `band_luminosity_erg_s_f32` |
 | `nfwDensityMsunKpc3` | `params`; `massMsun`: input, see the user page for its unit; `radiusKpc`: input, see the user page for its unit; `concentration`: input, see the user page for its unit; `rKpc`: input, see the user page for its unit | The density in solar masses per kpc^3. | `nfw_density_msun_kpc3`, `nfw_density_msun_kpc3_f32` |
 | `nfwEnclosedMassMsun` | `params`; `massMsun`: input, see the user page for its unit; `radiusKpc`: input, see the user page for its unit; `concentration`: input, see the user page for its unit; `rKpc`: input, see the user page for its unit | The enclosed mass in solar masses; 0 at r_kpc = 0. | `nfw_enclosed_mass_msun`, `nfw_enclosed_mass_msun_f32` |
 | `nfwCircularVelocityKmS` | `params`; `massMsun`: input, see the user page for its unit; `radiusKpc`: input, see the user page for its unit; `concentration`: input, see the user page for its unit; `rKpc`: input, see the user page for its unit | The circular speed in km/s; 0 at r_kpc = 0. | `nfw_circular_velocity_km_s`, `nfw_circular_velocity_km_s_f32` |
 | `nfwPotentialKm2S2` | `params`; `massMsun`: input, see the user page for its unit; `radiusKpc`: input, see the user page for its unit; `concentration`: input, see the user page for its unit; `rKpc`: input, see the user page for its unit | The potential in km^2/s^2, negative; at r_kpc = 0 the limit -G M / (r_s m(C)). | `nfw_potential_km2_s2`, `nfw_potential_km2_s2_f32` |
 | `nfwConvertConcentration` | `params`; `concentration`: input, see the user page for its unit; `overdensityFrom`: input, see the user page for its unit; `overdensityTo`: input, see the user page for its unit | The new concentration C2 (no unit). | `nfw_convert_concentration`, `nfw_convert_concentration_f32` |
-| `haloConcentration` | `params`; `key`: name of the record; `massMsunPerH`: input, see the user page for its unit; `z`: input, see the user page for its unit | The median NFW concentration (no unit). | `halo_concentration`, `halo_concentration_f32`, `settings_halo_concentration` |
-| `haloMultiplicity` | `params`; `key`: name of the record; `sigma`: input, see the user page for its unit; `z`: input, see the user page for its unit | The multiplicity f(sigma) (no unit). | `halo_multiplicity`, `halo_multiplicity_f32`, `settings_halo_multiplicity` |
+| `haloConcentration` | `params`; `key`: name of the record; `massMsunPerH`: input, see the user page for its unit; `z`: input, see the user page for its unit | The median NFW concentration (no unit). | `halo_concentration`, `halo_concentration_f32`, `settings_halo_concentration`, `settings_halo_concentration_f32` |
+| `haloMultiplicity` | `params`; `key`: name of the record; `sigma`: input, see the user page for its unit; `z`: input, see the user page for its unit | The multiplicity f(sigma) (no unit). | `halo_multiplicity`, `halo_multiplicity_f32`, `settings_halo_multiplicity`, `settings_halo_multiplicity_f32` |
 | `setCount` | none | the number of named parameter sets | `set_count` |
 | `setKey` | `params`; `index`: place of the set, from 0 below #setCount() | the key of the set | `set_key` |
 | `setValuesOf` | `params`; `key`: name of the set | 25 numbers: for each of h0, om0, ode0, obH2, ocH2, nS and sigma8 the value, the upper and the lower error; then tCmb0, nEff, sumMNuEv and ob0 (NaN when the table gives none) | `set_values_of` |
@@ -187,7 +187,107 @@ Not in this package (see `kotlin/not-in-this-package.tsv`):
 
 | C name without `rm_cosmo_` | Reason |
 | --- | --- |
+| `age_i64` | the forms of this language come with its own task |
+| `age_ratio` | the forms of this language come with its own task |
+| `amplitude_from_sigma8_i64` | the forms of this language come with its own task |
+| `amplitude_from_sigma8_ratio` | the forms of this language come with its own task |
+| `angular_diameter_distance_between_i64` | the forms of this language come with its own task |
+| `angular_diameter_distance_between_ratio` | the forms of this language come with its own task |
+| `angular_diameter_distance_i64` | the forms of this language come with its own task |
+| `angular_diameter_distance_ratio` | the forms of this language come with its own task |
+| `band_luminosity_erg_s_i64` | the forms of this language come with its own task |
+| `band_luminosity_erg_s_ratio` | the forms of this language come with its own task |
+| `comoving_distance_between_i64` | the forms of this language come with its own task |
+| `comoving_distance_between_ratio` | the forms of this language come with its own task |
+| `comoving_distance_i64` | the forms of this language come with its own task |
+| `comoving_distance_ratio` | the forms of this language come with its own task |
+| `comoving_kpc_per_arcmin_i64` | the forms of this language come with its own task |
+| `comoving_kpc_per_arcmin_ratio` | the forms of this language come with its own task |
+| `comoving_volume_between_i64` | the forms of this language come with its own task |
+| `comoving_volume_between_ratio` | the forms of this language come with its own task |
+| `comoving_volume_i64` | the forms of this language come with its own task |
+| `comoving_volume_ratio` | the forms of this language come with its own task |
+| `critical_density_i64` | the forms of this language come with its own task |
+| `critical_density_ratio` | the forms of this language come with its own task |
+| `dark_energy_density_scale_i64` | the forms of this language come with its own task |
+| `dark_energy_density_scale_ratio` | the forms of this language come with its own task |
+| `dark_energy_w_i64` | the forms of this language come with its own task |
+| `dark_energy_w_ratio` | the forms of this language come with its own task |
+| `differential_comoving_volume_i64` | the forms of this language come with its own task |
+| `differential_comoving_volume_ratio` | the forms of this language come with its own task |
+| `distance_modulus_i64` | the forms of this language come with its own task |
+| `distance_modulus_ratio` | the forms of this language come with its own task |
+| `drag_redshift_eh98_i64` | the forms of this language come with its own task |
+| `drag_redshift_eh98_ratio` | the forms of this language come with its own task |
+| `e_function_i64` | the forms of this language come with its own task |
+| `e_function_ratio` | the forms of this language come with its own task |
+| `flux_erg_s_cm2_i64` | the forms of this language come with its own task |
+| `flux_erg_s_cm2_ratio` | the forms of this language come with its own task |
+| `growth_factor_i64` | the forms of this language come with its own task |
+| `growth_factor_ratio` | the forms of this language come with its own task |
+| `growth_rate_i64` | the forms of this language come with its own task |
+| `growth_rate_ratio` | the forms of this language come with its own task |
+| `halo_concentration_i64` | the forms of this language come with its own task |
+| `halo_concentration_ratio` | the forms of this language come with its own task |
+| `halo_mass_msun_i64` | the forms of this language come with its own task |
+| `halo_mass_msun_ratio` | the forms of this language come with its own task |
+| `halo_multiplicity_i64` | the forms of this language come with its own task |
+| `halo_multiplicity_ratio` | the forms of this language come with its own task |
+| `halo_radius_kpc_i64` | the forms of this language come with its own task |
+| `halo_radius_kpc_ratio` | the forms of this language come with its own task |
+| `hubble_parameter_i64` | the forms of this language come with its own task |
+| `hubble_parameter_ratio` | the forms of this language come with its own task |
+| `inv_e_function_i64` | the forms of this language come with its own task |
+| `inv_e_function_ratio` | the forms of this language come with its own task |
+| `lookback_time_between_i64` | the forms of this language come with its own task |
+| `lookback_time_between_ratio` | the forms of this language come with its own task |
+| `lookback_time_i64` | the forms of this language come with its own task |
+| `lookback_time_ratio` | the forms of this language come with its own task |
+| `luminosity_distance_i64` | the forms of this language come with its own task |
+| `luminosity_distance_ratio` | the forms of this language come with its own task |
+| `luminosity_erg_s_i64` | the forms of this language come with its own task |
+| `luminosity_erg_s_ratio` | the forms of this language come with its own task |
+| `nfw_circular_velocity_km_s_i64` | the forms of this language come with its own task |
+| `nfw_circular_velocity_km_s_ratio` | the forms of this language come with its own task |
+| `nfw_convert_concentration_i64` | the forms of this language come with its own task |
+| `nfw_convert_concentration_ratio` | the forms of this language come with its own task |
+| `nfw_density_msun_kpc3_i64` | the forms of this language come with its own task |
+| `nfw_density_msun_kpc3_ratio` | the forms of this language come with its own task |
+| `nfw_enclosed_mass_msun_i64` | the forms of this language come with its own task |
+| `nfw_enclosed_mass_msun_ratio` | the forms of this language come with its own task |
+| `nfw_potential_km2_s2_i64` | the forms of this language come with its own task |
+| `nfw_potential_km2_s2_ratio` | the forms of this language come with its own task |
 | `note_text` | the Java package has no method for it |
+| `omega_curvature_i64` | the forms of this language come with its own task |
+| `omega_curvature_ratio` | the forms of this language come with its own task |
+| `omega_dark_energy_i64` | the forms of this language come with its own task |
+| `omega_dark_energy_ratio` | the forms of this language come with its own task |
+| `omega_matter_i64` | the forms of this language come with its own task |
+| `omega_matter_ratio` | the forms of this language come with its own task |
+| `omega_neutrino_i64` | the forms of this language come with its own task |
+| `omega_neutrino_ratio` | the forms of this language come with its own task |
+| `omega_photon_i64` | the forms of this language come with its own task |
+| `omega_photon_ratio` | the forms of this language come with its own task |
+| `particle_horizon_i64` | the forms of this language come with its own task |
+| `particle_horizon_ratio` | the forms of this language come with its own task |
+| `power_spectrum_eh98_i64` | the forms of this language come with its own task |
+| `power_spectrum_eh98_ratio` | the forms of this language come with its own task |
+| `proper_kpc_per_arcmin_i64` | the forms of this language come with its own task |
+| `proper_kpc_per_arcmin_ratio` | the forms of this language come with its own task |
+| `proper_kpc_per_arcsec_i64` | the forms of this language come with its own task |
+| `proper_kpc_per_arcsec_ratio` | the forms of this language come with its own task |
+| `recombination_redshift_hs96_i64` | the forms of this language come with its own task |
+| `recombination_redshift_hs96_ratio` | the forms of this language come with its own task |
+| `redshift_at_age_i64` | the forms of this language come with its own task |
+| `redshift_at_age_ratio` | the forms of this language come with its own task |
+| `redshift_at_comoving_distance_i64` | the forms of this language come with its own task |
+| `redshift_at_comoving_distance_ratio` | the forms of this language come with its own task |
+| `redshift_at_distance_modulus_i64` | the forms of this language come with its own task |
+| `redshift_at_distance_modulus_ratio` | the forms of this language come with its own task |
+| `redshift_at_lookback_time_i64` | the forms of this language come with its own task |
+| `redshift_at_lookback_time_ratio` | the forms of this language come with its own task |
+| `redshift_at_luminosity_distance_i64` | the forms of this language come with its own task |
+| `redshift_at_luminosity_distance_ratio` | the forms of this language come with its own task |
 | `settings_align` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_apply_env_text` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_apply_env_var` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
@@ -196,14 +296,38 @@ Not in this package (see `kotlin/not-in-this-package.tsv`):
 | `settings_default` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_fingerprint` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_get` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
+| `settings_halo_concentration_i64` | the forms of this language come with its own task |
+| `settings_halo_concentration_ratio` | the forms of this language come with its own task |
+| `settings_halo_mass_msun_i64` | the forms of this language come with its own task |
+| `settings_halo_mass_msun_ratio` | the forms of this language come with its own task |
+| `settings_halo_multiplicity_i64` | the forms of this language come with its own task |
+| `settings_halo_multiplicity_ratio` | the forms of this language come with its own task |
+| `settings_halo_radius_kpc_i64` | the forms of this language come with its own task |
+| `settings_halo_radius_kpc_ratio` | the forms of this language come with its own task |
 | `settings_info` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_info_count` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
+| `settings_luminosity_erg_s_i64` | the forms of this language come with its own task |
+| `settings_luminosity_erg_s_ratio` | the forms of this language come with its own task |
 | `settings_set` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_set_named` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_set_with_sd` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_size` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_validate` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
 | `settings_yaml` | the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings) |
+| `sigma8_from_amplitude_i64` | the forms of this language come with its own task |
+| `sigma8_from_amplitude_ratio` | the forms of this language come with its own task |
+| `sound_horizon_i64` | the forms of this language come with its own task |
+| `sound_horizon_ratio` | the forms of this language come with its own task |
+| `survey_comoving_volume_i64` | the forms of this language come with its own task |
+| `survey_comoving_volume_ratio` | the forms of this language come with its own task |
+| `transfer_eh98_i64` | the forms of this language come with its own task |
+| `transfer_eh98_nowiggle_i64` | the forms of this language come with its own task |
+| `transfer_eh98_nowiggle_ratio` | the forms of this language come with its own task |
+| `transfer_eh98_ratio` | the forms of this language come with its own task |
+| `transverse_comoving_distance_i64` | the forms of this language come with its own task |
+| `transverse_comoving_distance_ratio` | the forms of this language come with its own task |
+| `virial_overdensity_bn98_i64` | the forms of this language come with its own task |
+| `virial_overdensity_bn98_ratio` | the forms of this language come with its own task |
 <!-- functions:end -->
 
 ## Release notes

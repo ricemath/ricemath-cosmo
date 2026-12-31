@@ -884,7 +884,6 @@ fn distance_angular_diameter_distance_forms() {
 #[test]
 fn distance_luminosity_erg_s_forms() {
     let params = model();
-    let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -901,7 +900,7 @@ fn distance_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_luminosity_erg_s_f32(
-                &params32,
+                &params,
                 0.001,
                 1e-15,
                 &raw mut actual,
@@ -968,7 +967,6 @@ fn distance_luminosity_erg_s_forms() {
 #[test]
 fn distance_flux_erg_s_cm2_forms() {
     let params = model();
-    let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -985,7 +983,7 @@ fn distance_flux_erg_s_cm2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_flux_erg_s_cm2_f32(
-                &params32,
+                &params,
                 0.001,
                 1e+18,
                 &raw mut actual,
@@ -1064,7 +1062,6 @@ fn distance_flux_erg_s_cm2_forms() {
 #[test]
 fn distance_band_luminosity_erg_s_forms() {
     let params = model();
-    let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -1082,7 +1079,7 @@ fn distance_band_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_band_luminosity_erg_s_f32(
-                &params32,
+                &params,
                 0.001,
                 1e-15,
                 2.0,

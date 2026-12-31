@@ -87,6 +87,11 @@ internal static partial class Program
             }
         }
 
+        foreach (string line in File.ReadLines(Path.Combine(root, "csharp", "not-in-this-package.tsv")))
+        {
+            if (!string.IsNullOrWhiteSpace(line)) exceptions.Add(line.Split('\t')[0]);
+        }
+
         MethodInfo[] methods = typeof(Cosmology).GetMethods(BindingFlags.Public | BindingFlags.Static);
         int count = 0;
         foreach (Match m in Regex.Matches(header, @"^(?:int32_t|const char \*) ?(rm_cosmo_\w+)\(", RegexOptions.Multiline))
@@ -156,6 +161,11 @@ internal static partial class Program
         double eps = f32 ? Math.Pow(2, -23) : Math.Pow(2, -52);
         Type pt = f32 ? typeof(CosmoParamsF32) : typeof(CosmoParams);
         Type ft = f32 ? typeof(float) : typeof(double);
+        foreach (string line in File.ReadLines(Path.Combine(root, "csharp", "not-in-this-package.tsv")))
+        {
+            if (!string.IsNullOrWhiteSpace(line)) exceptions.Add(line.Split('\t')[0]);
+        }
+
         MethodInfo[] methods = typeof(Cosmology).GetMethods(BindingFlags.Public | BindingFlags.Static);
         int rows = 0;
         foreach (var r in Table(root, file))

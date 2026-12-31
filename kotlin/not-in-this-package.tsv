@@ -1,4 +1,104 @@
+rm_cosmo_age_i64	the forms of this language come with its own task
+rm_cosmo_age_ratio	the forms of this language come with its own task
+rm_cosmo_amplitude_from_sigma8_i64	the forms of this language come with its own task
+rm_cosmo_amplitude_from_sigma8_ratio	the forms of this language come with its own task
+rm_cosmo_angular_diameter_distance_between_i64	the forms of this language come with its own task
+rm_cosmo_angular_diameter_distance_between_ratio	the forms of this language come with its own task
+rm_cosmo_angular_diameter_distance_i64	the forms of this language come with its own task
+rm_cosmo_angular_diameter_distance_ratio	the forms of this language come with its own task
+rm_cosmo_band_luminosity_erg_s_i64	the forms of this language come with its own task
+rm_cosmo_band_luminosity_erg_s_ratio	the forms of this language come with its own task
+rm_cosmo_comoving_distance_between_i64	the forms of this language come with its own task
+rm_cosmo_comoving_distance_between_ratio	the forms of this language come with its own task
+rm_cosmo_comoving_distance_i64	the forms of this language come with its own task
+rm_cosmo_comoving_distance_ratio	the forms of this language come with its own task
+rm_cosmo_comoving_kpc_per_arcmin_i64	the forms of this language come with its own task
+rm_cosmo_comoving_kpc_per_arcmin_ratio	the forms of this language come with its own task
+rm_cosmo_comoving_volume_between_i64	the forms of this language come with its own task
+rm_cosmo_comoving_volume_between_ratio	the forms of this language come with its own task
+rm_cosmo_comoving_volume_i64	the forms of this language come with its own task
+rm_cosmo_comoving_volume_ratio	the forms of this language come with its own task
+rm_cosmo_critical_density_i64	the forms of this language come with its own task
+rm_cosmo_critical_density_ratio	the forms of this language come with its own task
+rm_cosmo_dark_energy_density_scale_i64	the forms of this language come with its own task
+rm_cosmo_dark_energy_density_scale_ratio	the forms of this language come with its own task
+rm_cosmo_dark_energy_w_i64	the forms of this language come with its own task
+rm_cosmo_dark_energy_w_ratio	the forms of this language come with its own task
+rm_cosmo_differential_comoving_volume_i64	the forms of this language come with its own task
+rm_cosmo_differential_comoving_volume_ratio	the forms of this language come with its own task
+rm_cosmo_distance_modulus_i64	the forms of this language come with its own task
+rm_cosmo_distance_modulus_ratio	the forms of this language come with its own task
+rm_cosmo_drag_redshift_eh98_i64	the forms of this language come with its own task
+rm_cosmo_drag_redshift_eh98_ratio	the forms of this language come with its own task
+rm_cosmo_e_function_i64	the forms of this language come with its own task
+rm_cosmo_e_function_ratio	the forms of this language come with its own task
+rm_cosmo_flux_erg_s_cm2_i64	the forms of this language come with its own task
+rm_cosmo_flux_erg_s_cm2_ratio	the forms of this language come with its own task
+rm_cosmo_growth_factor_i64	the forms of this language come with its own task
+rm_cosmo_growth_factor_ratio	the forms of this language come with its own task
+rm_cosmo_growth_rate_i64	the forms of this language come with its own task
+rm_cosmo_growth_rate_ratio	the forms of this language come with its own task
+rm_cosmo_halo_concentration_i64	the forms of this language come with its own task
+rm_cosmo_halo_concentration_ratio	the forms of this language come with its own task
+rm_cosmo_halo_mass_msun_i64	the forms of this language come with its own task
+rm_cosmo_halo_mass_msun_ratio	the forms of this language come with its own task
+rm_cosmo_halo_multiplicity_i64	the forms of this language come with its own task
+rm_cosmo_halo_multiplicity_ratio	the forms of this language come with its own task
+rm_cosmo_halo_radius_kpc_i64	the forms of this language come with its own task
+rm_cosmo_halo_radius_kpc_ratio	the forms of this language come with its own task
+rm_cosmo_hubble_parameter_i64	the forms of this language come with its own task
+rm_cosmo_hubble_parameter_ratio	the forms of this language come with its own task
+rm_cosmo_inv_e_function_i64	the forms of this language come with its own task
+rm_cosmo_inv_e_function_ratio	the forms of this language come with its own task
+rm_cosmo_lookback_time_between_i64	the forms of this language come with its own task
+rm_cosmo_lookback_time_between_ratio	the forms of this language come with its own task
+rm_cosmo_lookback_time_i64	the forms of this language come with its own task
+rm_cosmo_lookback_time_ratio	the forms of this language come with its own task
+rm_cosmo_luminosity_distance_i64	the forms of this language come with its own task
+rm_cosmo_luminosity_distance_ratio	the forms of this language come with its own task
+rm_cosmo_luminosity_erg_s_i64	the forms of this language come with its own task
+rm_cosmo_luminosity_erg_s_ratio	the forms of this language come with its own task
+rm_cosmo_nfw_circular_velocity_km_s_i64	the forms of this language come with its own task
+rm_cosmo_nfw_circular_velocity_km_s_ratio	the forms of this language come with its own task
+rm_cosmo_nfw_convert_concentration_i64	the forms of this language come with its own task
+rm_cosmo_nfw_convert_concentration_ratio	the forms of this language come with its own task
+rm_cosmo_nfw_density_msun_kpc3_i64	the forms of this language come with its own task
+rm_cosmo_nfw_density_msun_kpc3_ratio	the forms of this language come with its own task
+rm_cosmo_nfw_enclosed_mass_msun_i64	the forms of this language come with its own task
+rm_cosmo_nfw_enclosed_mass_msun_ratio	the forms of this language come with its own task
+rm_cosmo_nfw_potential_km2_s2_i64	the forms of this language come with its own task
+rm_cosmo_nfw_potential_km2_s2_ratio	the forms of this language come with its own task
 rm_cosmo_note_text	the Java package has no method for it
+rm_cosmo_omega_curvature_i64	the forms of this language come with its own task
+rm_cosmo_omega_curvature_ratio	the forms of this language come with its own task
+rm_cosmo_omega_dark_energy_i64	the forms of this language come with its own task
+rm_cosmo_omega_dark_energy_ratio	the forms of this language come with its own task
+rm_cosmo_omega_matter_i64	the forms of this language come with its own task
+rm_cosmo_omega_matter_ratio	the forms of this language come with its own task
+rm_cosmo_omega_neutrino_i64	the forms of this language come with its own task
+rm_cosmo_omega_neutrino_ratio	the forms of this language come with its own task
+rm_cosmo_omega_photon_i64	the forms of this language come with its own task
+rm_cosmo_omega_photon_ratio	the forms of this language come with its own task
+rm_cosmo_particle_horizon_i64	the forms of this language come with its own task
+rm_cosmo_particle_horizon_ratio	the forms of this language come with its own task
+rm_cosmo_power_spectrum_eh98_i64	the forms of this language come with its own task
+rm_cosmo_power_spectrum_eh98_ratio	the forms of this language come with its own task
+rm_cosmo_proper_kpc_per_arcmin_i64	the forms of this language come with its own task
+rm_cosmo_proper_kpc_per_arcmin_ratio	the forms of this language come with its own task
+rm_cosmo_proper_kpc_per_arcsec_i64	the forms of this language come with its own task
+rm_cosmo_proper_kpc_per_arcsec_ratio	the forms of this language come with its own task
+rm_cosmo_recombination_redshift_hs96_i64	the forms of this language come with its own task
+rm_cosmo_recombination_redshift_hs96_ratio	the forms of this language come with its own task
+rm_cosmo_redshift_at_age_i64	the forms of this language come with its own task
+rm_cosmo_redshift_at_age_ratio	the forms of this language come with its own task
+rm_cosmo_redshift_at_comoving_distance_i64	the forms of this language come with its own task
+rm_cosmo_redshift_at_comoving_distance_ratio	the forms of this language come with its own task
+rm_cosmo_redshift_at_distance_modulus_i64	the forms of this language come with its own task
+rm_cosmo_redshift_at_distance_modulus_ratio	the forms of this language come with its own task
+rm_cosmo_redshift_at_lookback_time_i64	the forms of this language come with its own task
+rm_cosmo_redshift_at_lookback_time_ratio	the forms of this language come with its own task
+rm_cosmo_redshift_at_luminosity_distance_i64	the forms of this language come with its own task
+rm_cosmo_redshift_at_luminosity_distance_ratio	the forms of this language come with its own task
 rm_cosmo_settings_align	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_apply_env_text	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_apply_env_var	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
@@ -7,11 +107,35 @@ rm_cosmo_settings_cosmology	the Java package has no Cosmo method for it; use the
 rm_cosmo_settings_default	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_fingerprint	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_get	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
+rm_cosmo_settings_halo_concentration_i64	the forms of this language come with its own task
+rm_cosmo_settings_halo_concentration_ratio	the forms of this language come with its own task
+rm_cosmo_settings_halo_mass_msun_i64	the forms of this language come with its own task
+rm_cosmo_settings_halo_mass_msun_ratio	the forms of this language come with its own task
+rm_cosmo_settings_halo_multiplicity_i64	the forms of this language come with its own task
+rm_cosmo_settings_halo_multiplicity_ratio	the forms of this language come with its own task
+rm_cosmo_settings_halo_radius_kpc_i64	the forms of this language come with its own task
+rm_cosmo_settings_halo_radius_kpc_ratio	the forms of this language come with its own task
 rm_cosmo_settings_info	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_info_count	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
+rm_cosmo_settings_luminosity_erg_s_i64	the forms of this language come with its own task
+rm_cosmo_settings_luminosity_erg_s_ratio	the forms of this language come with its own task
 rm_cosmo_settings_set	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_set_named	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_set_with_sd	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_size	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_validate	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
 rm_cosmo_settings_yaml	the Java package has no Cosmo method for it; use the class Settings, which Kotlin uses as it is (the type alias Settings)
+rm_cosmo_sigma8_from_amplitude_i64	the forms of this language come with its own task
+rm_cosmo_sigma8_from_amplitude_ratio	the forms of this language come with its own task
+rm_cosmo_sound_horizon_i64	the forms of this language come with its own task
+rm_cosmo_sound_horizon_ratio	the forms of this language come with its own task
+rm_cosmo_survey_comoving_volume_i64	the forms of this language come with its own task
+rm_cosmo_survey_comoving_volume_ratio	the forms of this language come with its own task
+rm_cosmo_transfer_eh98_i64	the forms of this language come with its own task
+rm_cosmo_transfer_eh98_nowiggle_i64	the forms of this language come with its own task
+rm_cosmo_transfer_eh98_nowiggle_ratio	the forms of this language come with its own task
+rm_cosmo_transfer_eh98_ratio	the forms of this language come with its own task
+rm_cosmo_transverse_comoving_distance_i64	the forms of this language come with its own task
+rm_cosmo_transverse_comoving_distance_ratio	the forms of this language come with its own task
+rm_cosmo_virial_overdensity_bn98_i64	the forms of this language come with its own task
+rm_cosmo_virial_overdensity_bn98_ratio	the forms of this language come with its own task

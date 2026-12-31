@@ -286,6 +286,10 @@ def split_tsv(c_names: list[str], methods: list[Method]) -> list[tuple[str, str]
     for name in c_names:
         if java_name(name) not in known:
             reason = NOT_IN_JAVA if "_settings_" in name else NOT_IN_JAVA_OTHER
+            header = HEADERS[0].read_text(encoding="utf-8")
+            block = header.split("/* number-forms:begin */")[-1].split("/* number-forms:end */")[0]
+            if name + "(" in block:
+                reason = "the forms of this language come with its own task"
             rows.append((name, reason))
     return rows
 
