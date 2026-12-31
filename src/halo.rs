@@ -188,7 +188,8 @@ pub fn halo_radius_kpc<T: Float>(
     positive("overdensity", overdensity)?;
     let h = hubble_parameter(c, z)?;
     let cube = T::from_f64(RADIUS_CONSTANT) * (mass_msun / (overdensity * (h * h)));
-    if cube < T::from_f64(1.0e-37) {
+    // Switch above the f32 normal/subnormal boundary to avoid losing digits in the cube.
+    if cube < T::from_f64(1.0 / 1e37) {
         // A tiny mass makes the cube underflow to zero or lose digits; take the roots apart.
         let scale = T::from_f64(RADIUS_CONSTANT) / (overdensity * (h * h));
         return finite_result(mass_msun.cbrt() * scale.cbrt());
