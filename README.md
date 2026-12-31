@@ -35,7 +35,7 @@ cpanm Math::RiceMath::Cosmo
 - Go: run `go get ricemath.com/cosmo@latest`. The package page is https://pkg.go.dev/ricemath.com/cosmo.
 - Import line: `use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};`. Import each function by its name. The crate root re-exports every function. The batch functions are in `ricemath_cosmo::batch`.
 
-[Worked examples](docs/pages/examples.md) show distance, time and survey calculations.
+[Worked examples](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/examples.md) show distance, time and survey calculations.
 
 ## Quick start
 

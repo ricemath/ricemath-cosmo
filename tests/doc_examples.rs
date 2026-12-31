@@ -669,11 +669,13 @@ fn readme_examples_run_and_print_the_shown_result() {
 // Given the worked examples page, when its Rust blocks run, then each matches its shown result.
 #[test]
 fn worked_examples_run_and_print_the_shown_result() {
-    let page = std::fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/docs/pages/examples.md"
-    ))
-    .expect("worked examples page exists");
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/pages");
+    if !std::path::Path::new(folder).is_dir() {
+        eprintln!("docs/pages is not in the package: worked examples are not checked here");
+        return;
+    }
+    let page = std::fs::read_to_string(format!("{folder}/examples.md"))
+        .expect("worked examples page exists");
     let mut pairs = Vec::new();
     for part in page.split("```rust\n").skip(1) {
         let Some((code, rest)) = part.split_once("\n```\n") else {
