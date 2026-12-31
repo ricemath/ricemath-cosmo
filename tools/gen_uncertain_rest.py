@@ -125,6 +125,10 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
 /// ```
 /// # See also
 /// [`{name}`]({path}).
+///
+/// # References
+///
+/// - Same method as `{name}`.
 pub fn {name}_u{gen}({args}) -> Result<Uncertain<{t}>, UncertainError> {{
     let plain_result = {path}({plain})?;
     let ([d], warning) = std_devs(

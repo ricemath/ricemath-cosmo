@@ -18,7 +18,7 @@
 //! Source: the standard distance measures of a Friedmann-Lemaitre-Robertson-Walker model as
 //! the textbooks give them (`spec/*.yaml`; no source text was read, `read: none`).
 
-pub use crate::uncertain::rest::{band_luminosity_erg_s_u, flux_erg_s_cm2_u, luminosity_erg_s_u};
+pub use crate::uncertain::{band_luminosity_erg_s_u, flux_erg_s_cm2_u, luminosity_erg_s_u};
 
 use crate::error::{Error, check_z, value};
 use crate::float::Float;

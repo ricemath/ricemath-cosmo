@@ -13,7 +13,7 @@
 //! is not greater than 0 (`z = 0`). Specs: `spec/distance_modulus.yaml`,
 //! `spec/angular_scale.yaml` (no source text was read, `read: none`).
 
-pub use crate::uncertain::rest::proper_kpc_per_arcsec_u;
+pub use crate::uncertain::proper_kpc_per_arcsec_u;
 
 use crate::error::{Error, check_z, value};
 use crate::float::Float;

@@ -35,7 +35,7 @@
 //! variable `s = sqrt(a)` makes the integrand smooth at `s = 0` for a model with matter or
 //! radiation, so the age needs no cut at a large redshift.
 
-pub use crate::uncertain::rest::lookback_time_between_u;
+pub use crate::uncertain::lookback_time_between_u;
 
 use crate::error::{Error, check_z, value};
 use crate::float::Float;

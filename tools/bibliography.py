@@ -38,7 +38,7 @@ def scan(src: Path) -> dict[str, tuple[Path, int]]:
     """Return the public function names of src/*.rs with their file and line."""
     found: dict[str, tuple[Path, int]] = {}
     paths = {*src.glob("*.rs")}
-    paths.update(p for p in (src / "uncertain/rest.rs", src / "generated/uncertain_rest.rs") if p.is_file())
+    paths.update(p for p in (src / "generated/uncertain_rest.rs",) if p.is_file())
     for path in sorted(paths):
         owner = None
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -172,7 +172,9 @@ def _name_faults(funcs: dict, gaps: dict, first: set, names: dict) -> list[str]:
         if name not in names and not covers:
             faults.append(f"{name}: name does not exist in src/")
     for name, why in gaps.items():
-        if name not in first:
+        entry = lookup(funcs, name) or {}
+        inherited = entry.get("kind") == "same-as" and entry.get("of") in first and entry.get("of") in gaps
+        if name not in first and not inherited:
             faults.append(
                 f"{name}: gap name is not in docs/bibliography/first-gaps.txt "
                 "(the list only gets shorter)"

@@ -23,9 +23,7 @@
 //! assert!(r > 200.0 && r < 220.0);
 //! ```
 
-pub use crate::uncertain::rest::{halo_mass_msun_u, halo_radius_kpc_u, virial_overdensity_bn98_u};
-
-pub use crate::uncertain_rest::{nfw_density_msun_kpc3_u, nfw_enclosed_mass_msun_u, nfw_circular_velocity_km_s_u, nfw_potential_km2_s2_u, nfw_convert_concentration_u};
+pub use crate::uncertain::{halo_mass_msun_u, halo_radius_kpc_u, virial_overdensity_bn98_u};
 
 use crate::constants::MEGAPARSEC_M;
 use crate::density::omega_matter;
