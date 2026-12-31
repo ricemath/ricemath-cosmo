@@ -49,6 +49,9 @@ jobs:
         with:
           toolchain: stable
       - run: cargo fetch --locked
+      - name: Build the C library
+        if: hashFiles('capi/tests/smoke.c') != ''
+        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - run: cargo test --release --locked --workspace --exclude "$LIB_CRATE"
       - name: Test the crate package as a user gets it
         run: |
@@ -68,9 +71,6 @@ jobs:
           cp -R vendor/generated/num-core "${dirs[0]}/vendor/generated/num-core"
           cd "${dirs[0]}"
           CARGO_TARGET_DIR="$repo/target/package-test" cargo test --release --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
-      - name: Build the C library
-        if: hashFiles('capi/tests/smoke.c') != ''
-        run: cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
       - name: C smoke test on Linux and macOS
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os != 'Windows'
         run: |
