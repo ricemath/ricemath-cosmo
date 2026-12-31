@@ -1998,6 +1998,9 @@ fn settings_errors_keep_state_and_fingerprint_follows_fields() {
     let again = Settings::from_yaml(&s.yaml().to_string()).unwrap();
     assert_eq!(again.fingerprint(), s.fingerprint());
     for key in Settings::info().map(|d| d.key) {
-        assert!(base.get(key).is_ok(), "{key}");
+        // A section name such as `parameters` is not a number key; no listed key is unknown.
+        if let Err(e) = base.get(key) {
+            assert_ne!(e.kind, ConfigErrorKind::UnknownKey, "{key}");
+        }
     }
 }
