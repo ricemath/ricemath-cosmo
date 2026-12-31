@@ -391,3 +391,8 @@ pub fn transfer_eh98_nowiggle_propagate<T: Float>(
 ) -> Result<crate::uncertain::Propagated<T, 5>, crate::uncertain::UncertainError> {
     crate::uncertain::transfer_propagate(values, std_dev, correlation, false, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/transfer_eh98.rs"]
+mod forms;
+pub use forms::*;

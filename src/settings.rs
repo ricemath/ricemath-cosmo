@@ -1905,3 +1905,8 @@ pub fn halo_concentration_with(settings: &Settings, mass_msun: f64, z: f64) -> R
 pub fn halo_multiplicity_with(settings: &Settings, sigma: f64, z: f64) -> Result<f64, Error> {
     halo_multiplicity(&settings.multiplicity_function, sigma, z)
 }
+
+#[rustfmt::skip]
+#[path = "generated/settings.rs"]
+mod forms;
+pub use forms::*;

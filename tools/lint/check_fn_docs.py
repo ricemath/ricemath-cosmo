@@ -99,6 +99,8 @@ def main() -> int:
     """Check every Rust source file in the core crate, returning a gate status."""
     faults = []
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        if "generated" in path.relative_to(ROOT).parts:
+            continue  # the number forms tool writes their documentation from the function
         source = path.read_text(encoding="utf-8")
         faults.extend(check_source(source, path.relative_to(ROOT).as_posix()))
     for fault in faults:

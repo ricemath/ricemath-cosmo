@@ -499,6 +499,11 @@ pub fn nfw_convert_concentration<T: Float>(
     finite_result(T::HALF * (lo + hi))
 }
 
+#[rustfmt::skip]
+#[path = "generated/halo.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::*;
