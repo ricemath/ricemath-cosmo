@@ -7,7 +7,6 @@ Non-real arguments remain exact configuration; '-' marks them in the last column
 
 import pathlib
 import re
-import shutil
 import subprocess
 import sys
 
@@ -107,15 +106,15 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
         f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True)
     )
     name = s["name"]
-    gaps = dict(
-        line.split("\t", 1)
-        for line in (ROOT / "docs/missing-citations.d/uncertain-rest.txt")
-        .read_text()
-        .splitlines()
-        if line
-    )
     gap = (
-        gaps.get(name + "_u", "")
+        dict(
+            line.split("\t", 1)
+            for line in (ROOT / "docs/missing-citations.d/uncertain-rest.txt")
+            .read_text()
+            .splitlines()
+            if line
+        )
+        .get(name + "_u", "")
         .rstrip(".")
         .replace(name, "`" + name + "`")
         .replace("M_sun", "`M_sun`")
@@ -514,14 +513,10 @@ def main(*, check: bool = False) -> int:
         + "".join(tests)
         + MANUAL_TESTS,
     }
-    rustfmt = shutil.which("rustfmt")
-    if rustfmt is None:
-        msg = "rustfmt is required to format generated Rust"
-        raise SystemExit(msg)
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            [rustfmt, "--edition", "2024", "--emit", "stdout"],
+            ["/usr/bin/env", "rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
