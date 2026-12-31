@@ -1,0 +1,1 @@
+- Worked examples: a page of daily-work examples with units, results and meaning, linked from the README. The page's Rust blocks are run by the tests.
