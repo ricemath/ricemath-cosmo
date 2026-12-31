@@ -197,7 +197,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_get(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "out"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -228,7 +227,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_set(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "value"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -254,7 +252,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_set_with_sd(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "value", "std_dev"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -284,7 +281,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_set_named(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "name"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -316,7 +312,6 @@ macro_rules! apply_text {
             detail: *mut RmCosmoErrorDetail,
         ) -> i32 {
             let a: &[&str] = &["settings", "text", "applied"];
-            // SAFETY: the contract of the arguments.
             let r = guard(|| {
                 // SAFETY: the contract of the arguments.
                 let s = unsafe { block(settings, a) }?;
@@ -361,7 +356,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_apply_env_var(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "name", "value", "applied"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -398,7 +392,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "buffer", "capacity", "needed"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -415,10 +408,10 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
                 let n = t.len().min(capacity - 1);
                 for (i, b) in t.bytes().take(n).enumerate() {
                     // SAFETY: the offset is below the capacity, so it stays in the buffer.
-                    unsafe { buffer.add(i).write(c_char::from_ne_bytes([b])) };
+                    unsafe { buffer.wrapping_add(i).write(c_char::from_ne_bytes([b])) };
                 }
                 // SAFETY: the offset is below the capacity, so it stays in the buffer.
-                unsafe { buffer.add(n).write(0) };
+                unsafe { buffer.wrapping_add(n).write(0) };
             }
             return Err(plain(Fault {
                 code: error_code(RM_COSMO_INVALID_INPUT, "capacity", a),
@@ -428,10 +421,10 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
         }
         for (i, b) in t.bytes().enumerate() {
             // SAFETY: the offset is below the capacity, so it stays in the buffer.
-            unsafe { buffer.add(i).write(c_char::from_ne_bytes([b])) };
+            unsafe { buffer.wrapping_add(i).write(c_char::from_ne_bytes([b])) };
         }
         // SAFETY: the offset is below the capacity, so it stays in the buffer.
-        unsafe { buffer.add(t.len()).write(0) };
+        unsafe { buffer.wrapping_add(t.len()).write(0) };
         Ok(())
     });
     // SAFETY: the contract of `detail`.
@@ -450,7 +443,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_fingerprint(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "out"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -476,7 +468,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_validate(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -504,7 +495,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_info(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["index", "out"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         if out.is_null() {
             return Err(plain(null_fault("out", a)));
@@ -555,7 +545,6 @@ pub unsafe extern "C" fn rm_cosmo_settings_cosmology(
     detail: *mut RmCosmoErrorDetail,
 ) -> i32 {
     let a: &[&str] = &["settings", "out"];
-    // SAFETY: the contract of the arguments.
     let r = guard(|| {
         // SAFETY: the contract of the arguments.
         let s = unsafe { block(settings, a) }?;
@@ -580,17 +569,20 @@ pub unsafe extern "C" fn rm_cosmo_settings_cosmology(
         } else {
             RM_COSMO_DE_CONSTANT_W
         };
-        out.write(RmCosmoParams {
-            h0: s.parameters.h0.value,
-            om0: s.parameters.om0.value,
-            ode0: 0.0,
-            t_cmb0: t,
-            n_eff: n,
-            w0,
-            wa,
-            kind: RM_COSMO_KIND_FLAT,
-            dark_energy: de,
-        });
+        // SAFETY: `out` is not null and valid for a write by the contract.
+        unsafe {
+            out.write(RmCosmoParams {
+                h0: s.parameters.h0.value,
+                om0: s.parameters.om0.value,
+                ode0: 0.0,
+                t_cmb0: t,
+                n_eff: n,
+                w0,
+                wa,
+                kind: RM_COSMO_KIND_FLAT,
+                dark_energy: de,
+            })
+        };
         Ok(())
     });
     // SAFETY: the contract of `detail`.
@@ -612,7 +604,6 @@ macro_rules! export_with {
             detail: *mut RmCosmoErrorDetail,
         ) -> i32 {
             let a: &[&str] = &["settings", $arg, "out"];
-            // SAFETY: the contract of the arguments.
             let r = guard(|| {
                 // SAFETY: the contract of the arguments.
                 let s = unsafe { block(settings, a) }?;
@@ -656,7 +647,6 @@ macro_rules! export_with2 {
             detail: *mut RmCosmoErrorDetail,
         ) -> i32 {
             let a: &[&str] = &["settings", $a1, $a2, "out"];
-            // SAFETY: the contract of the arguments.
             let r = guard(|| {
                 // SAFETY: the contract of the arguments.
                 let s = unsafe { block(settings, a) }?;
