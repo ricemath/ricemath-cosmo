@@ -1,0 +1,4 @@
+Fix the author post-check Python typing findings in the existing number forms implementation.
+Read the plan and repository rules, then inspect the dispatcher and its tests.
+Keep runtime behavior and public signatures intact; run focused Python tests and applicable lint checks.
+Do not run the full gate; report focused validation for the factory gate.
