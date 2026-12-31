@@ -2061,3 +2061,5 @@ function binding, so they have no f32 overload here. The settings functions
 integer and Fraction scalars; they use the existing float settings structure and
 have no separate f32 structure binding. The generator and coverage test check
 every indexed form against the Python dispatch or these stated exceptions.
+
+<!-- user-page -->

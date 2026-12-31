@@ -5,3 +5,5 @@ Confirmed table and C ratio exports; implementing shared generated metadata and 
 Built the C library offline; first dispatch tests pass (3 tests). Expanding generated example coverage and f32 overflow checks next.
 Shared dispatch now preserves uncertain overloads; baseline unwrapped calls accept bool and round the large integer, confirming the new checks change observable behavior.
 Generated example and edge tests pass (70 with uncertainty tests). Checking generator reproducibility, lint, and the plain fixture transcript now.
+Generator is now standard-library-only and reproducible; strict ruff and lint-standard checks pass. Running the complete Python source test folder and fixture replay.
+The Python suite found a README footer ordering issue, now fixed. Replay started before its transcript build completed; waiting for that prerequisite before rerunning.
