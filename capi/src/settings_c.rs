@@ -4,11 +4,6 @@
 //! gives memory, and `rm_cosmo_settings_default` writes the default record into it. A call with
 //! a config text gives the text to the parser of the Rust crate; C reads no file and no variable.
 
-#![expect(
-    clippy::multiple_unsafe_ops_per_block,
-    reason = "each call of the guarded closure reads the arguments the C contract makes valid"
-)]
-
 use core::ffi::{CStr, c_char, c_void};
 use core::panic::AssertUnwindSafe;
 use std::panic::catch_unwind;
@@ -203,14 +198,17 @@ pub unsafe extern "C" fn rm_cosmo_settings_get(
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "out"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
-        let k = text(key, "key", a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
+        // SAFETY: the contract of the arguments.
+        let k = unsafe { text(key, "key", a) }?;
         if out.is_null() {
             return Err(plain(null_fault("out", a)));
         }
         let v = s.get(k).map_err(|e| config_fault(&e, "key", a))?;
-        out.write(v);
+        // SAFETY: the pointer is not null and valid for a write by the contract.
+        unsafe { out.write(v) };
         Ok(())
     });
     // SAFETY: the contract of `detail`.
@@ -231,9 +229,11 @@ pub unsafe extern "C" fn rm_cosmo_settings_set(
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "value"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
-        let k = text(key, "key", a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
+        // SAFETY: the contract of the arguments.
+        let k = unsafe { text(key, "key", a) }?;
         s.set(k, value).map_err(|e| config_fault(&e, "key", a))
     });
     // SAFETY: the contract of `detail`.
@@ -255,9 +255,11 @@ pub unsafe extern "C" fn rm_cosmo_settings_set_with_sd(
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "value", "std_dev"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
-        let k = text(key, "key", a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
+        // SAFETY: the contract of the arguments.
+        let k = unsafe { text(key, "key", a) }?;
         let mut w = *s;
         w.set(k, value).map_err(|e| config_fault(&e, "key", a))?;
         w.set(&format!("{k}_sd"), std_dev)
@@ -283,10 +285,13 @@ pub unsafe extern "C" fn rm_cosmo_settings_set_named(
 ) -> i32 {
     let a: &[&str] = &["settings", "key", "name"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
-        let k = text(key, "key", a)?;
-        let n = text(name, "name", a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
+        // SAFETY: the contract of the arguments.
+        let k = unsafe { text(key, "key", a) }?;
+        // SAFETY: the contract of the arguments.
+        let n = unsafe { text(name, "name", a) }?;
         s.set_named(k, n).map_err(|e| config_fault(&e, "name", a))
     });
     // SAFETY: the contract of `detail`.
@@ -312,12 +317,15 @@ macro_rules! apply_text {
         ) -> i32 {
             let a: &[&str] = &["settings", "text", "applied"];
             // SAFETY: the contract of the arguments.
-            let r = guard(|| unsafe {
-                let s = block(settings, a)?;
-                let t = text(text_in, "text", a)?;
+            let r = guard(|| {
+                // SAFETY: the contract of the arguments.
+                let s = unsafe { block(settings, a) }?;
+                // SAFETY: the contract of the arguments.
+                let t = unsafe { text(text_in, "text", a) }?;
                 let n = s.$method(t).map_err(|e| config_fault(&e, "text", a))?;
                 if !applied.is_null() {
-                    applied.write(n);
+                    // SAFETY: the pointer is not null and valid for a write by the contract.
+                    unsafe { applied.write(n) };
                 }
                 Ok(())
             });
@@ -354,15 +362,19 @@ pub unsafe extern "C" fn rm_cosmo_settings_apply_env_var(
 ) -> i32 {
     let a: &[&str] = &["settings", "name", "value", "applied"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
-        let n = text(name, "name", a)?;
-        let v = text(value, "value", a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
+        // SAFETY: the contract of the arguments.
+        let n = unsafe { text(name, "name", a) }?;
+        // SAFETY: the contract of the arguments.
+        let v = unsafe { text(value, "value", a) }?;
         let used = s
             .apply_env_var(n, v)
             .map_err(|e| config_fault(&e, "value", a))?;
         if !applied.is_null() {
-            applied.write(i32::from(used));
+            // SAFETY: the pointer is not null and valid for a write by the contract.
+            unsafe { applied.write(i32::from(used)) };
         }
         Ok(())
     });
@@ -387,11 +399,13 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
 ) -> i32 {
     let a: &[&str] = &["settings", "buffer", "capacity", "needed"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
         let t = s.yaml().to_string();
         if !needed.is_null() {
-            needed.write(t.len());
+            // SAFETY: the pointer is not null and valid for a write by the contract.
+            unsafe { needed.write(t.len()) };
         }
         if buffer.is_null() && capacity != 0 {
             return Err(plain(null_fault("buffer", a)));
@@ -400,9 +414,11 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
             if capacity > 0 {
                 let n = t.len().min(capacity - 1);
                 for (i, b) in t.bytes().take(n).enumerate() {
-                    buffer.add(i).write(c_char::from_ne_bytes([b]));
+                    // SAFETY: the offset is below the capacity, so it stays in the buffer.
+                    unsafe { buffer.add(i).write(c_char::from_ne_bytes([b])) };
                 }
-                buffer.add(n).write(0);
+                // SAFETY: the offset is below the capacity, so it stays in the buffer.
+                unsafe { buffer.add(n).write(0) };
             }
             return Err(plain(Fault {
                 code: error_code(RM_COSMO_INVALID_INPUT, "capacity", a),
@@ -411,9 +427,11 @@ pub unsafe extern "C" fn rm_cosmo_settings_yaml(
             }));
         }
         for (i, b) in t.bytes().enumerate() {
-            buffer.add(i).write(c_char::from_ne_bytes([b]));
+            // SAFETY: the offset is below the capacity, so it stays in the buffer.
+            unsafe { buffer.add(i).write(c_char::from_ne_bytes([b])) };
         }
-        buffer.add(t.len()).write(0);
+        // SAFETY: the offset is below the capacity, so it stays in the buffer.
+        unsafe { buffer.add(t.len()).write(0) };
         Ok(())
     });
     // SAFETY: the contract of `detail`.
@@ -433,12 +451,14 @@ pub unsafe extern "C" fn rm_cosmo_settings_fingerprint(
 ) -> i32 {
     let a: &[&str] = &["settings", "out"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
         if out.is_null() {
             return Err(plain(null_fault("out", a)));
         }
-        out.write(s.fingerprint());
+        // SAFETY: the pointer is not null and valid for a write by the contract.
+        unsafe { out.write(s.fingerprint()) };
         Ok(())
     });
     // SAFETY: the contract of `detail`.
@@ -457,8 +477,9 @@ pub unsafe extern "C" fn rm_cosmo_settings_validate(
 ) -> i32 {
     let a: &[&str] = &["settings"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
         s.validate().map_err(|e| config_fault(&e, "settings", a))
     });
     // SAFETY: the contract of `detail`.
@@ -484,7 +505,7 @@ pub unsafe extern "C" fn rm_cosmo_settings_info(
 ) -> i32 {
     let a: &[&str] = &["index", "out"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
+    let r = guard(|| {
         if out.is_null() {
             return Err(plain(null_fault("out", a)));
         }
@@ -514,7 +535,8 @@ pub unsafe extern "C" fn rm_cosmo_settings_info(
         copy_text(k.citation, &mut v.citation);
         copy_text(k.locator, &mut v.locator);
         copy_text(k.text, &mut v.text);
-        out.write(v);
+        // SAFETY: the pointer is not null and valid for a write by the contract.
+        unsafe { out.write(v) };
         Ok(())
     });
     // SAFETY: the contract of `detail`.
@@ -534,8 +556,9 @@ pub unsafe extern "C" fn rm_cosmo_settings_cosmology(
 ) -> i32 {
     let a: &[&str] = &["settings", "out"];
     // SAFETY: the contract of the arguments.
-    let r = guard(|| unsafe {
-        let s = block(settings, a)?;
+    let r = guard(|| {
+        // SAFETY: the contract of the arguments.
+        let s = unsafe { block(settings, a) }?;
         if out.is_null() {
             return Err(plain(null_fault("out", a)));
         }
@@ -590,13 +613,15 @@ macro_rules! export_with {
         ) -> i32 {
             let a: &[&str] = &["settings", $arg, "out"];
             // SAFETY: the contract of the arguments.
-            let r = guard(|| unsafe {
-                let s = block(settings, a)?;
+            let r = guard(|| {
+                // SAFETY: the contract of the arguments.
+                let s = unsafe { block(settings, a) }?;
                 if out.is_null() {
                     return Err(plain(null_fault("out", a)));
                 }
                 let v: Result<f64, Error> = $core(s, x);
-                out.write(v.map_err(|e| plain(fault_of(&e, a)))?);
+                // SAFETY: the pointer is not null and valid for a write by the contract.
+                unsafe { out.write(v.map_err(|e| plain(fault_of(&e, a)))?) };
                 Ok(())
             });
             // SAFETY: the contract of `detail`.
@@ -632,13 +657,15 @@ macro_rules! export_with2 {
         ) -> i32 {
             let a: &[&str] = &["settings", $a1, $a2, "out"];
             // SAFETY: the contract of the arguments.
-            let r = guard(|| unsafe {
-                let s = block(settings, a)?;
+            let r = guard(|| {
+                // SAFETY: the contract of the arguments.
+                let s = unsafe { block(settings, a) }?;
                 if out.is_null() {
                     return Err(plain(null_fault("out", a)));
                 }
                 let v: Result<f64, Error> = $core(s, x, y);
-                out.write(v.map_err(|e| plain(fault_of(&e, a)))?);
+                // SAFETY: the pointer is not null and valid for a write by the contract.
+                unsafe { out.write(v.map_err(|e| plain(fault_of(&e, a)))?) };
                 Ok(())
             });
             // SAFETY: the contract of `detail`.
