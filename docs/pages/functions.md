@@ -2312,3 +2312,18 @@ The Rust module `settings` holds the numbers and choices of a calculation in one
 **In C and Python:** the C library has the settings as an opaque block of the caller: `rm_cosmo_settings_size`, `rm_cosmo_settings_align`, `rm_cosmo_settings_default`, `get`, `set`, `set_with_sd`, `set_named`, `apply_yaml`, `apply_env_text`, `apply_env_var`, `yaml`, `fingerprint`, `validate` and `info`, and one function for each `_with` function (see `docs/c-api.md`). The Python package has the class `Settings` (`from_file`, `from_env`, `yaml`, `fingerprint`, `describe`), the function `load_env_file`, the module object `settings` and the argument `settings=` on each function that has a `_with` form. The Python package reads the file that `RICEMATH_CONFIG` names and the variables `RICEMATH_COSMO_*` at the first use, and searches no folder. The order is defaults, file, environment, program, argument.
 
 **In R, Perl, Java, C# and MATLAB/Octave:** each package has a settings type (default, from file, from environment, get, set, set_named, written text, fingerprint, describe) on the settings calls of the C library, and an optional settings argument on each function that has a `_with` form. They read the file that `RICEMATH_CONFIG` names and the variables `RICEMATH_COSMO_*`, and search no folder. The order is defaults, file, environment, program, argument. A call without the argument keeps its bits. Excel, Fortran and COBOL have no settings.
+
+## Number types
+
+Each function `name` takes `f64`. The form `name_f32` takes `f32` and rounds its result one time. The form `name_u` takes measured numbers: each measured input is a value with its std_dev, and the result is the value with its std_dev. The form `name_ratio` takes integers and exact ratios.
+
+The result of `name_ratio` is an exact ratio only when the list gives a formula for the function, which is a calculation of `+`, `-`, `*`, `/` and whole powers with no cases. For the other functions, `name_ratio` computes the `f64` result and rounds it one time. An integer of 64 bits that `f64` cannot hold, such as `9007199254740993`, is an error in `name_ratio`; `f64` holds the integers up to `9007199254740992` exactly.
+
+The list of all number forms is in `docs/number-forms.tsv`. It has one row for each function and says which forms exist, and why a form is missing.
+
+Examples, for a flat model with `h0` = 70 and a matter share of 0.3 (no radiation), at redshift 1:
+
+- `proper_kpc_per_arcmin(&model, 1.0)` gives `480.5` (`f64`).
+- `proper_kpc_per_arcmin_f32(&model, 1.0)` gives `480.5` (`f32`, rounded one time).
+- `proper_kpc_per_arcmin_u(&measured_model, measured_z)` gives the value with its std_dev, in kpc.
+- `proper_kpc_per_arcmin_ratio(&model, (1, 1))` gives `480.5`, rounded one time from the `f64` result, because this function has no formula in the list.

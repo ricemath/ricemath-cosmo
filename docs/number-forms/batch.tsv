@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+e_function_batch	yes	-	-	-	-			batch: the output is a slice of Result, not a single number
+inv_e_function_batch	yes	-	-	-	-			batch: the output is a slice of Result, not a single number
+hubble_parameter_batch	yes	-	-	-	-			batch: the output is a slice of Result, not a single number

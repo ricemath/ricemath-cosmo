@@ -91,6 +91,8 @@ bad input h0: must be finite and greater than 0
 
 Each function takes `&Cosmology<T>`. `z`, `z1` and `z2` are dimensionless redshifts. Distances are in Mpc, times in Gyr (10^9 Julian years) and angular scales in kpc/arcmin. The functions work with `f32` and `f64`: `T` is the number type of the model. Write `70.0_f64` or `70.0_f32` to choose it. [The specs](https://github.com/ricemath/ricemath-cosmo/blob/main/spec/) give the full domains.
 
+Number types: each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time, `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A `name_ratio` result is exact only when the list gives a formula for it; a 64-bit integer that `f64` cannot hold is an error. The list of all forms is in `docs/number-forms.tsv`. The page [functions](https://github.com/ricemath/ricemath-cosmo/blob/main/docs/pages/functions.md) has one example of each form with its output.
+
 **Words to know**
 
 - **Redshift (`z`)**: A number that tells how much the light of an object is stretched. A larger redshift means a farther and older object.
