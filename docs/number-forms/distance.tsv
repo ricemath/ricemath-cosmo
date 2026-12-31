@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+comoving_distance	yes	native	yes	rounded	yes		?	
+luminosity_distance	yes	native	yes	rounded	yes		?	
+angular_diameter_distance	yes	native	yes	rounded	yes		?	
+luminosity_erg_s	yes	rounded	-	rounded	yes		?	?
+flux_erg_s_cm2	yes	rounded	-	rounded	yes		?	?
+band_luminosity_erg_s	yes	rounded	-	rounded	yes		?	?

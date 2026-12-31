@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+virial_overdensity_bn98	yes	native	-	rounded	yes		?	?
+halo_radius_kpc	yes	native	-	rounded	yes		?	?
+halo_mass_msun	yes	native	-	rounded	yes		?	?
+nfw_density_msun_kpc3	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	?
+nfw_enclosed_mass_msun	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	?
+nfw_circular_velocity_km_s	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	?
+nfw_potential_km2_s2	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	?
+nfw_convert_concentration	yes	native	-	rounded	yes		5.0_f64, 200.0, 500.0	?

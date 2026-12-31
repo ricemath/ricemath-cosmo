@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+omega_matter	yes	native	yes	rounded	yes		?	
+omega_dark_energy	yes	native	yes	rounded	yes		?	
+omega_photon	yes	native	yes	rounded	yes		?	
+omega_neutrino	yes	native	yes	rounded	yes		?	
+omega_curvature	yes	native	yes	rounded	yes		?	
+critical_density	yes	native	yes	rounded	yes		?	
+dark_energy_density_scale	yes	native	yes	rounded	yes		?	
+dark_energy_w	yes	native	yes	rounded	yes		?	
+growth_factor	yes	native	yes	rounded	yes		?	
+growth_rate	yes	native	yes	rounded	yes		?	

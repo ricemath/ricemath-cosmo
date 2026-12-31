@@ -604,3 +604,8 @@ pub fn comoving_kpc_per_arcmin_propagate<T: Float>(
         true,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/scale.rs"]
+mod forms;
+pub use forms::*;

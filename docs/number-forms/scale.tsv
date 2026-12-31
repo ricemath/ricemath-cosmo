@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+distance_modulus	yes	native	yes	rounded	yes		?	
+proper_kpc_per_arcmin	yes	native	yes	rounded	yes		?	
+proper_kpc_per_arcsec	yes	native	-	rounded	yes		?	?
+comoving_kpc_per_arcmin	yes	native	yes	rounded	yes		?	

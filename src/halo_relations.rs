@@ -472,3 +472,8 @@ pub fn halo_multiplicity<T: Float>(set: &MultiplicitySet, sigma: T, z: T) -> Res
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/halo_relations.rs"]
+mod forms;
+pub use forms::*;

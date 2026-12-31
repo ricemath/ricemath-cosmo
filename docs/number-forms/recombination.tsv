@@ -1,0 +1,3 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+recombination_redshift_hs96	yes	native	yes	rounded	yes		0.0224_f64, 0.143	
+drag_redshift_eh98	yes	native	yes	rounded	yes		?	

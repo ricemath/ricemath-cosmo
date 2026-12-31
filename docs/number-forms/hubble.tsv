@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+e_function	yes	native	yes	rounded	yes		?	
+inv_e_function	yes	native	yes	rounded	yes		?	
+hubble_parameter	yes	native	yes	rounded	yes		?	

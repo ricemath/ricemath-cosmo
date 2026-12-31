@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+power_spectrum_eh98	yes	native	yes	rounded	yes		?	
+sigma8_from_amplitude	yes	native	yes	rounded	yes		?	
+amplitude_from_sigma8	yes	native	yes	rounded	yes		?	

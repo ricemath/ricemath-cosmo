@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+concentration_relation_keys	-	-	-	-	-			no real number
+concentration_relation	-	-	-	-	-			no real number
+multiplicity_set_keys	-	-	-	-	-			no real number
+multiplicity_set	-	-	-	-	-			no real number
+halo_concentration	yes	native	-	rounded	yes		?	?
+halo_multiplicity	yes	native	-	rounded	yes		?	?

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+redshift_at_comoving_distance	yes	native	yes	rounded	yes		?	
+redshift_at_luminosity_distance	yes	native	yes	rounded	yes		?	
+redshift_at_distance_modulus	yes	native	yes	rounded	yes		?	

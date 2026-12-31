@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hubble_time	yes	native	-	-	-			?
+lookback_time	yes	native	yes	rounded	yes		?	
+lookback_time_between	yes	native	-	rounded	yes		?	?
+age	yes	native	yes	rounded	yes		?	

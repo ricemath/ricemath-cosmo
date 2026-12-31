@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hubble_distance	yes	native	-	-	-			?
+transverse_comoving_distance	yes	native	yes	rounded	yes		?	
+comoving_distance_between	yes	native	yes	rounded	yes		?	
+angular_diameter_distance_between	yes	native	yes	rounded	yes		?	
+particle_horizon	yes	native	yes	rounded	yes		?	
+sound_horizon	yes	native	yes	rounded	yes		?	
