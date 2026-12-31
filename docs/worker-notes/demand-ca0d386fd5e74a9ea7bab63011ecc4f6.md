@@ -2,3 +2,4 @@
 - 08:48:01 batch list fixed (3 cells), join+check OK. next: gate step --complete, tests file
 - 08:48:18 wrote tests/number_forms.rs, removed tool_present exclusion in Cargo include
 - 08:48:50 src/batch.rs had a stray mod forms block with no generated file; restored base text. next: cargo test number_forms
+- 08:49:42 gate step --complete, docs done (functions.md appended, README para, CHANGELOG.d part). next: lint fmt, rust test packaged check, commit

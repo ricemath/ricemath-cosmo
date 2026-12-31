@@ -1,0 +1,2 @@
+- Added `docs/number-forms.tsv`, one list of the number forms of all functions, and the gate step checks that every public function has a line in it (`--check --complete`).
+- Added the section `Number types` to the functions page and a paragraph to the README.
