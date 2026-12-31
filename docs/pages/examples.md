@@ -63,7 +63,7 @@ print(f"{pc.survey_comoving_volume(model, 0.5, 1.0, 100.0):.4e} Mpc^3")
 ```
 
 ```text
-1.0444e+08 Mpc^3
+2.9768e8 Mpc^3
 ```
 
 This volume sets the space covered when estimating the number of objects in the survey.

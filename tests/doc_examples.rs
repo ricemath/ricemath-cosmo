@@ -591,18 +591,36 @@ fn worked_examples() -> Vec<(&'static str, String)> {
     vec![
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.1} Mpc", luminosity_distance(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, lookback_time};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
             println!("{:.3} Gyr", lookback_time(&model, 1.0)?);
         }),
         example!({
             use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, survey_comoving_volume};
-            let model = Cosmology::flat(70.0_f64, 0.3, DarkEnergy::Lambda, Radiation::new(2.725, 3.046))?;
-            println!("{:.4e} Mpc^3", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?);
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!(
+                "{:.4e} Mpc^3",
+                survey_comoving_volume(&model, 0.5, 1.0, 100.0)?
+            );
         }),
     ]
 }
@@ -651,9 +669,22 @@ fn readme_examples_run_and_print_the_shown_result() {
 // Given the worked examples page, when its Rust blocks run, then each matches its shown result.
 #[test]
 fn worked_examples_run_and_print_the_shown_result() {
-    let page = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/docs/pages/examples.md"))
-        .expect("worked examples page exists");
-    let pairs = readme_pairs(&page);
+    let page = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/docs/pages/examples.md"
+    ))
+    .expect("worked examples page exists");
+    let mut pairs = Vec::new();
+    for part in page.split("```rust\n").skip(1) {
+        let Some((code, rest)) = part.split_once("\n```\n") else {
+            continue;
+        };
+        let Some(after) = rest.split_once("```text\n").map(|(_, after)| after) else {
+            continue;
+        };
+        let output = after.split("```").next().unwrap_or_default();
+        pairs.push((code.to_string(), output.to_string()));
+    }
     let worked = worked_examples();
     let compact = |text: &str| {
         let text: String = text.split_whitespace().collect();
