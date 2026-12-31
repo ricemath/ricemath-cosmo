@@ -122,11 +122,11 @@ def example_test(
             "        let mut expected = -7.0_f64;",
             f"        let mut actual = -7.0_{'f32' if form == 'f32' else 'f64'};",
             "        // SAFETY: all pointers are valid and disjoint; null details are supported.",
-            f"        let status = unsafe {{ {base}({', '.join(plain)}, "
-            "&raw mut expected, core::ptr::null_mut()) };",
+            (f"        let status = unsafe {{ {base}({', '.join(plain)}, "
+            "&raw mut expected, core::ptr::null_mut()) };"),
             "        // SAFETY: all pointers are valid and disjoint; null details are supported.",
-            f"        let got = unsafe {{ {base}_{form}({', '.join(values)}, "
-            "&raw mut actual, core::ptr::null_mut()) };",
+            (f"        let got = unsafe {{ {base}_{form}({', '.join(values)}, "
+            "&raw mut actual, core::ptr::null_mut()) };"),
             "        assert_eq!(got, status);",
             "        if status == RM_COSMO_OK {",
             "            let difference = (f64::from(actual) - expected).abs();"

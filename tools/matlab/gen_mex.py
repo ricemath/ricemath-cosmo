@@ -62,7 +62,7 @@ MODEL_REALS = PARAMS[:7]
 def functions(text: str) -> list[tuple[str, list[str]]]:
     """Return (name, argument names) of each double-precision computing export."""
     # Number forms have their own language task; see docs/language-coverage.md.
-    text = text.split("/* number-forms:begin */")[0]
+    text = text.split("/* number-forms:begin */", maxsplit=1)[0]
     NO_MODEL.clear()
     HAS_F32.clear()
     for name, _ in SIG.findall(text):

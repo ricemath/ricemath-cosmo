@@ -1,6 +1,11 @@
 //! Checked scalar conversions shared by the generated C number forms.
 
-use super::*;
+use crate::{
+    Fault, RM_COSMO_NULL_POINTER, RM_COSMO_OK, RmCosmoErrorDetail, RmCosmoParams, error_code,
+    fault_of, finish,
+};
+use core::ffi::c_char;
+use ricemath_cosmo::{Error, Float};
 use ricemath_cosmo::{ExactNumber, Fraction};
 
 /// An exact C input ratio, with a signed 64-bit numerator and denominator.
@@ -61,7 +66,7 @@ macro_rules! number_export {
         number_export!(@one $name, $plain, $same, $real, $order, i64, integer);
     };
     (@one $name:ident, $plain:ident, ($($same:ident: $type:ty),*), ($($real:ident),*), ($($arg:ident),*), $number:ty, $convert:ident) => {
-        #[doc = concat!("Checked exact inputs for [`", stringify!($plain), "`].")]
+        #[doc = concat!("Checked exact inputs for `", stringify!($plain), "`.")]
         ///
         /// # Safety
         /// Pointers obey the plain function's contract; detail is null or valid and disjoint.
@@ -87,11 +92,11 @@ macro_rules! number_export {
                 Err(fault) => return unsafe { finish(Err(fault), detail) },
             };)*
             // SAFETY: pointer contracts match those of the unchanged plain function.
-            unsafe { $plain($($arg,)* out, detail) }
+            unsafe { $crate::$plain($($arg,)* out, detail) }
         }
     };
     ($name:ident, $plain:ident, ($($same:ident: $type:ty),*), ($($real:ident),*), ($($arg:ident),*), f32) => {
-        #[doc = concat!("Single precision inputs and output for [`", stringify!($plain), "`].")]
+        #[doc = concat!("Single precision inputs and output for `", stringify!($plain), "`.")]
         ///
         /// # Safety
         /// Pointers obey the plain function's contract; detail is null or valid and disjoint.
@@ -110,7 +115,7 @@ macro_rules! number_export {
             let mut value = 0.0;
             let mut d = RmCosmoErrorDetail::ZERO;
             // SAFETY: inputs obey the plain contract; the local output and detail are disjoint.
-            let code = unsafe { $plain($($arg,)* &raw mut value, &raw mut d) };
+            let code = unsafe { $crate::$plain($($arg,)* &raw mut value, &raw mut d) };
             if code == RM_COSMO_OK {
                 match narrow(value) {
                     Ok(value) => {
