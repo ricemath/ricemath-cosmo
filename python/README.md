@@ -1972,6 +1972,18 @@ have no separate f32 structure binding. The generator and coverage test check
 every indexed form against the Python dispatch or these stated exceptions.
 
 
+The current compiled wheel has fewer plain bindings than the ctypes source
+package. It has no binding, and thus no number forms, for
+`density::growth_factor`, `density::growth_rate`,
+`power_spectrum::power_spectrum_eh98`, `power_spectrum::sigma8_from_amplitude`,
+`power_spectrum::amplitude_from_sigma8`,
+`recombination::recombination_redshift_hs96`, `recombination::drag_redshift_eh98`,
+`transfer_eh98::transfer_eh98`, `transfer_eh98::transfer_eh98_nowiggle`,
+`transverse::particle_horizon`, `transverse::sound_horizon`, and
+`volume::comoving_volume_between`. Those functions have all indexed scalar forms
+in the ctypes package. The wheel also has no `Settings` class, so the settings
+forms described above require the ctypes package.
+
 ## Accuracy
 
 The test suite compared the results with reference values. The reference values come from mpmath at 60 digits, with cross-checks that include SciPy and NumPy. It checks 62 entries: 31 functions in f64 and 31 in f32. It replays 8,687 rows in f64 and 8,677 rows in f32, with 282 rows for each type that must give an error.

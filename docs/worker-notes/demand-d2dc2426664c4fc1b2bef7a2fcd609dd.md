@@ -9,3 +9,4 @@ Generator is now standard-library-only and reproducible; strict ruff and lint-st
 The Python suite found a README footer ordering issue, now fixed. Replay started before its transcript build completed; waiting for that prerequisite before rerunning.
 Clippy passed for the workspace and all targets; fixture transcript generation finished. README now extends its original Number types section and keeps the required heading order.
 All Python source tests pass: 303 passed, 1 skipped, including bitwise fixture replay and threading. Compiled-backend verification is running against a staged package.
+Compiled-backend tests exposed pre-existing missing plain bindings. The page now records those backend gaps explicitly; coverage checks those reasons and tests all forms that each backend carries.
