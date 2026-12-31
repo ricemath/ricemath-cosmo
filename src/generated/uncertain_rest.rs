@@ -24,6 +24,10 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 /// ```
 /// # See also
 /// [`nfw_density_msun_kpc3`](crate::halo::nfw_density_msun_kpc3).
+///
+/// # References
+///
+/// - Same method as `nfw_density_msun_kpc3`.
 pub fn nfw_density_msun_kpc3_u<T: Float>(
     mass_msun: Measured<T>,
     radius_kpc: Measured<T>,
@@ -86,6 +90,10 @@ pub fn nfw_density_msun_kpc3_u<T: Float>(
 /// ```
 /// # See also
 /// [`nfw_enclosed_mass_msun`](crate::halo::nfw_enclosed_mass_msun).
+///
+/// # References
+///
+/// - Same method as `nfw_enclosed_mass_msun`.
 pub fn nfw_enclosed_mass_msun_u<T: Float>(
     mass_msun: Measured<T>,
     radius_kpc: Measured<T>,
@@ -148,6 +156,10 @@ pub fn nfw_enclosed_mass_msun_u<T: Float>(
 /// ```
 /// # See also
 /// [`nfw_circular_velocity_km_s`](crate::halo::nfw_circular_velocity_km_s).
+///
+/// # References
+///
+/// - Same method as `nfw_circular_velocity_km_s`.
 pub fn nfw_circular_velocity_km_s_u<T: Float>(
     mass_msun: Measured<T>,
     radius_kpc: Measured<T>,
@@ -210,6 +222,10 @@ pub fn nfw_circular_velocity_km_s_u<T: Float>(
 /// ```
 /// # See also
 /// [`nfw_potential_km2_s2`](crate::halo::nfw_potential_km2_s2).
+///
+/// # References
+///
+/// - Same method as `nfw_potential_km2_s2`.
 pub fn nfw_potential_km2_s2_u<T: Float>(
     mass_msun: Measured<T>,
     radius_kpc: Measured<T>,
@@ -272,6 +288,10 @@ pub fn nfw_potential_km2_s2_u<T: Float>(
 /// ```
 /// # See also
 /// [`nfw_convert_concentration`](crate::halo::nfw_convert_concentration).
+///
+/// # References
+///
+/// - Same method as `nfw_convert_concentration`.
 pub fn nfw_convert_concentration_u<T: Float>(
     concentration: Measured<T>,
     overdensity_from: Measured<T>,
@@ -329,6 +349,10 @@ pub fn nfw_convert_concentration_u<T: Float>(
 /// ```
 /// # See also
 /// [`halo_concentration`](crate::halo_relations::halo_concentration).
+///
+/// # References
+///
+/// - Same method as `halo_concentration`.
 pub fn halo_concentration_u<T: Float>(
     relation: &ConcentrationRelation,
     mass_msun_per_h: Measured<T>,
@@ -371,6 +395,10 @@ pub fn halo_concentration_u<T: Float>(
 /// ```
 /// # See also
 /// [`halo_multiplicity`](crate::halo_relations::halo_multiplicity).
+///
+/// # References
+///
+/// - Same method as `halo_multiplicity`.
 pub fn halo_multiplicity_u<T: Float>(
     set: &MultiplicitySet,
     sigma: Measured<T>,
@@ -412,6 +440,10 @@ pub fn halo_multiplicity_u<T: Float>(
 /// ```
 /// # See also
 /// [`luminosity_erg_s_with`](crate::settings::luminosity_erg_s_with).
+///
+/// # References
+///
+/// - Same method as `luminosity_erg_s_with`.
 pub fn luminosity_erg_s_with_u(
     settings: &Settings,
     z: Measured<f64>,
@@ -454,6 +486,10 @@ pub fn luminosity_erg_s_with_u(
 /// ```
 /// # See also
 /// [`halo_radius_kpc_with`](crate::settings::halo_radius_kpc_with).
+///
+/// # References
+///
+/// - Same method as `halo_radius_kpc_with`.
 pub fn halo_radius_kpc_with_u(
     settings: &Settings,
     z: Measured<f64>,
@@ -496,6 +532,10 @@ pub fn halo_radius_kpc_with_u(
 /// ```
 /// # See also
 /// [`halo_mass_msun_with`](crate::settings::halo_mass_msun_with).
+///
+/// # References
+///
+/// - Same method as `halo_mass_msun_with`.
 pub fn halo_mass_msun_with_u(
     settings: &Settings,
     z: Measured<f64>,
@@ -538,6 +578,10 @@ pub fn halo_mass_msun_with_u(
 /// ```
 /// # See also
 /// [`halo_concentration_with`](crate::settings::halo_concentration_with).
+///
+/// # References
+///
+/// - Same method as `halo_concentration_with`.
 pub fn halo_concentration_with_u(
     settings: &Settings,
     mass_msun: Measured<f64>,
@@ -580,6 +624,10 @@ pub fn halo_concentration_with_u(
 /// ```
 /// # See also
 /// [`halo_multiplicity_with`](crate::settings::halo_multiplicity_with).
+///
+/// # References
+///
+/// - Same method as `halo_multiplicity_with`.
 pub fn halo_multiplicity_with_u(
     settings: &Settings,
     sigma: Measured<f64>,

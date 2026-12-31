@@ -78,6 +78,10 @@ fn numeric_model<T: Float, const N: usize>(
 /// ```
 /// # See also
 /// [`crate::distance::luminosity_erg_s`].
+///
+/// # References
+///
+/// - Same method as `luminosity_erg_s`.
 pub fn luminosity_erg_s_u(
     c: &MeasuredCosmology<f64>,
     z: Measured<f64>,
@@ -112,6 +116,10 @@ pub fn luminosity_erg_s_u(
 /// ```
 /// # See also
 /// [`crate::distance::flux_erg_s_cm2`].
+///
+/// # References
+///
+/// - Same method as `flux_erg_s_cm2`.
 pub fn flux_erg_s_cm2_u(
     c: &MeasuredCosmology<f64>,
     z: Measured<f64>,
@@ -145,6 +153,10 @@ pub fn flux_erg_s_cm2_u(
 /// ```
 /// # See also
 /// [`crate::distance::band_luminosity_erg_s`].
+///
+/// # References
+///
+/// - Same method as `band_luminosity_erg_s`.
 pub fn band_luminosity_erg_s_u(
     c: &MeasuredCosmology<f64>,
     z: Measured<f64>,
@@ -181,6 +193,10 @@ pub fn band_luminosity_erg_s_u(
 /// ```
 /// # See also
 /// [`crate::halo::virial_overdensity_bn98`].
+///
+/// # References
+///
+/// - Same method as `virial_overdensity_bn98`.
 pub fn virial_overdensity_bn98_u<T: Float>(
     c: &MeasuredCosmology<T>,
     z: Measured<T>,
@@ -209,6 +225,10 @@ pub fn virial_overdensity_bn98_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::halo::halo_radius_kpc`].
+///
+/// # References
+///
+/// - Same method as `halo_radius_kpc`.
 pub fn halo_radius_kpc_u<T: Float>(
     c: &MeasuredCosmology<T>,
     z: Measured<T>,
@@ -245,6 +265,10 @@ pub fn halo_radius_kpc_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::halo::halo_mass_msun`].
+///
+/// # References
+///
+/// - Same method as `halo_mass_msun`.
 pub fn halo_mass_msun_u<T: Float>(
     c: &MeasuredCosmology<T>,
     z: Measured<T>,
@@ -280,6 +304,10 @@ pub fn halo_mass_msun_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::scale::proper_kpc_per_arcsec`].
+///
+/// # References
+///
+/// - Same method as `proper_kpc_per_arcsec`.
 pub fn proper_kpc_per_arcsec_u<T: Float>(
     c: &MeasuredCosmology<T>,
     z: Measured<T>,
@@ -304,6 +332,10 @@ pub fn proper_kpc_per_arcsec_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::time::lookback_time_between`].
+///
+/// # References
+///
+/// - Same method as `lookback_time_between`.
 pub fn lookback_time_between_u<T: Float>(
     c: &MeasuredCosmology<T>,
     z1: Measured<T>,
@@ -330,6 +362,10 @@ pub fn lookback_time_between_u<T: Float>(
 /// ```
 /// # See also
 /// [`crate::volume::survey_comoving_volume`].
+///
+/// # References
+///
+/// - Same method as `survey_comoving_volume`.
 pub fn survey_comoving_volume_u<T: Float>(
     c: &MeasuredCosmology<T>,
     z1: Measured<T>,
