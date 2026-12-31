@@ -69,7 +69,7 @@ fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
 
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 61] = [
+pub static FUNCTION_NAMES: [&CStr; 61] = [
     c"model", c"age", c"angular_diameter_distance", c"angular_diameter_distance_between",
     c"comoving_distance", c"comoving_distance_between", c"comoving_kpc_per_arcmin", c"comoving_volume",
     c"critical_density", c"dark_energy_density_scale", c"dark_energy_w", c"differential_comoving_volume",
