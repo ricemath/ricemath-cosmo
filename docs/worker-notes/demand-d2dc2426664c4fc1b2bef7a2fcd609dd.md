@@ -7,3 +7,5 @@ Shared dispatch now preserves uncertain overloads; baseline unwrapped calls acce
 Generated example and edge tests pass (70 with uncertainty tests). Checking generator reproducibility, lint, and the plain fixture transcript now.
 Generator is now standard-library-only and reproducible; strict ruff and lint-standard checks pass. Running the complete Python source test folder and fixture replay.
 The Python suite found a README footer ordering issue, now fixed. Replay started before its transcript build completed; waiting for that prerequisite before rerunning.
+Clippy passed for the workspace and all targets; fixture transcript generation finished. README now extends its original Number types section and keeps the required heading order.
+All Python source tests pass: 303 passed, 1 skipped, including bitwise fixture replay and threading. Compiled-backend verification is running against a staged package.
