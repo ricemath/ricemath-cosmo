@@ -37,9 +37,7 @@ def signature(module: str, name: str) -> dict:
         "scalar": m[3],
         "generic": bool(m[1]),
         "params": [
-            tuple(v.strip() for v in p.strip().split(":", 1))
-            for p in m[2].split(",")
-            if p.strip()
+            tuple(v.strip() for v in p.strip().split(":", 1)) for p in m[2].split(",") if p.strip()
         ],
     }
 
@@ -87,9 +85,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
     params = s["params"]
     real = [p for p, ty in params if ty == t]
     path = f"crate::{s['module']}::{s['name']}"
-    args = ", ".join(
-        f"{p}: Measured<{t}>" if p in real else f"{p}: {ty}" for p, ty in params
-    )
+    args = ", ".join(f"{p}: Measured<{t}>" if p in real else f"{p}: {ty}" for p, ty in params)
     plain = ", ".join(f"{p}.value()" if p in real else p for p, _ in params)
     inner = ", ".join(f"*{p}" if p in real else p for p, _ in params)
     gen = "<T: Float>" if s["generic"] else ""
@@ -102,9 +98,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
     value_array = ", ".join(conv(p + ".value()") for p in real)
     sd_array = ", ".join(conv(p + ".std_dev()") for p in real)
     back = "T::from_f64(d)" if s["generic"] else "d"
-    example = ", ".join(
-        f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True)
-    )
+    example = ", ".join(f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True))
     name = s["name"]
     gap = (
         dict(
@@ -488,9 +482,7 @@ def main(*, check: bool = False) -> int:
             conf[key] = value
         elif line.strip() and not line.startswith("#"):
             name, values, sds = line.replace("{crate}", conf["crate"]).split("\t")
-            values, sds = (
-                [grouped(p.strip()) for p in part.split(";")] for part in (values, sds)
-            )
+            values, sds = ([grouped(p.strip()) for p in part.split(";")] for part in (values, sds))
             s = signature(*name.rsplit("::", 1))
             if len(values) != len(sds) or len(values) != len(s["params"]):
                 msg = f"{name}: argument count mismatch"
@@ -502,16 +494,11 @@ def main(*, check: bool = False) -> int:
     source = (
         HEAD + "//! Measured scalar forms with exact configuration arguments.\n"
         "use crate::Float;\nuse crate::numeric_slope::std_devs;\n"
-        "use crate::uncertain::{Measured, Uncertain, UncertainError};\n"
-        + uses
-        + "".join(src)
+        "use crate::uncertain::{Measured, Uncertain, UncertainError};\n" + uses + "".join(src)
     )
     text = {
         ROOT / "src/generated/uncertain_rest.rs": source,
-        ROOT / "tests/uncertain_rest.rs": HEAD
-        + TEST_HEAD
-        + "".join(tests)
-        + MANUAL_TESTS,
+        ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests) + MANUAL_TESTS,
     }
     stale = []
     for path, body in text.items():
