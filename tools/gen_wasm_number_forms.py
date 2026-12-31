@@ -1,10 +1,11 @@
 """Generate the f32, ratio and integer forms of the JavaScript package from the index."""
 
-import csv
 import re
 import sys
 from fractions import Fraction
 from pathlib import Path
+
+from gen_c_number_forms import rows
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "wasm/js/cosmo.js"
@@ -19,18 +20,11 @@ NO_MEMBER = (
 )
 NO_SCALAR = "The settings call takes one number and has no number forms."
 NO_LIST = "The result is a structure, so its forms need an allocation by the library."
-EXCEPTIONS = {"fraction": NO_MEMBER, "cosmology": NO_MEMBER}
 
 
 def camel(name: str) -> str:
     """Member name of a snake case function name."""
     return re.sub(r"_([a-z0-9])", lambda m: m[1].upper(), name)
-
-
-def rows() -> list[dict[str, str]]:
-    """Read the authoritative index."""
-    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
-        return list(csv.DictReader(source, delimiter="\t"))
 
 
 def members() -> dict[str, tuple[int, bool]]:
