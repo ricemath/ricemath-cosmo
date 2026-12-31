@@ -581,8 +581,8 @@ pub unsafe extern "C" fn rm_cosmo_settings_cosmology(
                 wa,
                 kind: RM_COSMO_KIND_FLAT,
                 dark_energy: de,
-            })
-        };
+            });
+        }
         Ok(())
     });
     // SAFETY: the contract of `detail`.
