@@ -453,7 +453,9 @@ test('release-ci tests the crate package as the user gets it', () => {
   assert.match(native, /cargo test --release --config /);
   assert.match(job('musl'), /\$\{CARGO_TARGET_DIR:-target\}\/package/);
   assert.match(job('musl'), /cargo test --release --config /);
-  assert.match(job('emulated'), /CROSS_CONFIG="\$repo\/\.github\/cross\.toml" cross test --release --target \$\{\{ matrix\.target \}\}/);
+  assert.match(job('emulated'), /export CROSS_CONFIG="\$repo\/\.github\/cross\.toml"/);
+  assert.match(job('emulated'), /CARGO_BUILD_TARGET=\$\{\{ matrix\.target \}\} cross build --release --target \$\{\{ matrix\.target \}\} -p "\$LIB_CAPI_PACKAGE"/);
+  assert.match(job('emulated'), /CARGO_BUILD_TARGET=\$\{\{ matrix\.target \}\} cross test --release --target \$\{\{ matrix\.target \}\}/);
   const cross = readFileSync(join(root, '.github/cross.toml'), 'utf8');
   for (const target of text.match(/- [a-z0-9_]+-unknown-linux-gnu[a-z]*/g).map(t => t.slice(2))) {
     assert.match(cross, new RegExp(`^\\[target\\.${target}\\]$`, 'm'), target);

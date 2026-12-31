@@ -69,7 +69,7 @@ fn record(status: i32, name: &str, reason: &str) -> RmCosmoError {
 
 /// Function numbers in fixture order, with the model first.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 61] = [
+pub static FUNCTION_NAMES: [&CStr; 61] = [
     c"model", c"age", c"angular_diameter_distance", c"angular_diameter_distance_between",
     c"comoving_distance", c"comoving_distance_between", c"comoving_kpc_per_arcmin", c"comoving_volume",
     c"critical_density", c"dark_energy_density_scale", c"dark_energy_w", c"differential_comoving_volume",
@@ -575,7 +575,12 @@ mod tests {
         expected.extend(["growth_factor", "growth_rate", "particle_horizon", "sound_horizon", "comoving_volume_between", "transfer_eh98", "transfer_eh98_nowiggle", "recombination_redshift_hs96", "drag_redshift_eh98", "power_spectrum_eh98", "sigma8_from_amplitude", "amplitude_from_sigma8", "virial_overdensity_bn98", "halo_radius_kpc", "halo_mass_msun", "nfw_density_msun_kpc3", "nfw_enclosed_mass_msun", "nfw_circular_velocity_km_s", "nfw_potential_km2_s2", "nfw_convert_concentration", "halo_concentration", "halo_multiplicity", "proper_kpc_per_arcsec", "lookback_time_between", "survey_comoving_volume", "luminosity_erg_s", "flux_erg_s_cm2", "band_luminosity_erg_s", "cosmology_set"]);
         assert_eq!(FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), expected);
         assert_eq!(rm_cosmo_wasm_function_count(), 61);
-        for (i, name) in (0_u32..).zip(FUNCTION_NAMES) { assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr())); }
+        // FUNCTION_NAMES is a static, so one copy of each text: compare the text, then its address.
+        for (i, name) in (0_u32..).zip(FUNCTION_NAMES) {
+            let text = usize::try_from(i).ok().and_then(|k| FUNCTION_NAMES.get(k)).map(|s| s.to_str().unwrap());
+            assert_eq!(text, Some(expected[i as usize]));
+            assert_eq!(rm_cosmo_wasm_function_name(i), address(name.as_ptr()));
+        }
         assert_eq!(rm_cosmo_wasm_function_name(61), 0);
         // The wasm replay checks the text in linear memory; native addresses have only 32 bits here.
         assert_ne!(rm_cosmo_wasm_status_name(100), 0);
