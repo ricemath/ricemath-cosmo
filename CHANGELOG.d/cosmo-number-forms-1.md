@@ -1,0 +1,1 @@
+- Added the `_f32` and `_ratio` forms for the density, distance, halo, halo_relations, hubble, inverse, inverse_time, parameter_sets, power_spectrum, recombination, scale, settings, time, transfer_eh98, transverse and volume modules.
