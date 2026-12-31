@@ -100,7 +100,11 @@ def run(function: Function, entry: Entry) -> object:
     package = importlib.import_module(function.__module__.split(".")[0])
     kinds.setdefault("model", package.Cosmology)  # a function with no hint for its model
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    made = {k: build(kinds.get(k), v) for k, v in arguments.items()}
+    parameters = inspect.signature(function).parameters  # some functions take no keywords
+    by_name = {k: v for k, v in made.items() if parameters[k].kind == parameters[k].KEYWORD_ONLY}
+    by_position = [v for k, v in made.items() if k not in by_name]
+    return simple(function(*by_position, **by_name))
 
 
 def search(entries: list[Entry], question: str) -> list[str]:

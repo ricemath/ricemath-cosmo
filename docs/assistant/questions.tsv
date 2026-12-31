@@ -1,7 +1,7 @@
 how far away is a galaxy at redshift 2	comoving_distance
 how old is the universe	age
 how long ago did the light of this quasar leave it	lookback_time
-what is the age of the universe when the redshift is 1	age
+how old was the universe at redshift 1	age
 how bright should a supernova look at a given redshift	distance_modulus
 how many kiloparsecs does one arcsecond cover on the sky	proper_kpc_per_arcsec
 how big is a galaxy cluster on the sky in kpc per arcminute	proper_kpc_per_arcmin

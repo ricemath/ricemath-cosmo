@@ -88,7 +88,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 5.751646943448281
    },
    "source": "hogg1999"
   },
@@ -151,7 +151,7 @@
      "omega_b": 0.045,
      "t_cmb": 2.7255
     },
-    "result": null
+    "result": 2913560.472251498
    },
    "source": "derivation"
   },
@@ -196,7 +196,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 1651.9144029437339
    },
    "source": "hogg1999"
   },
@@ -247,7 +247,7 @@
      "z1": 0.5,
      "z2": 1.0
     },
-    "result": null
+    "result": 707.601704977031
    },
    "source": "hogg1999"
   },
@@ -303,7 +303,7 @@
      "flux_erg_s_cm2": 1e-13,
      "photon_index": 1.8
     },
-    "result": null
+    "result": 8.854557678410256e+43
    },
    "source": "derivation"
   },
@@ -315,7 +315,8 @@
     "line-of-sight distance",
     "D_C",
     "proper distance today",
-    "distance from redshift"
+    "distance from redshift",
+    "distance to a galaxy"
    ],
    "group": "distance",
    "whole_task": true,
@@ -349,7 +350,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 3303.8288058874678
    },
    "source": "hogg1999"
   },
@@ -400,7 +401,7 @@
      "z1": 0.5,
      "z2": 1.0
     },
-    "result": null
+    "result": 1415.203409954062
    },
    "source": "hogg1999"
   },
@@ -445,7 +446,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 961.0448430828154
    },
    "source": "hogg1999"
   },
@@ -490,7 +491,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 151057125320.61935
    },
    "source": "hogg1999"
   },
@@ -541,7 +542,7 @@
      "z1": 0.5,
      "z2": 1.0
     },
-    "result": null
+    "result": 122839134681.45886
    },
    "source": "hogg1999"
   },
@@ -582,7 +583,19 @@
      "key": "planck2018_ttteee_lowe_lensing",
      "use_radiation": true
     },
-    "result": null
+    "result": {
+     "parameters": [
+      67.36,
+      0.3153,
+      0.0,
+      2.7255,
+      3.046,
+      -1.0,
+      0.0,
+      0,
+      0
+     ]
+    }
    },
    "source": "definition"
   },
@@ -617,7 +630,48 @@
     "arguments": {
      "key": "planck2018_ttteee_lowe_lensing"
     },
-    "result": null
+    "result": {
+     "key": "planck2018_ttteee_lowe_lensing",
+     "h0": [
+      67.36,
+      0.54,
+      0.54
+     ],
+     "om0": [
+      0.3153,
+      0.0073,
+      0.0073
+     ],
+     "ode0": [
+      0.6847,
+      0.0073,
+      0.0073
+     ],
+     "ob_h2": [
+      0.02237,
+      0.00015,
+      0.00015
+     ],
+     "oc_h2": [
+      0.12,
+      0.0012,
+      0.0012
+     ],
+     "n_s": [
+      0.9649,
+      0.0042,
+      0.0042
+     ],
+     "sigma8": [
+      0.8111,
+      0.006,
+      0.006
+     ],
+     "t_cmb0": 2.7255,
+     "n_eff": 3.046,
+     "sum_m_nu_ev": 0.06,
+     "ob0": 0.049301692328524445
+    }
    },
    "source": "definition"
   },
@@ -643,7 +697,12 @@
    "forms": [],
    "example": {
     "arguments": {},
-    "result": null
+    "result": [
+     "planck2018_ttteee_lowe_lensing",
+     "planck2018_ttteee_lowe_lensing_bao",
+     "planck2015_ttteee_lowp_lensing_ext",
+     "wmap9_ecmb_bao_h0"
+    ]
    },
    "source": "definition"
   },
@@ -688,7 +747,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 2.853200916121481e-26
    },
    "source": "hogg1999"
   },
@@ -733,7 +792,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 1.0
    },
    "source": "chevallier2001"
   },
@@ -744,7 +803,8 @@
     "w(z)",
     "dark energy equation of state",
     "w0 wa",
-    "equation of state parameter"
+    "equation of state parameter",
+    "dark energy pressure"
    ],
    "group": "density",
    "whole_task": false,
@@ -778,7 +838,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": -1.0
    },
    "source": "chevallier2001"
   },
@@ -823,7 +883,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 26550755712.25319
    },
    "source": "hogg1999"
   },
@@ -868,7 +928,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 44.10023765554372
    },
    "source": "hogg1999"
   },
@@ -911,7 +971,7 @@
      "baryon_h2": 0.0224,
      "matter_h2": 0.143
     },
-    "result": null
+    "result": 1020.7820881156161
    },
    "source": "eisenstein1998"
   },
@@ -956,7 +1016,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 1.7606816861659007
    },
    "source": "hogg1999"
   },
@@ -1005,7 +1065,7 @@
      "z": 0.1,
      "luminosity_erg_s": 1e+43
     },
-    "result": null
+    "result": 3.944638560145776e-13
    },
    "source": "definition"
   },
@@ -1050,7 +1110,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.6118057533006067
    },
    "source": "heath1977"
   },
@@ -1095,7 +1155,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.869285121185007
    },
    "source": "heath1977"
   },
@@ -1144,7 +1204,7 @@
      "mass_msun_per_h": 1000000000000.0,
      "z": 0.0
     },
-    "result": null
+    "result": 8.035261221856173
    },
    "source": "duffy2008"
   },
@@ -1202,7 +1262,7 @@
      "radius_kpc": 200.0,
      "overdensity": 200.0
     },
-    "result": null
+    "result": 911433481250.6016
    },
    "source": "iau2015b3"
   },
@@ -1251,7 +1311,7 @@
      "sigma": 1.0,
      "z": 0.0
     },
-    "result": null
+    "result": 0.28320826870493426
    },
    "source": "tinker2008"
   },
@@ -1309,7 +1369,7 @@
      "mass_msun": 1000000000000.0,
      "overdensity": 200.0
     },
-    "result": null
+    "result": 206.27899313993697
    },
    "source": "iau2015b3"
   },
@@ -1348,7 +1408,7 @@
       "om0": 0.3
      }
     },
-    "result": null
+    "result": 4282.7494
    },
    "source": "hogg1999"
   },
@@ -1359,7 +1419,9 @@
     "H(z)",
     "Hubble constant at z",
     "expansion rate",
-    "Hubble rate"
+    "Hubble rate",
+    "how fast the universe expands",
+    "expansion speed"
    ],
    "group": "expansion",
    "whole_task": true,
@@ -1393,7 +1455,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 123.24771803161305
    },
    "source": "definition"
   },
@@ -1432,7 +1494,7 @@
       "om0": 0.3
      }
     },
-    "result": null
+    "result": 13.968460309725561
    },
    "source": "hogg1999"
   },
@@ -1477,7 +1539,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.5679618342470649
    },
    "source": "hogg1999"
   },
@@ -1512,7 +1574,7 @@
     "arguments": {
      "path": "docs/metadata.toml"
     },
-    "result": null
+    "result": {}
    },
    "source": "definition"
   },
@@ -1557,7 +1619,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 7.715337003613595
    },
    "source": "hogg1999"
   },
@@ -1608,7 +1670,7 @@
      "z1": 0.5,
      "z2": 1.0
     },
-    "result": null
+    "result": 2.6746990743035015
    },
    "source": "hogg1999"
   },
@@ -1654,7 +1716,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 6607.6576117749355
    },
    "source": "hogg1999"
   },
@@ -1704,7 +1766,7 @@
      "z": 0.1,
      "flux_erg_s_cm2": 1e-12
     },
-    "result": null
+    "result": 2.5350865098348694e+43
    },
    "source": "definition"
   },
@@ -1743,7 +1805,16 @@
       "om0": 0.3
      }
     },
-    "result": null
+    "result": {
+     "h0": 70.0,
+     "om0": 0.3,
+     "ode0": 0.7,
+     "ogamma0": 0.0,
+     "onu0": 0.0,
+     "or0": 0.0,
+     "ok0": 0.0,
+     "flat": true
+    }
    },
    "source": "definition"
   },
@@ -1798,7 +1869,7 @@
      "concentration": 10.0,
      "r_kpc": 20.0
     },
-    "result": null
+    "result": 167.02862906313626
    },
    "source": "iau2015b3"
   },
@@ -1846,7 +1917,7 @@
      "overdensity_from": 200.0,
      "overdensity_to": 500.0
     },
-    "result": null
+    "result": 3.3051557218514924
    },
    "source": "navarro1997"
   },
@@ -1900,7 +1971,7 @@
      "concentration": 10.0,
      "r_kpc": 20.0
     },
-    "result": null
+    "result": 1670330.935636283
    },
    "source": "navarro1997"
   },
@@ -1954,7 +2025,7 @@
      "concentration": 10.0,
      "r_kpc": 20.0
     },
-    "result": null
+    "result": 129733083317.24986
    },
    "source": "navarro1997"
   },
@@ -2008,7 +2079,7 @@
      "concentration": 10.0,
      "r_kpc": 20.0
     },
-    "result": null
+    "result": -100119.55741866029
    },
    "source": "iau2015b3"
   },
@@ -2053,7 +2124,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.0
    },
    "source": "hogg1999"
   },
@@ -2098,7 +2169,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.22580645161290325
    },
    "source": "hogg1999"
   },
@@ -2143,7 +2214,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.7741935483870969
    },
    "source": "hogg1999"
   },
@@ -2190,7 +2261,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.0001801207029758394
    },
    "source": "hogg1999"
   },
@@ -2237,7 +2308,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 0.0002603769924978701
    },
    "source": "hogg1999"
   },
@@ -2284,7 +2355,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 10590.56609232053
    },
    "source": "hogg1999"
   },
@@ -2359,7 +2430,7 @@
      "omega_b": 0.045,
      "t_cmb": 2.7255
     },
-    "result": null
+    "result": 38.079661117931465
    },
    "source": "eisenstein1998"
   },
@@ -2404,7 +2475,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 480.5224215414077
    },
    "source": "hogg1999"
   },
@@ -2449,7 +2520,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 8.008707025690128
    },
    "source": "derivation"
   },
@@ -2492,7 +2563,7 @@
      "baryon_h2": 0.0224,
      "matter_h2": 0.143
     },
-    "result": null
+    "result": 1091.863591708621
    },
    "source": "hu1996"
   },
@@ -2537,7 +2608,7 @@
      },
      "value": 5.0
     },
-    "result": null
+    "result": 1.211453825287241
    },
    "source": "definition"
   },
@@ -2582,7 +2653,7 @@
      },
      "value": 3000.0
     },
-    "result": null
+    "result": 0.879440014912395
    },
    "source": "hogg1999"
   },
@@ -2627,7 +2698,7 @@
      },
      "value": 44.0
     },
-    "result": null
+    "result": 0.9633389899322935
    },
    "source": "hogg1999"
   },
@@ -2672,7 +2743,7 @@
      },
      "value": 5.0
     },
-    "result": null
+    "result": 0.4943097216091681
    },
    "source": "definition"
   },
@@ -2717,7 +2788,7 @@
      },
      "value": 6600.0
     },
-    "result": null
+    "result": 0.9990624574542852
    },
    "source": "hogg1999"
   },
@@ -2780,7 +2851,7 @@
      "omega_b": 0.045,
      "t_cmb": 2.7255
     },
-    "result": null
+    "result": 0.06711011738557968
    },
    "source": "eisenstein1998"
   },
@@ -2834,7 +2905,7 @@
      "ob0": 0.045,
      "z": 1059.9
     },
-    "result": null
+    "result": 146.13265868792897
    },
    "source": "eisenstein1998"
   },
@@ -2891,7 +2962,7 @@
      "z2": 1.0,
      "area_deg2": 100.0
     },
-    "result": null
+    "result": 297770465.34614074
    },
    "source": "definition"
   },
@@ -2952,7 +3023,7 @@
      "h": 0.7,
      "t_cmb": 2.7255
     },
-    "result": null
+    "result": 0.13253529209825543
    },
    "source": "eisenstein1998"
   },
@@ -3012,7 +3083,7 @@
      "h": 0.7,
      "t_cmb": 2.7255
     },
-    "result": null
+    "result": 0.13517624890467497
    },
    "source": "eisenstein1998"
   },
@@ -3057,7 +3128,7 @@
      },
      "z": 1.0
     },
-    "result": null
+    "result": 3303.8288058874678
    },
    "source": "hogg1999"
   },
@@ -3103,7 +3174,7 @@
      },
      "z": 0.0
     },
-    "result": null
+    "result": 101.14287921960845
    },
    "source": "bryan1998"
   }
