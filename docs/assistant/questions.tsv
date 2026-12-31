@@ -1,0 +1,45 @@
+how far away is a galaxy at redshift 2	comoving_distance
+how old is the universe	age
+how long ago did the light of this quasar leave it	lookback_time
+how old was the universe at redshift 1	age
+how bright should a supernova look at a given redshift	distance_modulus
+how many kiloparsecs does one arcsecond cover on the sky	proper_kpc_per_arcsec
+how big is a galaxy cluster on the sky in kpc per arcminute	proper_kpc_per_arcmin
+what redshift matches a measured distance modulus	redshift_at_distance_modulus
+find the redshift from a luminosity distance	redshift_at_luminosity_distance
+which redshift did the universe have at an age of 5 billion years	redshift_at_age
+what is the volume of a galaxy survey over 100 square degrees	survey_comoving_volume
+what is the density that makes the universe flat	critical_density
+how fast is the universe expanding at redshift 1	hubble_parameter
+how does dark energy pressure relate to its density	dark_energy_w
+what share of the universe is matter at redshift 0.5	omega_matter
+what share of the energy is dark energy at redshift 1	omega_dark_energy
+how curved is space at a redshift	omega_curvature
+how much have matter clumps grown since today	growth_factor
+what is the strength of matter clumping at a scale	power_spectrum_eh98
+how lumpy is matter in spheres of 8 megaparsecs per h	sigma8_from_amplitude
+which amplitude gives the sigma8 that I measured	amplitude_from_sigma8
+when was the last scattering of the oldest light	recombination_redshift_hs96
+when did baryons stop being dragged by photons	drag_redshift_eh98
+how far did sound travel in the early plasma	sound_horizon
+what radius has a halo of ten to the twelve solar masses	halo_radius_kpc
+what mass has a halo of a given radius	halo_mass_msun
+how fast does a body orbit in a dark matter halo	nfw_circular_velocity_km_s
+how dense is a dark matter halo at a distance from its centre	nfw_density_msun_kpc3
+how much mass is inside a radius of a dark matter halo	nfw_enclosed_mass_msun
+what is the gravity potential of a halo	nfw_potential_km2_s2
+convert halo concentration to another overdensity	nfw_convert_concentration
+what power does a source emit given the flux that I measure	luminosity_erg_s
+what flux do I get from a source of known power	flux_erg_s_cm2
+which published sets of cosmological numbers exist	cosmology_set_keys
+give me the Planck numbers with their errors	cosmology_set
+build a universe model from a published paper	cosmology_from_set
+how far is the horizon from which light reached us	particle_horizon
+what is the speed of light divided by the Hubble constant	hubble_distance
+what is one over the Hubble constant in years	hubble_time
+what is the time between the light of two redshifts	lookback_time_between
+what is the distance between two objects with different redshifts	comoving_distance_between
+what distance do I use for the size of a lens and a source	angular_diameter_distance_between
+how fast does structure grow at redshift 0.5	growth_rate
+how do early pressure waves change clumping across scales	transfer_eh98
+which settings lines does my dotenv file hold	load_env_file

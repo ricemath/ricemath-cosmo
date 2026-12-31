@@ -1,0 +1,1 @@
+- Each plain function of the Python package has an entry for assistants in docs/assistant/functions.json (also installed as pyrmathcosmo/assistant.json), with a check of its examples and of a word search (tools/check_assistant.py).
