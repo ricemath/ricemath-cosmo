@@ -152,9 +152,9 @@ mod tests {
 
     #[test]
     fn luminosity_erg_s_with_forms() {
-        let single = luminosity_erg_s_with_f32(&Settings::DEFAULT, number::rounded(1.0), number::rounded(1.0e-15));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::luminosity_erg_s_with(&Settings::DEFAULT, f64::from(number::rounded(1.0)), f64::from(number::rounded(1.0e-15))).unwrap()).to_bits());
-        assert_eq!(luminosity_erg_s_with_ratio(&Settings::DEFAULT, 1_i64, (1, 1_000_000_000_000_000)), super::super::luminosity_erg_s_with(&Settings::DEFAULT, 1.0, 1.0e-15));
+        let single = luminosity_erg_s_with_f32(&Settings::DEFAULT, number::rounded(0.001), number::rounded(1.0e-15));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::luminosity_erg_s_with(&Settings::DEFAULT, f64::from(number::rounded(0.001)), f64::from(number::rounded(1.0e-15))).unwrap()).to_bits());
+        assert_eq!(luminosity_erg_s_with_ratio(&Settings::DEFAULT, (1, 1_000), (1, 1_000_000_000_000_000)), super::super::luminosity_erg_s_with(&Settings::DEFAULT, 0.001, 1.0e-15));
         let big = luminosity_erg_s_with_ratio(&Settings::DEFAULT, 9_007_199_254_740_993_i64, (1, 1_000_000_000_000_000));
         assert_eq!(big.err(), Some(number::refused("z")));
     }

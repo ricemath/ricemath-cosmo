@@ -130,27 +130,27 @@ mod tests {
 
     #[test]
     fn luminosity_erg_s_forms() {
-        let single = luminosity_erg_s_f32(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), number::rounded(1.0), number::rounded(1.0e-15));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), f64::from(number::rounded(1.0)), f64::from(number::rounded(1.0e-15))).unwrap()).to_bits());
-        assert_eq!(luminosity_erg_s_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64, (1, 1_000_000_000_000_000)), super::super::luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0, 1.0e-15));
+        let single = luminosity_erg_s_f32(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), number::rounded(0.001), number::rounded(1.0e-15));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), f64::from(number::rounded(0.001)), f64::from(number::rounded(1.0e-15))).unwrap()).to_bits());
+        assert_eq!(luminosity_erg_s_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 1_000), (1, 1_000_000_000_000_000)), super::super::luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15));
         let big = luminosity_erg_s_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, (1, 1_000_000_000_000_000));
         assert_eq!(big.err(), Some(number::refused("z")));
     }
 
     #[test]
     fn flux_erg_s_cm2_forms() {
-        let single = flux_erg_s_cm2_f32(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), number::rounded(1.0), number::rounded(1.0e18));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::flux_erg_s_cm2(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), f64::from(number::rounded(1.0)), f64::from(number::rounded(1.0e18))).unwrap()).to_bits());
-        assert_eq!(flux_erg_s_cm2_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64, 1_000_000_000_000_000_000_i64), super::super::flux_erg_s_cm2(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0, 1.0e18));
+        let single = flux_erg_s_cm2_f32(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), number::rounded(0.001), number::rounded(1.0e18));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::flux_erg_s_cm2(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), f64::from(number::rounded(0.001)), f64::from(number::rounded(1.0e18))).unwrap()).to_bits());
+        assert_eq!(flux_erg_s_cm2_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 1_000), 1_000_000_000_000_000_000_i64), super::super::flux_erg_s_cm2(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e18));
         let big = flux_erg_s_cm2_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_000_000_000_000_000_000_i64);
         assert_eq!(big.err(), Some(number::refused("z")));
     }
 
     #[test]
     fn band_luminosity_erg_s_forms() {
-        let single = band_luminosity_erg_s_f32(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), number::rounded(1.0), number::rounded(1.0e-15), number::rounded(2.0));
-        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::band_luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), f64::from(number::rounded(1.0)), f64::from(number::rounded(1.0e-15)), f64::from(number::rounded(2.0))).unwrap()).to_bits());
-        assert_eq!(band_luminosity_erg_s_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64, (1, 1_000_000_000_000_000), 2_i64), super::super::band_luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0, 1.0e-15, 2.0));
+        let single = band_luminosity_erg_s_f32(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), number::rounded(0.001), number::rounded(1.0e-15), number::rounded(2.0));
+        assert_eq!(single.unwrap().to_bits(), number::rounded(super::super::band_luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), f64::from(number::rounded(0.001)), f64::from(number::rounded(1.0e-15)), f64::from(number::rounded(2.0))).unwrap()).to_bits());
+        assert_eq!(band_luminosity_erg_s_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 1_000), (1, 1_000_000_000_000_000), 2_i64), super::super::band_luminosity_erg_s(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15, 2.0));
         let big = band_luminosity_erg_s_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, (1, 1_000_000_000_000_000), 2_i64);
         assert_eq!(big.err(), Some(number::refused("z")));
     }
