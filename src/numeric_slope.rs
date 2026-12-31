@@ -100,7 +100,7 @@ mod tests {
     #[test]
     fn smooth_functions_have_the_analytic_slope() {
         let near = |a: Option<f64>, b: f64| {
-            assert!(Float::abs(a.unwrap() - b) <= 1e-8 * Float::max(Float::abs(b), 1.0))
+            assert!(Float::abs(a.unwrap() - b) <= 1e-8 * Float::max(Float::abs(b), 1.0));
         };
         near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
