@@ -192,7 +192,6 @@ The names above end with `_u` in Rust. In Visual Basic they are the `Measured` o
 
 ## Release notes
 
-No release yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

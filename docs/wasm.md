@@ -247,7 +247,7 @@ Members: `get`, `set`, `setNamed`, `fromYaml`, `fromEnvText`, `yaml`, `fingerpri
   Gyr for times, kg/m^3 for densities, K for temperatures, and Mpc^3 for volumes.
   The table above gives the units for angular scales and differential volume.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/cosmo` in `wasm/js/package.json` is private and not published.
+- `@ricemath/cosmo` in `wasm/js/package.json` is the npm package name.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits
