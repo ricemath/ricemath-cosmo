@@ -3,6 +3,7 @@ package cosmo
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"regexp"
 	"strings"
@@ -358,6 +359,19 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		for _, name := range strings.Split(strings.Trim(m[1], "{}"), ",") {
 			if name = strings.TrimSpace(name); name != "" && !skip[name] && m[0] != "" && !strings.HasPrefix(m[0], "pub use uncertain::") {
 				rust[name] = true
+			}
+		}
+	}
+	// The forms of src/generated/ follow their plain function and reach Go in their own tasks.
+	generated := regexp.MustCompile(`(?m)^pub fn (\w+)`)
+	files, err := fs.ReadDir(repoDir(t, "src/generated"), ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range files {
+		if strings.HasSuffix(f.Name(), ".rs") {
+			for _, m := range generated.FindAllStringSubmatch(string(repoFile(t, "src/generated/"+f.Name())), -1) {
+				delete(rust, m[1])
 			}
 		}
 	}
