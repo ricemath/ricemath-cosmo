@@ -1,3 +1,4 @@
 - Plan: run gen_number_forms --check --complete; write lists for modules missing one; --join; add tests/number_forms.rs; add README/functions.md Number types section; run focused checks only (no gate).
 - 08:48:01 batch list fixed (3 cells), join+check OK. next: gate step --complete, tests file
 - 08:48:18 wrote tests/number_forms.rs, removed tool_present exclusion in Cargo include
+- 08:48:50 src/batch.rs had a stray mod forms block with no generated file; restored base text. next: cargo test number_forms
