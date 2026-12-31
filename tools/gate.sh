@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The gate: every check of the repository. Run from anywhere: nice -n 10 tools/gate.sh
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
-# "GATE GREEN". A tool or a Rust target that a step needs and that is missing is an error, never a skip.
+# "GATE GREEN". A tool or a Rust target that a step needs and that is missing prints "MISSING TOOL: name" and ends with exit 1.
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 # Every tool folder of this gate goes on PATH once, here.
@@ -13,42 +13,64 @@ GATE_DIR="${0%/*}"
 if [ "$GATE_DIR" = "$0" ]; then GATE_DIR=.; fi
 
 fail() { echo "gate: ERROR: $*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
-require_target() {
-  local installed
-  installed=$(rustup target list --installed 2>/dev/null) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
+# The gnatcheck tool may be in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; export PATH; fi
+# The installed AUnit project file is in /usr/share/gpr.
+if [ -d /usr/share/gpr ]; then export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"; fi
 
-# Prerequisites: checked before any build.
-for tool in aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint \
-  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript \
-  qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
-  require_target "$target"
-done
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 2>/dev/null) || PY_INC=""
-[ -n "$PY_INC" ] && [ -f "$PY_INC/Python.h" ] || fail "required Python header Python.h is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-[ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"
-[ -d /usr/riscv64-linux-gnu ] || fail "required sysroot /usr/riscv64-linux-gnu is missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is missing"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is missing"
-for tool in javac java javadoc jar; do
-  require_tool "$tool"
-done
-# The C# steps need the .NET SDK. It is not installed by the gate: when it is missing, the gate stops here.
-for tool in dotnet; do
-  require_tool "$tool"
-done
+# One check of every prerequisite, at the start. It takes the list of the tools, prints one
+# "MISSING TOOL: name" line for each tool that is not installed and returns 1 when one or more are missing.
+check_tools() {
+  local missing=0 tool
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      echo "MISSING TOOL: $tool" >&2
+      missing=1
+    fi
+  done
+  return "$missing"
+}
+# Same for Rust targets, Perl, Python and R modules, headers, sysroots and Rust components.
+check_environment() {
+  local missing=0 installed target PY_INC
+  if command -v rustup >/dev/null 2>&1; then
+    installed=$(rustup target list --installed 2>/dev/null) || installed=""
+    for target in aarch64-unknown-linux-gnu riscv64gc-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+      case $'\n'"$installed"$'\n' in
+        *$'\n'"$target"$'\n'*) ;;
+        *) echo "MISSING TOOL: rust target $target" >&2; missing=1 ;;
+      esac
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1 && ! Rscript -e 'library(testthat)' >/dev/null 2>&1; then echo "MISSING TOOL: R package testthat" >&2; missing=1; fi
+  if command -v perl >/dev/null 2>&1; then
+    perl -MFFI::Platypus -e1 >/dev/null 2>&1 || { echo "MISSING TOOL: Perl module FFI::Platypus" >&2; missing=1; }
+    perl -MTest2::V0 -e1 >/dev/null 2>&1 || { echo "MISSING TOOL: Perl module Test2::V0" >&2; missing=1; }
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    PY_INC=$(python3 -c 'import sysconfig; print(sysconfig.get_paths()["include"])' 2>/dev/null) || PY_INC=""
+    { [ -n "$PY_INC" ] && [ -f "$PY_INC/Python.h" ]; } || { echo "MISSING TOOL: Python header Python.h" >&2; missing=1; }
+    python3 -c 'import pytest' >/dev/null 2>&1 || { echo "MISSING TOOL: Python module pytest" >&2; missing=1; }
+  fi
+  [ -d /usr/aarch64-linux-gnu ] || { echo "MISSING TOOL: sysroot /usr/aarch64-linux-gnu" >&2; missing=1; }
+  [ -d /usr/riscv64-linux-gnu ] || { echo "MISSING TOOL: sysroot /usr/riscv64-linux-gnu" >&2; missing=1; }
+  if command -v cargo >/dev/null 2>&1; then
+    cargo fmt --version >/dev/null 2>&1 || { echo "MISSING TOOL: rustfmt" >&2; missing=1; }
+    cargo clippy --version >/dev/null 2>&1 || { echo "MISSING TOOL: clippy" >&2; missing=1; }
+  fi
+  return "$missing"
+}
+require_tool() { check_tools "$1" || exit 1; }
+
+# Prerequisites: checked before any build. A run that lacks tools names all of them and exits 1.
+GATE_TOOLS=(aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint
+  maturin mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 R Rscript
+  qemu-aarch64 qemu-riscv64 riscv64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc
+  javac java javadoc jar dotnet gprbuild gprls gnatformat gnatcheck gnatprove eslint prettier)
+gate_missing=0
+check_tools "${GATE_TOOLS[@]}" || gate_missing=1
+check_environment || gate_missing=1
+[ "$gate_missing" -eq 0 ] || exit 1
 
 cd "$GATE_DIR/.."
 # A review names the base commit of the change: the steps of the languages that the change does not
@@ -267,7 +289,7 @@ package_dir=("$unpack_dir"/ricemath-cosmo-[0-9]*)
 mkdir -p "${package_dir[0]}/vendor/generated"
 cp -R "$repo_root/vendor/generated/num-core" "${package_dir[0]}/vendor/generated/num-core"
 for tool in cargo rustc cc gcc ld as ar; do
-  tool_path="$(command -v "$tool")" || fail "required tool $tool is not installed"
+  tool_path="$(command -v "$tool")" || { echo "MISSING TOOL: $tool" >&2; exit 1; }
   ln -s "$tool_path" "$tool_dir/$tool"
 done
 package_log="$unpack_dir/test.log"
@@ -316,7 +338,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files: C lint not needed"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -329,7 +351,7 @@ fi
 step "JavaScript lint v1"
 # These directories are optional until the corresponding bindings exist.
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files: syntax check not needed"; fi
 for f in $JS_FILES; do node --check "$f"; done
 if [ -d wasm/js ] && [ -n "$(find wasm/js -name '*.js')" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python: package name prefix is pyrmath"
@@ -562,21 +584,11 @@ step "Go: the module alone (a copy of go/ outside the repository)"
   go mod tidy -diff
 )
 
-# Ada steps (ada/): a step whose tool is missing prints one SKIPPED line. The build goes to target/ada.
+# Ada steps (ada/): a missing tool stops the gate (see check_tools). The build goes to target/ada.
 export RICEMATH_ADA_BUILD="$PWD/target/ada"
-# The gnatcheck tool may be in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-  export PATH
-fi
-# The installed AUnit project file is in /usr/share/gpr.
-if [ -d /usr/share/gpr ]; then
-  export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
-fi
 ada_have() {
-  if command -v "$1" >/dev/null 2>&1; then return 0; fi
-  echo "SKIPPED: $1"
-  return 1
+  require_tool "$1"
+  return 0
 }
 
 step "Ada: uncertainty coverage (C header against ada/src)"
@@ -844,15 +856,15 @@ echo "MATLAB steps seconds: $((SECONDS - matlab_started))"
 
 excel_started=$SECONDS
 # The Office.js tools are required: they are on PATH through $JS_TOOLS (see the top of this file).
-require_js_tool() { [ -x "$JS_TOOLS/node_modules/.bin/$1" ] || command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+require_js_tool() { [ -x "$JS_TOOLS/node_modules/.bin/$1" ] || command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1" >&2; exit 1; }; }
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs is missing; functions.json check"
+  echo "no excel add-in tool: functions.json check not needed"
 fi
 step "Excel: tsc --strict --noEmit"
-[ -d "$JS_TOOLS/node_modules/@types/node" ] || fail "required package @types/node is not installed"
+[ -d "$JS_TOOLS/node_modules/@types/node" ] || { echo "MISSING TOOL: package @types/node" >&2; exit 1; }
 tsc -p excel/tsconfig.json --noEmit
 tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict \
   --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax \
@@ -863,7 +875,7 @@ if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' | grep -v
   echo "lint exception without a rule or a reason"; exit 1
 fi
 require_js_tool eslint
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required package typescript-eslint is not installed"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: package typescript-eslint" >&2; exit 1; }
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 require_js_tool prettier
 prettier --config excel/package.json --check excel
@@ -871,7 +883,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml is missing; manifest check"
+  echo "no excel manifest: manifest check not needed"
 fi
 step "Excel: custom functions under Node over the wasm module"
 [ -f target/wasm/ricemath_cosmo_wasm.wasm ] || fail "target/wasm/ricemath_cosmo_wasm.wasm was not built by the WebAssembly step"
@@ -880,7 +892,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs is missing; add-in build"
+  echo "no excel add-in tool: add-in build not needed"
 fi
 echo "Excel steps seconds: $((SECONDS - excel_started))"
 
