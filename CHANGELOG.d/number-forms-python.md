@@ -1,0 +1,1 @@
+- Python scalar functions dispatch integer and Fraction inputs with checked conversion and select f32 for numpy.float32 inputs without importing numpy.
