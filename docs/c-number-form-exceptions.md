@@ -2,5 +2,5 @@
 
 | Function | Forms | Reason |
 | --- | --- | --- |
-| `settings::fraction` | f32 | The present C binding has no scalar call for this Rust helper or result structure. |
-| `settings::cosmology` | f32 | The present C binding has no scalar call for this Rust helper or result structure. |
+| `settings::fraction` | f32 | This Rust helper or structured result has no scalar C call. |
+| `settings::cosmology` | f32 | This Rust helper or structured result has no scalar C call. |

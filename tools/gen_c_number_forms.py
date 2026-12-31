@@ -192,7 +192,7 @@ def generate() -> dict[Path, str]:
         if args is None or args[-2] != ("double *", "out"):
             gaps.append(
                 f"| `{row['module']}::{row['function']}` | {', '.join(wanted)} | "
-                "The present C binding has no scalar call for this Rust helper or result structure. |"
+                "This Rust helper or structured result has no scalar C call. |"
             )
             continue
         forms = []

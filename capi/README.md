@@ -45,4 +45,3 @@ their result is an array, and the present C binding has no batch call.
 The [C exceptions table](../docs/c-number-form-exceptions.md) names the other absent
 forms and the reason for each. A function with a structure or array keeps
 its present representation; the library allocates no conversion buffer.
-
