@@ -79,9 +79,7 @@ def _bind(
         for name in real_names:
             if name in bound.arguments:
                 value = _real(bound.arguments[name])
-                bound.arguments[name] = (
-                    _round_single(float(cast("float", value))) if use_single else value
-                )
+                bound.arguments[name] = _round_single(cast("float", value)) if use_single else value
         function = single if use_single and single is not None else plain
         result = function(*bound.args, **bound.kwargs)
         return _round_single(result) if use_single else result
