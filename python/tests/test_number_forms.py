@@ -1,9 +1,13 @@
 """Given the number-form index, exercise dispatch and checked conversion."""
 
+import csv
+import inspect
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathcosmo as rc
 import pytest
+from pyrmathcosmo._number_form_layout import LAYOUT
 
 
 def test_checked_integer() -> None:
@@ -32,11 +36,6 @@ def test_bool_refused() -> None:
 
 def test_index_coverage() -> None:
     """Given each indexed form, when checked, then a binding or a page reason exists."""
-    import csv
-    from pathlib import Path
-
-    from pyrmathcosmo._number_form_layout import LAYOUT
-
     root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text()
     with (root / "docs/number-forms.tsv").open() as source:
@@ -55,10 +54,6 @@ def test_index_coverage() -> None:
 
 def test_metadata_examples() -> None:
     """Given every index example, when each form runs, then it agrees with plain evaluation."""
-    import inspect
-
-    from pyrmathcosmo._number_form_layout import LAYOUT
-
     numpy = pytest.importorskip("numpy")
     model = rc.Cosmology.flat(70.0, 0.3)
     for name, (f32, ratio, names, key, example) in LAYOUT.items():
@@ -66,9 +61,11 @@ def test_metadata_examples() -> None:
         head = (
             [key] if key else [model] if "model" in inspect.signature(function).parameters else []
         )
-        expected = function(*head, *example)
+        expected = outcome(function, [*head, *example])
         if ratio != "-":
-            assert function(*head, *(Fraction(str(v)) for v in example)) == expected, name
+            assert outcome(function, [*head, *(Fraction(str(v)) for v in example)]) == expected, (
+                name
+            )
             integers = [int(v) for v in example]
             try:
                 reference = function(*head, *(float(v) for v in integers))
@@ -81,7 +78,9 @@ def test_metadata_examples() -> None:
             values = [numpy.float32(v) for v in example]
             twin = getattr(rc, name + "_f32", None)
             if twin is not None:
-                assert function(*head, *values) == twin(*head, *(float(v) for v in values)), name
+                assert outcome(function, [*head, *values]) == outcome(
+                    twin, [*head, *(float(v) for v in values)]
+                ), name
             else:
                 expected_single = float(numpy.float32(function(*head, *(float(v) for v in values))))
                 assert function(*head, *values) == expected_single, name
@@ -91,3 +90,28 @@ def test_f32_range() -> None:
     """Given a finite value above f32, when explicitly narrowed, then it is an error."""
     with pytest.raises(ValueError, match="range of f32"):
         rc.e_function_f32(rc.Cosmology.flat(70.0, 0.3), 1.0e40)
+
+
+def outcome(function: object, arguments: list[object]) -> object:
+    """Compare both successful results and errors for examples with no physical value."""
+    try:
+        return function(*arguments)
+    except rc.CosmoError as error:
+        return type(error), error.status, error.name, error.reason
+
+
+@pytest.mark.parametrize("name", [n for n, row in LAYOUT.items() if row[1] != "-"])
+def test_each_rounded_form_refuses_large_integer(name: str) -> None:
+    """Given any rounded form, when its first real is inexact, then it is refused."""
+    _, _, names, key, example = LAYOUT[name]
+    assert names
+    function = getattr(rc, name)
+    head = (
+        [key]
+        if key
+        else [rc.Cosmology.flat(70.0, 0.3)]
+        if ("model" in inspect.signature(function).parameters)
+        else []
+    )
+    with pytest.raises((ValueError, rc.InvalidInputError)):
+        function(*head, 2**53 + 1, *example[1:])

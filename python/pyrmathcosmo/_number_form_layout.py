@@ -5,145 +5,93 @@ LAYOUT = {
     "omega_matter": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "omega_dark_energy": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "omega_photon": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "omega_neutrino": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "omega_curvature": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "critical_density": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "dark_energy_density_scale": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "dark_energy_w": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "growth_factor": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "growth_rate": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "comoving_distance": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "luminosity_distance": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "angular_diameter_distance": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "luminosity_erg_s": (
         "rounded",
@@ -168,7 +116,7 @@ LAYOUT = {
         "",
         (
             0.001,
-            1e+18,
+            1e18,
         ),
     ),
     "band_luminosity_erg_s": (
@@ -189,13 +137,9 @@ LAYOUT = {
     "virial_overdensity_bn98": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "halo_radius_kpc": (
         "native",
@@ -339,90 +283,58 @@ LAYOUT = {
     "e_function": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "inv_e_function": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "hubble_parameter": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "redshift_at_comoving_distance": (
         "native",
         "rounded",
-        (
-            "value",
-        ),
+        ("value",),
         "",
-        (
-            1000.0,
-        ),
+        (1000.0,),
     ),
     "redshift_at_luminosity_distance": (
         "native",
         "rounded",
-        (
-            "value",
-        ),
+        ("value",),
         "",
-        (
-            1000.0,
-        ),
+        (1000.0,),
     ),
     "redshift_at_distance_modulus": (
         "native",
         "rounded",
-        (
-            "value",
-        ),
+        ("value",),
         "",
-        (
-            40.0,
-        ),
+        (40.0,),
     ),
     "redshift_at_lookback_time": (
         "native",
         "rounded",
-        (
-            "value",
-        ),
+        ("value",),
         "",
-        (
-            5.0,
-        ),
+        (5.0,),
     ),
     "redshift_at_age": (
         "native",
         "rounded",
-        (
-            "value",
-        ),
+        ("value",),
         "",
-        (
-            5.0,
-        ),
+        (5.0,),
     ),
     "power_spectrum_eh98": (
         "native",
@@ -508,46 +420,30 @@ LAYOUT = {
     "distance_modulus": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "proper_kpc_per_arcmin": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "proper_kpc_per_arcsec": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "comoving_kpc_per_arcmin": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "hubble_time": (
         "native",
@@ -559,13 +455,9 @@ LAYOUT = {
     "lookback_time": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "lookback_time_between": (
         "native",
@@ -583,13 +475,9 @@ LAYOUT = {
     "age": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "transfer_eh98": (
         "native",
@@ -639,13 +527,9 @@ LAYOUT = {
     "transverse_comoving_distance": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "comoving_distance_between": (
         "native",
@@ -676,13 +560,9 @@ LAYOUT = {
     "particle_horizon": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "sound_horizon": (
         "native",
@@ -715,13 +595,9 @@ LAYOUT = {
     "comoving_volume": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
     "comoving_volume_between": (
         "native",
@@ -739,12 +615,8 @@ LAYOUT = {
     "differential_comoving_volume": (
         "native",
         "rounded",
-        (
-            "z",
-        ),
+        ("z",),
         "",
-        (
-            1.0,
-        ),
+        (1.0,),
     ),
 }

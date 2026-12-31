@@ -2016,3 +2016,47 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Number types
+
+The same function name accepts several number types. Plain Python `float` inputs
+keep the existing float result and bits. For example, with
+`m = pyrmathcosmo.Cosmology.flat(70.0, 0.3)`,
+`pyrmathcosmo.e_function(m, 0.0)` returns `1.0`.
+
+Integers and `fractions.Fraction` inputs select the ratio form.
+`pyrmathcosmo.e_function(m, 0)` and
+`pyrmathcosmo.e_function(m, Fraction(0, 1))` both return `1.0`.
+These cosmology formulas have rounded ratio results, so they return floats;
+there is no exact-result formula in the current list. Exact results, when a
+formula provides them, are represented by `Fraction`.
+A float beside an integer or Fraction selects the plain calculation after
+conversion. Each integer must be exactly representable as a float:
+`2**53 + 1` raises `ValueError`. A Fraction is rounded once to float.
+A zero denominator is rejected by `Fraction` with `ZeroDivisionError`.
+`bool` is refused as a real argument.
+
+When all real arguments are `numpy.float32`, the function selects its f32
+calculation. After the caller imports numpy,
+`pyrmathcosmo.e_function(m, numpy.float32(0))` returns `1.0`, a Python float
+containing the f32 result. The package does not import numpy.
+Existing names ending in `_f32` remain available. A finite input or output
+outside the f32 range raises `ValueError`; for example,
+`pyrmathcosmo.e_function_f32(m, 1e40)` is refused.
+The luminosity and flux functions use the listed rounded f32 form, which
+calculates in float and rounds the result once.
+
+Forms marked `-` in `docs/number-forms.tsv` are absent. Model constructors,
+model values, named-set structures, lists and batch arrays retain their present
+binding types; dispatch does not add a new native allocation or unpack their
+fields. Functions taking only a model keep their explicit `_f32` names because
+there is no scalar input from which to select a precision.
+
+The Rust settings helpers `fraction` and `cosmology` have no independent Python
+function binding, so they have no f32 overload here. The settings functions
+`luminosity_erg_s_with`, `halo_radius_kpc_with`, `halo_mass_msun_with`,
+`halo_concentration_with` and `halo_multiplicity_with` use the existing Python
+`settings=` overload of the name without `_with`. Those overloads accept checked
+integer and Fraction scalars; they use the existing float settings structure and
+have no separate f32 structure binding. The generator and coverage test check
+every indexed form against the Python dispatch or these stated exceptions.

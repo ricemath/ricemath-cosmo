@@ -42,7 +42,7 @@ def main() -> None:
     for name, fields in layouts().items():
         text += f'    "{name}": (\n'
         for field in fields:
-            if isinstance(field, tuple) and field:
+            if isinstance(field, tuple) and len(field) > 1:
                 text += "        (\n"
                 text += "".join(f"            {value!r},\n" for value in field)
                 text += "        ),\n"
