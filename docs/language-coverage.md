@@ -13,12 +13,6 @@ That list only becomes shorter.
 | wasm | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | wasm | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | wasm | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
-| python | *_ratio | the forms of this language come with its own task |
-| python | *_i64 | the forms of this language come with its own task |
-| python | settings_*_f32 | the forms of this language come with its own task |
-| python | luminosity_erg_s_f32 | the forms of this language come with its own task |
-| python | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
-| python | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | go | settings_*_f32 | the forms of this language come with its own task |
