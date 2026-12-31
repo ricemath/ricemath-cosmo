@@ -30,7 +30,7 @@ fn model32() -> RmCosmoParams<f32> {
 }
 
 #[test]
-fn density_omega_matter_forms() {
+fn density_omega_matter_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -38,11 +38,21 @@ fn density_omega_matter_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_matter(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_matter(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_matter_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_matter_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -50,18 +60,29 @@ fn density_omega_matter_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_omega_matter_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_matter(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_matter(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_omega_matter_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -72,16 +93,26 @@ fn density_omega_matter_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_omega_matter_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_matter(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_matter(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_matter_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_matter_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -92,7 +123,7 @@ fn density_omega_matter_forms() {
 }
 
 #[test]
-fn density_omega_dark_energy_forms() {
+fn density_omega_dark_energy_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -100,11 +131,21 @@ fn density_omega_dark_energy_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_dark_energy(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_dark_energy(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_dark_energy_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_dark_energy_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -112,18 +153,29 @@ fn density_omega_dark_energy_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_omega_dark_energy_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_dark_energy(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_dark_energy(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_omega_dark_energy_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -134,16 +186,31 @@ fn density_omega_dark_energy_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_omega_dark_energy_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_dark_energy(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_dark_energy(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_dark_energy_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_dark_energy_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -154,7 +221,7 @@ fn density_omega_dark_energy_forms() {
 }
 
 #[test]
-fn density_omega_photon_forms() {
+fn density_omega_photon_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -162,11 +229,21 @@ fn density_omega_photon_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_photon(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_photon(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_photon_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_photon_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -174,18 +251,29 @@ fn density_omega_photon_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_omega_photon_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_photon(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_photon(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_omega_photon_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -196,16 +284,26 @@ fn density_omega_photon_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_omega_photon_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_photon(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_photon(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_photon_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_photon_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -216,7 +314,7 @@ fn density_omega_photon_forms() {
 }
 
 #[test]
-fn density_omega_neutrino_forms() {
+fn density_omega_neutrino_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -224,11 +322,21 @@ fn density_omega_neutrino_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_neutrino(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_neutrino(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_neutrino_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_neutrino_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -236,18 +344,29 @@ fn density_omega_neutrino_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_omega_neutrino_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_neutrino(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_neutrino(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_omega_neutrino_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -258,16 +377,31 @@ fn density_omega_neutrino_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_omega_neutrino_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_neutrino(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_neutrino(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_neutrino_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_neutrino_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -278,7 +412,7 @@ fn density_omega_neutrino_forms() {
 }
 
 #[test]
-fn density_omega_curvature_forms() {
+fn density_omega_curvature_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -286,11 +420,21 @@ fn density_omega_curvature_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_curvature(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_curvature(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_curvature_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_curvature_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -298,18 +442,29 @@ fn density_omega_curvature_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_omega_curvature_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_curvature(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_curvature(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_omega_curvature_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -320,16 +475,31 @@ fn density_omega_curvature_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_omega_curvature_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_omega_curvature(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_omega_curvature(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_omega_curvature_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_omega_curvature_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -340,7 +510,7 @@ fn density_omega_curvature_forms() {
 }
 
 #[test]
-fn density_critical_density_forms() {
+fn density_critical_density_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -348,11 +518,21 @@ fn density_critical_density_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_critical_density(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_critical_density(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_critical_density_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_critical_density_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -360,18 +540,29 @@ fn density_critical_density_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_critical_density_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_critical_density(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_critical_density(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_critical_density_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -382,16 +573,31 @@ fn density_critical_density_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_critical_density_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_critical_density(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_critical_density(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_critical_density_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_critical_density_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -402,7 +608,7 @@ fn density_critical_density_forms() {
 }
 
 #[test]
-fn density_dark_energy_density_scale_forms() {
+fn density_dark_energy_density_scale_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -411,7 +617,7 @@ fn density_dark_energy_density_scale_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_dark_energy_density_scale(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -420,7 +626,7 @@ fn density_dark_energy_density_scale_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_dark_energy_density_scale_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -432,13 +638,19 @@ fn density_dark_energy_density_scale_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_dark_energy_density_scale_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_dark_energy_density_scale(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -447,8 +659,8 @@ fn density_dark_energy_density_scale_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_dark_energy_density_scale_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -459,13 +671,18 @@ fn density_dark_energy_density_scale_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_dark_energy_density_scale_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_dark_energy_density_scale(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -474,7 +691,7 @@ fn density_dark_energy_density_scale_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_dark_energy_density_scale_i64(
-                &params,
+                &raw const params,
                 1,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -489,7 +706,7 @@ fn density_dark_energy_density_scale_forms() {
 }
 
 #[test]
-fn density_dark_energy_w_forms() {
+fn density_dark_energy_w_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -497,11 +714,21 @@ fn density_dark_energy_w_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_dark_energy_w(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_dark_energy_w(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_dark_energy_w_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_dark_energy_w_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -509,18 +736,29 @@ fn density_dark_energy_w_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_dark_energy_w_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_dark_energy_w(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_dark_energy_w(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_dark_energy_w_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -531,16 +769,26 @@ fn density_dark_energy_w_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_dark_energy_w_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_dark_energy_w(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_dark_energy_w(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_dark_energy_w_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_dark_energy_w_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -551,7 +799,7 @@ fn density_dark_energy_w_forms() {
 }
 
 #[test]
-fn density_growth_factor_forms() {
+fn density_growth_factor_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -559,11 +807,21 @@ fn density_growth_factor_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_growth_factor(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_growth_factor(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_growth_factor_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_growth_factor_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -571,18 +829,29 @@ fn density_growth_factor_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_growth_factor_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_growth_factor(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_growth_factor(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_growth_factor_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -593,16 +862,26 @@ fn density_growth_factor_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn density_growth_factor_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_growth_factor(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_growth_factor(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_growth_factor_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_growth_factor_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -613,55 +892,58 @@ fn density_growth_factor_forms() {
 }
 
 #[test]
-fn density_growth_rate_forms() {
+fn density_growth_rate_f32() {
     let params = model();
     let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_growth_rate(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_growth_rate_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+        let status = unsafe {
+            rm_cosmo_growth_rate(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (f64::from(actual) - expected).abs();
-            assert!(difference <= expected.abs().max(1.0) * 1e-4);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_growth_rate(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_growth_rate_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+            rm_cosmo_growth_rate_f32(
+                &raw const params32,
+                1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
+            let difference = (f64::from(actual) - expected).abs();
+            assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn density_growth_rate_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_growth_rate(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        let status = unsafe {
+            rm_cosmo_growth_rate(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got =
-            unsafe { rm_cosmo_growth_rate_i64(&params, 1, &raw mut actual, core::ptr::null_mut()) };
+        let got = unsafe {
+            rm_cosmo_growth_rate_ratio(&raw const params, z, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
             let difference = (actual - expected).abs();
@@ -671,7 +953,34 @@ fn density_growth_rate_forms() {
 }
 
 #[test]
-fn distance_comoving_distance_forms() {
+fn density_growth_rate_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_growth_rate(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_growth_rate_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn distance_comoving_distance_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -679,11 +988,21 @@ fn distance_comoving_distance_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_distance(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_distance(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_comoving_distance_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_comoving_distance_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -691,18 +1010,29 @@ fn distance_comoving_distance_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn distance_comoving_distance_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_distance(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_distance(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_distance_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -713,16 +1043,31 @@ fn distance_comoving_distance_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn distance_comoving_distance_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_distance(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_distance(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_comoving_distance_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_comoving_distance_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -733,7 +1078,7 @@ fn distance_comoving_distance_forms() {
 }
 
 #[test]
-fn distance_luminosity_distance_forms() {
+fn distance_luminosity_distance_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -741,11 +1086,21 @@ fn distance_luminosity_distance_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_luminosity_distance(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_luminosity_distance(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_luminosity_distance_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_luminosity_distance_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -753,18 +1108,29 @@ fn distance_luminosity_distance_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn distance_luminosity_distance_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_luminosity_distance(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_luminosity_distance(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_luminosity_distance_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -775,16 +1141,31 @@ fn distance_luminosity_distance_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn distance_luminosity_distance_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_luminosity_distance(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_luminosity_distance(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_luminosity_distance_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_luminosity_distance_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -795,7 +1176,7 @@ fn distance_luminosity_distance_forms() {
 }
 
 #[test]
-fn distance_angular_diameter_distance_forms() {
+fn distance_angular_diameter_distance_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -804,7 +1185,7 @@ fn distance_angular_diameter_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_angular_diameter_distance(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -813,7 +1194,7 @@ fn distance_angular_diameter_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_angular_diameter_distance_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -825,13 +1206,19 @@ fn distance_angular_diameter_distance_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn distance_angular_diameter_distance_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_angular_diameter_distance(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -840,8 +1227,8 @@ fn distance_angular_diameter_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_angular_diameter_distance_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -852,13 +1239,18 @@ fn distance_angular_diameter_distance_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn distance_angular_diameter_distance_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_angular_diameter_distance(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -867,7 +1259,7 @@ fn distance_angular_diameter_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_angular_diameter_distance_i64(
-                &params,
+                &raw const params,
                 1,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -882,7 +1274,7 @@ fn distance_angular_diameter_distance_forms() {
 }
 
 #[test]
-fn distance_luminosity_erg_s_forms() {
+fn distance_luminosity_erg_s_f32() {
     let params = model();
     {
         let mut expected = -7.0_f64;
@@ -890,7 +1282,7 @@ fn distance_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_luminosity_erg_s(
-                &params,
+                &raw const params,
                 0.001,
                 1e-15,
                 &raw mut expected,
@@ -900,7 +1292,7 @@ fn distance_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_luminosity_erg_s_f32(
-                &params,
+                &raw const params,
                 0.001,
                 1e-15,
                 &raw mut actual,
@@ -913,13 +1305,23 @@ fn distance_luminosity_erg_s_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn distance_luminosity_erg_s_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1_000 };
+    let flux_erg_s_cm2 = RmRatio {
+        num: 1,
+        den: 1_000_000_000_000_000,
+    };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_luminosity_erg_s(
-                &params,
+                &raw const params,
                 0.001,
                 1e-15,
                 &raw mut expected,
@@ -929,12 +1331,9 @@ fn distance_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_luminosity_erg_s_ratio(
-                &params,
-                RmRatio { num: 1, den: 1000 },
-                RmRatio {
-                    num: 1,
-                    den: 1000000000000000,
-                },
+                &raw const params,
+                z,
+                flux_erg_s_cm2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -945,16 +1344,33 @@ fn distance_luminosity_erg_s_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn distance_luminosity_erg_s_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_luminosity_erg_s(&params, 0.0, 0.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_luminosity_erg_s(
+                &raw const params,
+                0.0,
+                0.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_luminosity_erg_s_i64(&params, 0, 0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_luminosity_erg_s_i64(
+                &raw const params,
+                0,
+                0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -965,7 +1381,7 @@ fn distance_luminosity_erg_s_forms() {
 }
 
 #[test]
-fn distance_flux_erg_s_cm2_forms() {
+fn distance_flux_erg_s_cm2_f32() {
     let params = model();
     {
         let mut expected = -7.0_f64;
@@ -973,7 +1389,7 @@ fn distance_flux_erg_s_cm2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_flux_erg_s_cm2(
-                &params,
+                &raw const params,
                 0.001,
                 1e+18,
                 &raw mut expected,
@@ -983,7 +1399,7 @@ fn distance_flux_erg_s_cm2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_flux_erg_s_cm2_f32(
-                &params,
+                &raw const params,
                 0.001,
                 1e+18,
                 &raw mut actual,
@@ -996,13 +1412,23 @@ fn distance_flux_erg_s_cm2_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn distance_flux_erg_s_cm2_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1_000 };
+    let luminosity_erg_s = RmRatio {
+        num: 1_000_000_000_000_000_000,
+        den: 1,
+    };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_flux_erg_s_cm2(
-                &params,
+                &raw const params,
                 0.001,
                 1e+18,
                 &raw mut expected,
@@ -1012,41 +1438,9 @@ fn distance_flux_erg_s_cm2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_flux_erg_s_cm2_ratio(
-                &params,
-                RmRatio { num: 1, den: 1000 },
-                RmRatio {
-                    num: 1000000000000000000,
-                    den: 1,
-                },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status = unsafe {
-            rm_cosmo_flux_erg_s_cm2(
-                &params,
-                0.0,
-                1000000000000000000.0,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_flux_erg_s_cm2_i64(
-                &params,
-                0,
-                1000000000000000000,
+                &raw const params,
+                z,
+                luminosity_erg_s,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1060,7 +1454,41 @@ fn distance_flux_erg_s_cm2_forms() {
 }
 
 #[test]
-fn distance_band_luminosity_erg_s_forms() {
+fn distance_flux_erg_s_cm2_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_flux_erg_s_cm2(
+                &raw const params,
+                0.0,
+                1_000_000_000_000_000_000.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_flux_erg_s_cm2_i64(
+                &raw const params,
+                0,
+                1_000_000_000_000_000_000,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn distance_band_luminosity_erg_s_f32() {
     let params = model();
     {
         let mut expected = -7.0_f64;
@@ -1068,7 +1496,7 @@ fn distance_band_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_band_luminosity_erg_s(
-                &params,
+                &raw const params,
                 0.001,
                 1e-15,
                 2.0,
@@ -1079,7 +1507,7 @@ fn distance_band_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_band_luminosity_erg_s_f32(
-                &params,
+                &raw const params,
                 0.001,
                 1e-15,
                 2.0,
@@ -1093,13 +1521,24 @@ fn distance_band_luminosity_erg_s_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn distance_band_luminosity_erg_s_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1_000 };
+    let flux_erg_s_cm2 = RmRatio {
+        num: 1,
+        den: 1_000_000_000_000_000,
+    };
+    let photon_index = RmRatio { num: 2, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_band_luminosity_erg_s(
-                &params,
+                &raw const params,
                 0.001,
                 1e-15,
                 2.0,
@@ -1110,13 +1549,10 @@ fn distance_band_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_band_luminosity_erg_s_ratio(
-                &params,
-                RmRatio { num: 1, den: 1000 },
-                RmRatio {
-                    num: 1,
-                    den: 1000000000000000,
-                },
-                RmRatio { num: 2, den: 1 },
+                &raw const params,
+                z,
+                flux_erg_s_cm2,
+                photon_index,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1127,13 +1563,18 @@ fn distance_band_luminosity_erg_s_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn distance_band_luminosity_erg_s_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_band_luminosity_erg_s(
-                &params,
+                &raw const params,
                 0.0,
                 0.0,
                 2.0,
@@ -1144,7 +1585,7 @@ fn distance_band_luminosity_erg_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_band_luminosity_erg_s_i64(
-                &params,
+                &raw const params,
                 0,
                 0,
                 2,
@@ -1161,7 +1602,7 @@ fn distance_band_luminosity_erg_s_forms() {
 }
 
 #[test]
-fn halo_virial_overdensity_bn98_forms() {
+fn halo_virial_overdensity_bn98_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -1169,12 +1610,17 @@ fn halo_virial_overdensity_bn98_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_virial_overdensity_bn98(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_virial_overdensity_bn98(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_virial_overdensity_bn98_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -1186,18 +1632,29 @@ fn halo_virial_overdensity_bn98_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_virial_overdensity_bn98_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_virial_overdensity_bn98(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_virial_overdensity_bn98(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_virial_overdensity_bn98_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1208,16 +1665,31 @@ fn halo_virial_overdensity_bn98_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_virial_overdensity_bn98_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_virial_overdensity_bn98(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_virial_overdensity_bn98(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_virial_overdensity_bn98_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_virial_overdensity_bn98_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -1228,7 +1700,7 @@ fn halo_virial_overdensity_bn98_forms() {
 }
 
 #[test]
-fn halo_halo_radius_kpc_forms() {
+fn halo_halo_radius_kpc_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -1237,9 +1709,9 @@ fn halo_halo_radius_kpc_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_halo_radius_kpc(
-                &params,
+                &raw const params,
                 0.5,
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -1248,9 +1720,9 @@ fn halo_halo_radius_kpc_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_halo_radius_kpc_f32(
-                &params32,
+                &raw const params32,
                 0.5,
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -1262,15 +1734,26 @@ fn halo_halo_radius_kpc_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_halo_radius_kpc_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 2 };
+    let mass_msun = RmRatio {
+        num: 1_000_000_000_000,
+        den: 1,
+    };
+    let overdensity = RmRatio { num: 200, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_halo_radius_kpc(
-                &params,
+                &raw const params,
                 0.5,
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -1279,13 +1762,10 @@ fn halo_halo_radius_kpc_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_halo_radius_kpc_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio {
-                    num: 1000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 200, den: 1 },
+                &raw const params,
+                z,
+                mass_msun,
+                overdensity,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1296,15 +1776,20 @@ fn halo_halo_radius_kpc_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_halo_radius_kpc_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_halo_radius_kpc(
-                &params,
+                &raw const params,
                 0.0,
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -1313,9 +1798,9 @@ fn halo_halo_radius_kpc_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_halo_radius_kpc_i64(
-                &params,
+                &raw const params,
                 0,
-                1000000000000,
+                1_000_000_000_000,
                 200,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -1330,7 +1815,7 @@ fn halo_halo_radius_kpc_forms() {
 }
 
 #[test]
-fn halo_halo_mass_msun_forms() {
+fn halo_halo_mass_msun_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -1339,7 +1824,7 @@ fn halo_halo_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_halo_mass_msun(
-                &params,
+                &raw const params,
                 0.5,
                 100.0,
                 200.0,
@@ -1350,7 +1835,7 @@ fn halo_halo_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_halo_mass_msun_f32(
-                &params32,
+                &raw const params32,
                 0.5,
                 100.0,
                 200.0,
@@ -1364,13 +1849,21 @@ fn halo_halo_mass_msun_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_halo_mass_msun_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 2 };
+    let radius_kpc = RmRatio { num: 100, den: 1 };
+    let overdensity = RmRatio { num: 200, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_halo_mass_msun(
-                &params,
+                &raw const params,
                 0.5,
                 100.0,
                 200.0,
@@ -1381,10 +1874,10 @@ fn halo_halo_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_halo_mass_msun_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 100, den: 1 },
-                RmRatio { num: 200, den: 1 },
+                &raw const params,
+                z,
+                radius_kpc,
+                overdensity,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1395,13 +1888,18 @@ fn halo_halo_mass_msun_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_halo_mass_msun_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_halo_mass_msun(
-                &params,
+                &raw const params,
                 0.0,
                 100.0,
                 200.0,
@@ -1412,7 +1910,7 @@ fn halo_halo_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_halo_mass_msun_i64(
-                &params,
+                &raw const params,
                 0,
                 100,
                 200,
@@ -1429,14 +1927,14 @@ fn halo_halo_mass_msun_forms() {
 }
 
 #[test]
-fn halo_nfw_density_msun_kpc3_forms() {
+fn halo_nfw_density_msun_kpc3_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_density_msun_kpc3(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1447,7 +1945,7 @@ fn halo_nfw_density_msun_kpc3_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_density_msun_kpc3_f32(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1461,13 +1959,24 @@ fn halo_nfw_density_msun_kpc3_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_nfw_density_msun_kpc3_ratio() {
+    let mass_msun = RmRatio {
+        num: 1_000_000_000_000,
+        den: 1,
+    };
+    let radius_kpc = RmRatio { num: 200, den: 1 };
+    let concentration = RmRatio { num: 10, den: 1 };
+    let r_kpc = RmRatio { num: 20, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_density_msun_kpc3(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1478,13 +1987,10 @@ fn halo_nfw_density_msun_kpc3_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_density_msun_kpc3_ratio(
-                RmRatio {
-                    num: 1000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 200, den: 1 },
-                RmRatio { num: 10, den: 1 },
-                RmRatio { num: 20, den: 1 },
+                mass_msun,
+                radius_kpc,
+                concentration,
+                r_kpc,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1495,13 +2001,17 @@ fn halo_nfw_density_msun_kpc3_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_nfw_density_msun_kpc3_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_density_msun_kpc3(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1512,7 +2022,7 @@ fn halo_nfw_density_msun_kpc3_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_density_msun_kpc3_i64(
-                1000000000000,
+                1_000_000_000_000,
                 200,
                 10,
                 20,
@@ -1529,14 +2039,14 @@ fn halo_nfw_density_msun_kpc3_forms() {
 }
 
 #[test]
-fn halo_nfw_enclosed_mass_msun_forms() {
+fn halo_nfw_enclosed_mass_msun_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_enclosed_mass_msun(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1547,7 +2057,7 @@ fn halo_nfw_enclosed_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_enclosed_mass_msun_f32(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1561,13 +2071,24 @@ fn halo_nfw_enclosed_mass_msun_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_nfw_enclosed_mass_msun_ratio() {
+    let mass_msun = RmRatio {
+        num: 1_000_000_000_000,
+        den: 1,
+    };
+    let radius_kpc = RmRatio { num: 200, den: 1 };
+    let concentration = RmRatio { num: 10, den: 1 };
+    let r_kpc = RmRatio { num: 200, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_enclosed_mass_msun(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1578,13 +2099,10 @@ fn halo_nfw_enclosed_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_enclosed_mass_msun_ratio(
-                RmRatio {
-                    num: 1000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 200, den: 1 },
-                RmRatio { num: 10, den: 1 },
-                RmRatio { num: 200, den: 1 },
+                mass_msun,
+                radius_kpc,
+                concentration,
+                r_kpc,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1595,13 +2113,17 @@ fn halo_nfw_enclosed_mass_msun_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_nfw_enclosed_mass_msun_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_enclosed_mass_msun(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1612,7 +2134,7 @@ fn halo_nfw_enclosed_mass_msun_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_enclosed_mass_msun_i64(
-                1000000000000,
+                1_000_000_000_000,
                 200,
                 10,
                 200,
@@ -1629,14 +2151,14 @@ fn halo_nfw_enclosed_mass_msun_forms() {
 }
 
 #[test]
-fn halo_nfw_circular_velocity_km_s_forms() {
+fn halo_nfw_circular_velocity_km_s_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_circular_velocity_km_s(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1647,7 +2169,7 @@ fn halo_nfw_circular_velocity_km_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_circular_velocity_km_s_f32(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1661,13 +2183,24 @@ fn halo_nfw_circular_velocity_km_s_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_nfw_circular_velocity_km_s_ratio() {
+    let mass_msun = RmRatio {
+        num: 1_000_000_000_000,
+        den: 1,
+    };
+    let radius_kpc = RmRatio { num: 200, den: 1 };
+    let concentration = RmRatio { num: 10, den: 1 };
+    let r_kpc = RmRatio { num: 200, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_circular_velocity_km_s(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1678,13 +2211,10 @@ fn halo_nfw_circular_velocity_km_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_circular_velocity_km_s_ratio(
-                RmRatio {
-                    num: 1000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 200, den: 1 },
-                RmRatio { num: 10, den: 1 },
-                RmRatio { num: 200, den: 1 },
+                mass_msun,
+                radius_kpc,
+                concentration,
+                r_kpc,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1695,13 +2225,17 @@ fn halo_nfw_circular_velocity_km_s_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_nfw_circular_velocity_km_s_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_circular_velocity_km_s(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 200.0,
@@ -1712,7 +2246,7 @@ fn halo_nfw_circular_velocity_km_s_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_circular_velocity_km_s_i64(
-                1000000000000,
+                1_000_000_000_000,
                 200,
                 10,
                 200,
@@ -1729,14 +2263,14 @@ fn halo_nfw_circular_velocity_km_s_forms() {
 }
 
 #[test]
-fn halo_nfw_potential_km2_s2_forms() {
+fn halo_nfw_potential_km2_s2_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_potential_km2_s2(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1747,7 +2281,7 @@ fn halo_nfw_potential_km2_s2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_potential_km2_s2_f32(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1761,13 +2295,24 @@ fn halo_nfw_potential_km2_s2_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_nfw_potential_km2_s2_ratio() {
+    let mass_msun = RmRatio {
+        num: 1_000_000_000_000,
+        den: 1,
+    };
+    let radius_kpc = RmRatio { num: 200, den: 1 };
+    let concentration = RmRatio { num: 10, den: 1 };
+    let r_kpc = RmRatio { num: 20, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_potential_km2_s2(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1778,13 +2323,10 @@ fn halo_nfw_potential_km2_s2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_potential_km2_s2_ratio(
-                RmRatio {
-                    num: 1000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 200, den: 1 },
-                RmRatio { num: 10, den: 1 },
-                RmRatio { num: 20, den: 1 },
+                mass_msun,
+                radius_kpc,
+                concentration,
+                r_kpc,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1795,13 +2337,17 @@ fn halo_nfw_potential_km2_s2_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_nfw_potential_km2_s2_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_nfw_potential_km2_s2(
-                1000000000000.0,
+                1_000_000_000_000.0,
                 200.0,
                 10.0,
                 20.0,
@@ -1812,7 +2358,7 @@ fn halo_nfw_potential_km2_s2_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_potential_km2_s2_i64(
-                1000000000000,
+                1_000_000_000_000,
                 200,
                 10,
                 20,
@@ -1829,7 +2375,7 @@ fn halo_nfw_potential_km2_s2_forms() {
 }
 
 #[test]
-fn halo_nfw_convert_concentration_forms() {
+fn halo_nfw_convert_concentration_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -1859,6 +2405,13 @@ fn halo_nfw_convert_concentration_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_nfw_convert_concentration_ratio() {
+    let concentration = RmRatio { num: 5, den: 1 };
+    let overdensity_from = RmRatio { num: 200, den: 1 };
+    let overdensity_to = RmRatio { num: 500, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -1875,9 +2428,9 @@ fn halo_nfw_convert_concentration_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_nfw_convert_concentration_ratio(
-                RmRatio { num: 5, den: 1 },
-                RmRatio { num: 200, den: 1 },
-                RmRatio { num: 500, den: 1 },
+                concentration,
+                overdensity_from,
+                overdensity_to,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1888,6 +2441,10 @@ fn halo_nfw_convert_concentration_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_nfw_convert_concentration_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -1920,7 +2477,7 @@ fn halo_nfw_convert_concentration_forms() {
 }
 
 #[test]
-fn halo_relations_halo_concentration_forms() {
+fn halo_relations_halo_concentration_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -1928,7 +2485,7 @@ fn halo_relations_halo_concentration_forms() {
         let status = unsafe {
             rm_cosmo_halo_concentration(
                 c"duttonmaccio2014_nfw_200c".as_ptr(),
-                1000000000000.0,
+                1_000_000_000_000.0,
                 0.5,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -1938,7 +2495,7 @@ fn halo_relations_halo_concentration_forms() {
         let got = unsafe {
             rm_cosmo_halo_concentration_f32(
                 c"duttonmaccio2014_nfw_200c".as_ptr(),
-                1000000000000.0,
+                1_000_000_000_000.0,
                 0.5,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -1950,6 +2507,15 @@ fn halo_relations_halo_concentration_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_relations_halo_concentration_ratio() {
+    let mass_msun_per_h = RmRatio {
+        num: 1_000_000_000_000,
+        den: 1,
+    };
+    let z = RmRatio { num: 1, den: 2 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -1957,7 +2523,7 @@ fn halo_relations_halo_concentration_forms() {
         let status = unsafe {
             rm_cosmo_halo_concentration(
                 c"duttonmaccio2014_nfw_200c".as_ptr(),
-                1000000000000.0,
+                1_000_000_000_000.0,
                 0.5,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -1967,11 +2533,8 @@ fn halo_relations_halo_concentration_forms() {
         let got = unsafe {
             rm_cosmo_halo_concentration_ratio(
                 c"duttonmaccio2014_nfw_200c".as_ptr(),
-                RmRatio {
-                    num: 1000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 1, den: 2 },
+                mass_msun_per_h,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -1982,6 +2545,10 @@ fn halo_relations_halo_concentration_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_relations_halo_concentration_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -1989,7 +2556,7 @@ fn halo_relations_halo_concentration_forms() {
         let status = unsafe {
             rm_cosmo_halo_concentration(
                 c"duttonmaccio2014_nfw_200c".as_ptr(),
-                1000000000000.0,
+                1_000_000_000_000.0,
                 0.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -1999,7 +2566,7 @@ fn halo_relations_halo_concentration_forms() {
         let got = unsafe {
             rm_cosmo_halo_concentration_i64(
                 c"duttonmaccio2014_nfw_200c".as_ptr(),
-                1000000000000,
+                1_000_000_000_000,
                 0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -2014,7 +2581,7 @@ fn halo_relations_halo_concentration_forms() {
 }
 
 #[test]
-fn halo_relations_halo_multiplicity_forms() {
+fn halo_relations_halo_multiplicity_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -2044,6 +2611,12 @@ fn halo_relations_halo_multiplicity_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn halo_relations_halo_multiplicity_ratio() {
+    let sigma = RmRatio { num: 1, den: 1 };
+    let z = RmRatio { num: 1, den: 2 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -2061,8 +2634,8 @@ fn halo_relations_halo_multiplicity_forms() {
         let got = unsafe {
             rm_cosmo_halo_multiplicity_ratio(
                 c"tinker2008_table2_delta200".as_ptr(),
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 2 },
+                sigma,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2073,6 +2646,10 @@ fn halo_relations_halo_multiplicity_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn halo_relations_halo_multiplicity_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -2105,18 +2682,29 @@ fn halo_relations_halo_multiplicity_forms() {
 }
 
 #[test]
-fn hubble_e_function_forms() {
+fn hubble_e_function_f32() {
     let params = model();
     let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_e_function(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        let status = unsafe {
+            rm_cosmo_e_function(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_e_function_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_e_function_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2124,36 +2712,28 @@ fn hubble_e_function_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn hubble_e_function_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_e_function(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_e_function_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
-                &raw mut actual,
+        let status = unsafe {
+            rm_cosmo_e_function(
+                &raw const params,
+                1.0,
+                &raw mut expected,
                 core::ptr::null_mut(),
             )
         };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_e_function(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got =
-            unsafe { rm_cosmo_e_function_i64(&params, 1, &raw mut actual, core::ptr::null_mut()) };
+        let got = unsafe {
+            rm_cosmo_e_function_ratio(&raw const params, z, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
             let difference = (actual - expected).abs();
@@ -2163,7 +2743,34 @@ fn hubble_e_function_forms() {
 }
 
 #[test]
-fn hubble_inv_e_function_forms() {
+fn hubble_e_function_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_e_function(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_e_function_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn hubble_inv_e_function_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2171,11 +2778,21 @@ fn hubble_inv_e_function_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_inv_e_function(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_inv_e_function(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_inv_e_function_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_inv_e_function_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2183,18 +2800,29 @@ fn hubble_inv_e_function_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn hubble_inv_e_function_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_inv_e_function(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_inv_e_function(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_inv_e_function_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2205,16 +2833,31 @@ fn hubble_inv_e_function_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn hubble_inv_e_function_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_inv_e_function(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_inv_e_function(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_inv_e_function_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_inv_e_function_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2225,7 +2868,7 @@ fn hubble_inv_e_function_forms() {
 }
 
 #[test]
-fn hubble_hubble_parameter_forms() {
+fn hubble_hubble_parameter_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2233,11 +2876,21 @@ fn hubble_hubble_parameter_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_hubble_parameter(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_hubble_parameter(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_hubble_parameter_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_hubble_parameter_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2245,18 +2898,29 @@ fn hubble_hubble_parameter_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn hubble_hubble_parameter_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_hubble_parameter(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_hubble_parameter(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_hubble_parameter_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2267,16 +2931,31 @@ fn hubble_hubble_parameter_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn hubble_hubble_parameter_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_hubble_parameter(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_hubble_parameter(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_hubble_parameter_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_hubble_parameter_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2287,7 +2966,7 @@ fn hubble_hubble_parameter_forms() {
 }
 
 #[test]
-fn inverse_redshift_at_comoving_distance_forms() {
+fn inverse_redshift_at_comoving_distance_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2296,8 +2975,8 @@ fn inverse_redshift_at_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_comoving_distance(
-                &params,
-                1000.0,
+                &raw const params,
+                1_000.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
             )
@@ -2305,8 +2984,8 @@ fn inverse_redshift_at_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_comoving_distance_f32(
-                &params32,
-                1000.0,
+                &raw const params32,
+                1_000.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2317,14 +2996,20 @@ fn inverse_redshift_at_comoving_distance_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn inverse_redshift_at_comoving_distance_ratio() {
+    let params = model();
+    let value = RmRatio { num: 1_000, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_comoving_distance(
-                &params,
-                1000.0,
+                &raw const params,
+                1_000.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
             )
@@ -2332,35 +3017,8 @@ fn inverse_redshift_at_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_comoving_distance_ratio(
-                &params,
-                RmRatio { num: 1000, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status = unsafe {
-            rm_cosmo_redshift_at_comoving_distance(
-                &params,
-                1000.0,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_redshift_at_comoving_distance_i64(
-                &params,
-                1000,
+                &raw const params,
+                value,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2374,7 +3032,39 @@ fn inverse_redshift_at_comoving_distance_forms() {
 }
 
 #[test]
-fn inverse_redshift_at_luminosity_distance_forms() {
+fn inverse_redshift_at_comoving_distance_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_redshift_at_comoving_distance(
+                &raw const params,
+                1_000.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_redshift_at_comoving_distance_i64(
+                &raw const params,
+                1_000,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn inverse_redshift_at_luminosity_distance_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2383,8 +3073,8 @@ fn inverse_redshift_at_luminosity_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_luminosity_distance(
-                &params,
-                1000.0,
+                &raw const params,
+                1_000.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
             )
@@ -2392,8 +3082,8 @@ fn inverse_redshift_at_luminosity_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_luminosity_distance_f32(
-                &params32,
-                1000.0,
+                &raw const params32,
+                1_000.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2404,14 +3094,20 @@ fn inverse_redshift_at_luminosity_distance_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn inverse_redshift_at_luminosity_distance_ratio() {
+    let params = model();
+    let value = RmRatio { num: 1_000, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_luminosity_distance(
-                &params,
-                1000.0,
+                &raw const params,
+                1_000.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
             )
@@ -2419,35 +3115,8 @@ fn inverse_redshift_at_luminosity_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_luminosity_distance_ratio(
-                &params,
-                RmRatio { num: 1000, den: 1 },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status = unsafe {
-            rm_cosmo_redshift_at_luminosity_distance(
-                &params,
-                1000.0,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_redshift_at_luminosity_distance_i64(
-                &params,
-                1000,
+                &raw const params,
+                value,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2461,7 +3130,39 @@ fn inverse_redshift_at_luminosity_distance_forms() {
 }
 
 #[test]
-fn inverse_redshift_at_distance_modulus_forms() {
+fn inverse_redshift_at_luminosity_distance_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_redshift_at_luminosity_distance(
+                &raw const params,
+                1_000.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_redshift_at_luminosity_distance_i64(
+                &raw const params,
+                1_000,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn inverse_redshift_at_distance_modulus_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2470,7 +3171,7 @@ fn inverse_redshift_at_distance_modulus_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_distance_modulus(
-                &params,
+                &raw const params,
                 40.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -2479,7 +3180,7 @@ fn inverse_redshift_at_distance_modulus_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_distance_modulus_f32(
-                &params32,
+                &raw const params32,
                 40.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -2491,13 +3192,19 @@ fn inverse_redshift_at_distance_modulus_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn inverse_redshift_at_distance_modulus_ratio() {
+    let params = model();
+    let value = RmRatio { num: 40, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_distance_modulus(
-                &params,
+                &raw const params,
                 40.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -2506,8 +3213,8 @@ fn inverse_redshift_at_distance_modulus_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_distance_modulus_ratio(
-                &params,
-                RmRatio { num: 40, den: 1 },
+                &raw const params,
+                value,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2518,13 +3225,18 @@ fn inverse_redshift_at_distance_modulus_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn inverse_redshift_at_distance_modulus_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_distance_modulus(
-                &params,
+                &raw const params,
                 40.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -2533,7 +3245,7 @@ fn inverse_redshift_at_distance_modulus_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_distance_modulus_i64(
-                &params,
+                &raw const params,
                 40,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -2548,7 +3260,7 @@ fn inverse_redshift_at_distance_modulus_forms() {
 }
 
 #[test]
-fn inverse_time_redshift_at_lookback_time_forms() {
+fn inverse_time_redshift_at_lookback_time_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2557,7 +3269,7 @@ fn inverse_time_redshift_at_lookback_time_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_lookback_time(
-                &params,
+                &raw const params,
                 5.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -2566,7 +3278,7 @@ fn inverse_time_redshift_at_lookback_time_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_lookback_time_f32(
-                &params32,
+                &raw const params32,
                 5.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -2578,13 +3290,19 @@ fn inverse_time_redshift_at_lookback_time_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn inverse_time_redshift_at_lookback_time_ratio() {
+    let params = model();
+    let value = RmRatio { num: 5, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_lookback_time(
-                &params,
+                &raw const params,
                 5.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -2593,8 +3311,8 @@ fn inverse_time_redshift_at_lookback_time_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_lookback_time_ratio(
-                &params,
-                RmRatio { num: 5, den: 1 },
+                &raw const params,
+                value,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2605,13 +3323,18 @@ fn inverse_time_redshift_at_lookback_time_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn inverse_time_redshift_at_lookback_time_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_redshift_at_lookback_time(
-                &params,
+                &raw const params,
                 5.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -2620,7 +3343,7 @@ fn inverse_time_redshift_at_lookback_time_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_lookback_time_i64(
-                &params,
+                &raw const params,
                 5,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -2635,7 +3358,7 @@ fn inverse_time_redshift_at_lookback_time_forms() {
 }
 
 #[test]
-fn inverse_time_redshift_at_age_forms() {
+fn inverse_time_redshift_at_age_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2643,11 +3366,21 @@ fn inverse_time_redshift_at_age_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_redshift_at_age(&params, 5.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_redshift_at_age(
+                &raw const params,
+                5.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_redshift_at_age_f32(&params32, 5.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_redshift_at_age_f32(
+                &raw const params32,
+                5.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2655,18 +3388,29 @@ fn inverse_time_redshift_at_age_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn inverse_time_redshift_at_age_ratio() {
+    let params = model();
+    let value = RmRatio { num: 5, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_redshift_at_age(&params, 5.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_redshift_at_age(
+                &raw const params,
+                5.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_redshift_at_age_ratio(
-                &params,
-                RmRatio { num: 5, den: 1 },
+                &raw const params,
+                value,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2677,16 +3421,31 @@ fn inverse_time_redshift_at_age_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn inverse_time_redshift_at_age_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_redshift_at_age(&params, 5.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_redshift_at_age(
+                &raw const params,
+                5.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_redshift_at_age_i64(&params, 5, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_redshift_at_age_i64(
+                &raw const params,
+                5,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -2697,7 +3456,7 @@ fn inverse_time_redshift_at_age_forms() {
 }
 
 #[test]
-fn power_spectrum_power_spectrum_eh98_forms() {
+fn power_spectrum_power_spectrum_eh98_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2706,7 +3465,7 @@ fn power_spectrum_power_spectrum_eh98_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_power_spectrum_eh98(
-                &params,
+                &raw const params,
                 0.1,
                 0.0,
                 0.96,
@@ -2720,7 +3479,7 @@ fn power_spectrum_power_spectrum_eh98_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_power_spectrum_eh98_f32(
-                &params32,
+                &raw const params32,
                 0.1,
                 0.0,
                 0.96,
@@ -2737,13 +3496,24 @@ fn power_spectrum_power_spectrum_eh98_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn power_spectrum_power_spectrum_eh98_ratio() {
+    let params = model();
+    let k = RmRatio { num: 1, den: 10 };
+    let z = RmRatio { num: 0, den: 1 };
+    let n_s = RmRatio { num: 24, den: 25 };
+    let amplitude = RmRatio { num: 1, den: 1 };
+    let omega_b = RmRatio { num: 1, den: 20 };
+    let t_cmb = RmRatio { num: 109, den: 40 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_power_spectrum_eh98(
-                &params,
+                &raw const params,
                 0.1,
                 0.0,
                 0.96,
@@ -2757,13 +3527,13 @@ fn power_spectrum_power_spectrum_eh98_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_power_spectrum_eh98_ratio(
-                &params,
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 24, den: 25 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio { num: 109, den: 40 },
+                &raw const params,
+                k,
+                z,
+                n_s,
+                amplitude,
+                omega_b,
+                t_cmb,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2774,13 +3544,18 @@ fn power_spectrum_power_spectrum_eh98_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn power_spectrum_power_spectrum_eh98_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_power_spectrum_eh98(
-                &params,
+                &raw const params,
                 0.0,
                 0.0,
                 0.0,
@@ -2794,7 +3569,7 @@ fn power_spectrum_power_spectrum_eh98_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_power_spectrum_eh98_i64(
-                &params,
+                &raw const params,
                 0,
                 0,
                 0,
@@ -2814,7 +3589,7 @@ fn power_spectrum_power_spectrum_eh98_forms() {
 }
 
 #[test]
-fn power_spectrum_sigma8_from_amplitude_forms() {
+fn power_spectrum_sigma8_from_amplitude_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2823,7 +3598,7 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_sigma8_from_amplitude(
-                &params,
+                &raw const params,
                 0.96,
                 1.0,
                 0.05,
@@ -2835,7 +3610,7 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_sigma8_from_amplitude_f32(
-                &params32,
+                &raw const params32,
                 0.96,
                 1.0,
                 0.05,
@@ -2850,13 +3625,22 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn power_spectrum_sigma8_from_amplitude_ratio() {
+    let params = model();
+    let n_s = RmRatio { num: 24, den: 25 };
+    let amplitude = RmRatio { num: 1, den: 1 };
+    let omega_b = RmRatio { num: 1, den: 20 };
+    let t_cmb = RmRatio { num: 109, den: 40 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_sigma8_from_amplitude(
-                &params,
+                &raw const params,
                 0.96,
                 1.0,
                 0.05,
@@ -2868,11 +3652,11 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_sigma8_from_amplitude_ratio(
-                &params,
-                RmRatio { num: 24, den: 25 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio { num: 109, den: 40 },
+                &raw const params,
+                n_s,
+                amplitude,
+                omega_b,
+                t_cmb,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2883,13 +3667,18 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn power_spectrum_sigma8_from_amplitude_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_sigma8_from_amplitude(
-                &params,
+                &raw const params,
                 0.0,
                 1.0,
                 0.0,
@@ -2901,7 +3690,7 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_sigma8_from_amplitude_i64(
-                &params,
+                &raw const params,
                 0,
                 1,
                 0,
@@ -2919,7 +3708,7 @@ fn power_spectrum_sigma8_from_amplitude_forms() {
 }
 
 #[test]
-fn power_spectrum_amplitude_from_sigma8_forms() {
+fn power_spectrum_amplitude_from_sigma8_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -2928,7 +3717,7 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_amplitude_from_sigma8(
-                &params,
+                &raw const params,
                 0.96,
                 0.8,
                 0.05,
@@ -2940,7 +3729,7 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_amplitude_from_sigma8_f32(
-                &params32,
+                &raw const params32,
                 0.96,
                 0.8,
                 0.05,
@@ -2955,13 +3744,22 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn power_spectrum_amplitude_from_sigma8_ratio() {
+    let params = model();
+    let n_s = RmRatio { num: 24, den: 25 };
+    let sigma8 = RmRatio { num: 4, den: 5 };
+    let omega_b = RmRatio { num: 1, den: 20 };
+    let t_cmb = RmRatio { num: 109, den: 40 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_amplitude_from_sigma8(
-                &params,
+                &raw const params,
                 0.96,
                 0.8,
                 0.05,
@@ -2973,11 +3771,11 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_amplitude_from_sigma8_ratio(
-                &params,
-                RmRatio { num: 24, den: 25 },
-                RmRatio { num: 4, den: 5 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio { num: 109, den: 40 },
+                &raw const params,
+                n_s,
+                sigma8,
+                omega_b,
+                t_cmb,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -2988,13 +3786,18 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn power_spectrum_amplitude_from_sigma8_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_amplitude_from_sigma8(
-                &params,
+                &raw const params,
                 0.0,
                 0.0,
                 0.0,
@@ -3006,7 +3809,7 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_amplitude_from_sigma8_i64(
-                &params,
+                &raw const params,
                 0,
                 0,
                 0,
@@ -3024,7 +3827,7 @@ fn power_spectrum_amplitude_from_sigma8_forms() {
 }
 
 #[test]
-fn recombination_recombination_redshift_hs96_forms() {
+fn recombination_recombination_redshift_hs96_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -3052,6 +3855,15 @@ fn recombination_recombination_redshift_hs96_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn recombination_recombination_redshift_hs96_ratio() {
+    let baryon_h2 = RmRatio { num: 14, den: 625 };
+    let matter_h2 = RmRatio {
+        num: 143,
+        den: 1_000,
+    };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3067,11 +3879,8 @@ fn recombination_recombination_redshift_hs96_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_recombination_redshift_hs96_ratio(
-                RmRatio { num: 14, den: 625 },
-                RmRatio {
-                    num: 143,
-                    den: 1000,
-                },
+                baryon_h2,
+                matter_h2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3082,6 +3891,10 @@ fn recombination_recombination_redshift_hs96_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn recombination_recombination_redshift_hs96_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3102,7 +3915,7 @@ fn recombination_recombination_redshift_hs96_forms() {
 }
 
 #[test]
-fn recombination_drag_redshift_eh98_forms() {
+fn recombination_drag_redshift_eh98_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -3120,6 +3933,15 @@ fn recombination_drag_redshift_eh98_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn recombination_drag_redshift_eh98_ratio() {
+    let baryon_h2 = RmRatio { num: 14, den: 625 };
+    let matter_h2 = RmRatio {
+        num: 143,
+        den: 1_000,
+    };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3130,11 +3952,8 @@ fn recombination_drag_redshift_eh98_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_drag_redshift_eh98_ratio(
-                RmRatio { num: 14, den: 625 },
-                RmRatio {
-                    num: 143,
-                    den: 1000,
-                },
+                baryon_h2,
+                matter_h2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3145,6 +3964,10 @@ fn recombination_drag_redshift_eh98_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn recombination_drag_redshift_eh98_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3165,7 +3988,7 @@ fn recombination_drag_redshift_eh98_forms() {
 }
 
 #[test]
-fn scale_distance_modulus_forms() {
+fn scale_distance_modulus_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -3173,11 +3996,21 @@ fn scale_distance_modulus_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_distance_modulus(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_distance_modulus(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_distance_modulus_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_distance_modulus_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3185,18 +4018,29 @@ fn scale_distance_modulus_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn scale_distance_modulus_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_distance_modulus(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_distance_modulus(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_distance_modulus_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3207,16 +4051,31 @@ fn scale_distance_modulus_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn scale_distance_modulus_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_distance_modulus(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_distance_modulus(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_distance_modulus_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_distance_modulus_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3227,7 +4086,7 @@ fn scale_distance_modulus_forms() {
 }
 
 #[test]
-fn scale_proper_kpc_per_arcmin_forms() {
+fn scale_proper_kpc_per_arcmin_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -3235,12 +4094,17 @@ fn scale_proper_kpc_per_arcmin_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_proper_kpc_per_arcmin(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcmin(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_proper_kpc_per_arcmin_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -3252,18 +4116,29 @@ fn scale_proper_kpc_per_arcmin_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn scale_proper_kpc_per_arcmin_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_proper_kpc_per_arcmin(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcmin(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_proper_kpc_per_arcmin_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3274,16 +4149,31 @@ fn scale_proper_kpc_per_arcmin_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn scale_proper_kpc_per_arcmin_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_proper_kpc_per_arcmin(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcmin(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_proper_kpc_per_arcmin_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcmin_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3294,7 +4184,7 @@ fn scale_proper_kpc_per_arcmin_forms() {
 }
 
 #[test]
-fn scale_proper_kpc_per_arcsec_forms() {
+fn scale_proper_kpc_per_arcsec_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -3302,12 +4192,17 @@ fn scale_proper_kpc_per_arcsec_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_proper_kpc_per_arcsec(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcsec(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_proper_kpc_per_arcsec_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -3319,18 +4214,29 @@ fn scale_proper_kpc_per_arcsec_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn scale_proper_kpc_per_arcsec_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_proper_kpc_per_arcsec(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcsec(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_proper_kpc_per_arcsec_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3341,16 +4247,31 @@ fn scale_proper_kpc_per_arcsec_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn scale_proper_kpc_per_arcsec_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_proper_kpc_per_arcsec(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcsec(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_proper_kpc_per_arcsec_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_proper_kpc_per_arcsec_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3361,7 +4282,7 @@ fn scale_proper_kpc_per_arcsec_forms() {
 }
 
 #[test]
-fn scale_comoving_kpc_per_arcmin_forms() {
+fn scale_comoving_kpc_per_arcmin_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -3369,12 +4290,17 @@ fn scale_comoving_kpc_per_arcmin_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_kpc_per_arcmin(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_kpc_per_arcmin(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_kpc_per_arcmin_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -3386,18 +4312,29 @@ fn scale_comoving_kpc_per_arcmin_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn scale_comoving_kpc_per_arcmin_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_kpc_per_arcmin(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_kpc_per_arcmin(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_kpc_per_arcmin_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3408,16 +4345,31 @@ fn scale_comoving_kpc_per_arcmin_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn scale_comoving_kpc_per_arcmin_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_kpc_per_arcmin(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_kpc_per_arcmin(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_comoving_kpc_per_arcmin_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_comoving_kpc_per_arcmin_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3428,7 +4380,7 @@ fn scale_comoving_kpc_per_arcmin_forms() {
 }
 
 #[test]
-fn settings_luminosity_erg_s_with_forms() {
+fn settings_luminosity_erg_s_with_f32() {
     let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
@@ -3459,6 +4411,16 @@ fn settings_luminosity_erg_s_with_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn settings_luminosity_erg_s_with_ratio() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
+    let x = RmRatio { num: 1, den: 1_000 };
+    let y = RmRatio {
+        num: 1,
+        den: 1_000_000_000_000_000,
+    };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3476,11 +4438,8 @@ fn settings_luminosity_erg_s_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_luminosity_erg_s_ratio(
                 (&raw mut settings).cast(),
-                RmRatio { num: 1, den: 1000 },
-                RmRatio {
-                    num: 1,
-                    den: 1000000000000000,
-                },
+                x,
+                y,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3491,6 +4450,11 @@ fn settings_luminosity_erg_s_with_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn settings_luminosity_erg_s_with_i64() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3523,7 +4487,7 @@ fn settings_luminosity_erg_s_with_forms() {
 }
 
 #[test]
-fn settings_halo_radius_kpc_with_forms() {
+fn settings_halo_radius_kpc_with_f32() {
     let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
@@ -3533,7 +4497,7 @@ fn settings_halo_radius_kpc_with_forms() {
             rm_cosmo_settings_halo_radius_kpc(
                 (&raw mut settings).cast(),
                 0.0,
-                10000000000000.0,
+                10_000_000_000_000.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
             )
@@ -3543,7 +4507,7 @@ fn settings_halo_radius_kpc_with_forms() {
             rm_cosmo_settings_halo_radius_kpc_f32(
                 (&raw mut settings).cast(),
                 0.0,
-                10000000000000.0,
+                10_000_000_000_000.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3554,6 +4518,16 @@ fn settings_halo_radius_kpc_with_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn settings_halo_radius_kpc_with_ratio() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
+    let x = RmRatio { num: 0, den: 1 };
+    let y = RmRatio {
+        num: 10_000_000_000_000,
+        den: 1,
+    };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3562,7 +4536,7 @@ fn settings_halo_radius_kpc_with_forms() {
             rm_cosmo_settings_halo_radius_kpc(
                 (&raw mut settings).cast(),
                 0.0,
-                10000000000000.0,
+                10_000_000_000_000.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
             )
@@ -3571,40 +4545,8 @@ fn settings_halo_radius_kpc_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_halo_radius_kpc_ratio(
                 (&raw mut settings).cast(),
-                RmRatio { num: 0, den: 1 },
-                RmRatio {
-                    num: 10000000000000,
-                    den: 1,
-                },
-                &raw mut actual,
-                core::ptr::null_mut(),
-            )
-        };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status = unsafe {
-            rm_cosmo_settings_halo_radius_kpc(
-                (&raw mut settings).cast(),
-                0.0,
-                10000000000000.0,
-                &raw mut expected,
-                core::ptr::null_mut(),
-            )
-        };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_settings_halo_radius_kpc_i64(
-                (&raw mut settings).cast(),
-                0,
-                10000000000000,
+                x,
+                y,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3618,7 +4560,41 @@ fn settings_halo_radius_kpc_with_forms() {
 }
 
 #[test]
-fn settings_halo_mass_msun_with_forms() {
+fn settings_halo_radius_kpc_with_i64() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_settings_halo_radius_kpc(
+                (&raw mut settings).cast(),
+                0.0,
+                10_000_000_000_000.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_settings_halo_radius_kpc_i64(
+                (&raw mut settings).cast(),
+                0,
+                10_000_000_000_000,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn settings_halo_mass_msun_with_f32() {
     let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
@@ -3649,6 +4625,13 @@ fn settings_halo_mass_msun_with_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn settings_halo_mass_msun_with_ratio() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
+    let x = RmRatio { num: 0, den: 1 };
+    let y = RmRatio { num: 300, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3666,8 +4649,8 @@ fn settings_halo_mass_msun_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_halo_mass_msun_ratio(
                 (&raw mut settings).cast(),
-                RmRatio { num: 0, den: 1 },
-                RmRatio { num: 300, den: 1 },
+                x,
+                y,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3678,6 +4661,11 @@ fn settings_halo_mass_msun_with_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn settings_halo_mass_msun_with_i64() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3710,7 +4698,7 @@ fn settings_halo_mass_msun_with_forms() {
 }
 
 #[test]
-fn settings_halo_concentration_with_forms() {
+fn settings_halo_concentration_with_f32() {
     let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
@@ -3719,7 +4707,7 @@ fn settings_halo_concentration_with_forms() {
         let status = unsafe {
             rm_cosmo_settings_halo_concentration(
                 (&raw mut settings).cast(),
-                10000000000000.0,
+                10_000_000_000_000.0,
                 0.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -3729,7 +4717,7 @@ fn settings_halo_concentration_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_halo_concentration_f32(
                 (&raw mut settings).cast(),
-                10000000000000.0,
+                10_000_000_000_000.0,
                 0.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -3741,6 +4729,16 @@ fn settings_halo_concentration_with_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn settings_halo_concentration_with_ratio() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
+    let x = RmRatio {
+        num: 10_000_000_000_000,
+        den: 1,
+    };
+    let y = RmRatio { num: 0, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3748,7 +4746,7 @@ fn settings_halo_concentration_with_forms() {
         let status = unsafe {
             rm_cosmo_settings_halo_concentration(
                 (&raw mut settings).cast(),
-                10000000000000.0,
+                10_000_000_000_000.0,
                 0.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -3758,11 +4756,8 @@ fn settings_halo_concentration_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_halo_concentration_ratio(
                 (&raw mut settings).cast(),
-                RmRatio {
-                    num: 10000000000000,
-                    den: 1,
-                },
-                RmRatio { num: 0, den: 1 },
+                x,
+                y,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3773,6 +4768,11 @@ fn settings_halo_concentration_with_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn settings_halo_concentration_with_i64() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3780,7 +4780,7 @@ fn settings_halo_concentration_with_forms() {
         let status = unsafe {
             rm_cosmo_settings_halo_concentration(
                 (&raw mut settings).cast(),
-                10000000000000.0,
+                10_000_000_000_000.0,
                 0.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -3790,7 +4790,7 @@ fn settings_halo_concentration_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_halo_concentration_i64(
                 (&raw mut settings).cast(),
-                10000000000000,
+                10_000_000_000_000,
                 0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -3805,7 +4805,7 @@ fn settings_halo_concentration_with_forms() {
 }
 
 #[test]
-fn settings_halo_multiplicity_with_forms() {
+fn settings_halo_multiplicity_with_f32() {
     let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
@@ -3836,6 +4836,13 @@ fn settings_halo_multiplicity_with_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn settings_halo_multiplicity_with_ratio() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
+    let x = RmRatio { num: 1, den: 1 };
+    let y = RmRatio { num: 0, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3853,8 +4860,8 @@ fn settings_halo_multiplicity_with_forms() {
         let got = unsafe {
             rm_cosmo_settings_halo_multiplicity_ratio(
                 (&raw mut settings).cast(),
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 0, den: 1 },
+                x,
+                y,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3865,6 +4872,11 @@ fn settings_halo_multiplicity_with_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn settings_halo_multiplicity_with_i64() {
+    let mut settings = ricemath_cosmo::settings::Settings::DEFAULT;
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -3897,18 +4909,20 @@ fn settings_halo_multiplicity_with_forms() {
 }
 
 #[test]
-fn time_hubble_time_forms() {
+fn time_hubble_time_f32() {
     let params = model();
     let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_hubble_time(&params, &raw mut expected, core::ptr::null_mut()) };
+        let status = unsafe {
+            rm_cosmo_hubble_time(&raw const params, &raw mut expected, core::ptr::null_mut())
+        };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got =
-            unsafe { rm_cosmo_hubble_time_f32(&params32, &raw mut actual, core::ptr::null_mut()) };
+        let got = unsafe {
+            rm_cosmo_hubble_time_f32(&raw const params32, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
             let difference = (f64::from(actual) - expected).abs();
@@ -3918,7 +4932,7 @@ fn time_hubble_time_forms() {
 }
 
 #[test]
-fn time_lookback_time_forms() {
+fn time_lookback_time_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -3926,11 +4940,21 @@ fn time_lookback_time_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_lookback_time(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_lookback_time(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_lookback_time_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_lookback_time_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3938,18 +4962,29 @@ fn time_lookback_time_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn time_lookback_time_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_lookback_time(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_lookback_time(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_lookback_time_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -3960,16 +4995,26 @@ fn time_lookback_time_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn time_lookback_time_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_lookback_time(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_lookback_time(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_lookback_time_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_lookback_time_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -3980,7 +5025,7 @@ fn time_lookback_time_forms() {
 }
 
 #[test]
-fn time_lookback_time_between_forms() {
+fn time_lookback_time_between_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -3989,7 +5034,7 @@ fn time_lookback_time_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_lookback_time_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -3999,7 +5044,7 @@ fn time_lookback_time_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_lookback_time_between_f32(
-                &params32,
+                &raw const params32,
                 0.5,
                 1.0,
                 &raw mut actual,
@@ -4012,13 +5057,20 @@ fn time_lookback_time_between_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn time_lookback_time_between_ratio() {
+    let params = model();
+    let z1 = RmRatio { num: 1, den: 2 };
+    let z2 = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_lookback_time_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4028,9 +5080,9 @@ fn time_lookback_time_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_lookback_time_between_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z1,
+                z2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4041,13 +5093,18 @@ fn time_lookback_time_between_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn time_lookback_time_between_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_lookback_time_between(
-                &params,
+                &raw const params,
                 0.0,
                 1.0,
                 &raw mut expected,
@@ -4057,7 +5114,7 @@ fn time_lookback_time_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_lookback_time_between_i64(
-                &params,
+                &raw const params,
                 0,
                 1,
                 &raw mut actual,
@@ -4073,53 +5130,58 @@ fn time_lookback_time_between_forms() {
 }
 
 #[test]
-fn time_age_forms() {
+fn time_age_f32() {
     let params = model();
     let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_age(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got =
-            unsafe { rm_cosmo_age_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut()) };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (f64::from(actual) - expected).abs();
-            assert!(difference <= expected.abs().max(1.0) * 1e-4);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_age(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        let status = unsafe {
+            rm_cosmo_age(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_age_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+            rm_cosmo_age_f32(
+                &raw const params32,
+                1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
+            let difference = (f64::from(actual) - expected).abs();
+            assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn time_age_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_age(&params, 1.0, &raw mut expected, core::ptr::null_mut()) };
+        let status = unsafe {
+            rm_cosmo_age(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe { rm_cosmo_age_i64(&params, 1, &raw mut actual, core::ptr::null_mut()) };
+        let got = unsafe {
+            rm_cosmo_age_ratio(&raw const params, z, &raw mut actual, core::ptr::null_mut())
+        };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
             let difference = (actual - expected).abs();
@@ -4129,7 +5191,34 @@ fn time_age_forms() {
 }
 
 #[test]
-fn transfer_eh98_transfer_eh98_forms() {
+fn time_age_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_age(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_age_i64(&raw const params, 1, &raw mut actual, core::ptr::null_mut())
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn transfer_eh98_transfer_eh98_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -4163,6 +5252,15 @@ fn transfer_eh98_transfer_eh98_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transfer_eh98_transfer_eh98_ratio() {
+    let k = RmRatio { num: 1, den: 10 };
+    let omega_m = RmRatio { num: 3, den: 10 };
+    let omega_b = RmRatio { num: 1, den: 20 };
+    let h = RmRatio { num: 7, den: 10 };
+    let t_cmb = RmRatio { num: 109, den: 40 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -4181,11 +5279,11 @@ fn transfer_eh98_transfer_eh98_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_transfer_eh98_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 3, den: 10 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio { num: 7, den: 10 },
-                RmRatio { num: 109, den: 40 },
+                k,
+                omega_m,
+                omega_b,
+                h,
+                t_cmb,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4196,6 +5294,10 @@ fn transfer_eh98_transfer_eh98_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transfer_eh98_transfer_eh98_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -4224,7 +5326,7 @@ fn transfer_eh98_transfer_eh98_forms() {
 }
 
 #[test]
-fn transfer_eh98_transfer_eh98_nowiggle_forms() {
+fn transfer_eh98_transfer_eh98_nowiggle_f32() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
@@ -4258,6 +5360,15 @@ fn transfer_eh98_transfer_eh98_nowiggle_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transfer_eh98_transfer_eh98_nowiggle_ratio() {
+    let k = RmRatio { num: 1, den: 10 };
+    let omega_m = RmRatio { num: 3, den: 10 };
+    let omega_b = RmRatio { num: 1, den: 20 };
+    let h = RmRatio { num: 7, den: 10 };
+    let t_cmb = RmRatio { num: 109, den: 40 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -4276,11 +5387,11 @@ fn transfer_eh98_transfer_eh98_nowiggle_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_transfer_eh98_nowiggle_ratio(
-                RmRatio { num: 1, den: 10 },
-                RmRatio { num: 3, den: 10 },
-                RmRatio { num: 1, den: 20 },
-                RmRatio { num: 7, den: 10 },
-                RmRatio { num: 109, den: 40 },
+                k,
+                omega_m,
+                omega_b,
+                h,
+                t_cmb,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4291,6 +5402,10 @@ fn transfer_eh98_transfer_eh98_nowiggle_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transfer_eh98_transfer_eh98_nowiggle_i64() {
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
@@ -4327,18 +5442,23 @@ fn transfer_eh98_transfer_eh98_nowiggle_forms() {
 }
 
 #[test]
-fn transverse_hubble_distance_forms() {
+fn transverse_hubble_distance_f32() {
     let params = model();
     let params32 = model32();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status =
-            unsafe { rm_cosmo_hubble_distance(&params, &raw mut expected, core::ptr::null_mut()) };
+        let status = unsafe {
+            rm_cosmo_hubble_distance(&raw const params, &raw mut expected, core::ptr::null_mut())
+        };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_hubble_distance_f32(&params32, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_hubble_distance_f32(
+                &raw const params32,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4349,7 +5469,7 @@ fn transverse_hubble_distance_forms() {
 }
 
 #[test]
-fn transverse_transverse_comoving_distance_forms() {
+fn transverse_transverse_comoving_distance_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4358,7 +5478,7 @@ fn transverse_transverse_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_transverse_comoving_distance(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -4367,7 +5487,7 @@ fn transverse_transverse_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_transverse_comoving_distance_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -4379,13 +5499,19 @@ fn transverse_transverse_comoving_distance_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transverse_transverse_comoving_distance_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_transverse_comoving_distance(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -4394,8 +5520,8 @@ fn transverse_transverse_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_transverse_comoving_distance_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4406,13 +5532,18 @@ fn transverse_transverse_comoving_distance_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transverse_transverse_comoving_distance_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_transverse_comoving_distance(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -4421,7 +5552,7 @@ fn transverse_transverse_comoving_distance_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_transverse_comoving_distance_i64(
-                &params,
+                &raw const params,
                 1,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -4436,7 +5567,7 @@ fn transverse_transverse_comoving_distance_forms() {
 }
 
 #[test]
-fn transverse_comoving_distance_between_forms() {
+fn transverse_comoving_distance_between_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4445,7 +5576,7 @@ fn transverse_comoving_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_comoving_distance_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4455,7 +5586,7 @@ fn transverse_comoving_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_distance_between_f32(
-                &params32,
+                &raw const params32,
                 0.5,
                 1.0,
                 &raw mut actual,
@@ -4468,13 +5599,20 @@ fn transverse_comoving_distance_between_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transverse_comoving_distance_between_ratio() {
+    let params = model();
+    let z1 = RmRatio { num: 1, den: 2 };
+    let z2 = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_comoving_distance_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4484,9 +5622,9 @@ fn transverse_comoving_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_distance_between_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z1,
+                z2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4497,13 +5635,18 @@ fn transverse_comoving_distance_between_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transverse_comoving_distance_between_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_comoving_distance_between(
-                &params,
+                &raw const params,
                 0.0,
                 1.0,
                 &raw mut expected,
@@ -4513,7 +5656,7 @@ fn transverse_comoving_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_distance_between_i64(
-                &params,
+                &raw const params,
                 0,
                 1,
                 &raw mut actual,
@@ -4529,7 +5672,7 @@ fn transverse_comoving_distance_between_forms() {
 }
 
 #[test]
-fn transverse_angular_diameter_distance_between_forms() {
+fn transverse_angular_diameter_distance_between_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4538,7 +5681,7 @@ fn transverse_angular_diameter_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_angular_diameter_distance_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4548,7 +5691,7 @@ fn transverse_angular_diameter_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_angular_diameter_distance_between_f32(
-                &params32,
+                &raw const params32,
                 0.5,
                 1.0,
                 &raw mut actual,
@@ -4561,13 +5704,20 @@ fn transverse_angular_diameter_distance_between_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transverse_angular_diameter_distance_between_ratio() {
+    let params = model();
+    let z1 = RmRatio { num: 1, den: 2 };
+    let z2 = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_angular_diameter_distance_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4577,9 +5727,9 @@ fn transverse_angular_diameter_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_angular_diameter_distance_between_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z1,
+                z2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4590,13 +5740,18 @@ fn transverse_angular_diameter_distance_between_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transverse_angular_diameter_distance_between_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_angular_diameter_distance_between(
-                &params,
+                &raw const params,
                 0.0,
                 1.0,
                 &raw mut expected,
@@ -4606,7 +5761,7 @@ fn transverse_angular_diameter_distance_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_angular_diameter_distance_between_i64(
-                &params,
+                &raw const params,
                 0,
                 1,
                 &raw mut actual,
@@ -4622,7 +5777,7 @@ fn transverse_angular_diameter_distance_between_forms() {
 }
 
 #[test]
-fn transverse_particle_horizon_forms() {
+fn transverse_particle_horizon_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4630,11 +5785,21 @@ fn transverse_particle_horizon_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_particle_horizon(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_particle_horizon(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_particle_horizon_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_particle_horizon_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4642,18 +5807,29 @@ fn transverse_particle_horizon_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transverse_particle_horizon_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_particle_horizon(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_particle_horizon(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_particle_horizon_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4664,16 +5840,31 @@ fn transverse_particle_horizon_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transverse_particle_horizon_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_particle_horizon(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_particle_horizon(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_particle_horizon_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_particle_horizon_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4684,7 +5875,7 @@ fn transverse_particle_horizon_forms() {
 }
 
 #[test]
-fn transverse_sound_horizon_forms() {
+fn transverse_sound_horizon_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4692,11 +5883,23 @@ fn transverse_sound_horizon_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_sound_horizon(&params, 0.05, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_sound_horizon(
+                &raw const params,
+                0.05,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_sound_horizon_f32(&params32, 0.05, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_sound_horizon_f32(
+                &raw const params32,
+                0.05,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4704,19 +5907,32 @@ fn transverse_sound_horizon_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn transverse_sound_horizon_ratio() {
+    let params = model();
+    let ob0 = RmRatio { num: 1, den: 20 };
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_sound_horizon(&params, 0.05, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_sound_horizon(
+                &raw const params,
+                0.05,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_sound_horizon_ratio(
-                &params,
-                RmRatio { num: 1, den: 20 },
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                ob0,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4727,16 +5943,33 @@ fn transverse_sound_horizon_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn transverse_sound_horizon_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_sound_horizon(&params, 0.0, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_sound_horizon(
+                &raw const params,
+                0.0,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_sound_horizon_i64(&params, 0, 1, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_sound_horizon_i64(
+                &raw const params,
+                0,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4747,7 +5980,7 @@ fn transverse_sound_horizon_forms() {
 }
 
 #[test]
-fn volume_survey_comoving_volume_forms() {
+fn volume_survey_comoving_volume_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4756,7 +5989,7 @@ fn volume_survey_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_survey_comoving_volume(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 100.0,
@@ -4767,7 +6000,7 @@ fn volume_survey_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_survey_comoving_volume_f32(
-                &params32,
+                &raw const params32,
                 0.5,
                 1.0,
                 100.0,
@@ -4781,13 +6014,21 @@ fn volume_survey_comoving_volume_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn volume_survey_comoving_volume_ratio() {
+    let params = model();
+    let z1 = RmRatio { num: 1, den: 2 };
+    let z2 = RmRatio { num: 1, den: 1 };
+    let area_deg2 = RmRatio { num: 100, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_survey_comoving_volume(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 100.0,
@@ -4798,10 +6039,10 @@ fn volume_survey_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_survey_comoving_volume_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 100, den: 1 },
+                &raw const params,
+                z1,
+                z2,
+                area_deg2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4812,13 +6053,18 @@ fn volume_survey_comoving_volume_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn volume_survey_comoving_volume_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_survey_comoving_volume(
-                &params,
+                &raw const params,
                 0.0,
                 1.0,
                 100.0,
@@ -4829,7 +6075,7 @@ fn volume_survey_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_survey_comoving_volume_i64(
-                &params,
+                &raw const params,
                 0,
                 1,
                 100,
@@ -4846,7 +6092,7 @@ fn volume_survey_comoving_volume_forms() {
 }
 
 #[test]
-fn volume_comoving_volume_forms() {
+fn volume_comoving_volume_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4854,11 +6100,21 @@ fn volume_comoving_volume_forms() {
         let mut actual = -7.0_f32;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_volume(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_volume(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
-            rm_cosmo_comoving_volume_f32(&params32, 1.0, &raw mut actual, core::ptr::null_mut())
+            rm_cosmo_comoving_volume_f32(
+                &raw const params32,
+                1.0,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4866,38 +6122,32 @@ fn volume_comoving_volume_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn volume_comoving_volume_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
-            rm_cosmo_comoving_volume(&params, 1.0, &raw mut expected, core::ptr::null_mut())
+            rm_cosmo_comoving_volume(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
         };
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_volume_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
-        };
-        assert_eq!(got, status);
-        if status == RM_COSMO_OK {
-            let difference = (actual - expected).abs();
-            assert_eq!(difference, 0.0);
-        }
-    }
-    {
-        let mut expected = -7.0_f64;
-        let mut actual = -7.0_f64;
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let status = unsafe {
-            rm_cosmo_comoving_volume(&params, 1.0, &raw mut expected, core::ptr::null_mut())
-        };
-        // SAFETY: all pointers are valid and disjoint; null details are supported.
-        let got = unsafe {
-            rm_cosmo_comoving_volume_i64(&params, 1, &raw mut actual, core::ptr::null_mut())
         };
         assert_eq!(got, status);
         if status == RM_COSMO_OK {
@@ -4908,7 +6158,39 @@ fn volume_comoving_volume_forms() {
 }
 
 #[test]
-fn volume_comoving_volume_between_forms() {
+fn volume_comoving_volume_i64() {
+    let params = model();
+    {
+        let mut expected = -7.0_f64;
+        let mut actual = -7.0_f64;
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let status = unsafe {
+            rm_cosmo_comoving_volume(
+                &raw const params,
+                1.0,
+                &raw mut expected,
+                core::ptr::null_mut(),
+            )
+        };
+        // SAFETY: all pointers are valid and disjoint; null details are supported.
+        let got = unsafe {
+            rm_cosmo_comoving_volume_i64(
+                &raw const params,
+                1,
+                &raw mut actual,
+                core::ptr::null_mut(),
+            )
+        };
+        assert_eq!(got, status);
+        if status == RM_COSMO_OK {
+            let difference = (actual - expected).abs();
+            assert_eq!(difference, 0.0);
+        }
+    }
+}
+
+#[test]
+fn volume_comoving_volume_between_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -4917,7 +6199,7 @@ fn volume_comoving_volume_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_comoving_volume_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4927,7 +6209,7 @@ fn volume_comoving_volume_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_volume_between_f32(
-                &params32,
+                &raw const params32,
                 0.5,
                 1.0,
                 &raw mut actual,
@@ -4940,13 +6222,20 @@ fn volume_comoving_volume_between_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn volume_comoving_volume_between_ratio() {
+    let params = model();
+    let z1 = RmRatio { num: 1, den: 2 };
+    let z2 = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_comoving_volume_between(
-                &params,
+                &raw const params,
                 0.5,
                 1.0,
                 &raw mut expected,
@@ -4956,9 +6245,9 @@ fn volume_comoving_volume_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_volume_between_ratio(
-                &params,
-                RmRatio { num: 1, den: 2 },
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z1,
+                z2,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -4969,13 +6258,18 @@ fn volume_comoving_volume_between_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn volume_comoving_volume_between_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_comoving_volume_between(
-                &params,
+                &raw const params,
                 0.0,
                 1.0,
                 &raw mut expected,
@@ -4985,7 +6279,7 @@ fn volume_comoving_volume_between_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_comoving_volume_between_i64(
-                &params,
+                &raw const params,
                 0,
                 1,
                 &raw mut actual,
@@ -5001,7 +6295,7 @@ fn volume_comoving_volume_between_forms() {
 }
 
 #[test]
-fn volume_differential_comoving_volume_forms() {
+fn volume_differential_comoving_volume_f32() {
     let params = model();
     let params32 = model32();
     {
@@ -5010,7 +6304,7 @@ fn volume_differential_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_differential_comoving_volume(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -5019,7 +6313,7 @@ fn volume_differential_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_differential_comoving_volume_f32(
-                &params32,
+                &raw const params32,
                 1.0,
                 &raw mut actual,
                 core::ptr::null_mut(),
@@ -5031,13 +6325,19 @@ fn volume_differential_comoving_volume_forms() {
             assert!(difference <= expected.abs().max(1.0) * 1e-4);
         }
     }
+}
+
+#[test]
+fn volume_differential_comoving_volume_ratio() {
+    let params = model();
+    let z = RmRatio { num: 1, den: 1 };
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_differential_comoving_volume(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -5046,8 +6346,8 @@ fn volume_differential_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_differential_comoving_volume_ratio(
-                &params,
-                RmRatio { num: 1, den: 1 },
+                &raw const params,
+                z,
                 &raw mut actual,
                 core::ptr::null_mut(),
             )
@@ -5058,13 +6358,18 @@ fn volume_differential_comoving_volume_forms() {
             assert_eq!(difference, 0.0);
         }
     }
+}
+
+#[test]
+fn volume_differential_comoving_volume_i64() {
+    let params = model();
     {
         let mut expected = -7.0_f64;
         let mut actual = -7.0_f64;
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let status = unsafe {
             rm_cosmo_differential_comoving_volume(
-                &params,
+                &raw const params,
                 1.0,
                 &raw mut expected,
                 core::ptr::null_mut(),
@@ -5073,7 +6378,7 @@ fn volume_differential_comoving_volume_forms() {
         // SAFETY: all pointers are valid and disjoint; null details are supported.
         let got = unsafe {
             rm_cosmo_differential_comoving_volume_i64(
-                &params,
+                &raw const params,
                 1,
                 &raw mut actual,
                 core::ptr::null_mut(),
