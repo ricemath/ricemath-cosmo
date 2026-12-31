@@ -1,14 +1,20 @@
 """Given the number-form index, exercise dispatch and checked conversion."""
 
+from __future__ import annotations
+
 import csv
 import inspect
 import sys
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pyrmathcosmo as rc
 import pytest
 from pyrmathcosmo._number_form_layout import LAYOUT
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def test_checked_integer() -> None:
@@ -100,7 +106,7 @@ def test_f32_range() -> None:
         rc.e_function_f32(rc.Cosmology.flat(70.0, 0.3), 1.0e40)
 
 
-def outcome(function: object, arguments: list[object]) -> object:
+def outcome(function: Callable[..., object], arguments: list[object]) -> object:
     """Compare both successful results and errors for examples with no physical value."""
     try:
         return function(*arguments)
@@ -139,8 +145,10 @@ def test_settings_checked_conversion() -> None:
     if not hasattr(rc, "Settings"):
         pytest.skip("The current compiled backend has no Settings binding")
     settings = rc.Settings()
-    assert rc.luminosity_erg_s(Fraction(1, 1000), Fraction(1, 10**15), settings=settings) == (
-        rc.luminosity_erg_s(0.001, 1e-15, settings=settings)
+    luminosity = cast("Callable[..., float]", rc.luminosity_erg_s)
+    radius = cast("Callable[..., float]", rc.halo_radius_kpc)
+    assert luminosity(Fraction(1, 1000), Fraction(1, 10**15), settings=settings) == (
+        luminosity(0.001, 1e-15, settings=settings)
     )
     with pytest.raises(ValueError, match="held exactly"):
-        rc.halo_radius_kpc(2**53 + 1, 1e13, settings=settings)
+        radius(2**53 + 1, 1e13, settings=settings)

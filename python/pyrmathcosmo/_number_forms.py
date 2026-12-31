@@ -12,12 +12,13 @@ import math
 import struct
 import sys
 from fractions import Fraction
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from ._number_form_layout import LAYOUT
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import SupportsFloat
 
 
 def _single(value: object) -> bool:
@@ -79,7 +80,9 @@ def _bind(
         for name in real_names:
             if name in bound.arguments:
                 value = _real(bound.arguments[name])
-                bound.arguments[name] = _round_single(float(value)) if use_single else value
+                bound.arguments[name] = (
+                    _round_single(float(cast("SupportsFloat", value))) if use_single else value
+                )
         function = single if use_single and single is not None else plain
         result = function(*bound.args, **bound.kwargs)
         return _round_single(result) if use_single else result
