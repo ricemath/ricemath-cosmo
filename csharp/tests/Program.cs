@@ -98,15 +98,15 @@ internal static partial class Program
         {
             string name = m.Groups[1].Value;
             count++;
+            if (exceptions.Contains(name))
+            {
+                continue;
+            }
+
             if (name.StartsWith("rm_cosmo_settings_", StringComparison.Ordinal))
             {
                 // The settings calls are covered by the class Settings and the settings forms of Cosmology.
                 Check(page.Contains("`" + name + "`", StringComparison.Ordinal), $"{name} is not on the page");
-                continue;
-            }
-
-            if (exceptions.Contains(name))
-            {
                 continue;
             }
 
@@ -161,11 +161,6 @@ internal static partial class Program
         double eps = f32 ? Math.Pow(2, -23) : Math.Pow(2, -52);
         Type pt = f32 ? typeof(CosmoParamsF32) : typeof(CosmoParams);
         Type ft = f32 ? typeof(float) : typeof(double);
-        foreach (string line in File.ReadLines(Path.Combine(root, "csharp", "not-in-this-package.tsv")))
-        {
-            if (!string.IsNullOrWhiteSpace(line)) exceptions.Add(line.Split('\t')[0]);
-        }
-
         MethodInfo[] methods = typeof(Cosmology).GetMethods(BindingFlags.Public | BindingFlags.Static);
         int rows = 0;
         foreach (var r in Table(root, file))
