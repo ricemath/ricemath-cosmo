@@ -47,6 +47,8 @@ def test_index_coverage() -> None:
         for form in ("f32", "ratio", "integer"):
             if row[form] == "-":
                 continue
+            if name in LAYOUT and not hasattr(rc, name):
+                assert rc.Cosmology.__module__ == "pyrmathcosmo._native_pyo3"
             if name not in LAYOUT or not hasattr(rc, name):
                 assert f"`{row['module']}::{name}`" in page, (name, form)
             else:
