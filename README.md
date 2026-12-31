@@ -35,6 +35,8 @@ cpanm Math::RiceMath::Cosmo
 - Go: run `go get ricemath.com/cosmo@latest`. The package page is https://pkg.go.dev/ricemath.com/cosmo.
 - Import line: `use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};`. Import each function by its name. The crate root re-exports every function. The batch functions are in `ricemath_cosmo::batch`.
 
+[Worked examples](docs/pages/examples.md) show distance, time and survey calculations.
+
 ## Quick start
 
 This program calculates the luminosity distance at redshift 1. H0 is in km/s/Mpc and the CMB temperature is in K. The matter density and the massless-neutrino count have no unit. The distance is in Mpc. Each example in this page runs in a function that returns `Result<(), Box<dyn std::error::Error>>`.
