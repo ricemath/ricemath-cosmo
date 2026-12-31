@@ -6,6 +6,7 @@ PACKAGE is the Python package. --write puts the results of the examples and the 
 
 import copy
 import dataclasses
+import functools
 import importlib
 import inspect
 import json
@@ -61,8 +62,9 @@ def public(package: ModuleType) -> dict[str, Function]:
 
 def build(kind: object, value: object) -> object:
     """Make the argument: an object of names is a record of the package."""
-    if isinstance(value, dict) and hasattr(kind, "flat"):
-        return kind.flat(**value)  # the model: its fields are the arguments of flat
+    flat = getattr(kind, "flat", None)
+    if isinstance(value, dict) and flat is not None:
+        return flat(**value)  # the model: its fields are the arguments of flat
     if isinstance(value, dict) and isinstance(kind, type):
         return kind(**value)
     if isinstance(value, list) and typing.get_args(kind):
@@ -72,8 +74,9 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if asdict is not None:
+        return {k: simple(v) for k, v in asdict().items()}
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if isinstance(value, dict):
@@ -203,7 +206,11 @@ def main() -> None:
     if mode == "--write":
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        dump = functools.partial(json.dumps, ensure_ascii=False)
+        rows = ",\n".join(" " + dump(e) for e in data["functions"])
+        head = dump({k: v for k, v in data.items() if k != "functions"})[:-1]
+        text = f'{head},\n "functions": [\n{rows}\n]}}\n'
+
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
