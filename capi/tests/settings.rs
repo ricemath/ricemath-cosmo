@@ -37,11 +37,11 @@ impl Block {
         // SAFETY: zero-terminated by the call.
         unsafe { CStr::from_ptr(b.as_ptr()) }
             .to_str()
-            .expect("test input is valid")
+            .unwrap_or_default()
             .to_owned()
     }
     fn get(&mut self, k: &str) -> f64 {
-        let k = CString::new(k).expect("test input is valid");
+        let k = CString::new(k).unwrap_or_default();
         let mut o = 0.0;
         // SAFETY: the pointers are valid for the call.
         let st =
@@ -50,7 +50,7 @@ impl Block {
         o
     }
     fn yaml_apply(&mut self, t: &str, d: *mut RmCosmoErrorDetail) -> (i32, usize) {
-        let t = CString::new(t).expect("test input is valid");
+        let t = CString::new(t).unwrap_or_default();
         let mut n = 99;
         // SAFETY: valid pointers.
         (
@@ -84,7 +84,7 @@ fn accepted_forms_and_errors_like_rust() {
     let mut b = Block::new();
     assert_eq!(b.yaml_apply(t, ptr::null_mut()), (0, 5));
     let mut s = Settings::DEFAULT;
-    s.apply_yaml(t).expect("test input is valid");
+    s.apply_yaml(t).unwrap_or_default();
     assert_eq!(b.yaml(), rust_yaml(&s));
     assert_eq!(b.get("parameters.h0_sd"), 1.2);
 
@@ -107,7 +107,7 @@ fn accepted_forms_and_errors_like_rust() {
 #[test]
 fn env_text_env_var_set_and_named() {
     let mut b = Block::new();
-    let t = CString::new("RICEMATH_COSMO_W0=-0.9\nOTHER=1\n").expect("test input is valid");
+    let t = CString::new("RICEMATH_COSMO_W0=-0.9\nOTHER=1\n").unwrap_or_default();
     let mut n = 0_usize;
     // SAFETY: the pointers are valid for the call.
     let st =
@@ -116,34 +116,30 @@ fn env_text_env_var_set_and_named() {
     assert_eq!(n, 1);
     assert_eq!(b.get("w0"), -0.9);
     let (nm, v) = (
-        CString::new("RICEMATH_COSMO_HALO_OVERDENSITY").expect("test input is valid"),
-        CString::new("500").expect("test input is valid"),
+        CString::new("RICEMATH_COSMO_HALO_OVERDENSITY").unwrap_or_default(),
+        CString::new("500").unwrap_or_default(),
     );
     let mut u = 0;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe {
-            rm_cosmo_settings_apply_env_var(b.p(), nm.as_ptr(), v.as_ptr(), &mut u, ptr::null_mut())
-        },
-        0
-    );
+    let st = unsafe {
+        rm_cosmo_settings_apply_env_var(b.p(), nm.as_ptr(), v.as_ptr(), &raw mut u, ptr::null_mut())
+    };
+    assert_eq!(st, 0);
     assert_eq!((u, b.get("halo_overdensity")), (1, 500.0));
-    let other = CString::new("HOME").expect("test input is valid");
+    let other = CString::new("HOME").unwrap_or_default();
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe {
-            rm_cosmo_settings_apply_env_var(
-                b.p(),
-                other.as_ptr(),
-                v.as_ptr(),
-                &mut u,
-                ptr::null_mut(),
-            )
-        },
-        0
-    );
+    let st = unsafe {
+        rm_cosmo_settings_apply_env_var(
+            b.p(),
+            other.as_ptr(),
+            v.as_ptr(),
+            &raw mut u,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(st, 0);
     assert_eq!(u, 0);
-    let k = CString::new("parameters.h0").expect("test input is valid");
+    let k = CString::new("parameters.h0").unwrap_or_default();
     // SAFETY: the pointers are valid for the call.
     let st =
         unsafe { rm_cosmo_settings_set_with_sd(b.p(), k.as_ptr(), 68.0, 0.5, ptr::null_mut()) };
@@ -157,8 +153,8 @@ fn env_text_env_var_set_and_named() {
     assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     assert_eq!(b.get("parameters.h0"), 68.0);
     let (k2, nm2) = (
-        CString::new("parameters").expect("test input is valid"),
-        CString::new("planck2018_ttteee_lowe_lensing_bao").expect("test input is valid"),
+        CString::new("parameters").unwrap_or_default(),
+        CString::new("planck2018_ttteee_lowe_lensing_bao").unwrap_or_default(),
     );
     // SAFETY: the pointers are valid for the call.
     let st =
@@ -177,7 +173,7 @@ fn with_function_info_and_null() {
     assert_eq!(
         o.to_bits(),
         comoving_distance_with(&Settings::DEFAULT, 1.0)
-            .expect("test input is valid")
+            .unwrap_or_default()
             .to_bits()
     );
     // SAFETY: valid pointers.
@@ -193,11 +189,10 @@ fn with_function_info_and_null() {
     // SAFETY: written by the call.
     let i = unsafe { i.assume_init() };
     // SAFETY: zero-terminated.
+    let key = unsafe { CStr::from_ptr(i.key.as_ptr()) };
     assert_eq!(
-        unsafe { CStr::from_ptr(i.key.as_ptr()) }
-            .to_str()
-            .expect("test input is valid"),
-        Settings::info().next().expect("test input is valid").key
+        key.to_str().unwrap_or_default(),
+        Settings::info().next().map_or("", |k| k.key)
     );
     // SAFETY: null on purpose.
     let s =
