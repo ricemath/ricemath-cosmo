@@ -4,3 +4,4 @@ Keep fixture contents and handwritten numerical functions unchanged; narrow any 
 Run focused gate steps and Rust tests; leave the full gate to the factory as required by this session.
 Reproduced all 15 retained fixture-check errors; generator check passes for 16 modules. The fixture checker currently treats every generated Rust file as an oracle fixture; crate-root exports also need completion.
 Added a Rust regression for manifest exemptions and tamper detection before changing the checker; compiling it now. Added crate-root re-exports and a ratio/integer bit-equality regression.
+The new manifest regression failed as expected before the checker fix. After the fix, all 11 manifest files match; specs, generated-form consistency, and rustdoc checks pass. Corrected a test assumption: ratio tuples are i64 pairs; scalar i32 and i64 inputs are tested separately.

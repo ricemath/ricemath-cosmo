@@ -1,1 +1,2 @@
 - Added the `_f32` and `_ratio` forms for the density, distance, halo, halo_relations, hubble, inverse, inverse_time, parameter_sets, power_spectrum, recombination, scale, settings, time, transfer_eh98, transverse and volume modules.
+- Exported the generated number forms at the crate root and kept their module paths. Fixture validation checks number forms separately while retaining manifest coverage and tamper detection for oracle fixtures and the integration node table.
