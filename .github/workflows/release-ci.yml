@@ -117,6 +117,7 @@ jobs:
               if command -v git >/dev/null 2>&1; then git config --global --add safe.directory /w; fi
               export CARGO_TARGET_DIR=/tmp/target
               cargo fetch --locked
+              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
               cargo test --release --locked --workspace --exclude ricemath-cosmo
               # Test the crate package as a user gets it. The copy of the core is only for this test.
               cargo package --no-verify --allow-dirty --locked --config "patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\""
@@ -131,7 +132,6 @@ jobs:
               cd "$1"
               CARGO_TARGET_DIR=/tmp/package-test cargo test --release --config "patch.crates-io.ricemath-core.path=\"vendor/generated/num-core\""
               cd /w
-              cargo build --release --locked -p "$LIB_CAPI_PACKAGE"
             '
 
   emulated:
@@ -172,4 +172,7 @@ jobs:
           mkdir -p "${dirs[0]}/vendor/generated"
           cp -R vendor/generated/num-core "${dirs[0]}/vendor/generated/num-core"
           cd "${dirs[0]}"
-          CROSS_CONFIG="$repo/.github/cross.toml" cross test --release --target ${{ matrix.target }} --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+          export CROSS_CONFIG="$repo/.github/cross.toml"
+          # The C library is built first, so that the soname test finds it for this target.
+          CARGO_BUILD_TARGET=${{ matrix.target }} cross build --release --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+          CARGO_BUILD_TARGET=${{ matrix.target }} cross test --release --target ${{ matrix.target }} --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'

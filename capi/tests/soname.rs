@@ -52,11 +52,9 @@ fn find_shared_library() -> Option<PathBuf> {
 // On musl or a cross target, a missing library is not an error: the test prints a line and ends.
 fn build_shared_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     let cargo = env!("CARGO");
-    let mut args = vec!["build", "--offline", "-p", PACKAGE];
-    if is_musl_or_cross() {
-        args.push("--lib");
-    }
-    let status = Command::new(cargo).args(&args).status()?;
+    let status = Command::new(cargo)
+        .args(["build", "--offline", "-p", PACKAGE])
+        .status()?;
     if !status.success() {
         return Err("cargo build of the C library failed".into());
     }
