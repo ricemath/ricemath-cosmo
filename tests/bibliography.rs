@@ -176,7 +176,7 @@ fn spec_read_above_register_fails() {
 
 #[test]
 fn a_new_alias_inherits_only_an_existing_pinned_source_gap() {
-    let script = r#"
+    let script = r"
 import runpy
 m = runpy.run_path('tools/bibliography.py')
 check = m['_name_faults']
@@ -187,8 +187,8 @@ assert check(funcs, gaps, {'plain'}, names) == []
 assert check(funcs, gaps, set(), names)
 assert check({'plain_u': {'kind': 'same-as', 'of': 'other'}}, gaps, {'plain'}, names)
 assert check(funcs, gaps, {'plain'}, {'plain': None})
-"#;
-    let result = std::process::Command::new("python3")
+";
+    let result = Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
