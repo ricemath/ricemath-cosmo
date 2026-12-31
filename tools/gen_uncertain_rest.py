@@ -115,7 +115,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
     )
     gap = gaps.get(name + "_u")
     if gap:
-        gap = gap.replace(name, "`" + name + "`").replace("M_sun", "`M_sun`")
+        gap = gap.rstrip(".").replace(name, "`" + name + "`").replace("M_sun", "`M_sun`")
     missing = "\n/// - Not complete: " + gap + "." if gap else ""
     source = f"""
 /// [`{name}`]({path}) with measured scalar inputs.
