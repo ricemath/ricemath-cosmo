@@ -8,7 +8,7 @@ This page is for MATLAB and Octave. The package is `ricemath.cosmo`. Each functi
 
 ## Install
 
-The package is in this repository only. It is not on Octave Forge, on MATLAB File Exchange or in any other registry. You build it from a checkout of the repository.
+Use the package install command `matlab.addons.install` for a packaged release. If the registry does not have this version, build it from a checkout of this repository.
 
 - **Supported versions:** Octave 8 or newer with `mkoctfile`. MATLAB with a configured C compiler.
 - **Platforms:** the commands below are for Linux. Adjust the system libraries for other platforms. A built Octave package works only on the platform and Octave version that built it.
@@ -1684,7 +1684,7 @@ This part is for maintainers.
 
 ### Status
 
-The `ricemath.cosmo` functions are local bindings to the C library, not published on Octave Forge or MATLAB File Exchange. One MEX gateway calls the Rust core through the C ABI. No formula is
+The `ricemath.cosmo` functions are local bindings to the C library. One MEX gateway calls the Rust core through the C ABI. No formula is
 reimplemented in MATLAB. The core and binding files are MIT OR Apache-2.0; both licence files travel with the package.
 
 One MEX gateway calls the Rust core through the C ABI. No formula is reimplemented in MATLAB.

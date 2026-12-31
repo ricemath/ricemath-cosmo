@@ -16,7 +16,7 @@ Words used on this page:
 
 ## Install
 
-The library is not in the Alire index yet. Make a copy of this repository. Then use one of these two ways.
+Install with `alr with ricemath_cosmo`. If the registry does not have this version, make a copy of this repository and use one of these two ways.
 
 With Alire, add the crate `ricemath_cosmo` (the name in `ada/alire.toml`) from the copy:
 

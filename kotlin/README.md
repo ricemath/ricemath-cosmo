@@ -6,7 +6,7 @@
 
 ## Install
 
-Use a desktop or server JVM, Java 22 or later. The package does not run on Android. It has no dependency except the Kotlin standard library. The package is not on a package index. Build it from the source folder, in a copy of this repository:
+Use a desktop or server JVM, Java 22 or later. The package does not run on Android. It has no dependency except the Kotlin standard library. If the registry does not have this version, build it from the source folder in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-cosmo-capi`
 2. Compile the Java classes: `javac --release 22 -d build/java $(find java/src/main/java -name '*.java')`
@@ -208,7 +208,6 @@ Not in this package (see `kotlin/not-in-this-package.tsv`):
 
 ## Release notes
 
-No release yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

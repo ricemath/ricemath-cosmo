@@ -52,7 +52,7 @@ jobs:
       - run: cargo test --release --locked --workspace --exclude "$LIB_CRATE"
       - name: Test the crate package as a user gets it
         run: |
-          # The core crate is not on crates.io yet, and cargo does not use [patch.crates-io] of a packaged
+          # If the registry does not have the core crate version, cargo does not use [patch.crates-io] of a packaged
           # manifest: the patch comes from --config, and the copy of the core in the unpacked folder is only for this test.
           repo="$PWD"
           cargo package --no-verify --allow-dirty --locked --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
