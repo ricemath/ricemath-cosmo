@@ -47,5 +47,8 @@ bindings = "pyo3"
 module-name = "pyrmathcosmo._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathcosmo"]
-include = [{ path = "pyrmathcosmo/py.typed", format = "wheel" }]
+include = [
+    { path = "pyrmathcosmo/py.typed", format = "wheel" },
+    { path = "pyrmathcosmo/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathcosmo/_lib/**"]
