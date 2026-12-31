@@ -49,9 +49,20 @@ fn find_shared_library() -> Option<PathBuf> {
     None
 }
 
-// Builds the shared library now, so that an old file in the target folder is never read.
+// Reuses a library built by the CI job. Native local runs build it when it is absent.
 // On musl or a cross target, a missing library is not an error: the test prints a line and ends.
 fn build_shared_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
+    if let Some(lib) = find_shared_library() {
+        return Ok(Some(lib));
+    }
+    if is_musl_or_cross() {
+        writeln!(
+            std::io::stdout(),
+            "soname: no shared library on this target (musl or cross build); skipped"
+        )?;
+        return Ok(None);
+    }
+
     let cargo = env!("CARGO");
     let status = Command::new(cargo)
         .args(["build", "--offline", "-p", PACKAGE])
@@ -61,13 +72,6 @@ fn build_shared_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     }
     match find_shared_library() {
         Some(lib) => Ok(Some(lib)),
-        None if is_musl_or_cross() => {
-            writeln!(
-                std::io::stdout(),
-                "soname: no shared library on this target (musl or cross build); skipped"
-            )?;
-            Ok(None)
-        }
         None => Err(format!("missing {LIB_FILE} under {}", target_dir().display()).into()),
     }
 }
