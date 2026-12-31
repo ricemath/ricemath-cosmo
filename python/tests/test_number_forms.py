@@ -53,9 +53,10 @@ def test_index_coverage() -> None:
                 assert callable(getattr(rc, name))
 
 
-def test_metadata_examples() -> None:
+@pytest.mark.parametrize("form", ["ratio", "integer", "f32"])
+def test_metadata_examples(form: str) -> None:
     """Given every index example, when each form runs, then it agrees with plain evaluation."""
-    numpy = pytest.importorskip("numpy")
+    numpy = pytest.importorskip("numpy") if form == "f32" else None
     model = rc.Cosmology.flat(70.0, 0.3)
     for name, (f32, ratio, names, key, example) in LAYOUT.items():
         function = getattr(rc, name)
@@ -63,10 +64,11 @@ def test_metadata_examples() -> None:
             [key] if key else [model] if "model" in inspect.signature(function).parameters else []
         )
         expected = outcome(function, [*head, *example])
-        if ratio != "-":
+        if ratio != "-" and form == "ratio":
             assert outcome(function, [*head, *(Fraction(str(v)) for v in example)]) == expected, (
                 name
             )
+        if ratio != "-" and form == "integer":
             integers = [int(v) for v in example]
             try:
                 reference = function(*head, *(float(v) for v in integers))
@@ -75,7 +77,7 @@ def test_metadata_examples() -> None:
                     function(*head, *integers)
             else:
                 assert function(*head, *integers) == reference, name
-        if f32 != "-" and names:
+        if f32 != "-" and names and numpy is not None:
             values = [numpy.float32(v) for v in example]
             twin = getattr(rc, name + "_f32", None)
             if twin is not None:
