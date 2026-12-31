@@ -191,7 +191,15 @@ fn parse_report(text: &str) -> Vec<Entry> {
     entries
 }
 fn reexported_functions(text: &str) -> Vec<String> {
-    const SKIP: &[&str] = &["Error", "Float", "Cosmology", "DarkEnergy", "Radiation"];
+    const SKIP: &[&str] = &[
+        "Error",
+        "Float",
+        "Cosmology",
+        "DarkEnergy",
+        "Radiation",
+        "ExactNumber",
+        "Fraction",
+    ];
     let mut names = Vec::new();
     let exports = text
         .lines()

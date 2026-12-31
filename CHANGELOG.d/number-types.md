@@ -1,0 +1,1 @@
+- Input types ExactNumber (32- and 64-bit integers, Fraction, and an (i64, i64) pair) for exact ratio forms; an integer that f64 cannot hold is refused, not rounded.

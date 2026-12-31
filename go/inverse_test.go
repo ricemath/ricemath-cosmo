@@ -352,7 +352,7 @@ var pendingGo = map[string]bool{
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	text := repoFile(t, "src/lib.rs")
-	skip := map[string]bool{"Error": true, "Float": true, "Cosmology": true, "DarkEnergy": true, "Radiation": true}
+	skip := map[string]bool{"Error": true, "Float": true, "Cosmology": true, "DarkEnergy": true, "Radiation": true, "ExactNumber": true, "Fraction": true}
 	rust := map[string]bool{}
 	for _, m := range regexp.MustCompile(`pub use \w+::(\{[^}]*\}|\w+);`).FindAllStringSubmatch(string(text), -1) {
 		for _, name := range strings.Split(strings.Trim(m[1], "{}"), ",") {

@@ -25,6 +25,7 @@
 //! let d = luminosity_distance(&c, 1.0).unwrap();
 //! assert!(d > 6600.0 && d < 6610.0);
 //! ```
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //! Root functions can be imported together:
 //!
 //! ```
@@ -44,6 +45,7 @@ mod float;
 mod gauss_nodes;
 mod integrate;
 mod model;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -78,6 +80,7 @@ pub mod volume;
 pub use error::Error;
 pub use float::Float;
 pub use model::{Cosmology, DarkEnergy, Radiation};
+pub use number::{ExactNumber, Fraction};
 
 pub use uncertain::{
     Field, Measured, MeasuredCosmology, Propagated, Unavailable, Uncertain, UncertainError,
