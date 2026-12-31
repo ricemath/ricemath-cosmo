@@ -1,0 +1,1 @@
+- Gate: a missing tool, Rust target, or Perl, Python or R module now prints `MISSING TOOL: name` and ends with exit 1. One function at the start of tools/gate.sh checks the whole list, so a run names all missing tools in its first seconds. The Ada steps no longer print SKIPPED.

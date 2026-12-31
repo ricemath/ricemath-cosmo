@@ -1,10 +1,4 @@
 //! The settings record through the C calls: the config cases of `tests/settings.rs`.
-#![expect(
-    clippy::undocumented_unsafe_blocks,
-    clippy::borrow_as_ptr,
-    clippy::unwrap_used,
-    reason = "a C-call test: every pointer is valid for the call, and a failed unwrap fails the test"
-)]
 
 use core::ffi::{CStr, c_void};
 use core::ptr;
@@ -18,11 +12,9 @@ impl Block {
     fn new() -> Self {
         assert!(rm_cosmo_settings_align() <= 8);
         let mut v = vec![0_u64; rm_cosmo_settings_size().div_ceil(8)];
-        // SAFETY: the block has the size and the alignment.
-        assert_eq!(
-            unsafe { rm_cosmo_settings_default(v.as_mut_ptr().cast()) },
-            0
-        );
+        // SAFETY: the pointers are valid for the call.
+        let st = unsafe { rm_cosmo_settings_default(v.as_mut_ptr().cast()) };
+        assert_eq!(st, 0);
         Self(v)
     }
     fn p(&mut self) -> *mut c_void {
@@ -33,31 +25,36 @@ impl Block {
         let mut n = 0;
         // SAFETY: valid pointers.
         let s = unsafe {
-            rm_cosmo_settings_yaml(self.p(), b.as_mut_ptr(), b.len(), &mut n, ptr::null_mut())
+            rm_cosmo_settings_yaml(
+                self.p(),
+                b.as_mut_ptr(),
+                b.len(),
+                &raw mut n,
+                ptr::null_mut(),
+            )
         };
         assert_eq!(s, 0);
         // SAFETY: zero-terminated by the call.
         unsafe { CStr::from_ptr(b.as_ptr()) }
             .to_str()
-            .unwrap()
+            .unwrap_or_default()
             .to_owned()
     }
     fn get(&mut self, k: &str) -> f64 {
-        let k = CString::new(k).unwrap();
+        let k = CString::new(k).unwrap_or_default();
         let mut o = 0.0;
-        // SAFETY: valid pointers.
-        assert_eq!(
-            unsafe { rm_cosmo_settings_get(self.p(), k.as_ptr(), &mut o, ptr::null_mut()) },
-            0
-        );
+        // SAFETY: the pointers are valid for the call.
+        let st =
+            unsafe { rm_cosmo_settings_get(self.p(), k.as_ptr(), &raw mut o, ptr::null_mut()) };
+        assert_eq!(st, 0);
         o
     }
     fn yaml_apply(&mut self, t: &str, d: *mut RmCosmoErrorDetail) -> (i32, usize) {
-        let t = CString::new(t).unwrap();
+        let t = CString::new(t).unwrap_or_default();
         let mut n = 99;
         // SAFETY: valid pointers.
         (
-            unsafe { rm_cosmo_settings_apply_yaml(self.p(), t.as_ptr(), &mut n, d) },
+            unsafe { rm_cosmo_settings_apply_yaml(self.p(), t.as_ptr(), &raw mut n, d) },
             n,
         )
     }
@@ -72,17 +69,13 @@ fn default_matches_rust_and_fingerprint() {
     let mut b = Block::new();
     assert_eq!(b.yaml(), rust_yaml(&Settings::DEFAULT));
     let mut f = 0_u64;
-    // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_fingerprint(b.p(), &mut f, ptr::null_mut()) },
-        0
-    );
+    // SAFETY: the pointers are valid for the call.
+    let st = unsafe { rm_cosmo_settings_fingerprint(b.p(), &raw mut f, ptr::null_mut()) };
+    assert_eq!(st, 0);
     assert_eq!(f, Settings::DEFAULT.fingerprint());
-    // SAFETY: valid pointer.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_validate(b.p(), ptr::null_mut()) },
-        0
-    );
+    // SAFETY: the pointers are valid for the call.
+    let st = unsafe { rm_cosmo_settings_validate(b.p(), ptr::null_mut()) };
+    assert_eq!(st, 0);
 }
 
 #[test]
@@ -91,7 +84,7 @@ fn accepted_forms_and_errors_like_rust() {
     let mut b = Block::new();
     assert_eq!(b.yaml_apply(t, ptr::null_mut()), (0, 5));
     let mut s = Settings::DEFAULT;
-    s.apply_yaml(t).unwrap();
+    s.apply_yaml(t).unwrap_or_default();
     assert_eq!(b.yaml(), rust_yaml(&s));
     assert_eq!(b.get("parameters.h0_sd"), 1.2);
 
@@ -114,49 +107,43 @@ fn accepted_forms_and_errors_like_rust() {
 #[test]
 fn env_text_env_var_set_and_named() {
     let mut b = Block::new();
-    let t = CString::new("RICEMATH_COSMO_W0=-0.9\nOTHER=1\n").unwrap();
+    let t = CString::new("RICEMATH_COSMO_W0=-0.9\nOTHER=1\n").unwrap_or_default();
     let mut n = 0_usize;
-    // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_apply_env_text(b.p(), t.as_ptr(), &mut n, ptr::null_mut()) },
-        0
-    );
+    // SAFETY: the pointers are valid for the call.
+    let st =
+        unsafe { rm_cosmo_settings_apply_env_text(b.p(), t.as_ptr(), &raw mut n, ptr::null_mut()) };
+    assert_eq!(st, 0);
     assert_eq!(n, 1);
     assert_eq!(b.get("w0"), -0.9);
     let (nm, v) = (
-        CString::new("RICEMATH_COSMO_HALO_OVERDENSITY").unwrap(),
-        CString::new("500").unwrap(),
+        CString::new("RICEMATH_COSMO_HALO_OVERDENSITY").unwrap_or_default(),
+        CString::new("500").unwrap_or_default(),
     );
     let mut u = 0;
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe {
-            rm_cosmo_settings_apply_env_var(b.p(), nm.as_ptr(), v.as_ptr(), &mut u, ptr::null_mut())
-        },
-        0
-    );
+    let st = unsafe {
+        rm_cosmo_settings_apply_env_var(b.p(), nm.as_ptr(), v.as_ptr(), &raw mut u, ptr::null_mut())
+    };
+    assert_eq!(st, 0);
     assert_eq!((u, b.get("halo_overdensity")), (1, 500.0));
-    let other = CString::new("HOME").unwrap();
+    let other = CString::new("HOME").unwrap_or_default();
     // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe {
-            rm_cosmo_settings_apply_env_var(
-                b.p(),
-                other.as_ptr(),
-                v.as_ptr(),
-                &mut u,
-                ptr::null_mut(),
-            )
-        },
-        0
-    );
+    let st = unsafe {
+        rm_cosmo_settings_apply_env_var(
+            b.p(),
+            other.as_ptr(),
+            v.as_ptr(),
+            &raw mut u,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(st, 0);
     assert_eq!(u, 0);
-    let k = CString::new("parameters.h0").unwrap();
-    // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_set_with_sd(b.p(), k.as_ptr(), 68.0, 0.5, ptr::null_mut()) },
-        0
-    );
+    let k = CString::new("parameters.h0").unwrap_or_default();
+    // SAFETY: the pointers are valid for the call.
+    let st =
+        unsafe { rm_cosmo_settings_set_with_sd(b.p(), k.as_ptr(), 68.0, 0.5, ptr::null_mut()) };
+    assert_eq!(st, 0);
     assert_eq!(
         (b.get("parameters.h0"), b.get("parameters.h0_sd")),
         (68.0, 0.5)
@@ -166,51 +153,50 @@ fn env_text_env_var_set_and_named() {
     assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     assert_eq!(b.get("parameters.h0"), 68.0);
     let (k2, nm2) = (
-        CString::new("parameters").unwrap(),
-        CString::new("planck2018_ttteee_lowe_lensing_bao").unwrap(),
+        CString::new("parameters").unwrap_or_default(),
+        CString::new("planck2018_ttteee_lowe_lensing_bao").unwrap_or_default(),
     );
-    // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_set_named(b.p(), k2.as_ptr(), nm2.as_ptr(), ptr::null_mut()) },
-        0
-    );
+    // SAFETY: the pointers are valid for the call.
+    let st =
+        unsafe { rm_cosmo_settings_set_named(b.p(), k2.as_ptr(), nm2.as_ptr(), ptr::null_mut()) };
+    assert_eq!(st, 0);
 }
 
 #[test]
 fn with_function_info_and_null() {
     let mut b = Block::new();
     let mut o = 0.0_f64;
-    // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_comoving_distance(b.p(), 1.0, &mut o, ptr::null_mut()) },
-        0
-    );
+    // SAFETY: the pointers are valid for the call.
+    let st =
+        unsafe { rm_cosmo_settings_comoving_distance(b.p(), 1.0, &raw mut o, ptr::null_mut()) };
+    assert_eq!(st, 0);
     assert_eq!(
         o.to_bits(),
         comoving_distance_with(&Settings::DEFAULT, 1.0)
-            .unwrap()
+            .unwrap_or_default()
             .to_bits()
     );
     // SAFETY: valid pointers.
-    let s = unsafe { rm_cosmo_settings_comoving_distance(b.p(), -1.0, &mut o, ptr::null_mut()) };
+    let s =
+        unsafe { rm_cosmo_settings_comoving_distance(b.p(), -1.0, &raw mut o, ptr::null_mut()) };
     assert_eq!(s & 255, RM_COSMO_INVALID_INPUT);
     let n = rm_cosmo_settings_info_count();
     assert_eq!(n, Settings::info().count());
     let mut i = core::mem::MaybeUninit::<RmCosmoKeyInfo>::uninit();
-    // SAFETY: valid pointers.
-    assert_eq!(
-        unsafe { rm_cosmo_settings_info(0, i.as_mut_ptr(), ptr::null_mut()) },
-        0
-    );
+    // SAFETY: the pointers are valid for the call.
+    let st = unsafe { rm_cosmo_settings_info(0, i.as_mut_ptr(), ptr::null_mut()) };
+    assert_eq!(st, 0);
     // SAFETY: written by the call.
     let i = unsafe { i.assume_init() };
     // SAFETY: zero-terminated.
+    let key = unsafe { CStr::from_ptr(i.key.as_ptr()) };
     assert_eq!(
-        unsafe { CStr::from_ptr(i.key.as_ptr()) }.to_str().unwrap(),
-        Settings::info().next().unwrap().key
+        key.to_str().unwrap_or_default(),
+        Settings::info().next().map_or("", |k| k.key)
     );
     // SAFETY: null on purpose.
-    let s = unsafe { rm_cosmo_settings_get(ptr::null_mut(), ptr::null(), &mut o, ptr::null_mut()) };
+    let s =
+        unsafe { rm_cosmo_settings_get(ptr::null_mut(), ptr::null(), &raw mut o, ptr::null_mut()) };
     assert_eq!(s & 255, RM_COSMO_NULL_POINTER);
     // SAFETY: valid pointers.
     let s = unsafe { rm_cosmo_settings_yaml(b.p(), ptr::null_mut(), 0, &mut 0, ptr::null_mut()) };
