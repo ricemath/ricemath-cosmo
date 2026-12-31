@@ -67,3 +67,5 @@ bit-identical nominal values. One-line analytic derivatives also test zero outpu
 - `proper_kpc_per_arcsec_u`: same method as `proper_kpc_per_arcsec`; see its plain-function method and the independent-input rule above.
 - `lookback_time_between_u`: same method as `lookback_time_between`; see its plain-function method and the independent-input rule above.
 - `survey_comoving_volume_u`: same method as `survey_comoving_volume`; see its plain-function method and the independent-input rule above.
+
+The new measured forms are not exported through C; their C forms belong to a separate task.

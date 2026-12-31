@@ -1,4 +1,4 @@
-# ruff: noqa: E501  templates contain Rust source
+# ruff: noqa: E501, S607 -- Rust templates and the prerequisite rustfmt executable
 """Write missing measured-input forms and fixed-seed Monte Carlo tests.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -106,6 +106,17 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
         f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=True)
     )
     name = s["name"]
+    gaps = dict(
+        line.split("\t", 1)
+        for line in (ROOT / "docs/missing-citations.d/uncertain-rest.txt")
+        .read_text()
+        .splitlines()
+        if line
+    )
+    gap = gaps.get(name + "_u")
+    if gap:
+        gap = gap.replace(name, "`" + name + "`").replace("M_sun", "`M_sun`")
+    missing = "\n/// - Not complete: " + gap + "." if gap else ""
     source = f"""
 /// [`{name}`]({path}) with measured scalar inputs.
 ///
@@ -128,7 +139,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
 ///
 /// # References
 ///
-/// - Same method as `{name}`.
+/// - Same method as `{name}`.{missing}
 pub fn {name}_u{gen}({args}) -> Result<Uncertain<{t}>, UncertainError> {{
     let plain_result = {path}({plain})?;
     let ([d], warning) = std_devs(
@@ -157,8 +168,9 @@ fn {name}_u_agrees_with_monte_carlo() {{
 MANUAL_TESTS = '\nuse ricemath_cosmo::{\n    Cosmology, DarkEnergy, Radiation,\n    uncertain::MeasuredCosmology,\n};\nfn model(h: f64, om: f64) -> Cosmology<f64> {\n    Cosmology::flat(h, om, DarkEnergy::Lambda, Radiation::NONE).unwrap()\n}\nfn measured_model() -> MeasuredCosmology<f64> {\n    MeasuredCosmology::flat_u(\n        m(70.0, 0.07),\n        m(0.3, 0.0003),\n        DarkEnergy::Lambda,\n        Radiation {\n            t_cmb0: Measured::exact(0.0),\n            n_eff: Measured::exact(0.0),\n        },\n    )\n    .unwrap()\n}\n\n#[test]\nfn luminosity_erg_s_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::distance::luminosity_erg_s_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(1e-12, 1e-15),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1]: &[f64; 4]| {\n        ricemath_cosmo::distance::luminosity_erg_s(&model(h, om), a0, a1).unwrap()\n    };\n    check(\n        "luminosity_erg_s",\n        [70.0, 0.3, 0.5, 1e-12],\n        [0.07, 0.0003, 0.0005, 1e-15],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn flux_erg_s_cm2_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::distance::flux_erg_s_cm2_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(1e+44, 1e+41),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1]: &[f64; 4]| {\n        ricemath_cosmo::distance::flux_erg_s_cm2(&model(h, om), a0, a1).unwrap()\n    };\n    check(\n        "flux_erg_s_cm2",\n        [70.0, 0.3, 0.5, 1e+44],\n        [0.07, 0.0003, 0.0005, 1e+41],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn band_luminosity_erg_s_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::distance::band_luminosity_erg_s_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(1e-12, 1e-15),\n        m(1.8, 0.0018),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1, a2]: &[f64; 5]| {\n        ricemath_cosmo::distance::band_luminosity_erg_s(&model(h, om), a0, a1, a2).unwrap()\n    };\n    check(\n        "band_luminosity_erg_s",\n        [70.0, 0.3, 0.5, 1e-12, 1.8],\n        [0.07, 0.0003, 0.0005, 1e-15, 0.0018],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn virial_overdensity_bn98_u_agrees_with_monte_carlo() {\n    let r =\n        ricemath_cosmo::halo::virial_overdensity_bn98_u(&measured_model(), m(0.5, 0.0005)).unwrap();\n    let f = |&[h, om, a0]: &[f64; 3]| {\n        ricemath_cosmo::halo::virial_overdensity_bn98(&model(h, om), a0).unwrap()\n    };\n    check(\n        "virial_overdensity_bn98",\n        [70.0, 0.3, 0.5],\n        [0.07, 0.0003, 0.0005],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn halo_radius_kpc_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::halo::halo_radius_kpc_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(1_000_000_000_000.0, 1_000_000_000.0),\n        m(200.0, 0.2),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1, a2]: &[f64; 5]| {\n        ricemath_cosmo::halo::halo_radius_kpc(&model(h, om), a0, a1, a2).unwrap()\n    };\n    check(\n        "halo_radius_kpc",\n        [70.0, 0.3, 0.5, 1_000_000_000_000.0, 200.0],\n        [0.07, 0.0003, 0.0005, 1_000_000_000.0, 0.2],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn halo_mass_msun_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::halo::halo_mass_msun_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(200.0, 0.2),\n        m(200.0, 0.2),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1, a2]: &[f64; 5]| {\n        ricemath_cosmo::halo::halo_mass_msun(&model(h, om), a0, a1, a2).unwrap()\n    };\n    check(\n        "halo_mass_msun",\n        [70.0, 0.3, 0.5, 200.0, 200.0],\n        [0.07, 0.0003, 0.0005, 0.2, 0.2],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn proper_kpc_per_arcsec_u_agrees_with_monte_carlo() {\n    let r =\n        ricemath_cosmo::scale::proper_kpc_per_arcsec_u(&measured_model(), m(0.5, 0.0005)).unwrap();\n    let f = |&[h, om, a0]: &[f64; 3]| {\n        ricemath_cosmo::scale::proper_kpc_per_arcsec(&model(h, om), a0).unwrap()\n    };\n    check(\n        "proper_kpc_per_arcsec",\n        [70.0, 0.3, 0.5],\n        [0.07, 0.0003, 0.0005],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn lookback_time_between_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::time::lookback_time_between_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(1.0, 0.001),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1]: &[f64; 4]| {\n        ricemath_cosmo::time::lookback_time_between(&model(h, om), a0, a1).unwrap()\n    };\n    check(\n        "lookback_time_between",\n        [70.0, 0.3, 0.5, 1.0],\n        [0.07, 0.0003, 0.0005, 0.001],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn survey_comoving_volume_u_agrees_with_monte_carlo() {\n    let r = ricemath_cosmo::volume::survey_comoving_volume_u(\n        &measured_model(),\n        m(0.5, 0.0005),\n        m(1.0, 0.001),\n        m(100.0, 0.1),\n    )\n    .unwrap();\n    let f = |&[h, om, a0, a1, a2]: &[f64; 5]| {\n        ricemath_cosmo::volume::survey_comoving_volume(&model(h, om), a0, a1, a2).unwrap()\n    };\n    check(\n        "survey_comoving_volume",\n        [70.0, 0.3, 0.5, 1.0, 100.0],\n        [0.07, 0.0003, 0.0005, 0.001, 0.1],\n        f,\n        (r.value, r.std_dev),\n    );\n}\n\n#[test]\nfn analytic_one_line_derivatives_include_zero_outputs() {\n    let c = MeasuredCosmology::exact(model(70.0, 0.3));\n    let z = Measured::exact(0.5);\n    let l = ricemath_cosmo::distance::luminosity_erg_s_u(&c, z, m(0.0, 1e-15)).unwrap();\n    let expected =\n        ricemath_cosmo::distance::luminosity_erg_s(&model(70.0, 0.3), 0.5, 1e-15).unwrap();\n    assert!((l.std_dev / expected - 1.0).abs() < 1e-6);\n    assert_eq!(l.value.to_bits(), 0.0_f64.to_bits());\n    let f = ricemath_cosmo::distance::flux_erg_s_cm2_u(&c, z, m(0.0, 1e41)).unwrap();\n    let expected = ricemath_cosmo::distance::flux_erg_s_cm2(&model(70.0, 0.3), 0.5, 1e41).unwrap();\n    assert!((f.std_dev / expected - 1.0).abs() < 1e-6);\n    let r = ricemath_cosmo::halo::halo_radius_kpc_u(&c, z, m(1e12, 1e9), Measured::exact(200.0))\n        .unwrap();\n    assert!((r.std_dev / (r.value / 3.0 * 0.001) - 1.0).abs() < 1e-6);\n    let r = ricemath_cosmo::halo::halo_mass_msun_u(&c, z, m(200.0, 0.2), Measured::exact(200.0))\n        .unwrap();\n    assert!((r.std_dev / (r.value * 3.0 * 0.001) - 1.0).abs() < 1e-6);\n}\n\n#[test]\nfn exact_inputs_keep_zero_spread_and_plain_errors() {\n    let c = MeasuredCosmology::exact(model(70.0, 0.3));\n    let r = ricemath_cosmo::time::lookback_time_between_u(\n        &c,\n        Measured::exact(0.5),\n        Measured::exact(0.5),\n    )\n    .unwrap();\n    assert_eq!(r.value.to_bits(), 0.0_f64.to_bits());\n    assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());\n    assert!(\n        ricemath_cosmo::time::lookback_time_between_u(\n            &c,\n            Measured::exact(1.0),\n            Measured::exact(0.5)\n        )\n        .is_err()\n    );\n    assert!(\n        ricemath_cosmo::distance::flux_erg_s_cm2_u(&c, Measured::exact(0.0), Measured::exact(1e44))\n            .is_err()\n    );\n    assert!(\n        ricemath_cosmo::volume::survey_comoving_volume_u(\n            &c,\n            Measured::exact(0.5),\n            Measured::exact(1.0),\n            Measured::exact(0.0)\n        )\n        .is_err()\n    );\n}\n'
 
 
-def main() -> int:
+def main(*, check: bool = False) -> int:
     """Write formatted output or check that it is current."""
+    checking = check or "--check" in sys.argv
     conf, src, tests = {}, [], []
     for line in (ROOT / "tools/uncertain_rest.tsv").read_text().splitlines():
         if line.startswith("#set "):
@@ -193,7 +205,7 @@ def main() -> int:
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607 -- rustfmt is a build prerequisite
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
@@ -202,15 +214,15 @@ def main() -> int:
         if path.exists() and path.read_text() == final:
             continue
         stale.append(str(path.relative_to(ROOT)))
-        if "--check" not in sys.argv:
+        if not checking:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(final)
     print(
         f"{len(src)} forms; "
         + (", ".join(stale) or "no file")
-        + (" stale" if "--check" in sys.argv else " written")
+        + (" stale" if checking else " written")
     )
-    return int(bool(stale) and "--check" in sys.argv)
+    return int(bool(stale) and checking)
 
 
 if __name__ == "__main__":

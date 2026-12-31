@@ -160,6 +160,7 @@ pub fn nfw_enclosed_mass_msun_u<T: Float>(
 /// # References
 ///
 /// - Same method as `nfw_circular_velocity_km_s`.
+/// - Not complete: Same source gap as `nfw_circular_velocity_km_s`: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn nfw_circular_velocity_km_s_u<T: Float>(
     mass_msun: Measured<T>,
     radius_kpc: Measured<T>,
@@ -226,6 +227,7 @@ pub fn nfw_circular_velocity_km_s_u<T: Float>(
 /// # References
 ///
 /// - Same method as `nfw_potential_km2_s2`.
+/// - Not complete: Same source gap as `nfw_potential_km2_s2`: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn nfw_potential_km2_s2_u<T: Float>(
     mass_msun: Measured<T>,
     radius_kpc: Measured<T>,
@@ -490,6 +492,7 @@ pub fn luminosity_erg_s_with_u(
 /// # References
 ///
 /// - Same method as `halo_radius_kpc_with`.
+/// - Not complete: Same source gap as `halo_radius_kpc_with`: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_radius_kpc_with_u(
     settings: &Settings,
     z: Measured<f64>,
@@ -536,6 +539,7 @@ pub fn halo_radius_kpc_with_u(
 /// # References
 ///
 /// - Same method as `halo_mass_msun_with`.
+/// - Not complete: Same source gap as `halo_mass_msun_with`: The number G `M_sun` (IAU 2015 B3) was not read.
 pub fn halo_mass_msun_with_u(
     settings: &Settings,
     z: Measured<f64>,
