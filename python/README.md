@@ -32,8 +32,8 @@ Read the [install guide](https://github.com/ricemath/ricemath-cosmo/blob/main/do
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows with Python 3.11 or later | abi3 wheel | On PyPI when a release is made |
-| Any other platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | Not on PyPI yet |
-| Free-threaded Python 3.14t | free-threaded wheel | Built for each major release; not on PyPI yet |
+| Any other platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | Install with `pip install pyrmathcosmo`; if the registry does not have this version, build from source |
+| Free-threaded Python 3.14t | free-threaded wheel | Install with `pip install pyrmathcosmo`; if the registry does not have this version, build from source |
 
 ## Quick start
 

@@ -2350,7 +2350,7 @@ Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_
 
 ## Release notes
 
-The Perl module is not in a package registry. The list below has what a Perl user can see.
+Install with `cpanm Math::RiceMath::Cosmo`. If the registry does not have this version, build it from the source. The list below has what a Perl user can see.
 
 - Unreleased: a C library is in the `capi/` folder. It gives every function for `f64` and `f32`. The module calls it.
 - Module version 0.1.1: `Math::RiceMath::Cosmo` gives the 31 functions of the Rust crate. It also gives `model`, `growth_factor`, `growth_rate`, `particle_horizon`, `sound_horizon` and `comoving_volume_between`, each with a `_f32` twin.

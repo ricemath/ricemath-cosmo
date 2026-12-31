@@ -8,7 +8,7 @@ There is no second package. Visual Basic calls the assembly `RiceMath.Cosmo` of 
 
 ## Install
 
-Use .NET 10 or newer. The package is not on a package index yet. Build it from the source in a copy of this repository:
+Use .NET 10 or newer. Install the package with `dotnet add package RiceMath.Cosmo`. If the registry does not have this version, build it from the source in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-cosmo-capi`
 2. Add a project reference to your Visual Basic project: `dotnet add reference csharp/src/RiceMath.Cosmo.csproj`
@@ -192,7 +192,6 @@ The names above end with `_u` in Rust. In Visual Basic they are the `Measured` o
 
 ## Release notes
 
-No release yet.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

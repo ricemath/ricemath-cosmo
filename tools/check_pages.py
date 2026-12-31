@@ -157,6 +157,12 @@ def check_functions(text: str, names: list[str]) -> list[str]:
 def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
     """Check one user page."""
     faults = []
+    registry_absence = re.compile(
+        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+        re.IGNORECASE,
+    )
+    if match := registry_absence.search(page_prose(text)):
+        faults.append(f"registry absence wording {match.group(0)!r}")
     if LANGUAGES not in text:
         faults.append("Languages line missing or changed")
     if FOOTER not in text:
@@ -169,10 +175,20 @@ def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
     for line in text.splitlines():
         if line.startswith("Not in this language:"):
             skip |= {norm(w) for w in re.findall(r"[A-Za-z_]\w*", line.split(":", 1)[1])}
+    faults += _check_page_functions(name, text, names, ref, skip | table_names(text))
+    return [f"{name}: {f}" for f in faults]
+
+
+def _check_page_functions(
+    name: str, text: str, names: list[str], ref: dict, skip: set[str]
+) -> list[str]:
+    """Check function documentation, allowing entries listed in page tables."""
+    if name.endswith(NO_RELEASE) or PREP in text.splitlines():
+        return []
+    faults = []
     heads = sections(text)
-    skip |= table_names(text)
     for n in names:
-        if norm(n) in skip or name.endswith(NO_RELEASE) or PREP in text.splitlines():
+        if norm(n) in skip:
             continue
         want = {norm(n), "new" + norm(n)}
         hit = [b for h, b in heads if any(norm(w) in want for w in re.findall(r"[A-Za-z_]\w*", h))]
@@ -180,7 +196,7 @@ def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
             faults.append(f"function {n} not documented and not in a Not in this language line")
         elif ref.get(n) and not any(ref[n] in b for b in hit):
             faults.append(f"function {n}: In plain words paragraph differs from functions.md")
-    return [f"{name}: {f}" for f in faults]
+    return faults
 
 
 def table_names(text: str) -> set[str]:
@@ -201,6 +217,9 @@ def self_test() -> int:
     ref = {"rafter_length": "Tells a.", "pitch": "Tells b."}
     names = ["rafter_length", "pitch"]
     assert not check_page("p.md", ok, names[:1], ref)
+    assert check_page("p.md", ok + "\nThe package is not on NuGet yet.\n", names[:1], ref) == [
+        "p.md: registry absence wording 'not on NuGet'"
+    ]
     assert check_page("p.md", ok, names, ref)
     assert not check_page("p.md", ok + "Not in this language: pitch\n", names, ref)
     new = ok.replace("### RafterLength", "### NewRafterLength")
