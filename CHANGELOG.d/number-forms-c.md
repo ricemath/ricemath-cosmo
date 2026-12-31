@@ -1,0 +1,1 @@
+- Generate checked C integer and ratio inputs and rounded single precision forms from the shared number-form index, with ABI examples and explicit language coverage exceptions.

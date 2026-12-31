@@ -39,9 +39,8 @@ fn ratio(value: RmRatio, name: &'static str, arguments: &[&str]) -> Result<f64, 
     value.to_float().ok_or_else(|| invalid(name, arguments))
 }
 
-#[expect(clippy::cast_possible_truncation, reason = "one checked rounding from double to float")]
 fn narrow(value: f64) -> Result<f32, Fault> {
-    let single = value as f32;
+    let single = f32::from_f64(value);
     if value.is_finite() && !single.is_finite() {
         Err(fault_of(
             &Error::NoValue {
