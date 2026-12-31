@@ -44,7 +44,7 @@ impl Random {
         libm::sqrt(-2.0 * libm::log(a)) * libm::cos(core::f64::consts::TAU * b)
     }
 }
-fn check<const N: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> f64, got: (f64, f64)) {
+pub(crate) fn check<const N: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64; N]) -> f64, got: (f64, f64)) {
     let mut random = Random(20_261_226);
     let centre = f(&x);
     let (mut sum, mut square) = (0.0, 0.0);
@@ -60,7 +60,7 @@ fn check<const N: usize>(name: &str, x: [f64; N], u: [f64; N], f: impl Fn(&[f64;
     assert_eq!(got.0.to_bits(), centre.to_bits(), "{name}: value");
     assert!((got.1 - spread).abs() <= 0.05 * spread + 1e-300, "{name}: {} and {spread}", got.1);
 }
-fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
+pub(crate) fn m(v: f64, s: f64) -> Measured<f64> { Measured::new(v, s).unwrap() }
 '''
 
 
@@ -87,7 +87,7 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors

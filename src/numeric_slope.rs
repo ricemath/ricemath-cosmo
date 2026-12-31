@@ -92,3 +92,60 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
         Err(NO_SLOPE)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{slope, std_devs};
+    use crate::Float;
+    #[test]
+    fn smooth_functions_have_the_analytic_slope() {
+        let near = |a: Option<f64>, b: f64| {
+            assert!(Float::abs(a.unwrap() - b) <= 1e-8 * Float::max(Float::abs(b), 1.0))
+        };
+        near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
+        near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
+        near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
+        near(
+            slope(&|x| (x >= 0.0).then(|| libm::pow(x, 1.5)), 4.0, 9.0),
+            3.0,
+        );
+        near(slope(&|x: f64| Some(Float::abs(x - 1.0)), 1.0001, 0.1), 1.0);
+    }
+    #[test]
+    fn an_edge_of_the_domain_uses_one_side() {
+        let s = slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1).unwrap();
+        assert!(Float::abs(s - 1.0) < 1e-7);
+        let s = slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1).unwrap();
+        assert!(Float::abs(s - 4.0) < 1e-7);
+    }
+    #[test]
+    fn a_corner_a_step_and_an_infinite_slope_have_no_result() {
+        assert_eq!(slope(&|x: f64| Some(Float::abs(x)), 0.0, 0.1), None);
+        assert_eq!(
+            slope(
+                &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
+                1.0,
+                0.1
+            ),
+            None
+        );
+        assert_eq!(
+            slope(&|x: f64| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1),
+            None
+        );
+        assert_eq!(
+            slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1),
+            None
+        );
+    }
+    #[test]
+    fn exact_inputs_are_not_varied_and_domain_proximity_warns() {
+        let f = |&[a, b]: &[f64; 2]| (a >= 0.0).then_some([a + b, a - b]);
+        let (s, w) = std_devs(f, &["a", "b"], &[0.0, 2.0], &[0.1, 0.0]).unwrap();
+        assert!(s.iter().all(|v| Float::abs(*v - 0.1) < 1e-7));
+        assert_eq!(w.unwrap().input, "a");
+        let (s, w) = std_devs(f, &["a", "b"], &[0.0, 2.0], &[0.0, 0.0]).unwrap();
+        assert!(s.iter().all(|v| *v == 0.0));
+        assert!(w.is_none());
+    }
+}

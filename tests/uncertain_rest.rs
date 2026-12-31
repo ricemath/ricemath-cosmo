@@ -15,7 +15,7 @@ impl Random {
         libm::sqrt(-2.0 * libm::log(a)) * libm::cos(core::f64::consts::TAU * b)
     }
 }
-fn check<const N: usize>(
+pub(crate) fn check<const N: usize>(
     name: &str,
     x: [f64; N],
     u: [f64; N],
@@ -43,7 +43,7 @@ fn check<const N: usize>(
         got.1
     );
 }
-fn m(v: f64, s: f64) -> Measured<f64> {
+pub(crate) fn m(v: f64, s: f64) -> Measured<f64> {
     Measured::new(v, s).unwrap()
 }
 

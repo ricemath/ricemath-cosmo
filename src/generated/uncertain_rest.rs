@@ -10,7 +10,7 @@ use crate::uncertain::{Measured, Uncertain, UncertainError};
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -72,7 +72,7 @@ pub fn nfw_density_msun_kpc3_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -134,7 +134,7 @@ pub fn nfw_enclosed_mass_msun_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -196,7 +196,7 @@ pub fn nfw_circular_velocity_km_s_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -258,7 +258,7 @@ pub fn nfw_potential_km2_s2_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -315,7 +315,7 @@ pub fn nfw_convert_concentration_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -357,7 +357,7 @@ pub fn halo_concentration_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -398,7 +398,7 @@ pub fn halo_multiplicity_u<T: Float>(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -440,7 +440,7 @@ pub fn luminosity_erg_s_with_u(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -482,7 +482,7 @@ pub fn halo_radius_kpc_with_u(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -524,7 +524,7 @@ pub fn halo_mass_msun_with_u(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
@@ -566,7 +566,7 @@ pub fn halo_concentration_with_u(
 ///
 /// First-order independent uncertainties, using checked central differences.
 /// The plain value is retained bit for bit. Configuration arguments remain exact;
-/// standard deviations stored in Settings are not propagated by this form.
+/// stored configuration standard deviations are not propagated by this form.
 /// # Usage
 /// Units and domain are those of the plain function.
 /// # Errors
