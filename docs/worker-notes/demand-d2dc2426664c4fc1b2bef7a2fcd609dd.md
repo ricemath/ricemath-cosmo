@@ -10,3 +10,4 @@ The Python suite found a README footer ordering issue, now fixed. Replay started
 Clippy passed for the workspace and all targets; fixture transcript generation finished. README now extends its original Number types section and keeps the required heading order.
 All Python source tests pass: 303 passed, 1 skipped, including bitwise fixture replay and threading. Compiled-backend verification is running against a staged package.
 Compiled-backend tests exposed pre-existing missing plain bindings. The page now records those backend gaps explicitly; coverage checks those reasons and tests all forms that each backend carries.
+Final verification: source suite 303 passed/1 skipped; compiled number-form, replay and parity checks 190 passed/13 documented backend skips. All code, tests and page changes are written; finishing wheel checks and recording results.
