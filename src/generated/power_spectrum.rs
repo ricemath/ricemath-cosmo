@@ -54,22 +54,22 @@ mod tests {
 
     #[test]
     fn power_spectrum_eh98_forms() {
-        assert_eq!(power_spectrum_eh98_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 10), 0_i64, (24, 25), 1_i64, (1, 20), (109, 40)), super::super::power_spectrum_eh98(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.1, 0.0, 0.96, 1.0, 0.05, 2.725));
-        let big = power_spectrum_eh98_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 0_i64, (24, 25), 1_i64, (1, 20), (109, 40));
+        assert_eq!(power_spectrum_eh98_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 10), 0_i64, (24, 25), 1_i64, (1, 20), (109, 40)), super::super::power_spectrum_eh98(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.1, 0.0, 0.96, 1.0, 0.05, 2.725));
+        let big = power_spectrum_eh98_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 0_i64, (24, 25), 1_i64, (1, 20), (109, 40));
         assert_eq!(big.err(), Some(number::refused("k")));
     }
 
     #[test]
     fn sigma8_from_amplitude_forms() {
-        assert_eq!(sigma8_from_amplitude_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (24, 25), 1_i64, (1, 20), (109, 40)), super::super::sigma8_from_amplitude(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 1.0, 0.05, 2.725));
-        let big = sigma8_from_amplitude_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64, (1, 20), (109, 40));
+        assert_eq!(sigma8_from_amplitude_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (24, 25), 1_i64, (1, 20), (109, 40)), super::super::sigma8_from_amplitude(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 1.0, 0.05, 2.725));
+        let big = sigma8_from_amplitude_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64, (1, 20), (109, 40));
         assert_eq!(big.err(), Some(number::refused("n_s")));
     }
 
     #[test]
     fn amplitude_from_sigma8_forms() {
-        assert_eq!(amplitude_from_sigma8_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (24, 25), (4, 5), (1, 20), (109, 40)), super::super::amplitude_from_sigma8(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 0.8, 0.05, 2.725));
-        let big = amplitude_from_sigma8_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, (4, 5), (1, 20), (109, 40));
+        assert_eq!(amplitude_from_sigma8_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (24, 25), (4, 5), (1, 20), (109, 40)), super::super::amplitude_from_sigma8(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 0.8, 0.05, 2.725));
+        let big = amplitude_from_sigma8_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, (4, 5), (1, 20), (109, 40));
         assert_eq!(big.err(), Some(number::refused("n_s")));
     }
 }

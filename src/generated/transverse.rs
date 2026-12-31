@@ -65,36 +65,36 @@ mod tests {
 
     #[test]
     fn transverse_comoving_distance_forms() {
-        assert_eq!(transverse_comoving_distance_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::transverse_comoving_distance(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
-        let big = transverse_comoving_distance_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(transverse_comoving_distance_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::transverse_comoving_distance(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = transverse_comoving_distance_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("z")));
     }
 
     #[test]
     fn comoving_distance_between_forms() {
-        assert_eq!(comoving_distance_between_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_i64), super::super::comoving_distance_between(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0));
-        let big = comoving_distance_between_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(comoving_distance_between_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_i64), super::super::comoving_distance_between(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0));
+        let big = comoving_distance_between_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("z1")));
     }
 
     #[test]
     fn angular_diameter_distance_between_forms() {
-        assert_eq!(angular_diameter_distance_between_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_i64), super::super::angular_diameter_distance_between(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0));
-        let big = angular_diameter_distance_between_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(angular_diameter_distance_between_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 2), 1_i64), super::super::angular_diameter_distance_between(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0));
+        let big = angular_diameter_distance_between_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("z1")));
     }
 
     #[test]
     fn particle_horizon_forms() {
-        assert_eq!(particle_horizon_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::particle_horizon(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
-        let big = particle_horizon_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(particle_horizon_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_i64), super::super::particle_horizon(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0));
+        let big = particle_horizon_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("z")));
     }
 
     #[test]
     fn sound_horizon_forms() {
-        assert_eq!(sound_horizon_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 20), 1_i64), super::super::sound_horizon(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.05, 1.0));
-        let big = sound_horizon_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(sound_horizon_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), (1, 20), 1_i64), super::super::sound_horizon(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.05, 1.0));
+        let big = sound_horizon_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64, 1_i64);
         assert_eq!(big.err(), Some(number::refused("ob0")));
     }
 }

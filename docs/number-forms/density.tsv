@@ -1,11 +1,11 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-omega_matter	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-omega_dark_energy	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-omega_photon	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-omega_neutrino	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-omega_curvature	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-critical_density	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-dark_energy_density_scale	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-dark_energy_w	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-growth_factor	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-growth_rate	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+omega_matter	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+omega_dark_energy	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+omega_photon	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+omega_neutrino	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+omega_curvature	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+critical_density	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+dark_energy_density_scale	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+dark_energy_w	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+growth_factor	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+growth_rate	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	

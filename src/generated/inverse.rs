@@ -43,22 +43,22 @@ mod tests {
 
     #[test]
     fn redshift_at_comoving_distance_forms() {
-        assert_eq!(redshift_at_comoving_distance_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000_i64), super::super::redshift_at_comoving_distance(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000.0));
-        let big = redshift_at_comoving_distance_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(redshift_at_comoving_distance_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000_i64), super::super::redshift_at_comoving_distance(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000.0));
+        let big = redshift_at_comoving_distance_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("value")));
     }
 
     #[test]
     fn redshift_at_luminosity_distance_forms() {
-        assert_eq!(redshift_at_luminosity_distance_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000_i64), super::super::redshift_at_luminosity_distance(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000.0));
-        let big = redshift_at_luminosity_distance_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(redshift_at_luminosity_distance_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000_i64), super::super::redshift_at_luminosity_distance(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1_000.0));
+        let big = redshift_at_luminosity_distance_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("value")));
     }
 
     #[test]
     fn redshift_at_distance_modulus_forms() {
-        assert_eq!(redshift_at_distance_modulus_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 40_i64), super::super::redshift_at_distance_modulus(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 40.0));
-        let big = redshift_at_distance_modulus_ratio(&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
+        assert_eq!(redshift_at_distance_modulus_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 40_i64), super::super::redshift_at_distance_modulus(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 40.0));
+        let big = redshift_at_distance_modulus_ratio(&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 9_007_199_254_740_993_i64);
         assert_eq!(big.err(), Some(number::refused("value")));
     }
 }

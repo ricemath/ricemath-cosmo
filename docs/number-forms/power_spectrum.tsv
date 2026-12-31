@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-power_spectrum_eh98	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.1, 0.0, 0.96, 1.0, 0.05, 2.725	
-sigma8_from_amplitude	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 1.0, 0.05, 2.725	
-amplitude_from_sigma8	yes	native	yes	rounded	yes		&crate::Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 0.8, 0.05, 2.725	
+power_spectrum_eh98	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.1, 0.0, 0.96, 1.0, 0.05, 2.725	
+sigma8_from_amplitude	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 1.0, 0.05, 2.725	
+amplitude_from_sigma8	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 0.8, 0.05, 2.725	
