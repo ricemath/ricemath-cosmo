@@ -139,7 +139,7 @@ the crate uses libm; the passing fixture checks validate the existing bounds for
      `ricemath/ricemath-cosmo-rust`, workflow `release.yml`, environment `crates-io`.
   2. GitHub: repository settings, Environments: add `crates-io` with required reviewers.
   3. Later versions: set the version in `Cargo.toml`, push the tag `v<version>`; the workflow
-     `.github/workflows/release.yml` publishes only when that version is not on crates.io.
+     `.github/workflows/release.yml` publishes only when the version is absent from the registry.
 - Proof, run once on 2026-12-07 (not a gate step):
   - `cargo package --allow-dirty --offline`, last line:
     ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.10s`` (pass).
