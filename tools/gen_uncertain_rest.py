@@ -1,4 +1,3 @@
-# ruff: noqa: E501, S607 -- Rust templates and the prerequisite rustfmt executable
 """Write missing measured-input forms and fixed-seed Monte Carlo tests.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -113,11 +112,12 @@ def wrapper(s: dict, values: list[str], sds: list[str]) -> tuple[str, str]:
         .splitlines()
         if line
     )
-    gap = gaps.get(name + "_u")
-    if gap:
-        gap = (
-            gap.rstrip(".").replace(name, "`" + name + "`").replace("M_sun", "`M_sun`")
-        )
+    gap = (
+        gaps.get(name + "_u", "")
+        .rstrip(".")
+        .replace(name, "`" + name + "`")
+        .replace("M_sun", "`M_sun`")
+    )
     missing = "\n/// - Not complete: " + gap + "." if gap else ""
     source = f"""
 /// [`{name}`]({path}) with measured scalar inputs.
