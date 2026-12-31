@@ -32,7 +32,7 @@ def rust_type(ctype):
         "double": "f64", "float": "f32", "int64_t": "i64", "rm_ratio": "RmRatio",
         "const rm_cosmo_params *": "*const RmCosmoParams<f64>",
         "const rm_cosmo_params_f32 *": "*const RmCosmoParams<f32>",
-        "const char *": "*const core::ffi::c_char", "void *": "*mut core::ffi::c_void",
+        "const char *": "*const c_char", "void *": "*mut core::ffi::c_void",
     }[ctype]
 
 
