@@ -585,3 +585,46 @@ fn exact_inputs_keep_zero_spread_and_plain_errors() {
         .is_err()
     );
 }
+
+#[test]
+fn f32_forms_preserve_native_plain_bits() {
+    let plain = Cosmology::flat(70.0_f32, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
+    let c = MeasuredCosmology::exact(plain);
+    let e = Measured::exact;
+    let z = Measured::new(0.5_f32, 0.0005).unwrap();
+    macro_rules! same {
+        ($got:expr, $plain:expr) => {{
+            let r = $got.unwrap();
+            assert_eq!(r.value.to_bits(), $plain.unwrap().to_bits());
+            assert!(r.std_dev.is_finite() && r.std_dev >= 0.0);
+        }};
+    }
+    same!(
+        ricemath_cosmo::halo::virial_overdensity_bn98_u(&c, z),
+        ricemath_cosmo::halo::virial_overdensity_bn98(&plain, 0.5)
+    );
+    same!(
+        ricemath_cosmo::halo::halo_radius_kpc_u(&c, z, e(1e12), e(200.0)),
+        ricemath_cosmo::halo::halo_radius_kpc(&plain, 0.5, 1e12, 200.0)
+    );
+    same!(
+        ricemath_cosmo::halo::halo_mass_msun_u(&c, z, e(200.0), e(200.0)),
+        ricemath_cosmo::halo::halo_mass_msun(&plain, 0.5, 200.0, 200.0)
+    );
+    same!(
+        ricemath_cosmo::scale::proper_kpc_per_arcsec_u(&c, z),
+        ricemath_cosmo::scale::proper_kpc_per_arcsec(&plain, 0.5)
+    );
+    same!(
+        ricemath_cosmo::time::lookback_time_between_u(&c, z, e(1.0)),
+        ricemath_cosmo::time::lookback_time_between(&plain, 0.5, 1.0)
+    );
+    same!(
+        ricemath_cosmo::volume::survey_comoving_volume_u(&c, z, e(1.0), e(100.0)),
+        ricemath_cosmo::volume::survey_comoving_volume(&plain, 0.5, 1.0, 100.0)
+    );
+    same!(
+        ricemath_cosmo::uncertain_rest::nfw_density_msun_kpc3_u(e(1e12), e(200.0), z, e(50.0)),
+        ricemath_cosmo::halo::nfw_density_msun_kpc3(1e12_f32, 200.0, 0.5, 50.0)
+    );
+}
