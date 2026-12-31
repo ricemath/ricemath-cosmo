@@ -35,7 +35,7 @@ fn fixture_manifest_accepts_number_forms_and_rejects_untracked_or_changed_files(
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import contextlib
 import importlib.util
 import io
@@ -88,7 +88,7 @@ with tempfile.TemporaryDirectory() as directory:
     target.write_bytes(saved)
     (checker.ROOT / 'docs/number-forms/density.tsv').unlink()
     assert check() == 1, 'generated file without its number-form list must fail'
-"#,
+",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
