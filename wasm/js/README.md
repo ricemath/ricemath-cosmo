@@ -2493,6 +2493,29 @@ A call that the module rejects throws `CosmoError`. `CosmoError` extends `Error`
 
 Every number is a JavaScript `number`. The `f64` object computes in `f64`. The `f32` object rounds each input to `f32`, computes in `f32` and returns `f32` values as JavaScript numbers.
 
+Most functions also have three more forms. Add an ending to the name of the function:
+
+- `F32` (for example `luminosityDistanceF32`): takes numbers, rounds each one to single precision and returns a single precision number. A number above the range of `f32` is an error.
+- `Ratio` (for example `luminosityDistanceRatio`): each real argument is a `bigint` or `{ num, den }` with `bigint` parts, also mixed. The result is a `number`. A part outside the range of a 64-bit integer, a denominator of 0, or a whole number that a `number` cannot hold exactly (such as 2^53 + 1) is a `CosmoError` with `code` `"invalid_input"`.
+- `Integer` (for example `luminosityDistanceInteger`): each real argument is a `bigint`, with the same limits.
+
+```js
+const params = { h0: 70, om0: 0.3 };
+console.log(cosmo.f64.luminosityDistanceF32(params, 1));
+console.log(cosmo.f64.luminosityDistanceRatio(params, { num: 1n, den: 2n }));
+console.log(cosmo.f64.comovingDistanceBetweenRatio(params, 1n, { num: 3n, den: 2n }));
+console.log(cosmo.f64.luminosityDistanceInteger(params, 2n));
+```
+
+```text
+6607.65771484375
+2832.9380939001085
+1060.0269603461354
+15539.586223228118
+```
+
+The model stays a plain record in each form. Functions that have no such forms: the settings calls (`Settings.call` takes one number), and the Rust helpers `fraction` and `cosmology`, which have no member in this package. The list is in `docs/wasm-number-form-exceptions.md`.
+
 Units: km/s/Mpc for `h0` and the Hubble parameter, Mpc for distances, Gyr for times, kg/m^3 for densities, K for `tCmb0`, Mpc^3 for volumes. Other parameters have no unit. One module instance is for one thread.
 
 ## Accuracy

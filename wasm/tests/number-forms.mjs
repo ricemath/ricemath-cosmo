@@ -98,7 +98,8 @@ for (const [member, model, keys, reals, forms, given] of CASES) {
 }
 // Edge cases.
 const f = m.f64;
-assert.equal(f.luminosityDistanceRatio(params, 2n ** 53n), f.luminosityDistance(params, 2 ** 53), '2^53 is exact');
+assert.equal(f.luminosityDistanceRatio(params, 2n ** 53n),
+  f.luminosityDistance(params, 2 ** 53), '2^53 is exact');
 for (const bad of [2n ** 53n + 1n, 2n ** 63n, -(2n ** 63n) - 1n, { num: 2n ** 53n + 1n, den: 1n },
   { num: 1n, den: 0n }, { num: 1n, den: 2n ** 63n }, { num: 1n }, 1]) {
   assert.throws(() => f.luminosityDistanceRatio(params, bad), CosmoError, `ratio ${String(bad)}`);
@@ -106,12 +107,14 @@ for (const bad of [2n ** 53n + 1n, 2n ** 63n, -(2n ** 63n) - 1n, { num: 2n ** 53
 assert.throws(() => f.luminosityDistanceInteger(params, 2n ** 53n + 1n), CosmoError);
 assert.throws(() => f.luminosityDistanceInteger(params, 1), CosmoError);
 assert.throws(() => f.luminosityDistanceF32(params, 1e300), CosmoError, 'above the range of f32');
-assert.equal(f.luminosityDistanceRatio(params, { num: 2n, den: 4n }), f.luminosityDistance(params, 0.5), 'mixed forms');
+assert.equal(f.luminosityDistanceRatio(params, { num: 2n, den: 4n }),
+  f.luminosityDistance(params, 0.5), 'mixed forms');
 assert.equal(f.comovingDistanceBetweenRatio(params, 1n, { num: 3n, den: 2n }),
   f.comovingDistanceBetween(params, 1, 1.5), 'mixed bigint and ratio');
 assert.equal(f.luminosityDistanceRatio(params, { num: 1n, den: 3n }),
   f.luminosityDistance(params, 1 / 3), 'correctly rounded ratio');
-assert.equal(f.luminosityDistanceF32(params, 1.1), Math.fround(m.f32.luminosityDistance(params, Math.fround(1.1))));
+assert.equal(f.luminosityDistanceF32(params, 1.1),
+  Math.fround(m.f32.luminosityDistance(params, Math.fround(1.1))));
 // Coverage: every form of the index is here, or the page names the reason.
 const root = new URL('../../', import.meta.url);
 const page = readFileSync(new URL('docs/wasm-number-form-exceptions.md', root), 'utf8');
@@ -125,7 +128,7 @@ for (const line of lines.slice(1)) {
     if (row[form] === '-') continue;
     const name = camel(row.function) + SUFFIX[form];
     const excepted = page.includes(`| \`${row.module}::${row.function}\` |`);
-    assert(typeof m.f64[name] === 'function' || excepted, `${name} is missing and the page has no reason`);
+    assert(typeof m.f64[name] === 'function' || excepted, `${name} is missing, no reason`);
     assert(typeof m.f32[name] === 'function' || excepted, `${name} is missing in f32`);
     covered += 1;
   }

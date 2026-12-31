@@ -1,0 +1,1 @@
+- Add the f32, ratio and integer forms to the JavaScript package, written by tools/gen_wasm_number_forms.py from the shared number-form index, with example tests and a coverage test.
