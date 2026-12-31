@@ -242,10 +242,3 @@ mod tests {
         assert_ne!(super::VERSION, "");
     }
 }
-
-pub use uncertain_rest::{
-    halo_concentration_u, halo_concentration_with_u, halo_mass_msun_with_u, halo_multiplicity_u,
-    halo_multiplicity_with_u, halo_radius_kpc_with_u, luminosity_erg_s_with_u,
-    nfw_circular_velocity_km_s_u, nfw_convert_concentration_u, nfw_density_msun_kpc3_u,
-    nfw_enclosed_mass_msun_u, nfw_potential_km2_s2_u,
-};
