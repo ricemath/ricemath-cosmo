@@ -1800,11 +1800,11 @@ use ricemath_cosmo::halo_relations::{
     concentration_relation, concentration_relation_keys, multiplicity_set, multiplicity_set_keys,
 };
 use ricemath_cosmo::parameter_sets::{cosmology_set, cosmology_set_keys};
+use ricemath_cosmo::power_spectrum::power_spectrum_eh98;
 use ricemath_cosmo::settings::Settings;
 use ricemath_cosmo::transfer_eh98::{
     transfer_eh98_nowiggle, transfer_eh98_nowiggle_u, transfer_eh98_propagate, transfer_eh98_u,
 };
-use ricemath_cosmo::power_spectrum::power_spectrum_eh98;
 use ricemath_cosmo::uncertain::UncertainError;
 
 /// D3.20: pure w = -0.3 dark energy has the closed form (c/H0) a^0.05 / 0.05, for a = 1/(1+z).
@@ -1813,7 +1813,9 @@ fn horizon_closed_form<T: Float>() {
         let c = Cosmology::flat(
             T::from_f64(h0),
             T::ZERO,
-            DarkEnergy::ConstantW { w: T::from_f64(-0.3) },
+            DarkEnergy::ConstantW {
+                w: T::from_f64(-0.3),
+            },
             Radiation::NONE,
         )
         .unwrap();
@@ -1838,14 +1840,24 @@ fn particle_horizon_w03_closed_form_f32() {
 fn spectrum_and_halo_extremes<T: Float>() {
     let t = T::from_f64;
     let cos = lcdm::<T>(DarkEnergy::Lambda);
-    for k in [T::ZERO, tiny::<T>(), -tiny::<T>(), t(1e3), t(1e30), largest::<T>()] {
+    for k in [
+        T::ZERO,
+        tiny::<T>(),
+        -tiny::<T>(),
+        t(1e3),
+        t(1e30),
+        largest::<T>(),
+    ] {
         for r in [
             transfer_eh98(k, t(0.3), t(0.05), t(0.7), t(2.725)),
             transfer_eh98_nowiggle(k, t(0.3), t(0.05), t(0.7), t(2.725)),
             power_spectrum_eh98(&cos, k, T::ZERO, t(0.96), t(2.1e-9), t(0.049), t(2.725)),
         ] {
             if let Ok(v) = r {
-                assert!(!v.is_nan() && v.is_finite() && v >= T::ZERO, "k {k:?}: {v:?}");
+                assert!(
+                    !v.is_nan() && v.is_finite() && v >= T::ZERO,
+                    "k {k:?}: {v:?}"
+                );
             }
         }
     }
@@ -1893,7 +1905,10 @@ fn uncertain_forms<T: Float>() {
         let u = transfer_eh98_u(m(0), m(1), m(2), m(3), m(4)).unwrap();
         let p = transfer_eh98_propagate(v.map(t), sd, None).unwrap();
         // D4.20 and the `_u` / `_propagate` agreement.
-        assert_eq!(u.std_dev.to_f64().to_bits(), p.output.std_dev.to_f64().to_bits());
+        assert_eq!(
+            u.std_dev.to_f64().to_bits(),
+            p.output.std_dev.to_f64().to_bits()
+        );
         assert_eq!(u.value.to_f64().to_bits(), plain(v).to_bits());
         // Central difference in f64 on the same plain function is the independent derivative.
         let h = 1e-4 * v[i];
@@ -1903,7 +1918,11 @@ fn uncertain_forms<T: Float>() {
         let d = (plain(hi) - plain(lo)) / (2.0 * h) * sig[i];
         let tol = if T::MANTISSA_DIGITS == 24 { 2e-2 } else { 1e-3 };
         let got = u.std_dev.to_f64();
-        assert!((got - d.abs()).abs() <= tol * d.abs() + 1e-6, "input {i}: {got} vs {}", d.abs());
+        assert!(
+            (got - d.abs()).abs() <= tol * d.abs() + 1e-6,
+            "input {i}: {got} vs {}",
+            d.abs()
+        );
     }
     // Bad deviations and correlation matrices give the named error.
     for bad in [T::NAN, inf::<T>(), -T::ONE] {
@@ -1982,14 +2001,22 @@ fn settings_errors_keep_state_and_fingerprint_follows_fields() {
     let base = Settings::DEFAULT;
     let mut s = base;
     assert_eq!(s.fingerprint(), base.fingerprint());
-    let e = s.apply_yaml("cosmo:\n  this is : [not valid\n").unwrap_err();
+    let e = s
+        .apply_yaml("cosmo:\n  this is : [not valid\n")
+        .unwrap_err();
     assert_ne!(e.kind, ConfigErrorKind::UnknownKey);
     assert_eq!(s, base);
     let e = s.apply_yaml("cosmo:\n  no_such_key: 1\n").unwrap_err();
     assert_eq!(e.kind, ConfigErrorKind::UnknownKey);
     assert_eq!(s, base);
-    assert_eq!(s.set("no_such_key", 1.0).unwrap_err().kind, ConfigErrorKind::UnknownKey);
-    assert_eq!(s.set("halo_overdensity", f64::NAN).unwrap_err().kind, ConfigErrorKind::BadNumber);
+    assert_eq!(
+        s.set("no_such_key", 1.0).unwrap_err().kind,
+        ConfigErrorKind::UnknownKey
+    );
+    assert_eq!(
+        s.set("halo_overdensity", f64::NAN).unwrap_err().kind,
+        ConfigErrorKind::BadNumber
+    );
     assert!(s.set_fraction("halo_overdensity", 1, 0).is_err());
     assert_eq!(s, base);
     assert!(Settings::from_yaml("cosmo:\n  no_such_key: 1\n").is_err());
@@ -1998,9 +2025,15 @@ fn settings_errors_keep_state_and_fingerprint_follows_fields() {
     let again = Settings::from_yaml(&s.yaml().to_string()).unwrap();
     assert_eq!(again.fingerprint(), s.fingerprint());
     for key in Settings::info().map(|d| d.key) {
-        // A section name such as `parameters` is not a number key; no listed key is unknown.
+        // The doc of `get`: a set field gives NotSupported; a key with no value now gives UnknownKey.
         if let Err(e) = base.get(key) {
-            assert_ne!(e.kind, ConfigErrorKind::UnknownKey, "{key}");
+            assert!(
+                matches!(
+                    e.kind,
+                    ConfigErrorKind::UnknownKey | ConfigErrorKind::NotSupported
+                ),
+                "{key}"
+            );
         }
     }
 }
