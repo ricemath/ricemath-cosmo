@@ -160,14 +160,15 @@ fn nfw_convert_concentration_u_agrees_with_monte_carlo() {
 fn halo_concentration_u_agrees_with_monte_carlo() {
     // Given independent measurements, when propagated, then spread agrees and nominal bits match.
     let r = ricemath_cosmo::uncertain_rest::halo_concentration_u(
-        ricemath_cosmo::halo_relations::concentration_relation("duffy2008_all_200c").unwrap(),
+        ricemath_cosmo::halo_relations::concentration_relation("duffy2008_200c_full_z0_2").unwrap(),
         m(1e12, 1e9),
         m(0.5, 0.0005),
     )
     .unwrap();
     let f = |[a1, a2]: &[f64; 2]| {
         ricemath_cosmo::halo_relations::halo_concentration(
-            ricemath_cosmo::halo_relations::concentration_relation("duffy2008_all_200c").unwrap(),
+            ricemath_cosmo::halo_relations::concentration_relation("duffy2008_200c_full_z0_2")
+                .unwrap(),
             *a1,
             *a2,
         )
@@ -186,14 +187,14 @@ fn halo_concentration_u_agrees_with_monte_carlo() {
 fn halo_multiplicity_u_agrees_with_monte_carlo() {
     // Given independent measurements, when propagated, then spread agrees and nominal bits match.
     let r = ricemath_cosmo::uncertain_rest::halo_multiplicity_u(
-        ricemath_cosmo::halo_relations::multiplicity_set("tinker2008_200m").unwrap(),
+        ricemath_cosmo::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(),
         m(1.0, 0.001),
         m(0.5, 0.0005),
     )
     .unwrap();
     let f = |[a1, a2]: &[f64; 2]| {
         ricemath_cosmo::halo_relations::halo_multiplicity(
-            ricemath_cosmo::halo_relations::multiplicity_set("tinker2008_200m").unwrap(),
+            ricemath_cosmo::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(),
             *a1,
             *a2,
         )

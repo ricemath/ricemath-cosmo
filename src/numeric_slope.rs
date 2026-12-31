@@ -24,7 +24,11 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     (agree && slope.is_finite()).then_some(slope)
 }
 fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64) -> Option<f64> {
-    let (a, b, c) = (g(x + side * h)?, g(x + side * 0.5 * h)?, g(x + side * 0.25 * h)?);
+    let (a, b, c) = (
+        g(x + side * h)?,
+        g(x + side * 0.5 * h)?,
+        g(x + side * 0.25 * h)?,
+    );
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
     let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
@@ -35,7 +39,9 @@ fn slope(g: &impl Fn(f64) -> Option<f64>, x: f64, u: f64) -> Option<f64> {
     let f0 = g(x)?;
     let first = STEP * x.abs().max(u);
     let steps = || core::iter::successors(Some(first), |h| Some(0.25 * h)).take(TRIES);
-    if let Some(s) = steps().find_map(|h| both_sides(g, x, f0, h)) { return Some(s); }
+    if let Some(s) = steps().find_map(|h| both_sides(g, x, f0, h)) {
+        return Some(s);
+    }
     let last = steps().last()?;
     match (g(x - last), g(x + last)) {
         (None, Some(_)) => steps().find_map(|h| one_side(g, x, f0, h, 1.0)),
@@ -45,27 +51,44 @@ fn slope(g: &impl Fn(f64) -> Option<f64>, x: f64, u: f64) -> Option<f64> {
 }
 fn with_input<const N: usize>(x: &[f64; N], i: usize, v: f64) -> [f64; N] {
     let mut y = *x;
-    if let Some(c) = y.get_mut(i) { *c = v; }
+    if let Some(c) = y.get_mut(i) {
+        *c = v;
+    }
     y
 }
 /// Standard deviations of independent scalar inputs, with a warning near domain limits.
 pub(crate) fn std_devs<const N: usize, const M: usize>(
-    f: impl Fn(&[f64; N]) -> Option<[f64; M]>, names: &[&'static str; N],
-    x: &[f64; N], u: &[f64; N],
+    f: impl Fn(&[f64; N]) -> Option<[f64; M]>,
+    names: &[&'static str; N],
+    x: &[f64; N],
+    u: &[f64; N],
 ) -> Result<([f64; M], Option<Warning>), UncertainError> {
     let mut out = [0.0_f64; M];
     let mut warning = None;
     for (i, ((xi, ui), name)) in x.iter().zip(u).zip(names).enumerate() {
-        if *ui <= 0.0 { continue; }
+        if *ui <= 0.0 {
+            continue;
+        }
         for (j, o) in out.iter_mut().enumerate() {
-            let g = |v: f64| f(&with_input(x, i, v)).and_then(|r| r.get(j).copied()).filter(|r| r.is_finite());
+            let g = |v: f64| {
+                f(&with_input(x, i, v))
+                    .and_then(|r| r.get(j).copied())
+                    .filter(|r| r.is_finite())
+            };
             let part = slope(&g, *xi, *ui).ok_or(NO_SLOPE)? * ui;
             *o = libm::hypot(*o, part);
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: name });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
-    if out.iter().all(|s| s.is_finite()) { Ok((out, warning)) } else { Err(NO_SLOPE) }
+    if out.iter().all(|s| s.is_finite()) {
+        Ok((out, warning))
+    } else {
+        Err(NO_SLOPE)
+    }
 }

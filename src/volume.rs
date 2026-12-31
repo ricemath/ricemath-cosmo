@@ -35,6 +35,8 @@
 //! function first calls `crate::error::check_z(z)`, returns `Error::NoValue` when `P` is not
 //! greater than 0, and passes its result through `crate::error::value`.
 
+pub use crate::uncertain::rest::survey_comoving_volume_u;
+
 use crate::error::{Error, check_z, value};
 use crate::float::Float;
 use crate::model::Cosmology;

@@ -23,6 +23,8 @@
 //! assert!(r > 200.0 && r < 220.0);
 //! ```
 
+pub use crate::uncertain::rest::{halo_mass_msun_u, halo_radius_kpc_u, virial_overdensity_bn98_u};
+
 use crate::constants::MEGAPARSEC_M;
 use crate::density::omega_matter;
 use crate::error::Error;

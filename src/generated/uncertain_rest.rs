@@ -324,7 +324,7 @@ pub fn nfw_convert_concentration_u<T: Float>(
 /// ```
 /// use ricemath_cosmo::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_cosmo::uncertain_rest::halo_concentration_u(ricemath_cosmo::halo_relations::concentration_relation("duffy2008_all_200c").unwrap(), m(1e12, 1e9), m(0.5, 0.0005)).unwrap();
+/// let r = ricemath_cosmo::uncertain_rest::halo_concentration_u(ricemath_cosmo::halo_relations::concentration_relation("duffy2008_200c_full_z0_2").unwrap(), m(1e12, 1e9), m(0.5, 0.0005)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 /// # See also
@@ -366,7 +366,7 @@ pub fn halo_concentration_u<T: Float>(
 /// ```
 /// use ricemath_cosmo::uncertain::Measured;
 /// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
-/// let r = ricemath_cosmo::uncertain_rest::halo_multiplicity_u(ricemath_cosmo::halo_relations::multiplicity_set("tinker2008_200m").unwrap(), m(1.0, 0.001), m(0.5, 0.0005)).unwrap();
+/// let r = ricemath_cosmo::uncertain_rest::halo_multiplicity_u(ricemath_cosmo::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), m(1.0, 0.001), m(0.5, 0.0005)).unwrap();
 /// assert!(r.std_dev >= 0.0);
 /// ```
 /// # See also

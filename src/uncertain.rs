@@ -8,6 +8,7 @@ use crate::{Cosmology, DarkEnergy, Error, Float, Radiation};
 use core::fmt;
 
 pub(crate) mod between;
+pub(crate) mod rest;
 pub(crate) mod spectrum;
 
 pub use num_core::Fraction;

@@ -46,6 +46,7 @@ mod gauss_nodes;
 mod integrate;
 mod model;
 mod number;
+mod numeric_slope;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -55,6 +56,8 @@ mod number;
     )
 )]
 mod simd;
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 
 pub mod batch;
 pub mod config;
