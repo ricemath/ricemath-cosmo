@@ -19,6 +19,8 @@
 //! them. Asymmetric errors of a set are written as their larger value (the standard deviation that
 //! a function uses). The functions treat correlated parameters as independent.
 
+pub use crate::uncertain_rest::{luminosity_erg_s_with_u, halo_radius_kpc_with_u, halo_mass_msun_with_u, halo_concentration_with_u, halo_multiplicity_with_u};
+
 use crate::config::{
     ConfigError, ConfigErrorKind as Kind, ENV_PREFIX, env_key, err, full_key, scan,
 };

@@ -46,6 +46,14 @@ def is_number_form(path: pathlib.Path) -> bool:
     """Identify number forms checked by gen_number_forms, never the oracle node table."""
     if path.parent != GENERATED or path.suffix != ".rs" or path.name == "gauss.rs":
         return False
+    if path.name == "uncertain_rest.rs":
+        import subprocess
+
+        result = subprocess.run(
+            [sys.executable, "-I", str(ROOT / "tools/gen_uncertain_rest.py"), "--check"],
+            capture_output=True, text=True, check=False,
+        )
+        return result.returncode == 0
     module_list = f"docs/number-forms/{path.stem}.tsv"
     if not (ROOT / module_list).is_file():
         return False

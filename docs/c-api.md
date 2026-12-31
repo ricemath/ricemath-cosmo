@@ -5164,3 +5164,25 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+- `nfw_density_msun_kpc3_u`: not exported, the C form comes with its own task.
+- `nfw_enclosed_mass_msun_u`: not exported, the C form comes with its own task.
+- `nfw_circular_velocity_km_s_u`: not exported, the C form comes with its own task.
+- `nfw_potential_km2_s2_u`: not exported, the C form comes with its own task.
+- `nfw_convert_concentration_u`: not exported, the C form comes with its own task.
+- `halo_concentration_u`: not exported, the C form comes with its own task.
+- `halo_multiplicity_u`: not exported, the C form comes with its own task.
+- `luminosity_erg_s_with_u`: not exported, the C form comes with its own task.
+- `halo_radius_kpc_with_u`: not exported, the C form comes with its own task.
+- `halo_mass_msun_with_u`: not exported, the C form comes with its own task.
+- `halo_concentration_with_u`: not exported, the C form comes with its own task.
+- `halo_multiplicity_with_u`: not exported, the C form comes with its own task.
+- `luminosity_erg_s_u`: not exported, the C form comes with its own task.
+- `flux_erg_s_cm2_u`: not exported, the C form comes with its own task.
+- `band_luminosity_erg_s_u`: not exported, the C form comes with its own task.
+- `virial_overdensity_bn98_u`: not exported, the C form comes with its own task.
+- `halo_radius_kpc_u`: not exported, the C form comes with its own task.
+- `halo_mass_msun_u`: not exported, the C form comes with its own task.
+- `proper_kpc_per_arcsec_u`: not exported, the C form comes with its own task.
+- `lookback_time_between_u`: not exported, the C form comes with its own task.
+- `survey_comoving_volume_u`: not exported, the C form comes with its own task.

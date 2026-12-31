@@ -37,7 +37,9 @@ READ_WORDS = {
 def scan(src: Path) -> dict[str, tuple[Path, int]]:
     """Return the public function names of src/*.rs with their file and line."""
     found: dict[str, tuple[Path, int]] = {}
-    for path in sorted(src.glob("*.rs")):
+    paths = {*src.glob("*.rs")}
+    paths.update(p for p in (src / "uncertain/rest.rs", src / "generated/uncertain_rest.rs") if p.is_file())
+    for path in sorted(paths):
         owner = None
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if line.startswith(("mod tests", "#[cfg(test)]")):

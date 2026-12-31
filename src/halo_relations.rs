@@ -22,6 +22,8 @@
 //! assert!(halo_multiplicity(set, 1.0_f64, 0.0).unwrap() > 0.0);
 //! ```
 
+pub use crate::uncertain_rest::{halo_concentration_u, halo_multiplicity_u};
+
 use crate::error::Error;
 use crate::float::Float;
 
