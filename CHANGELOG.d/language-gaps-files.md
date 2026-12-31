@@ -1,0 +1,1 @@
+- The list of missing functions of a language is one file for each language: tools/language_gaps/LANGUAGE.txt.
