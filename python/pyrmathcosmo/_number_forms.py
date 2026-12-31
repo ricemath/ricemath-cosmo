@@ -18,7 +18,6 @@ from ._number_form_layout import LAYOUT
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from typing import SupportsFloat
 
 
 def _single(value: object) -> bool:
@@ -81,7 +80,7 @@ def _bind(
             if name in bound.arguments:
                 value = _real(bound.arguments[name])
                 bound.arguments[name] = (
-                    _round_single(float(cast("SupportsFloat", value))) if use_single else value
+                    _round_single(float(cast("float", value))) if use_single else value
                 )
         function = single if use_single and single is not None else plain
         result = function(*bound.args, **bound.kwargs)
