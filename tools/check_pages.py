@@ -157,6 +157,13 @@ def check_functions(text: str, names: list[str]) -> list[str]:
 def check_page(name: str, text: str, names: list[str], ref: dict) -> list[str]:
     """Check one user page."""
     faults = []
+    registry_absence = re.compile(
+        r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+        re.IGNORECASE,
+    )
+    match = registry_absence.search(page_prose(text))
+    if match:
+        faults.append(f"registry absence wording {match.group(0)!r}")
     if LANGUAGES not in text:
         faults.append("Languages line missing or changed")
     if FOOTER not in text:
@@ -201,6 +208,9 @@ def self_test() -> int:
     ref = {"rafter_length": "Tells a.", "pitch": "Tells b."}
     names = ["rafter_length", "pitch"]
     assert not check_page("p.md", ok, names[:1], ref)
+    assert check_page("p.md", ok + "\nThe package is not on NuGet yet.\n", names[:1], ref) == [
+        "p.md: registry absence wording 'not on NuGet'"
+    ]
     assert check_page("p.md", ok, names, ref)
     assert not check_page("p.md", ok + "Not in this language: pitch\n", names, ref)
     new = ok.replace("### RafterLength", "### NewRafterLength")
