@@ -1,0 +1,1 @@
+- Fixed clippy print-stdout in capi/tests/soname.rs: println! replaced by writeln! to stdout. Workspace clippy -D warnings now passes.

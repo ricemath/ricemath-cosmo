@@ -6,6 +6,7 @@
 use core::error::Error;
 use std::env;
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 use std::process::Command;
 
@@ -61,7 +62,10 @@ fn build_shared_library() -> Result<Option<PathBuf>, Box<dyn Error>> {
     match find_shared_library() {
         Some(lib) => Ok(Some(lib)),
         None if is_musl_or_cross() => {
-            println!("soname: no shared library on this target (musl or cross build); skipped");
+            writeln!(
+                std::io::stdout(),
+                "soname: no shared library on this target (musl or cross build); skipped"
+            )?;
             Ok(None)
         }
         None => Err(format!("missing {LIB_FILE} under {}", target_dir().display()).into()),
