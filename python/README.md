@@ -2052,10 +2052,11 @@ binding types; dispatch does not add a new native allocation or unpack their
 fields. Functions taking only a model keep their explicit `_f32` names because
 there is no scalar input from which to select a precision.
 
-The Rust settings helpers `fraction` and `cosmology` have no independent Python
+The Rust settings helpers `settings::fraction` and `settings::cosmology` have no independent Python
 function binding, so they have no f32 overload here. The settings functions
-`luminosity_erg_s_with`, `halo_radius_kpc_with`, `halo_mass_msun_with`,
-`halo_concentration_with` and `halo_multiplicity_with` use the existing Python
+`settings::luminosity_erg_s_with`, `settings::halo_radius_kpc_with`,
+`settings::halo_mass_msun_with`,
+`settings::halo_concentration_with` and `settings::halo_multiplicity_with` use the existing Python
 `settings=` overload of the name without `_with`. Those overloads accept checked
 integer and Fraction scalars; they use the existing float settings structure and
 have no separate f32 structure binding. The generator and coverage test check

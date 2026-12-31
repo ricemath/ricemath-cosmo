@@ -50,7 +50,7 @@ def main() -> None:
                 text += f"        {field!r},\n"
         text += "    ),\n"
     text += "}\n"
-    text = text.replace("'", '"')
+    text = text.replace("'", '"').replace("e+", "e")
     if args.check:
         if not TARGET.is_file() or TARGET.read_text() != text:
             message = "Python number forms are stale; run tools/gen_python_number_forms.py"

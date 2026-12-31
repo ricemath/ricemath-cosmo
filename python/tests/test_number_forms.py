@@ -2,6 +2,7 @@
 
 import csv
 import inspect
+import sys
 from fractions import Fraction
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def test_index_coverage() -> None:
             if row[form] == "-":
                 continue
             if name not in LAYOUT:
-                assert f"`{name}`" in page, (name, form)
+                assert f"`{row['module']}::{name}`" in page, (name, form)
             else:
                 assert LAYOUT[name][0 if form == "f32" else 1] != "-", (name, form)
                 assert callable(getattr(rc, name))
@@ -115,3 +116,20 @@ def test_each_rounded_form_refuses_large_integer(name: str) -> None:
     )
     with pytest.raises((ValueError, rc.InvalidInputError)):
         function(*head, 2**53 + 1, *example[1:])
+
+
+def test_numpy_stays_optional(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no loaded numpy, when dispatch runs, then it does not import numpy."""
+    monkeypatch.delitem(sys.modules, "numpy", raising=False)
+    assert rc.e_function(rc.Cosmology.flat(70.0, 0.3), Fraction(0, 1)) == 1.0
+    assert "numpy" not in sys.modules
+
+
+def test_settings_checked_conversion() -> None:
+    """Given settings overloads, when exact inputs are used, then conversion is checked."""
+    settings = rc.Settings()
+    assert rc.luminosity_erg_s(Fraction(1, 1000), Fraction(1, 10**15), settings=settings) == (
+        rc.luminosity_erg_s(0.001, 1e-15, settings=settings)
+    )
+    with pytest.raises(ValueError, match="held exactly"):
+        rc.halo_radius_kpc(2**53 + 1, 1e13, settings=settings)
