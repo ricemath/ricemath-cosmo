@@ -16,23 +16,23 @@ density	growth_rate	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crat
 distance	comoving_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 distance	luminosity_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 distance	angular_diameter_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-distance	luminosity_erg_s	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15	uncertain: to do
-distance	flux_erg_s_cm2	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e18	uncertain: to do
-distance	band_luminosity_erg_s	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15, 2.0	uncertain: to do
-halo	virial_overdensity_bn98	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	uncertain: to do
-halo	halo_radius_kpc	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0e12, 200.0	uncertain: to do
-halo	halo_mass_msun	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 100.0, 200.0	uncertain: to do
-halo	nfw_density_msun_kpc3	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	uncertain: to do
-halo	nfw_enclosed_mass_msun	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	uncertain: to do
-halo	nfw_circular_velocity_km_s	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	uncertain: to do
-halo	nfw_potential_km2_s2	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	uncertain: to do
-halo	nfw_convert_concentration	yes	native	yes	rounded	yes		5.0_f64, 200.0, 500.0	uncertain: to do
+distance	luminosity_erg_s	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15	
+distance	flux_erg_s_cm2	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e18	
+distance	band_luminosity_erg_s	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15, 2.0	
+halo	virial_overdensity_bn98	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
+halo	halo_radius_kpc	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0e12, 200.0	
+halo	halo_mass_msun	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 100.0, 200.0	
+halo	nfw_density_msun_kpc3	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	
+halo	nfw_enclosed_mass_msun	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	
+halo	nfw_circular_velocity_km_s	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	
+halo	nfw_potential_km2_s2	yes	native	yes	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	
+halo	nfw_convert_concentration	yes	native	yes	rounded	yes		5.0_f64, 200.0, 500.0	
 halo_relations	concentration_relation_keys	-	-	-	-	-			no real number
 halo_relations	concentration_relation	-	-	-	-	-			no real number
 halo_relations	multiplicity_set_keys	-	-	-	-	-			no real number
 halo_relations	multiplicity_set	-	-	-	-	-			no real number
-halo_relations	halo_concentration	yes	native	yes	rounded	yes		crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 1.0e12, 0.5	uncertain: to do
-halo_relations	halo_multiplicity	yes	native	yes	rounded	yes		crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 1.0, 0.5	uncertain: to do
+halo_relations	halo_concentration	yes	native	yes	rounded	yes		crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 1.0e12, 0.5	
+halo_relations	halo_multiplicity	yes	native	yes	rounded	yes		crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 1.0, 0.5	
 hubble	e_function	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 hubble	inv_e_function	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 hubble	hubble_parameter	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
@@ -52,19 +52,19 @@ recombination	recombination_redshift_hs96	yes	native	yes	rounded	yes		0.0224_f64
 recombination	drag_redshift_eh98	yes	native	yes	rounded	yes		0.0224, 0.143	
 scale	distance_modulus	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 scale	proper_kpc_per_arcmin	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-scale	proper_kpc_per_arcsec	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	uncertain: to do
+scale	proper_kpc_per_arcsec	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 scale	comoving_kpc_per_arcmin	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 settings	fraction	yes	rounded	-	-	-		1, 4	no real parameter
 settings	cosmology	yes	rounded	-	-	-		&Settings::DEFAULT	no real parameter
 settings	measured_cosmology	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
-settings	luminosity_erg_s_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.001, 1.0e-15	uncertain: to do
-settings	halo_radius_kpc_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 1.0e13	uncertain: to do
-settings	halo_mass_msun_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 300.0	uncertain: to do
-settings	halo_concentration_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0e13, 0.0	uncertain: to do
-settings	halo_multiplicity_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0, 0.0	uncertain: to do
+settings	luminosity_erg_s_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.001, 1.0e-15	
+settings	halo_radius_kpc_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 1.0e13	
+settings	halo_mass_msun_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 300.0	
+settings	halo_concentration_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0e13, 0.0	
+settings	halo_multiplicity_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0, 0.0	
 time	hubble_time	yes	native	-	-	-			uncertain: to do; ratio and integer: no real number to give
 time	lookback_time	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-time	lookback_time_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	uncertain: to do
+time	lookback_time_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	
 time	age	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 transfer_eh98	transfer_eh98	yes	native	yes	rounded	yes		0.1_f64, 0.3, 0.05, 0.7, 2.725	
 transfer_eh98	transfer_eh98_nowiggle	yes	native	yes	rounded	yes		0.1_f64, 0.3, 0.05, 0.7, 2.725	
@@ -74,7 +74,7 @@ transverse	comoving_distance_between	yes	native	yes	rounded	yes		&Cosmology::fla
 transverse	angular_diameter_distance_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	
 transverse	particle_horizon	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 transverse	sound_horizon	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.05, 1.0	
-volume	survey_comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0, 100.0	uncertain: to do
+volume	survey_comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0, 100.0	
 volume	comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 volume	comoving_volume_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	
 volume	differential_comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
