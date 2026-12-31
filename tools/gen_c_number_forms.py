@@ -88,7 +88,11 @@ def example_args(
         elif name == "params":
             result.append("&raw const params32" if form == "f32" else "&raw const params")
         elif name == "key":
-            key = re.search(r'\("([^\"]+)"\)', row["example"])[1]
+            match = re.search(r'\("([^\"]+)"\)', row["example"])
+            if match is None:
+                message = f"missing key in example: {row['example']}"
+                raise ValueError(message)
+            key = match[1]
             result.append(f'c"{key}".as_ptr()')
         elif name == "settings":
             result.append("(&raw mut settings).cast()")
