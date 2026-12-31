@@ -173,4 +173,7 @@ jobs:
           mkdir -p "${dirs[0]}/vendor/generated"
           cp -R vendor/generated/num-core "${dirs[0]}/vendor/generated/num-core"
           cd "${dirs[0]}"
-          CROSS_CONFIG="$repo/.github/cross.toml" cross test --release --target ${{ matrix.target }} --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+          export CROSS_CONFIG="$repo/.github/cross.toml"
+          # The C library is built first, so that the soname test finds it for this target.
+          CARGO_BUILD_TARGET=${{ matrix.target }} cross build --release --target ${{ matrix.target }} -p "$LIB_CAPI_PACKAGE" --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+          CARGO_BUILD_TARGET=${{ matrix.target }} cross test --release --target ${{ matrix.target }} --config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
