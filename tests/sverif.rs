@@ -1853,17 +1853,16 @@ fn spectrum_and_halo_extremes<T: Float>() {
             transfer_eh98_nowiggle(k, t(0.3), t(0.05), t(0.7), t(2.725)),
             power_spectrum_eh98(&cos, k, T::ZERO, t(0.96), t(2.1e-9), t(0.049), t(2.725)),
         ] {
-            if let Ok(v) = r {
-                assert!(
-                    !v.is_nan() && v.is_finite() && v >= T::ZERO,
-                    "k {k:?}: {v:?}"
-                );
-            }
+            let Ok(v) = r else { continue };
+            assert!(
+                !v.is_nan() && v.is_finite() && v >= T::ZERO,
+                "k {k:?}: {v:?}"
+            );
         }
     }
     for m in [tiny::<T>(), largest::<T>()] {
         let r = halo_radius_kpc(&cos, T::ZERO, m, t(200.0));
-        if let Ok(v) = r {
+        for v in r {
             assert!(v.is_finite() && v > T::ZERO, "mass {m:?}: {v:?}");
         }
         assert!(!matches!(nfw_convert_concentration(m, t(200.0), t(500.0)), Ok(v) if v.is_nan()));
@@ -1978,17 +1977,17 @@ fn uncertain_forms_f32() {
 /// D1.35, D1.36, D1.37, D2.33: every listed key resolves; an unknown key does not.
 #[test]
 fn key_lists_resolve_and_unknown_keys_fail() {
-    assert!(!cosmology_set_keys().is_empty());
+    assert!(cosmology_set_keys().len() >= 2);
     for k in cosmology_set_keys() {
         assert!(cosmology_set(k).is_ok(), "{k}");
     }
     assert!(cosmology_set("no-such-set").is_err());
-    assert!(!concentration_relation_keys().is_empty());
+    assert!(concentration_relation_keys().len() >= 2);
     for k in concentration_relation_keys() {
         assert!(concentration_relation(k).is_some(), "{k}");
     }
     assert!(concentration_relation("no-such-relation").is_none());
-    assert!(!multiplicity_set_keys().is_empty());
+    assert!(multiplicity_set_keys().len() >= 2);
     for k in multiplicity_set_keys() {
         assert!(multiplicity_set(k).is_some(), "{k}");
     }
