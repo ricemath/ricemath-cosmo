@@ -27,4 +27,4 @@ def test_fraction_and_mixed() -> None:
 def test_bool_refused() -> None:
     """Given bool, when passed as a real input, then no numeric conversion occurs."""
     with pytest.raises(TypeError):
-        rc.e_function(rc.Cosmology.flat(70.0, 0.3), True)
+        rc.e_function(rc.Cosmology.flat(70.0, 0.3), z=True)

@@ -73,6 +73,8 @@ def _bind(
             return plain(*converted, **{k: _real(v) for k, v in kwargs.items()})
         bound = signature.bind(*args, **kwargs)
         values = [bound.arguments[n] for n in real_names if n in bound.arguments]
+        if any(hasattr(v, "nominal") and hasattr(v, "std_dev") for v in values):
+            return plain(*args, **kwargs)
         use_single = forced_single or (bool(values) and all(_single(v) for v in values))
         for name in real_names:
             if name in bound.arguments:

@@ -3,7 +3,6 @@
 import argparse
 import csv
 import re
-import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -38,34 +37,27 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    text = (
-        BANNER
-        + '"""Scalar number forms and examples carried by the Python binding."""\n\nLAYOUT = '
-        + repr(layouts())
-        + "\n"
-    )
-    result = subprocess.run(
-        [
-            "ruff",
-            "format",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--stdin-filename",
-            str(TARGET),
-            "-",
-        ],
-        input=text,
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=ROOT,
-    )
+    text = BANNER + '"""Scalar number forms and index examples carried by Python."""\n\n'
+    text += "LAYOUT = {\n"
+    for name, fields in layouts().items():
+        text += f'    "{name}": (\n'
+        for field in fields:
+            if isinstance(field, tuple) and field:
+                text += "        (\n"
+                text += "".join(f"            {value!r},\n" for value in field)
+                text += "        ),\n"
+            else:
+                text += f"        {field!r},\n"
+        text += "    ),\n"
+    text += "}\n"
+    text = text.replace("'", '"')
     if args.check:
-        if not TARGET.is_file() or TARGET.read_text() != result.stdout:
-            raise SystemExit("Python number forms are stale; run tools/gen_python_number_forms.py")
+        if not TARGET.is_file() or TARGET.read_text() != text:
+            message = "Python number forms are stale; run tools/gen_python_number_forms.py"
+            raise SystemExit(message)
         print("Python number forms: current")
     else:
-        TARGET.write_text(result.stdout)
+        TARGET.write_text(text)
 
 
 if __name__ == "__main__":
