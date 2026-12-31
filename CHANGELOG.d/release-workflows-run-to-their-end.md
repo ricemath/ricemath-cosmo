@@ -1,0 +1,3 @@
+- cpan.yml: each job that calls `cpanm` has an `Install cpanm` step that sets PERL5LIB and PATH.
+- maven.yml: each job that uses Java has the pinned `actions/setup-java` step (temurin 25); the search over `JAVA_HOME*` names is removed.
+- New test `tests/workflow_programs.rs` checks `LIB_` names and the setup of `cpanm`, `pytest` and Java in each job. No other fault was found in release.yml, npm.yml, wheels.yml or nuget.yml.
