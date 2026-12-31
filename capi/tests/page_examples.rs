@@ -201,6 +201,14 @@ fn each_header_function_has_a_section_with_all_labels() -> Checked<()> {
             .split('(')
             .next()
             .unwrap_or_default();
+        if name.ends_with("_ratio") || name.ends_with("_i64") {
+            // Generated form examples prove these signatures; the page explains the forms once.
+            let forms = fs::read_to_string(root().join("capi/tests/number_forms_generated.rs"))
+                .map_err(|e| e.to_string())?;
+            assert!(forms.contains(&format!("rm_cosmo_{name}(")));
+            assert!(text.contains("## Number types"));
+            continue;
+        }
         if name.ends_with("_f32") || name.starts_with("error_kind") || name == "status_name" {
             continue;
         }

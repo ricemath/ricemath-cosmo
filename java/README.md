@@ -1344,3 +1344,5 @@ The C calls behind it: `rm_cosmo_settings_age` `rm_cosmo_settings_align` `rm_cos
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-cosmo/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Number forms added to C are listed with their reasons in [`not-in-this-package.tsv`](not-in-this-package.tsv); the forms of this language come with its own task.

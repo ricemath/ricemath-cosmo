@@ -424,6 +424,10 @@ def page_region(funcs: list[Func], words: dict[str, str]) -> str:
 def build() -> dict[Path, str]:
     """Return the text of each generated file."""
     funcs, _, declarations = read_headers()
+    header = (ROOT / "capi/include/ricemath_cosmo.h").read_text(encoding="utf-8")
+    block = header.split("/* number-forms:begin */")[-1].split("/* number-forms:end */")[0]
+    number_names = set(re.findall(r"int32_t (rm_cosmo_\w+)\(", block))
+    funcs = [f for f in funcs if f.name not in number_names]
     words = plain_words((ROOT / "docs/pages/functions.md").read_text(encoding="utf-8"))
     page_path = ROOT / "php/README.md"
     page = page_path.read_text(encoding="utf-8")

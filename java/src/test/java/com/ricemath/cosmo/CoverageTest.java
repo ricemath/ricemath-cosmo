@@ -19,10 +19,15 @@ public final class CoverageTest {
     public static void main(String[] args) throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_cosmo.h"));
         String page = Files.readString(Path.of("java/README.md"));
+        var numberForms = new java.util.HashSet<String>();
+        for (String line : Files.readAllLines(Path.of("java/not-in-this-package.tsv"))) {
+            if (!line.isBlank()) numberForms.add(line.split("\t")[0]);
+        }
         var declarations = Pattern.compile("(?:int32_t\\s+|const char \\*\\s*)(rm_cosmo_\\w+)\\(([^;]+)\\);").matcher(header);
         int count = 0;
         while (declarations.find()) {
             String c = declarations.group(1);
+            if (numberForms.remove(c)) { count++; continue; }
             boolean single = c.endsWith("_f32");
             String base = c.substring(9).replaceFirst("_f32$", "");
             String name = camel(base);
@@ -84,6 +89,7 @@ public final class CoverageTest {
             if (!page.contains("`" + c + "`")) throw new AssertionError("Not documented: " + c);
             count++;
         }
+        if (!numberForms.isEmpty()) throw new AssertionError("Unknown number forms: " + numberForms);
         if (count == 0) throw new AssertionError("No C declarations found");
         System.out.println("CoverageTest: " + count + " C functions covered and documented");
     }

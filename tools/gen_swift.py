@@ -491,6 +491,10 @@ def collect() -> dict[str, str]:
     funcs: list[Func] = []
     for header in HEADERS:
         funcs += parse_header((ROOT / header).read_text(encoding="utf-8"))
+    header = (ROOT / HEADERS[0]).read_text(encoding="utf-8")
+    block = header.split("/* number-forms:begin */")[-1].split("/* number-forms:end */")[0]
+    number_names = set(re.findall(r"int32_t rm_cosmo_(\w+)\(", block))
+    funcs = [f for f in funcs if f.name not in number_names]
     words = read_sections((ROOT / FUNCTIONS_PAGE).read_text(encoding="utf-8"))
     files = generate_swift(funcs)
     files[PAGE] = generate_page(funcs, words)
