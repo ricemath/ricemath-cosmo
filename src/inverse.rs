@@ -535,6 +535,11 @@ pub fn redshift_at_distance_modulus_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/inverse.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::solve_rising;

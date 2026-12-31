@@ -295,3 +295,8 @@ pub fn redshift_at_age_propagate<T: Float>(
         true,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/inverse_time.rs"]
+mod forms;
+pub use forms::*;

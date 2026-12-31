@@ -591,6 +591,11 @@ pub fn differential_comoving_volume_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/volume.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::volume_factor;

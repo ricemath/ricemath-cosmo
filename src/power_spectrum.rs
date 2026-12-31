@@ -285,3 +285,8 @@ pub fn amplitude_from_sigma8<T: Float>(
     }
     value(sigma8 * sigma8 / v)
 }
+
+#[rustfmt::skip]
+#[path = "generated/power_spectrum.rs"]
+mod forms;
+pub use forms::*;

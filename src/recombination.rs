@@ -280,3 +280,8 @@ pub fn drag_redshift_eh98_propagate<T: Float>(
 ) -> Result<crate::uncertain::Propagated<T, 2>, crate::uncertain::UncertainError> {
     crate::uncertain::propagate_pair(values, std_dev, correlation, true, drag_redshift_eh98, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/recombination.rs"]
+mod forms;
+pub use forms::*;

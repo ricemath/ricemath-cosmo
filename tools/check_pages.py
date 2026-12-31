@@ -87,6 +87,16 @@ def root_functions(lib: str) -> list[str]:
     return names
 
 
+def generated_forms() -> set[str]:
+    """Names of the number forms that gen_number_forms.py writes; it writes their documentation."""
+    found: set[str] = set()
+    for path in Path("src/generated").glob("*.rs"):
+        if path.name != "gauss.rs":
+            text = path.read_text(encoding="utf-8")
+            found.update(re.findall(r"pub fn (\w+_(?:f32|ratio))\b", text))
+    return found
+
+
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (header line, body) pairs; a body ends at the next header."""
     parts = re.split(r"(?m)^(#{1,6} .*)$", text)
@@ -265,6 +275,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
     names = root_functions(Path("src/lib.rs").read_text(encoding="utf-8"))
+    names = [n for n in names if n not in generated_forms()]
     ftext = Path("docs/pages/functions.md").read_text(encoding="utf-8")
     faults = [f"docs/pages/functions.md: {f}" for f in check_functions(ftext, names)]
     ref = {n: plain(b) for h, b in sections(ftext) if h.startswith("### ")

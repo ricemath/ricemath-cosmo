@@ -606,6 +606,11 @@ pub fn band_luminosity_erg_s(
     value(l * Float::powf(1.0 + z, photon_index - 2.0))
 }
 
+#[rustfmt::skip]
+#[path = "generated/distance.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

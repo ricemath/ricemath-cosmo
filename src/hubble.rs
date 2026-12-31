@@ -429,6 +429,11 @@ pub fn hubble_parameter_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/hubble.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{e_function, hubble_parameter, inv_e_function};

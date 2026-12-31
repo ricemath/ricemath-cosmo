@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+virial_overdensity_bn98	yes	native	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	uncertain: to do
+halo_radius_kpc	yes	native	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0e12, 200.0	uncertain: to do
+halo_mass_msun	yes	native	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 100.0, 200.0	uncertain: to do
+nfw_density_msun_kpc3	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	uncertain: to do
+nfw_enclosed_mass_msun	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	uncertain: to do
+nfw_circular_velocity_km_s	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 200.0	uncertain: to do
+nfw_potential_km2_s2	yes	native	-	rounded	yes		1.0e12_f64, 200.0, 10.0, 20.0	uncertain: to do
+nfw_convert_concentration	yes	native	-	rounded	yes		5.0_f64, 200.0, 500.0	uncertain: to do
