@@ -17,6 +17,7 @@ const TOOLS = [
   'goimports', 'golangci-lint', 'maturin', 'mh_lint', 'mh_metric', 'mh_style', 'mkoctfile', 'node', 'octave',
   'perl', 'perlcritic', 'perltidy', 'podchecker', 'prove', 'python3', 'R', 'Rscript', 'qemu-aarch64', 'qemu-riscv64', 'riscv64-linux-gnu-gcc', 'ruff', 'rustup',
   'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc',
+  'javac', 'java', 'javadoc', 'jar', 'dotnet', 'gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'eslint', 'prettier',
 ];
 const TARGETS = ['aarch64-unknown-linux-gnu', 'riscv64gc-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -36,7 +37,7 @@ function makeBin(base, opts = {}) {
   if (!opts.noPythonH) writeFileSync(join(inc, 'Python.h'), '');
   const targets = TARGETS.filter((t) => t !== opts.targetMissing).join('\\n');
   for (const tool of TOOLS) {
-    if (tool === opts.without) continue;
+    if (tool === opts.without || tool === opts.withoutAlso) continue;
     let body = 'exit 0';
     if (tool === 'cargo') {
       body = [
@@ -83,7 +84,7 @@ function runGate(opts) {
 function expectFailure(opts, message) {
   const r = runGate(opts);
   assert.equal(r.status, 1, r.out);
-  assert.ok(r.out.includes(`gate: ERROR: ${message}`), r.out);
+  assert.ok(r.out.includes(message), r.out);
   assert.ok(!r.out.includes('SKIPPED'), r.out);
   assert.ok(!r.out.includes('GATE GREEN'), r.out);
   assert.ok(!r.out.includes('unexpected cargo invocation'), r.out);
@@ -91,47 +92,53 @@ function expectFailure(opts, message) {
 
 for (const tool of TOOLS) {
   test(`missing tool ${tool}`, () => {
-    expectFailure({ without: tool }, `required tool ${tool} is not installed`);
+    expectFailure({ without: tool }, `MISSING TOOL: ${tool}`);
   });
 }
 
 for (const target of TARGETS) {
   test(`missing Rust target ${target}`, () => {
-    expectFailure({ targetMissing: target }, `required Rust target ${target} is not installed (rustup target add ${target})`);
+    expectFailure({ targetMissing: target }, `MISSING TOOL: rust target ${target}`);
   });
 }
 
 test('failing rustup', () => {
-  expectFailure({ rustupFails: true }, 'cannot list installed Rust targets');
+  expectFailure({ rustupFails: true }, 'MISSING TOOL: rust target aarch64-unknown-linux-gnu');
 });
 
 test('missing Perl module FFI::Platypus', () => {
-  expectFailure({ perlMissing: 'FFI::Platypus' }, 'required Perl module FFI::Platypus is missing');
+  expectFailure({ perlMissing: 'FFI::Platypus' }, 'MISSING TOOL: Perl module FFI::Platypus');
 });
 
 test('missing Perl module Test2::V0', () => {
-  expectFailure({ perlMissing: 'Test2::V0' }, 'required Perl module Test2::V0 is missing');
+  expectFailure({ perlMissing: 'Test2::V0' }, 'MISSING TOOL: Perl module Test2::V0');
 });
 
 test('missing Python.h', () => {
-  expectFailure({ noPythonH: true }, 'required Python header Python.h is missing');
+  expectFailure({ noPythonH: true }, 'MISSING TOOL: Python header Python.h');
 });
 
 test('missing Python module pytest', () => {
-  expectFailure({ pytestMissing: true }, 'required Python module pytest is missing');
+  expectFailure({ pytestMissing: true }, 'MISSING TOOL: Python module pytest');
 });
 
 test('missing rustfmt component', () => {
-  expectFailure({ noFmt: true }, 'required Rust component rustfmt is missing');
+  expectFailure({ noFmt: true }, 'MISSING TOOL: rustfmt');
 });
 
 test('missing clippy component', () => {
-  expectFailure({ noClippy: true }, 'required Rust component clippy is missing');
+  expectFailure({ noClippy: true }, 'MISSING TOOL: clippy');
+});
+
+test('all missing tools are named at one time', () => {
+  const r = runGate({ without: 'ruff', withoutAlso: 'tsc' });
+  assert.equal(r.status, 1, r.out);
+  assert.ok(r.out.includes('MISSING TOOL: ruff') && r.out.includes('MISSING TOOL: tsc'), r.out);
 });
 
 test('sysroot check is in the gate', () => {
   // The folder is fixed, so the message cannot be provoked on a host that has it: the source is checked.
-  assert.ok(readFileSync(gate, 'utf8').includes('[ -d /usr/aarch64-linux-gnu ] || fail "required sysroot /usr/aarch64-linux-gnu is missing"'));
+  assert.ok(readFileSync(gate, 'utf8').includes('MISSING TOOL: sysroot /usr/aarch64-linux-gnu'));
 });
 
 function runPins(lines) {
