@@ -1470,7 +1470,7 @@ fn numeric_model<T: Float, const N: usize>(
     value: T,
     inputs: [Measured<T>; N],
     names: [&'static str; N],
-    f: impl Fn(&Cosmology<f64>, &[f64; N]) -> Result<f64, crate::Error>,
+    f: impl Fn(&Cosmology<f64>, &[f64; N]) -> Result<f64, Error>,
 ) -> Result<Uncertain<T>, UncertainError> {
     let v = coordinates(&c.plain, T::ZERO).map(Float::to_f64);
     let [h, m, de, t, n, w, wa, _] = v;

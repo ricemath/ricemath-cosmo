@@ -173,7 +173,11 @@ def _name_faults(funcs: dict, gaps: dict, first: set, names: dict) -> list[str]:
             faults.append(f"{name}: name does not exist in src/")
     for name, why in gaps.items():
         entry = lookup(funcs, name) or {}
-        inherited = entry.get("kind") == "same-as" and entry.get("of") in first and entry.get("of") in gaps
+        inherited = (
+            entry.get("kind") == "same-as"
+            and entry.get("of") in first
+            and entry.get("of") in gaps
+        )
         if name not in first and not inherited:
             faults.append(
                 f"{name}: gap name is not in docs/bibliography/first-gaps.txt "

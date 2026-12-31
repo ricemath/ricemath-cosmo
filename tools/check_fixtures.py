@@ -12,6 +12,7 @@ and module list are checked separately by tools/gen_number_forms.py --check.
 
 import hashlib
 import pathlib
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -47,8 +48,6 @@ def is_number_form(path: pathlib.Path) -> bool:
     if path.parent != GENERATED or path.suffix != ".rs" or path.name == "gauss.rs":
         return False
     if path.name == "uncertain_rest.rs":
-        import subprocess
-
         result = subprocess.run(
             [sys.executable, "-I", str(ROOT / "tools/gen_uncertain_rest.py"), "--check"],
             capture_output=True, text=True, check=False,
