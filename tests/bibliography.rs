@@ -173,3 +173,29 @@ fn spec_read_above_register_fails() {
     );
     fails_with(&root, "read direct of heath1977 is above the register");
 }
+
+#[test]
+fn a_new_alias_inherits_only_an_existing_pinned_source_gap() {
+    let script = r"
+import runpy
+m = runpy.run_path('tools/bibliography.py')
+check = m['_name_faults']
+funcs = {'plain_u': {'kind': 'same-as', 'of': 'plain'}}
+gaps = {'plain': 'unread source', 'plain_u': 'same source gap'}
+names = {'plain': None, 'plain_u': None}
+assert check(funcs, gaps, {'plain'}, names) == []
+assert check(funcs, gaps, set(), names)
+assert check({'plain_u': {'kind': 'same-as', 'of': 'other'}}, gaps, {'plain'}, names)
+assert check(funcs, gaps, {'plain'}, {'plain': None})
+";
+    let result = Command::new("python3")
+        .args(["-I", "-c", script])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+}

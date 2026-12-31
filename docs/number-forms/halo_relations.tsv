@@ -3,5 +3,5 @@ concentration_relation_keys	-	-	-	-	-			no real number
 concentration_relation	-	-	-	-	-			no real number
 multiplicity_set_keys	-	-	-	-	-			no real number
 multiplicity_set	-	-	-	-	-			no real number
-halo_concentration	yes	native	-	rounded	yes		crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 1.0e12, 0.5	uncertain: to do
-halo_multiplicity	yes	native	-	rounded	yes		crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 1.0, 0.5	uncertain: to do
+halo_concentration	yes	native	yes	rounded	yes		crate::halo_relations::concentration_relation("duttonmaccio2014_nfw_200c").unwrap(), 1.0e12, 0.5	
+halo_multiplicity	yes	native	yes	rounded	yes		crate::halo_relations::multiplicity_set("tinker2008_table2_delta200").unwrap(), 1.0, 0.5	

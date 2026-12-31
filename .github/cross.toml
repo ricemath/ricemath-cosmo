@@ -1,4 +1,8 @@
 # Settings for `cross test` of the unpacked crate package in release-ci.yml (CROSS_CONFIG points here).
+# CARGO_BUILD_TARGET is passed into the container, so the soname test finds the library of the target.
+[build.env]
+passthrough = ["CARGO_BUILD_TARGET"]
+
 # One empty table for each target of the emulated matrix. On s390x and powerpc64le the test program
 # runs on the host (`native`), not in a QEMU container.
 [target.i686-unknown-linux-gnu]

@@ -586,6 +586,45 @@ fn group_9() -> Vec<(&'static str, String)> {
     ]
 }
 
+/// Rust snippets paired with the worked examples page.
+fn worked_examples() -> Vec<(&'static str, String)> {
+    vec![
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, luminosity_distance};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.1} Mpc", luminosity_distance(&model, 1.0)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, lookback_time};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!("{:.3} Gyr", lookback_time(&model, 1.0)?);
+        }),
+        example!({
+            use ricemath_cosmo::{Cosmology, DarkEnergy, Radiation, survey_comoving_volume};
+            let model = Cosmology::flat(
+                70.0_f64,
+                0.3,
+                DarkEnergy::Lambda,
+                Radiation::new(2.725, 3.046),
+            )?;
+            println!(
+                "{:.4e} Mpc^3",
+                survey_comoving_volume(&model, 0.5, 1.0, 100.0)?
+            );
+        }),
+    ]
+}
+
 /// Split README.md into the pairs (rust block, text block that follows it).
 fn readme_pairs(readme: &str) -> Vec<(String, String)> {
     let mut pairs = Vec::new();
@@ -625,6 +664,39 @@ fn readme_examples_run_and_print_the_shown_result() {
         }
     }
     assert!(faults.is_empty(), "{faults:#?}");
+}
+
+// Given the worked examples page, when its Rust blocks run, then each matches its shown result.
+#[test]
+fn worked_examples_run_and_print_the_shown_result() {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/docs/pages");
+    if !std::path::Path::new(folder).is_dir() {
+        eprintln!("docs/pages is not in the package: worked examples are not checked here");
+        return;
+    }
+    let page = std::fs::read_to_string(format!("{folder}/examples.md"))
+        .expect("worked examples page exists");
+    let mut pairs = Vec::new();
+    for part in page.split("```rust\n").skip(1) {
+        let Some((code, rest)) = part.split_once("\n```\n") else {
+            continue;
+        };
+        let Some(after) = rest.split_once("```text\n").map(|(_, after)| after) else {
+            continue;
+        };
+        let output = after.split("```").next().unwrap_or_default();
+        pairs.push((code.to_string(), output.to_string()));
+    }
+    let worked = worked_examples();
+    let compact = |text: &str| {
+        let text: String = text.split_whitespace().collect();
+        text.replace(",)", ")").replace(",}", "}")
+    };
+    assert_eq!(pairs.len(), worked.len(), "worked example count");
+    for (i, ((code, shown), (copy, printed))) in pairs.iter().zip(worked.iter()).enumerate() {
+        assert_eq!(compact(code), compact(copy), "worked example {i} code");
+        assert_eq!(shown.trim(), printed.trim(), "worked example {i} output");
+    }
 }
 
 // Given the crate root, when its function re-exports are read, then each has one index row with a link.
