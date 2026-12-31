@@ -2,6 +2,6 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 comoving_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 luminosity_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 angular_diameter_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
-luminosity_erg_s	yes	rounded	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15	uncertain: to do
-flux_erg_s_cm2	yes	rounded	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e18	uncertain: to do
-band_luminosity_erg_s	yes	rounded	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15, 2.0	uncertain: to do
+luminosity_erg_s	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15	
+flux_erg_s_cm2	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e18	
+band_luminosity_erg_s	yes	rounded	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.001, 1.0e-15, 2.0	

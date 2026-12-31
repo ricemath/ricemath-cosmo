@@ -29,3 +29,33 @@ validation:
     what: "Exact input bits and zero uncertainty; covariance rejection, singular matrices, domain warnings and fixed-seed Monte Carlo"
     test: tests/uncertain.rs
 types: [f32, f64]
+
+additional_independent_forms:
+  rule: first-order independent variances; nominal value keeps the plain result bits
+  model: MeasuredCosmology constructor coordinates; flat dark energy remains derived
+  exact_configuration: Settings and relation arguments remain exact in generated wrappers
+  validation_test: tests/uncertain_rest.rs
+  validation_routes: O and X validate the unchanged plain value; P uses fixed-seed Monte Carlo and analytic derivatives
+  monte_carlo: 4000 samples, fixed seed, 5 percent bound; no fixture values added
+  functions:
+    - nfw_density_msun_kpc3_u
+    - nfw_enclosed_mass_msun_u
+    - nfw_circular_velocity_km_s_u
+    - nfw_potential_km2_s2_u
+    - nfw_convert_concentration_u
+    - halo_concentration_u
+    - halo_multiplicity_u
+    - luminosity_erg_s_with_u
+    - halo_radius_kpc_with_u
+    - halo_mass_msun_with_u
+    - halo_concentration_with_u
+    - halo_multiplicity_with_u
+    - luminosity_erg_s_u
+    - flux_erg_s_cm2_u
+    - band_luminosity_erg_s_u
+    - virial_overdensity_bn98_u
+    - halo_radius_kpc_u
+    - halo_mass_msun_u
+    - proper_kpc_per_arcsec_u
+    - lookback_time_between_u
+    - survey_comoving_volume_u

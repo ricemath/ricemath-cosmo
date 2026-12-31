@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-survey_comoving_volume	yes	native	-	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0, 100.0	uncertain: to do
+survey_comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0, 100.0	
 comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 comoving_volume_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	
 differential_comoving_volume	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
