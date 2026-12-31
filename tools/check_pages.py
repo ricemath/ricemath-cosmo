@@ -92,7 +92,8 @@ def generated_forms() -> set[str]:
     found: set[str] = set()
     for path in Path("src/generated").glob("*.rs"):
         if path.name != "gauss.rs":
-            found.update(re.findall(r"pub fn (\w+_(?:f32|ratio))\b", path.read_text(encoding="utf-8")))
+            text = path.read_text(encoding="utf-8")
+            found.update(re.findall(r"pub fn (\w+_(?:f32|ratio))\b", text))
     return found
 
 
