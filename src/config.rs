@@ -315,20 +315,180 @@ struct Pending {
     ke: usize,
 }
 
+#[derive(Default)]
+struct YamlState {
+    base: Option<usize>,
+    blk: Option<usize>,
+    parent: (usize, usize),
+    pend: Option<Pending>,
+    in_cosmo: bool,
+    seen_cosmo: bool,
+}
+
+fn pend_err(p: Pending) -> ConfigError {
+    err(ConfigErrorKind::BadSyntax, p.line, p.ks, p.ke)
+}
+
+impl YamlState {
+    /// A line with no indent: opens or closes the `cosmo` section.
+    fn top_line(
+        &mut self,
+        b: &[u8],
+        line_no: u32,
+        cs: usize,
+        ce: usize,
+    ) -> Result<(), ConfigError> {
+        if let Some(p) = self.pend.take() {
+            return Err(pend_err(p));
+        }
+        self.blk = None;
+        self.parent = (0, 0);
+        self.base = None;
+        let named = sub(b, cs, ce).starts_with(b"cosmo")
+            && sub(b, cs + 5, ce).iter().find(|&&c| !is_ws(c)) == Some(&b':');
+        self.in_cosmo = false;
+        if named {
+            let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
+            if self.seen_cosmo {
+                return Err(err(ConfigErrorKind::DuplicateSection, line_no, ks, ke));
+            }
+            if vs != ve {
+                return Err(err(ConfigErrorKind::BadSyntax, line_no, vs, ve));
+            }
+            self.seen_cosmo = true;
+            self.in_cosmo = true;
+        }
+        Ok(())
+    }
+
+    /// A key of the first level inside the `cosmo` section.
+    fn base_line(
+        &mut self,
+        b: &[u8],
+        entry: &mut Entry,
+        cs: usize,
+        ce: usize,
+        f: Sink<'_>,
+    ) -> Result<(), ConfigError> {
+        let line_no = entry.line;
+        if let Some(p) = self.pend.take() {
+            return Err(pend_err(p));
+        }
+        self.blk = None;
+        let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
+        entry.ks = ks;
+        entry.ke = ke;
+        entry.vs = vs;
+        entry.ve = ve;
+        if vs == ve {
+            self.parent = (ks, ke);
+            entry.header = true;
+            self.pend = Some(Pending {
+                level2: false,
+                line: line_no,
+                ks,
+                ke,
+            });
+        } else {
+            self.parent = (0, 0);
+        }
+        f(entry)
+    }
+
+    /// A key of the second level. Returns after the entry was passed on.
+    fn nested_line(
+        &mut self,
+        b: &[u8],
+        entry: &mut Entry,
+        indent: usize,
+        cs: usize,
+        ce: usize,
+        f: Sink<'_>,
+    ) -> Result<(), ConfigError> {
+        let line_no = entry.line;
+        if self.blk.is_none() {
+            if self.pend.is_some_and(|p| !p.level2) {
+                self.blk = Some(indent);
+            } else {
+                return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+            }
+        }
+        let bi = self.blk.unwrap_or(indent);
+        if indent > bi {
+            let kend = parse_kv(b, line_no, cs, ce).map_or(ce, |t| t.1);
+            return Err(err(ConfigErrorKind::TooDeep, line_no, cs, kend));
+        }
+        if indent < bi {
+            return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+        }
+        if let Some(p) = self.pend.take() {
+            if p.level2 {
+                return Err(pend_err(p));
+            }
+        }
+        let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
+        if vs == ve {
+            self.pend = Some(Pending {
+                level2: true,
+                line: line_no,
+                ks,
+                ke,
+            });
+            return Ok(());
+        }
+        entry.ks = ks;
+        entry.ke = ke;
+        entry.vs = vs;
+        entry.ve = ve;
+        entry.ps = self.parent.0;
+        entry.pe = self.parent.1;
+        f(entry)
+    }
+
+    /// A content line inside the `cosmo` section.
+    fn section_line(
+        &mut self,
+        b: &[u8],
+        line_no: u32,
+        pos: usize,
+        cs: usize,
+        ce: usize,
+        f: Sink<'_>,
+    ) -> Result<(), ConfigError> {
+        if let Some(i) = sub(b, pos, cs).iter().position(|&c| c == b'\t') {
+            let t = pos + i;
+            return Err(err(ConfigErrorKind::BadSyntax, line_no, t, t + 1));
+        }
+        let indent = cs - pos;
+        let base_i = *self.base.get_or_insert(indent);
+        if indent < base_i {
+            return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
+        }
+        let mut entry = Entry {
+            line: line_no,
+            ks: 0,
+            ke: 0,
+            vs: 0,
+            ve: 0,
+            ps: 0,
+            pe: 0,
+            header: false,
+            env: false,
+        };
+        if indent == base_i {
+            self.base_line(b, &mut entry, cs, ce, f)
+        } else {
+            self.nested_line(b, &mut entry, indent, cs, ce, f)
+        }
+    }
+}
+
 /// Scans the `.yml` text. Stops before the line `stop_line` when it is not 0.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one pass state machine over the lines"
-)]
 pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), ConfigError> {
     let b = text.as_bytes();
     let (mut pos, mut line_no) = (0usize, 0u32);
-    let (mut seen_content, mut seen_doc, mut in_cosmo, mut seen_cosmo) =
-        (false, false, false, false);
-    let (mut base, mut blk): (Option<usize>, Option<usize>) = (None, None);
-    let mut parent = (0usize, 0usize);
-    let mut pend: Option<Pending> = None;
-    let pend_err = |p: Pending| err(ConfigErrorKind::BadSyntax, p.line, p.ks, p.ke);
+    let (mut seen_content, mut seen_doc) = (false, false);
+    let mut st = YamlState::default();
     while pos < b.len() {
         let mut end = pos;
         while end < b.len() && at(b, end) != b'\n' {
@@ -348,143 +508,25 @@ pub(crate) fn scan_yaml(text: &str, stop_line: u32, f: Sink<'_>) -> Result<(), C
             cs += 1;
         }
         let ce = content_end(b, cs, lend);
-        if ce <= cs {
-            pos = next;
-            continue;
-        }
-        let top = cs == pos;
-        if top && &sub(b, cs, ce) == b"---" {
-            if seen_content || seen_doc {
-                return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
-            }
-            seen_doc = true;
-            pos = next;
-            continue;
-        }
-        seen_content = true;
-        if top {
-            if let Some(p) = pend.take() {
-                return Err(pend_err(p));
-            }
-            blk = None;
-            parent = (0, 0);
-            base = None;
-            let named = sub(b, cs, ce).starts_with(b"cosmo")
-                && sub(b, cs + 5, ce).iter().find(|&&c| !is_ws(c)) == Some(&b':');
-            in_cosmo = false;
-            if named {
-                let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
-                if seen_cosmo {
-                    return Err(err(ConfigErrorKind::DuplicateSection, line_no, ks, ke));
+        if ce > cs {
+            let top = cs == pos;
+            if top && &sub(b, cs, ce) == b"---" {
+                if seen_content || seen_doc {
+                    return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
                 }
-                if vs != ve {
-                    return Err(err(ConfigErrorKind::BadSyntax, line_no, vs, ve));
-                }
-                seen_cosmo = true;
-                in_cosmo = true;
-            }
-            pos = next;
-            continue;
-        }
-        if !in_cosmo {
-            pos = next;
-            continue;
-        }
-        if sub(b, pos, cs).contains(&b'\t') {
-            let t = pos
-                + sub(b, pos, cs)
-                    .iter()
-                    .position(|&c| c == b'\t')
-                    .unwrap_or(0);
-            return Err(err(ConfigErrorKind::BadSyntax, line_no, t, t + 1));
-        }
-        let indent = cs - pos;
-        let base_i = *base.get_or_insert(indent);
-        if indent < base_i {
-            return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
-        }
-        let mut entry = Entry {
-            line: line_no,
-            ks: 0,
-            ke: 0,
-            vs: 0,
-            ve: 0,
-            ps: 0,
-            pe: 0,
-            header: false,
-            env: false,
-        };
-        if indent == base_i {
-            if let Some(p) = pend.take() {
-                return Err(pend_err(p));
-            }
-            blk = None;
-            let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
-            entry.ks = ks;
-            entry.ke = ke;
-            entry.vs = vs;
-            entry.ve = ve;
-            if vs == ve {
-                parent = (ks, ke);
-                entry.header = true;
-                pend = Some(Pending {
-                    level2: false,
-                    line: line_no,
-                    ks,
-                    ke,
-                });
+                seen_doc = true;
             } else {
-                parent = (0, 0);
-            }
-            f(&entry)?;
-        } else {
-            let first = match blk {
-                None => {
-                    if pend.is_some_and(|p| !p.level2) {
-                        blk = Some(indent);
-                        true
-                    } else {
-                        return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
-                    }
-                }
-                Some(_) => false,
-            };
-            let bi = blk.unwrap_or(indent);
-            let _ = first;
-            if indent > bi {
-                let kend = parse_kv(b, line_no, cs, ce).map_or(ce, |t| t.1);
-                return Err(err(ConfigErrorKind::TooDeep, line_no, cs, kend));
-            }
-            if indent < bi {
-                return Err(err(ConfigErrorKind::BadSyntax, line_no, cs, ce));
-            }
-            if let Some(p) = pend.take() {
-                if p.level2 {
-                    return Err(pend_err(p));
+                seen_content = true;
+                if top {
+                    st.top_line(b, line_no, cs, ce)?;
+                } else if st.in_cosmo {
+                    st.section_line(b, line_no, pos, cs, ce, f)?;
                 }
             }
-            let (ks, ke, vs, ve) = parse_kv(b, line_no, cs, ce)?;
-            if vs == ve {
-                pend = Some(Pending {
-                    level2: true,
-                    line: line_no,
-                    ks,
-                    ke,
-                });
-                pos = next;
-                continue;
-            }
-            entry.ks = ks;
-            entry.ke = ke;
-            entry.vs = vs;
-            entry.ve = ve;
-            entry.ps = parent.0;
-            entry.pe = parent.1;
-            f(&entry)?;
         }
         pos = next;
     }
-    match pend {
+    match st.pend {
         Some(p) if stop_line == 0 => Err(pend_err(p)),
         _ => Ok(()),
     }
