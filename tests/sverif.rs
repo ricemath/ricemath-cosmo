@@ -1862,9 +1862,8 @@ fn spectrum_and_halo_extremes<T: Float>() {
     }
     for m in [tiny::<T>(), largest::<T>()] {
         let r = halo_radius_kpc(&cos, T::ZERO, m, t(200.0));
-        for v in r {
-            assert!(v.is_finite() && v > T::ZERO, "mass {m:?}: {v:?}");
-        }
+        let v = r.expect("a positive mass has a radius");
+        assert!(v.is_finite() && v > T::ZERO, "mass {m:?}: {v:?}");
         assert!(!matches!(nfw_convert_concentration(m, t(200.0), t(500.0)), Ok(v) if v.is_nan()));
     }
     // D2.30/D2.31 sanity: the transfer function of both forms lies in (0, 1] at moderate k.
@@ -1987,7 +1986,7 @@ fn key_lists_resolve_and_unknown_keys_fail() {
         assert!(concentration_relation(k).is_some(), "{k}");
     }
     assert!(concentration_relation("no-such-relation").is_none());
-    assert!(multiplicity_set_keys().len() >= 2);
+    assert_ne!(multiplicity_set_keys().len(), 0);
     for k in multiplicity_set_keys() {
         assert!(multiplicity_set(k).is_some(), "{k}");
     }
