@@ -73,8 +73,9 @@ fn single_precision_overflow_preserves_output() {
     };
     let mut out = -7.0_f32;
     // SAFETY: params and out are valid and disjoint; null detail is allowed.
-    let code =
-        unsafe { rm_cosmo_luminosity_erg_s_f32(&raw const params, 1.0, 1e30, &raw mut out, ptr::null_mut()) };
+    let code = unsafe {
+        rm_cosmo_luminosity_erg_s_f32(&raw const params, 1.0, 1e30, &raw mut out, ptr::null_mut())
+    };
     assert_eq!(rm_cosmo_error_kind(code), RM_COSMO_NO_VALUE);
     assert_eq!(out, -7.0);
     // SAFETY: out is valid and null detail is allowed; the core checks the infinite input.
