@@ -1804,6 +1804,7 @@ use ricemath_cosmo::settings::Settings;
 use ricemath_cosmo::transfer_eh98::{
     transfer_eh98_nowiggle, transfer_eh98_nowiggle_u, transfer_eh98_propagate, transfer_eh98_u,
 };
+use ricemath_cosmo::power_spectrum::power_spectrum_eh98;
 use ricemath_cosmo::uncertain::UncertainError;
 
 /// D3.20: pure w = -0.3 dark energy has the closed form (c/H0) a^0.05 / 0.05, for a = 1/(1+z).
