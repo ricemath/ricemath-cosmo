@@ -11,6 +11,10 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
+## Install
+
+Install with `npm install @ricemath/cosmo`. If the registry does not have this version, build it from the source using the steps below.
+
 ## Install from npm
 
 ```sh

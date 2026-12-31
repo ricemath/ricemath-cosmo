@@ -8,7 +8,7 @@ This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in th
 
 ## Install
 
-You need Swift 6 or newer and a Rust toolchain. The Swift package has no other dependency. It calls the C library of this project. No package index holds the package yet, so you use the source folder.
+You need Swift 6 or newer and a Rust toolchain. The Swift package has no other dependency. It calls the C library of this project. Add the package with `.package(url: "https://github.com/ricemath/ricemath-cosmo", from: "0.1.2")`. If the registry does not have this version, build it from the source folder:
 
 1. Build the C library in a copy of this repository: `cargo build --release -p ricemath-cosmo-capi`. This makes `target/release/libricemath_cosmo_capi.so`.
 2. Add the `swift/` folder of the copy as a path dependency in the `Package.swift` of your program:
