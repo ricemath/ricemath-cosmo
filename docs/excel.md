@@ -1427,7 +1427,7 @@ Not in this language: omega_matter_u, omega_matter_propagate, omega_dark_energy_
 Newest first. Only changes that an Excel user can see are listed. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-cosmo/blob/main/CHANGELOG.d/_frame.md) has all changes.
 
 - **Unreleased:** a C library is in the `capi/` folder. The XLL add-in calls it. You build both add-ins from a checkout.
-- **0.1.1:** the Office add-in and the XLL add-in are not in a registry or a store. Rust, Python and JavaScript have their releases.
+- **0.1.1:** install the Office add-in with `npm install @ricemath/cosmo-excel`. If the registry does not have this version, build it from the source. Rust, Python and JavaScript have their releases.
 - **0.1.0:** the Rust crate has the 31 functions that the add-ins give, in double precision.
 
 ## Help

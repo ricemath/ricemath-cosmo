@@ -11,11 +11,15 @@ The `wasm/` crate exposes the model and all 31 functions through a plain C ABI w
 | 3 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 4 | Document, Node example, README | done |
 
-## Install from npm
+## Install
 
-```sh
-npm install @ricemath/cosmo
-```
+Install with `npm install @ricemath/cosmo`. If the registry does not have this version, build it from the source using the steps below.
+
+## Install
+
+Install with `npm install @ricemath/cosmo`. If the registry does not have this version, build it from source using the steps below.
+
+## Install from npm
 
 Use Node 22 or later. The package is an ES module. The npm page is https://www.npmjs.com/package/@ricemath/cosmo.
 The package holds the `cosmo.wasm` file, and `load()` with no argument reads it.
@@ -243,7 +247,7 @@ Members: `get`, `set`, `setNamed`, `fromYaml`, `fromEnvText`, `yaml`, `fingerpri
   Gyr for times, kg/m^3 for densities, K for temperatures, and Mpc^3 for volumes.
   The table above gives the units for angular scales and differential volume.
 - A Rust panic is a `WebAssembly.RuntimeError`.
-- `@ricemath/cosmo` in `wasm/js/package.json` is private and not published.
+- `@ricemath/cosmo` in `wasm/js/package.json` is the npm package name.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits

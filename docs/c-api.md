@@ -8,7 +8,7 @@ The C library `capi/` gives you that library from C. It is a thin layer over the
 
 ## Install
 
-The library is not in a package registry. Build it from a checkout of the repository. You need a Rust toolchain (version 1.85 or later) and a C99 compiler. The build is tested on Linux.
+Install the Rust crate with `cargo add ricemath-cosmo`. If the registry does not have this version, build it from a checkout of the repository. You need a Rust toolchain (version 1.85 or later) and a C99 compiler. The build is tested on Linux.
 
 ```sh
 cargo build --release -p ricemath-cosmo-capi

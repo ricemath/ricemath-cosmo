@@ -6,7 +6,7 @@
 
 ## Install
 
-You need PHP 8.2 or newer with the `ffi` extension. The package has no other PHP dependency. It is not in a public package index. Install it from a copy of this repository:
+You need PHP 8.2 or newer with the `ffi` extension. The package has no other PHP dependency. Install with `cpanm Math::RiceMath::Cosmo`. If the registry does not have this version, build it from a copy of this repository:
 
 1. Copy the `php/` folder of this repository into your project, for example to `libs/ricemath-cosmo/`.
 2. Build the C library: `cargo build --release -p ricemath-cosmo-capi`. This makes `target/release/libricemath_cosmo_capi.so` (`.dylib` on macOS, `ricemath_cosmo_capi.dll` on Windows).

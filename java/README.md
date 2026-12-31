@@ -6,16 +6,14 @@
 
 ## Install
 
-Use JDK 22 or newer. There is no third-party Java dependency and no JNI. The package is not on Maven Central yet.
-
-Until then, build it from the source. Run these steps in a copy of this repository:
+Use JDK 22 or newer. There is no third-party Java dependency and no JNI. Install with the Maven or Gradle declaration below. If the registry does not have this version, build it from the source: run these steps in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-cosmo-capi`
 2. Compile the classes: `javac --release 22 -d build/classes $(find java/src/main/java -name '*.java')`
 3. Make the jar: `jar --create --file ricemath-cosmo.jar -C build/classes .`
 4. Run Java with the jar on the class path, `--enable-native-access=ALL-UNNAMED`, and the system property `-Dricemath.cosmo.lib=<full path of the C library in target/release/>`.
 
-When the package is on Maven Central, this command installs it. The jar holds the C library for each platform, so you install no C library.
+The jar holds the C library for each platform, so you install no C library.
 
 Maven:
 
