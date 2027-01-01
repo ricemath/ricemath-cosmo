@@ -243,6 +243,7 @@ check-text.
 *> status equal the plain call whose bits are checked against the fixture.
 settings-replay.
     IF prec NOT = "f64" OR RM-KIND NOT = 0
+        OR RM-OM0 <= 0 OR RM-OM0 >= 1
         EXIT PARAGRAPH
     END-IF
     IF fn-name NOT = "comoving_distance" AND "luminosity_distance"

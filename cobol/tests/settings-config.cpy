@@ -16,9 +16,11 @@ configure-settings.
     PERFORM set-numeric
     MOVE Z"w0" TO RM-S-KEY
     MOVE RM-W0 TO RM-S-X
+    IF RM-DARK-ENERGY = 0 MOVE -1 TO RM-S-X END-IF
     PERFORM set-numeric
     MOVE Z"wa" TO RM-S-KEY
     MOVE RM-WA TO RM-S-X
+    IF RM-DARK-ENERGY NOT = 2 MOVE 0 TO RM-S-X END-IF
     PERFORM set-numeric
     MOVE Z"include_radiation" TO RM-S-KEY
     MOVE 1 TO RM-S-X
