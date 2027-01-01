@@ -25,3 +25,4 @@ t/22-page-examples.t
 t/22-pod.t
 t/23-uncertain.t
 t/30-halo-sets.t
+t/25-settings-replay.t

@@ -48,28 +48,7 @@ for my $line (@lines) {
     if (   $kind eq 'f64'
         && $name =~ /\Ahalo_(?:radius_kpc|mass_msun|concentration|multiplicity)\z/x )
     {
-        my $settings = Math::RiceMath::Cosmo::Settings->new;
-        my @numbers;
-        if ( $model{$name} ) {
-            $settings->set( 'parameters.h0',     $a[0] );
-            $settings->set( 'parameters.om0',    $a[1] );
-            $settings->set( 'include_radiation', 0 );
-            $settings->set( 'halo_overdensity',  $a[4] );
-            @numbers = @a[ 2, 3 ];
-        }
-        elsif ( $name eq 'halo_concentration' ) {
-            $settings->set_named( 'concentration_relation', $key );
-            $settings->set_named( 'halo_reference',         'virial_bn98' ) if $key =~ /_vir\z/x;
-
-            # The oracle mass uses solar masses / h; settings take solar masses.
-            $settings->set( 'parameters.h0', 100 );
-            @numbers = @a;
-        }
-        else {
-            $settings->set_named( 'multiplicity_function', $key );
-            @numbers = @a;
-        }
-        my $via_settings = $settings->call( $name, @numbers );
+        my $via_settings = settings_value( $name, $key, \@a );
         ok( abs( $via_settings - $oracle ) <= $bound, "$name settings oracle $key" );
     }
 }
@@ -152,6 +131,33 @@ for my $call (@bad) {
         ['Math::RiceMath::Cosmo::Error::InvalidInput'],
         'invalid input ' . $index++
     );
+}
+
+# Replay a halo oracle row through its settings form.
+sub settings_value {
+    my ( $name, $key, $a ) = @_;
+    my $settings = Math::RiceMath::Cosmo::Settings->new;
+    my @numbers;
+    if ( $model{$name} ) {
+        $settings->set( 'parameters.h0',     $a->[0] );
+        $settings->set( 'parameters.om0',    $a->[1] );
+        $settings->set( 'include_radiation', 0 );
+        $settings->set( 'halo_overdensity',  $a->[4] );
+        @numbers = @a[ 2, 3 ];
+    }
+    elsif ( $name eq 'halo_concentration' ) {
+        $settings->set_named( 'concentration_relation', $key );
+        $settings->set_named( 'halo_reference',         'virial_bn98' ) if $key =~ /_vir\z/x;
+
+        # The oracle mass uses solar masses / h; settings take solar masses.
+        $settings->set( 'parameters.h0', 100 );
+        @numbers = @{$a};
+    }
+    else {
+        $settings->set_named( 'multiplicity_function', $key );
+        @numbers = @{$a};
+    }
+    return $settings->call( $name, @numbers );
 }
 
 done_testing;
