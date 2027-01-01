@@ -17,6 +17,8 @@ COPY "rmcosmo-types.cpy".
 COPY "rmcosmo-settings.cpy".
 01 settings-rows BINARY-LONG VALUE 0.
 01 settings-scale COMP-2.
+01 luminosity-result COMP-2.
+01 luminosity-code BINARY-LONG SIGNED.
 01 results-path PIC X(500).
 01 file-state PIC XX.
 01 tag PIC X(4).
@@ -276,6 +278,20 @@ settings-replay.
                 END-IF
             ELSE
                 IF RM-S-RESULT NOT = y PERFORM report-row END-IF
+            END-IF
+        END-IF
+    END-IF
+    IF fn-name = "luminosity_distance"
+        MOVE 1.0E-12 TO RM-S-Y
+        CALL "rm_cosmo_luminosity_erg_s" USING RM-COSMO-PARAMS
+            BY VALUE RM-S-X RM-S-Y BY REFERENCE luminosity-result
+            RM-COSMO-ERROR-DETAIL RETURNING luminosity-code
+        PERFORM RM-SETTINGS-LUMINOSITY-ERG-S
+        IF RM-S-CODE NOT = luminosity-code
+            PERFORM report-row
+        ELSE
+            IF RM-S-CODE = 0 AND RM-S-RESULT NOT = luminosity-result
+                PERFORM report-row
             END-IF
         END-IF
     END-IF.

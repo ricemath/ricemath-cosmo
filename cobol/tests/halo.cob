@@ -398,6 +398,7 @@ settings-replay.
             MOVE Z"halo_reference" TO RM-S-KEY
             MOVE Z"critical" TO RM-S-NAME
             IF FUNCTION TRIM(fld(3)) = "duffy2008_vir_full_z0_2"
+                OR "duttonmaccio2014_nfw_vir"
                 MOVE Z"virial_bn98" TO RM-S-NAME
             END-IF
             PERFORM RM-SETTINGS-SET-NAMED
