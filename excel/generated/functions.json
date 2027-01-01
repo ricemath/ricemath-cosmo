@@ -524,6 +524,1120 @@
       }
     },
     {
+      "id": "LOOKBACK_TIME",
+      "name": "LOOKBACK_TIME",
+      "description": "Elapsed time since emission.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AGE",
+      "name": "AGE",
+      "description": "Age of the universe at emission.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_LOOKBACK_TIME",
+      "name": "REDSHIFT_AT_LOOKBACK_TIME",
+      "description": "Redshift at an elapsed time, searched through z = 1e12.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Lookback time (Gyr, finite, at least 0 and below the age today).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_AGE",
+      "name": "REDSHIFT_AT_AGE",
+      "description": "Redshift at an age, searched through z = 1e12.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Age (Gyr, finite, positive and at most the age today).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUBBLE_DISTANCE",
+      "name": "HUBBLE_DISTANCE",
+      "description": "Expansion distance scale, c/H0.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSVERSE_COMOVING_DISTANCE",
+      "name": "TRANSVERSE_COMOVING_DISTANCE",
+      "description": "Transverse comoving distance from the observer.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_DISTANCE_BETWEEN",
+      "name": "COMOVING_DISTANCE_BETWEEN",
+      "description": "Line-of-sight comoving separation between epochs.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ANGULAR_DIAMETER_DISTANCE_BETWEEN",
+      "name": "ANGULAR_DIAMETER_DISTANCE_BETWEEN",
+      "description": "Angular diameter distance seen from the nearer epoch.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PARTICLE_HORIZON",
+      "name": "PARTICLE_HORIZON",
+      "description": "Comoving distance light travels from the big bang.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SOUND_HORIZON",
+      "name": "SOUND_HORIZON",
+      "description": "Comoving photon-baryon sound horizon; requires photons.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ob0",
+          "description": "Baryon density fraction (dimensionless, finite, 0 through om0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_VOLUME",
+      "name": "COMOVING_VOLUME",
+      "description": "Whole-sky enclosed comoving volume.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMOVING_VOLUME_BETWEEN",
+      "name": "COMOVING_VOLUME_BETWEEN",
+      "description": "Whole-sky comoving shell volume.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_COMOVING_VOLUME",
+      "name": "DIFFERENTIAL_COMOVING_VOLUME",
+      "description": "Comoving volume per unit redshift and solid angle.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSFER_EH98",
+      "name": "TRANSFER_EH98",
+      "description": "Eisenstein-Hu 1998 transfer function with baryon wiggles.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m",
+          "description": "Matter density fraction (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction (finite, positive, below omega_m).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Dimensionless Hubble constant (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRANSFER_EH98_NOWIGGLE",
+      "name": "TRANSFER_EH98_NOWIGGLE",
+      "description": "Eisenstein-Hu 1998 transfer function without wiggles.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m",
+          "description": "Matter density fraction (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction (finite, positive, below omega_m).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Dimensionless Hubble constant (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECOMBINATION_REDSHIFT_HS96",
+      "name": "RECOMBINATION_REDSHIFT_HS96",
+      "description": "Redshift of recombination (Hu and Sugiyama 1996 fit).",
+      "parameters": [
+        {
+          "name": "baryon_h2",
+          "description": "Physical baryon density omega_b h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2",
+          "description": "Physical matter density omega_m h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DRAG_REDSHIFT_EH98",
+      "name": "DRAG_REDSHIFT_EH98",
+      "description": "Redshift of the baryon drag epoch (Eisenstein and Hu 1998 fit).",
+      "parameters": [
+        {
+          "name": "baryon_h2",
+          "description": "Physical baryon density omega_b h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2",
+          "description": "Physical matter density omega_m h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_SPECTRUM_EH98",
+      "name": "POWER_SPECTRUM_EH98",
+      "description": "Linear matter power spectrum P(k) at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude in (Mpc/h)^(3+n_s) (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SIGMA8_FROM_AMPLITUDE",
+      "name": "SIGMA8_FROM_AMPLITUDE",
+      "description": "The sigma8 that follows from a spectrum amplitude.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude in (Mpc/h)^(3+n_s) (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AMPLITUDE_FROM_SIGMA8",
+      "name": "AMPLITUDE_FROM_SIGMA8",
+      "description": "The spectrum amplitude that follows from sigma8.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma8",
+          "description": "sigma8 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODEL",
+      "name": "MODEL",
+      "description": "Checked model values in field order.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "VIRIAL_OVERDENSITY_BN98",
+      "name": "VIRIAL_OVERDENSITY_BN98",
+      "description": "Virial overdensity of a halo in the Bryan and Norman 1998 fit.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_RADIUS_KPC",
+      "name": "HALO_RADIUS_KPC",
+      "description": "Halo radius for a mass and an overdensity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity",
+          "description": "Overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_MASS_MSUN",
+      "name": "HALO_MASS_MSUN",
+      "description": "Halo mass for a radius and an overdensity.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity",
+          "description": "Overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_DENSITY_MSUN_KPC3",
+      "name": "NFW_DENSITY_MSUN_KPC3",
+      "description": "NFW density at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_ENCLOSED_MASS_MSUN",
+      "name": "NFW_ENCLOSED_MASS_MSUN",
+      "description": "NFW mass inside a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_CIRCULAR_VELOCITY_KM_S",
+      "name": "NFW_CIRCULAR_VELOCITY_KM_S",
+      "description": "NFW circular velocity at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_POTENTIAL_KM2_S2",
+      "name": "NFW_POTENTIAL_KM2_S2",
+      "description": "NFW potential at a radius.",
+      "parameters": [
+        {
+          "name": "mass_msun",
+          "description": "Halo mass in solar masses (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_kpc",
+          "description": "Halo radius in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "concentration",
+          "description": "NFW concentration (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_kpc",
+          "description": "Radius of the point in kpc (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NFW_CONVERT_CONCENTRATION",
+      "name": "NFW_CONVERT_CONCENTRATION",
+      "description": "NFW concentration for another overdensity.",
+      "parameters": [
+        {
+          "name": "concentration",
+          "description": "NFW concentration at the first overdensity (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity_from",
+          "description": "First overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overdensity_to",
+          "description": "Second overdensity relative to the critical density (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_CONCENTRATION",
+      "name": "HALO_CONCENTRATION",
+      "description": "Halo concentration from a named relation.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Relation name: duffy2008_200c_full_z0_2, duttonmaccio2014_nfw_200c or duttonmaccio2014_nfw_vir.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass_msun_per_h",
+          "description": "Halo mass in solar masses per h (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HALO_MULTIPLICITY",
+      "name": "HALO_MULTIPLICITY",
+      "description": "Halo multiplicity function f(sigma) from a named set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Set name: tinker2008_table2_delta200.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Mass variance sigma (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COSMOLOGY_SET",
+      "name": "COSMOLOGY_SET",
+      "description": "Values of a named cosmological parameter set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Set name: planck2018_ttteee_lowe_lensing, planck2018_ttteee_lowe_lensing_bao, planck2015_ttteee_lowp_lensing_ext or wmap9_ecmb_bao_h0.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPER_KPC_PER_ARCSEC",
+      "name": "PROPER_KPC_PER_ARCSEC",
+      "description": "Proper size in kpc of one arcsecond at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOOKBACK_TIME_BETWEEN",
+      "name": "LOOKBACK_TIME_BETWEEN",
+      "description": "Time between two redshifts.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "First redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Second redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SURVEY_COMOVING_VOLUME",
+      "name": "SURVEY_COMOVING_VOLUME",
+      "description": "Comoving volume of a survey between two redshifts.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_low",
+          "description": "Lower redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_high",
+          "description": "Upper redshift (dimensionless, finite and at least z_low).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area_deg2",
+          "description": "Sky area in square degrees (positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LUMINOSITY_ERG_S",
+      "name": "LUMINOSITY_ERG_S",
+      "description": "Luminosity from a flux at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_erg_s_cm2",
+          "description": "Flux in erg/s/cm^2 (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FLUX_ERG_S_CM2",
+      "name": "FLUX_ERG_S_CM2",
+      "description": "Flux from a luminosity at redshift z.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "luminosity_erg_s",
+          "description": "Luminosity in erg/s (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAND_LUMINOSITY_ERG_S",
+      "name": "BAND_LUMINOSITY_ERG_S",
+      "description": "Luminosity in the rest-frame band from a flux, with a K correction for a power law.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and greater than 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flux_erg_s_cm2",
+          "description": "Flux in erg/s/cm^2 (nonnegative).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "photon_index",
+          "description": "Photon index of the power law (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "OMEGA_MATTER_U",
       "name": "OMEGA_MATTER_U",
       "description": "Matter fraction of the critical density at redshift z. With standard deviations: one row of value, std_dev and note.",
@@ -1039,6 +2153,1214 @@
         {
           "name": "z_sd",
           "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUBBLE_PARAMETER_U",
+      "name": "HUBBLE_PARAMETER_U",
+      "description": "Expansion rate at redshift z. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_COMOVING_DISTANCE_U",
+      "name": "REDSHIFT_AT_COMOVING_DISTANCE_U",
+      "description": "Redshift at a radial comoving distance. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Distance (Mpc, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value_sd",
+          "description": "Standard deviation of value, in the unit of value (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_LUMINOSITY_DISTANCE_U",
+      "name": "REDSHIFT_AT_LUMINOSITY_DISTANCE_U",
+      "description": "Redshift at a luminosity distance on its rising branch. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Distance (Mpc, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value_sd",
+          "description": "Standard deviation of value, in the unit of value (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_DISTANCE_MODULUS_U",
+      "name": "REDSHIFT_AT_DISTANCE_MODULUS_U",
+      "description": "Redshift at a distance modulus on its rising branch. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Distance modulus (magnitudes, finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value_sd",
+          "description": "Standard deviation of value, in the unit of value (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DISTANCE_MODULUS_U",
+      "name": "DISTANCE_MODULUS_U",
+      "description": "Apparent minus absolute magnitude; no finite value at z = 0. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROPER_KPC_PER_ARCMIN_U",
+      "name": "PROPER_KPC_PER_ARCMIN_U",
+      "description": "Proper length spanned by one arcminute. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMOVING_KPC_PER_ARCMIN_U",
+      "name": "COMOVING_KPC_PER_ARCMIN_U",
+      "description": "Comoving length spanned by one arcminute. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUBBLE_TIME_U",
+      "name": "HUBBLE_TIME_U",
+      "description": "Expansion time scale, 1/H0. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOOKBACK_TIME_U",
+      "name": "LOOKBACK_TIME_U",
+      "description": "Elapsed time since emission. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AGE_U",
+      "name": "AGE_U",
+      "description": "Age of the universe at emission. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_LOOKBACK_TIME_U",
+      "name": "REDSHIFT_AT_LOOKBACK_TIME_U",
+      "description": "Redshift at an elapsed time, searched through z = 1e12. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Lookback time (Gyr, finite, at least 0 and below the age today).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value_sd",
+          "description": "Standard deviation of value, in the unit of value (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "REDSHIFT_AT_AGE_U",
+      "name": "REDSHIFT_AT_AGE_U",
+      "description": "Redshift at an age, searched through z = 1e12. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value",
+          "description": "Age (Gyr, finite, positive and at most the age today).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "value_sd",
+          "description": "Standard deviation of value, in the unit of value (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUBBLE_DISTANCE_U",
+      "name": "HUBBLE_DISTANCE_U",
+      "description": "Expansion distance scale, c/H0. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRANSVERSE_COMOVING_DISTANCE_U",
+      "name": "TRANSVERSE_COMOVING_DISTANCE_U",
+      "description": "Transverse comoving distance from the observer. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMOVING_DISTANCE_BETWEEN_U",
+      "name": "COMOVING_DISTANCE_BETWEEN_U",
+      "description": "Line-of-sight comoving separation between epochs. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1_sd",
+          "description": "Standard deviation of z1, in the unit of z1 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2_sd",
+          "description": "Standard deviation of z2, in the unit of z2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ANGULAR_DIAMETER_DISTANCE_BETWEEN_U",
+      "name": "ANGULAR_DIAMETER_DISTANCE_BETWEEN_U",
+      "description": "Angular diameter distance seen from the nearer epoch. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1_sd",
+          "description": "Standard deviation of z1, in the unit of z1 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2_sd",
+          "description": "Standard deviation of z2, in the unit of z2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PARTICLE_HORIZON_U",
+      "name": "PARTICLE_HORIZON_U",
+      "description": "Comoving distance light travels from the big bang. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOUND_HORIZON_U",
+      "name": "SOUND_HORIZON_U",
+      "description": "Comoving photon-baryon sound horizon; requires photons. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ob0",
+          "description": "Baryon density fraction (dimensionless, finite, 0 through om0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ob0_sd",
+          "description": "Standard deviation of ob0, in the unit of ob0 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMOVING_VOLUME_U",
+      "name": "COMOVING_VOLUME_U",
+      "description": "Whole-sky enclosed comoving volume. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "COMOVING_VOLUME_BETWEEN_U",
+      "name": "COMOVING_VOLUME_BETWEEN_U",
+      "description": "Whole-sky comoving shell volume. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1",
+          "description": "Near redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2",
+          "description": "Far redshift (dimensionless, finite and at least z1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z1_sd",
+          "description": "Standard deviation of z1, in the unit of z1 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z2_sd",
+          "description": "Standard deviation of z2, in the unit of z2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIFFERENTIAL_COMOVING_VOLUME_U",
+      "name": "DIFFERENTIAL_COMOVING_VOLUME_U",
+      "description": "Comoving volume per unit redshift and solid angle. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (dimensionless, finite and at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRANSFER_EH98_U",
+      "name": "TRANSFER_EH98_U",
+      "description": "Eisenstein-Hu 1998 transfer function with baryon wiggles. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m",
+          "description": "Matter density fraction (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction (finite, positive, below omega_m).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Dimensionless Hubble constant (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m_sd",
+          "description": "Standard deviation of omega_m, in the unit of omega_m (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b_sd",
+          "description": "Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, in the unit of h (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb_sd",
+          "description": "Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TRANSFER_EH98_NOWIGGLE_U",
+      "name": "TRANSFER_EH98_NOWIGGLE_U",
+      "description": "Eisenstein-Hu 1998 transfer function without wiggles. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m",
+          "description": "Matter density fraction (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction (finite, positive, below omega_m).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h",
+          "description": "Dimensionless Hubble constant (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_m_sd",
+          "description": "Standard deviation of omega_m, in the unit of omega_m (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b_sd",
+          "description": "Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_sd",
+          "description": "Standard deviation of h, in the unit of h (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb_sd",
+          "description": "Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECOMBINATION_REDSHIFT_HS96_U",
+      "name": "RECOMBINATION_REDSHIFT_HS96_U",
+      "description": "Redshift of recombination (Hu and Sugiyama 1996 fit). With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "baryon_h2",
+          "description": "Physical baryon density omega_b h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2",
+          "description": "Physical matter density omega_m h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "baryon_h2_sd",
+          "description": "Standard deviation of baryon_h2, in the unit of baryon_h2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2_sd",
+          "description": "Standard deviation of matter_h2, in the unit of matter_h2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DRAG_REDSHIFT_EH98_U",
+      "name": "DRAG_REDSHIFT_EH98_U",
+      "description": "Redshift of the baryon drag epoch (Eisenstein and Hu 1998 fit). With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "baryon_h2",
+          "description": "Physical baryon density omega_b h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2",
+          "description": "Physical matter density omega_m h^2 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "baryon_h2_sd",
+          "description": "Standard deviation of baryon_h2, in the unit of baryon_h2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "matter_h2_sd",
+          "description": "Standard deviation of matter_h2, in the unit of matter_h2 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_SPECTRUM_EH98_U",
+      "name": "POWER_SPECTRUM_EH98_U",
+      "description": "Linear matter power spectrum P(k) at redshift z. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k",
+          "description": "Wavenumber in h/Mpc (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Redshift (finite, at least 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude in (Mpc/h)^(3+n_s) (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in the unit of k (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in the unit of z (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_s_sd",
+          "description": "Standard deviation of n_s, in the unit of n_s (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude_sd",
+          "description": "Standard deviation of amplitude, in the unit of amplitude (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b_sd",
+          "description": "Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb_sd",
+          "description": "Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SIGMA8_FROM_AMPLITUDE_U",
+      "name": "SIGMA8_FROM_AMPLITUDE_U",
+      "description": "The sigma8 that follows from a spectrum amplitude. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude",
+          "description": "Amplitude in (Mpc/h)^(3+n_s) (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s_sd",
+          "description": "Standard deviation of n_s, in the unit of n_s (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "amplitude_sd",
+          "description": "Standard deviation of amplitude, in the unit of amplitude (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b_sd",
+          "description": "Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb_sd",
+          "description": "Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AMPLITUDE_FROM_SIGMA8_U",
+      "name": "AMPLITUDE_FROM_SIGMA8_U",
+      "description": "The spectrum amplitude that follows from sigma8. With standard deviations: one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Cosmology range: h0 (km/s/Mpc, positive), om0, ode0 (nonnegative), Tcmb0 (K), Neff, dark (0 Lambda, 1 w, 2 w0wa), w0, wa, kind (0 flat, 1 curved); optional after ode0. Lambda without radiation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s",
+          "description": "Spectral index (finite).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma8",
+          "description": "sigma8 (finite, positive).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b",
+          "description": "Baryon density fraction.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb",
+          "description": "CMB temperature in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviations of c, in the same cells (empty counts as 0; the dark and kind cells are not used).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "n_s_sd",
+          "description": "Standard deviation of n_s, in the unit of n_s (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma8_sd",
+          "description": "Standard deviation of sigma8, in the unit of sigma8 (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "omega_b_sd",
+          "description": "Standard deviation of omega_b, in the unit of omega_b (empty counts as 0).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_cmb_sd",
+          "description": "Standard deviation of t_cmb, in the unit of t_cmb (empty counts as 0).",
           "type": "number",
           "dimensionality": "scalar"
         }
