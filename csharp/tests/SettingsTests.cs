@@ -7,7 +7,7 @@ internal static partial class Program
 
     private static void SettingsCases(string root)
     {
-        _ = root;
+        SettingsCosmologyReplay(root);
         Settings s = Settings.Default();
         Check(s.Get("parameters.h0") == 67.36 && s.Get("parameters.h0_sd") == 0.54 && s.Get("w0") == -1.0 && s.Get("halo_overdensity") == 200.0, "default values");
         Check(s.GetNamed("parameters") == "planck2018_ttteee_lowe_lensing", "default set");
@@ -96,4 +96,51 @@ internal static partial class Program
             Check(e.Kind == CosmoErrorKind.InvalidInput, "invalid input");
         }
     }
+    private static void SettingsCosmologyReplay(string root)
+    {
+        // Given generated halo rows, converting settings must preserve the model inputs and result.
+        int seen = 0;
+        foreach (string line in File.ReadLines(Path.Combine(root, "tests", "data", "halo.tsv")))
+        {
+            string[] row = line.Split('\t');
+            if (row[0] != "virial_overdensity_bn98" || row[1] != "f64") continue;
+            Settings s = Settings.Default();
+            s.Set("parameters.h0", Num(row[3]));
+            s.Set("parameters.om0", Num(row[4]));
+            s.Set("include_radiation", 0);
+            CosmoParams model = s.Cosmology();
+            Check(model.H0 == Num(row[3]) && model.Om0 == Num(row[4]) && model.Kind == CosmologyKind.Flat,
+                "settings model fields");
+            Check(model.TCmb0 == 0 && model.NEff == 0 && model.DarkEnergy == DarkEnergyModel.Lambda,
+                "settings model without radiation");
+            double got = Cosmology.VirialOverdensityBn98(model, Num(row[5]));
+            double expected = Num(row[8]);
+            Check(Math.Abs(got - expected) <= Num(row[9]) * Math.Pow(2, -52) * Math.Abs(expected),
+                "settings cosmology halo replay");
+            seen++;
+        }
+
+        Check(seen > 0, "settings cosmology replay has rows");
+        Settings changed = Settings.Default();
+        CosmoParams radiating = changed.Cosmology();
+        Check(radiating.TCmb0 == changed.Get("parameters.t_cmb0") && radiating.NEff == changed.Get("parameters.n_eff"),
+            "settings model radiation fields");
+        changed.Set("w0", -0.9);
+        Check(changed.Cosmology().DarkEnergy == DarkEnergyModel.ConstantW && changed.Cosmology().W0 == -0.9,
+            "settings model constant w");
+        changed.Set("wa", 0.1);
+        CosmoParams varying = changed.Cosmology();
+        Check(varying.DarkEnergy == DarkEnergyModel.W0Wa && varying.Wa == 0.1, "settings model w0wa");
+        changed.SetNamed("parameters", "wmap9_wcdm");
+        try
+        {
+            changed.Cosmology();
+            Fail("settings cosmology accepted a set without radiation parameters");
+        }
+        catch (CosmoException e)
+        {
+            Check(e.Kind == CosmoErrorKind.NoValue, "settings cosmology preserves the error kind");
+        }
+    }
+
 }
