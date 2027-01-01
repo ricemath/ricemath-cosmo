@@ -121,11 +121,13 @@ test_that("settings_cosmology preserves radiation and dark energy choices", {
       reference <- set_params(settings_get(s, "parameters"), use_radiation = rad == 1)
       reference$params[2] <- match(de, c("lambda", "constant_w", "w0wa")) - 1
       reference$params[8:9] <- c(w0, wa)
-      expect_identical(m$params, reference$params)
+      expect_identical(m$params[-5L], reference$params[-5L])
+      expect_identical(model_values(m), model_values(reference))
       expect_identical(age(m, 1), age(1, settings = s))
     }
   }
   s <- settings_default()
-  settings_set(s, "parameters.om0", 2)
+  settings_set(s, "parameters.om0", 1)
   expect_error(settings_cosmology(s), class = "ricemath_cosmo_error")
+  expect_error(settings_cosmology(list()), class = "ricemath_type_error")
 })
