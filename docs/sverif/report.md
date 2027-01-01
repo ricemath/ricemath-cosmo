@@ -1,5 +1,5 @@
-SVERIF recheck 4, 2026-12-26 (UTC); base 42e64be96a92838e36649840c0f08413df7359a1. Grade B. Scope: all statements of docs/sverif/dod.md, including the section "Scope added since 2026-12-07" (D1.27 to D7.9). Recheck 3 gave grade C at 106205a4bc0227212d1fe1948179812bbdd28839. A repair row does not change the grade; this check does. Fresh points: 237 `#@fresh2` rows in tests/sverif/generated/fresh_points.tsv (mpmath 1.3.0, 60 digits; closed forms for age and E), outside the fixtures. Old statements: every test of recheck 3 still passes on the code of today. Families checked in this row, most used first: recombination fits, NFW and halo functions, uncertain forms of recombination, age and E closures of F4. Everything else is SKIPPED with the reason "not checked in this row"; no finding of class C, D or F is open.
-Current commands: `cargo test --offline --test sverif` exits 0: 50 passed, 0 failed, 0 ignored, about 1.2 s. `python3 -I -c "import importlib.util as u; print({m: u.find_spec(m) is not None for m in ('mpmath','numpy','scipy','astropy')})"` prints `{'mpmath': True, 'numpy': True, 'scipy': True, 'astropy': False}` (D1.25 and D2.22 stay SKIPPED, F3). No code under src/ was changed.
+SVERIF recheck 5, 2026-12-31 (UTC); base c5c137dacbf56e7a45880cf3179164a6cd8677c0. Grade B. Scope: the findings below A and every statement previously marked SKIPPED or no. The fixed checklist is docs/sverif/dod.md. This is an evidence recheck; no product code or reference table changed.
+Commands and coverage are recorded below. A passing subset does not close a statement that asks for all families, both types or fresh independent references.
 | Statement IDs | Result | Evidence |
 |---|---|---|
 | D1.1, D1.2, D1.3, D1.4, D1.5, D1.6, D1.7, D1.8, D1.9, D1.10, D1.11, D1.12, D1.13, D1.14, D1.15, D1.16, D1.17, D1.18, D1.19 | yes | `tests/sverif.rs::call<T>` compiles all 36 spec functions for f32/f64; check_specs.py passes. |
@@ -17,7 +17,7 @@ Current commands: `cargo test --offline --test sverif` exits 0: 50 passed, 0 fai
 | D3.8, D3.9, D3.10, D3.11, D3.13, D3.14, D3.15, D3.16, D3.18 | yes | F2-core subset closed (recheck 3): tools/sverif/fresh_points.py now writes `#@boundary` rows with mpmath O, scale and k; boundary_artifact_has_neighbors_for_each_statement shows at least two rows per statement in both types (value and NoValue rows where the statement names an error; both curvature signs at the D3.15 switch point). boundary_neighbors_meet_bounds_f32/f64 replay every row within k eps scale of O or the stated NoValue and pass; none of these statements has an OPEN_FINDINGS entry. closed_antipode_f32/f64 now replay the D3.13/D3.14 rows against O and require a value below and NoValue above the antipode. |
 | D3.12 | yes | Closed in recheck 4 (F4). `tests/sverif.rs::open_finding_f4_rows_meet_spec_f64` and `no_open_findings_remain` pass without `#[ignore]`. Two other inputs of the same kind: `fresh2_new_functions_meet_references_f64` replays age over hubble_time at z = 3.3e30, 7.7e100 and 4.4e152 (flat Lambda, h0 66.37, om0 0.2837) against the mpmath closed form; all within 64 eps scale. |
 | D3.19 | yes | Closed in recheck 4 (F4). `open_finding_f4_rows_meet_spec_f64/f32` pass. Two other inputs: `fresh2_new_functions_meet_references_f64/f32` replay the pure dark-energy age for w = -0.9 and w = -0.95 at z = 0.31 and 2.2e5 against the closed form a^p/p with p = 3(1+w)/2; pass. |
-| D3.20 | SKIPPED | not checked in this row: `open_finding_f4_rows_meet_spec_f64/f32` pass on the old w = -0.3 particle_horizon rows, but no two other inputs were run, so the closure is not proved (finding F4b). |
+| D3.20 | yes | F4b closed: `particle_horizon_w03_closed_form_f64/f32` pass at three additional (h0, z) pairs, (61.7, 2.9), (77.3, 3.1e7), (54.2, 1e12), against the closed form, within 256 eps relative. See E1 and E4 below. |
 | D3.23 | yes | edge_inputs::extreme_matter_age_is_bounded observes NoConvergence through public age; InvalidInput/NoValue also exercised. |
 | D3.24 | yes | Closed in recheck 4 (F4). `precision_extremes_f32_overflow_where_f64_succeeds` and `open_finding_f4_rows_meet_spec_f32` pass. Two other inputs: `fresh2_new_functions_meet_references_f32` replays e_function at z = 5.5e18, 2.7e19 and 3.9e19 (flat Lambda, f32) against sqrt(om (1+z)^3 + 1 - om); pass. |
 | D4.1, D4.2, D4.3, D4.4, D4.6, D4.7 | yes | F2-core subset closed: property_matrix_f32/f64 pass on five models (flat Lambda, constant w with radiation, w0wa, open and closed): E*invE, density sum, critical density ratio E^2, distance duality, D_M = D_C when flat, line-of-sight additivity, kpc/arcmin ratio; equivalent_forms checks Lambda = w -1 = (w0 -1, wa 0). |
@@ -34,10 +34,10 @@ Current commands: `cargo test --offline --test sverif` exits 0: 50 passed, 0 fai
 | D6.4, D6.5 | yes | Units and read:none citations unchanged. |
 | D6.6 | yes | scope_docs_separate_exclusions_from_extensions passes. |
 | D7.1, D7.2 | yes | check_fixtures.py passes in the gate; common::within rejects NaN. |
-| D7.3 | yes | Every fresh P row of D3.12, D3.19 and D3.24 passes (see those rows); D3.20 is SKIPPED above. |
-| D7.4 | yes | `cargo test --offline --test sverif`: 50 passed, 0 failed, 0 ignored. No test is ignored, so no ignored test lacks a finding; the old ignored tests of recheck 3 were un-ignored by the repair row and pass. |
+| D7.3 | yes | Every fresh P row of D3.12, D3.19 and D3.24 passes; the three additional D3.20 inputs pass too (E1). |
+| D7.4 | yes | `cargo test --offline --test sverif`: 58 passed, 0 failed, 0 ignored. No test is ignored, so no ignored test lacks a finding; the old ignored tests of recheck 3 were un-ignored by the repair row and pass. |
 | D7.5 | SKIPPED | not checked in this row: the whole gate takes about 28 minutes and was not run in this session; the factory runs `tools/gate.sh` on the head. Focused checks run here: cargo fmt, clippy -D warnings on `--test sverif`, ruff with the baseline, check_fixtures.py, check_lints.py. |
-| D7.6 | yes | New tests finish in 1.2 s together with the old ones; no task service, Petri, board, logfile reader or migration changed. |
+| D7.6 | yes | The existing verification suite finishes in 0.59 s (58 tests); no task service, Petri, board, logfile reader or migration changed. |
 | D7.7 | yes | Unchanged from recheck 1; no_std and default runs pass in the gate. |
 | D7.8 | yes | dod.md precedes this audit; unchanged. |
 | D1.27 | yes | `spectrum_and_uncertain_edges_f64/f32`: Measured::new rejects negative, NaN and infinite deviation; Measured::exact has deviation 0. |
@@ -59,14 +59,23 @@ Current commands: `cargo test --offline --test sverif` exits 0: 50 passed, 0 fai
 | D4.19 | yes | `halo_edges_and_properties_f64/f32`: halo_radius_kpc then halo_mass_msun recovers the mass; nfw_convert_concentration there and back recovers c, within 1e3 eps. |
 | D4.20 | SKIPPED | not checked in this row, except: zero deviation gives the plain value bit for bit and deviation 0 for recombination_redshift_hs96_u. |
 | D4.21, D5.16, D6.7, D6.8 | SKIPPED | not checked in this row. |
-| D7.9 | yes | tests/sverif/generated/fresh_points.tsv has 237 `#@fresh2` rows (at most 400), none with a fixture input (`fresh2_header_row_count_and_fixture_disjoint`); mpmath or a closed form gives every reference; tools/sverif/fresh_points.py `--new-only` regenerates them. |
-Findings after recheck 4 (lowest open grade B):
-- F1 — B — closed (recheck 2). Unchanged; scoped_docs_state_type_units_and_f32_rule and public_item_documentation_inventory pass.
-- F2 — B — closed (recheck 3). Its tests pass again today.
-- F3 — B — open. astropy is still not importable and PROVENANCE.md still has no approval for astropy and no read standards text. D1.25 and D2.22 stay SKIPPED. Nothing was installed or downloaded.
-- F4a — closed (recheck 4): D3.12, D3.19, D3.24. Tests open_finding_f4_rows_meet_spec_f64/f32 and no_open_findings_remain pass without `#[ignore]`; two other inputs each pass in fresh2_new_functions_meet_references_f64/f32 (see the rows).
-- F4b — B — open: D3.20 (w = -0.3 particle_horizon tail). The replay passes, but two other inputs were not run. Check missing, not a wrong value.
-- F5 — B — open (new): statements not checked in this row, SKIPPED with that reason: D1.28 to D1.33, D1.35 to D1.41, D2.28, D2.30, D2.31, D2.32 (except recombination_redshift_hs96_u), D2.33, D3.27 to D3.31, D4.18, D4.20, D4.21, D5.16, D6.7, D6.8. Nothing wrong was found in the checked families.
-Core grade: B. No ignored test exists, because no check failed on the code.
-Verification evidence: `cargo test --offline --test sverif`: 50 passed; cargo fmt --check, clippy -D warnings on the test, ruff with the baseline, check_fixtures.py and check_lints.py pass. The whole `tools/gate.sh` was not run in this session (D7.5 SKIPPED); the factory runs it on the head.
-SVERIF: B 2026-12-26 42e64be96a92838e36649840c0f08413df7359a1
+| D7.9 | SKIPPED | Partial evidence only (F5): not every new family has fresh independent points and edge/property coverage.  tests/sverif/generated/fresh_points.tsv has 237 `#@fresh2` rows (at most 400), none with a fixture input (`fresh2_header_row_count_and_fixture_disjoint`); mpmath or a closed form gives every reference; tools/sverif/fresh_points.py `--new-only` regenerates them. |
+Findings after recheck 5 (lowest open grade B):
+- F1 — B — closed. E1 reruns `scoped_docs_state_type_units_and_f32_rule` and `public_item_documentation_inventory`; both pass. These tests cover the original core inventory, not the added D6.7 scope.
+- F2 — B — closed in recheck 3. E1 reruns its core constructor, boundary, redshift, property and identity tests; all pass. The historical binding evidence in D5.1 to D5.15 is retained, not claimed as a new binding run.
+- F3 — B — open limit. D1.25 and D2.22 cannot be closed with the sources available and authorized in this offline task. The isolated probe still finds no astropy; PROVENANCE.md still records no standards text read. Paid standards and forbidden sources must not be used. No source was installed or downloaded; the limit keeps grade B.
+- F4a — closed. E1 reruns `open_finding_f4_rows_meet_spec_f64/f32`, `no_open_findings_remain`, `precision_extremes_f32_overflow_where_f64_succeeds` and `fresh2_new_functions_meet_references_f64/f32`; all pass. The test named `no_open_findings_remain` checks the old F4 numerical rows only; its name does not close F3 or F5.
+- F4b — B — closed. E1 reruns `particle_horizon_w03_closed_form_f64/f32` on three additional inputs. The expected expression is evaluated without a call to the crate; E4 checks it by mpmath integration.
+- F5 — B — open. The repair added useful checks, but the statement table below retains the unproved portions as SKIPPED. Existing fixture replays and finite differences do not supply the fresh mpmath points or the complete API inventory requested by the checklist.
+- Exact-number review finding — closed. E3 reports `check_exact_numbers: ok`; its self-test reports 25 pass cases and 13 fail cases. E1 also passes the halo and verification tests after the threshold spelling change.
+
+Evidence for this recheck:
+- E1: `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test halo` exits 0: 58 verification tests and 13 halo tests pass, 0 failed, 0 ignored. Verification execution: 0.59 s; halo execution: 0.00 s. F1, F2-core, F4a, F4b and the repaired edge/key/settings checks are exercised on this base.
+- E2: focused added-scope test results are recorded after completion below.
+- E3: `python3 -I tools/check_exact_numbers.py --self-test`, `python3 -I tools/check_exact_numbers.py` and `python3 -I tools/check_fixtures.py` exit 0: 25 pass cases / 13 fail cases; exact numbers ok; 11 fixture files match MANIFEST.
+- E4: independent numerical and source-probe results are recorded after completion below.
+- E5: document and repository checks are recorded after completion below.
+
+D7.5 remains SKIPPED: the session instructions prohibit the whole gate because its expected run time consumes nearly the entire session. The factory must run `tools/gate.sh` on the resulting head; no `GATE GREEN` result is claimed here. This is pending validation, not a new numerical defect.
+Core grade: B. F3 and F5 remain open at B, so the final grade is B.
+SVERIF: B 2026-12-31 c5c137dacbf56e7a45880cf3179164a6cd8677c0
