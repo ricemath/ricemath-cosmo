@@ -2,7 +2,7 @@
 # Gate of the Swift package: generator check, build with warnings as errors, XCTest tests, and
 # the example of the page. Run from anywhere: bash swift/gate.sh
 set -euo pipefail
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ROOT="$PWD"
 OUT="$ROOT/target/swift"
