@@ -700,6 +700,29 @@ The source folder is [r](https://github.com/ricemath/ricemath-cosmo/tree/main/r)
 
 `settings_default()`, `settings_from_file(path)` and `settings_from_env()` make a settings object; `settings_get`, `settings_set(s, key, value, std_dev)`, `settings_set_named`, `settings_yaml` (written text), `settings_fingerprint` and `settings_describe` read and change it. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program, the argument. No folder is searched. A config error is a condition of class `ricemath_config_error` (also `ricemath_cosmo_error`) with `line` and `key`. Functions that have a `_with` form in Rust (`comoving_distance`, `luminosity_distance`, `angular_diameter_distance`, `distance_modulus`, `lookback_time`, `age`, `proper_kpc_per_arcsec`, `luminosity_erg_s`, `halo_radius_kpc`, `halo_mass_msun`, `halo_concentration`, `halo_multiplicity`) take `settings=`: give the numbers only, the model is in the settings. A call without it gives the same bits as before.
 
+`settings_cosmology(s)` makes a checked `ricemath_cosmology` model from the
+settings. The model is flat; it keeps the selected parameter set, radiation
+choice, `w0` and `wa`. It works with every function that takes a model.
+
+The settings calls use these R names. Omit the model argument because it is
+in `s`; the numeric arguments stay in the order shown.
+
+| C function | R call |
+| --- | --- |
+| `settings_cosmology` | `settings_cosmology(s)` |
+| `settings_age` | `age(z, settings = s)` |
+| `settings_angular_diameter_distance` | `angular_diameter_distance(z, settings = s)` |
+| `settings_comoving_distance` | `comoving_distance(z, settings = s)` |
+| `settings_distance_modulus` | `distance_modulus(z, settings = s)` |
+| `settings_halo_concentration` | `halo_concentration(mass_msun, z, settings = s)` |
+| `settings_halo_mass_msun` | `halo_mass_msun(z, radius_kpc, settings = s)` |
+| `settings_halo_multiplicity` | `halo_multiplicity(sigma, z, settings = s)` |
+| `settings_halo_radius_kpc` | `halo_radius_kpc(z, mass_msun, settings = s)` |
+| `settings_lookback_time` | `lookback_time(z, settings = s)` |
+| `settings_luminosity_distance` | `luminosity_distance(z, settings = s)` |
+| `settings_luminosity_erg_s` | `luminosity_erg_s(z, flux_erg_s_cm2, settings = s)` |
+| `settings_proper_kpc_per_arcsec` | `proper_kpc_per_arcsec(z, settings = s)` |
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

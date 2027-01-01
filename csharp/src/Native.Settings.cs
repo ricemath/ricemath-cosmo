@@ -44,6 +44,9 @@ internal static partial class Native
     internal static partial int rm_cosmo_settings_fingerprint(nint settings, out ulong value, out NativeDetail detail);
 
     [LibraryImport(Library)]
+    internal static partial int rm_cosmo_settings_cosmology(nint settings, out CosmoParams result, out NativeDetail detail);
+
+    [LibraryImport(Library)]
     internal static partial int rm_cosmo_settings_validate(nint settings, out NativeDetail detail);
 
     [LibraryImport(Library)]

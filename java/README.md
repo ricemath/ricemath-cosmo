@@ -1301,40 +1301,40 @@ Java 22 API over the C shared library, with float and double overloads, immutabl
 
 ## Settings record
 
-The settings record is a block that the caller owns. The Java package does not wrap it yet; the C library and the Python package do.
+The settings record is a block that the caller owns. The Java class `Settings` wraps it (see the Settings section); the lines below name the C functions that have no separate Java name, or whose name differs.
 
 - Unsupported: `rm_cosmo_settings_age` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_align` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_angular_diameter_distance` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_apply_env_text` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_apply_env_var` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_apply_yaml` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_apply_yaml` — the C function is `Settings.applyYaml`; see the Settings section.
 - Unsupported: `rm_cosmo_settings_comoving_distance` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_cosmology` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_default` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_cosmology` — the C function is `Settings.cosmology`; see the Settings section.
+- Unsupported: `rm_cosmo_settings_default` — the C function is `Settings.defaults`; see the Settings section.
 - Unsupported: `rm_cosmo_settings_distance_modulus` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_fingerprint` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_get` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_fingerprint` — the C function is `Settings.fingerprint`; see the Settings section.
+- Unsupported: `rm_cosmo_settings_get` — the C function is `Settings.get`; see the Settings section.
 - Unsupported: `rm_cosmo_settings_halo_concentration` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_halo_mass_msun` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_halo_multiplicity` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_halo_radius_kpc` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_info` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_info_count` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_info_count` — the C function is `Settings.describe, which lists each key`; see the Settings section.
 - Unsupported: `rm_cosmo_settings_lookback_time` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_luminosity_distance` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_luminosity_erg_s` — the Java package has no settings record.
 - Unsupported: `rm_cosmo_settings_proper_kpc_per_arcsec` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_set` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_set_named` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_set_with_sd` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_set` — the C function is `Settings.set`; see the Settings section.
+- Unsupported: `rm_cosmo_settings_set_named` — the C function is `Settings.setNamed`; see the Settings section.
+- Unsupported: `rm_cosmo_settings_set_with_sd` — the C function is `Settings.set with a standard deviation argument`; see the Settings section.
 - Unsupported: `rm_cosmo_settings_size` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_validate` — the Java package has no settings record.
-- Unsupported: `rm_cosmo_settings_yaml` — the Java package has no settings record.
+- Unsupported: `rm_cosmo_settings_validate` — the C function is `Settings.validate`; see the Settings section.
+- Unsupported: `rm_cosmo_settings_yaml` — the C function is `Settings.yaml`; see the Settings section.
 
 ## Settings
 
-`Settings` is the settings record of the C library: `Settings.defaults()`, `Settings.fromFile(path)`, `Settings.fromEnvironment()`, `get`, `getNamed`, `set`, `setNamed`, `applyYaml`, `applyEnvText`, `applyEnvVar`, `yaml()` (written text), `fingerprint()`, `validate()`, `describe()` and `copy()`. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program, the argument. No folder is searched. A config error is a `CosmoException` with `line()` and `key()`. The functions that have a settings form in Rust take a last argument of type `Settings` and then only the numbers, for example `Cosmo.comovingDistance(1.0, settings)`; a call without it gives the same bits as before.
+`Settings` is the settings record of the C library: `Settings.defaults()`, `Settings.fromFile(path)`, `Settings.fromEnvironment()`, `get`, `getNamed`, `set`, `setNamed`, `applyYaml`, `applyEnvText`, `applyEnvVar`, `yaml()` (written text), `fingerprint()`, `validate()`, `cosmology()` (the `Params` of the settings), `describe()` and `copy()`. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program, the argument. No folder is searched. A config error is a `CosmoException` with `line()` and `key()`. The functions that have a settings form in Rust take a last argument of type `Settings` and then only the numbers, for example `Cosmo.comovingDistance(1.0, settings)`; a call without it gives the same bits as before.
 
 The C calls behind it: `rm_cosmo_settings_age` `rm_cosmo_settings_align` `rm_cosmo_settings_angular_diameter_distance` `rm_cosmo_settings_apply_env_text` `rm_cosmo_settings_apply_env_var` `rm_cosmo_settings_apply_yaml` `rm_cosmo_settings_comoving_distance` `rm_cosmo_settings_cosmology` `rm_cosmo_settings_default` `rm_cosmo_settings_distance_modulus` `rm_cosmo_settings_fingerprint` `rm_cosmo_settings_get` `rm_cosmo_settings_halo_concentration` `rm_cosmo_settings_halo_mass_msun` `rm_cosmo_settings_halo_multiplicity` `rm_cosmo_settings_halo_radius_kpc` `rm_cosmo_settings_info` `rm_cosmo_settings_info_count` `rm_cosmo_settings_lookback_time` `rm_cosmo_settings_luminosity_distance` `rm_cosmo_settings_luminosity_erg_s` `rm_cosmo_settings_proper_kpc_per_arcsec` `rm_cosmo_settings_set` `rm_cosmo_settings_set_named` `rm_cosmo_settings_set_with_sd` `rm_cosmo_settings_size` `rm_cosmo_settings_validate` `rm_cosmo_settings_yaml` 
 

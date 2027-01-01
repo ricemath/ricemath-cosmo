@@ -1,6 +1,7 @@
 import { load } from "../../wasm/js/cosmo.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
+import * as sets from "./sets.ts";
 import * as uncertain from "./functions_u.ts";
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
@@ -9,6 +10,7 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations = {
+  SET_PARAMS: sets.set_params,
   OMEGA_MATTER: functions.omega_matter,
   PROPER_KPC_PER_ARCSEC: functions.proper_kpc_per_arcsec,
   LOOKBACK_TIME_BETWEEN: functions.lookback_time_between,

@@ -111,3 +111,56 @@ end
 %! catch e
 %!   assert(e.identifier, 'ricemath:cosmo:invalid_input');
 %! end
+
+%!test
+%! % Given generated halo rows, the converted settings preserve the model and oracle result.
+%! data = fullfile(fileparts(which('run_tests')), '..', '..', 'tests', 'data', 'halo.tsv');
+%! rows = textscan(fileread(data), repmat('%s', 1, 10), 'Delimiter', "\t", ...
+%!                 'CommentStyle', '#', 'Whitespace', '');
+%! seen = 0;
+%! for k = 2:numel(rows{1})
+%!   if ~strcmp(rows{1}{k}, 'virial_overdensity_bn98') || ~strcmp(rows{2}{k}, 'f64')
+%!     continue
+%!   end
+%!   v = cellfun(@(col) str2double(col{k}), rows(4:end));
+%!   s = ricemath.cosmo.settings('default');
+%!   s = ricemath.cosmo.settings('set', s, 'parameters.h0', v(1));
+%!   s = ricemath.cosmo.settings('set', s, 'parameters.om0', v(2));
+%!   s = ricemath.cosmo.settings('set', s, 'include_radiation', 0);
+%!   c = ricemath.cosmo.settings('cosmology', s);
+%!   assert([c.h0 c.om0 c.kind c.t_cmb0 c.n_eff c.dark_energy], [v(1) v(2) 0 0 0 0]);
+%!   got = ricemath.cosmo.virial_overdensity_bn98(c, v(3));
+%!   assert(abs(got - v(6)) <= v(7) * eps * abs(v(6)));
+%!   seen = seen + 1;
+%! end
+%! assert(seen > 0);
+
+%!test
+%! % Radiation, both dark-energy variants, malformed settings and C errors are preserved.
+%! s = ricemath.cosmo.settings('default');
+%! c = ricemath.cosmo.settings('cosmology', s);
+%! assert(c.t_cmb0, ricemath.cosmo.settings('get', s, 'parameters.t_cmb0'));
+%! assert(c.n_eff, ricemath.cosmo.settings('get', s, 'parameters.n_eff'));
+%! s = ricemath.cosmo.settings('set', s, 'w0', -0.9);
+%! c = ricemath.cosmo.settings('cosmology', s);
+%! assert([c.dark_energy c.w0], [1 -0.9]);
+%! s = ricemath.cosmo.settings('set', s, 'wa', 0.1);
+%! c = ricemath.cosmo.settings('cosmology', s);
+%! assert([c.dark_energy c.w0 c.wa], [2 -0.9 0.1]);
+%! s = ricemath.cosmo.settings('set_named', s, 'parameters', 'wmap9_ecmb_bao_h0');
+%! caught = false;
+%! try
+%!   ricemath.cosmo.settings('cosmology', s);
+%! catch e
+%!   assert(e.identifier, 'ricemath:cosmo:no_value');
+%!   caught = true;
+%! end
+%! assert(caught);
+%! caught = false;
+%! try
+%!   ricemath.cosmo.settings('cosmology', struct());
+%! catch e
+%!   assert(e.identifier, 'ricemath:cosmo:invalid_input');
+%!   caught = true;
+%! end
+%! assert(caught);

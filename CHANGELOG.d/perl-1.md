@@ -1,0 +1,1 @@
+- Perl: expose settings cosmology parameters and metadata count, document all C settings equivalents, and test settings dispatch and fixture replay.

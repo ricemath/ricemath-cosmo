@@ -49,6 +49,15 @@ public sealed class Settings
     /// <returns>New settings.</returns>
     public static Settings Default() => new();
 
+    /// <summary>Builds the checked flat model from these settings.</summary>
+    /// <returns>Double precision model parameters for the cosmology functions.</returns>
+    /// <exception cref="CosmoException">The model is invalid or required radiation parameters are absent.</exception>
+    public CosmoParams Cosmology()
+    {
+        Check(Native.rm_cosmo_settings_cosmology(pointer, out CosmoParams result, out NativeDetail detail), detail, string.Empty);
+        return result;
+    }
+
     /// <summary>Copies the settings.</summary>
     /// <returns>An independent copy with the same values and sources.</returns>
     public Settings Copy()

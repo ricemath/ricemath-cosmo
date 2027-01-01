@@ -13,6 +13,7 @@ function out = ricemath_cosmo_settings(op, varargin)
     %   h = ricemath_cosmo_settings('fingerprint', s)
     %   d = ricemath_cosmo_settings('describe', s)
     %   s = ricemath_cosmo_settings('validate', s)
+    %   c = ricemath_cosmo_settings('cosmology', s)   (checked model fields)
     %   r = ricemath_cosmo_settings('call', s, name, a1 [, a2])   (the settings forms)
     %
     % A settings value s is a struct with the field rm_settings (the bytes of the C record).
@@ -36,6 +37,9 @@ function out = ricemath_cosmo_settings(op, varargin)
             out = get_value(varargin{:});
         case 'describe'
             out = describe(varargin{1});
+        case 'cosmology'
+            check(varargin{1});
+            out = ricemath_cosmo_mex('settings', 'cosmology', varargin{1}.rm_settings);
         case 'call'
             out = call(varargin{:});
         case 'yaml'

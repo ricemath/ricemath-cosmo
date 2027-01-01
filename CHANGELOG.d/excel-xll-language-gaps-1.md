@@ -1,0 +1,1 @@
+- Add XLL worksheet functions for set count, set key, set model ranges, settings metadata count and rows, and C version text, with catalogue replay and invalid-input tests. Document each opaque-settings exclusion and remove the 28 resolved XLL language gaps.

@@ -178,6 +178,13 @@ settings_from_env <- function(environ = as.list(Sys.getenv())) {
   s
 }
 
+#' Make a checked flat cosmology from the settings.
+#' @export
+settings_cosmology <- function(s) {
+  if (!inherits(s, "ricemath_settings")) .type_error("settings must be made with settings_default")
+  structure(list(params = .cfg_op("cosmology", s)$text), class = "ricemath_cosmology")
+}
+
 #' The settings as .yml text.
 #' @export
 settings_yaml <- function(s) .cfg_op("yaml", s)$text

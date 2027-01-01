@@ -1793,3 +1793,245 @@ fn spectrum_and_uncertain_edges_f64() {
 fn spectrum_and_uncertain_edges_f32() {
     spectrum_and_uncertain_edges::<f32>();
 }
+
+// ---- Row SVERIF-FIX-OPEN-FINDINGS: F4b and F5 checks (D3.20, D1.28 to D1.41, D3.27 to D3.31). ----
+use ricemath_cosmo::config::ConfigErrorKind;
+use ricemath_cosmo::halo_relations::{
+    concentration_relation, concentration_relation_keys, multiplicity_set, multiplicity_set_keys,
+};
+use ricemath_cosmo::parameter_sets::{cosmology_set, cosmology_set_keys};
+use ricemath_cosmo::power_spectrum::power_spectrum_eh98;
+use ricemath_cosmo::settings::Settings;
+use ricemath_cosmo::transfer_eh98::{
+    transfer_eh98_nowiggle, transfer_eh98_nowiggle_u, transfer_eh98_propagate, transfer_eh98_u,
+};
+use ricemath_cosmo::uncertain::UncertainError;
+
+/// D3.20: pure w = -0.3 dark energy has the closed form (c/H0) a^0.05 / 0.05, for a = 1/(1+z).
+fn horizon_closed_form<T: Float>() {
+    for (h0, z) in [(61.7, 2.9), (77.3, 3.1e7), (54.2, 1.0e12)] {
+        let c = Cosmology::flat(
+            T::from_f64(h0),
+            T::ZERO,
+            DarkEnergy::ConstantW {
+                w: T::from_f64(-0.3),
+            },
+            Radiation::NONE,
+        )
+        .unwrap();
+        let expect = 299_792.458 / h0 * (1.0 + z).powf(-0.05) / 0.05;
+        let got = particle_horizon(&c, T::from_f64(z)).unwrap().to_f64();
+        assert!(
+            (got / expect - 1.0).abs() < 256.0 * common::eps::<T>(),
+            "h0 {h0} z {z}: {got} vs {expect}"
+        );
+    }
+}
+#[test]
+fn particle_horizon_w03_closed_form_f64() {
+    horizon_closed_form::<f64>();
+}
+#[test]
+fn particle_horizon_w03_closed_form_f32() {
+    horizon_closed_form::<f32>();
+}
+
+/// D3.28, D3.27: k = 0, subnormal, largest finite and the largest mass never give NaN.
+fn spectrum_and_halo_extremes<T: Float>() {
+    let t = T::from_f64;
+    let cos = lcdm::<T>(DarkEnergy::Lambda);
+    for k in [
+        T::ZERO,
+        tiny::<T>(),
+        -tiny::<T>(),
+        t(1e3),
+        t(1e30),
+        largest::<T>(),
+    ] {
+        for r in [
+            transfer_eh98(k, t(0.3), t(0.05), t(0.7), t(2.725)),
+            transfer_eh98_nowiggle(k, t(0.3), t(0.05), t(0.7), t(2.725)),
+            power_spectrum_eh98(&cos, k, T::ZERO, t(0.96), t(2.1e-9), t(0.049), t(2.725)),
+        ] {
+            let Ok(v) = r else { continue };
+            assert!(
+                !v.is_nan() && v.is_finite() && v >= T::ZERO,
+                "k {k:?}: {v:?}"
+            );
+        }
+    }
+    for m in [tiny::<T>(), largest::<T>()] {
+        let r = halo_radius_kpc(&cos, T::ZERO, m, t(200.0));
+        let v = r.expect("a positive mass has a radius");
+        assert!(v.is_finite() && v > T::ZERO, "mass {m:?}: {v:?}");
+        assert!(!matches!(nfw_convert_concentration(m, t(200.0), t(500.0)), Ok(v) if v.is_nan()));
+    }
+    // D2.30/D2.31 sanity: the transfer function of both forms lies in (0, 1] at moderate k.
+    for k in [0.01, 0.1, 1.0, 10.0] {
+        for r in [
+            transfer_eh98(t(k), t(0.3), t(0.05), t(0.7), t(2.725)),
+            transfer_eh98_nowiggle(t(k), t(0.3), t(0.05), t(0.7), t(2.725)),
+        ] {
+            let v = r.unwrap().to_f64();
+            assert!(v > 0.0 && v <= 1.0 + 1e-6, "k {k}: {v}");
+        }
+    }
+}
+#[test]
+fn spectrum_and_halo_extremes_f64() {
+    spectrum_and_halo_extremes::<f64>();
+}
+#[test]
+fn spectrum_and_halo_extremes_f32() {
+    spectrum_and_halo_extremes::<f32>();
+}
+
+/// D1.28 to D1.33, D2.32, D3.29, D3.31, D4.20: `_u` against a central difference and `_propagate`.
+fn uncertain_forms<T: Float>() {
+    let t = T::from_f64;
+    let v = [0.1, 0.3, 0.05, 0.7, 2.725];
+    let plain = |x: [f64; 5]| {
+        transfer_eh98(t(x[0]), t(x[1]), t(x[2]), t(x[3]), t(x[4]))
+            .unwrap()
+            .to_f64()
+    };
+    let sig = [0.002, 0.01, 0.002, 0.02, 0.01];
+    for i in 0..5 {
+        let mut sd = [T::ZERO; 5];
+        sd[i] = t(sig[i]);
+        let m = |j: usize| Measured::new(t(v[j]), sd[j]).unwrap();
+        let u = transfer_eh98_u(m(0), m(1), m(2), m(3), m(4)).unwrap();
+        let p = transfer_eh98_propagate(v.map(t), sd, None).unwrap();
+        // D4.20 and the `_u` / `_propagate` agreement.
+        assert_eq!(
+            u.std_dev.to_f64().to_bits(),
+            p.output.std_dev.to_f64().to_bits()
+        );
+        assert_eq!(u.value.to_f64().to_bits(), plain(v).to_bits());
+        // Central difference in f64 on the same plain function is the independent derivative.
+        let h = 1e-4 * v[i];
+        let (mut hi, mut lo) = (v, v);
+        hi[i] += h;
+        lo[i] -= h;
+        let d = (plain(hi) - plain(lo)) / (2.0 * h) * sig[i];
+        let tol = if T::MANTISSA_DIGITS == 24 { 2e-2 } else { 1e-3 };
+        let got = u.std_dev.to_f64();
+        assert!(
+            (got - d.abs()).abs() <= tol * d.abs() + 1e-6,
+            "input {i}: {got} vs {}",
+            d.abs()
+        );
+    }
+    // Bad deviations and correlation matrices give the named error.
+    for bad in [T::NAN, inf::<T>(), -T::ONE] {
+        let mut sd = [t(0.001); 5];
+        sd[2] = bad;
+        assert!(matches!(
+            transfer_eh98_propagate(v.map(t), sd, None),
+            Err(UncertainError::BadStdDev { .. })
+        ));
+    }
+    let mut asym = [[T::ZERO; 5]; 5];
+    for (i, row) in asym.iter_mut().enumerate() {
+        row[i] = T::ONE;
+    }
+    asym[0][1] = t(0.5);
+    let sd = [t(0.001); 5];
+    assert!(matches!(
+        transfer_eh98_propagate(v.map(t), sd, Some(asym)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
+    let mut indef = [[T::ZERO; 5]; 5];
+    for (i, row) in indef.iter_mut().enumerate() {
+        row[i] = T::ONE;
+    }
+    for (a, b, x) in [(0, 1, 0.9), (1, 2, 0.9), (0, 2, -0.9)] {
+        indef[a][b] = t(x);
+        indef[b][a] = t(x);
+    }
+    assert!(matches!(
+        transfer_eh98_propagate(v.map(t), sd, Some(indef)),
+        Err(UncertainError::BadCorrelation { .. })
+    ));
+    // The no-wiggle `_u` form returns a finite positive deviation for a deviation on k.
+    let nw = transfer_eh98_nowiggle_u(
+        Measured::new(t(0.1), t(0.002)).unwrap(),
+        Measured::exact(t(0.3)),
+        Measured::exact(t(0.05)),
+        Measured::exact(t(0.7)),
+        Measured::exact(t(2.725)),
+    )
+    .unwrap();
+    assert!(nw.std_dev > T::ZERO && nw.std_dev.is_finite());
+}
+#[test]
+fn uncertain_forms_f64() {
+    uncertain_forms::<f64>();
+}
+#[test]
+fn uncertain_forms_f32() {
+    uncertain_forms::<f32>();
+}
+
+/// D1.35, D1.36, D1.37, D2.33: every listed key resolves; an unknown key does not.
+#[test]
+fn key_lists_resolve_and_unknown_keys_fail() {
+    assert!(cosmology_set_keys().len() >= 2);
+    for k in cosmology_set_keys() {
+        assert!(cosmology_set(k).is_ok(), "{k}");
+    }
+    assert!(cosmology_set("no-such-set").is_err());
+    assert!(concentration_relation_keys().len() >= 2);
+    for k in concentration_relation_keys() {
+        assert!(concentration_relation(k).is_some(), "{k}");
+    }
+    assert!(concentration_relation("no-such-relation").is_none());
+    assert_ne!(multiplicity_set_keys().len(), 0);
+    for k in multiplicity_set_keys() {
+        assert!(multiplicity_set(k).is_some(), "{k}");
+    }
+    assert!(multiplicity_set("no-such-set").is_none());
+}
+
+/// D1.38 to D1.41, D3.30, D4.21: settings errors keep the settings; fingerprint follows content.
+#[test]
+fn settings_errors_keep_state_and_fingerprint_follows_fields() {
+    let base = Settings::DEFAULT;
+    let mut s = base;
+    assert_eq!(s.fingerprint(), base.fingerprint());
+    let e = s
+        .apply_yaml("cosmo:\n  this is : [not valid\n")
+        .unwrap_err();
+    assert_ne!(e.kind, ConfigErrorKind::UnknownKey);
+    assert_eq!(s, base);
+    let e = s.apply_yaml("cosmo:\n  no_such_key: 1\n").unwrap_err();
+    assert_eq!(e.kind, ConfigErrorKind::UnknownKey);
+    assert_eq!(s, base);
+    assert_eq!(
+        s.set("no_such_key", 1.0).unwrap_err().kind,
+        ConfigErrorKind::UnknownKey
+    );
+    assert_eq!(
+        s.set("halo_overdensity", f64::NAN).unwrap_err().kind,
+        ConfigErrorKind::BadNumber
+    );
+    assert!(s.set_fraction("halo_overdensity", 1, 0).is_err());
+    assert_eq!(s, base);
+    assert!(Settings::from_yaml("cosmo:\n  no_such_key: 1\n").is_err());
+    s.set("halo_overdensity", 500.0).unwrap();
+    assert_ne!(s.fingerprint(), base.fingerprint());
+    let again = Settings::from_yaml(&s.yaml().to_string()).unwrap();
+    assert_eq!(again.fingerprint(), s.fingerprint());
+    for key in Settings::info().map(|d| d.key) {
+        // The doc of `get`: a set field gives NotSupported; a key with no value now gives UnknownKey.
+        if let Err(e) = base.get(key) {
+            assert!(
+                matches!(
+                    e.kind,
+                    ConfigErrorKind::UnknownKey | ConfigErrorKind::NotSupported
+                ),
+                "{key}"
+            );
+        }
+    }
+}

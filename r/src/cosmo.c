@@ -493,6 +493,19 @@ SEXP C_rm_settings(SEXP op, SEXP block, SEXP s1, SEXP s2, SEXP nums) {
         snprintf(buf, sizeof buf, "%016llx", (unsigned long long)f);
         REPROTECT(text = mkString(buf), ti);
     } else if (strcmp(o, "validate") == 0) code = rm_cosmo_settings_validate(s, &d);
+    else if (strcmp(o, "cosmology") == 0) {
+        rm_cosmo_params c;
+        memset(&c, 0, sizeof c);
+        code = rm_cosmo_settings_cosmology(s, &c, &d);
+        if (code == 0) {
+            SEXP v = PROTECT(allocVector(REALSXP, 9));
+            double params[9] = {(double)c.kind, (double)c.dark_energy, c.h0, c.om0,
+                                c.ode0, c.t_cmb0, c.n_eff, c.w0, c.wa};
+            memcpy(REAL(v), params, sizeof params);
+            REPROTECT(text = v, ti);
+            UNPROTECT(1);
+        }
+    }
     else if (strcmp(o, "info_count") == 0) value = (double)rm_cosmo_settings_info_count();
     else if (strcmp(o, "info") == 0) {
         rm_cosmo_key_info k;

@@ -137,6 +137,26 @@ These functions have the names and the arguments of the same functions in `docs/
 
 The harness compares the halo and NFW functions with `tests/data/halo.tsv` (read in place) with the tolerance of `tests/halo.rs`, the other functions with the C library and with identities, and tests one invalid input for each function.
 
+## Catalogue and metadata
+
+These functions need no model argument and have no `_U` form.
+See [the package README](../excel-xll/README.md) for row layouts and examples.
+
+| Excel name | Arguments | Result | C function |
+| --- | --- | --- | --- |
+| `COSMO.SET_COUNT` | none | Number of cosmology sets | `rm_cosmo_set_count` |
+| `COSMO.SET_KEY` | zero-based integer index | Set key text | `rm_cosmo_set_key` |
+| `COSMO.SET_PARAMS` | key, use_radiation (0 or 1) | Nine-cell model range | `rm_cosmo_set_params` |
+| `COSMO.SETTINGS_INFO_COUNT` | none | Number of settings metadata rows | `rm_cosmo_settings_info_count` |
+| `COSMO.SETTINGS_INFO` | zero-based integer index | Eleven-cell metadata row | `rm_cosmo_settings_info` |
+| `COSMO.VERSION` | none | Version text | `rm_cosmo_version` |
+
+The XLL exposes numeric model ranges, with no opaque settings object handles.
+The settings functions that require caller-owned opaque C memory have individual
+technical reasons in [language coverage](language-coverage.md).
+The metadata functions above require no settings object. Invalid indexes give
+`#NUM!`; a set key that is not text gives `#VALUE!`.
+
 ## Example
 
 Put `70, 0.3, 0.7, 0, 0, 0, -1, 0, 1` into nine consecutive cells and name that

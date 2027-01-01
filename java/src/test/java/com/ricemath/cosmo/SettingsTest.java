@@ -44,6 +44,9 @@ public final class SettingsTest {
             check(e.getMessage().contains("line=2"), "message has the line");
         }
         check(s.fingerprint() == before, "a failed apply changes nothing");
+        Params q = s.cosmology();
+        same(q.h0(), 70.0, "cosmology h0");
+        same(q.om0(), 0.3111, "cosmology om0");
         Settings again = Settings.defaults();
         again.applyYaml(s.yaml());
         check(again.fingerprint() == s.fingerprint(), "written text reads back");

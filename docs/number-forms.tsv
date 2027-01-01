@@ -43,8 +43,8 @@ inverse_time	redshift_at_lookback_time	yes	native	yes	rounded	yes		&Cosmology::f
 inverse_time	redshift_at_age	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 5.0	
 parameter_sets	cosmology_set_keys	-	-	-	-	-			no real number
 parameter_sets	cosmology_set	-	-	-	-	-			no real number
-parameter_sets	cosmology_from_set	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
-parameter_sets	measured_cosmology_from_set	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
+parameter_sets	cosmology_from_set	yes	-	-	-	-			uncertain: the form is measured_cosmology_from_set; ratio and integer: no real number to give; f32: to do
+parameter_sets	measured_cosmology_from_set	yes	-	-	-	-			uncertain: this function is the form of cosmology_from_set; ratio and integer: no real number to give; f32: to do
 power_spectrum	power_spectrum_eh98	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.1, 0.0, 0.96, 1.0, 0.05, 2.725	
 power_spectrum	sigma8_from_amplitude	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 1.0, 0.05, 2.725	
 power_spectrum	amplitude_from_sigma8	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.96, 0.8, 0.05, 2.725	
@@ -56,19 +56,19 @@ scale	proper_kpc_per_arcsec	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0
 scale	comoving_kpc_per_arcmin	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 settings	fraction	yes	rounded	-	-	-		1, 4	no real parameter
 settings	cosmology	yes	rounded	-	-	-		&Settings::DEFAULT	no real parameter
-settings	measured_cosmology	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
+settings	measured_cosmology	yes	-	-	-	-			uncertain: this function is the form of cosmology; ratio and integer: no real number to give; f32: to do
 settings	luminosity_erg_s_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.001, 1.0e-15	
 settings	halo_radius_kpc_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 1.0e13	
 settings	halo_mass_msun_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 300.0	
 settings	halo_concentration_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0e13, 0.0	
 settings	halo_multiplicity_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 1.0, 0.0	
-time	hubble_time	yes	native	-	-	-			uncertain: to do; ratio and integer: no real number to give
+time	hubble_time	yes	native	yes	-	-			ratio and integer: no real number to give
 time	lookback_time	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 time	lookback_time_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	
 time	age	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 transfer_eh98	transfer_eh98	yes	native	yes	rounded	yes		0.1_f64, 0.3, 0.05, 0.7, 2.725	
 transfer_eh98	transfer_eh98_nowiggle	yes	native	yes	rounded	yes		0.1_f64, 0.3, 0.05, 0.7, 2.725	
-transverse	hubble_distance	yes	native	-	-	-			uncertain: to do; ratio and integer: no real number to give
+transverse	hubble_distance	yes	native	yes	-	-			ratio and integer: no real number to give
 transverse	transverse_comoving_distance	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 1.0	
 transverse	comoving_distance_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	
 transverse	angular_diameter_distance_between	yes	native	yes	rounded	yes		&Cosmology::flat(70.0, 0.3, crate::DarkEnergy::Lambda, crate::Radiation::NONE).unwrap(), 0.5, 1.0	

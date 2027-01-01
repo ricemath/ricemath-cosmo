@@ -1015,7 +1015,23 @@ First Fortran module, with all the functions of the C library.
 
 ## Settings
 
-Settings are not available in this language. Use the C library, Python, R, Perl, Java, C# or MATLAB/Octave for the settings record and the config text.
+The module `ricemath_cosmo_settings` has the settings of the library. Make a value with `settings_default`; it holds the block that the library owns (type `cosmo_settings`). Each function has an optional `status` (0 is success) and an optional `detail`. A key is a text; trailing blanks are ignored.
+
+- Keys: `settings_get`, `settings_set`, `settings_set_with_sd` (a value and its standard deviation), `settings_set_named` (the value of a named set).
+- Config text: `settings_apply_yaml` (nothing changes on an error), `settings_yaml`, `settings_fingerprint`, `settings_validate`.
+- Facts of the keys: `settings_info_count` and `settings_info` (index from 1, a `cosmo_key_info` value).
+- Model: `settings_cosmology` gives the `cosmo_params` of the settings.
+- Functions that use the settings: `settings_comoving_distance`, `settings_luminosity_distance`, `settings_angular_diameter_distance`, `settings_distance_modulus`, `settings_lookback_time`, `settings_age`, `settings_proper_kpc_per_arcsec`, `settings_luminosity_erg_s`, `settings_halo_radius_kpc`, `settings_halo_mass_msun`, `settings_halo_concentration`, `settings_halo_multiplicity`.
+
+```fortran
+use ricemath_cosmo_settings
+type(cosmo_settings) :: s
+s = settings_default(status)
+call settings_set(s, "parameters.h0", 68.0_c_double, status)
+d = settings_comoving_distance(s, 0.5_c_double, status)
+```
+
+The test `fortran/test/settings.f90` compares each function with the plain function that uses `settings_cosmology`, and checks the keys, the config text, the fingerprint and one invalid input.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

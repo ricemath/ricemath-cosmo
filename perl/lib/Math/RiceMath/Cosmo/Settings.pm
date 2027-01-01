@@ -99,6 +99,17 @@ sub new {
     return $self;
 }
 
+# The number of numeric and named keys, including standard deviations.
+sub info_count { return _size_of('info_count') }
+
+# Return the checked parameter record in the hash form accepted by the public API.
+sub cosmology {
+    my ($self) = @_;
+    my $out = Math::RiceMath::Cosmo::FFI::Params->new;
+    $self->_call( 'cosmology', ['record(Math::RiceMath::Cosmo::FFI::Params)*'], [$out] );
+    return { map { $_ => $out->$_ } qw(h0 om0 ode0 t_cmb0 n_eff w0 wa kind dark_energy) };
+}
+
 sub copy {
     my ($self) = @_;
     my $new    = ref($self)->new;
@@ -120,7 +131,7 @@ sub _trim {
 sub _keys {
     my ($self) = @_;
     return @keys if @keys;
-    my $count = _size_of('info_count');
+    my $count = $self->info_count;
     for my $i ( 0 .. $count - 1 ) {
         push @keys, _trim( $self->_info($i)->key );
     }
@@ -370,6 +381,12 @@ C<start> and C<end>.
 
 C<new>, C<copy>, C<from_file>, C<from_env>, C<get>, C<set>, C<set_named>, C<apply_yaml>,
 C<apply_env_text>, C<apply_env_var>, C<yaml>, C<fingerprint>, C<validate>, C<describe> and
-C<call>.
+C<call>, C<cosmology> and C<info_count>.
+
+C<cosmology> returns a new parameter hash for the ordinary model functions. The
+C<ode0> input is zero because settings select a flat model, whose dark energy
+density is derived. Radiation and the dark energy kind follow the settings.
+C<info_count> returns the number of metadata keys, including standard deviations;
+it can be called on the class or an instance.
 
 =cut

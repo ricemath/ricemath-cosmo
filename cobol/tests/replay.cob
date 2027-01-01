@@ -14,6 +14,11 @@ FD results.
 WORKING-STORAGE SECTION.
 COPY "rmcosmo-const.cpy".
 COPY "rmcosmo-types.cpy".
+COPY "rmcosmo-settings.cpy".
+01 settings-rows BINARY-LONG VALUE 0.
+01 settings-scale COMP-2.
+01 luminosity-result COMP-2.
+01 luminosity-code BINARY-LONG SIGNED.
 01 results-path PIC X(500).
 01 file-state PIC XX.
 01 tag PIC X(4).
@@ -66,6 +71,8 @@ LINKAGE SECTION.
 01 c-text PIC X(64).
 PROCEDURE DIVISION.
 main.
+    PERFORM RM-SETTINGS-ALLOCATE
+    IF RM-S-CODE NOT = 0 STOP RUN RETURNING 1 END-IF
     ACCEPT results-path FROM ENVIRONMENT "RMC_RESULTS"
     OPEN INPUT results
     IF file-state NOT = "00"
@@ -88,6 +95,9 @@ main.
     IF rows-bad > 0 OR bad-checks > 0 OR seen-count NOT = 74 OR rows-run < 17000
         STOP RUN RETURNING 1
     END-IF
+    DISPLAY "cobol settings numerical replay: " settings-rows " rows"
+    IF settings-rows < 100 STOP RUN RETURNING 1 END-IF
+    FREE RM-S-POINTER
     STOP RUN.
 
 replay-row.
@@ -125,6 +135,7 @@ replay-row.
     END-IF
     PERFORM note-seen
     COPY "calls.cpy".
+    PERFORM settings-replay
     ADD 1 TO rows-run
     CALL "rm_cosmo_error_kind" USING BY VALUE code-value RETURNING status-value
     IF status-value NOT = want-status
@@ -230,3 +241,59 @@ check-text.
         SET ADDRESS OF c-text TO text-ptr
         IF c-text(1:1) = X"00" OR c-text(1:1) = SPACE ADD 1 TO bad-checks END-IF
     END-IF.
+
+*> Given flat fixture models, when the settings form runs, then its result and
+*> status equal the plain call whose bits are checked against the fixture.
+settings-replay.
+    IF prec NOT = "f64" OR RM-KIND NOT = 0
+        OR RM-OM0 <= 0 OR RM-OM0 >= 1
+        EXIT PARAGRAPH
+    END-IF
+    IF fn-name NOT = "comoving_distance" AND "luminosity_distance"
+        AND "angular_diameter_distance" AND "distance_modulus"
+        AND "lookback_time" AND "age" AND "proper_kpc_per_arcmin"
+        EXIT PARAGRAPH
+    END-IF
+    PERFORM configure-settings
+    MOVE x1 TO RM-S-X
+    EVALUATE fn-name
+        WHEN "comoving_distance" PERFORM RM-SETTINGS-COMOVING-DISTANCE
+        WHEN "luminosity_distance" PERFORM RM-SETTINGS-LUMINOSITY-DISTANCE
+        WHEN "angular_diameter_distance" PERFORM RM-SETTINGS-ANGULAR-DIAMETER-DISTANCE
+        WHEN "distance_modulus" PERFORM RM-SETTINGS-DISTANCE-MODULUS
+        WHEN "lookback_time" PERFORM RM-SETTINGS-LOOKBACK-TIME
+        WHEN "age" PERFORM RM-SETTINGS-AGE
+        WHEN "proper_kpc_per_arcmin" PERFORM RM-SETTINGS-PROPER-KPC-PER-ARCSEC
+    END-EVALUATE
+    ADD 1 TO settings-rows
+    IF FUNCTION MOD(RM-S-CODE, 256) NOT = FUNCTION MOD(code-value, 256)
+        PERFORM report-row
+    ELSE
+        IF code-value = 0
+            IF fn-name = "proper_kpc_per_arcmin"
+                COMPUTE settings-scale = y / 60
+                IF FUNCTION ABS(RM-S-RESULT - settings-scale) >
+                    32 * 2.220446049250313E-16 * FUNCTION ABS(settings-scale)
+                    PERFORM report-row
+                END-IF
+            ELSE
+                IF RM-S-RESULT NOT = y PERFORM report-row END-IF
+            END-IF
+        END-IF
+    END-IF
+    IF fn-name = "luminosity_distance"
+        MOVE 1.0E-12 TO RM-S-Y
+        CALL "rm_cosmo_luminosity_erg_s" USING RM-COSMO-PARAMS
+            BY VALUE RM-S-X RM-S-Y BY REFERENCE luminosity-result
+            RM-COSMO-ERROR-DETAIL RETURNING luminosity-code
+        PERFORM RM-SETTINGS-LUMINOSITY-ERG-S
+        IF RM-S-CODE NOT = luminosity-code
+            PERFORM report-row
+        ELSE
+            IF RM-S-CODE = 0 AND RM-S-RESULT NOT = luminosity-result
+                PERFORM report-row
+            END-IF
+        END-IF
+    END-IF.
+COPY "settings-config.cpy".
+COPY "rmcosmo-settings-calls.cpy".

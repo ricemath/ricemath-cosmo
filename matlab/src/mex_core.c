@@ -701,6 +701,28 @@ static void *load_block(const char *op, const mxArray *prhs[], int nrhs, size_t 
     return block;
 }
 
+static mxArray *settings_cosmology(void *block)
+{
+    rm_cosmo_params p;
+    rm_cosmo_error_detail d;
+    (void)memset(&d, 0, sizeof d);
+    const int32_t st = rm_cosmo_settings_cosmology(block, &p, &d);
+    if (st != 0) {
+        fail(st, &d);
+    }
+    const char *fields[RMX_PARAM_COUNT] = {
+        "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "kind", "dark_energy",
+    };
+    const double values[RMX_PARAM_COUNT] = {
+        p.h0, p.om0, p.ode0, p.t_cmb0, p.n_eff, p.w0, p.wa, (double)p.kind, (double)p.dark_energy,
+    };
+    mxArray *out = mxCreateStructMatrix(1U, 1U, (int)RMX_PARAM_COUNT, fields);
+    for (size_t i = 0; i < RMX_PARAM_COUNT; i++) {
+        mxSetField(out, 0U, fields[i], mxCreateDoubleScalar(values[i]));
+    }
+    return out;
+}
+
 static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
 {
     char op[48];
@@ -726,6 +748,9 @@ static void run_settings(mxArray *plhs[], const mxArray *prhs[], int nrhs)
     } else if (strcmp(op, "get") == 0 || strcmp(op, "yaml") == 0 ||
                strcmp(op, "fingerprint") == 0) {
         run_query(op, block, plhs, prhs, nrhs);
+    } else if (strcmp(op, "cosmology") == 0) {
+        need_args(nrhs, 3, 3);
+        plhs[0] = settings_cosmology(block);
     } else if (strcmp(op, "validate") == 0) {
         rm_cosmo_error_detail d;
         (void)memset(&d, 0, sizeof d);
