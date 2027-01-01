@@ -632,7 +632,7 @@ fi
 
 step "Ada: gnatprove level 2 on the SPARK units"
 if ada_have gnatprove; then
-  gnatprove -P ada/ricemath_cosmo.gpr --level=2 -j0 --warnings=error
+  gnatprove -P ada/ricemath_cosmo.gpr --level=2 -j8 --warnings=error
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
