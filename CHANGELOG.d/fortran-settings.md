@@ -1,0 +1,1 @@
+- Add the Fortran module `ricemath_cosmo_settings` with the 24 settings functions of the C header (`settings_default`, `settings_get`, `settings_set`, `settings_yaml`, `settings_comoving_distance` and the others) and a replay test.
