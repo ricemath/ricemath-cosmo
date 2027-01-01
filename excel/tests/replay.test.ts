@@ -57,9 +57,12 @@ await test("Given a missing custom function, when coverage runs, then it names t
   for (const suffix of ["F32", "Ratio", "Integer"]) {
     const member = `unbound${suffix}`;
     const wrapper = { ...module.f64, [member]: (): number => 0 };
-    assert.throws(() => coverage(wrapper, functions), {
-      message: `missing custom function for wrapper member ${member}`,
-    });
+    assert.throws(
+      () => {
+        coverage(wrapper, functions);
+      },
+      { message: `missing custom function for wrapper member ${member}` },
+    );
   }
   for (const member of worksheetMembers(module.f64)) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);

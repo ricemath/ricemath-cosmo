@@ -1,1 +1,2 @@
 - Add the f32, ratio and integer forms to the JavaScript package, written by tools/gen_wasm_number_forms.py from the shared number-form index, with example tests and a coverage test.
+- Keep both language generator checks after the merge, support isolated Python execution, and account for JavaScript number forms in Excel coverage without skipping plain worksheet functions.
