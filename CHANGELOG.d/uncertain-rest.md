@@ -19,3 +19,4 @@
 - Add `proper_kpc_per_arcsec_u` with independent measured inputs, nominal result bits preserved, and a propagation test.
 - Add `lookback_time_between_u` with independent measured inputs, nominal result bits preserved, and a propagation test.
 - Add `survey_comoving_volume_u` with independent measured inputs, nominal result bits preserved, and a propagation test.
+- Add `hubble_time_u` and `hubble_distance_u` with a measured `H0`, nominal result bits preserved, and an analytic propagation test.
