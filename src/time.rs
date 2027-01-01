@@ -36,6 +36,7 @@
 //! radiation, so the age needs no cut at a large redshift.
 
 pub use crate::uncertain::lookback_time_between_u;
+pub use crate::uncertain::hubble_time_u;
 
 use crate::error::{Error, check_z, value};
 use crate::float::Float;
