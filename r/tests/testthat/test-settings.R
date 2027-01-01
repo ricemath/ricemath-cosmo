@@ -84,8 +84,9 @@ test_that("settings= gives the result of the model call; no argument keeps the b
 # Given generated halo inputs, when settings become an R model, then its checked
 # values and halo results agree with the existing replay route.
 test_that("settings_cosmology replays the models of tests/data/halo.tsv", {
-  p <- .halo_file()
-  skip_if(is.null(p), "halo.tsv not found")
+  candidates <- file.path(c("../../../tests/data", "../../tests/data", "tests/data"), "halo.tsv")
+  p <- candidates[file.exists(candidates)][1L]
+  skip_if(is.na(p), "halo.tsv not found")
   d <- read.delim(p, comment.char = "#", stringsAsFactors = FALSE)
   d <- d[d$type == "f64" & d$function. %in% c("halo_radius_kpc", "halo_mass_msun"), ]
   expect_gt(nrow(d), 0L)
