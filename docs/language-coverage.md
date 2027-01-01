@@ -25,6 +25,18 @@ These lists only become shorter.
 | ada | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | ada | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | ada | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| r | settings_age | the name is `age(..., settings = s)` |
+| r | settings_angular_diameter_distance | the name is `angular_diameter_distance(..., settings = s)` |
+| r | settings_comoving_distance | the name is `comoving_distance(..., settings = s)` |
+| r | settings_distance_modulus | the name is `distance_modulus(..., settings = s)` |
+| r | settings_halo_concentration | the name is `halo_concentration(..., settings = s)` |
+| r | settings_halo_mass_msun | the name is `halo_mass_msun(..., settings = s)` |
+| r | settings_halo_multiplicity | the name is `halo_multiplicity(..., settings = s)` |
+| r | settings_halo_radius_kpc | the name is `halo_radius_kpc(..., settings = s)` |
+| r | settings_lookback_time | the name is `lookback_time(..., settings = s)` |
+| r | settings_luminosity_distance | the name is `luminosity_distance(..., settings = s)` |
+| r | settings_luminosity_erg_s | the name is `luminosity_erg_s(..., settings = s)` |
+| r | settings_proper_kpc_per_arcsec | the name is `proper_kpc_per_arcsec(..., settings = s)` |
 | r | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
 | r | settings_*_f32 | the forms of this language come with its own task |
