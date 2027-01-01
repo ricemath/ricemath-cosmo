@@ -65,7 +65,10 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith("tests/"):
         return "rust"
-    for lang, (_, folders, stems) in LANGUAGES.items():
+    # Prefer excel-xll over excel when both names occur in a helper path.
+    for lang, (_, folders, stems) in sorted(
+        LANGUAGES.items(), key=lambda item: max(map(len, item[1][2])), reverse=True
+    ):
         if name.startswith(folders):
             return lang
         for stem in stems:
@@ -128,8 +131,21 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
-        at -= 1
+    while at > 1:
+        if SETUP.match(lines[at - 1]):
+            at -= 1
+            continue
+        # A helper function before the next step is setup too, including a multiline body.
+        if lines[at - 1].rstrip().endswith("}"):
+            starts = [
+                i
+                for i in range(1, at)
+                if re.match(r"\s*(?:function\s+)?[A-Za-z_]\w*\s*\(\)\s*\{", lines[i])
+            ]
+            if starts and valid("".join(lines[starts[-1] : at])):
+                at = starts[-1]
+                continue
+        break
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
@@ -151,7 +167,13 @@ def uses(later: str, name: str) -> bool:
         re.MULTILINE,
     )
     again = re.search(rf"^\s*(?:export\s+)?{name}(?:=|\s*\(\)).*$", later, re.MULTILINE)
-    return bool(use and not (again and again.end() < use.start()))
+    if not use:
+        return False
+    if again and again.start() < use.start():
+        before_use = later[again.start() : use.start()]
+        # A reference in the assignment's right-hand side still needs the old value.
+        return "\n" not in before_use and not re.search(r";|&&|\|\|", before_use)
+    return True
 
 
 def folders(body: str) -> set[str]:
