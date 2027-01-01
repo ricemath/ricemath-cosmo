@@ -13,6 +13,32 @@ These lists only become shorter.
 | wasm | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | wasm | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | wasm | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| go | set_count | the name is len(CosmologySetKeys()) |
+| go | set_key | the name is CosmologySetKeys()[index] |
+| go | set_params | the name is CosmologyFromSet (after LookupCosmologySet; pass the set Radiation when requested) |
+| go | set_values_of | the name is LookupCosmologySet |
+| go | settings_age | the name is AgeWith |
+| go | settings_angular_diameter_distance | the name is AngularDiameterDistanceWith |
+| go | settings_apply_yaml | the name is Settings.ApplyYAML |
+| go | settings_comoving_distance | the name is ComovingDistanceWith |
+| go | settings_default | the name is DefaultSettings |
+| go | settings_distance_modulus | the name is DistanceModulusWith |
+| go | settings_fingerprint | the name is Settings.Fingerprint |
+| go | settings_get | the name is Settings.Get |
+| go | settings_halo_concentration | the name is HaloConcentrationWith |
+| go | settings_halo_mass_msun | the name is HaloMassMsunWith |
+| go | settings_halo_multiplicity | the name is HaloMultiplicityWith |
+| go | settings_halo_radius_kpc | the name is HaloRadiusKpcWith |
+| go | settings_info_count | the name is len(SettingsInfo()) |
+| go | settings_lookback_time | the name is LookbackTimeWith |
+| go | settings_luminosity_distance | the name is LuminosityDistanceWith |
+| go | settings_luminosity_erg_s | the name is LuminosityErgSWith |
+| go | settings_proper_kpc_per_arcsec | the name is ProperKpcPerArcsecWith |
+| go | settings_set | the name is Settings.Set |
+| go | settings_set_named | the name is Settings.SetNamed |
+| go | settings_set_with_sd | the name is Settings.SetWithSD |
+| go | settings_validate | the name is Settings.Validate |
+| go | settings_yaml | the name is Settings.YAML |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | go | settings_*_f32 | the forms of this language come with its own task |
