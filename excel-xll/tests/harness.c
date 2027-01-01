@@ -54,8 +54,7 @@ static void record_registration(XLOPER12 **args)
                 wmemcmp(args[1]->val.str + 1 + m, L"_u", 2) != 0) { ++failures; }
         }
     }
-    if (found == 0 && halo_record(args) != 0) { found = 1; }
-    if (found == 0 && catalog_record(args) != 0) { found = 1; }
+    if (found == 0) { found = halo_record(args) | catalog_record(args); }
     if (found == 0 ||
         !equal_text(args[6], L"ricemath cosmo")) { ++failures; }
 }

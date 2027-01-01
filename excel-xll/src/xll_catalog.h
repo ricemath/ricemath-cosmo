@@ -1,6 +1,7 @@
 /* Cell-valued catalogue functions. No settings object or address is stored in a cell. */
 #ifndef RICEMATH_XLL_CATALOG_H
 #define RICEMATH_XLL_CATALOG_H
+#include <float.h>
 __declspec(dllexport) XLOPER12 *WINAPI xll_set_count(void);
 __declspec(dllexport) XLOPER12 *WINAPI xll_set_key(double index);
 __declspec(dllexport) XLOPER12 *WINAPI xll_set_params(const XLOPER12 *key, double radiation);
@@ -9,7 +10,7 @@ __declspec(dllexport) XLOPER12 *WINAPI xll_settings_info(double index);
 __declspec(dllexport) XLOPER12 *WINAPI xll_version(void);
 static int catalog_index(double index, size_t count, size_t *out)
 {
-    if (!isfinite(index) || index < 0 || index >= (double)count || floor(index) != index) { return 0; }
+    if (!(index >= 0 && index < (double)count && floor(index) == index)) { return 0; }
     *out = (size_t)index;
     return 1;
 }
@@ -59,7 +60,7 @@ XLOPER12 *WINAPI xll_settings_info(double index)
     static _Thread_local XLOPER12 cells[11];
     for (size_t j = 0; j < 6; ++j) { cells[j] = text(strings[j], storage[j]); }
     for (size_t j = 0; j < 5; ++j) {
-        cells[j + 6] = isfinite(numbers[j]) ? (XLOPER12){.val.num = numbers[j], .xltype = xltypeNum}
+        cells[j + 6] = (fabs(numbers[j]) <= DBL_MAX) ? (XLOPER12){.val.num = numbers[j], .xltype = xltypeNum}
             : (XLOPER12){.val.err = xlerrNum, .xltype = xltypeErr};
     }
     result = (XLOPER12){.val.array = {cells, 1, 11}, .xltype = xltypeMulti};

@@ -98,7 +98,7 @@ static int catalog_info(HMODULE dll, size_t index)
     for (size_t i = 0; i < 6; ++i) { if (!catalog_text(&c[i], strings[i])) { return 1; } }
     const double numbers[] = {(double)info.has_default, info.default_value, info.min, info.max, (double)info.min_open};
     for (size_t i = 0; i < 5; ++i) {
-        if (isfinite(numbers[i])) {
+        if (fabs(numbers[i]) <= DBL_MAX) {
             if (!catalog_number(&c[6 + i], numbers[i])) { return 1; }
         } else if (!halo_is_error(&c[6 + i], xlerrNum)) { return 1; }
     }
