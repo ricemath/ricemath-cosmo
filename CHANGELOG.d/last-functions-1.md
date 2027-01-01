@@ -1,0 +1,1 @@
+- Add settings-to-model conversion in C# (`Settings.Cosmology()`) and MATLAB/Octave (`settings('cosmology', s)`), with generated-reference replay and model-choice tests.
