@@ -311,7 +311,7 @@ def sample_errors() -> list[str]:
         if "Go: tests" not in left_out or "user pages: repository check" in left_out:
             errors.append(f"{langs}: binding or repository steps are wrong")
     setup = (
-        'step() { :; }\nstep "Go: tests"\nROOT=$PWD\nfalse\n'
+        'set -eu\nstep() { :; }\nstep "Go: tests"\nROOT=$PWD\nfalse\n'
         'helper() {\n  test -n "$ROOT"\n}\n'
         'step "PHP package tests"\nhelper\n'
         "printf '\\nGATE GREEN\\n'\n"
