@@ -363,3 +363,45 @@ func requireNoError(t *testing.T, err error) {
 		t.Fatal(err)
 	}
 }
+
+// Given a numeric key, when value and uncertainty are set together, then both change or neither does.
+func TestSettingsSetWithSDIsAtomic(t *testing.T) {
+	s := DefaultSettings()
+	value, sd := s.Parameters.H0.Value, setNumberSD(s.Parameters.H0)
+	if err := s.SetWithSD("parameters.h0", value, sd); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.Get("parameters.h0_sd"); err != nil || got != sd || s.Parameters.H0.Value != value {
+		t.Fatal("value and uncertainty", got, err)
+	}
+	cases := []struct {
+		key string
+		value, sd float64
+		kind ConfigErrorKind
+	}{
+		{"parameters.h0", value + 1, -1, ConfigNegativeStdDev},
+		{"parameters.h0", value + 1, math.NaN(), ConfigBadNumber},
+		{"parameters.h0", value + 1, math.Inf(1), ConfigBadNumber},
+		{"parameters.h0", 0, sd, ConfigOutOfRange},
+		{"parameters.h0", math.NaN(), sd, ConfigBadNumber},
+		{"halo_overdensity", 500, sd, ConfigUnknownKey},
+		{"parameters.h0_sd", sd, sd, ConfigUnknownKey},
+		{"nope", value, sd, ConfigUnknownKey},
+		{"parameters", value, sd, ConfigNotSupported},
+	}
+	for _, tc := range cases {
+		before := s
+		if err := s.SetWithSD(tc.key, tc.value, tc.sd); cfgKind(t, err).Kind != tc.kind {
+			t.Errorf("%s: got %v, want %v", tc.key, err, tc.kind)
+		}
+		if s != before {
+			t.Fatalf("%s: failed update changed settings", tc.key)
+		}
+	}
+	if err := s.SetWithSD("parameters.h0", value + 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := s.Get("parameters.h0_sd"); err != nil || got != 0 || s.Parameters.H0.Value != value + 1 {
+		t.Fatal("exact value", got, err)
+	}
+}
