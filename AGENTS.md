@@ -128,8 +128,11 @@ a later task for the same module uses the last part of its own task name. A part
 | the register of the functions | `docs/bibliography/functions.d/WRITER.toml` |
 | a function with no source | `docs/missing-citations.d/WRITER.txt` (`name<TAB>reason`; `-name` removes a line of another file) |
 | lint exceptions | `tools/lint/baseline.d/WRITER.txt` (`PATH COUNT`; `-PATH` removes a line) |
+| the functions that a language does not have yet | `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with `python3 -I tools/check_language_functions.py --write` |
 | a gate step | `tools/gate.d/NN-WRITER.sh` |
 | the rules of a language folder | `AGENTS.md` in that folder |
+
+After a merge conflict in tools/language_gaps.txt or in tools/language_gaps/: take the version of the base (when the base does not have the file, `git rm` it), then run `python3 -I tools/check_language_functions.py --write`. Never join both sides: this brings back lines of finished functions.
 
 A function cites only works of its own WRITER, of `seed` or of the frame. When another module has the source already, write your
 own file with the same KEY; the join keeps one. src/lib.rs, Cargo.toml, Cargo.lock, README.md, the pages in docs/ and this file have no part: only a
