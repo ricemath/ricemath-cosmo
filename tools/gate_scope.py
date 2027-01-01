@@ -204,7 +204,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
     # The setup lines before a step belong to it.
-    out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
+    for i in reversed(range(1, len(parts))):
+        if not parts[i][0] and i + 1 in out:
+            out.add(i)
     # A step that sets a name or fills a build folder for a later step stays in the gate.
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
