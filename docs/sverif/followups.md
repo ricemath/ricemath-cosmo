@@ -18,7 +18,7 @@ TITLE: Complete the uncertain API inventory and edge matrices
 SIZE: m
 FINDING: F5 — B
 TEXT:
-D1.28-D1.33, D1.35-D1.41, D2.32, D3.27-D3.31, D4.20 and D4.21 have partial passing evidence. The existing uncertainty suites, key loops, settings environment/YAML checks, exact-fraction checks and batch tests pass. The spectrum extreme loop accepts any error, so it cannot prove the required limit values and error kinds. Complete the missing coverage without weakening bounds or treating finite differences of crate functions as independent mpmath references.
+D1.28-D1.33, D1.35-D1.41, D2.32, D3.27-D3.31, D4.20 and D4.21 have partial passing evidence. The existing uncertainty suites, key loops, settings environment/YAML checks, exact-fraction checks and batch tests pass. The spectrum extreme loop accepts any error, so it cannot prove the required limit values and error kinds. Complete the missing coverage without weakening bounds or treating finite differences of crate functions as independent mpmath references. D3.30 is no as written: its blanket [0, 1] fraction bound conflicts with the documented exact-ratio API (fraction(-6, 4) is Some(-1.5), and 6/2 is valid for parameters.h0). Record and resolve this checklist/source mismatch before requesting an implementation change; do not reject valid exact ratios to satisfy it.
 CRITERIA:
 1. Given every API name in the listed D1 statements, when a complete call inventory compiles, then every name is exercised with its documented signature for f32 and f64 where supported; prove in tests/sverif.rs.
 2. Given fresh deviations for each uncertain family, when outputs are compared with mpmath derivatives of independent definitions, then deviations meet the stated bounds and zero-deviation values match the plain value bits; prove in tests/sverif.rs.
@@ -31,7 +31,7 @@ TITLE: Check the added scope through bindings and public documentation
 SIZE: m
 FINDING: F5 — B
 TEXT:
-D5.16, D6.7, D6.8 and D7.9 remain incomplete. The old core documentation inventory and the bibliography consistency check pass; they do not prove the added public-function inventory or that all direct locators were read. The local source folder has workflow sources only; the paper records say their copies were not kept. Preserve honest read values and obtain allowed source texts before checking their locators. The original 237 fresh2 rows do not cover every added family.
+D5.16, D6.7, D6.8 and D7.9 remain incomplete. Added-scope C halo, observer, settings and uncertainty tests pass. The old core documentation inventory and the bibliography consistency check pass; they do not prove the added public-function inventory or that all direct locators were read. The local source folder has workflow sources only; the paper records say their copies were not kept. Preserve honest read values and obtain allowed source texts before checking their locators. The original 237 fresh2 rows do not cover every added family.
 CRITERIA:
 1. Given added-scope functions exported by C, wasm, Go and Python, when binding results are replayed against the core, then each exported result agrees; prove with binding tests and record their commands in docs/sverif/report.md.
 2. Given every public function in D1.27-D1.39, when its documentation is inventoried, then units, errors and an example are present; prove in tests/sverif.rs.

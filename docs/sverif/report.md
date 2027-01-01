@@ -53,12 +53,13 @@ Commands and coverage are recorded below. A passing subset does not close a stat
 | D3.25 | yes | `recombination_edges_f64/f32`: both ends accepted, one ulp outside gives InvalidInput baryon_h2 or matter_h2; zero, negative, NaN, infinite, subnormal and largest finite give InvalidInput; wb above wm is InvalidInput; the drag wm limit 0.25 holds. |
 | D3.26 | yes | `halo_edges_and_properties_f64/f32`: bad mass, radius, concentration or r gives InvalidInput; r = 0 gives enclosed mass 0; the largest finite mass never returns a non-finite Ok. |
 | D3.27, D3.28, D3.29 | SKIPPED | E1 spectrum_and_halo_extremes_f64/f32, uncertain_forms_f64/f32 and halo edge tests pass; E1 halo and E2 transfer_eh98, power_spectrum and uncertainty error tests pass. The repaired subnormal and largest finite mass now yield positive finite radii in both types. The spectrum extreme loop accepts any Err, so it does not prove the documented value/error kind at every limit; uncertainty nominal/error coverage is incomplete across families (F5). |
-| D3.30, D3.31 | SKIPPED | E1 settings error test and E2 settings::{error_kinds,env_errors}, exact_fractions::bad_fractions_change_nothing, parameter_sets::{lookback_between_identities,survey_volume_whole_sky_and_area_limits} and uncertain_between tests pass. Environment and fraction cases now have evidence. The full f32/f64 endpoint/nonfinite/area matrix of D3.31 and all D3.30 fraction limits are not established (F5). |
+| D3.30 | no | As written, the blanket rejection of fractions outside [0, 1] conflicts with the exact-ratio API. E2 exact_fractions::fraction_function passes and explicitly accepts fraction(-6, 4) as Some(-1.5); good_fractions_both_forms accepts 6/2 for parameters.h0 in YAML and environment text. docs/expansion/exact-numbers-rs.md describes exact ratios, not a probability bound. Unknown keys, bad YAML/environment text and malformed ratios have passing typed-error/state tests. This is a checklist/source contract mismatch within F5, not evidence that valid exact ratios should be rejected. |
+| D3.31 | SKIPPED | E2 parameter_sets::{lookback_between_identities,survey_volume_whole_sky_and_area_limits} and uncertain_between tests pass. The complete f32/f64 endpoint/nonfinite/area matrix is missing (F5). |
 | D4.17 | yes | `recombination_edges_f64/f32`: last scattering above drag, both positive and finite. |
 | D4.18 | SKIPPED | E1 halo_edges_and_properties_f64/f32 and halo::nfw_identities pass. The latter checks the solar-mass gravitational parameter at R in f64 and potential derivatives at four radii. This is partial evidence for the G relation, not the requested complete both-type identity coverage (F5). |
 | D4.19 | yes | `halo_edges_and_properties_f64/f32`: halo_radius_kpc then halo_mass_msun recovers the mass; nfw_convert_concentration there and back recovers c, within 1e3 eps. |
 | D4.20 | SKIPPED | E1 uncertain_forms_f64/f32 prove transfer_eh98 _u/_propagate deviation equality and nominal value bits. E2 uncertain, uncertain_between, uncertain_part3 and uncertain_spectrum add zero-deviation and value-bit checks; no complete all-family property inventory exists (F5). |
-| D4.21, D5.16, D6.7, D6.8 | SKIPPED | E1 settings fingerprint test and E2 exact_fractions/settings checks pass for D4.21 subsets. D5.16 requires an added-scope binding replay in this row; none was run. E1 public_item_documentation_inventory covers the old core inventory, not every D1.27-D1.39 function (D6.7). E5 bibliography check passes structural consistency; absent paper texts prevent validating every new direct locator (D6.8). F5 remains open. |
+| D4.21, D5.16, D6.7, D6.8 | SKIPPED | E1 settings fingerprint test and E2 exact_fractions/settings checks pass for D4.21 subsets. E6 adds C halo, observer, settings and uncertainty checks; D5.16 remains incomplete because no full added-scope wasm, Go or Python replay was run. E1 public_item_documentation_inventory covers the old core inventory, not every D1.27-D1.39 function (D6.7). E5 bibliography check passes structural consistency; absent paper texts prevent validating every new direct locator (D6.8). F5 remains open. |
 | D7.9 | SKIPPED | Partial evidence only (F5): not every new family has fresh independent points and edge/property coverage.  tests/sverif/generated/fresh_points.tsv has 237 `#@fresh2` rows (at most 400), none with a fixture input (`fresh2_header_row_count_and_fixture_disjoint`); mpmath or a closed form gives every reference; tools/sverif/fresh_points.py `--new-only` regenerates them. |
 Findings after recheck 5 (lowest open grade B):
 - F1 — B — closed. E1 reruns `scoped_docs_state_type_units_and_f32_rule` and `public_item_documentation_inventory`; both pass. These tests cover the original core inventory, not the added D6.7 scope.
@@ -66,7 +67,7 @@ Findings after recheck 5 (lowest open grade B):
 - F3 — B — open limit. D1.25 and D2.22 cannot be closed with the sources available and authorized in this offline task. The isolated probe still finds no astropy; PROVENANCE.md still records no standards text read. Paid standards and forbidden sources must not be used. No source was installed or downloaded; the limit keeps grade B.
 - F4a — closed. E1 reruns `open_finding_f4_rows_meet_spec_f64/f32`, `no_open_findings_remain`, `precision_extremes_f32_overflow_where_f64_succeeds` and `fresh2_new_functions_meet_references_f64/f32`; all pass. The test named `no_open_findings_remain` checks the old F4 numerical rows only; its name does not close F3 or F5.
 - F4b — B — closed. E1 reruns `particle_horizon_w03_closed_form_f64/f32` on three additional inputs. The expected expression is evaluated without a call to the crate; E4 checks it by mpmath integration.
-- F5 — B — open. The repair added useful checks, but the statement table above retains the unproved portions as SKIPPED. Existing fixture replays and finite differences do not supply the fresh mpmath points or the complete API inventory requested by the checklist.
+- F5 — B — open. The repair added useful checks, but the statement table above retains the unproved portions as SKIPPED. D3.30 is no as written: its blanket fraction bound conflicts with the documented exact-ratio API and passing tests; resolve that source/checklist mismatch before requesting a code change. Existing fixture replays and finite differences do not supply the fresh mpmath points or the complete API inventory requested by the checklist.
 - Exact-number review finding — closed. E3 reports `check_exact_numbers: ok`; its self-test reports 25 pass cases and 13 fail cases. E1 also passes the halo and verification tests after the threshold spelling change.
 
 Evidence for this recheck:
@@ -74,9 +75,28 @@ Evidence for this recheck:
 - E2: `nice -n 10 cargo test --offline --locked -j 2 --test settings --test parameter_sets --test uncertain --test uncertain_part3 --test uncertain_spectrum --test uncertain_between --test transfer_eh98 --test power_spectrum --test exact_fractions --test batch --test batch_kernels --test distance --test volume --test volume_between` exits 0: 112 passed, 0 failed, 0 ignored. Each test binary finishes within 12 s. Existing fixture tests are supporting evidence; they do not replace fresh-point requirements.
 - E3: `python3 -I tools/check_exact_numbers.py --self-test`, `python3 -I tools/check_exact_numbers.py` and `python3 -I tools/check_fixtures.py` exit 0: 25 pass cases / 13 fail cases; exact numbers ok; 11 fixture files match MANIFEST.
 - E4: `python3 -I -c 'import mpmath'` exits 0, so the fallback interpreter was not needed. The isolated importlib probe for mpmath, numpy, scipy and astropy returns True, True, True, False respectively. Imported versions: mpmath 1.3.0, numpy 2.3.5, scipy 1.16.3. At 60 digits, integrating `(299792.458/h0) * exp(-0.05*x)` over `[log(1+z), infinity)` with `mpmath.quad` at the three E1 horizon inputs gives relative differences from the test closed form of 2.24950e-16, 5.21988e-17 and 3.19829e-16; all are below four f64 eps. This checks the reference expression independently of the crate; no new fixture was written.
-- E5: `python3 -I tools/bibliography.py --check`, `python3 -I tools/check_specs.py`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py`, `python3 -I tools/check_plain_words.py` and `git diff --check` exit 0. Results: bibliography ok; 26 specs / 81 functions / 121 implemented; lint standard v1 ok with 6 existing exceptions; basics ok; 81 function pages ok; no whitespace errors. These validate structure and consistency, not unavailable source texts.
+- E5: `python3 -I tools/bibliography.py --check`, `python3 -I tools/check_specs.py`, `python3 -I tools/lint/check_lints.py`, `python3 -I tools/check_basics.py`, `python3 -I tools/check_plain_words.py` and `git diff --check` exit 0. Results: bibliography ok; 26 specs / 81 functions / 121 implemented; lint standard v1 ok with 6 existing exceptions; basics ok; 81 function pages ok; no whitespace errors. A report consistency check also finds all 159 checklist statements exactly once, with the final B matching open F3/F5. These validate structure and consistency, not unavailable source texts.
 
-- E6: `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-cosmo-capi --test replay --test threads` exits 0: 7 replay and 5 thread tests pass, 0 failed, 0 ignored. Both binaries finish within 1 s. Added-scope C checks are recorded after completion.
+- E6: `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-cosmo-capi --test replay --test threads` exits 0: 7 replay and 5 thread tests pass, 0 failed, 0 ignored. Both binaries finish within 1 s. `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-cosmo-capi --test halo_sets --test settings --test measured_c --test propagate_c --test propagate_criteria` also exits 0: 14 passed, 0 failed, 0 ignored. The C99 replay tests build and execute with cc available; the longest binary takes 21.10 s including the release-library build. These cover added C halo/observer/settings and uncertainty subsets, not all D5.16 bindings.
+
+
+E4 reproduction (no crate import, no generated-file writes):
+```sh
+python3 -I - <<'PYTHON'
+import importlib.util as u
+import mpmath as mp
+print({m: u.find_spec(m) is not None for m in ('mpmath', 'numpy', 'scipy', 'astropy')})
+mp.mp.dps = 60
+for h0, z in [(61.7, 2.9), (77.3, 3.1e7), (54.2, 1e12)]:
+    q = mp.mpf('299792.458') / mp.mpf(h0) * mp.quad(
+        lambda x: mp.exp(-mp.mpf('0.05') * x), [mp.log1p(mp.mpf(z)), mp.inf])
+    closed = 299792.458 / h0 * (1 + z)**(-0.05) / 0.05
+    error = abs(mp.mpf(closed) / q - 1)
+    print(h0, z, mp.nstr(error, 6))
+    assert error < 4 * mp.mpf(2)**-52
+print('horizon independent integration: 3 passed')
+PYTHON
+```
 
 D7.5 remains SKIPPED: the session instructions prohibit the whole gate because its expected run time consumes nearly the entire session. The factory must run `tools/gate.sh` on the resulting head; no `GATE GREEN` result is claimed here. This is pending validation, not a new numerical defect.
 Core grade: B. F3 and F5 remain open at B, so the final grade is B.
