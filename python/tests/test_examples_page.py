@@ -12,7 +12,8 @@ PAGE = PYTHON.parent / "docs" / "pages" / "examples.md"
 
 def test_each_example_prints_its_documented_result() -> None:
     """Given the examples page, run every Python block and compare its result."""
-    if not PAGE.parent.parent.exists():
+    docs = PAGE.parent.parent
+    if not docs.exists():
         print("skipped: docs/ is not present in this Python package")
         return
 
@@ -27,7 +28,8 @@ def test_each_example_prints_its_documented_result() -> None:
         python_blocks = re.findall(r"(?ms)^```python\n(.*?)^```\s*$", section)
         rust_blocks = re.findall(r"(?ms)^```rust\n(.*?)^```\s*$", section)
         assert python_blocks, f"{heading}: missing Python block"
-        assert not rust_blocks or python_blocks, f"{heading}: Rust example has no Python block"
+        if rust_blocks and not python_blocks:
+            raise AssertionError(f"{heading}: Rust example has no Python block")
 
         result_blocks = re.findall(r"(?ms)^```text\n(.*?)^```\s*$", section)
         assert result_blocks, f"{heading}: missing documented result block"

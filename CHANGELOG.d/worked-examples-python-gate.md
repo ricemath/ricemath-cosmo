@@ -1,0 +1,1 @@
+- Run every Python block on the worked examples page in the Python test suite and compare its output with the documented result.
