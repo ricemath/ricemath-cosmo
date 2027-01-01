@@ -1840,6 +1840,54 @@ pub fn survey_comoving_volume_u<T: Float>(
     )
 }
 
+/// Hubble time with a measured `H0` in the cosmology.
+/// # Usage
+/// `t_H = k / H0`, so the standard deviation is `t_H * s_H0 / H0`.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
+/// let c = MeasuredCosmology::flat_u(M::new(70.0, 1.0)?, M::exact(0.3), DarkEnergy::Lambda,
+///     Radiation { t_cmb0: M::exact(0.0), n_eff: M::exact(0.0) })?;
+/// assert!(ricemath_cosmo::time::hubble_time_u(&c)?.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`crate::time::hubble_time`].
+///
+/// # References
+///
+/// - Same method as `hubble_time`.
+pub fn hubble_time_u<T: Float>(c: &MeasuredCosmology<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = crate::time::hubble_time(&c.plain);
+    let slope = value.to_f64() / c.plain.h0().to_f64();
+    combine(value, &[T::from_f64(slope * c.std_dev[0].to_f64())], None)
+}
+
+/// Hubble distance with a measured `H0` in the cosmology.
+/// # Usage
+/// `D_H = k / H0`, so the standard deviation is `D_H * s_H0 / H0`.
+/// # Examples
+/// ```
+/// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
+/// let c = MeasuredCosmology::flat_u(M::new(70.0, 1.0)?, M::exact(0.3), DarkEnergy::Lambda,
+///     Radiation { t_cmb0: M::exact(0.0), n_eff: M::exact(0.0) })?;
+/// assert!(ricemath_cosmo::transverse::hubble_distance_u(&c)?.std_dev > 0.0);
+/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
+/// ```
+/// # See also
+/// [`crate::transverse::hubble_distance`].
+///
+/// # References
+///
+/// - Same method as `hubble_distance`.
+pub fn hubble_distance_u<T: Float>(
+    c: &MeasuredCosmology<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = crate::transverse::hubble_distance(&c.plain);
+    let slope = value.to_f64() / c.plain.h0().to_f64();
+    combine(value, &[T::from_f64(slope * c.std_dev[0].to_f64())], None)
+}
+
 #[cfg(test)]
 mod seam_tests {
     use super::*;
@@ -1921,52 +1969,4 @@ mod seam_tests {
         assert_eq!(r.sd.to_bits(), 5.0_f64.to_bits());
         assert!(!r.touched);
     }
-}
-
-/// Hubble time with a measured `H0` in the cosmology.
-/// # Usage
-/// `t_H = k / H0`, so the standard deviation is `t_H * s_H0 / H0`.
-/// # Examples
-/// ```
-/// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
-/// let c = MeasuredCosmology::flat_u(M::new(70.0, 1.0)?, M::exact(0.3), DarkEnergy::Lambda,
-///     Radiation { t_cmb0: M::exact(0.0), n_eff: M::exact(0.0) })?;
-/// assert!(ricemath_cosmo::time::hubble_time_u(&c)?.std_dev > 0.0);
-/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
-/// ```
-/// # See also
-/// [`crate::time::hubble_time`].
-///
-/// # References
-///
-/// - Same method as `hubble_time`.
-pub fn hubble_time_u<T: Float>(c: &MeasuredCosmology<T>) -> Result<Uncertain<T>, UncertainError> {
-    let value = crate::time::hubble_time(&c.plain);
-    let slope = value.to_f64() / c.plain.h0().to_f64();
-    combine(value, &[T::from_f64(slope * c.std_dev[0].to_f64())], None)
-}
-
-/// Hubble distance with a measured `H0` in the cosmology.
-/// # Usage
-/// `D_H = k / H0`, so the standard deviation is `D_H * s_H0 / H0`.
-/// # Examples
-/// ```
-/// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
-/// let c = MeasuredCosmology::flat_u(M::new(70.0, 1.0)?, M::exact(0.3), DarkEnergy::Lambda,
-///     Radiation { t_cmb0: M::exact(0.0), n_eff: M::exact(0.0) })?;
-/// assert!(ricemath_cosmo::transverse::hubble_distance_u(&c)?.std_dev > 0.0);
-/// # Ok::<(), ricemath_cosmo::uncertain::UncertainError>(())
-/// ```
-/// # See also
-/// [`crate::transverse::hubble_distance`].
-///
-/// # References
-///
-/// - Same method as `hubble_distance`.
-pub fn hubble_distance_u<T: Float>(
-    c: &MeasuredCosmology<T>,
-) -> Result<Uncertain<T>, UncertainError> {
-    let value = crate::transverse::hubble_distance(&c.plain);
-    let slope = value.to_f64() / c.plain.h0().to_f64();
-    combine(value, &[T::from_f64(slope * c.std_dev[0].to_f64())], None)
 }

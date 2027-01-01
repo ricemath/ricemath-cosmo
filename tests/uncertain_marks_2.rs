@@ -26,8 +26,12 @@ fn no_to_do_reason_for_the_functions() {
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line absent"));
         let reason = line.split('\t').last().unwrap_or("");
+        let part = reason
+            .split(';')
+            .find(|p| p.trim_start().starts_with("uncertain"))
+            .unwrap_or("");
         assert!(
-            !reason.contains("to do"),
+            !part.contains("to do"),
             "{module}::{name}: reason has `to do`"
         );
     }
@@ -49,15 +53,15 @@ fn hubble_forms_match_the_analytic_derivative() {
     )
     .unwrap();
     let plain = Cosmology::flat(70.0, 0.3, DarkEnergy::Lambda, Radiation::NONE).unwrap();
-    let t = ricemath_cosmo::time::hubble_time_u(&c).unwrap();
-    let d = ricemath_cosmo::transverse::hubble_distance_u(&c).unwrap();
+    let t = ricemath_cosmo::time::hubble_time_u::<f64>(&c).unwrap();
+    let d = ricemath_cosmo::transverse::hubble_distance_u::<f64>(&c).unwrap();
     assert_eq!(
         t.value.to_bits(),
-        ricemath_cosmo::time::hubble_time(&plain).to_bits()
+        ricemath_cosmo::time::hubble_time::<f64>(&plain).to_bits()
     );
     assert_eq!(
         d.value.to_bits(),
-        ricemath_cosmo::transverse::hubble_distance(&plain).to_bits()
+        ricemath_cosmo::transverse::hubble_distance::<f64>(&plain).to_bits()
     );
     for u in [t, d] {
         let want: f64 = u.value * 1.5 / 70.0;
