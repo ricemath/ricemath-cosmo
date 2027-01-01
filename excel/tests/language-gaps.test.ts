@@ -47,6 +47,7 @@ await test("Given a named set, when converted with either radiation flag, then i
   const { load } = await import("../../wasm/js/cosmo.js");
   const { setEngine } = await import("../src/engine.ts");
   const functions = await import("../src/functions.ts");
+  const { set_params } = await import("../src/sets.ts");
   const path = process.env.RICEMATH_COSMO_WASM;
   assert.ok(path, "RICEMATH_COSMO_WASM is not set");
   const module = await load(readFileSync(path));
@@ -54,7 +55,7 @@ await test("Given a named set, when converted with either radiation flag, then i
   const key = "planck2018_ttteee_lowe_lensing";
   const set = module.f64.cosmologySet(key);
   for (const radiation of [0, 1, -1, 2]) {
-    const range = functions.set_params(key, radiation);
+    const range = set_params(key, radiation);
     const params = functions.cosmology(range);
     const t = radiation === 0 ? 0 : set.tCmb0;
     const n = radiation === 0 ? 0 : set.nEff;
@@ -64,11 +65,11 @@ await test("Given a named set, when converted with either radiation flag, then i
     let count = 0;
     for (const line of data.split("\n")) {
       if (!line.startsWith("growth_factor\t")) continue;
-      const z = Number(line.split("\t")[3]);
+      const z = Number(line.split("\t")[2]);
       assert.equal(functions.comoving_distance(range, z), module.f64.comovingDistance(params, z));
       count++;
     }
     assert.ok(count > 0);
   }
-  assert.throws(() => functions.set_params("none", 0), /^Error: #NUM! /);
+  assert.throws(() => set_params("none", 0), /^Error: #NUM! /);
 });
