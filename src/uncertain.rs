@@ -1843,6 +1843,8 @@ pub fn survey_comoving_volume_u<T: Float>(
 /// Hubble time with a measured `H0` in the cosmology.
 /// # Usage
 /// `t_H = k / H0`, so the standard deviation is `t_H * s_H0 / H0`.
+/// # Errors
+/// The standard deviation is not finite.
 /// # Examples
 /// ```
 /// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
@@ -1866,6 +1868,8 @@ pub fn hubble_time_u<T: Float>(c: &MeasuredCosmology<T>) -> Result<Uncertain<T>,
 /// Hubble distance with a measured `H0` in the cosmology.
 /// # Usage
 /// `D_H = k / H0`, so the standard deviation is `D_H * s_H0 / H0`.
+/// # Errors
+/// The standard deviation is not finite.
 /// # Examples
 /// ```
 /// use ricemath_cosmo::{DarkEnergy, Radiation, uncertain::{Measured as M, MeasuredCosmology}};
