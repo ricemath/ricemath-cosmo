@@ -75,7 +75,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_set_with_sd(block, key, value, sd, detail) bind(c, name="rm_cosmo_settings_set_with_sd") result(code)
+    function c_set_with_sd(block, key, value, sd, detail) &
+            bind(c, name="rm_cosmo_settings_set_with_sd") result(code)
         import :: c_int32_t, c_int64_t, c_char, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         character(kind=c_char), intent(in) :: key(*)
@@ -92,7 +93,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_apply_yaml(block, text, applied, detail) bind(c, name="rm_cosmo_settings_apply_yaml") result(code)
+    function c_apply_yaml(block, text, applied, detail) &
+            bind(c, name="rm_cosmo_settings_apply_yaml") result(code)
         import :: c_int32_t, c_int64_t, c_char, c_size_t, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         character(kind=c_char), intent(in) :: text(*)
@@ -147,7 +149,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_comoving_distance(block, z, out, detail) bind(c, name="rm_cosmo_settings_comoving_distance") result(code)
+    function c_comoving_distance(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_comoving_distance") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -156,7 +159,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_luminosity_distance(block, z, out, detail) bind(c, name="rm_cosmo_settings_luminosity_distance") result(code)
+    function c_luminosity_distance(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_luminosity_distance") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -165,7 +169,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_angular_diameter_distance(block, z, out, detail) bind(c, name="rm_cosmo_settings_angular_diameter_distance") result(code)
+    function c_angular_diameter_distance(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_angular_diameter_distance") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -174,7 +179,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_distance_modulus(block, z, out, detail) bind(c, name="rm_cosmo_settings_distance_modulus") result(code)
+    function c_distance_modulus(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_distance_modulus") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -183,7 +189,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_lookback_time(block, z, out, detail) bind(c, name="rm_cosmo_settings_lookback_time") result(code)
+    function c_lookback_time(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_lookback_time") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -192,7 +199,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_age(block, z, out, detail) bind(c, name="rm_cosmo_settings_age") result(code)
+    function c_age(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_age") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -201,7 +209,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_proper_kpc_per_arcsec(block, z, out, detail) bind(c, name="rm_cosmo_settings_proper_kpc_per_arcsec") result(code)
+    function c_proper_kpc_per_arcsec(block, z, out, detail) &
+            bind(c, name="rm_cosmo_settings_proper_kpc_per_arcsec") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: z
@@ -210,7 +219,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_luminosity_erg_s(block, x, y, out, detail) bind(c, name="rm_cosmo_settings_luminosity_erg_s") result(code)
+    function c_luminosity_erg_s(block, x, y, out, detail) &
+            bind(c, name="rm_cosmo_settings_luminosity_erg_s") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: x, y
@@ -219,7 +229,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_halo_radius_kpc(block, x, y, out, detail) bind(c, name="rm_cosmo_settings_halo_radius_kpc") result(code)
+    function c_halo_radius_kpc(block, x, y, out, detail) &
+            bind(c, name="rm_cosmo_settings_halo_radius_kpc") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: x, y
@@ -228,7 +239,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_halo_mass_msun(block, x, y, out, detail) bind(c, name="rm_cosmo_settings_halo_mass_msun") result(code)
+    function c_halo_mass_msun(block, x, y, out, detail) &
+            bind(c, name="rm_cosmo_settings_halo_mass_msun") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: x, y
@@ -237,7 +249,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_halo_concentration(block, x, y, out, detail) bind(c, name="rm_cosmo_settings_halo_concentration") result(code)
+    function c_halo_concentration(block, x, y, out, detail) &
+            bind(c, name="rm_cosmo_settings_halo_concentration") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: x, y
@@ -246,7 +259,8 @@ module ricemath_cosmo_settings
         integer(c_int32_t) :: code
     end function
 
-    function c_halo_multiplicity(block, x, y, out, detail) bind(c, name="rm_cosmo_settings_halo_multiplicity") result(code)
+    function c_halo_multiplicity(block, x, y, out, detail) &
+            bind(c, name="rm_cosmo_settings_halo_multiplicity") result(code)
         import :: c_int32_t, c_int64_t, c_double, cosmo_error_detail
         integer(c_int64_t), intent(inout) :: block(*)
         real(c_double), value :: x, y
@@ -349,7 +363,7 @@ contains
         type(cosmo_error_detail), intent(out), optional :: detail
         character(len=:), allocatable :: text
         character(kind=c_char), allocatable :: buffer(:)
-        integer(c_size_t) :: needed
+        integer(c_size_t) :: needed, again, capacity
         integer(c_int32_t) :: code
         integer :: i
 
@@ -361,7 +375,9 @@ contains
         deallocate (buffer)
         allocate (buffer(int(needed) + 1))
         buffer = c_null_char
-        code = c_yaml(settings%block, buffer, int(needed, c_size_t) + 1_c_size_t, needed, detail)
+        capacity = needed + 1_c_size_t
+        again = 0
+        code = c_yaml(settings%block, buffer, capacity, again, detail)
         if (present(status)) status = int(code)
         if (code /= 0) return
         do i = 1, int(needed)
