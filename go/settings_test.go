@@ -375,9 +375,9 @@ func TestSettingsSetWithSDIsAtomic(t *testing.T) {
 		t.Fatal("value and uncertainty", got, err)
 	}
 	cases := []struct {
-		key string
+		key       string
 		value, sd float64
-		kind ConfigErrorKind
+		kind      ConfigErrorKind
 	}{
 		{"parameters.h0", value + 1, -1, ConfigNegativeStdDev},
 		{"parameters.h0", value + 1, math.NaN(), ConfigBadNumber},
@@ -398,10 +398,10 @@ func TestSettingsSetWithSDIsAtomic(t *testing.T) {
 			t.Fatalf("%s: failed update changed settings", tc.key)
 		}
 	}
-	if err := s.SetWithSD("parameters.h0", value + 1, 0); err != nil {
+	if err := s.SetWithSD("parameters.h0", value+1, 0); err != nil {
 		t.Fatal(err)
 	}
-	if got, err := s.Get("parameters.h0_sd"); err != nil || got != 0 || s.Parameters.H0.Value != value + 1 {
+	if got, err := s.Get("parameters.h0_sd"); err != nil || got != 0 || s.Parameters.H0.Value != value+1 {
 		t.Fatal("exact value", got, err)
 	}
 }
