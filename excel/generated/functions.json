@@ -3369,6 +3369,29 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "SET_PARAMS",
+      "name": "SET_PARAMS",
+      "description": "Flat Lambda cosmology range from a named parameter set.",
+      "parameters": [
+        {
+          "name": "key",
+          "description": "Named cosmological parameter set, as for COSMO.COSMOLOGY_SET.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "use_radiation",
+          "description": "Zero omits radiation; a nonzero integer includes the set's temperature and neutrino count when both are available.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
