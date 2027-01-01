@@ -27,9 +27,9 @@ def test_each_example_prints_its_documented_result() -> None:
         heading = section.splitlines()[0]
         python_blocks = re.findall(r"(?ms)^```python\n(.*?)^```\s*$", section)
         rust_blocks = re.findall(r"(?ms)^```rust\n(.*?)^```\s*$", section)
-        assert python_blocks, f"{heading}: missing Python block"
         if rust_blocks and not python_blocks:
             raise AssertionError(f"{heading}: Rust example has no Python block")
+        assert python_blocks, f"{heading}: missing Python block"
 
         result_blocks = re.findall(r"(?ms)^```text\n(.*?)^```\s*$", section)
         assert result_blocks, f"{heading}: missing documented result block"
