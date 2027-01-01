@@ -1,0 +1,1 @@
+- Java: `Settings.cosmology()` builds the `Params` of the settings; the other settings functions of the C header are listed in docs/language-coverage.md under their Java names.

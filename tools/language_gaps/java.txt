@@ -113,17 +113,6 @@ redshift_at_lookback_time_u
 redshift_at_luminosity_distance_f32_u
 redshift_at_luminosity_distance_propagate_f32
 redshift_at_luminosity_distance_u
-settings_apply_yaml
-settings_cosmology
-settings_default
-settings_fingerprint
-settings_get
-settings_info_count
-settings_set
-settings_set_named
-settings_set_with_sd
-settings_validate
-settings_yaml
 sigma8_from_amplitude_f32_u
 sigma8_from_amplitude_propagate_f32
 sigma8_from_amplitude_u

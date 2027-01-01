@@ -46,6 +46,17 @@ These lists only become shorter.
 | java | *_ratio | the forms of this language come with its own task |
 | java | *_i64 | the forms of this language come with its own task |
 | java | settings_*_f32 | the forms of this language come with its own task |
+| java | settings_apply_yaml | the name is Settings.applyYaml |
+| java | settings_cosmology | the name is Settings.cosmology |
+| java | settings_default | the name is Settings.defaults |
+| java | settings_fingerprint | the name is Settings.fingerprint |
+| java | settings_get | the name is Settings.get |
+| java | settings_info_count | the name is Settings.describe (it counts the keys of the settings) |
+| java | settings_set | the name is Settings.set |
+| java | settings_set_named | the name is Settings.setNamed |
+| java | settings_set_with_sd | the name is Settings.set with a standard deviation argument |
+| java | settings_validate | the name is Settings.validate |
+| java | settings_yaml | the name is Settings.yaml |
 | java | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | java | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | java | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
