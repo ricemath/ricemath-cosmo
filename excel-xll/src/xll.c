@@ -335,6 +335,7 @@ static int register_u_row(XLOPER12 *module, size_t i)
     XLOPER12 registered = {0};
     return excel(xlfRegister, (int)n, args, &registered) == xlretSuccess && registered.xltype == xltypeNum;
 }
+#include "xll_catalog.h"
 int WINAPI xlAutoOpen(void)
 {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
@@ -352,6 +353,7 @@ int WINAPI xlAutoOpen(void)
     for (size_t i = 0; ok != 0 && i < sizeof urows / sizeof urows[0]; ++i) {
         if (register_u_row(&module, i) == 0) { ok = 0; }
     }
+    if (ok != 0 && register_catalog(&module) == 0) { ok = 0; }
     XLOPER12 *args[] = {&module};
     (void)excel(xlFree, 1, args, NULL);
     return ok;
