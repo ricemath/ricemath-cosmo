@@ -25,7 +25,7 @@ fn no_to_do_reason_for_the_functions() {
             .lines()
             .find(|l| l.split('\t').next() == Some(name))
             .unwrap_or_else(|| panic!("{module}::{name}: line absent"));
-        let reason = line.split('\t').last().unwrap_or("");
+        let reason = line.rsplit('\t').next().unwrap_or("");
         let part = reason
             .split(';')
             .find(|p| p.trim_start().starts_with("uncertain"))
