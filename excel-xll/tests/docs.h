@@ -7,6 +7,7 @@
 #include "replay.h" /* rows and invoke */
 /* Defined in halo.h: count a table row of a sets and halos function (1 when the row is one of them). */
 static int halo_doc_row(const char *line);
+static int catalog_doc_row(const char *line);
 static int docs_example(HMODULE dll, char output[4][256])
 {
     const double values[] = {70, 0.3, 0.7, 0, 0, 0, -1, 0, 1};
@@ -50,7 +51,7 @@ static int docs_table_row(const char *line, unsigned *covered, unsigned number)
         (void)snprintf(prefix, sizeof prefix, "| `%ls` |", rows[i].name);
         if (strncmp(line, prefix, strlen(prefix)) == 0) { ++covered[i]; return 0; }
     }
-    if (halo_doc_row(line) != 0) { return 0; }
+    if (halo_doc_row(line) != 0 || catalog_doc_row(line) != 0) { return 0; }
     return docs_difference(number, "a registered Excel ID", line);
 }
 static int docs_read(FILE *file, const char *const *expected, unsigned *covered)

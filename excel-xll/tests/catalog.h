@@ -10,6 +10,16 @@ static const XCHAR *const catalog_ids[] = {
 };
 static const XCHAR *const catalog_types[] = {L"Q$", L"QB$", L"QQB$", L"Q$", L"QB$", L"Q$"};
 static unsigned catalog_seen[6];
+static unsigned catalog_doc_seen[6];
+static int catalog_doc_row(const char *line)
+{
+    for (size_t i = 0; i < 6; ++i) {
+        char prefix[128];
+        (void)snprintf(prefix, sizeof prefix, "| `%ls` |", catalog_ids[i]);
+        if (strncmp(line, prefix, strlen(prefix)) == 0) { ++catalog_doc_seen[i]; return 1; }
+    }
+    return 0;
+}
 static int catalog_record(XLOPER12 **args)
 {
     for (size_t i = 0; i < 6; ++i) {
@@ -97,7 +107,7 @@ static int catalog_info(HMODULE dll, size_t index)
 static int check_catalog(HMODULE dll)
 {
     int bad = 0;
-    for (size_t i = 0; i < 6; ++i) { bad |= catalog_seen[i] != 1; }
+    for (size_t i = 0; i < 6; ++i) { bad |= catalog_seen[i] != 1 || catalog_doc_seen[i] != 1; }
     bad |= !catalog_number(catalog_call(dll, 0, NULL, 0), (double)rm_cosmo_set_count());
     bad |= !catalog_number(catalog_call(dll, 3, NULL, 0), (double)rm_cosmo_settings_info_count());
     bad |= !catalog_text(catalog_call(dll, 5, NULL, 0), rm_cosmo_version());
