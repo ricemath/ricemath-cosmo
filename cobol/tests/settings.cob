@@ -45,7 +45,7 @@ main-start.
     MOVE Z"planck2018_ttteee_lowe_lensing_bao" TO RM-S-NAME
     PERFORM RM-SETTINGS-SET-NAMED
     PERFORM require-success
-    MOVE Z"include_radiation: 0" TO RM-S-TEXT
+    MOVE FUNCTION CONCATENATE("cosmo:" X"0a" "  include_radiation: 0" X"00") TO RM-S-TEXT
     PERFORM RM-SETTINGS-APPLY-YAML
     PERFORM require-success
     IF RM-S-APPLIED NOT = 1 DISPLAY "FAIL settings assertion after check " checks
@@ -61,7 +61,7 @@ main-start.
     IF RM-S-FINGERPRINT = before-hash DISPLAY "FAIL settings assertion after check " checks
         STOP RUN RETURNING 1 END-IF
     MOVE RM-S-FINGERPRINT TO before-hash
-    MOVE Z"not_a_key: 1" TO RM-S-TEXT
+    MOVE FUNCTION CONCATENATE("cosmo:" X"0a" "  not_a_key: 1" X"00") TO RM-S-TEXT
     PERFORM RM-SETTINGS-APPLY-YAML
     PERFORM require-error
     PERFORM RM-SETTINGS-FINGERPRINT
