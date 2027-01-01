@@ -55,6 +55,29 @@ These lists only become shorter.
 | cobol | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | cobol | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | cobol | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| perl | settings_age | the name is Math::RiceMath::Cosmo::Settings->call('age', ...) |
+| perl | settings_angular_diameter_distance | the name is Math::RiceMath::Cosmo::Settings->call('angular_diameter_distance', ...) |
+| perl | settings_apply_yaml | the name is Math::RiceMath::Cosmo::Settings->apply_yaml |
+| perl | settings_comoving_distance | the name is Math::RiceMath::Cosmo::Settings->call('comoving_distance', ...) |
+| perl | settings_cosmology | the name is Math::RiceMath::Cosmo::Settings->cosmology |
+| perl | settings_default | the name is Math::RiceMath::Cosmo::Settings->new |
+| perl | settings_distance_modulus | the name is Math::RiceMath::Cosmo::Settings->call('distance_modulus', ...) |
+| perl | settings_fingerprint | the name is Math::RiceMath::Cosmo::Settings->fingerprint |
+| perl | settings_get | the name is Math::RiceMath::Cosmo::Settings->get |
+| perl | settings_halo_concentration | the name is Math::RiceMath::Cosmo::Settings->call('halo_concentration', ...) |
+| perl | settings_halo_mass_msun | the name is Math::RiceMath::Cosmo::Settings->call('halo_mass_msun', ...) |
+| perl | settings_halo_multiplicity | the name is Math::RiceMath::Cosmo::Settings->call('halo_multiplicity', ...) |
+| perl | settings_halo_radius_kpc | the name is Math::RiceMath::Cosmo::Settings->call('halo_radius_kpc', ...) |
+| perl | settings_info_count | the name is Math::RiceMath::Cosmo::Settings->info_count |
+| perl | settings_lookback_time | the name is Math::RiceMath::Cosmo::Settings->call('lookback_time', ...) |
+| perl | settings_luminosity_distance | the name is Math::RiceMath::Cosmo::Settings->call('luminosity_distance', ...) |
+| perl | settings_luminosity_erg_s | the name is Math::RiceMath::Cosmo::Settings->call('luminosity_erg_s', ...) |
+| perl | settings_proper_kpc_per_arcsec | the name is Math::RiceMath::Cosmo::Settings->call('proper_kpc_per_arcsec', ...) |
+| perl | settings_set | the name is Math::RiceMath::Cosmo::Settings->set |
+| perl | settings_set_named | the name is Math::RiceMath::Cosmo::Settings->set_named |
+| perl | settings_set_with_sd | the name is Math::RiceMath::Cosmo::Settings->set($key, $value, $sd) |
+| perl | settings_validate | the name is Math::RiceMath::Cosmo::Settings->validate |
+| perl | settings_yaml | the name is Math::RiceMath::Cosmo::Settings->yaml |
 | perl | *_ratio | the forms of this language come with its own task |
 | perl | *_i64 | the forms of this language come with its own task |
 | perl | settings_*_f32 | the forms of this language come with its own task |
