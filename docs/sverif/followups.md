@@ -1,65 +1,51 @@
-KEY_TAIL: SVERIF-FIX-R5-1-HALO-SPECTRUM-HORIZON-CHECKS
-TITLE: Finish the halo, spectrum and horizon checks of recheck 4
+Open after SVERIF recheck 5, 2026-12-31, base c5c137dacbf56e7a45880cf3179164a6cd8677c0. Grade B. F3 and F5 remain open. F4b and the exact-number review finding are closed with rerun evidence in report.md. No implementation repair is requested by this recheck; the remaining work is verification coverage and source review.
+
+KEY_TAIL: SVERIF-R6-FRESH-NUMERICAL-CHECKS
+TITLE: Supply the remaining fresh halo and spectrum comparisons
 SIZE: m
-DEPENDS_ON: none
+FINDING: F5 — B
 TEXT:
-F4b and F5 (D3.20, D2.28, D2.30, D2.31, D3.27, D3.28, D4.18): these statements were SKIPPED with the reason "not checked in this row". Add mpmath fresh rows and tests for the w = -0.3 particle_horizon tail with two other inputs, the nfw_convert_concentration root, the halo_radius_kpc cube ratio, transfer_eh98 and power_spectrum_eh98 points, large and subnormal k and masses, and the G relation of the circular velocity. No ignored test exists now; add one with `#[ignore = "<finding id>"]` only if a check fails on correct input.
-Files it may change: docs/sverif/report.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+D2.28, D2.30, D2.31, D2.33 and D4.18 remain partly checked. The halo round trips, critical-density comparison and NFW identities pass; the transfer and power-spectrum tests pass against existing reference data. These results do not supply all fresh independent comparisons in the fixed checklist. D2.30 names the halo cube relation, and D2.31 names the spectrum family; keep these identifiers distinct.
 CRITERIA:
-1. Given two new w = -0.3 pure dark-energy inputs, when particle_horizon is replayed in f32 and f64, then each value is within k eps scale of the mpmath value; prove with tests/sverif.rs.
-2. Given fresh points for transfer_eh98, transfer_eh98_nowiggle and power_spectrum_eh98, when they are replayed, then each is within the spec bound of the independent float64 equations; prove with tests/sverif.rs.
-3. Given nfw_convert_concentration and halo_radius_kpc, when they are replayed against the mpmath root and cube ratio, then each is within k eps scale; prove with tests/sverif.rs.
-4. Given k = 0, subnormal, largest finite and the largest mass, when the spectrum and halo functions run, then each gives the stated value or error and no NaN; prove with tests/sverif.rs.
+1. Given fresh concentrations and overdensities, when nfw_convert_concentration is compared with an independent mpmath root and its reverse conversion, then both precisions meet the stated bound; prove in tests/sverif.rs.
+2. Given fresh masses and overdensities, when halo_radius_kpc and halo_mass_msun are checked against the defining cube relation, then both precisions meet the stated bound; prove in tests/sverif.rs with generator-made references.
+3. Given fresh spectrum inputs, when transfer_eh98, transfer_eh98_nowiggle, power_spectrum_eh98, sigma8_from_amplitude and amplitude_from_sigma8 run, then independent equations give matching results within the spec bounds; prove in tests/sverif.rs.
+4. Given the D2.33 functions and source tables, when their values are compared, then the formulas and table values agree in both precisions; prove in tests/sverif.rs rather than accepting key lookup as a table-value check.
+5. Given the NFW radius range, when circular velocity is compared with G times enclosed mass over radius, then the stated identity holds in both precisions with documented units and the stated mass convention; prove in tests/sverif.rs.
 
-KEY_TAIL: SVERIF-FIX-R5-2-UNCERTAIN-FORMS-CHECKS
-TITLE: Check the uncertain forms against mpmath derivatives
+KEY_TAIL: SVERIF-R6-UNCERTAIN-AND-EDGE-COVERAGE
+TITLE: Complete the uncertain API inventory and edge matrices
 SIZE: m
-DEPENDS_ON: none
+FINDING: F5 — B
 TEXT:
-F5 (D1.28 to D1.33, D2.32, D3.29, D3.31, D4.20): only recombination_redshift_hs96_u was checked. Compile every `_u` and `_propagate` form, compare the deviation of each family with a derivative that mpmath calculates, test bad deviations and correlation matrices, and test that `_u` and `_propagate` give the same deviation.
-Files it may change: docs/sverif/report.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+D1.28-D1.33, D1.35-D1.41, D2.32, D3.27-D3.31, D4.20 and D4.21 have partial passing evidence. The existing uncertainty suites, key loops, settings environment/YAML checks, exact-fraction checks and batch tests pass. The spectrum extreme loop accepts any error, so it cannot prove the required limit values and error kinds. Complete the missing coverage without weakening bounds or treating finite differences of crate functions as independent mpmath references.
 CRITERIA:
-1. Given every `_u` and `_propagate` name of D1.28 to D1.33, when tests/sverif.rs compiles for f32 and f64, then each name is called once; prove with tests/sverif.rs.
-2. Given a deviation on one input of each family, when the `_u` form runs, then the deviation is within k eps scale of the mpmath derivative times the deviation; prove with tests/sverif.rs.
-3. Given a NaN, infinite or negative deviation and a correlation matrix that is not symmetric or not positive semi-definite, when a `_propagate` form runs, then it gives the named error; prove with tests/sverif.rs.
-4. Given equal deviations, when `_u` and `_propagate` run on the same inputs, then they return the same deviation; prove with tests/sverif.rs.
+1. Given every API name in the listed D1 statements, when a complete call inventory compiles, then every name is exercised with its documented signature for f32 and f64 where supported; prove in tests/sverif.rs.
+2. Given fresh deviations for each uncertain family, when outputs are compared with mpmath derivatives of independent definitions, then deviations meet the stated bounds and zero-deviation values match the plain value bits; prove in tests/sverif.rs.
+3. Given invalid deviations, asymmetric and indefinite correlations and invalid nominal points, when each uncertain family runs, then it returns the specified error; prove in tests/sverif.rs.
+4. Given the complete D3.27-D3.31 invalid, subnormal, extreme, endpoint and area matrices, when functions run, then values or named errors match the documented contract in both types; prove in tests/sverif.rs, including explicit assertions for spectrum errors and k = 0.
+5. Given equal deviations and settings or exact-number values, when the D4.20 and D4.21 properties run, then every required family has matching deviations, value round trips and fingerprint behavior; prove in tests/sverif.rs.
 
-KEY_TAIL: SVERIF-FIX-R5-3-SETS-SETTINGS-AND-DOCS-CHECKS
-TITLE: Check parameter sets, settings, bindings and docs of the new scope
+KEY_TAIL: SVERIF-R6-BINDINGS-DOCS-AND-CITATIONS
+TITLE: Check the added scope through bindings and public documentation
 SIZE: m
-DEPENDS_ON: none
+FINDING: F5 — B
 TEXT:
-F5 (D1.35 to D1.41, D2.33, D3.30, D4.21, D5.16, D6.7, D6.8): these statements were SKIPPED with the reason "not checked in this row". Add tests for the key lists and sets, the settings get, set and YAML and environment forms, the fingerprint, the luminosity, flux and survey volume functions, one binding replay and the doc and citation inventory.
-Files it may change: docs/sverif/report.md, tests/sverif.rs.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+D5.16, D6.7, D6.8 and D7.9 remain incomplete. The old core documentation inventory and the bibliography consistency check pass; they do not prove the added public-function inventory or that all direct locators were read. The local source folder has workflow sources only; the paper records say their copies were not kept. Preserve honest read values and obtain allowed source texts before checking their locators. The original 237 fresh2 rows do not cover every added family.
 CRITERIA:
-1. Given each key of cosmology_set_keys, concentration_relation_keys and multiplicity_set_keys, when the lookup runs, then it returns a value, and an unknown key returns None or an error; prove with tests/sverif.rs.
-2. Given a malformed YAML text, an unknown key and a fraction outside [0, 1], when the settings functions run, then a typed error is returned and the settings stay as they were; prove with tests/sverif.rs.
-3. Given equal and changed settings, when fingerprint runs, then equal settings give equal values and a changed field gives a different value; prove with tests/sverif.rs.
-4. Given each public function of D1.27 to D1.39, when its doc comment is read, then units, errors and an example are present; prove with tests/sverif.rs.
+1. Given added-scope functions exported by C, wasm, Go and Python, when binding results are replayed against the core, then each exported result agrees; prove with binding tests and record their commands in docs/sverif/report.md.
+2. Given every public function in D1.27-D1.39, when its documentation is inventoried, then units, errors and an example are present; prove in tests/sverif.rs.
+3. Given allowed source texts for each new citation, when the source and locator are read, then the citation's source, locator and read value are accurate; record direct evidence in docs/sverif/report.md and keep unavailable texts SKIPPED.
+4. Given every added family, when the fresh-reference and edge/property inventory runs, then all D7.9 requirements are covered by tests/sverif.rs and generator-made references.
 
-KEY_TAIL: SVERIF-FIX-R4-3-SOURCES-OWNER
-TITLE: Recheck astropy inventory and standards texts after owner approval
+KEY_TAIL: SVERIF-R6-SOURCE-LIMIT
+TITLE: Resolve the unavailable upstream inventory and constants sources
 SIZE: m
-DEPENDS_ON: none
+FINDING: F3 — B — limit
 TEXT:
-F3 (D1.25, D2.22): both statements stay SKIPPED because astropy is not installed and not authorized by PROVENANCE.md, and the SI, CODATA 2018 and IAU texts are not supplied (`read: none`). This row needs the owner to approve and supply the sources first; it must not add a source or a download by itself. No ignored test belongs to F3; keep fresh_points_header_reports_sources_accurately.
-Files it may change: docs/sverif/report.md, tests/sverif.rs.
-Limits: tests only.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+D1.25 and D2.22 remain SKIPPED. The isolated probe finds no astropy; PROVENANCE.md has no approved comparison route and still records no SI, CODATA or IAU text read for the constants. This task may not install a source or use paid standards or forbidden code. The limit keeps grade B until the owner supplies an allowed route and sources. No numerical failure or ignored test is implied.
 CRITERIA:
-1. Given an owner-approved astropy, when the isolated module probe and upstream inventory run, then D1.25 is recorded yes or no with the command and its output in docs/sverif/report.md; otherwise it stays SKIPPED with the reason.
-2. Given supplied standards texts, when each constants citation locator is read, then D2.22 is recorded with the locators read in docs/sverif/report.md; otherwise it stays SKIPPED with the reason.
+1. Given an owner-approved and available astropy comparison route, when the isolated probe and upstream public inventory run, then D1.25 is recorded yes or no with reproducible evidence; otherwise keep it SKIPPED with the limit stated in docs/sverif/report.md.
+2. Given supplied and permitted constants source texts, when the cited locators and values are checked, then D2.22 records the sources actually read and the comparison result; otherwise keep it SKIPPED with the limit stated in docs/sverif/report.md.
 
-STATUS OF THE OPEN FINDINGS (row COSMO-SVERIF-FIX-OPEN-FINDINGS). Command for every test below: `cargo test --offline --test sverif` (58 passed, 0 ignored).
-- F4b (D3.20): repaired. `particle_horizon_w03_closed_form_f64/f32` replay three other pure w = -0.3 inputs (h0 61.7 z 2.9; h0 77.3 z 3.1e7; h0 54.2 z 1e12) against the closed form (c/H0) a^0.05 / 0.05, within 256 eps relative. The reference is a closed form, not mpmath rows in fresh_points.tsv.
-- F5, D3.27 and D3.28 (halo and spectrum extremes): repaired. `spectrum_and_halo_extremes_f64/f32` run k = 0, signed subnormal, 1e3, 1e30 and the largest finite k on transfer_eh98, transfer_eh98_nowiggle and power_spectrum_eh98 (never NaN, never negative), and the subnormal and largest mass on halo_radius_kpc. The test found a wrong value: `halo_radius_kpc` gave Ok(0) for a subnormal mass (the quotient mass / (overdensity H^2) underflowed). It fails on the base and passes after the change in src/halo.rs; the change log names it (CHANGELOG.d/sverif-fix-open-findings.md).
-- F5, D1.28 to D1.33, D2.32, D3.29, D3.31, D4.20 (uncertain forms): partly repaired. `uncertain_forms_f64/f32` compare `transfer_eh98_u` with a central difference of the plain function for a deviation on each of the five inputs, check `_u` and `_propagate` give the same deviation bit for bit, and check NaN, infinite and negative deviations (BadStdDev) and a non-symmetric and a non-positive-semi-definite correlation matrix (BadCorrelation). Not closed: the other `_u` and `_propagate` families (compile call of every name, new_u and flat_u); the reference is a finite difference, not an mpmath derivative. Open for a later row.
-- F5, D1.35 to D1.37, D2.33 (key lists): repaired. `key_lists_resolve_and_unknown_keys_fail`.
-- F5, D1.38 to D1.41, D3.30, D4.21 (settings): repaired for the typed errors, the unchanged settings and the fingerprint (`settings_errors_keep_state_and_fingerprint_follows_fields`). Not closed: environment forms, luminosity, flux and survey volume functions, one binding replay (D5.16) and the doc and citation inventory (D6.7, D6.8, D1.27 to D1.39 doc check).
-- F5, D2.28 (nfw_convert_concentration against an mpmath root), D2.30, D2.31 (new mpmath rows for transfer_eh98 and power_spectrum_eh98), D4.18 (G relation): not closed here; new mpmath rows need a change of tools/sverif/fresh_points.py and its generated table, which this run did not do. Only range and finiteness checks were added.
-- F3 (D1.25, D2.22): cannot be closed in this repository; astropy is not installed and the SI, CODATA 2018 and IAU texts are not supplied (owner action, see KEY_TAIL SVERIF-FIX-R4-3-SOURCES-OWNER).
-
-Retained review finding (exact-number gate): repaired. `halo_radius_kpc` writes its small-cube switch as `1.0 / 1e37`, with the same rounded f64 threshold as before and a comment explaining the switch. Before the repair, `python3 -I tools/check_exact_numbers.py` rejected the decimal literal; after it, the command reports `check_exact_numbers: ok`. Its `--self-test` passes (25 pass cases, 13 fail cases). `cargo test --offline --locked -j 2 --test halo --test sverif` passes (13 halo tests, 58 verification tests, 0 ignored). The full gate is reserved for the factory.
+Pending validation: D7.5. The factory must run tools/gate.sh on the resulting head and observe exit 0 with last line GATE GREEN. The recheck session prohibits a whole-gate run; passing focused tests do not close this statement.

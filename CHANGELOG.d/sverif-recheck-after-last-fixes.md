@@ -1,0 +1,1 @@
+- Rechecked the independent verification findings after the repairs: retained grade B for source and coverage limits, closed the additional particle-horizon checks, and replaced stale follow-ups with the remaining verification work.
