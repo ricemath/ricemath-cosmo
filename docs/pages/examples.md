@@ -59,7 +59,7 @@ println!("{:.4e} Mpc^3", survey_comoving_volume(&model, 0.5, 1.0, 100.0)?);
 ```python
 import pyrmathcosmo as pc
 model = pc.Cosmology.flat(70.0, 0.3, t_cmb0=2.725, n_eff=3.046)
-print(f"{pc.survey_comoving_volume(model, 0.5, 1.0, 100.0):.4e} Mpc^3")
+print(f"{pc.survey_comoving_volume(model, 0.5, 1.0, 100.0):.4e}".replace("e+0", "e") + " Mpc^3")
 ```
 
 ```text
