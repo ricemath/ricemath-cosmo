@@ -24,5 +24,8 @@ S.Set_Fraction (X, "wa", -1, 3, Err);
 Put_Line (S.Yaml (X));                          --  the same text as Rust
 ```
 
+`Ricemath_Cosmo.Settings_Calc` has `Settings_Age`, `Settings_Comoving_Distance`, `Settings_Halo_Radius_Kpc`,
+`Settings_Info` and the other functions that use the settings.
+
 Nothing is read when the package starts. See `docs/pages/settings.md` for the keys and the forms.
 Run the tests from `ada/`: `gprbuild -P tests.gpr -p -q && ../target/ada/bin/run_tests`.

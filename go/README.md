@@ -1229,6 +1229,43 @@ The package reads nothing when it starts. A text error is a `*ConfigError` with 
 the byte range `Start`, `End`. `ComovingDistanceWith(&s, z)` and the other `...With` functions
 use the settings; `s.Fingerprint()` equals the Rust value for the same settings.
 
+The C header names these operations differently. Go uses slices for counts and indexed
+keys, methods for settings, and the suffix `With` for calculations with settings.
+
+| C header name (without `rm_cosmo_`) | Go call |
+| --- | --- |
+| `set_count` | `len(CosmologySetKeys())` |
+| `set_key` | `CosmologySetKeys()[index]` |
+| `set_params` | `CosmologyFromSet (after LookupCosmologySet; pass the set Radiation when requested)` |
+| `set_values_of` | `LookupCosmologySet` |
+| `settings_age` | `AgeWith` |
+| `settings_angular_diameter_distance` | `AngularDiameterDistanceWith` |
+| `settings_apply_yaml` | `Settings.ApplyYAML` |
+| `settings_comoving_distance` | `ComovingDistanceWith` |
+| `settings_default` | `DefaultSettings` |
+| `settings_distance_modulus` | `DistanceModulusWith` |
+| `settings_fingerprint` | `Settings.Fingerprint` |
+| `settings_get` | `Settings.Get` |
+| `settings_halo_concentration` | `HaloConcentrationWith` |
+| `settings_halo_mass_msun` | `HaloMassMsunWith` |
+| `settings_halo_multiplicity` | `HaloMultiplicityWith` |
+| `settings_halo_radius_kpc` | `HaloRadiusKpcWith` |
+| `settings_info_count` | `len(SettingsInfo())` |
+| `settings_lookback_time` | `LookbackTimeWith` |
+| `settings_luminosity_distance` | `LuminosityDistanceWith` |
+| `settings_luminosity_erg_s` | `LuminosityErgSWith` |
+| `settings_proper_kpc_per_arcsec` | `ProperKpcPerArcsecWith` |
+| `settings_set` | `Settings.Set` |
+| `settings_set_named` | `Settings.SetNamed` |
+| `settings_set_with_sd` | `Settings.SetWithSD` |
+| `settings_validate` | `Settings.Validate` |
+| `settings_yaml` | `Settings.YAML` |
+
+`Settings.SetWithSD(key, value, stdDev)` sets both numbers atomically. The key must
+support an uncertainty; a failed value or standard deviation leaves the settings unchanged.
+For `set_params`, call `LookupCosmologySet(key)`, then `CosmologyFromSet(set, nil)`
+without radiation, or pass `&rad` when `rad, ok := set.Radiation()` reports `ok`.
+
 ## Errors
 
 There are three error types. Each has a sentinel value for `errors.Is`.

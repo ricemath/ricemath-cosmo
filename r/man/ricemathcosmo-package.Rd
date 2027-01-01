@@ -1,6 +1,7 @@
 \name{ricemathcosmo-package}
 \alias{ricemathcosmo-package}
 \alias{ricemathcosmo}
+\alias{settings_cosmology}
 \alias{cosmology_flat}
 \alias{cosmology_curved}
 \alias{model_values}
@@ -20,8 +21,10 @@ cosmology_curved(h0, om0, ode0, dark_energy = "lambda", w0 = -1, wa = 0, t_cmb0 
 model_values(cosmo, single = FALSE)
 cosmo_call(name, params, args = numeric(0), single = FALSE)
 cosmo_version()
+settings_cosmology(s)
 }
 \arguments{
+\item{s}{A settings object made with \code{settings_default}.}
 \item{h0}{The Hubble constant in km/s/Mpc.}
 \item{om0}{The matter share of the density today.}
 \item{ode0}{The dark energy share (curved models).}

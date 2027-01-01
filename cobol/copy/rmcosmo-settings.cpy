@@ -1,0 +1,34 @@
+      *> Opaque C settings and arguments for rmcosmo-settings-calls.cpy.
+       01 RM-S-POINTER USAGE POINTER VALUE NULL.
+       01 RM-S-SIZE BINARY-DOUBLE UNSIGNED.
+       01 RM-S-ALIGN BINARY-DOUBLE UNSIGNED.
+       01 RM-S-CODE BINARY-LONG SIGNED.
+       01 RM-S-X COMP-2.
+       01 RM-S-Y COMP-2.
+       01 RM-S-SD COMP-2.
+       01 RM-S-RESULT COMP-2.
+       01 RM-S-KEY PIC X(64).
+       01 RM-S-NAME PIC X(128).
+       01 RM-S-TEXT PIC X(8192).
+       01 RM-S-BUFFER PIC X(8192).
+       01 RM-S-CAPACITY BINARY-DOUBLE UNSIGNED VALUE 8192.
+       01 RM-S-NEEDED BINARY-DOUBLE UNSIGNED.
+       01 RM-S-APPLIED BINARY-DOUBLE UNSIGNED.
+       01 RM-S-FINGERPRINT BINARY-DOUBLE UNSIGNED.
+       01 RM-S-COUNT BINARY-DOUBLE UNSIGNED.
+       01 RM-S-INDEX BINARY-DOUBLE UNSIGNED.
+      *> rm_cosmo_key_info: explicit C padding before doubles and at the end.
+       01 RM-S-INFO.
+          05 RM-S-INFO-HAS-DEFAULT BINARY-LONG SIGNED.
+          05 FILLER PIC X(4).
+          05 RM-S-INFO-DEFAULT COMP-2.
+          05 RM-S-INFO-MIN COMP-2.
+          05 RM-S-INFO-MAX COMP-2.
+          05 RM-S-INFO-MIN-OPEN BINARY-LONG SIGNED.
+          05 RM-S-INFO-KEY PIC X(48).
+          05 RM-S-INFO-UNIT PIC X(32).
+          05 RM-S-INFO-DEFAULT-NAME PIC X(64).
+          05 RM-S-INFO-CITATION PIC X(160).
+          05 RM-S-INFO-LOCATOR PIC X(64).
+          05 RM-S-INFO-TEXT PIC X(192).
+          05 FILLER PIC X(4).

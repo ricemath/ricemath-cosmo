@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated files, syntax, and the test programs of php/tests/.
 set -euo pipefail
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php" >&2; exit 1; }
 here="${BASH_SOURCE[0]}"
 case "$here" in */*) here="${here%/*}" ;; *) here="." ;; esac
 cd "$here/.."
-
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 
 if ! php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);'; then
   echo "PHP: version $(php -r 'echo PHP_VERSION;') is older than 8.2" >&2

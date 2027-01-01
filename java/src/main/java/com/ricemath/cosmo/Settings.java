@@ -376,6 +376,20 @@ public final class Settings {
         }
     }
 
+    /** Builds the model parameters of the flat model of the settings.
+     * @return the parameters, for use with the model functions of {@link Cosmo}
+     * @throws CosmoException if the settings are not accepted
+     */
+    public Params cosmology() {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(64, 8);
+            run(arena, "cosmology", null, new MemoryLayout[] {ADDRESS}, out);
+            return new Params(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16),
+                out.get(JAVA_DOUBLE, 24), out.get(JAVA_DOUBLE, 32), out.get(JAVA_DOUBLE, 40),
+                out.get(JAVA_DOUBLE, 48), out.get(JAVA_INT, 56), out.get(JAVA_INT, 60));
+        }
+    }
+
     /** Checks that each number is inside the range of its key.
      * @throws CosmoException if a number is outside its range
      */

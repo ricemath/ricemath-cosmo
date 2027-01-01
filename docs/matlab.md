@@ -1747,6 +1747,8 @@ distance modulus at z 0: status 2 (no_value): the luminosity distance is not gre
 
 ## Settings
 
+`c = ricemath.cosmo.settings('cosmology', s)` calls `rm_cosmo_settings_cosmology` and returns a checked flat model struct with `h0`, `om0`, `ode0`, `t_cmb0`, `n_eff`, `w0`, `wa`, `kind` and `dark_energy`. Use it with any model function. It follows the radiation choice and dark-energy values in `s`; invalid models or absent required radiation values raise the C error kind.
+
 `ricemath.cosmo.settings(op, ...)` is the settings value (a struct with the field `rm_settings`; an edit gives a new value). The forms are `'default'`, `'from_file', path`, `'from_env'` (optional struct of variables), `'get', s, key`, `'set', s, key, value [, std_dev]`, `'set_named', s, key, name`, `'apply_yaml'`, `'apply_env_text'`, `'apply_env_var'`, `'yaml', s` (written text), `'fingerprint', s` (16 hex digits), `'describe', s` and `'validate', s`. The order of the sources, last wins: defaults, the file named by `RICEMATH_CONFIG`, the variables `RICEMATH_COSMO_*`, the program (an edit), the argument. No folder is searched. A settings value may replace the model (or the key of `halo_concentration` and `halo_multiplicity`) as the first argument of `comoving_distance`, `luminosity_distance`, `angular_diameter_distance`, `distance_modulus`, `lookback_time`, `age`, `proper_kpc_per_arcsec`, `luminosity_erg_s`, `halo_radius_kpc`, `halo_mass_msun`, `halo_concentration` and `halo_multiplicity`: `ricemath.cosmo.age(s, 1)`. A call without it keeps its bits. A config error is `ricemath:cosmo:invalid_input` with the reason, the key and the line.
 
 ---

@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 fraction	yes	rounded	-	-	-		1, 4	no real parameter
 cosmology	yes	rounded	-	-	-		&Settings::DEFAULT	no real parameter
-measured_cosmology	yes	-	-	-	-			uncertain: to do; ratio and integer: no real number to give; f32: to do
+measured_cosmology	yes	-	-	-	-			uncertain: this function is the form of cosmology; ratio and integer: no real number to give; f32: to do
 luminosity_erg_s_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.001, 1.0e-15	
 halo_radius_kpc_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 1.0e13	
 halo_mass_msun_with	yes	rounded	yes	rounded	yes		&Settings::DEFAULT, 0.0, 300.0	

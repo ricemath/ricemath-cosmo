@@ -82,3 +82,11 @@ of = "lookback_time_between"
 kind = "same-as"
 of = "survey_comoving_volume"
 
+
+["hubble_time_u"]
+kind = "same-as"
+of = "hubble_time"
+
+["hubble_distance_u"]
+kind = "same-as"
+of = "hubble_distance"

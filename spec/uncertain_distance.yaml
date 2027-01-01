@@ -58,4 +58,6 @@ additional_independent_forms:
     - halo_mass_msun_u
     - proper_kpc_per_arcsec_u
     - lookback_time_between_u
+    - hubble_time_u
+    - hubble_distance_u
     - survey_comoving_volume_u

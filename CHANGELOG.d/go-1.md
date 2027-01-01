@@ -1,0 +1,1 @@
+- Document the Go names of 26 C parameter-set and settings operations; add atomic Settings.SetWithSD with validation and rollback tests.

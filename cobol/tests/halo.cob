@@ -16,6 +16,8 @@ FD ref-file.
 WORKING-STORAGE SECTION.
 COPY "rmcosmo-const.cpy".
 COPY "rmcosmo-types.cpy".
+COPY "rmcosmo-settings.cpy".
+01 settings-rows BINARY-LONG VALUE 0.
 01 data-dir PIC X(400).
 01 ref-path PIC X(450).
 01 file-state PIC XX.
@@ -45,6 +47,8 @@ COPY "rmcosmo-types.cpy".
 01 name-text PIC X(48).
 PROCEDURE DIVISION.
 main-start.
+    PERFORM RM-SETTINGS-ALLOCATE
+    IF RM-S-CODE NOT = 0 STOP RUN RETURNING 1 END-IF
     ACCEPT data-dir FROM ENVIRONMENT "RMC_DATA"
     INITIALIZE RM-COSMO-PARAMS
     MOVE RM-COSMO-KIND-FLAT TO RM-KIND
@@ -57,6 +61,9 @@ main-start.
     IF rows-bad > 0 OR replayed < 65
         STOP RUN RETURNING 1
     END-IF
+    DISPLAY "cobol settings halo replay: " settings-rows " rows"
+    IF settings-rows < 20 STOP RUN RETURNING 1 END-IF
+    FREE RM-S-POINTER
     STOP RUN.
 
 replay-file.
@@ -181,7 +188,8 @@ row-halo.
             DISPLAY "unknown function " FUNCTION TRIM(fld(1))
             STOP RUN RETURNING 1
     END-EVALUATE
-    PERFORM check-f64.
+    PERFORM check-f64
+    PERFORM settings-replay.
 
 identities.
     MOVE 70 TO RM-H0
@@ -368,3 +376,57 @@ rejects.
     CALL "rm_cosmo_halo_multiplicity" USING BY REFERENCE key-text BY VALUE v(1) v(3)
         BY REFERENCE got RM-COSMO-ERROR-DETAIL RETURNING code-value
     PERFORM expect-invalid.
+
+*> Given halo reference data, when the settings form runs with the same
+*> model and relation, then the oracle value remains within its row bound.
+settings-replay.
+    EVALUATE FUNCTION TRIM(fld(1))
+        WHEN "halo_radius_kpc" WHEN "halo_mass_msun"
+            PERFORM configure-settings
+            MOVE Z"halo_overdensity" TO RM-S-KEY
+            MOVE v(5) TO RM-S-X
+            PERFORM set-numeric
+            MOVE v(3) TO RM-S-X
+            MOVE v(4) TO RM-S-Y
+            IF FUNCTION TRIM(fld(1)) = "halo_radius_kpc"
+                PERFORM RM-SETTINGS-HALO-RADIUS-KPC
+            ELSE
+                PERFORM RM-SETTINGS-HALO-MASS-MSUN
+            END-IF
+        WHEN "halo_concentration"
+            PERFORM RM-SETTINGS-DEFAULT
+            MOVE Z"halo_reference" TO RM-S-KEY
+            MOVE Z"critical" TO RM-S-NAME
+            IF FUNCTION TRIM(fld(3)) = "duffy2008_vir_full_z0_2"
+                OR "duttonmaccio2014_nfw_vir"
+                MOVE Z"virial_bn98" TO RM-S-NAME
+            END-IF
+            PERFORM RM-SETTINGS-SET-NAMED
+            IF RM-S-CODE NOT = 0 STOP RUN RETURNING 1 END-IF
+            MOVE Z"concentration_relation" TO RM-S-KEY
+            MOVE key-text TO RM-S-NAME
+            PERFORM RM-SETTINGS-SET-NAMED
+            IF RM-S-CODE NOT = 0 STOP RUN RETURNING 1 END-IF
+            MOVE Z"parameters.h0" TO RM-S-KEY
+            MOVE 100 TO RM-S-X
+            PERFORM set-numeric
+            MOVE v(1) TO RM-S-X
+            MOVE v(2) TO RM-S-Y
+            PERFORM RM-SETTINGS-HALO-CONCENTRATION
+        WHEN "halo_multiplicity"
+            PERFORM RM-SETTINGS-DEFAULT
+            MOVE Z"multiplicity_function" TO RM-S-KEY
+            MOVE key-text TO RM-S-NAME
+            PERFORM RM-SETTINGS-SET-NAMED
+            IF RM-S-CODE NOT = 0 STOP RUN RETURNING 1 END-IF
+            MOVE v(1) TO RM-S-X
+            MOVE v(2) TO RM-S-Y
+            PERFORM RM-SETTINGS-HALO-MULTIPLICITY
+        WHEN OTHER EXIT PARAGRAPH
+    END-EVALUATE
+    MOVE RM-S-CODE TO code-value
+    MOVE RM-S-RESULT TO got
+    ADD 1 TO settings-rows
+    PERFORM check-f64.
+COPY "settings-config.cpy".
+COPY "rmcosmo-settings-calls.cpy".

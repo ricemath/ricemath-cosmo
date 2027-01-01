@@ -806,6 +806,20 @@ func (s *Settings) Set(key string, value float64) error {
 	return nil
 }
 
+// SetWithSD sets a numeric key and its standard deviation together. The key must
+// support an uncertainty. The settings stay unchanged if either update fails.
+func (s *Settings) SetWithSD(key string, value, stdDev float64) error {
+	w := *s
+	if err := w.Set(key, value); err != nil {
+		return err
+	}
+	if err := w.Set(key+"_sd", stdDev); err != nil {
+		return err
+	}
+	*s = w
+	return nil
+}
+
 // SetFraction sets a numeric key to the fraction num/den.
 func (s *Settings) SetFraction(key string, num, den int64) error {
 	if v, ok := Fraction(num, den); ok {

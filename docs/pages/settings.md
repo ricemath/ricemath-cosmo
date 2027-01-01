@@ -142,4 +142,12 @@ The calls are `Get`, `Set`, `Set_Fraction`, `Set_Named`, `Validate`, `Apply_Yaml
 `Err.Ok` is `False` on an error; the settings stay unchanged. `Ricemath_Cosmo.Config.Message (Err)` gives
 "line N: text", the same as the Rust `Display`. Nothing is read when the package starts. `Fingerprint` of the defaults
 equals the Rust value. The AUnit test `settings and config text` (`ada/tests/settings_tests.adb`) replays the
-Rust cases. This part of the Ada port has no `_with` functions and no key table (`info`) yet.
+Rust cases. The generic package `Ricemath_Cosmo.Settings_Calc` (instantiated with the model, the named sets, the halo package and
+the settings package) has the functions that use the settings: `Settings_Cosmology`, `Settings_Comoving_Distance`,
+`Settings_Luminosity_Distance`, `Settings_Angular_Diameter_Distance`, `Settings_Distance_Modulus`,
+`Settings_Lookback_Time`, `Settings_Age`, `Settings_Proper_Kpc_Per_Arcsec`, `Settings_Luminosity_Erg_S`,
+`Settings_Halo_Radius_Kpc`, `Settings_Halo_Mass_Msun`, `Settings_Halo_Concentration`, `Settings_Halo_Multiplicity`
+and `Settings_Set_With_Sd`. `Settings_Info_Count` and `Settings_Info` give the key table (from the package
+`Ricemath_Cosmo.Settings_Info`, which a generator writes from the key table of `src/settings.rs`); a limit without an
+end is `Long_Float'Last`. The test replays the rows of `tests/fixtures/values.tsv` for the model `flat_lcdm` through
+the settings.
