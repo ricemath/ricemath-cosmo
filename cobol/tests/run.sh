@@ -32,3 +32,8 @@ RMC_DATA="$ROOT/tests/data" LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/structu
 cobc -x -free -Wall -fstatic-call -A "-I$ROOT/capi/include" -I cobol/copy -I cobol/tests -o "$OUT/halo" cobol/tests/halo.cob cobol/tests/parse.c cobol/c/rmcosmo_f32.c \
   -L target/release -lricemath_cosmo_capi
 RMC_DATA="$ROOT/tests/data" LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/halo"
+
+# Settings copybooks: metadata, configuration, errors and recovery.
+cobc -x -free -Wall -fstatic-call -I cobol/copy -o "$OUT/settings" cobol/tests/settings.cob \
+  -L target/release -lricemath_cosmo_capi
+LD_LIBRARY_PATH="$ROOT/target/release" "$OUT/settings"

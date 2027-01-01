@@ -1072,9 +1072,371 @@ First version of the COBOL binding: copybooks for the structs and codes, all fun
 
 Source folder: https://github.com/ricemath/ricemath-cosmo/tree/main/cobol
 
+## Growth and horizons
+
+### growth_factor
+
+**In plain words:** Gives the relative size of matter fluctuations at a redshift.
+
+Use `COMP-2` for `z`, `answer`. Fill the model as above.
+
+```cobol
+CALL "rm_cosmo_growth_factor" USING RM-COSMO-PARAMS
+    BY VALUE z BY REFERENCE answer
+    RM-COSMO-ERROR-DETAIL RETURNING code-value
+```
+
+### growth_rate
+
+**In plain words:** Gives the rate at which matter fluctuations grow.
+
+Use `COMP-2` for `z`, `answer`. Fill the model as above.
+
+```cobol
+CALL "rm_cosmo_growth_rate" USING RM-COSMO-PARAMS
+    BY VALUE z BY REFERENCE answer
+    RM-COSMO-ERROR-DETAIL RETURNING code-value
+```
+
+### particle_horizon
+
+**In plain words:** Gives the comoving distance light could travel since the start of the model, in Mpc.
+
+Use `COMP-2` for `z`, `answer`. Fill the model as above.
+
+```cobol
+CALL "rm_cosmo_particle_horizon" USING RM-COSMO-PARAMS
+    BY VALUE z BY REFERENCE answer
+    RM-COSMO-ERROR-DETAIL RETURNING code-value
+```
+
+### sound_horizon
+
+**In plain words:** Gives the comoving distance sound could travel before the chosen redshift, in Mpc.
+
+Use `COMP-2` for `z`, `answer` and the baryon density fraction `ob0`. Fill the model as above.
+
+```cobol
+CALL "rm_cosmo_sound_horizon" USING RM-COSMO-PARAMS
+    BY VALUE z ob0 BY REFERENCE answer
+    RM-COSMO-ERROR-DETAIL RETURNING code-value
+```
+
 ## Settings
 
-Settings are not available in this language. Use the C library, Python, R, Perl, Java, C# or MATLAB/Octave for the settings record and the config text.
+Copy `rmcosmo-settings.cpy` into WORKING-STORAGE beside `rmcosmo-types.cpy`.
+Copy `rmcosmo-settings-calls.cpy` after your main program's terminating paragraph.
+`PERFORM RM-SETTINGS-ALLOCATE` asks C for the size and alignment, allocates the
+opaque record, and initializes its defaults. Check `RM-S-CODE` after each call;
+0 means success. Allocation supports alignment up to 8 bytes. Use these
+copybooks with the 64-bit C ABI (`size_t` is eight bytes), as with the other
+copybooks. At the end, `FREE RM-S-POINTER` releases the record.
+
+Pass the pointer BY VALUE, numbers as `COMP-2` BY VALUE, and outputs BY REFERENCE.
+Text inputs in `RM-S-KEY`, `RM-S-NAME` and `RM-S-TEXT` must end with `X"00"`;
+`MOVE Z"parameters.h0" TO RM-S-KEY` is one example. All strings in `RM-S-INFO`
+and the YAML output also end with a null byte. The metadata copybook includes
+the C padding. Each call uses the caller's `RM-COSMO-ERROR-DETAIL`.
+
+### settings_default
+
+Initializes an allocated record with the library defaults.
+
+`PERFORM RM-SETTINGS-DEFAULT` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_default"
+        USING BY VALUE RM-S-POINTER RETURNING RM-S-CODE
+```
+
+### settings_get
+
+Reads the numeric key in RM-S-KEY into RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-GET` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_get"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-KEY RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_set
+
+Sets the numeric key in RM-S-KEY to RM-S-X.
+
+`PERFORM RM-SETTINGS-SET` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_set"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-KEY
+        BY VALUE RM-S-X
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_set_with_sd
+
+Sets the key to RM-S-X with standard deviation RM-S-SD.
+
+`PERFORM RM-SETTINGS-SET-WITH-SD` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_set_with_sd"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-KEY
+        BY VALUE RM-S-X RM-S-SD
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_set_named
+
+Chooses RM-S-NAME for the key in RM-S-KEY.
+
+`PERFORM RM-SETTINGS-SET-NAMED` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_set_named"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-KEY RM-S-NAME
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_apply_yaml
+
+Applies the YAML text in RM-S-TEXT and returns its count in RM-S-APPLIED. An invalid document leaves the record unchanged.
+
+`PERFORM RM-SETTINGS-APPLY-YAML` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_apply_yaml"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-TEXT RM-S-APPLIED
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_yaml
+
+Writes YAML to RM-S-BUFFER. RM-S-CAPACITY must not exceed its storage size; RM-S-NEEDED excludes the final null byte. A short buffer returns an error.
+
+`PERFORM RM-SETTINGS-YAML` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_yaml"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-BUFFER
+        BY VALUE RM-S-CAPACITY BY REFERENCE RM-S-NEEDED
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_fingerprint
+
+Writes a 64-bit fingerprint to RM-S-FINGERPRINT.
+
+`PERFORM RM-SETTINGS-FINGERPRINT` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_fingerprint"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-S-FINGERPRINT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_validate
+
+Checks that the settings are valid together.
+
+`PERFORM RM-SETTINGS-VALIDATE` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_validate"
+        USING BY VALUE RM-S-POINTER
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_info
+
+Reads the zero-based RM-S-INDEX into RM-S-INFO, including limits, units and citations.
+
+`PERFORM RM-SETTINGS-INFO` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_info"
+        USING BY VALUE RM-S-INDEX BY REFERENCE RM-S-INFO
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_cosmology
+
+Builds the flat model in RM-COSMO-PARAMS from the settings.
+
+`PERFORM RM-SETTINGS-COSMOLOGY` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_cosmology"
+        USING BY VALUE RM-S-POINTER BY REFERENCE RM-COSMO-PARAMS
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_comoving_distance
+
+Uses redshift RM-S-X and writes the result in Mpc to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-COMOVING-DISTANCE` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_comoving_distance"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_luminosity_distance
+
+Uses redshift RM-S-X and writes the result in Mpc to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-LUMINOSITY-DISTANCE` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_luminosity_distance"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_angular_diameter_distance
+
+Uses redshift RM-S-X and writes the result in Mpc to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-ANGULAR-DIAMETER-DISTANCE` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_angular_diameter_distance"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_distance_modulus
+
+Uses redshift RM-S-X and writes the result in magnitudes to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-DISTANCE-MODULUS` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_distance_modulus"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_lookback_time
+
+Uses redshift RM-S-X and writes the result in Gyr to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-LOOKBACK-TIME` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_lookback_time"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_age
+
+Uses redshift RM-S-X and writes the result in Gyr to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-AGE` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_age"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_proper_kpc_per_arcsec
+
+Uses redshift RM-S-X and writes the result in kpc per arcsecond to RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-PROPER-KPC-PER-ARCSEC` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_proper_kpc_per_arcsec"
+        USING BY VALUE RM-S-POINTER RM-S-X
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_luminosity_erg_s
+
+Uses redshift RM-S-X and flux RM-S-Y in erg/s/cm^2, returning luminosity in erg/s. The result is RM-S-RESULT.
+
+`PERFORM RM-SETTINGS-LUMINOSITY-ERG-S` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_luminosity_erg_s"
+        USING BY VALUE RM-S-POINTER RM-S-X RM-S-Y
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_halo_radius_kpc
+
+Uses redshift RM-S-X and mass RM-S-Y in solar masses, returning radius in kpc. The result is RM-S-RESULT; the halo choices come from the settings.
+
+`PERFORM RM-SETTINGS-HALO-RADIUS-KPC` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_halo_radius_kpc"
+        USING BY VALUE RM-S-POINTER RM-S-X RM-S-Y
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_halo_mass_msun
+
+Uses redshift RM-S-X and radius RM-S-Y in kpc, returning mass in solar masses. The result is RM-S-RESULT; the halo choices come from the settings.
+
+`PERFORM RM-SETTINGS-HALO-MASS-MSUN` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_halo_mass_msun"
+        USING BY VALUE RM-S-POINTER RM-S-X RM-S-Y
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_halo_concentration
+
+Uses mass RM-S-X in solar masses and redshift RM-S-Y, returning concentration. The result is RM-S-RESULT; the halo choices come from the settings.
+
+`PERFORM RM-SETTINGS-HALO-CONCENTRATION` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_halo_concentration"
+        USING BY VALUE RM-S-POINTER RM-S-X RM-S-Y
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_halo_multiplicity
+
+Uses fluctuation sigma RM-S-X and redshift RM-S-Y, returning multiplicity. The result is RM-S-RESULT; the halo choices come from the settings.
+
+`PERFORM RM-SETTINGS-HALO-MULTIPLICITY` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_halo_multiplicity"
+        USING BY VALUE RM-S-POINTER RM-S-X RM-S-Y
+        BY REFERENCE RM-S-RESULT
+        BY REFERENCE RM-COSMO-ERROR-DETAIL RETURNING RM-S-CODE
+```
+
+### settings_info_count
+
+Returns the number of keys in RM-S-COUNT; this call has no status or error detail.
+
+`PERFORM RM-SETTINGS-INFO-COUNT` uses this CALL form:
+
+```cobol
+CALL "rm_cosmo_settings_info_count" RETURNING RM-S-COUNT
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
