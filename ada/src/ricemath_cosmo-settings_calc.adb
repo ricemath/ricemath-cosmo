@@ -7,8 +7,8 @@ with Ricemath_Cosmo.Time;
 package body Ricemath_Cosmo.Settings_Calc
   with SPARK_Mode => Off
 is
-   use M;
    use Ricemath_Cosmo.Config;
+   use type S.Halo_Reference_Kind;
 
    package Dist is new Ricemath_Cosmo.Distance (M);
    package Tm is new Ricemath_Cosmo.Time (M);
@@ -58,7 +58,8 @@ is
    is
       C : constant M.Model_Result := Settings_Cosmology (X);
    begin
-      return (if C.Ok then Dist.Comoving_Distance (C.Value, Z) else Failed (C));
+      return
+        (if C.Ok then Dist.Comoving_Distance (C.Value, Z) else Failed (C));
    end Settings_Comoving_Distance;
 
    function Settings_Luminosity_Distance
@@ -137,7 +138,9 @@ is
             begin
                return
                  (if Om.Ok
-                  then (Ok => True, Value => Real (X.Halo_Overdensity) * Om.Value)
+                  then
+                    (Ok    => True,
+                     Value => Real (X.Halo_Overdensity) * Om.Value)
                   else Om);
             end;
 
@@ -252,7 +255,8 @@ is
          Name_Last     => 0);
 
       procedure Name (Item : String) is
-         Trimmed : constant String := Ada.Strings.Fixed.Trim (Item, Ada.Strings.Both);
+         Trimmed : constant String :=
+           Ada.Strings.Fixed.Trim (Item, Ada.Strings.Both);
       begin
          Out_D.Name_Last := Trimmed'Length;
          Out_D.Default_Name (1 .. Trimmed'Length) := Trimmed;
