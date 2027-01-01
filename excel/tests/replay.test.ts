@@ -9,9 +9,20 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, results, fixtures, parseResults } from "./lib/fixtures.ts";
 
+// Excel cells use double precision numbers and cannot carry bigint or ratio objects.
+// Single precision calls use the same worksheet functions with ordinary number inputs.
+const numberForms = /(?:F32|Ratio|Integer)$/u;
+function worksheetMembers(wrapper: Functions): string[] {
+  return Object.keys(wrapper).filter(
+    (name) =>
+      name !== "call" &&
+      !(numberForms.test(name) && Object.hasOwn(wrapper, name.replace(numberForms, ""))),
+  );
+}
+
 function coverage(wrapper: Functions, bound: object): void {
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
-  for (const member of Object.keys(wrapper).filter((name) => name !== "call")) {
+  for (const member of worksheetMembers(wrapper)) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     assert.ok(Object.hasOwn(bound, name), `missing custom function for wrapper member ${member}`);
     assert.equal(source.split(`@customfunction ${name.toUpperCase()}\n`).length, 2, member);
@@ -43,7 +54,17 @@ await test("Given a missing custom function, when coverage runs, then it names t
   assert.ok(wasm);
   const module = await load(readFileSync(wasm));
   coverage(module.f64, functions);
-  for (const member of Object.keys(module.f64).filter((name) => name !== "call")) {
+  for (const suffix of ["F32", "Ratio", "Integer"]) {
+    const member = `unbound${suffix}`;
+    const wrapper = { ...module.f64, [member]: (): number => 0 };
+    assert.throws(
+      () => {
+        coverage(wrapper, functions);
+      },
+      { message: `missing custom function for wrapper member ${member}` },
+    );
+  }
+  for (const member of worksheetMembers(module.f64)) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     const bound = Object.fromEntries(Object.entries(functions).filter(([key]) => key !== name));
     assert.throws(
