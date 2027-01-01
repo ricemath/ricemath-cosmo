@@ -20,3 +20,33 @@ await test("Given the assigned C functions, when Excel coverage is read, then ea
     assert.doesNotMatch(row, /later|not yet|to do/iu);
   }
 });
+
+await test("Given a named set, when converted with either radiation flag, then its model range replays the wrapper and existing data", async (): Promise<void> => {
+  const { load } = await import("../../wasm/js/cosmo.js");
+  const { setEngine } = await import("../src/engine.ts");
+  const functions = await import("../src/functions.ts");
+  const path = process.env.RICEMATH_COSMO_WASM;
+  assert.ok(path, "RICEMATH_COSMO_WASM is not set");
+  const module = await load(readFileSync(path));
+  setEngine(module);
+  const key = "planck2018_ttteee_lowe_lensing";
+  const set = module.f64.cosmologySet(key);
+  for (const radiation of [0, 1, -1, 2]) {
+    const range = functions.set_params(key, radiation);
+    const params = functions.cosmology(range);
+    const t = radiation === 0 ? 0 : set.tCmb0;
+    const n = radiation === 0 ? 0 : set.nEff;
+    const model = module.f64.model({ flat: true, h0: set.h0, om0: set.om0, tCmb0: t, nEff: n });
+    assert.deepEqual(range, [[model.h0, model.om0, model.ode0, t, n, 0, -1, 0, 0]]);
+    const data = readFileSync(new URL("../../tests/data/growth.tsv", import.meta.url), "utf8");
+    let count = 0;
+    for (const line of data.split("\n")) {
+      if (!line.startsWith("growth_factor\t")) continue;
+      const z = Number(line.split("\t")[3]);
+      assert.equal(functions.comoving_distance(range, z), module.f64.comovingDistance(params, z));
+      count++;
+    }
+    assert.ok(count > 0);
+  }
+  assert.throws(() => functions.set_params("none", 0), /^Error: #NUM! /);
+});

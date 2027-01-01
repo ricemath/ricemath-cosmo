@@ -21,7 +21,8 @@ const out = [
 for (const [, block, name, args, body] of blocks) {
   const lines = block.split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
   const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
-  if (!id || id === "MODEL") continue;
+  // Named-set conversion has no measured numeric input.
+  if (!id || id === "MODEL" || id === "SET_PARAMS") continue;
   const method = /f64\.(\w+)\(/.exec(body)?.[1];
   if (!method) throw new Error(`${name}: no wasm method found`);
   const firstTag = lines.findIndex((line) => line.startsWith("@"));

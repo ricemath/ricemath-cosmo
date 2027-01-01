@@ -9,6 +9,7 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations = {
+  SET_PARAMS: functions.set_params,
   OMEGA_MATTER: functions.omega_matter,
   PROPER_KPC_PER_ARCSEC: functions.proper_kpc_per_arcsec,
   LOOKBACK_TIME_BETWEEN: functions.lookback_time_between,

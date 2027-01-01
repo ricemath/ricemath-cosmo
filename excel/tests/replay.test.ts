@@ -59,6 +59,7 @@ await test("Given a missing custom function, when coverage runs, then it names t
 
 // Functions with no model rows in the native transcripts.
 const unreplayed = new Set([
+  "set_params",
   "band_luminosity_erg_s",
   "survey_comoving_volume",
   "virial_overdensity_bn98",
