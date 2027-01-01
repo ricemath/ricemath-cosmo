@@ -147,11 +147,11 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
                 continue
         break
     step, setup = "".join(lines[:at]), "".join(lines[at:])
-    parts = (
-        [(title, step), ("", setup)]
-        if (title and setup.strip() and valid(step) and valid(setup))
-        else [(title, body)]
-    )
+    if title and setup.strip() and valid(step) and valid(setup):
+        parts = [(title, step), ("", setup)]
+    else:
+        parts = [(title, body)]
+        at = len(lines)
     # Initial assignments such as ROOT=$PWD may also serve unrelated later steps.
     start = 1
     while start < at and SETUP.match(lines[start]):
@@ -241,9 +241,8 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
-def self_test() -> int:
+def owner_errors() -> list[str]:
     """Check the rules for each language on the gate of this library."""
-    text = GATE.read_text()
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -276,6 +275,22 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
+    for lang, (_, paths, stems) in LANGUAGES.items():
+        paths_to_check = (
+            paths[0] + "example",
+            f"tools/gate.d/45-{stems[0]}.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/{stems[0]}.toml",
+        )
+        errors.extend(
+            f"{name}: wrong language owner" for name in paths_to_check if owner(name) != lang
+        )
+    return errors
+
+
+def sample_errors() -> list[str]:
+    """Check filtering and shared setup on independent shell scripts."""
+    errors = []
     sample = (
         'step "cargo test"\necho rust\n'
         'step "PHP package tests"\necho php\n'
@@ -293,16 +308,27 @@ def self_test() -> int:
             errors.append(f"{langs}: wrong PHP steps")
         if "Go: tests" not in left_out or "user pages: repository check" in left_out:
             errors.append(f"{langs}: binding or repository steps are wrong")
+    setup = (
+        'step() { :; }\nstep "Go: tests"\nROOT=$PWD\nfalse\n'
+        'helper() {\n  test -n "$ROOT"\n}\n'
+        'step "PHP package tests"\nhelper\n'
+        "printf '\\nGATE GREEN\\n'\n"
+    )
+    short, _ = shorten(setup, {"php"})
+    if asyncio.run(_run("bash", text=short))[0]:
+        errors.append("shared setup did not survive removal of the unrelated step")
+    if uses('out=$(printf done) || { echo "$out"; exit 1; }\n', "out"):
+        errors.append("a reassigned variable retains an unrelated step")
+    if not uses('out="$out next"\n', "out"):
+        errors.append("a self-referencing assignment loses its input")
+    return errors
+
+
+def self_test() -> int:
+    """Check the rules for each language on the gate of this library."""
+    text = GATE.read_text()
+    errors = owner_errors() + sample_errors()
     titles = [title for title, _ in sections(text) if title]
-    for lang, (_, paths, stems) in LANGUAGES.items():
-        for name in (
-            paths[0] + "example",
-            f"tools/gate.d/45-{stems[0]}.sh",
-            f"tools/language_gaps/{stems[0]}.txt",
-            f"tools/lint/{stems[0]}.toml",
-        ):
-            if owner(name) != lang:
-                errors.append(f"{name}: wrong language owner")
     for lang in (*LANGUAGES, "rust", ""):
         langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang} - {""}
         if langs is None:
