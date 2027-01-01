@@ -1118,7 +1118,7 @@ Use `COMP-2` for `z`, `answer` and the baryon density fraction `ob0`. Fill the m
 
 ```cobol
 CALL "rm_cosmo_sound_horizon" USING RM-COSMO-PARAMS
-    BY VALUE z ob0 BY REFERENCE answer
+    BY VALUE ob0 z BY REFERENCE answer
     RM-COSMO-ERROR-DETAIL RETURNING code-value
 ```
 

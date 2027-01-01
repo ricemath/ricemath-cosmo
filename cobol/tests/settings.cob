@@ -26,18 +26,21 @@ main-start.
     PERFORM require-success
     PERFORM RM-SETTINGS-GET
     PERFORM require-success
-    IF RM-S-RESULT NOT = RM-S-X STOP RUN RETURNING 1 END-IF
+    IF RM-S-RESULT NOT = RM-S-X DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     MOVE Z"parameters.h0_sd" TO RM-S-KEY
     PERFORM RM-SETTINGS-GET
     PERFORM require-success
-    IF RM-S-RESULT NOT = RM-S-SD STOP RUN RETURNING 1 END-IF
+    IF RM-S-RESULT NOT = RM-S-SD DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     MOVE Z"parameters.h0" TO RM-S-KEY
     MOVE -1 TO RM-S-X
     PERFORM RM-SETTINGS-SET
     PERFORM require-error
     PERFORM RM-SETTINGS-GET
     PERFORM require-success
-    IF RM-S-RESULT NOT = 68 STOP RUN RETURNING 1 END-IF
+    IF RM-S-RESULT NOT = 68 DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     MOVE Z"parameters" TO RM-S-KEY
     MOVE Z"planck2018_ttteee_lowe_lensing_bao" TO RM-S-NAME
     PERFORM RM-SETTINGS-SET-NAMED
@@ -45,28 +48,34 @@ main-start.
     MOVE Z"include_radiation: 0" TO RM-S-TEXT
     PERFORM RM-SETTINGS-APPLY-YAML
     PERFORM require-success
-    IF RM-S-APPLIED NOT = 1 STOP RUN RETURNING 1 END-IF
+    IF RM-S-APPLIED NOT = 1 DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     PERFORM RM-SETTINGS-YAML
     PERFORM require-success
     IF RM-S-NEEDED < 1 OR RM-S-NEEDED > RM-S-CAPACITY
+        DISPLAY "FAIL settings assertion after check " checks
         STOP RUN RETURNING 1
     END-IF
     PERFORM RM-SETTINGS-FINGERPRINT
     PERFORM require-success
-    IF RM-S-FINGERPRINT = before-hash STOP RUN RETURNING 1 END-IF
+    IF RM-S-FINGERPRINT = before-hash DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     MOVE RM-S-FINGERPRINT TO before-hash
     MOVE Z"not_a_key: 1" TO RM-S-TEXT
     PERFORM RM-SETTINGS-APPLY-YAML
     PERFORM require-error
     PERFORM RM-SETTINGS-FINGERPRINT
     PERFORM require-success
-    IF RM-S-FINGERPRINT NOT = before-hash STOP RUN RETURNING 1 END-IF
+    IF RM-S-FINGERPRINT NOT = before-hash DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     PERFORM RM-SETTINGS-INFO-COUNT
-    IF RM-S-COUNT < 1 STOP RUN RETURNING 1 END-IF
+    IF RM-S-COUNT < 1 DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     PERFORM VARYING RM-S-INDEX FROM 0 BY 1 UNTIL RM-S-INDEX >= RM-S-COUNT
         PERFORM RM-SETTINGS-INFO
         PERFORM require-success
-        IF RM-S-INFO-KEY(1:1) = LOW-VALUES STOP RUN RETURNING 1 END-IF
+        IF RM-S-INFO-KEY(1:1) = LOW-VALUES DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     END-PERFORM
     PERFORM RM-SETTINGS-INFO
     PERFORM require-error
@@ -76,7 +85,8 @@ main-start.
     MOVE 1.0E-12 TO RM-S-Y
     PERFORM RM-SETTINGS-LUMINOSITY-ERG-S
     PERFORM require-success
-    IF RM-S-RESULT <= 0 STOP RUN RETURNING 1 END-IF
+    IF RM-S-RESULT <= 0 DISPLAY "FAIL settings assertion after check " checks
+        STOP RUN RETURNING 1 END-IF
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > 7
         MOVE -1 TO RM-S-X
         EVALUATE i
@@ -97,12 +107,14 @@ require-success.
     ADD 1 TO checks
     IF RM-S-CODE NOT = 0
         DISPLAY "FAIL settings check " checks " code " RM-S-CODE
+        DISPLAY "FAIL settings assertion after check " checks
         STOP RUN RETURNING 1
     END-IF.
 require-error.
     ADD 1 TO checks
     IF RM-S-CODE = 0
         DISPLAY "FAIL settings expected error at " checks
+        DISPLAY "FAIL settings assertion after check " checks
         STOP RUN RETURNING 1
     END-IF.
 COPY "rmcosmo-settings-calls.cpy".
