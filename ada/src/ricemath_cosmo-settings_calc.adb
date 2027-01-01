@@ -17,10 +17,7 @@ is
 
    function Dark (X : S.Cosmo_Settings) return Dark_Energy
    is (if X.Wa.Value /= 0.0
-       then
-         (Kind => W0_Wa,
-          W0   => Real (X.W0.Value),
-          Wa   => Real (X.Wa.Value))
+       then (Kind => W0_Wa, W0 => Real (X.W0.Value), Wa => Real (X.Wa.Value))
        elsif X.W0.Value /= -1.0
        then (Kind => Constant_W, W => Real (X.W0.Value))
        else (Kind => Lambda));
@@ -139,8 +136,7 @@ is
                return
                  (if Om.Ok
                   then
-                    (Ok    => True,
-                     Value => Real (X.Halo_Overdensity) * Om.Value)
+                    (Ok => True, Value => Real (X.Halo_Overdensity) * Om.Value)
                   else Om);
             end;
 

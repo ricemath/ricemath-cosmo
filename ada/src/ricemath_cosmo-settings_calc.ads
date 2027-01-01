@@ -15,8 +15,7 @@ generic
    with package PS is new Ricemath_Cosmo.Parameter_Sets (M);
    with package H is new Ricemath_Cosmo.Halo (M);
    with package S is new Ricemath_Cosmo.Settings (PS, H);
-package Ricemath_Cosmo.Settings_Calc with
-    SPARK_Mode => Off --  Floating point.
+package Ricemath_Cosmo.Settings_Calc with SPARK_Mode => Off --  Floating point.
 is
    use M;
    use M.Types;
@@ -55,11 +54,11 @@ is
 
    --  A number and its standard deviation; X stays unchanged on an error.
    procedure Settings_Set_With_Sd
-     (X        : in out S.Cosmo_Settings;
-      Key      : String;
-      Value    : Long_Float;
-      Std_Dev  : Long_Float;
-      Err      : out Ricemath_Cosmo.Config.Config_Error);
+     (X       : in out S.Cosmo_Settings;
+      Key     : String;
+      Value   : Long_Float;
+      Std_Dev : Long_Float;
+      Err     : out Ricemath_Cosmo.Config.Config_Error);
 
    --  One key of the table, with the default of the settings.
    type Key_Doc is record
