@@ -143,7 +143,7 @@ sub settings_value {
         $settings->set( 'parameters.om0',    $a->[1] );
         $settings->set( 'include_radiation', 0 );
         $settings->set( 'halo_overdensity',  $a->[4] );
-        @numbers = @a[ 2, 3 ];
+        @numbers = @{$a}[ 2, 3 ];
     }
     elsif ( $name eq 'halo_concentration' ) {
         $settings->set_named( 'concentration_relation', $key );
