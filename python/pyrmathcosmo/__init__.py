@@ -416,3 +416,7 @@ __all__ = [
     "virial_overdensity_bn98",
     "virial_overdensity_bn98_f32",
 ]
+
+from ._number_forms import install as _install_number_forms
+
+_install_number_forms(globals())

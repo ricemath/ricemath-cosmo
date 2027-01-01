@@ -67,6 +67,33 @@ These lists only become shorter.
 | matlab | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | matlab | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | matlab | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| excel | set_count | the worksheet WebAssembly API accepts named-set keys but exports no catalog count; a copied catalog could disagree with the loaded module |
+| excel | set_key | the worksheet WebAssembly API accepts named-set keys but exports no indexed catalog enumeration; a copied catalog could disagree with the loaded module |
+| excel | set_values_of | the C result includes asymmetric errors for seven fields; COSMO.COSMOLOGY_SET returns only nominal values because the worksheet WebAssembly ABI omits those errors |
+| excel | settings_age | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.AGE with an explicit cosmology range |
+| excel | settings_angular_diameter_distance | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.ANGULAR_DIAMETER_DISTANCE with an explicit cosmology range |
+| excel | settings_apply_yaml | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; applying text mutates a block with no worksheet dependency representation |
+| excel | settings_comoving_distance | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.COMOVING_DISTANCE with an explicit cosmology range |
+| excel | settings_cosmology | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; converting a block requires a settings handle; use COSMO.SET_PARAMS for a named model |
+| excel | settings_default | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; a settings block cannot be returned as a cell value |
+| excel | settings_distance_modulus | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.DISTANCE_MODULUS with an explicit cosmology range |
+| excel | settings_fingerprint | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; fingerprinting a block requires a settings handle |
+| excel | settings_get | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; a cell cannot identify the settings block to read |
+| excel | settings_halo_concentration | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.HALO_CONCENTRATION with an explicit relation key |
+| excel | settings_halo_mass_msun | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.HALO_MASS_MSUN with explicit model and overdensity inputs |
+| excel | settings_halo_multiplicity | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.HALO_MULTIPLICITY with an explicit relation key |
+| excel | settings_halo_radius_kpc | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.HALO_RADIUS_KPC with explicit model and overdensity inputs |
+| excel | settings_info | the worksheet WebAssembly ABI exports no settings key metadata record, including units, bounds and citations |
+| excel | settings_info_count | the worksheet WebAssembly ABI exports no settings metadata enumeration or count |
+| excel | settings_lookback_time | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.LOOKBACK_TIME with an explicit cosmology range |
+| excel | settings_luminosity_distance | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.LUMINOSITY_DISTANCE with an explicit cosmology range |
+| excel | settings_luminosity_erg_s | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.LUMINOSITY_ERG_S with an explicit cosmology range |
+| excel | settings_proper_kpc_per_arcsec | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; use COSMO.PROPER_KPC_PER_ARCSEC with an explicit cosmology range |
+| excel | settings_set | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; mutating a shared block has no worksheet dependency representation |
+| excel | settings_set_named | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; mutating a shared block has no worksheet dependency representation |
+| excel | settings_set_with_sd | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; mutating a shared block has no worksheet dependency representation |
+| excel | settings_validate | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; validating a block requires a settings handle |
+| excel | settings_yaml | the worksheet API passes numeric cosmology ranges, not opaque mutable settings handles; serializing a block requires a settings handle |
 | excel | *_ratio | the forms of this language come with its own task |
 | excel | *_i64 | the forms of this language come with its own task |
 | excel | settings_*_f32 | the forms of this language come with its own task |
