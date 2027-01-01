@@ -361,10 +361,10 @@ procedure Settings_Tests is
          D : constant C.Key_Doc := C.Settings_Info (1);
          E : constant C.Key_Doc := C.Settings_Info (2);
       begin
-         Assert (D.Text.Key.all = "parameters" and then D.Default_Name (1 .. D.Name_Last) = "planck2018_tttee_lowe_lensing", "key 1");
+         Assert (D.Text.Key.all = "parameters" and then D.Default_Name (1 .. D.Name_Last) = "planck2018_ttteee_lowe_lensing", "key 1");
          Assert (E.Text.Key.all = "parameters.h0" and then E.Has_Default and then E.Default_Value = Get (Default_Settings, "parameters.h0") and then E.Text.Unit.all = "km/s/Mpc", "key 2");
       end;
-      Set_Named (X, "parameters", "planck2018_tttee_lowe_lensing", Err);
+      Set_Named (X, "parameters", "planck2018_ttteee_lowe_lensing", Err);
       Must (X, "parameters.t_cmb0", 2.7255);
       Assert (C.Settings_Cosmology (X).Ok, "model");
    end Test_Calc;
