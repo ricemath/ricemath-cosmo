@@ -224,6 +224,15 @@ def self_test() -> int:
             (["perl/a.pm", "unknown.file"], None),
             (["tools/gate.d/45-php.sh"], {"php"}),
             (["tools/gate.d/45-shared.sh"], None),
+            (["tools/gate.d/20-language-functions.sh"], None),
+            (["tools/gate_scope.py"], None),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["tools/lint/cargo.toml"], None),
+            (["tools/gate.d/45-matlab.sh"], {"matlab"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/gen_php.py"], {"php"}),
+            (["docs/php.md"], {"php"}),
+            (["tests/example.rs", "php/src/main.php"], {"rust", "php"}),
             (["tools/language_gaps/java.txt"], {"java", "kotlin"}),
             (["tools/lint/php.toml"], {"php"}),
             (["tools/lint/shared.toml"], None),
@@ -238,6 +247,8 @@ def self_test() -> int:
         'step "PHP package tests"\necho php\n'
         'step "Go: tests"\necho go\n'
         'step "user pages: repository check"\necho pages\n'
+        'step "Python lint v1"\necho lint\n'
+        'step "check all language bindings"\necho coverage\n'
         "printf '\\nGATE GREEN\\n'\n"
     )
     for langs in ({"php"}, {"rust"}, set()):
@@ -248,12 +259,32 @@ def self_test() -> int:
             errors.append(f"{langs}: wrong PHP steps")
         if "Go: tests" not in left_out or "user pages: repository check" in left_out:
             errors.append(f"{langs}: binding or repository steps are wrong")
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    titles = [title for title, _ in sections(text) if title]
+    for lang, (_, paths, stems) in LANGUAGES.items():
+        for name in (
+            paths[0] + "example",
+            f"tools/gate.d/45-{stems[0]}.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/{stems[0]}.toml",
+        ):
+            if owner(name) != lang:
+                errors.append(f"{name}: wrong language owner")
+    for lang in (*LANGUAGES, "rust", ""):
+        langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang} - {""}
+        if langs is None:
+            errors.append(f"{lang}: unknown language folder")
+            continue
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        if any(language(title) in langs for title in left_out):
+            errors.append(f"{lang}: a required language step is left out")
+        if any(language(title) not in {None, *langs} for title in titles if title not in left_out):
+            errors.append(f"{lang}: an unrelated language step remains")
+        if any(language(title) is None and not CORE.match(title) for title in left_out):
+            errors.append(f"{lang}: a repository check is left out")
+        if lang == "rust" and any(CORE.match(title) for title in left_out):
+            errors.append("tests: Rust steps are left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
