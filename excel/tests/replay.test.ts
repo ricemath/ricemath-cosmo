@@ -13,7 +13,11 @@ import { bits, results, fixtures, parseResults } from "./lib/fixtures.ts";
 // Single precision calls use the same worksheet functions with ordinary number inputs.
 const numberForms = /(?:F32|Ratio|Integer)$/u;
 function worksheetMembers(wrapper: Functions): string[] {
-  return Object.keys(wrapper).filter((name) => name !== "call" && !numberForms.test(name));
+  return Object.keys(wrapper).filter(
+    (name) =>
+      name !== "call" &&
+      !(numberForms.test(name) && Object.hasOwn(wrapper, name.replace(numberForms, ""))),
+  );
 }
 
 function coverage(wrapper: Functions, bound: object): void {
@@ -50,6 +54,13 @@ await test("Given a missing custom function, when coverage runs, then it names t
   assert.ok(wasm);
   const module = await load(readFileSync(wasm));
   coverage(module.f64, functions);
+  for (const suffix of ["F32", "Ratio", "Integer"]) {
+    const member = `unbound${suffix}`;
+    const wrapper = { ...module.f64, [member]: (): number => 0 };
+    assert.throws(() => coverage(wrapper, functions), {
+      message: `missing custom function for wrapper member ${member}`,
+    });
+  }
   for (const member of worksheetMembers(module.f64)) {
     const name = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
     const bound = Object.fromEntries(Object.entries(functions).filter(([key]) => key !== name));
