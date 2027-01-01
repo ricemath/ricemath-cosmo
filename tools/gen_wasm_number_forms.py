@@ -1,11 +1,10 @@
 """Generate the f32, ratio and integer forms of the JavaScript package from the index."""
 
+import csv
 import re
 import sys
 from fractions import Fraction
 from pathlib import Path
-
-from gen_c_number_forms import rows
 
 ROOT = Path(__file__).resolve().parents[1]
 JS = ROOT / "wasm/js/cosmo.js"
@@ -67,7 +66,9 @@ def plan() -> tuple[
     """Forms per member, page exceptions and the test cases."""
     known = members()
     table, gaps, cases = [], [], []
-    for row in rows():
+    with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
+        rows = list(csv.DictReader(source, delimiter="\t"))
+    for row in rows:
         wanted = [f for f in SUFFIX if row[f] != "-"]
         if not wanted:
             continue

@@ -7,12 +7,9 @@ These lists only become shorter.
 
 | language | function | reason |
 | --- | --- | --- |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
-| wasm | settings_*_f32 | the forms of this language come with its own task |
-| wasm | luminosity_erg_s_f32 | the forms of this language come with its own task |
-| wasm | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
-| wasm | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| wasm | settings_*_ratio | The JavaScript settings binding takes a settings object; it has no ratio form. |
+| wasm | *_i64 | JavaScript uses the Integer suffix for bigint inputs; settings take a settings object. |
+| wasm | settings_*_f32 | The JavaScript settings binding takes a settings object; it has no single precision form. |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | go | settings_*_f32 | the forms of this language come with its own task |
