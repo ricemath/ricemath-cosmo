@@ -172,6 +172,28 @@ These lists only become shorter.
 | excel | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | excel | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | excel | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| excel-xll | settings_age | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_angular_diameter_distance | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_apply_yaml | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_comoving_distance | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_cosmology | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_default | initializes caller-owned opaque C settings memory; XLL cells carry numeric model ranges and expose no settings object handles |
+| excel-xll | settings_distance_modulus | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_fingerprint | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_get | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_halo_concentration | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_halo_mass_msun | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_halo_multiplicity | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_halo_radius_kpc | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_lookback_time | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_luminosity_distance | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_luminosity_erg_s | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_proper_kpc_per_arcsec | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_set | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_set_named | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_set_with_sd | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_validate | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
+| excel-xll | settings_yaml | requires a caller-owned opaque C settings object; the XLL worksheet interface accepts numeric model ranges and exposes no settings object handles |
 | excel-xll | *_ratio | the forms of this language come with its own task |
 | excel-xll | *_i64 | the forms of this language come with its own task |
 | excel-xll | settings_*_f32 | the forms of this language come with its own task |
