@@ -210,10 +210,35 @@ def self_test() -> int:
             (["CHANGELOG.md"], None),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
+            (["tests/gate_scope.rs"], {"rust"}),
+            (["tests/common/mod.rs", "tests/data/input.tsv"], {"rust"}),
+            (["capi/include/cosmo.h"], None),
+            (["unknown.file"], None),
+            (["perl/a.pm", "unknown.file"], None),
+            (["tools/gate.d/45-php.sh"], {"php"}),
+            (["tools/gate.d/45-shared.sh"], None),
+            (["tools/language_gaps/java.txt"], {"java", "kotlin"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/shared.toml"], None),
+            (["AGENTS.md", "README.md", "docs/pages/index.md"], set()),
+            (["php/src/a.php", "README.md", "docs/worker-notes/run.md"], {"php"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
+    sample = ('step "cargo test"\necho rust\n'
+              'step "PHP package tests"\necho php\n'
+              'step "Go: tests"\necho go\n'
+              'step "user pages: repository check"\necho pages\n'
+              "printf '\\nGATE GREEN\\n'\n")
+    for langs in ({"php"}, {"rust"}, set()):
+        short, left_out = shorten(sample, langs)
+        if ("cargo test" not in left_out) != ("rust" in langs):
+            errors.append(f"{langs}: wrong Rust steps")
+        if ("PHP package tests" not in left_out) != ("php" in langs):
+            errors.append(f"{langs}: wrong PHP steps")
+        if "Go: tests" not in left_out or "user pages: repository check" in left_out:
+            errors.append(f"{langs}: binding or repository steps are wrong")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
