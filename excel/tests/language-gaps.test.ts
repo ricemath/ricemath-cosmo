@@ -66,10 +66,17 @@ await test("Given a named set, when converted with either radiation flag, then i
     for (const line of data.split("\n")) {
       if (!line.startsWith("growth_factor\t")) continue;
       const z = Number(line.split("\t")[2]);
-      assert.equal(functions.comoving_distance(range, z), module.f64.comovingDistance(params, z));
+      if (Number.isFinite(z) && z >= 0) {
+        assert.equal(functions.comoving_distance(range, z), module.f64.comovingDistance(params, z));
+      } else {
+        assert.throws(() => functions.comoving_distance(range, z), /^Error: #NUM! z:/);
+      }
       count++;
     }
     assert.ok(count > 0);
   }
   assert.throws(() => set_params("none", 0), /^Error: #NUM! /);
+  for (const flag of [0.5, NaN, Infinity]) {
+    assert.throws(() => set_params(key, flag), /^Error: #NUM! use_radiation:/);
+  }
 });
