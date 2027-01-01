@@ -51,6 +51,16 @@ These lists only become shorter.
 | ada | luminosity_erg_s_f32 | the forms of this language come with its own task |
 | ada | flux_erg_s_cm2_f32 | the forms of this language come with its own task |
 | ada | band_luminosity_erg_s_f32 | the forms of this language come with its own task |
+| ada | set_params | the name is Parameter_Sets.Cosmology_From_Set |
+| ada | set_values_of | the name is Parameter_Sets.Cosmology_Set_By_Key |
+| ada | settings_apply_yaml | the name is Settings.Apply_Yaml |
+| ada | settings_default | the name is Settings.Default_Settings |
+| ada | settings_fingerprint | the name is Settings.Fingerprint |
+| ada | settings_get | the name is Settings.Get |
+| ada | settings_set | the name is Settings.Set |
+| ada | settings_set_named | the name is Settings.Set_Named |
+| ada | settings_validate | the name is Settings.Validate |
+| ada | settings_yaml | the name is Settings.Yaml |
 | r | settings_age | the name is `age(..., settings = s)` |
 | r | settings_angular_diameter_distance | the name is `angular_diameter_distance(..., settings = s)` |
 | r | settings_comoving_distance | the name is `comoving_distance(..., settings = s)` |
