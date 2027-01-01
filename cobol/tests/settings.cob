@@ -9,6 +9,8 @@ COPY "rmcosmo-types.cpy".
 COPY "rmcosmo-settings.cpy".
 01 before-hash BINARY-DOUBLE UNSIGNED.
 01 checks BINARY-LONG VALUE 0.
+01 direct-result COMP-2.
+01 direct-code BINARY-LONG SIGNED.
 01 i USAGE BINARY-LONG.
 PROCEDURE DIVISION.
 main-start.
@@ -61,6 +63,16 @@ main-start.
     IF RM-S-FINGERPRINT = before-hash DISPLAY "FAIL settings assertion after check " checks
         STOP RUN RETURNING 1 END-IF
     MOVE RM-S-FINGERPRINT TO before-hash
+    MOVE RM-S-BUFFER TO RM-S-TEXT
+    PERFORM RM-SETTINGS-DEFAULT
+    PERFORM require-success
+    PERFORM RM-SETTINGS-APPLY-YAML
+    PERFORM require-success
+    PERFORM RM-SETTINGS-FINGERPRINT
+    PERFORM require-success
+    IF RM-S-FINGERPRINT NOT = before-hash
+        DISPLAY "FAIL YAML round trip" STOP RUN RETURNING 1
+    END-IF
     MOVE FUNCTION CONCATENATE("cosmo:" X"0a" "  not_a_key: 1" X"00") TO RM-S-TEXT
     PERFORM RM-SETTINGS-APPLY-YAML
     PERFORM require-error
@@ -85,6 +97,12 @@ main-start.
     MOVE 1.0E-12 TO RM-S-Y
     PERFORM RM-SETTINGS-LUMINOSITY-ERG-S
     PERFORM require-success
+    CALL "rm_cosmo_luminosity_erg_s" USING RM-COSMO-PARAMS
+        BY VALUE RM-S-X RM-S-Y BY REFERENCE direct-result
+        RM-COSMO-ERROR-DETAIL RETURNING direct-code
+    IF direct-code NOT = 0 OR RM-S-RESULT NOT = direct-result
+        DISPLAY "FAIL luminosity CALL arguments" STOP RUN RETURNING 1
+    END-IF
     IF RM-S-RESULT <= 0 DISPLAY "FAIL settings assertion after check " checks
         STOP RUN RETURNING 1 END-IF
     PERFORM VARYING i FROM 1 BY 1 UNTIL i > 7

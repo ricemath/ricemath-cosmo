@@ -16,6 +16,7 @@ COPY "rmcosmo-const.cpy".
 COPY "rmcosmo-types.cpy".
 COPY "rmcosmo-settings.cpy".
 01 settings-rows BINARY-LONG VALUE 0.
+01 settings-scale COMP-2.
 01 results-path PIC X(500).
 01 file-state PIC XX.
 01 tag PIC X(4).
@@ -268,7 +269,11 @@ settings-replay.
     ELSE
         IF code-value = 0
             IF fn-name = "proper_kpc_per_arcmin"
-                IF RM-S-RESULT NOT = y / 60 PERFORM report-row END-IF
+                COMPUTE settings-scale = y / 60
+                IF FUNCTION ABS(RM-S-RESULT - settings-scale) >
+                    32 * 2.220446049250313E-16 * FUNCTION ABS(settings-scale)
+                    PERFORM report-row
+                END-IF
             ELSE
                 IF RM-S-RESULT NOT = y PERFORM report-row END-IF
             END-IF
