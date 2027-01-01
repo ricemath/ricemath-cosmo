@@ -80,3 +80,51 @@ test_that("settings= gives the result of the model call; no argument keeps the b
   expect_error(comoving_distance(-1, settings = s), class = "invalid_input")
   expect_identical(age(m, 1), cosmo_call("age", m$params, 1)$values)
 })
+
+# Given generated halo inputs, when settings become an R model, then its checked
+# values and halo results agree with the existing replay route.
+test_that("settings_cosmology replays the models of tests/data/halo.tsv", {
+  p <- .halo_file()
+  skip_if(is.null(p), "halo.tsv not found")
+  d <- read.delim(p, comment.char = "#", stringsAsFactors = FALSE)
+  d <- d[d$type == "f64" & d$function. %in% c("halo_radius_kpc", "halo_mass_msun"), ]
+  expect_gt(nrow(d), 0L)
+  for (i in seq_len(nrow(d))) {
+    r <- d[i, ]
+    s <- settings_default()
+    settings_set(s, "parameters.h0", as.numeric(r$a1))
+    settings_set(s, "parameters.om0", as.numeric(r$a2))
+    settings_set(s, "include_radiation", 0)
+    settings_set(s, "halo_overdensity", as.numeric(r$a5))
+    settings_set_named(s, "halo_reference", "critical")
+    m <- settings_cosmology(s)
+    expect_s3_class(m, "ricemath_cosmology")
+    expect_identical(model_values(m), model_values(cosmology_flat(as.numeric(r$a1), as.numeric(r$a2))))
+    args <- list(as.numeric(r$a3), as.numeric(r$a4), settings = s)
+    got <- do.call(get(r$function.), args)
+    oracle <- as.numeric(r$value)
+    expect_lte(abs(got - oracle), as.numeric(r$k) * 2^-52 * abs(oracle))
+  }
+})
+
+test_that("settings_cosmology preserves radiation and dark energy choices", {
+  for (de in c("lambda", "constant_w", "w0wa")) {
+    s <- settings_default()
+    w0 <- if (de == "lambda") -1 else -0.9
+    wa <- if (de == "w0wa") 0.1 else 0
+    settings_set(s, "w0", w0)
+    settings_set(s, "wa", wa)
+    for (rad in c(0, 1)) {
+      settings_set(s, "include_radiation", rad)
+      m <- settings_cosmology(s)
+      reference <- set_params(settings_get(s, "parameters"), use_radiation = rad == 1)
+      reference$params[2] <- match(de, c("lambda", "constant_w", "w0wa")) - 1
+      reference$params[8:9] <- c(w0, wa)
+      expect_identical(m$params, reference$params)
+      expect_identical(age(m, 1), age(1, settings = s))
+    }
+  }
+  s <- settings_default()
+  settings_set(s, "parameters.om0", 2)
+  expect_error(settings_cosmology(s), class = "ricemath_cosmo_error")
+})
