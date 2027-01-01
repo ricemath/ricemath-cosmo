@@ -22,6 +22,12 @@ fn gnatprove_uses_between_one_and_eight_fixed_jobs() {
         .find_map(|arg| arg.strip_prefix("-j"))
         .and_then(|count| count.parse::<u32>().ok());
 
-    assert!(matches!(jobs, Some(1..=8)), "gnatprove job option must be -j1 through -j8; found: {command}");
-    assert!(!command.split_whitespace().any(|arg| arg == "-j0"), "-j0 uses one prover per core: {command}");
+    assert!(
+        matches!(jobs, Some(1..=8)),
+        "gnatprove job option must be -j1 through -j8; found: {command}"
+    );
+    assert!(
+        !command.split_whitespace().any(|arg| arg == "-j0"),
+        "-j0 uses one prover per core: {command}"
+    );
 }
