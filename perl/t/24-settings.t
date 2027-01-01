@@ -5,7 +5,7 @@ use warnings;
 use Carp       qw(croak);
 use File::Temp qw(tempfile);
 use Test2::V0;
-use Math::RiceMath::Cosmo           qw(comoving_distance age);
+use Math::RiceMath::Cosmo           qw(comoving_distance age model);
 use Math::RiceMath::Cosmo::Settings ();
 
 # Given the settings record, test the config cases, the order of the sources and settings =>.
@@ -107,6 +107,55 @@ isnt(
 );
 ok( dies { comoving_distance( -1, settings => $m ) }, 'bad redshift' );
 is( age( $model, 1 ), age( $model, 1 ), 'plain call' );
+
+# Given settings, when converted, then the parameter hash works with the model API.
+my $params = $m->cosmology;
+is( $params, $model, 'cosmology returns the C parameter fields' );
+is( model($params), model($model), 'converted parameters build the same model' );
+$params->{h0} = 1;
+is( $m->cosmology->{h0}, $model->{h0}, 'conversion returns an independent hash' );
+
+# Given metadata, when counted, then every documented key including deviations is counted.
+my $described = $s->describe;
+my $expected_count = scalar keys %{$described};
+$expected_count += grep { defined $_->{std_dev} } values %{$described};
+is( $class->info_count, $expected_count, 'metadata count includes deviations' );
+is( $s->info_count, $class->info_count, 'count accepts a class or an instance' );
+
+# Given each settings dispatcher, when called, then it agrees with the ordinary API.
+my %inputs = (
+    comoving_distance => [1], luminosity_distance => [1],
+    angular_diameter_distance => [1], distance_modulus => [1],
+    lookback_time => [1], age => [1], proper_kpc_per_arcsec => [1],
+    luminosity_erg_s => [1, 1e-13], halo_radius_kpc => [1, 1e12],
+    halo_mass_msun => [1, 100], halo_concentration => [1e12, 1],
+    halo_multiplicity => [1, 1],
+);
+is( [ sort keys %inputs ], [ $m->with_names ], 'every settings dispatcher is tested' );
+for my $name ( sort keys %inputs ) {
+    my @args = @{ $inputs{$name} };
+    my $fn = Math::RiceMath::Cosmo->can($name);
+    my $expected
+        = $name eq 'halo_concentration' ? $fn->( $m->get('concentration_relation'), @args )
+        : $name eq 'halo_multiplicity' ? $fn->( $m->get('multiplicity_function'), @args )
+        : $name =~ /\Ahalo_(?:radius_kpc|mass_msun)\z/x
+        ? $fn->( $m->cosmology, @args, $m->get('halo_overdensity') )
+        : $fn->( $m->cosmology, @args );
+    is( $m->call( $name, @args ), $expected, "$name settings equals ordinary API" );
+}
+isa_ok( dies { $m->call( 'age', -1 ) },
+    ['Math::RiceMath::Cosmo::Error::InvalidInput'], 'dispatcher preserves core errors' );
+ok( dies { $m->call('age') }, 'missing argument rejected' );
+ok( dies { $m->call( 'age', 0, 1 ) }, 'extra argument rejected' );
+ok( dies { $m->call('unknown') }, 'unknown dispatcher rejected' );
+
+# Given a program value with deviation, when set, then both values are retained.
+$m->set( 'parameters.h0', $model->{h0}, 1.2 );
+is( $m->get('parameters.h0_sd'), 1.2, 'set with deviation' );
+my $unchanged = $m->fingerprint;
+isa_ok( dies { $m->set( 'parameters.h0', $model->{h0}, -1 ) },
+    ['Math::RiceMath::Cosmo::Error::InvalidInput'], 'negative deviation rejected' );
+is( $m->fingerprint, $unchanged, 'failed deviation update changes nothing' );
 
 done_testing;
 
