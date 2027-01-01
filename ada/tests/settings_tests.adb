@@ -7,6 +7,9 @@ with Ricemath_Cosmo.Halo;
 with Ricemath_Cosmo.Model;
 with Ricemath_Cosmo.Parameter_Sets;
 with Ricemath_Cosmo.Settings;
+with Ricemath_Cosmo.Settings_Calc;
+with Fixture_Reader;
+with Replay_Rules;
 
 --  Given the config text, when it is applied, then the keys, the errors (kind,
 --  line and byte range) and the written text equal the Rust tests of
@@ -16,6 +19,7 @@ procedure Settings_Tests is
    package P is new Ricemath_Cosmo.Parameter_Sets (M);
    package H is new Ricemath_Cosmo.Halo (M);
    package S is new Ricemath_Cosmo.Settings (P, H);
+   package C is new Ricemath_Cosmo.Settings_Calc (M, P, H, S);
    use S;
    use type Interfaces.Unsigned_64;
 
@@ -271,7 +275,103 @@ procedure Settings_Tests is
       Settings_From_File (Path & ".none", X, Ok, Err);
       Assert (not Ok, "a missing file is an error");
    end Test_File;
+
+   --  Given the model flat_lcdm of tests/fixtures/models.tsv as settings, when
+   --  each settings function runs, then it equals the row of values.tsv.
+   procedure Test_Calc_Replay is
+      use Fixture_Reader;
+      Values : constant Table := Read ("../tests/fixtures/values.tsv");
+      X      : Cosmo_Settings := Default_Settings;
+      Err    : Config_Error;
+      Seen   : Natural := 0;
+
+      function Call (Name : String; Z : Long_Float) return Long_Float is
+         R : constant M.Types.Result :=
+           (if Name = "comoving_distance" then C.Settings_Comoving_Distance (X, Z)
+            elsif Name = "luminosity_distance" then C.Settings_Luminosity_Distance (X, Z)
+            elsif Name = "angular_diameter_distance" then C.Settings_Angular_Diameter_Distance (X, Z)
+            elsif Name = "distance_modulus" then C.Settings_Distance_Modulus (X, Z)
+            elsif Name = "lookback_time" then C.Settings_Lookback_Time (X, Z)
+            elsif Name = "age" then C.Settings_Age (X, Z)
+            else (Ok => False, Err => No_Value_Error ("unused")));
+      begin
+         Assert (R.Ok, "settings " & Name);
+         return R.Value;
+      end Call;
+   begin
+      Must (X, "parameters.h0", 70.0);
+      Must (X, "parameters.om0", 0.3);
+      Must (X, "include_radiation", 0.0);
+      for I in 1 .. Natural (Values.Rows.Length) loop
+         declare
+            Name : constant String := Field (Values, I, "function");
+         begin
+            if Field (Values, I, "model") = "flat_lcdm"
+              and then Field (Values, I, "o") /= "-"
+              and then Field (Values, I, "z") /= "-"
+              and then Field (Values, I, "z2") = "-"
+              and then Name in "comoving_distance" | "luminosity_distance"
+                | "angular_diameter_distance" | "distance_modulus"
+                | "lookback_time" | "age"
+            then
+               declare
+                  Z, Want, K, Scale : Long_Float;
+                  Present           : Boolean;
+               begin
+                  Number (Field (Values, I, "z"), Z, Present);
+                  Number (Field (Values, I, "o"), Want, Present);
+                  Number (Field (Values, I, "k"), K, Present);
+                  Number (Field (Values, I, "scale"), Scale, Present);
+                  Assert
+                    (Replay_Rules.Within
+                       (abs (Call (Name, Z) - Want),
+                        K * Long_Float'Model_Epsilon * Scale),
+                     Name & " at " & Field (Values, I, "z"));
+                  Seen := Seen + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (Seen > 10, "rows replayed");
+      Err := (Ok => True, others => <>);
+   end Test_Calc_Replay;
+
+   procedure Test_Calc is
+      X   : Cosmo_Settings := Default_Settings;
+      Err : Config_Error;
+      Mod0 : constant M.Model_Result := C.Settings_Cosmology (X);
+      Lum  : constant M.Types.Result := C.Settings_Luminosity_Erg_S (X, 0.5, 1.0e-12);
+      Arc  : constant M.Types.Result := C.Settings_Proper_Kpc_Per_Arcsec (X, 0.5);
+   begin
+      Assert (Mod0.Ok and then Lum.Ok and then Lum.Value > 0.0, "luminosity");
+      Assert (Arc.Ok and then Arc.Value > 0.0, "arcsec");
+      Assert (C.Settings_Halo_Radius_Kpc (X, 0.0, 1.0e13).Ok, "radius");
+      Assert (C.Settings_Halo_Mass_Msun (X, 0.0, 200.0).Ok, "mass");
+      Assert (C.Settings_Halo_Concentration (X, 1.0e13, 0.0).Ok, "concentration");
+      Assert (C.Settings_Halo_Multiplicity (X, 1.0, 0.0).Ok, "multiplicity");
+      Assert (C.Settings_Halo_Radius_Kpc (X, 0.0, -1.0).Err.Kind = Invalid_Input, "bad mass");
+      Set_Named (X, "halo_reference", "mean", Err);
+      Assert (Err.Ok and then C.Settings_Halo_Radius_Kpc (X, 0.0, 1.0e13).Ok, "mean");
+      Assert (C.Settings_Halo_Concentration (X, 1.0e13, 0.0).Err.Kind = Invalid_Input, "relation differs");
+      C.Settings_Set_With_Sd (X, "parameters.h0", 70.0, 1.5, Err);
+      Assert (Err.Ok and then Get (X, "parameters.h0") = 70.0 and then Get (X, "parameters.h0_sd") = 1.5, "sd");
+      C.Settings_Set_With_Sd (X, "parameters.h0", 60.0, -1.0, Err);
+      Assert (not Err.Ok and then Get (X, "parameters.h0") = 70.0, "unchanged on error");
+      Assert (C.Settings_Info_Count = 34, "34 keys");
+      declare
+         D : constant C.Key_Doc := C.Settings_Info (1);
+         E : constant C.Key_Doc := C.Settings_Info (2);
+      begin
+         Assert (D.Text.Key.all = "parameters" and then D.Default_Name (1 .. D.Name_Last) = "planck2018_tttee_lowe_lensing", "key 1");
+         Assert (E.Text.Key.all = "parameters.h0" and then E.Has_Default and then E.Default_Value = Get (Default_Settings, "parameters.h0") and then E.Text.Unit.all = "km/s/Mpc", "key 2");
+      end;
+      Set_Named (X, "parameters", "planck2018_tttee_lowe_lensing", Err);
+      Must (X, "parameters.t_cmb0", 2.7255);
+      Assert (C.Settings_Cosmology (X).Ok, "model");
+   end Test_Calc;
 begin
+   Test_Calc_Replay;
+   Test_Calc;
    Test_Defaults;
    Test_Accepted_Forms;
    Test_Errors_With_Range;
