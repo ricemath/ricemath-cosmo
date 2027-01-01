@@ -32,7 +32,8 @@ for (const [, block, name, args, body] of blocks) {
     .map((a) => a.trim())
     .filter(Boolean)
     .map((a) => a.split(/:\s*/));
-  const doc = (param) => lines.find((l) => l.startsWith(`@param ${param} `))?.slice(param.length + 8);
+  const doc = (param) =>
+    lines.find((l) => l.startsWith(`@param ${param} `))?.slice(param.length + 8);
   const docs = [];
   const sig = [];
   const pass = [];

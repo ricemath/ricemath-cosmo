@@ -1,0 +1,1 @@
+- Excel: add COSMO.SET_PARAMS for named flat Lambda models, and document the worksheet settings and catalog ABI exclusions for all assigned language gaps.

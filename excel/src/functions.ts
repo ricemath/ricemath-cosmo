@@ -703,7 +703,12 @@ export function band_luminosity_erg_s(
 export function set_params(key: string, use_radiation: number): number[][] {
   return call(() => {
     if (!Number.isInteger(use_radiation)) {
-      throw new CosmoError(STATUS.INVALID_INPUT, "INVALID_INPUT", "use_radiation", "expected an integer");
+      throw new CosmoError(
+        STATUS.INVALID_INPUT,
+        "INVALID_INPUT",
+        "use_radiation",
+        "expected an integer",
+      );
     }
     const s = engine().f64.cosmologySet(key);
     const radiation = use_radiation !== 0 && Number.isFinite(s.tCmb0) && Number.isFinite(s.nEff);

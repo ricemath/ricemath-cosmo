@@ -125,6 +125,7 @@ Each function takes `c`, the model range, first. All results are numbers in doub
 | `COSMO.NFW_CONVERT_CONCENTRATION` | `concentration`: NFW concentration at the first overdensity (positive).; `overdensity_from`: First overdensity relative to the critical density (positive).; `overdensity_to`: Second overdensity relative to the critical density (positive). | NFW concentration for another overdensity. | `nfw_convert_concentration` |
 | `COSMO.HALO_CONCENTRATION` | `key`: Relation name: duffy2008_200c_full_z0_2, duttonmaccio2014_nfw_200c or duttonmaccio2014_nfw_vir.; `mass_msun_per_h`: Halo mass in solar masses per h (positive).; `z`: Redshift (dimensionless, finite and at least 0). | Halo concentration from a named relation. | `halo_concentration` |
 | `COSMO.HALO_MULTIPLICITY` | `key`: Set name: tinker2008_table2_delta200.; `sigma`: Mass variance sigma (positive).; `z`: Redshift (dimensionless, finite and at least 0). | Halo multiplicity function f(sigma) from a named set. | `halo_multiplicity` |
+| `COSMO.SET_PARAMS` | `key`: Named cosmological parameter set; `use_radiation`: zero omits radiation, a nonzero integer uses it when available. | Flat Lambda cosmology range for distance and time functions. | `set_params` |
 | `COSMO.COSMOLOGY_SET` | `key`: Set name: planck2018_ttteee_lowe_lensing, planck2018_ttteee_lowe_lensing_bao, planck2015_ttteee_lowp_lensing_ext or wmap9_ecmb_bao_h0. | Values of a named cosmological parameter set. | `cosmology_set` |
 | `COSMO.PROPER_KPC_PER_ARCSEC` | c; `z`: Redshift (dimensionless, finite and at least 0). | Proper size in kpc of one arcsecond at redshift z. | `proper_kpc_per_arcsec` |
 | `COSMO.LOOKBACK_TIME_BETWEEN` | c; `z1`: First redshift (dimensionless, finite and at least 0).; `z2`: Second redshift (dimensionless, finite and at least 0). | Time between two redshifts. | `lookback_time_between` |
@@ -1777,6 +1778,16 @@ for (const [formula, evaluate] of rows) {
 ## Settings
 
 Settings are not available in this language. Use the C library, Python, R, Perl, Java, C# or MATLAB/Octave for the settings record and the config text.
+
+Worksheet functions pass numeric cosmology ranges. Opaque mutable settings handles
+cannot be passed as cell values, and shared mutation has no worksheet dependency
+representation. Use explicit ranges and halo relation keys instead.
+`COSMO.SET_PARAMS(key, use_radiation)` returns a flat Lambda range from a named set;
+zero omits radiation and a nonzero integer includes it when the set supplies both
+radiation inputs. Its dark energy density is derived with that radiation included.
+`COSMO.COSMOLOGY_SET(key)` supplies nominal values, without the C record's asymmetric
+errors. The worksheet WebAssembly ABI exports neither catalog enumeration nor
+settings metadata. See [language coverage](language-coverage.md) for each exclusion.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
