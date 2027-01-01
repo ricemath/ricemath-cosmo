@@ -147,9 +147,21 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
                 continue
         break
     step, setup = "".join(lines[:at]), "".join(lines[at:])
-    if title and setup.strip() and valid(step) and valid(setup):
-        return [(title, step), ("", setup)]
-    return [(title, body)]
+    parts = (
+        [(title, step), ("", setup)]
+        if (title and setup.strip() and valid(step) and valid(setup))
+        else [(title, body)]
+    )
+    # Initial assignments such as ROOT=$PWD may also serve unrelated later steps.
+    start = 1
+    while start < at and SETUP.match(lines[start]):
+        start += 1
+    leading = "".join(lines[1:start])
+    if title and leading.strip() and valid(leading):
+        rest = lines[0] + "".join(lines[start:at])
+        if valid(rest):
+            parts = [("", leading), (title, rest), *parts[1:]]
+    return parts
 
 
 def names(body: str) -> set[str]:
