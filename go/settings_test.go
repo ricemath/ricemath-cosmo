@@ -405,3 +405,34 @@ func TestSettingsSetWithSDIsAtomic(t *testing.T) {
 		t.Fatal("exact value", got, err)
 	}
 }
+
+// Given the halo reference rows, when settings receive their measured inputs, then radii meet each row's bound.
+func TestSettingsSetWithSDReplaysHaloFixtures(t *testing.T) {
+	table := dataTable(t, "halo.tsv")
+	count := 0
+	for _, row := range table.Rows {
+		if row[table.Col("function")] != "halo_radius_kpc" || row[table.Col("type")] != "f64" {
+			continue
+		}
+		g := func(name string) float64 { return num(t, row[table.Col(name)]) }
+		s := DefaultSettings()
+		s.IncludeRadiation = false
+		if err := s.SetWithSD("parameters.h0", g("a1"), 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.SetWithSD("parameters.om0", g("a2"), 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.Set("halo_overdensity", g("a5")); err != nil {
+			t.Fatal(err)
+		}
+		y, err := HaloRadiusKpcWith(&s, g("a3"), g("a4"))
+		if bound := g("k") * epsOf[float64]() * math.Abs(g("value")); err != nil || math.Abs(y-g("value")) > bound {
+			t.Errorf("%v: got %v, %v", row, y, err)
+		}
+		count++
+	}
+	if count == 0 {
+		t.Fatal("no halo radius rows replayed")
+	}
+}
