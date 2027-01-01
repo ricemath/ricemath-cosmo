@@ -6,8 +6,9 @@ use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec     ();
 use Test2::V0;
-use Math::RiceMath::Cosmo      ();
-use Math::RiceMath::Cosmo::FFI ();
+use Math::RiceMath::Cosmo           ();
+use Math::RiceMath::Cosmo::FFI      ();
+use Math::RiceMath::Cosmo::Settings ();
 
 plan( skip_all => 'no native library found' )
     if !eval { Math::RiceMath::Cosmo::FFI::library_path() };
@@ -42,6 +43,35 @@ for my $line (@lines) {
     my $bound  = $f[9] * $eps{$kind} * abs $oracle;
     $bad .= "$line got $got\n" if abs( $got - $oracle ) > $bound;
     $seen{$name}++;
+
+    # Given the same oracle row, when called through settings, then its bound holds.
+    if (   $kind eq 'f64'
+        && $name =~ /\Ahalo_(?:radius_kpc|mass_msun|concentration|multiplicity)\z/x )
+    {
+        my $settings = Math::RiceMath::Cosmo::Settings->new;
+        my @numbers;
+        if ( $model{$name} ) {
+            $settings->set( 'parameters.h0',     $a[0] );
+            $settings->set( 'parameters.om0',    $a[1] );
+            $settings->set( 'include_radiation', 0 );
+            $settings->set( 'halo_overdensity',  $a[4] );
+            @numbers = @a[ 2, 3 ];
+        }
+        elsif ( $name eq 'halo_concentration' ) {
+            $settings->set_named( 'concentration_relation', $key );
+            $settings->set_named( 'halo_reference',         'virial_bn98' ) if $key =~ /_vir\z/x;
+
+            # The oracle mass uses solar masses / h; settings take solar masses.
+            $settings->set( 'parameters.h0', 100 );
+            @numbers = @a;
+        }
+        else {
+            $settings->set_named( 'multiplicity_function', $key );
+            @numbers = @a;
+        }
+        my $via_settings = $settings->call( $name, @numbers );
+        ok( abs( $via_settings - $oracle ) <= $bound, "$name settings oracle $key" );
+    }
 }
 is( $bad, undef, 'every row agrees with the reference' );
 is( [ sort keys %seen ],

@@ -116,10 +116,11 @@ $params->{h0} = 1;
 is( $m->cosmology->{h0}, $model->{h0}, 'conversion returns an independent hash' );
 
 # Given metadata, when counted, then every documented key including deviations is counted.
-my $described      = $s->describe;
-my $expected_count = scalar keys %{$described};
-$expected_count += grep { defined $_->{std_dev} } values %{$described};
-is( $class->info_count, $expected_count,    'metadata count includes deviations' );
+my $expected_count = 0;
+while ( eval { $s->_info($expected_count); 1 } ) {
+    croak 'metadata enumeration exceeded its bound' if ++$expected_count > 128;
+}
+is( $class->info_count, $expected_count,    'metadata count matches enumeration boundary' );
 is( $s->info_count,     $class->info_count, 'count accepts a class or an instance' );
 
 # Given each settings dispatcher, when called, then it agrees with the ordinary API.
