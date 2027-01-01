@@ -283,7 +283,6 @@ procedure Settings_Tests is
       use Fixture_Reader;
       Values : constant Table := Read ("../tests/fixtures/values.tsv");
       X      : Cosmo_Settings := Default_Settings;
-      Err    : Config_Error;
       Seen   : Natural := 0;
 
       function Call (Name : String; Z : Long_Float) return Long_Float is
@@ -334,7 +333,6 @@ procedure Settings_Tests is
          end;
       end loop;
       Assert (Seen > 10, "rows replayed");
-      Err := (Ok => True, others => <>);
    end Test_Calc_Replay;
 
    procedure Test_Calc is
