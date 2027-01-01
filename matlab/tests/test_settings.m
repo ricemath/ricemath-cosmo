@@ -147,7 +147,7 @@ end
 %! s = ricemath.cosmo.settings('set', s, 'wa', 0.1);
 %! c = ricemath.cosmo.settings('cosmology', s);
 %! assert([c.dark_energy c.w0 c.wa], [2 -0.9 0.1]);
-%! s = ricemath.cosmo.settings('set_named', s, 'parameters', 'wmap9_wcdm');
+%! s = ricemath.cosmo.settings('set_named', s, 'parameters', 'wmap9_ecmb_bao_h0');
 %! caught = false;
 %! try
 %!   ricemath.cosmo.settings('cosmology', s);

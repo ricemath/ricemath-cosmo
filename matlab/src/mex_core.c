@@ -710,7 +710,7 @@ static mxArray *settings_cosmology(void *block)
     if (st != 0) {
         fail(st, &d);
     }
-    static const char *const fields[RMX_PARAM_COUNT] = {
+    const char *fields[RMX_PARAM_COUNT] = {
         "h0", "om0", "ode0", "t_cmb0", "n_eff", "w0", "wa", "kind", "dark_energy",
     };
     const double values[RMX_PARAM_COUNT] = {

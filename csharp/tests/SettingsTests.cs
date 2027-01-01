@@ -131,7 +131,7 @@ internal static partial class Program
         changed.Set("wa", 0.1);
         CosmoParams varying = changed.Cosmology();
         Check(varying.DarkEnergy == DarkEnergyModel.W0Wa && varying.Wa == 0.1, "settings model w0wa");
-        changed.SetNamed("parameters", "wmap9_wcdm");
+        changed.SetNamed("parameters", "wmap9_ecmb_bao_h0");
         try
         {
             changed.Cosmology();
