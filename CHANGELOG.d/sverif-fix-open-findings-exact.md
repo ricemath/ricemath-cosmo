@@ -1,0 +1,1 @@
+- Halo: express the small-cube switch of `halo_radius_kpc` as a fraction so the exact-number check passes; the rounded threshold and numerical results are unchanged.
