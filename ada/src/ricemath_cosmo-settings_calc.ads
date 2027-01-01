@@ -18,6 +18,7 @@ generic
 package Ricemath_Cosmo.Settings_Calc with
     SPARK_Mode => Off --  Floating point.
 is
+   use M;
    use M.Types;
 
    --  The flat model of the settings. No_Value when the radiation is on and

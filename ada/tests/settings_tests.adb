@@ -22,6 +22,7 @@ procedure Settings_Tests is
    package C is new Ricemath_Cosmo.Settings_Calc (M, P, H, S);
    use S;
    use type Interfaces.Unsigned_64;
+   use type Ricemath_Cosmo.Status_Kind;
 
    --  One-line justification: the Rust default fingerprint of Settings::DEFAULT.
    Rust_Default_Fingerprint : constant Interfaces.Unsigned_64 :=
@@ -293,7 +294,7 @@ procedure Settings_Tests is
             elsif Name = "distance_modulus" then C.Settings_Distance_Modulus (X, Z)
             elsif Name = "lookback_time" then C.Settings_Lookback_Time (X, Z)
             elsif Name = "age" then C.Settings_Age (X, Z)
-            else (Ok => False, Err => No_Value_Error ("unused")));
+            else M.Types.Result'(Ok => False, Err => Ricemath_Cosmo.No_Value_Error ("unused")));
       begin
          Assert (R.Ok, "settings " & Name);
          return R.Value;
@@ -349,10 +350,10 @@ procedure Settings_Tests is
       Assert (C.Settings_Halo_Mass_Msun (X, 0.0, 200.0).Ok, "mass");
       Assert (C.Settings_Halo_Concentration (X, 1.0e13, 0.0).Ok, "concentration");
       Assert (C.Settings_Halo_Multiplicity (X, 1.0, 0.0).Ok, "multiplicity");
-      Assert (C.Settings_Halo_Radius_Kpc (X, 0.0, -1.0).Err.Kind = Invalid_Input, "bad mass");
+      Assert (C.Settings_Halo_Radius_Kpc (X, 0.0, -1.0).Err.Kind = Ricemath_Cosmo.Invalid_Input, "bad mass");
       Set_Named (X, "halo_reference", "mean", Err);
       Assert (Err.Ok and then C.Settings_Halo_Radius_Kpc (X, 0.0, 1.0e13).Ok, "mean");
-      Assert (C.Settings_Halo_Concentration (X, 1.0e13, 0.0).Err.Kind = Invalid_Input, "relation differs");
+      Assert (C.Settings_Halo_Concentration (X, 1.0e13, 0.0).Err.Kind = Ricemath_Cosmo.Invalid_Input, "relation differs");
       C.Settings_Set_With_Sd (X, "parameters.h0", 70.0, 1.5, Err);
       Assert (Err.Ok and then Get (X, "parameters.h0") = 70.0 and then Get (X, "parameters.h0_sd") = 1.5, "sd");
       C.Settings_Set_With_Sd (X, "parameters.h0", 60.0, -1.0, Err);
